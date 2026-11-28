@@ -1392,7 +1392,7 @@ theorem sheaf_frame_transition (r θ : ℂ)
       (CycleQ2GeometricAffineOverlap.secondEquations r θ) = ⊤) :
     (projectiveDifferentialSheaf r θ).val.map
         (homOfLE (coordinateOverlap_le_second r θ)).op (secondSheafFrame r θ h1 h2) =
-      transitionSection r θ • (projectiveDifferentialSheaf r θ).val.map
+      transitionSection r θ • (projectiveDifferentialSheaf r θ).val.restrictₛₗ
         (homOfLE (coordinateOverlap_le_first r θ)).op (firstSheafFrame r θ h1 h2) :=
   toSheaf_relation (projectiveCurve r θ).sheaf (projectiveGlobalCoefficient r θ)
     (coordinateOverlap_le_first r θ) (coordinateOverlap_le_second r θ)
@@ -1761,8 +1761,9 @@ variable {A : Type} [CommRing A] [Algebra ℂ A] {Y : Scheme.{0}}
 theorem chart_globalKaehlerMap (j : Spec (CommRingCat.of A) ⟶ Y) [IsOpenImmersion j]
     (V : Y.Opens) (hV : j ''ᵁ ⊤ = V) (hc : CoefficientCompatible j c)
     (φ : letI : Algebra ℂ Γ(Y, V) := sectionAlgebra Y.sheaf c V; A →ₐ[ℂ] Γ(Y, V))
-    (hφ : ∀ a : A, Y.presheaf.map (eqToHom hV.symm).op
-      ((j.appIso ⊤).inv (algebraMap A (AffineSections A ⊤) a)) = φ a)
+    (hφ : letI : Algebra ℂ Γ(Y, V) := sectionAlgebra Y.sheaf c V
+      ∀ a : A, Y.presheaf.map (eqToHom hV.symm).op
+      ((j.appIso ⊤).inv (algebraMap A (AffineSections A ⊤) a)) = (φ : A →ₐ[ℂ] Γ(Y, V)).toRingHom a)
     (ω : KaehlerDifferential ℂ A) :
     letI : Algebra ℂ Γ(Y, V) := sectionAlgebra Y.sheaf c V
     (differentialSheaf Y.sheaf c).val.map (eqToHom hV.symm).op
@@ -1803,7 +1804,7 @@ theorem chart_globalKaehlerMap (j : Spec (CommRingCat.of A) ⟶ Y) [IsOpenImmers
           congrArg ((differentialSheaf Y.sheaf c).val.map (eqToHom hV.symm).op) hG
         _ = Y.presheaf.map (eqToHom hV.symm).op
               ((j.appIso ⊤).inv (algebraMap A (AffineSections A ⊤) a)) •
-            (differentialSheaf Y.sheaf c).val.map (eqToHom hV.symm).op (G x) :=
+            (differentialSheaf Y.sheaf c).val.restrictₛₗ (eqToHom hV.symm).op (G x) :=
           (differentialSheaf Y.sheaf c).val.map_smul (eqToHom hV.symm).op _ _
         _ = φ a • toSheaf Y.sheaf c V (differentialMap φ x) := by
           rw [hφ a]
@@ -2055,7 +2056,7 @@ theorem canonicalSheafMap_first_local (r θ : ℂ) (hr : r ≠ 0)
       Twisted.firstLocalSectionsEquiv (projectiveCurve r θ).sheaf
         (firstProjectivePatch r θ) (secondProjectivePatch r θ) (overlapProjectivePatch r θ)
         (overlapProjectivePatch_eq r θ) (projectiveTransitionUnit r θ) O hO s •
-      (projectiveDifferentialSheaf r θ).val.map (homOfLE hO).op (firstDenominatorFrame r θ h1 h2) :=
+      (projectiveDifferentialSheaf r θ).val.restrictₛₗ (homOfLE hO).op (firstDenominatorFrame r θ h1 h2) :=
   frameMorphism_first_local (projectiveCurve r θ).sheaf (projectiveDifferentialSheaf r θ)
     (firstProjectivePatch r θ) (secondProjectivePatch r θ) (overlapProjectivePatch r θ)
     (overlapProjectivePatch_eq r θ) (projectiveTransitionUnit r θ)
@@ -2074,7 +2075,7 @@ theorem canonicalSheafMap_second_local (r θ : ℂ) (hr : r ≠ 0)
       Twisted.secondLocalSectionsEquiv (projectiveCurve r θ).sheaf
         (firstProjectivePatch r θ) (secondProjectivePatch r θ) (overlapProjectivePatch r θ)
         (overlapProjectivePatch_eq r θ) (projectiveTransitionUnit r θ) O hO s •
-      (projectiveDifferentialSheaf r θ).val.map (homOfLE hO).op (secondDenominatorFrame r θ h1 h2) :=
+      (projectiveDifferentialSheaf r θ).val.restrictₛₗ (homOfLE hO).op (secondDenominatorFrame r θ h1 h2) :=
   frameMorphism_second_local (projectiveCurve r θ).sheaf (projectiveDifferentialSheaf r θ)
     (firstProjectivePatch r θ) (secondProjectivePatch r θ) (overlapProjectivePatch r θ)
     (overlapProjectivePatch_eq r θ) (projectiveTransitionUnit r θ)
