@@ -44,6 +44,16 @@ def deformationIdeal (f a : R) : Ideal (Dual R) :=
 abbrev Deformation (f a : R) := Dual R ⧸ deformationIdeal f a
 abbrev Closed (f : R) := R ⧸ Ideal.span ({f} : Set R)
 
+-- Use the additive structure of the quotient ring for all three linear maps.
+local instance (f a : R) : AddCommGroup (Deformation f a) :=
+  (Ideal.Quotient.ring (deformationIdeal f a)).toAddCommGroup
+
+local instance (f a : R) : AddCommMonoid (Deformation f a) :=
+  (Ideal.Quotient.ring (deformationIdeal f a)).toAddCommMonoid
+
+local instance (f a : R) : Module R (Deformation f a) :=
+  Algebra.toModule (R := R) (A := Deformation f a)
+
 def rawReduction (f : R) : Dual R →ₐ[R] Closed f :=
   (Ideal.Quotient.mkₐ R (Ideal.span ({f} : Set R))).comp
     (TrivSqZeroExt.fstHom R R R)

@@ -573,7 +573,7 @@ theorem toTwisted_second_local (O : Opens X) (hO : O ≤ V) (a : R.obj.obj (op O
 /-- The two local coefficient derivations form one actual derivation with
 values in the genuine twisted module sheaf. -/
 def twistedDerivation :
-    (TwistedModule.moduleSheaf R U V W hW t).val.Derivation' (coefficientMap R c) where
+    PresheafOfModulesOfCommRing.Derivation' (TwistedModule.moduleSheaf R U V W hW t).val (coefficientMap R c) where
   d {O} := toTwisted R c U V W hW t dU dV hcompat O.unop
   d_mul {O} a b := by
     letI : Module (R.obj.obj O) ((Twisted.sheaf R U V W hW t).obj.obj (op O.unop)) :=
@@ -635,7 +635,7 @@ theorem coefficientMorphism_D (O : Opens X) (a : R.obj.obj (op O)) :
     (coefficientMorphism R c U V W hW t dU dV hcompat).val.app (op O)
       ((universalDifferential R c).d a) =
         toTwisted R c U V W hW t dU dV hcompat O a :=
-  PresheafOfModules.Derivation.congr_d
+  PresheafOfModulesOfCommRing.Derivation.congr_d
     (differentialLift_fac R c (TwistedModule.moduleSheaf R U V W hW t)
       (twistedDerivation R c U V W hW t dU dV hcompat)) a
 
@@ -693,7 +693,7 @@ variable {X : TopCat.{0}} (R : X.Sheaf CommRingCat.{0})
 section Reconstruction
 
 variable (M : SheafOfModules.{0} (ringSheaf R))
-  (d : M.val.Derivation' (coefficientMap R c))
+  (d : PresheafOfModulesOfCommRing.Derivation' M.val (coefficientMap R c))
   (ηU : Sections R M U) (ηV : Sections R M V)
   (hη : restrict R M (hW.le.trans inf_le_right) ηV =
     (t : R.obj.obj (op W)) • restrict R M (hW.le.trans inf_le_left) ηU)
@@ -778,7 +778,7 @@ theorem coefficientMorphism_comp_frameMorphism :
     ((coefficientMorphism R c U V W hW t dU dV hcompat).val.app O
       ((universalDifferential R c).d a)) = (universalDifferential R c).d a
   rw [coefficientMorphism_D]
-  exact PresheafOfModules.Derivation.congr_d hh a
+  exact PresheafOfModulesOfCommRing.Derivation.congr_d hh a
 
 variable
   (hnormU : Twisted.firstLocalSectionsEquiv R U V W hW t U le_rfl
@@ -904,11 +904,11 @@ theorem toSheaf_relation {U V W : Opens X} (hWU : W ≤ U) (hWV : W ≤ V)
       differentialMap (sectionRestriction R c hWV) η =
       a • differentialMap (sectionRestriction R c hWU) ω) :
     (differentialSheaf R c).val.map (homOfLE hWV).op (toSheaf R c V η) =
-      a • (differentialSheaf R c).val.map (homOfLE hWU).op (toSheaf R c U ω) := by
+      a • (differentialSheaf R c).val.restrictₛₗ (homOfLE hWU).op (toSheaf R c U ω) := by
   letI := sectionAlgebra R c U
   letI := sectionAlgebra R c V
   letI := sectionAlgebra R c W
-  rw [toSheaf_restrict, toSheaf_restrict, h, map_smul]
+  rw [PresheafOfModules.restrictₛₗ_apply, toSheaf_restrict, toSheaf_restrict, h, map_smul]
 
 #print axioms toSheaf_restrict
 
@@ -1162,7 +1162,7 @@ theorem coefficientCompatible_of_overComplex (f : Y ⟶ Spec (CommRingCat.of ℂ
   exact congrArg (fun g : CommRingCat.of ℂ ⟶ Γ(Spec (CommRingCat.of A), ⊤) => g z) hmaps
 
 variable (M : SheafOfModules.{0} (ringSheaf Y.sheaf))
-variable (d : M.val.Derivation' (coefficientMap Y.sheaf c))
+variable (d : PresheafOfModulesOfCommRing.Derivation' M.val (coefficientMap Y.sheaf c))
 
 /-- Restrict a sheaf-valued derivation through the actual chart section
 isomorphisms. The target is the transported actual module sheaf. -/
@@ -1212,9 +1212,9 @@ theorem chartDerivation_factorization_apply (hc : CoefficientCompatible j c)
     (U : (Spec (CommRingCat.of A)).Opens) (a : Γ(Spec (CommRingCat.of A), U)) :
     d.d ((j.appIso U).inv a) =
       (j.appIso U).inv (CycleQ2GeometricStructureDerivation.sectionDerivative e U a) •
-        M.val.map (j.opensFunctor.op.map (homOfLE (show U ≤ ⊤ from le_top)).op)
+        M.val.restrictₛₗ (j.opensFunctor.op.map (homOfLE (show U ≤ ⊤ from le_top)).op)
           (chartFrame j c M d hc e) := by
-  have h := PresheafOfModules.Derivation.congr_d
+  have h := PresheafOfModulesOfCommRing.Derivation.congr_d
     (chartDerivation_factorization j c M d hc e) (X := op U) a
   change d.d ((j.appIso U).inv a) =
     (unitMapFromGlobal (chartModule j M) (chartFrame j c M d hc e)).val.app (op U)
@@ -1230,7 +1230,7 @@ theorem chartDerivation_factorization_section (hc : CoefficientCompatible j c)
     d.d a =
       (j.appIso U).inv
         (CycleQ2GeometricStructureDerivation.sectionDerivative e U ((j.appIso U).hom a)) •
-        M.val.map (j.opensFunctor.op.map (homOfLE (show U ≤ ⊤ from le_top)).op)
+        M.val.restrictₛₗ (j.opensFunctor.op.map (homOfLE (show U ≤ ⊤ from le_top)).op)
           (chartFrame j c M d hc e) := by
   have h := chartDerivation_factorization_apply j c M d hc e U ((j.appIso U).hom a)
   simpa only [Iso.hom_inv_id_apply] using h
@@ -1341,7 +1341,7 @@ variable (e : KaehlerDifferential ℂ A ≃ₗ[A] A)
 /-- Differentiate functions after their actual pullback to the chart.
 This is globally defined, including on opens not contained in the chart. -/
 def pushforwardDerivation :
-    (pushforwardModule j).val.Derivation' (coefficientMap Y.sheaf c) where
+    PresheafOfModulesOfCommRing.Derivation' (pushforwardModule j).val (coefficientMap Y.sheaf c) where
   d {O} := ((affineFrameDerivation e).d (X := op (j ⁻¹ᵁ O.unop))).comp
     (j.app O.unop).hom.toAddMonoidHom
   d_mul {O} a b := by
@@ -1384,7 +1384,7 @@ theorem pushforwardCoefficient_D (O : Y.Opens) (a : Γ(Y, O)) :
     (pushforwardCoefficient j c hcoeff e).val.app (op O)
       ((universalDifferential Y.sheaf c).d a) =
         CycleQ2GeometricStructureDerivation.sectionDerivative e (j ⁻¹ᵁ O) (j.app O a) :=
-  PresheafOfModules.Derivation.congr_d
+  PresheafOfModulesOfCommRing.Derivation.congr_d
     (differentialLift_fac Y.sheaf c (pushforwardModule j) (pushforwardDerivation j c hcoeff e)) a
 
 /-- On every subopen of the chart, the independent coefficient morphism
@@ -1532,7 +1532,7 @@ theorem chartDerivative_preimage_restrict (O : Y.Opens) (hO : O ≤ j.opensRange
   exact sectionEquiv_chartDerivative j e O hO a
 
 variable (M : SheafOfModules.{0} (ringSheaf Y.sheaf))
-  (d : M.val.Derivation' (coefficientMap Y.sheaf c))
+  (d : PresheafOfModulesOfCommRing.Derivation' M.val (coefficientMap Y.sheaf c))
   (hc : CoefficientCompatible j c)
 
 /-- The actual chart frame, placed on the original open image of the
@@ -1558,7 +1558,7 @@ theorem chartDerivation_factorization_subopen (O : Y.Opens) (hO : O ≤ j.opensR
     change restrict Y.sheaf M (j.image_mono (show j ⁻¹ᵁ O ≤ ⊤ from le_top))
         (chartFrame j c M d hc e) = _
     rw [chartRangeFrame, restrict_comp, restrict_comp]
-  rw [hframe] at hlocal
+  rw [PresheafOfModules.restrictₛₗ_apply, hframe] at hlocal
   have hn := d.d_map (homOfLE (j.image_preimage_le O)).op a
   change d.d (Y.presheaf.map (homOfLE (j.image_preimage_le O)).op a) =
     restrict Y.sheaf M (j.image_preimage_le O) (d.d a) at hn

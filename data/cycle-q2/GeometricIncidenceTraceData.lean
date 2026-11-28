@@ -1140,7 +1140,7 @@ def traceLinear : Poly →ₗ[ℂ] ℂ :=
     (LinearMap.mul ℂ Poly traceNumerator)
 
 @[simp] theorem traceLinear_apply (p : Poly) :
-    traceLinear p = (1 / 285 : ℂ) * coeff topExponent (traceNumerator * p) := rfl
+    traceLinear p = (1 / 285 : ℂ) * (traceNumerator * p).coeff topExponent := rfl
 
 theorem traceLinear_zero_of_mem {p : Poly}
     (hp : p ∈ fourGeneratorIdeal 57 1) : traceLinear p = 0 := by
@@ -1148,7 +1148,7 @@ theorem traceLinear_zero_of_mem {p : Poly}
 
 theorem traceLinear_normalization : traceLinear (mon 0 0 0 9) = 1 := by
   rw [traceLinear_apply]
-  simp only [traceNumerator, add_mul, mul_assoc, mon_mul, coeff_add, coeff_C_mul,
+  simp only [traceNumerator, add_mul, mul_assoc, mon_mul, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_C_mul,
     coeff_top_mon]
   norm_num
 

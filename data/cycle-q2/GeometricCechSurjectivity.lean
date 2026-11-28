@@ -222,7 +222,7 @@ theorem mixedCechClass_exists_degreeNine (r : ℂ) (hr : r ^ 3 = 2)
           mixedCechClass r n m p hp = degreeNineCechClass r 0 q hq := by
     intro s
     induction s using Nat.strong_induction_on with
-    | h s ih =>
+    | ind s ih =>
         intro n m hsum p hp
         cases n with
         | zero =>

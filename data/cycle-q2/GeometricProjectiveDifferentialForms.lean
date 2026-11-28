@@ -40,7 +40,7 @@ section Naturality
 
 variable {X : TopCat.{0}} (R : X.Sheaf CommRingCat.{0})
   (c : ℂ →+* R.obj.obj (op ⊤)) (M : SheafOfModules.{0} (ringSheaf R))
-  (d : M.val.Derivation' (coefficientMap R c))
+  (d : PresheafOfModulesOfCommRing.Derivation' M.val (coefficientMap R c))
   {A B : Type} [CommRing A] [Algebra ℂ A] [CommRing B] [Algebra ℂ B]
 
 private theorem restriction_lift (O P : Opens X) (hPO : P ≤ O)
@@ -143,7 +143,7 @@ theorem overlapSectionMap_middle (r θ : ℂ) :
 
 variable (r θ : ℂ) (h : ChartJacobianCover r θ)
   (M : SheafOfModules.{0} (ringSheaf (projectiveCurve r θ).sheaf))
-  (d : M.val.Derivation' (coefficientMap (projectiveCurve r θ).sheaf
+  (d : PresheafOfModulesOfCommRing.Derivation' M.val (coefficientMap (projectiveCurve r θ).sheaf
     (projectiveGlobalCoefficient r θ)))
 
 local instance projectiveAdditiveSectionsModule (O : (projectiveCurve r θ).Opens) :

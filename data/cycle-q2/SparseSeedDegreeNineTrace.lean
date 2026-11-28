@@ -2099,7 +2099,7 @@ theorem degreeNine_mon_class_mem_line (r : ℂ) (hr : r ^ 3 = 2)
     (a b c d : ℕ) (hdegree : a + b + c + d = 9) :
     reducedQuotient r (mon a b c d) ∈ degreeNineLine r := by
   induction a using Nat.strong_induction_on generalizing b c d with
-  | h a ih =>
+  | ind a ih =>
       by_cases ha : a < 2
       · by_cases hc : c < 4
         · by_cases hbd : b < 2 ∨ d < 2
@@ -2140,7 +2140,6 @@ theorem homogeneous_degreeNine_class_mem_line (r : ℂ) (hr : r ^ 3 = 2)
         simpa only [Finsupp.degree_eq_weight_one, Pi.one_def] using hd
       rw [Finsupp.degree_eq_sum] at hdegree
       norm_num [Fin.sum_univ_succ] at hdegree
-      rw [show (Fin.succ (2 : Fin 3) : Fin 4) = 3 from rfl] at hdegree
       omega
 
 theorem degreeNinePiece_eq_line (r : ℂ) (hr : r ^ 3 = 2) :

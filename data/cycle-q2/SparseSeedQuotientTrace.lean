@@ -373,7 +373,7 @@ theorem truncationIdeal_eq_monomials : truncationIdeal =
     exact ⟨i, rfl⟩
 
 theorem top_coeff_zero_of_mem {p : Poly} (hp : p ∈ truncationIdeal) :
-    coeff topExponent p = 0 := by
+    p.coeff topExponent = 0 := by
   rw [truncationIdeal_eq_monomials, mem_ideal_span_monomial_image] at hp
   by_contra hc
   obtain ⟨_, ⟨i, rfl⟩, hi⟩ := hp topExponent (mem_support_iff.mpr hc)
@@ -425,7 +425,7 @@ def traceLinear (r : ℂ) : Poly →ₗ[ℂ] ℂ :=
     (LinearMap.mul ℂ Poly (traceNumerator r))
 
 @[simp] theorem traceLinear_apply (r : ℂ) (p : Poly) :
-    traceLinear r p = (1 / 12 : ℂ) * coeff topExponent (traceNumerator r * p) := rfl
+    traceLinear r p = (1 / 12 : ℂ) * (traceNumerator r * p).coeff topExponent := rfl
 
 theorem traceLinear_zero_of_mem (r : ℂ) (hr : r ^ 3 = 2)
     {p : Poly} (hp : p ∈ reducedIdeal r) : traceLinear r p = 0 := by
@@ -458,7 +458,7 @@ theorem mon_mul (a b c d e f g h : ℕ) :
   ring
 
 theorem coeff_top_mon (a b c d : ℕ) :
-    coeff topExponent (mon a b c d) =
+    (mon a b c d).coeff topExponent =
       if a = 3 ∧ b = 9 ∧ c = 3 ∧ d = 9 then 1 else 0 := by
   rw [mon_eq_monomial, coeff_monomial]
   congr 1
@@ -473,7 +473,7 @@ theorem coeff_top_mon (a b c d : ℕ) :
 theorem trace_normalized (r : ℂ) (hr : r ^ 3 = 2) :
     reducedTrace r hr (reducedQuotient r (mon 1 8 0 0)) = 1 := by
   rw [reducedTrace_mk, traceLinear_apply]
-  simp only [traceNumerator, add_mul, mul_assoc, mon_mul, coeff_add, coeff_C_mul,
+  simp only [traceNumerator, add_mul, mul_assoc, mon_mul, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_C_mul,
     coeff_top_mon]
   norm_num
 
@@ -707,7 +707,7 @@ def traceValue (r : ℂ) (a b c d : ℕ) : ℂ :=
 theorem traceLinear_mon (r : ℂ) (a b c d : ℕ) :
     traceLinear r (mon a b c d) = traceValue r a b c d := by
   simp only [traceLinear_apply, traceNumerator, add_mul, mul_assoc, mon_mul,
-    coeff_add, coeff_C_mul, coeff_top_mon, traceValue,
+    AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_C_mul, coeff_top_mon, traceValue,
     shiftTest0, shiftTest1, shiftTest2, shiftTest3, shiftTest4, shiftTest5, shiftTest6, shiftTest7, shiftTest8, shiftTest9, shiftTest10, shiftTest11, shiftTest12, shiftTest13, shiftTest14, shiftTest15, shiftTest16, shiftTest17, shiftTest18, shiftTest19, shiftTest20, shiftTest21, shiftTest22, shiftTest23]
 
 theorem traceLinear_C_mul (r z : ℂ) (p : Poly) :
@@ -911,7 +911,7 @@ theorem topExponent_degree : topExponent.degree = 24 := by
 theorem traceLinear_zero_other_degree (r : ℂ) {p : Poly} {d : ℕ}
     (hp : p.IsHomogeneous d) (hd : d ≠ 9) : traceLinear r p = 0 := by
   have hprod := (traceNumerator_homogeneous r).mul hp
-  have hzero : coeff topExponent (traceNumerator r * p) = 0 :=
+  have hzero : (traceNumerator r * p).coeff topExponent = 0 :=
     hprod.coeff_eq_zero (by rw [topExponent_degree]; omega)
   rw [traceLinear_apply, hzero, mul_zero]
 

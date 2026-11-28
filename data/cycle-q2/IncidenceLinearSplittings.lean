@@ -692,7 +692,7 @@ variable {R P F C X G : Type*} [CommRing R]
 variable (u : P →ₗ[R] X) (v : F →ₗ[R] X) (d : F →ₗ[R] G) (g : C →ₗ[R] G)
 
 def lifts : Submodule R (P × F × C) where
-  carrier L := v L.2.1=u L.1 ∧ d L.2.1=g L.2.2
+  carrier := {L : P × F × C | v L.2.1 = u L.1 ∧ d L.2.1 = g L.2.2}
   zero_mem' := by
     change v 0=u 0 ∧ d 0=g 0
     simp only [map_zero,and_self]
