@@ -23,8 +23,6 @@ formal primitive at the Fermat member into a rational primitive of the family.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1000000
 noncomputable section
 
 namespace CycleQ2FormalSpecialization
@@ -136,7 +134,6 @@ of a generic algebraic family is asserted.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 namespace CycleQ2LaurentDerivation
@@ -260,8 +257,6 @@ any assertion that the target residue is exact.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
 noncomputable section
 
 namespace CycleQ2NormalExpansion
@@ -395,7 +390,7 @@ theorem normalExpansion_injective : Function.Injective normalExpansion := by
   by_contra hn
   exact hnonzero (P - Q) (sub_ne_zero.mpr hn) (by rw [map_sub, h, sub_self])
 
-abbrev Dt : Derivation K S S := PowerSeries.derivative K
+abbrev Dt : Derivation K S S := PowerSeries.derivative (R := K)
 
 def normalVelocity : S := Dt normalRoot
 
@@ -447,8 +442,6 @@ it does not assert geometric support or global de Rham vanishing.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 3000000
 noncomputable section
 
 namespace CycleQ2FormalResidue
@@ -605,8 +598,6 @@ faithful chart already constructed from `f ↦ T`.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
 noncomputable section
 
 namespace CycleQ2PowerSeriesTangents
@@ -668,7 +659,7 @@ theorem extend_commute (D E : Derivation C K K) (h : Function.Commute D E) :
   simpa only [extend_coeff] using h (PowerSeries.coeff n f)
 
 theorem derivative_extend_commute (D : Derivation C K K) :
-    Function.Commute (PowerSeries.derivative K) (extend D) := by
+    Function.Commute (PowerSeries.derivative (R := K)) (extend D) := by
   intro f
   ext n
   simp [PowerSeries.coeff_derivative, Derivation.leibniz, smul_eq_mul, mul_comm]
@@ -733,7 +724,7 @@ def tangent (j : Fin 4) : Derivation ℂ S S :=
   CycleQ2PowerSeriesTangents.extend (complexTangent j)
 
 def parameterDerivative : Derivation ℂ S S :=
-  (PowerSeries.derivative K).restrictScalars ℂ
+  (PowerSeries.derivative (R := K)).restrictScalars ℂ
 
 @[simp] theorem parameterDerivative_apply (f : S) : parameterDerivative f = Dt f := rfl
 
@@ -912,6 +903,11 @@ local instance normalOmegaModule : Module (AmbientPoly 4) Omega :=
 
 local instance normalTopModule : Module (AmbientPoly 4) TopForm :=
   Module.compHom TopForm normalAlgHom.toRingHom
+
+-- Use the actions from the modules induced by the normal chart.
+local instance normalOmegaSMul : SMul (AmbientPoly 4) Omega := normalOmegaModule.toSMul
+
+local instance normalTopSMul : SMul (AmbientPoly 4) TopForm := normalTopModule.toSMul
 
 local instance normalOmegaTower : IsScalarTower (AmbientPoly 4) S Omega where
   smul_assoc a b η := by

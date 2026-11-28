@@ -24,7 +24,6 @@ to define a surface cohomology class.
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
 
 noncomputable section
 open scoped BigOperators MonomialOrder
@@ -543,7 +542,7 @@ noncomputable instance : IsOrderedCancelAddMonoid AuxiliaryExponent where
       add_le_add_iff_right] using h
 
 noncomputable instance : WellFoundedLT AuxiliaryExponent :=
-  ⟨InvImage.wf auxiliaryKey wellFounded_lt⟩
+  ⟨(InvImage.wf auxiliaryKey wellFounded_lt).apply⟩
 
 noncomputable def auxiliaryOrder : MonomialOrder (Fin 2) where
   syn := AuxiliaryExponent
@@ -602,8 +601,6 @@ theorem smoothSeed_mem_iff_linkage {p : Poly R} (r ι : R) :
 end CycleQ2IncidenceFirstOrder
 
 section
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 20000
 namespace CycleQ2SeedQuotientFiniteFree
 open MvPolynomial CycleQ2IncidenceNormalForm CycleQ2IncidenceEquations
   CycleQ2IncidenceFirstOrder CycleQ2SegreTangentLocal
@@ -835,8 +832,6 @@ theorem literal_surface_rank_nine : Module.finrank (Base ℂ) (SurfaceRing 57 1)
 end CycleQ2GeometricSurfaceCoordinates
 
 section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 
 namespace CycleQ2SeedCechThreeOpen
 
@@ -984,8 +979,6 @@ end CycleQ2SeedCechThreeOpen
 end
 
 section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 
 namespace CycleQ2SeedCechLocalization
 
@@ -1212,8 +1205,6 @@ end CycleQ2SeedCechLocalization
 end
 
 section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 
 namespace CycleQ2SeedCechLocalizedBasis
 

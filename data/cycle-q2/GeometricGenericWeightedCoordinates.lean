@@ -11,7 +11,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 noncomputable section
 
 namespace CycleQ2GenericWeightedCoordinates

@@ -18,8 +18,6 @@ family, Leray statement, or cohomological vanishing is assumed to exist.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
 noncomputable section
 
 namespace CycleQ2AffineWeightedTransfer
@@ -327,7 +325,6 @@ form has a primitive. Those geometric steps remain separate obligations.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 
 noncomputable section
 
@@ -537,7 +534,6 @@ assumption as an axiom, or prove divisor support.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 
 noncomputable section
 
@@ -692,7 +688,6 @@ No comparison with singular cohomology or geometric vanishing is asserted.
 section
 noncomputable section
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2AffineDeRhamComplex
 
@@ -843,7 +838,6 @@ def exteriorD2 : Form 2 →ₗ[ℂ] Form 3 :=
   (thirdBasis.equivFun.symm.toLinearMap.restrictScalars ℂ).comp
     (LinearMap.pi secondCoefficients)
 
-set_option maxHeartbeats 1000000 in
 @[simp] theorem exteriorD2_repr (η : Form 2) (i : Fin 4) :
     thirdBasis.repr (exteriorD2 η) i =
       ![affineTangent 1 (secondBasis.repr η 5) -
@@ -874,7 +868,6 @@ theorem exteriorD1_smul_coordinate (a : K) (i : Fin 4) :
   fin_cases i <;> fin_cases k <;>
     simp [pairLeft, pairRight, ← coordinateBasis_apply, coordinateBasis_repr_d]
 
-set_option maxHeartbeats 1000000 in
 /-- The degree-two map differentiates scalar coefficients of actual closed
 coordinate wedges, with the standard exterior sign. -/
 theorem exteriorD2_smul_basis (a : K) (k : Fin 6) :

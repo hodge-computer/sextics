@@ -35,7 +35,6 @@ def transferVector (w : Fin 3 → RF) : Fin 4 → RF :=
 @[simp] theorem transferVector_three (w : Fin 3 → RF) :
     transferVector w 3 = lambda ^ 2 * w 2 / (2 * u) := rfl
 
-set_option maxHeartbeats 1000000 in
 /-- The derivatives of the coordinate coefficients cancel in the divergence. -/
 theorem transferred_divergence (d : Direction) (w : Fin 3 → RF) :
     (∑ i, tangent d i (transferVector w i)) =

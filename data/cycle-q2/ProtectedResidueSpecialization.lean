@@ -368,8 +368,6 @@ not assert that such a generic primitive exists.
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 3000000
 noncomputable section
 
 namespace CycleQ2GenericSpecialization
@@ -416,14 +414,11 @@ private theorem degreeTest_F :
     degreeTest affineF = Polynomial.X ^ 6 + Polynomial.C (1 / 2 : ℂ) * Polynomial.X + 3 := by
   rw [affineF_formula]
   norm_num [degreeTest]
-  dsimp
   ring
 
 private theorem degreeTest_mixed :
     degreeTest mixed = Polynomial.C (1 / 2 : ℂ) * Polynomial.X := by
   norm_num [degreeTest, mixed]
-  dsimp
-  ring
 
 /-- The deformation direction does not vanish at the generic point of the
 protected hypersurface. This is a concrete polynomial degree calculation. -/
@@ -535,7 +530,7 @@ theorem direction_formal_coordinate_exists (H : Poly) :
   have hj : IsUnit (Matrix.det (fun i j : Fin 1 =>
       MvPolynomial.eval₂ PowerSeries.constantCoeff (fun _ => fieldCoordinate 0)
         (pderiv i (rootPolynomial H)))) := by
-    rw [Matrix.det_fin_one]
+    erw [Matrix.det_fin_one]
     change IsUnit (constantVariableEval (pderiv 0 (rootPolynomial H)))
     rw [hd]
     exact isUnit_iff_ne_zero.mpr normal_ne_zero
@@ -1253,8 +1248,6 @@ a generic algebraic construction along a pencil through a fixed target.
 -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2VeryGeneralPencil
 

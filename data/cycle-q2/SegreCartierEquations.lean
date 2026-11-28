@@ -28,7 +28,6 @@ asserted in this file.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace CycleQ2CartierResolution
 
@@ -271,7 +270,6 @@ the trusted generic lifting theorem.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace CycleQ2SegreRelations
 open Matrix
@@ -397,8 +395,6 @@ No global line-bundle, deformation, or geometric existence claim is made.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 4000000
 
 noncomputable section
 namespace CycleQ2SegreLocal
@@ -474,9 +470,11 @@ theorem unit_pivot_factorization (M : Matrix (Fin 3) (Fin 3) R)
 /-- Conversely, every literal outer product satisfies all nine equations. -/
 theorem cofactors_outerProduct (a b : Fin 3 → R) :
     cofactors (fun i j => a i * b j) = 0 := by
+  change (Matrix.of (fun i j => a i * b j)).adjugate.transpose = 0
+  rw [Matrix.adjugate_fin_three]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [cofactors, Matrix.adjugate_fin_three, Matrix.transpose_apply] <;> ring
+    simp [Matrix.transpose_apply] <;> ring
 
 /-- No field hypothesis is needed for the pivot chart. -/
 theorem normalized_factorization (M : Matrix (Fin 3) (Fin 3) R)
@@ -542,7 +540,6 @@ pivot after evaluation in a field. Neither theorem assumes a line bundle.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 
 noncomputable section
 namespace CycleQ2SegreImage
@@ -644,7 +641,6 @@ Abel--Jacobi map, or a rational primitive.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 noncomputable section
 namespace CycleQ2SegreCech
@@ -938,9 +934,6 @@ existence, residue primitive, or protected certificate.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option maxRecDepth 100000
-set_option maxHeartbeats 8000000
 set_option linter.unusedSimpArgs false
 
 noncomputable section
@@ -1039,6 +1032,7 @@ def cross (u v : Fin 3 → R) : Fin 3 → R :=
 theorem cofactors_rank_two (u v s t : Fin 3 → R) :
     (Matrix.adjugate (fun i j => u i * s j + v i * t j)).transpose =
       fun i j => cross u v i * cross s t j := by
+  change (Matrix.of (fun i j => u i * s j + v i * t j)).adjugate.transpose = _
   rw [Matrix.adjugate_fin_three]
   ext i j
   fin_cases i <;> fin_cases j <;>

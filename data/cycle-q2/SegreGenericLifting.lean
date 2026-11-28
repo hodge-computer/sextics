@@ -155,8 +155,6 @@ It creates no particular incidence seed or rank certificate.
 
 noncomputable section
 
-set_option maxHeartbeats 300000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2OpenSquareLifting
 
@@ -232,7 +230,8 @@ theorem openSystem_jacobian_det (equations : ι → MvPolynomial ι R)
         cases w
         simp [openSystem, aeval_rename, extendedPoint, Function.comp_def, Matrix.fromBlocks, pderiv_X]
       | inr j => simp [openSystem, Matrix.fromBlocks]
-  rw [hmatrix, Matrix.det_fromBlocks_zero₁₂, Matrix.det_unique]
+  rw [hmatrix]
+  erw [Matrix.det_fromBlocks_zero₁₂, Matrix.det_unique]
 
 /-- Every solution of the augmented system solves the original system, and
 its value of c is a unit. -/
@@ -255,7 +254,6 @@ theorem solution_on_open (equations : ι → MvPolynomial ι R)
 
 section GenericPoint
 
-set_option backward.isDefEq.respectTransparency false
 
 variable {K : Type*} [Field K] [Algebra R K] [Nontrivial T]
 
@@ -319,8 +317,6 @@ preserved.  No existence of a formal solution is assumed.
 
 noncomputable section
 
-set_option maxHeartbeats 1200000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SquareAdicLifting
 
@@ -365,7 +361,9 @@ theorem square_system_adic_lift (equations : ι → MvPolynomial ι R)
   have hres : f.comp (polynomialToEtale equations) = aeval seed := by
     ext i
     simp [f, polynomialToEtale, squareSystemEtaleEval, squareSystemEval,
-      IsLocalization.Away.liftAlgHom, Ideal.Quotient.lift_mk]
+      IsLocalization.Away.liftAlgHom]
+    change aeval seed (X i) = seed i
+    exact aeval_X _ _
   refine ⟨x, ?_, ?_⟩
   · intro i
     have h := AlgHom.congr_fun hg (polynomialToEtale equations (X i))
@@ -453,8 +451,6 @@ No seed or minor of the particular large incidence system is assumed proved.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1200000
 noncomputable section
 
 namespace CycleQ2SegreFormalLifting

@@ -123,7 +123,7 @@ noncomputable instance (m : MonomialOrder σ) (W : (σ →₀ ℕ) →+ ℕ) :
 
 noncomputable instance (m : MonomialOrder σ) (W : (σ →₀ ℕ) →+ ℕ) :
     WellFoundedLT (WeightedExponent m W) :=
-  ⟨InvImage.wf (weightedKey m W) wellFounded_lt⟩
+  ⟨(InvImage.wf (weightedKey m W) wellFounded_lt).apply⟩
 
 noncomputable def weightedOrder (m : MonomialOrder σ) (W : (σ →₀ ℕ) →+ ℕ) :
     MonomialOrder σ where
@@ -148,8 +148,6 @@ lemma weightedOrder_lt_of_weight_lt
 end CycleQ2IncidenceNormalForm
 
 section
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 namespace CycleQ2ConormalJacobian
 variable {k R S : Type*} [CommRing k] [CommRing R] [CommRing S]
   [Algebra k R] [Algebra R S] [Algebra k S] [IsScalarTower k R S]
@@ -343,8 +341,6 @@ end CycleQ2ConormalRegular
 end
 
 section
-set_option maxHeartbeats 1500000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2MonicRegular
 open CycleQ2IncidenceNormalForm
@@ -520,9 +516,6 @@ end CycleQ2MonicRegular
 end
 
 section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedRegularLeading
 
@@ -768,8 +761,6 @@ end CycleQ2SeedRegularLeading
 end
 
 section
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 namespace CycleQ2SeedGlobalConormal
 open CycleQ2SeedTrace CycleQ2NormalConnecting CycleQ2ConormalJacobian
   CycleQ2SeedRegularLeading CycleQ2NaturalNormalMap
