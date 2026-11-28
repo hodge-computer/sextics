@@ -264,6 +264,7 @@ theorem degreeNineCechClass_eq_of_reducedQuotient_eq (r : ℂ) (hr : r ≠ 0)
     rw [map_sub, heq, sub_self]
   have hz := degreeNineCechClass_zero_of_reducedIdeal r hr (p - q) (hp.sub hq) hmem
   rw [degreeNineCechClass_sub r 0 p q hp hq] at hz
+  generalize (0 : ℂ) = θ at hz ⊢
   exact sub_eq_zero.mp hz
 
 end CycleQ2GeometricKoszulTrace

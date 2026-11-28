@@ -56,7 +56,7 @@ def ringSheaf : X.Sheaf RingCat.{0} :=
 
 /-- The actual universal Kähler modules and their actual restriction maps. -/
 def differentialPresheaf : PresheafOfModules.{0} (ringSheaf R).obj :=
-  PresheafOfModules.DifferentialsConstruction.relativeDifferentials' (coefficientMap R c)
+  PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials' (coefficientMap R c)
 
 /-- The sheaf of relative complex differentials, obtained by sheafification. -/
 def differentialSheaf : SheafOfModules.{0} (ringSheaf R) :=
@@ -72,25 +72,25 @@ def toDifferentialSheaf :
 /-- The sheaf-valued universal differential, retaining the literal
 sectionwise universal differential before sheafification. -/
 def universalDifferential :
-    (differentialSheaf R c).val.Derivation' (coefficientMap R c) :=
-  (PresheafOfModules.DifferentialsConstruction.derivation' (coefficientMap R c)).postcomp
+    PresheafOfModulesOfCommRing.Derivation' (differentialSheaf R c).val (coefficientMap R c) :=
+  (PresheafOfModulesOfCommRing.DifferentialsConstruction.derivation' (coefficientMap R c)).postcomp
     (toDifferentialSheaf R c)
 
 /-- The sectionwise universal property, as a bijection of actual morphisms. -/
 def presheafHomEquiv (M : PresheafOfModules.{0} (ringSheaf R).obj) :
-    (differentialPresheaf R c ⟶ M) ≃ M.Derivation' (coefficientMap R c) where
-  toFun := (PresheafOfModules.DifferentialsConstruction.derivation' (coefficientMap R c)).postcomp
-  invFun := (PresheafOfModules.DifferentialsConstruction.isUniversal' (coefficientMap R c)).desc
+    (differentialPresheaf R c ⟶ M) ≃ PresheafOfModulesOfCommRing.Derivation' M (coefficientMap R c) where
+  toFun := (PresheafOfModulesOfCommRing.DifferentialsConstruction.derivation' (coefficientMap R c)).postcomp
+  invFun := (PresheafOfModulesOfCommRing.DifferentialsConstruction.isUniversal' (coefficientMap R c)).desc
   left_inv f :=
-    (PresheafOfModules.DifferentialsConstruction.isUniversal' (coefficientMap R c)).postcomp_injective _ _
-        ((PresheafOfModules.DifferentialsConstruction.isUniversal' (coefficientMap R c)).fac _)
+    (PresheafOfModulesOfCommRing.DifferentialsConstruction.isUniversal' (coefficientMap R c)).postcomp_injective _ _
+        ((PresheafOfModulesOfCommRing.DifferentialsConstruction.isUniversal' (coefficientMap R c)).fac _)
   right_inv :=
-    (PresheafOfModules.DifferentialsConstruction.isUniversal' (coefficientMap R c)).fac
+    (PresheafOfModulesOfCommRing.DifferentialsConstruction.isUniversal' (coefficientMap R c)).fac
 
 /-- Morphisms from the constructed differential sheaf correspond precisely
 to complex derivations with values in the given actual sheaf of modules. -/
 def sheafHomEquiv (M : SheafOfModules.{0} (ringSheaf R)) :
-    (differentialSheaf R c ⟶ M) ≃ M.val.Derivation' (coefficientMap R c) :=
+    (differentialSheaf R c ⟶ M) ≃ PresheafOfModulesOfCommRing.Derivation' M.val (coefficientMap R c) :=
   (PresheafOfModules.sheafificationHomEquiv (𝟙 (ringSheaf R).obj)).trans
     (presheafHomEquiv R c M.val)
 
@@ -102,11 +102,11 @@ theorem sheafHomEquiv_apply (M : SheafOfModules.{0} (ringSheaf R))
 
 /-- The unique sheaf morphism induced by an actual complex derivation. -/
 def differentialLift (M : SheafOfModules.{0} (ringSheaf R))
-    (d : M.val.Derivation' (coefficientMap R c)) : differentialSheaf R c ⟶ M :=
+    (d : PresheafOfModulesOfCommRing.Derivation' M.val (coefficientMap R c)) : differentialSheaf R c ⟶ M :=
   (sheafHomEquiv R c M).symm d
 
 theorem differentialLift_fac (M : SheafOfModules.{0} (ringSheaf R))
-    (d : M.val.Derivation' (coefficientMap R c)) :
+    (d : PresheafOfModulesOfCommRing.Derivation' M.val (coefficientMap R c)) :
     (universalDifferential R c).postcomp (differentialLift R c M d).val = d := by
   rw [← sheafHomEquiv_apply]
   exact (sheafHomEquiv R c M).apply_symm_apply d

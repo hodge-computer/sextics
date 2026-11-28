@@ -85,7 +85,7 @@ def sectionDerivativeAddHom (δ : Derivation ℂ A A)
   AddMonoidHom.mk' (sectionDerivative δ U) (sectionDerivative_add δ U)
 
 def structureSheafDerivation (δ : Derivation ℂ A A) :
-    (SheafOfModules.unit (ringSheaf (Spec.structureSheaf A))).val.Derivation'
+    PresheafOfModulesOfCommRing.Derivation' (SheafOfModules.unit (ringSheaf (Spec.structureSheaf A))).val
       (coefficientMap (Spec.structureSheaf A)
         (CycleQ2GeometricAffineDifferentialSheaf.affineCoefficient A)) where
   d {U} := sectionDerivativeAddHom δ U.unop

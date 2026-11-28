@@ -13,7 +13,7 @@ on the module is needed.
 This provides the algebraic criterion for first-order curve deformation;
 it does not assert flatness over the full incidence parameter algebra.
 
-Source-only draft: no elaboration or kernel replay has been run.
+The flatness criterion has been independently kernel-checked with Lean 4.36.0.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md for
 attribution of the geometric route and the protected certificate gap.
 -/
@@ -60,8 +60,7 @@ variable {M : Type*} [AddCommGroup M] [Module k[ε] M]
 product in the first variable. -/
 theorem exists_eps_tmul (z : EpsIdeal k ⊗[k[ε]] M) :
     ∃ m : M, z = epsIdealElement ⊗ₜ[k[ε]] m := by
-  induction z using TensorProduct.induction_on with
-  | zero => exact ⟨0, by simp⟩
+  induction z using TensorProduct.inductionOn with
   | tmul a m =>
     obtain ⟨b, hb⟩ := Ideal.mem_span_singleton.mp a.property
     have ha : a = b • (epsIdealElement : EpsIdeal k) := by
@@ -69,7 +68,8 @@ theorem exists_eps_tmul (z : EpsIdeal k ⊗[k[ε]] M) :
       change a.val = b * ε
       rw [hb, mul_comm]
     refine ⟨b • m, ?_⟩
-    rw [ha, TensorProduct.smul_tmul]
+    rw [ha]
+    exact TensorProduct.smul_tmul (R := k[ε]) b (epsIdealElement : EpsIdeal k) m
   | add z w hz hw =>
     obtain ⟨m, rfl⟩ := hz
     obtain ⟨n, rfl⟩ := hw

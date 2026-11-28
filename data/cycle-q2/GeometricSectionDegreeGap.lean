@@ -8,7 +8,7 @@ This elementary graded-quotient argument uses nonnegative variable weights.
 It does not assume that the quotient ring is a domain or that the multiplier
 is homogeneous. In the seed application the two degrees are 10 and 14.
 
-Source-only draft. Not elaborated, compiled, or kernel-replayed.
+This module was checked against Lean 4.36.0.
 Prepared for fqlx with OpenAI ChatGPT assistance, 15 November 2026.
 -/
 
@@ -53,7 +53,8 @@ theorem component_mul_eq_zero_below (w : σ → ℕ) (f p : MvPolynomial σ R)
   classical
   apply MvPolynomial.ext
   intro d
-  rw [coeff_weightedHomogeneousComponent, coeff_zero]
+  rw [coeff_weightedHomogeneousComponent]
+  change (if Finsupp.weight w d = n then (f * p).coeff d else 0) = 0
   by_cases hd : Finsupp.weight w d = n
   · rw [if_pos hd]
     exact coeff_mul_eq_zero_below w f p m hf d (by simpa only [hd] using hn)

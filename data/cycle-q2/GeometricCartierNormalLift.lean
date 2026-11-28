@@ -1494,7 +1494,7 @@ theorem topCoefficient_lower_w (b : Module.Basis (Fin 3 × Fin 3) R A) (x w : A)
     (hx : x^3+algebraMap R A c₁*x+algebraMap R A c₀=0)
     (n j : ℕ) (hj : j<2) : topCoefficient b (x^n*w^j)=0 := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     by_cases hn : n<3
     · have hk : ((⟨n,hn⟩,⟨j,by omega⟩) : Fin 3 × Fin 3) ≠ (2,2) := by
         intro he

@@ -93,7 +93,7 @@ abbrev DerivationOn {B : Type} [Category.{0} B] {L : GrothendieckTopology B}
     (T : Sheaf L CommRingCat.{0})
     (cT : (Functor.const Bᵒᵖ).obj (CommRingCat.of ℂ) ⟶ T.obj)
     (M : SheafOfModules.{0} (ringSheaf T)) :=
-  PresheafOfModules.Derivation' (R := T.obj) M.val cT
+  PresheafOfModulesOfCommRing.Derivation' (R := T.obj) M.val cT
 
 /-- Transport an arbitrary module-valued derivation to the affine site. -/
 def inverseDerivation (M : SheafOfModules.{0} (ringSheaf S))
@@ -126,7 +126,7 @@ theorem inverseDerivation_injective (M : SheafOfModules.{0} (ringSheaf S)) :
   intro d e h
   ext V a
   have h' := congrArg (M.val.map (E.unit.app V.unop).op)
-    (PresheafOfModules.Derivation.congr_d h ((α.app V).hom a))
+    (PresheafOfModulesOfCommRing.Derivation.congr_d h ((α.app V).hom a))
   change M.val.map (E.unit.app V.unop).op
       (d.d ((inverseRingIso S R E α).hom.app (E.functor.op.obj V) ((α.app V).hom a))) =
     M.val.map (E.unit.app V.unop).op

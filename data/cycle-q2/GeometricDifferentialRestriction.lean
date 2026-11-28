@@ -33,11 +33,11 @@ def overCoefficient :
 abbrev OverModule := SheafOfModules.{0} ((ringSheaf R).over U)
 
 abbrev OverDerivation (M : OverModule R U) :=
-  PresheafOfModules.Derivation' (R := (Over.forget U).op ⋙ R.obj)
+  PresheafOfModulesOfCommRing.Derivation' (R := (Over.forget U).op ⋙ R.obj)
     M.val (overCoefficient R c U)
 
 def restrictDerivation (M : SheafOfModules.{0} (ringSheaf R))
-    (d : M.val.Derivation' (coefficientMap R c)) :
+    (d : PresheafOfModulesOfCommRing.Derivation' M.val (coefficientMap R c)) :
     OverDerivation R c U (M.over U) where
   d {V} := d.d (X := (Over.forget U).op.obj V)
   d_mul a b := d.d_mul a b
@@ -55,7 +55,7 @@ abbrev directImage (M : OverModule R U) : SheafOfModules.{0} (ringSheaf R) :=
 /-- Restrict a section to its intersection with the open and apply the
 given derivation there. The target is the actual direct image module. -/
 def directImageDerivation (M : OverModule R U) (d : OverDerivation R c U M) :
-    (directImage R U M).val.Derivation' (coefficientMap R c) where
+    PresheafOfModulesOfCommRing.Derivation' (directImage R U M).val (coefficientMap R c) where
   d {V} := (d.d (X := op ((Over.star U).obj V.unop))).comp
     (R.obj.map (prod.snd : U ⨯ V.unop ⟶ V.unop).op).hom.toAddMonoidHom
   d_mul {V} a b := by
@@ -116,7 +116,7 @@ theorem restrictedLift_fac (M : OverModule R U) (d : OverDerivation R c U M) :
   change M.val.map ((Over.forgetAdjStar U).unit.app V.unop).op
     ((differentialLift R c (directImage R U M) (directImageDerivation R c U M d)).val.app
       (op V.unop.left) ((universalDifferential R c).d x)) = d.d x
-  have hfac := PresheafOfModules.Derivation.congr_d
+  have hfac := PresheafOfModulesOfCommRing.Derivation.congr_d
     (differentialLift_fac R c (directImage R U M) (directImageDerivation R c U M d)) x
   change (differentialLift R c (directImage R U M)
       (directImageDerivation R c U M d)).val.app (op V.unop.left)
@@ -156,7 +156,7 @@ theorem restrictedLift_unique (M : OverModule R U)
       ((differentialSheaf R c).val.map prod.snd.op ((universalDifferential R c).d x))
   have hnat := (universalDifferential R c).d_map
     (prod.snd : U ⨯ V.unop ⟶ V.unop).op x
-  have hlocal := PresheafOfModules.Derivation.congr_d
+  have hlocal := PresheafOfModulesOfCommRing.Derivation.congr_d
     (X := op ((Over.star U).obj V.unop)) h
     (R.obj.map (prod.snd : U ⨯ V.unop ⟶ V.unop).op x)
   change f.val.app (op ((Over.star U).obj V.unop))

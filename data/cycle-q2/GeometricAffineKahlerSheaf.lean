@@ -176,7 +176,7 @@ theorem differentialToTilde_D (U : (Opens (PrimeSpectrum.Top A))ᵒᵖ)
     (s : AffineSections A U.unop) :
     (differentialToTilde (A := A)).val.app U ((affineUniversalDifferential A).d s) =
       (tildeDerivation (A := A)).d s :=
-  PresheafOfModules.Derivation.congr_d
+  PresheafOfModulesOfCommRing.Derivation.congr_d
     (differentialLift_fac (Spec.structureSheaf A) (affineCoefficient A) _ tildeDerivation) s
 
 def globalDifferentialMap : ModuleCat.of A (KahlerModule (A := A)) ⟶

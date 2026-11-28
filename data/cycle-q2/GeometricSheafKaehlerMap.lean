@@ -25,7 +25,7 @@ open CategoryTheory Opposite TopologicalSpace
 variable {X : TopCat.{0}} (R : X.Sheaf CommRingCat.{0})
   (c : ℂ →+* R.obj.obj (op ⊤))
   (M : SheafOfModules.{0} (ringSheaf R))
-  (d : M.val.Derivation' (coefficientMap R c))
+  (d : PresheafOfModulesOfCommRing.Derivation' M.val (coefficientMap R c))
   (O : Opens X) {A : Type} [CommRing A] [Algebra ℂ A]
   (f : A →+* R.obj.obj (op O))
   (hf : ∀ z : ℂ, f (algebraMap ℂ A z) = coefficientOn R c O z)
@@ -134,8 +134,8 @@ theorem sectionLift_restriction (P : Opens X) (hPO : P ≤ O)
   | smul a x _ hx =>
       rw [sectionLift_smul, sectionLift_smul, M.val.map_smul]
       change R.obj.map (homOfLE hPO).op (f a) •
-        M.val.map (homOfLE hPO).op (sectionLift R c M d O f hf x) = _
-      rw [hfg, hx]
+        M.val.restrictₛₗ (homOfLE hPO).op (sectionLift R c M d O f hf x) = _
+      rw [hfg, PresheafOfModules.restrictₛₗ_apply, hx]
 
 /-- Changing affine coordinates before the lift agrees with composing the
 actual ring maps. The equality holds on all Kähler forms. -/

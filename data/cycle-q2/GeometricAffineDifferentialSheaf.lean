@@ -115,7 +115,7 @@ def sectionDerivativeAddHom (e : KaehlerDifferential ℂ A ≃ₗ[A] A)
 /-- The resulting derivation on the actual structure sheaf uses every open,
 not just the selected coordinate or denominator charts. -/
 def structureSheafDerivation (e : KaehlerDifferential ℂ A ≃ₗ[A] A) :
-    (SheafOfModules.unit (ringSheaf (Spec.structureSheaf A))).val.Derivation'
+    PresheafOfModulesOfCommRing.Derivation' (SheafOfModules.unit (ringSheaf (Spec.structureSheaf A))).val
       (coefficientMap (Spec.structureSheaf A)
         ((algebraMap A (AffineSections (⊤ : Opens (PrimeSpectrum.Top A)))).comp
           (algebraMap ℂ A))) where
@@ -180,7 +180,7 @@ theorem affineCoefficient_structureMorphism :
 abbrev AffineModule := SheafOfModules.{0} (ringSheaf (Spec.structureSheaf A))
 
 abbrev AffineDerivation (M : AffineModule A) :=
-  M.val.Derivation' (coefficientMap (Spec.structureSheaf A) (affineCoefficient A))
+  PresheafOfModulesOfCommRing.Derivation' M.val (coefficientMap (Spec.structureSheaf A) (affineCoefficient A))
 
 abbrev AffineSections (U : Opens (PrimeSpectrum.Top A)) :=
   (Spec.structureSheaf A).obj.obj (op U)
@@ -309,13 +309,13 @@ omit [Algebra ℂ A] in
 theorem unitMapFromGlobal_apply (M : AffineModule A) (m : M.val.obj (op ⊤))
     (U : (Opens (PrimeSpectrum.Top A))ᵒᵖ) (a : AffineSections A U.unop) :
     (unitMapFromGlobal M m).val.app U a =
-      a • M.val.map (homOfLE (show U.unop ≤ ⊤ from le_top)).op m := rfl
+      a • M.val.restrictₛₗ (homOfLE (show U.unop ≤ ⊤ from le_top)).op m := rfl
 
 omit [Algebra ℂ A] in
 theorem unitMapFromGlobal_top (M : AffineModule A) (m : M.val.obj (op ⊤))
     (a : AffineSections A ⊤) :
     (unitMapFromGlobal M m).val.app (op ⊤) a = a • m := by
-  rw [unitMapFromGlobal_apply]
+  rw [unitMapFromGlobal_apply, PresheafOfModules.restrictₛₗ_apply]
   have hm : M.val.map (homOfLE (show (⊤ : Opens (PrimeSpectrum.Top A)) ≤ ⊤
       from le_top)).op m = m := by
     change M.val.presheaf.map (𝟙 (op ⊤)) m = m
@@ -351,7 +351,7 @@ def coefficientSheafMap (d : AffineDerivation A (affineStructureModule A)) :
 theorem coefficientSheafMap_D (d : AffineDerivation A (affineStructureModule A))
     (U : (Opens (PrimeSpectrum.Top A))ᵒᵖ) (a : AffineSections A U.unop) :
     (coefficientSheafMap d).val.app U ((affineUniversalDifferential A).d a) = d.d a :=
-  PresheafOfModules.Derivation.congr_d
+  PresheafOfModulesOfCommRing.Derivation.congr_d
     (differentialLift_fac (Spec.structureSheaf A) (affineCoefficient A)
       (affineStructureModule A) d) a
 
@@ -405,7 +405,7 @@ theorem frameSheafMap_coefficientSheafMap :
   intro a
   change (coefficientSheafMap d).val.app U
       ((unitMapFromGlobal (affineDifferentialSheaf A) (globalFrame e)).val.app U a) = a
-  rw [unitMapFromGlobal_apply, map_smul]
+  rw [unitMapFromGlobal_apply, map_smul, PresheafOfModules.restrictₛₗ_apply]
   rw [PresheafOfModules.naturality_apply, coefficientSheafMap_globalFrame e d hd]
   let b : AffineSections A U.unop := a
   change b * (Spec.structureSheaf A).obj.map
@@ -600,7 +600,7 @@ theorem affineDifferentialIso_hom_D_section (e : KaehlerDifferential ℂ A ≃�
 theorem affineDifferentialIso_inv_apply (e : KaehlerDifferential ℂ A ≃ₗ[A] A)
     (U : (Opens (PrimeSpectrum.Top A))ᵒᵖ) (a : AffineSections A U.unop) :
     (affineDifferentialIso e).inv.val.app U a =
-      a • (affineDifferentialSheaf A).val.map
+      a • (affineDifferentialSheaf A).val.restrictₛₗ
         (homOfLE (show U.unop ≤ ⊤ from le_top)).op (globalFrame e) :=
   unitMapFromGlobal_apply (affineDifferentialSheaf A) (globalFrame e) U a
 
@@ -609,9 +609,10 @@ of the affine frame. This is a consequence of the constructed sheaf isomorphism.
 theorem section_reconstruction (e : KaehlerDifferential ℂ A ≃ₗ[A] A)
     (U : (Opens (PrimeSpectrum.Top A))ᵒᵖ)
     (ω : (affineDifferentialSheaf A).val.obj U) :
-    ω = ((affineDifferentialIso e).hom.val.app U ω : AffineSections A U.unop) •
-      (affineDifferentialSheaf A).val.map
-        (homOfLE (show U.unop ≤ ⊤ from le_top)).op (globalFrame e) := by
+    ω = SMul.smul (M := AffineSections A U.unop) (α := (affineDifferentialSheaf A).val.obj U)
+      ((affineDifferentialIso e).hom.val.app U ω)
+      ((affineDifferentialSheaf A).val.restrictₛₗ
+        (homOfLE (show U.unop ≤ ⊤ from le_top)).op (globalFrame e)) := by
   have h := congrArg (fun f : affineDifferentialSheaf A ⟶ affineDifferentialSheaf A =>
     f.val.app U ω) (affineDifferentialIso e).hom_inv_id
   change (affineDifferentialIso e).inv.val.app U

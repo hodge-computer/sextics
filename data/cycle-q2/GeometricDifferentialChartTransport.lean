@@ -118,7 +118,7 @@ theorem chartCoefficientMap_D (V : Over U) (s : Γ(X, V.left)) :
     (chartCoefficientMap e f h frame).val.app (op V)
         ((universalDifferential X.sheaf (schemeCoefficient f)).d (X := op V.left) s) =
       (chartCoefficientDerivation e f h frame).d (X := op V) s :=
-  PresheafOfModules.Derivation.congr_d
+  PresheafOfModulesOfCommRing.Derivation.congr_d
     (restrictedLift_fac X.sheaf (schemeCoefficient f) U
       (ChartStructureModule (X := X) (U := U)) (chartCoefficientDerivation e f h frame)) s
 
@@ -141,7 +141,7 @@ def unitMapFromChart (M : ChartModule (X := X) (U := U)) (m : M.val.obj (op (cha
 
 theorem unitMapFromChart_apply (M : ChartModule (X := X) (U := U))
     (m : M.val.obj (op (chartTop U))) (V : (Over U)ᵒᵖ) (a : Γ(X, V.unop.left)) :
-    (unitMapFromChart M m).val.app V a = a • M.val.map (toChartTop V.unop).op m := rfl
+    (unitMapFromChart M m).val.app V a = a • M.val.restrictₛₗ (toChartTop V.unop).op m := rfl
 
 theorem unitMapFromChart_top (M : ChartModule (X := X) (U := U))
     (m : M.val.obj (op (chartTop U))) (a : Γ(X, U)) :
@@ -200,7 +200,7 @@ theorem chartFrameMap_coefficientMap :
   intro a
   change (chartCoefficientMap e f h frame).val.app V
     ((unitMapFromChart (ChartDifferentialModule f) (chartFrameSection e f h frame)).val.app V a) = a
-  rw [unitMapFromChart_apply, map_smul, PresheafOfModules.naturality_apply,
+  rw [unitMapFromChart_apply, map_smul, PresheafOfModules.restrictₛₗ_apply, PresheafOfModules.naturality_apply,
     chartCoefficientMap_frameSection]
   change (show Γ(X, V.unop.left) from a) * X.presheaf.map V.unop.hom.op (1 : Γ(X, U)) = a
   rw [map_one, mul_one]
