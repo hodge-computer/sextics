@@ -36,6 +36,31 @@ variable {S : Type} [CommRing S] [Algebra ℂ S]
 /-- The coefficient of ε in the split oriented volume on a weight-one chart. -/
 def chartThreeForm (i : Fin 4) := chartCoefficient i • orientedVolume i
 
+
+section Marked
+open CycleQ2LiteralThreefoldVolumeVariation CycleQ2LiteralThreefoldChartVolume
+  CycleQ2LiteralAbelJacobiEquations MarkedSpread
+
+/-- The oriented degree-three vertex of the varying test on its marked chart. -/
+def familyChartThreeForm (i : Fin 4) :=
+  let ψ := RelativeTaylor.quotientMap (familyEquation i) (seedF i) (seedWeights i)
+  ψ (familyDivergence i) • ((-1 : FamilyChart i)^i.val • familyChartVolume i)
+
+/-- Base change carries the actual vertex, with its projective orientation,
+to the vertex used in the original marked Čech–de Rham test. -/
+theorem familyChartThreeForm_seed (i : Fin 4) :
+    familyExteriorSpecialization i 3 (familyChartThreeForm i) = chartThreeForm i := by
+  obtain ⟨V, hV⟩ := exists_representatives i
+  obtain ⟨H, hH⟩ := exists_multiplier hV
+  have he : seedRestriction i (familyDivergence i) = chartCoefficient i :=
+    (familyDivergence_seed i V H hV hH).trans (chartCoefficient_spec V H hV hH)
+  rw [familyChartThreeForm, map_smulₛₗ, map_smulₛₗ, familyChartVolume_seed, map_pow, map_neg, map_one]
+  change seedRestriction i (familyDivergence i) •
+    ((-1 : T i)^i.val • chartVolume i) = chartCoefficient i • ((-1 : T i)^i.val • chartVolume i)
+  rw [he]
+
+end Marked
+
 private theorem sign_variation (b : Basis (Fin 3) S (OneForms S)) (n : ℕ) (w : JetForms S 3) :
     firstVariation b ((-1 : Jet S)^n • w) = (-1 : S)^n • firstVariation b w := by
   have he : (-1 : Jet S)^n = algebraMap S (Jet S) ((-1 : S)^n) := by simp
@@ -153,3 +178,5 @@ end CycleQ2LiteralThreefoldDeformedCocycle
 end
 
 #print axioms CycleQ2LiteralThreefoldDeformedCocycle.pair_patch
+
+#print axioms CycleQ2LiteralThreefoldDeformedCocycle.familyChartThreeForm_seed

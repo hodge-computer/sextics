@@ -339,6 +339,16 @@ abbrev ClosedChart := Loc F f c ⧸ equationIdeal F f c
 abbrev quotientMap := Ideal.Quotient.mk (equationIdeal F f c)
 abbrev basePoint : MvPolynomial Index R →+* ClosedChart F f c := (quotientMap F f c).comp (algebraMap _ (Loc F f c))
 
+def basePointAlg : MvPolynomial Index R →ₐ[R] ClosedChart F f c where
+  toRingHom := basePoint F f c
+  commutes' _ := rfl
+
+@[simp] theorem basePointAlg_apply (p : MvPolynomial Index R) :
+    basePointAlg F f c p = basePoint F f c p := rfl
+
+theorem basePoint_equation : basePoint F f c F = 0 :=
+  Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_singleton _))
+
 /-- The actual map to dual numbers over the principal open of the varying hypersurface. -/
 def chartTaylor : MvPolynomial Index R →ₐ[R] TrivSqZeroExt (ClosedChart F f c) (ClosedChart F f c) where
   toFun p := (basePoint F f c p, quotientMap F f c (liftD F f B c p))
@@ -375,6 +385,36 @@ theorem chartTaylor_equation :
     rw [liftD_on_F, zero_mul, one_mul, zero_add]
     rfl
 
+/-- The lifted Bézout numerator divided by the gradient pairing, on the varying hypersurface. -/
+def closedWeight (a : Index) : ClosedChart F f c :=
+  quotientMap F f c (liftD F f 1 c (X a))
+
+theorem closedWeight_eq (a : Index) :
+    closedWeight F f c a =
+      basePoint F f c (RelativeLift.numerator (R := R) f 1 c a) *
+        quotientMap F f c (IsLocalization.Away.invSelf (RelativeLift.denominator F f c)) := by
+  rw [closedWeight, RelativeLift.liftD_coordinate, map_mul]
+  rfl
+
+theorem closedWeight_pairing :
+    ∑ a, closedWeight F f c a * basePoint F f c (pderiv a F) = 1 := by
+  let π := basePoint F f c
+  let u := quotientMap F f c (IsLocalization.Away.invSelf (RelativeLift.denominator F f c))
+  have hu : π (RelativeLift.denominator F f c) * u = 1 := by
+    exact ((map_mul (quotientMap F f c) _ _).symm.trans
+      (congrArg (quotientMap F f c) (IsLocalization.Away.mul_invSelf (S := Loc F f c)
+        (RelativeLift.denominator F f c)))).trans (map_one _)
+  calc
+    _ = (∑ a, π (RelativeLift.numerator (R := R) f 1 c a * pderiv a F)) * u := by
+      rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro a _
+      rw [closedWeight_eq, map_mul]
+      exact mul_right_comm _ _ _
+    _ = π (RelativeLift.denominator F f c) * u := by
+      rw [← map_sum, RelativeLift.numerator_pairing, map_one, one_mul]
+    _ = 1 := hu
+
 variable (σ : R →ₐ[ℂ] ℂ) (hf : map σ.toRingHom F = f)
   (hc : ∑ a, c a * RelativeLift.q f (pderiv a f) = 1)
 
@@ -400,6 +440,16 @@ theorem chartTaylor_seed_snd (p : MvPolynomial Index R) :
       (∑ a, (RelativeLift.q f B * c a) • ((Algebra.ofId RelativeLift.P (RelativeLift.T f)).toLinearMap.compDer (pderiv a)))
         (map σ.toRingHom p) :=
   liftD_seed_derivation σ F f B c hf hc p
+
+theorem evalClosed_basePoint (p : MvPolynomial Index R) :
+    evalClosed F f c σ hf hc (basePoint F f c p) = RelativeLift.q f (map σ.toRingHom p) :=
+  chartTaylor_seed_fst F f 1 c σ hf hc p
+
+theorem closedWeight_seed (a : Index) : evalClosed F f c σ hf hc (closedWeight F f c a) = c a := by
+  classical
+  change evalLoc σ F f c hf hc (liftD F f 1 c (X a)) = _
+  rw [RelativeLift.liftD_seed]
+  simp [pderiv_X, Pi.single_apply, apply_ite]
 
 end RelativeTaylor
 
@@ -481,6 +531,36 @@ theorem familyTaylor_equation (i : Fin 4) :
 abbrev closedSeedMap (i : Fin 4) :=
   RelativeTaylor.evalClosed (familyEquation i) (seedF i) (bezout i).choose seedAlgHom
     (equation_seed i) (bezout i).choose_spec
+
+abbrev familyBasePoint (i : Fin 4) : ChartPolynomial ParameterAlgebra →+* FamilyChart i :=
+  RelativeTaylor.basePoint (familyEquation i) (seedF i) (seedWeights i)
+
+abbrev familyBasePointAlg (i : Fin 4) : ChartPolynomial ParameterAlgebra →ₐ[ParameterAlgebra] FamilyChart i :=
+  RelativeTaylor.basePointAlg (familyEquation i) (seedF i) (seedWeights i)
+
+@[simp] theorem familyBasePointAlg_apply (i : Fin 4) (p : ChartPolynomial ParameterAlgebra) :
+    familyBasePointAlg i p = familyBasePoint i p := rfl
+
+theorem familyBasePoint_equation (i : Fin 4) : familyBasePoint i (familyEquation i) = 0 :=
+  RelativeTaylor.basePoint_equation (familyEquation i) (seedF i) (seedWeights i)
+
+/-- The four normalized weights on the actual marked hypersurface chart. -/
+abbrev familyWeight (i : Fin 4) : Index → FamilyChart i :=
+  RelativeTaylor.closedWeight (familyEquation i) (seedF i) (seedWeights i)
+
+theorem familyWeight_pairing (i : Fin 4) :
+    ∑ a, familyWeight i a * familyBasePoint i (pderiv a (familyEquation i)) = 1 :=
+  RelativeTaylor.closedWeight_pairing (familyEquation i) (seedF i) (seedWeights i)
+
+theorem closedSeedMap_basePoint (i : Fin 4) (p : ChartPolynomial ParameterAlgebra) :
+    closedSeedMap i (familyBasePoint i p) = q i (MvPolynomial.map seedMap p) :=
+  RelativeTaylor.evalClosed_basePoint (familyEquation i) (seedF i) (seedWeights i) seedAlgHom
+    (equation_seed i) (seedWeights_identity i) p
+
+theorem familyWeight_seed (i : Fin 4) (a : Index) :
+    closedSeedMap i (familyWeight i a) = seedWeights i a :=
+  RelativeTaylor.closedWeight_seed (familyEquation i) (seedF i) (seedWeights i) seedAlgHom
+    (equation_seed i) (seedWeights_identity i) a
 
 /-- Both coordinates of the relative first-order point specialize to the
 coordinates of the canonical marked lift. -/
