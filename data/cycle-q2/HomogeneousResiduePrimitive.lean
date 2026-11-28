@@ -964,7 +964,7 @@ theorem normalize_pole_order
         (fun i => c i / (polynomialMap n F)^2) = a / (polynomialMap n F)^3 + t := by
   have hf := polynomialMap_ne_zero hF0
   induction m using Nat.strong_induction_on generalizing b with
-  | h m ih =>
+  | ind m ih =>
     by_cases hm : m ≤ 2
     · refine ⟨fun i => b i * (polynomialMap n F)^(2 - m),
         (fun i => (hb i).mul ((regular_polynomial F F).pow _)), ?_⟩
@@ -1038,7 +1038,6 @@ the residue primitive and regularity of its lifts along the hypersurface.
 -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
 set_option linter.unusedSectionVars false
 
 namespace CycleQ2ResidueClosure
@@ -1213,8 +1212,6 @@ regularity. Existence of the residue primitive is deliberately not asserted.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
 noncomputable section
 
 namespace CycleQ2ActualResidueClosure
@@ -1428,7 +1425,6 @@ to these rings, with all its hypotheses proved for the exact protected F.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 namespace CycleQ2Hypersurface
@@ -1590,7 +1586,6 @@ The representative-choice map is proved independent by cross multiplication.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 namespace CycleQ2Residue
@@ -1896,8 +1891,6 @@ the protected HasCertificate theorem follows.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
 noncomputable section
 
 namespace CycleQ2ProtectedResidueClosure

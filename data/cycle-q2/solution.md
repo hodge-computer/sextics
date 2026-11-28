@@ -1,5 +1,13 @@
 # A nonconstructive geometric route for cycle-q2
 
+## Lean 4.36 verification of the residue-to-certificate implication
+
+On 28 November 2026, Lean 4.36 compiled the protected target generated from upstream commit `d22d255` and all four proposal modules used by the implication from an exact residue to a certificate. Independent kernel replay with `leanchecker` passed for each module. The axiom report for `CycleQ2AffineExactness.protected_certificate_of_exact_residueSourceForm` lists `propext`, `Classical.choice` and `Quot.sound`. [Affine residue and certificate implication](AffineChartResiduePrimitive.lean)
+
+The Fermat Jacobian coefficient and normal-form calculations also compiled and passed independent kernel replay with Lean 4.36. [Fermat Jacobian forms](FermatJacobianHiggsForms.lean)
+
+The implication still requires a rational primitive of the protected residue. The admission in [Solution.lean](Solution.lean) remains open.
+
 ## Continuation: generic top trace, finite pencils, and the full product cover
 
 **Status, 22 November 2026, seventh checkpoint.** This continuation

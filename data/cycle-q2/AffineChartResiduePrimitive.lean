@@ -225,7 +225,6 @@ common denominator, with the exact numerator degree obtained by X0^7.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 namespace CycleQ2AffineClearing
@@ -344,8 +343,6 @@ theorem affineF_not_isUnit : ¬ IsUnit affineF := by
     have h5 : Fin.cases (1 : AmbientPoly 4) X (5 : Fin 6) = X (4 : Fin 5) := rfl
     norm_num [ev, affineF, dehomogenize, HodgeSubmission.F,
       Complex.I_sq, h1, h2, h3, h4, h5]
-    dsimp
-    norm_num [pow_succ, Complex.I_sq]
   have hu := h.map ev
   rw [he] at hu
   exact not_isUnit_zero hu
@@ -384,7 +381,6 @@ section
 /-! Exact algebraic geometry of the protected X0=1 chart. -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 namespace CycleQ2AffineGeometry
@@ -456,20 +452,12 @@ def testPoint : AmbientPoly 4 →+* ℂ :=
 theorem testPoint_F : testPoint affineF = 0 := by
   rw [affineF_formula]
   norm_num [testPoint, pow_succ, Complex.I_sq]
-  dsimp
-  ring
 
 theorem testPoint_normal : testPoint (pderiv (0 : Fin 5) affineF) = 6 * Complex.I := by
   rw [affineF_formula]
   norm_num [testPoint, Pi.single_apply, Fin.ext_iff, pow_succ, Complex.I_sq]
-  dsimp
   ring_nf
   norm_num [Complex.I_sq]
-  have hI5 : Complex.I^5 = Complex.I := by
-    calc
-      Complex.I^5 = (Complex.I^2)^2 * Complex.I := by ring
-      _ = Complex.I := by norm_num [Complex.I_sq]
-  rw [hI5]
   ring
 
 theorem affineF_not_dvd_normal : ¬ affineF ∣ pderiv (0 : Fin 5) affineF := by
@@ -509,7 +497,6 @@ not postulated or inferred merely from homogeneity or Hodge type.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 namespace CycleQ2AffineCertificate
@@ -705,7 +692,6 @@ fraction-field extension, with all hypotheses proved for this exact equation.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 namespace CycleQ2AffineHypersurface
@@ -840,7 +826,6 @@ The representative-choice map is proved independent by cross multiplication.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 noncomputable section
 
 namespace CycleQ2AffineResidue
@@ -1146,8 +1131,6 @@ primitive; that geometric existence statement is not asserted here.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
 noncomputable section
 
 namespace CycleQ2AffineResidueClosure
@@ -1348,8 +1331,6 @@ primitive-existence hypothesis is used.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
 noncomputable section
 
 namespace CycleQ2AffineDifferentials
@@ -1551,8 +1532,6 @@ already defined residue equation. It asserts no geometric vanishing.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
 noncomputable section
 
 namespace CycleQ2AffineExterior
@@ -1802,8 +1781,6 @@ without appearing explicitly as a hypothesis in the final implication.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
 noncomputable section
 
 namespace CycleQ2AffineExactness

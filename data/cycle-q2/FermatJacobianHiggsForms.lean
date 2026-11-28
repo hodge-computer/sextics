@@ -439,13 +439,13 @@ def bounded : Set Exp := {d | ∀ i, d i ≤ socle i}
 abbrev BoundedExp := bounded
 
 theorem bounded_coeff_zero_of_mem {p : Poly} (hp : p ∈ jacobianIdeal)
-    {d : Exp} (hd : d ∈ bounded) : coeff d p = 0 := by
+    {d : Exp} (hd : d ∈ bounded) : p.coeff d = 0 := by
   by_contra hc
   obtain ⟨i, hi⟩ := (mem_jacobianIdeal_iff p).mp hp d (mem_support_iff.mpr hc)
   exact (not_lt_of_ge (hd i)) hi
 
 theorem mem_jacobianIdeal_iff_bounded_coeff_zero (p : Poly) :
-    p ∈ jacobianIdeal ↔ ∀ d ∈ bounded, coeff d p = 0 := by
+    p ∈ jacobianIdeal ↔ ∀ d ∈ bounded, p.coeff d = 0 := by
   constructor
   · exact fun hp d hd => bounded_coeff_zero_of_mem hp hd
   · intro hp
@@ -467,13 +467,13 @@ def quotientCoeff (d : BoundedExp) : JacobianRing →ₗ[ℂ] ℂ :=
     exact bounded_coeff_zero_of_mem hp d.property)
 
 @[simp] theorem quotientCoeff_mk (d : BoundedExp) (p : Poly) :
-    quotientCoeff d (quotientMap p) = coeff d.val p := rfl
+    quotientCoeff d (quotientMap p) = p.coeff d.val := rfl
 
 def socleTrace : JacobianRing →ₗ[ℂ] ℂ :=
   quotientCoeff ⟨exponent socle, fun _ => le_rfl⟩
 
 @[simp] theorem socleTrace_mk (p : Poly) :
-    socleTrace (quotientMap p) = coeff (exponent socle) p := rfl
+    socleTrace (quotientMap p) = p.coeff (exponent socle) := rfl
 
 def monomialClass (a : Fin 5 → ℕ) : JacobianRing :=
   quotientMap (monomial (exponent a) 1)
@@ -539,7 +539,7 @@ def normalForm : Poly →ₗ[ℂ] (BoundedExp →₀ ℂ) :=
     (MvPolynomial.basisMonomials (Fin 5) ℂ).repr.toLinearMap
 
 @[simp] theorem normalForm_apply (p : Poly) (d : BoundedExp) :
-    normalForm p d = coeff d.val p := rfl
+    normalForm p d = p.coeff d.val := rfl
 
 theorem normalForm_surjective : Function.Surjective normalForm := by
   classical
@@ -554,7 +554,7 @@ theorem normalForm_ker :
     LinearMap.ker normalForm = jacobianIdeal.restrictScalars ℂ := by
   ext p
   rw [LinearMap.mem_ker, Finsupp.ext_iff]
-  change (∀ d : BoundedExp, coeff d.val p = 0) ↔ p ∈ jacobianIdeal
+  change (∀ d : BoundedExp, p.coeff d.val = 0) ↔ p ∈ jacobianIdeal
   rw [mem_jacobianIdeal_iff_bounded_coeff_zero]
   exact Subtype.forall
 
