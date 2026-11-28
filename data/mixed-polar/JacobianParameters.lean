@@ -4,12 +4,11 @@ import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
 
 /-! Independent complex parameters and their extended derivations.
 Uses the shared localization and finite-extension derivation constructions.
-Adapted from the accepted cyclic and transitive constructions of hodgepodgeconjecture and fqlx; this mixed-polar specialization was prepared for benediamond with OpenAI Codex assistance. -/
+Adapted from the accepted constructions of fqlx and hodgepodgeconjecture.
+Prepared for benediamond with OpenAI Codex assistance. -/
 noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 100000
-namespace CycleJacobianParameters
-open HoldoutConstruction CycleJacobianIncidence CycleJacobianLifting CycleJacobianFamily Polynomial
+namespace MixedPolarJacobianParameters
+open HoldoutConstruction MixedPolarJacobianIncidence MixedPolarJacobianLifting MixedPolarJacobianFamily Polynomial
 local instance : Algebra ℤ ComplexParameterField := Ring.toIntAlgebra _
 local instance : Algebra ℤ CoefficientField := Ring.toIntAlgebra _
 
@@ -44,7 +43,9 @@ def coefficientDerivation (i : Fin 4) : Derivation ℤ CoefficientField Coeffici
 lemma coefficientDerivation_parameterMap (i : Fin 4) (p : ComplexParameterRing) :
     coefficientDerivation i (parameterMap p)=parameterMap (integerPartial i p) := by
   simp only [parameterMap,RingHom.comp_apply,coefficientDerivation,extendFiniteDerivation_apply,
-    parameterDerivation,extendRingDerivation_apply]
+    parameterDerivation]
+  exact congrArg _ (extendRingDerivation_apply (L := ComplexParameterField)
+    (integerPartial (R := ℂ) i) p)
 lemma coefficientDerivation_parameter (i j : Fin 4) :
     coefficientDerivation i (scalarParameter j)=if j=i then 1 else 0 := by
   rw [← parameterMap_X,coefficientDerivation_parameterMap]
@@ -87,4 +88,4 @@ lemma polynomialDerivations_commute (i j : Fin 5) :
 
 #print axioms parameterMap_injective
 #print axioms coefficientDerivations_commute
-end CycleJacobianParameters
+end MixedPolarJacobianParameters

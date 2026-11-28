@@ -13,7 +13,7 @@ parameter value; they require no parameter derivation on the specialized
 function field.
 
 Extracted from `hodgepodgeconjecture`'s accepted cyclic cubic construction,
-`data/cycle-three/CubicJetCalculus.lean` (PR #165). Its polynomial chain rule
+`data/cycle-three/CubicJetCalculus.lean`. Its polynomial chain rule
 extends the construction of `fqlx` and the Hodge Computer collaborators.
 The original construction and this extraction acknowledge OpenAI Codex
 assistance. Cubic-family equations and their nonvanishing proofs remain
@@ -128,6 +128,10 @@ section Jets
 variable {K : Type*} [Field K]
 abbrev Jet := TrivSqZeroExt K K
 open TrivSqZeroExt
+
+/-- A pair read as a jet is its value plus its first-order part. -/
+lemma jet_mk (r m : K) : (r,m)=(inl r+inr m : Jet (K:=K)) :=
+  TrivSqZeroExt.ext (add_zero r).symm (zero_add m).symm
 
 @[simp] lemma fst_numeral (n : ℕ) [n.AtLeastTwo] :
     (ofNat(n) : Jet (K:=K)).fst=(ofNat(n) : K) := rfl

@@ -1,4 +1,4 @@
-/- Adapted for the instance `one-reflection-y2-sector` from the accepted holdout proof by `fqlx` (hodge-computer/sextics PR #128, prepared with OpenAI ChatGPT assistance); the target-specific source, companion and trace data are replaced, all other modules are unchanged. Adaptation prepared with Claude Code assistance for `DiamondJM`. -/
+/- Adapted for the instance `one-reflection-y2-sector` from the accepted holdout proof by `fqlx` (prepared with OpenAI ChatGPT assistance); the target-specific source, companion and trace data are replaced, all other modules are unchanged. Adaptation prepared with Claude Code assistance for `DiamondJM`. -/
 import HodgeComputer.Constructions.HoldoutCover.FiniteResidueClearing
 import Proposal.HomogeneousCertificate
 import Proposal.PhysicalDerivations
@@ -109,15 +109,15 @@ theorem holdout_hasCertificate_of_cover_residue
       (physical_normal_source_trace E hE physicalNormalSource
         physicalCompanionNormalSource) heq
   apply holdout_hasCertificate_of_normalized D (Fin.cases N₀ N) Q hlegal
-  · set_option backward.isDefEq.respectTransparency false in
-    simpa only [HodgeTestbed.directional, Fin.sum_univ_succ,
+  · simp only [HodgeTestbed.directional, Fin.sum_univ_succ,
       Fin.cases_zero, Fin.cases_succ, integerPartial, Derivation.restrictScalars_apply,
-      Derivation.coeFn_coe, mul_comm] using hnormal
-  · set_option backward.isDefEq.respectTransparency false in
-    simpa only [HodgeTestbed.divergenceNumerator, HodgeTestbed.divergence,
+      Derivation.coeFn_coe, mul_comm] at hnormal ⊢
+    exact hnormal
+  · simp only [HodgeTestbed.divergenceNumerator, HodgeTestbed.divergence,
       HodgeTestbed.directional, residueDivNum, Fin.sum_univ_succ,
       Fin.cases_zero, Fin.cases_succ, integerPartial, Derivation.restrictScalars_apply,
-      Derivation.coeFn_coe, mul_comm] using hdiv
+      Derivation.coeFn_coe, mul_comm] at hdiv ⊢
+    exact hdiv
 
 end HoldoutConstruction
 

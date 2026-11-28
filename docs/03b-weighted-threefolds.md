@@ -1,6 +1,6 @@
 # 3B. Weighted threefolds and two-reflection sextics
 
-[Previous: split sextics and K3 correspondences](#technical-information/split-and-k3) · [Contents](#technical-information/introduction) · [Next: quadratic nets and pair correspondences](#technical-information/quadratic-nets)
+[Previous: split sextics and K3 correspondences](03a-split-and-k3.md) · [Contents](README.md) · [Next: quadratic nets and pair correspondences](03c-quadratic-nets.md)
 
 A smooth even sextic with one additional reflection in an \(X\)-coordinate and one in a \(Y\)-coordinate has its entire invariant fourth cohomology supported on a divisor. The individual reflection quotients are Fano and supply the sectors where either reflection acts positively. The remaining simultaneous negative sector comes from a family of weighted Calabi–Yau threefolds. This chapter proves the required threefold theorem and the passage from its fibers to the fourfold.
 
@@ -138,7 +138,7 @@ Q_2(1,r,t,st)=0,\qquad
 (A+B)(1,r,t,st)=0,\qquad u=-Q_1(1,r,t,st).
 \]
 
-There are 27 equations in the 26 parameters and \(t\), over \(\mathbb C(r,s)\). Dominance, rather than this equation count alone, makes the resulting component generically finite; in characteristic zero it is generically étale. This supplies a finite algebraic moving-point field for the differential and trace constructions of [Chapter 2, §2.8](#technical-information/explicit-constructions). The closed forms needed there come from the next section.
+There are 27 equations in the 26 parameters and \(t\), over \(\mathbb C(r,s)\). Dominance, rather than this equation count alone, makes the resulting component generically finite; in characteristic zero it is generically étale. This supplies a finite algebraic moving-point field for the differential and trace constructions of [Chapter 2, §2.8](02-explicit-constructions.md). The closed forms needed there come from the next section.
 
 ## 3B.3 Normal obstructions and residue forms
 
@@ -319,7 +319,7 @@ g_2&=\frac{H(S_x,Q_x,T_0,Q_y)-H(S_x,Q_x,T_0,V_0)}{Q_y-V_0}.
 
 The two divided differences are polynomials, of weighted degree four. These forms satisfy \(G=f_1g_1+f_2g_2+A^2-B^2\) over the number field, with the required characters. The equation \(G\) itself remains the displayed rational polynomial.
 
-The exact verifier `scripts/verify-norm-contact-span.py`, in the repository's [reproduction scripts](https://github.com/hodge-computer/sextics/tree/main/scripts), reconstructs this presentation, its coefficient matrices, tangent direction and formal coefficients from the defining equations. It reads no witness data. It uses lexicographically ordered weighted monomials and exact arithmetic in \(\mathbb F_{37}\). Run it with Python and NumPy:
+The exact verifier [`scripts/verify-norm-contact-span.py`](../scripts/verify-norm-contact-span.py) reconstructs this presentation, its coefficient matrices, tangent direction and formal coefficients from the defining equations. It reads no witness data. It uses lexicographically ordered weighted monomials and exact arithmetic in \(\mathbb F_{37}\). Run it with Python and NumPy:
 
 ```sh
 python3 scripts/verify-norm-contact-span.py
@@ -375,7 +375,7 @@ For every member of \(\mathcal U\), each selected presentation lies on an actual
 
 ## 3B.6 Supported projectors and specialization
 
-To apply the supported-projector specialization lemma of [Chapter 3, §3.6](#technical-information/geometric-support), we first produce the required cycle on the square of a divisor. The anti-projector acts on the single primitive degree \(H^3(T)^-\), and the preceding curve correspondences surject onto that degree on a nonempty Zariski open of the parameter space. Its transpose supplies the polarization adjoint.
+To apply the supported-projector specialization lemma of [Chapter 3, §3.6](03-geometric-support.md), we first produce the required cycle on the square of a divisor. The anti-projector acts on the single primitive degree \(H^3(T)^-\), and the preceding curve correspondences surject onto that degree on a nonempty Zariski open of the parameter space. Its transpose supplies the polarization adjoint.
 
 In this case, replace \(\Gamma\) by \(P^-\circ\Gamma\), choose a \(\sigma\)-stable divisor \(D\) containing its image, and set \(S=\Gamma\circ{}^t\Gamma\). The polarization on \(H^1(\Lambda)(-1)\) and the primitive polarization on \(H^3(T)\) make \({}^t\Gamma\) the adjoint up to a fixed nonzero sign. Surjectivity makes \(S|_{H^3(T)^-}\) invertible. On all other cohomology it is zero. If its rational characteristic polynomial is \(t^m+a_{m-1}t^{m-1}+\cdots+a_0\), then \(a_0\ne0\) and
 
@@ -401,7 +401,7 @@ r_s:s\mapsto-s,\qquad r_t:t\mapsto-t.
 
 Then \(H^4(X,\mathbb Q)^\tau\subset N^1H^4(X,\mathbb Q)\).
 
-**Proof.** The reflection theorem of [§3.3](#technical-information/geometric-support/33-reflection-quotients) supports \(H^4(X)^{r_s=+}\) and \(H^4(X)^{r_t=+}\): each quotient is a smooth Fano sextic in \(\mathbb P(1^5,2)\). Its weighted vertex is absent because the relevant pure sixth-power coefficient is nonzero; otherwise the corresponding coordinate-axis point would be singular on \(X\). The branch divisor is smooth and the quotient action is a reflection in its normal direction.
+**Proof.** The reflection theorem of [§3.3](03-geometric-support.md#33-reflection-quotients) supports \(H^4(X)^{r_s=+}\) and \(H^4(X)^{r_t=+}\): each quotient is a smooth Fano sextic in \(\mathbb P(1^5,2)\). Its weighted vertex is absent because the relevant pure sixth-power coefficient is nonzero; otherwise the corresponding coordinate-axis point would be singular on \(X\). The branch divisor is smooth and the quotient action is a reflection in its normal direction.
 
 It remains to support the simultaneous character
 
@@ -435,7 +435,7 @@ h_6(x)+w h_4(x,\lambda)+w^2h_2(x,\lambda)+w^3h_0(\lambda)=0
 
 Each core coefficient is invariant under \(\sigma\). The binary restriction \(F(0,s,t)\) is nonzero and squarefree: separate evenness forces every core monomial degree to be even, so all core first derivatives vanish on the binary line; a zero restriction or a multiple root would make \(X\) singular. Excluding its roots makes \(h_0(\lambda)\ne0\), so the weighted vertex is absent. The only remaining fixed locus of \(\beta\) in a fiber is the smooth branch surface \(s=0\), where it is a reflection. Thus, after removing finitely many parameters and one affine-chart boundary, the quotients form a smooth projective family \(p:\mathcal T\to U\) of the weighted threefolds just treated.
 
-The relative support lemma of [Chapter 3, §3.6](#technical-information/geometric-support) now applies. Its two requirements are
+The relative support lemma of [Chapter 3, §3.6](03-geometric-support.md) now applies. Its two requirements are
 
 \[
 (R^jp_*\mathbb Q)^-=0\quad(j\ne3),
@@ -463,22 +463,17 @@ The theorem covers the entire smooth locus of a 104-coefficient linear family, o
 44+2\cdot19+3\cdot6+4\cdot1=104.
 \]
 
-The coordinate orbit and comparison with other supported families are discussed in [Chapter 4](#technical-information/known-locus). The Fano quotient results remain part of the theorem: they supply the sectors with either reflection positive, while the weighted family supplies the simultaneous negative sector.
+The coordinate orbit and comparison with other supported families are discussed in [Chapter 4](04-known-locus-and-frontier.md). The Fano quotient results remain part of the theorem: they supply the sectors with either reflection positive, while the weighted family supplies the simultaneous negative sector.
 
-The two-reflection and [quadratic-net families](#technical-information/quadratic-nets) are incomparable, even after block-linear changes. In the bidegree-\((4,2)\) part of a general two-reflection equation, the quadrics appearing as coefficients of \(X\)-quartics span the four-dimensional space
+The two-reflection and [quadratic-net families](03c-quadratic-nets.md) are incomparable, even after block-linear changes. In the bidegree-\((4,2)\) part of a general two-reflection equation, the quadrics appearing as coefficients of \(X\)-quartics span the four-dimensional space
 \[
 \langle Y_0^2,Y_0Y_1,Y_1^2,t^2\rangle.
 \]
 A presentation through three \(Y\)-quadrics would bound this rank by three; the mirrored bidegree-\((2,4)\) calculation excludes an \(X\)-quadric presentation. Conversely, the 127-dimensional saturated net family cannot be contained in the 111-dimensional saturated two-reflection family. These dimensions are proved in Chapter 4.
 
-Two immediate applications illustrate the coefficient scope.
+For example, suppose two \(X\)-coordinates can be transposed and two \(Y\)-coordinates can be transposed independently. Passing to sums and differences in each pair gives the two reflections over \(\mathbb Q\).
 
-- If \(F=h(X_0,X_1,Y_0,Y_1)+b(s,t)\), with \(h\) even in \((Y_0,Y_1)\) and \(b\) even in \(t\), homogeneity makes \(b\) even in \(s\). Thus every smooth member of this \(4+2\) split family is covered, including a sum of two arbitrary same-parity binary sextics and a separately even binary sextic. That binary-block subfamily also admits the torsion-contact construction of [Chapter 2A](#technical-information/binary-blocks), which gives explicit fields through two general Wronskian spanning theorems.
-- If an even sextic is invariant under an \(X\)-coordinate transposition and an independent \(Y\)-coordinate transposition, their sums and differences diagonalize them over \(\mathbb Q\) to the required reflections. Block-symmetric even sextics therefore satisfy the theorem after such a coordinate change.
-
-Over a characteristic-zero field, the support-to-certificate equivalence and coefficient descent of [Chapter 1](#technical-information/certificates), followed by the higher-pole reduction of [Chapter 3, §3.5](#technical-information/geometric-support), give legal certificates at every positive pole order.
-
-The two extra reflections are essential hypotheses of this proof. Global \(Y\)-evenness alone does not provide either the weighted quotient fibers or their two-minus core involution.
+Over a characteristic-zero field, the support-to-certificate equivalence and coefficient descent of [Chapter 1](01-certificates.md), together with the higher-pole reduction of [§3.5](03-geometric-support.md#35-from-divisor-support-to-every-pole-order), give certificates for the admissible numerators at every positive pole order.
 
 ## 3B.9 Paired signs
 
@@ -498,4 +493,79 @@ The proof of the two-reflection theorem uses the two reflections only through th
 
 The weighted threefold theorem and the relative support lemma apply as before. ∎
 
-No further involution is assumed, and \(H^{4,0}(X)\) is \(P\)-invariant. When the planes are the pairs \((X_i,Y_i)\), the \(Y\)-even invariant sextics form the 74-coefficient family of [Chapter 4, §4.6](#technical-information/known-locus). On its smooth members the proposition supports the part of type \((150,636,150)\) of the \(Y\)-even primitive cohomology, and leaves the \(P\)-invariant part, of type \((58,230,58)\). A \(Y\)-odd numerator is served when it has odd degree in at least one pair \((X_i,Y_i)\). [Chapter 3D](#technical-information/hodge-loci) supports part of the remaining sector in the presence of an order-three symmetry.
+No further involution is assumed, and \(H^{4,0}(X)\) is \(P\)-invariant. When the planes are the pairs \((X_i,Y_i)\), the \(Y\)-even invariant sextics form the 74-coefficient family of [Chapter 4, §4.6](04-known-locus-and-frontier.md). On its smooth members the proposition supports the part of type \((150,636,150)\) of the \(Y\)-even primitive cohomology, and leaves the \(P\)-invariant part, of type \((58,230,58)\). A \(Y\)-odd numerator is served when it has odd degree in at least one pair \((X_i,Y_i)\). [Chapter 3D](03d-hodge-loci.md) supports part of the remaining sector in the presence of an order-three symmetry, and [§3D.8](03d-hodge-loci.md#3d8-split-quadric-sections-and-a-paired-exchange-fourfold-family) together with the reflection theorem supports the entire remaining sector when two coordinate exchanges \(X_0\leftrightarrow Y_0\) and \(X_1\leftrightarrow Y_1\) also preserve the equation.
+
+## 3B.10 Sextics with a binary summand
+
+**Binary summand theorem.** Let \(X\subset\mathbb P^5\) be a smooth sextic whose equation in some linear coordinates is
+\[
+F=H(x_0,x_1,x_2,x_3)+B(s,t).
+\]
+For the binary sign \(\beta(x,s,t)=(x,-s,-t)\), one has \(H^4(X)^{\beta=-1}\subset N^1H^4(X)\). If the equation is invariant under an involution \(\tau\) of signature \((3,3)\), then \(H^4(X)^\tau\subset N^1H^4(X)\).
+
+**Proof.** Let \(g\) multiply \((s,t)\) by \(\zeta=\exp(2\pi i/6)\). On the \(\beta\)-negative part its eigenvalues are \(\zeta,\zeta^3,\zeta^5\). The \(\zeta^3\)-eigenspace is fixed by \(g^2\). Along the surface \(s=t=H(x)=0\), the tangent eigenvalues of \(g^2\) are \(1,1,\zeta^2,\zeta^2\). Its age is \(2/3\), so the [quotient criterion of §3.3](03-geometric-support.md#finite-quotients-beyond-reflections) gives divisor support for this eigenspace.
+
+For the other two eigenvalues use the factorization \(R_F=R_H\otimes R_B\) of the Jacobian ring. Smoothness makes \(B\) squarefree, so \(R_B\) is a complete intersection of two quintics with socle degree eight. A numerator of binary degree \(b\) has residue eigenvalue \(\zeta^{b+2}\), including the determinant on the binary variables. Thus the relevant degrees are \(b=3\) for \(\zeta^5\) and \(b=5\) for \(\zeta\).
+
+For each presentation \(B=C^3+r^2\) by a quadratic and a cubic, put \(J=C_s r_t-C_t r_s\). The map \((x,s,t)\mapsto(x,C,r)\) has Jacobian determinant \(J\) and takes \(X\) to the sextic \(H(x)+u^3+v^2=0\) in \(\mathbb P(1,1,1,1,2,3)\). The [weighted Fano theorem of §3.4](03-geometric-support.md#34-nonlinear-polynomial-piola-maps-are-finite-fano-maps) supports the pullbacks of residues with numerators \(M(x)\) and \(M(x)u\) of the required weights. Their upstairs numerators are \(MJ\) and \(MCJ\). As the presentation varies, the [cubic](02a-binary-blocks.md#2a3-raw-wronskians-span-every-cubic) and [quintic](02a-binary-blocks.md#2a4-the-quintic-moment-theorem) Wronskian theorems give all of \((R_B)_3\) and \((R_B)_5\), respectively, as the spans of \(J\) and \(CJ\). Varying \(M\) spans the required graded pieces of \(R_H\). The leading classes of these supported residues therefore span every Hodge graded piece of the two eigenspaces. Induction on the filtration gives support for their whole sum. The sum is rational, as is the \(\zeta^3\)-eigenspace. This proves the binary-sign assertion.
+
+To treat \(\tau\), we may choose a \(\tau\)-stable splitting of dimensions four and two. Indeed, let \(p\) be projection onto the binary plane along the given core and set \(p'=\tau p\tau^{-1}\). For the multilinear polarization \(T\) of \(F\), each projection can be moved from any argument to any other because its splitting has no mixed terms. Moving the two projections through three arguments gives
+\[
+T(pp'a,b,c,\ldots)=T(p'a,pb,c,\ldots)=T(a,pb,p'c,\ldots)=T(p'pa,b,c,\ldots).
+\]
+The radical of \(T\) vanishes by smoothness, so \(p\) and \(p'\) commute. Their simultaneous eigenspaces split \(F\) into summands, and \(\tau\) exchanges the two eigenvalue labels. Let \(k\) be the dimension of the intersection \(\operatorname{im}p\cap\operatorname{im}p'\). For \(k=2\) this image is a stable plane. For \(k=1\) the \((1,0)\) and \((0,1)\) eigenspaces together form a stable plane. For \(k=0\) their common kernel is a stable plane. In each case the remaining eigenspaces give its stable complement.
+
+If the binary plane has one coordinate of each sign, \(\tau\)-invariance and the even degree of \(B\) make \(B\) even in each coordinate separately. The two-reflection theorem applies. If the two signs agree, replace \(\tau\) by its projectively identical negative if necessary so that both are negative. The core then has just one negative coordinate \(y\). Reflection \(r_y\) preserves \(H\), and \(\tau=\beta r_y\). In \(H^4(X)^\tau\), the \(r_y\)-positive part is supported by the [reflection quotient](03-geometric-support.md#33-reflection-quotients), and the \(r_y\)-negative part is \(\beta\)-negative. ∎
+
+Consequently an even sextic with a binary summand admits certificates for every odd numerator at every positive pole order by [§3.5](03-geometric-support.md#35-from-divisor-support-to-every-pole-order) and the coefficient descent of [Chapter 1](01-certificates.md).
+
+## 3B.11 Moving lines on a cubic threefold and global residue cancellation
+
+When a finite symmetry quotient leaves a residual cohomology sector beyond Fano quotients, quadratic nets, and elliptic companions, a rational certificate can still be constructed algebraically from a one-parameter family of moving lines on an auxiliary cubic threefold, closed by the global rational residue theorem on \(\mathbb P^1\).
+
+### Quotient chart and vertical Poisson elimination
+
+Suppose a finite-group quotient map (such as the \(S_3\times S_3\) invariant map on symmetric even sextics) transforms the ambient sextic into a five-coordinate hypersurface quadratic in two normal coordinates \((x,y)\) over a three-variable base \((S,Q,T)\):
+
+\[
+F_5(S,Q,T,x,y)=3Sx^2+3Ty^2+H_0(S,Q,T)=0,
+\]
+
+with \(H_0\) a ternary cubic. Passing to a radial normal chart on the quotient function field \(K_5=\operatorname{Frac}(\mathbb C[S,Q,T,x,y]/(F_5))\) reduces the six-variable ambient certificate equation to a four-variable divergence equation
+
+\[
+\operatorname{resDiv}_W(w)=\frac{N_A}{2W_2H_0}
+\qquad\text{in }K_5.
+\]
+
+Because \(F_5\) is quadratic in \((x,y)\), explicit vertical Poisson brackets with denominators dividing \(H_0^2\) absorb every source component that depends on the vertical fiber, leaving a reduced horizontal residual \(P_{\mathrm{horiz}}\) that must be matched by a family of horizontal geometric correspondences.
+
+### Moving lines on an auxiliary cubic threefold
+
+Embed \(H_0(S,Q,T)\) as a hyperplane section of an auxiliary cubic threefold \(H_{\mathrm{cub}}(S,Q,T,1;U,V)=0\) by introducing two auxiliary coordinates \((U,V)\). A line through the moving base point \((S,Q,T,1)\) in direction \((a,b,1,0)\) at auxiliary coordinates \((U,V)\) is parametrized by \(t\mapsto(S+at,Q+bt,T+t,1;U,V)\). Requiring the line to lie on \(H_{\mathrm{cub}}=0\) imposes the four polynomial incidence equations
+
+\[
+E_0(U,V)=0,\qquad
+E_1(a,b,U,V)=0,\qquad
+E_2(a,b,U,V)=0,\qquad
+E_3(a,b,U,V)=0,
+\]
+
+corresponding to the coefficients of \(t^0,t^1,t^2,t^3\). Because \(E_0\) is independent of \((a,b)\) and quadratic in \(W=UV\), eliminating \((a,b)\) takes place over the quadratic extension \(A_C=\operatorname{RatFunc}(K_5)[W]/(W^2+b_W(U)W+c_W(U))\). On \(A_C\), \(E_1=0\) solves linearly for \(a\) in terms of \(b\), leaving a quadratic \(q_2 b^2+q_1 b+q_0=0\) from \(E_2=0\) and a cubic \(e_3 b^3+e_2 b^2+e_1 b+e_0=0\) from \(E_3=0\). Taking the \(5\times5\) Sylvester resultant \(\operatorname{syl}_5(q,e)\in A_C\) and descending via the quadratic norm \(\operatorname{Nm}_{A_C/\operatorname{RatFunc}(K_5)}\) yields a univariate cover polynomial \(P_m(U)\in K_5[U]\) whose roots \(R_m\) in a splitting field \(L/K_5\) parametrize the \(m\) nondegenerate moving lines passing through the base point.
+
+### Quadratic-cover trace and global residue cancellation
+
+Along each nondegenerate sheet \((a(r),b(r),r,V(r))\) above a simple root \(r\in R_m\), the moving-line incidence calculus supplies a divergence vector field whose source equals \(-P_{18}/(81\det J_{\mathrm{fib}})\), where \(J_{\mathrm{fib}}\) is the \(4\times4\) incidence Jacobian. Using the Schur complement of \(J_{\mathrm{fib}}\) and division-free quadratic remainders modulo \(q_2 b^2+q_1 b+q_0\), this sheet value equals the simple-pole residue at \(U=r\) of an explicit rational one-form \(\eta=\operatorname{Tr}_{A_C/\operatorname{RatFunc}(K_5)}(\eta_{A_C})\in\operatorname{RatFunc}(K_5)\).
+
+The global rational residue theorem on \(\mathbb P^1_U\) then equates the sum of the \(m\) inaccessible sheet residues to the negative sum of the complementary poles of \(\eta\):
+
+\[
+\sum_{r\in R_m}\operatorname{Res}_{U=r}(\eta)
+=\operatorname{coeff}_\infty(\eta)
+-\operatorname{Res}_{U=0}(\eta)
+-\sum_{r\in R_{\mathrm{sp}}}\operatorname{Res}_{U=r}(\eta),
+\]
+
+where \(R_{\mathrm{sp}}\) is the finite locus of spurious elimination poles where the leading elimination denominators vanish. The essential gain is algebraic: while \(R_m\) lives in a high-degree splitting field, the three terms on the right depend only on local Laurent expansions at \(U=0\) and \(U=\infty\) and a symmetric Euler power-sum trace over \(R_{\mathrm{sp}}\), all lying in \(K_5\). Once their sum is proved equal to \(P_{\mathrm{horiz}}\) in \(K_5\), adding the vertical Poisson field cancels \(P_{\mathrm{horiz}}\) over \(L\), finite normalized-trace descent ([Chapter 1](01-certificates.md#combining-certificates-and-descending-coefficients)) returns a rational solution in \(K_5^4\), and the ambient Piola lift produces a certificate on the sextic fourfold. Because the moving-line coordinates \((W,a,b)\) above each simple root \(r\in R_m\) are rational in \(r\) over \(K_5\), the summed horizontal field \(w_H=\sum_{r\in R_m}w_{\mathrm{horiz}}(r)=\operatorname{Tr}_{K_5[U]/(P_m)}(w_{\mathrm{horiz}})\) is already Galois-invariant in \(K_5^4\) and constructively determines an explicit cleared witness \((N,D)\); descending the residue-divergence equation on the cover avoids multiplying out the degree-\(m\) norms of the sheet denominators across all \(m\) branches.
+
+The worked formal realization of this mechanism is [symmetric-sextic-residual](../data/symmetric-sextic-residual/solution.md) (with \(m=34\) horizontal moving-line sheets and a degree-five spurious factor \(Q_5(U)\)); its target-independent quadratic-cover, Laurent-jet, and rational-residue infrastructure lives in [`QuadraticCovers`](../formal/lean/HodgeComputer/Constructions/QuadraticCovers/README.md), and the computational verification techniques for the resulting polynomial identities are developed in [Chapter 5, §5.8](05-computation.md#58-factored-kronecker-grid-verification-and-algebraic-residue-evaluation).

@@ -91,7 +91,7 @@ vec4 contactBlock(vec3 u){
     (3.0*y*y+10.0*y*z-22.0*z*z)*k+c*(3.0*y*y-20.0*y*z+z*z),
     12.0*h*z*z+(5.0*y*y-44.0*y*z-168.0*z*z)*k+c*(-10.0*y*y+2.0*y*z+360.0*z*z));
 }
-vec4 projectContact(vec4 sphere){
+vec4 projectContact(vec4 sphere,out vec4 normal){
   // Correct flat-triangle interpolation to the curved F=0 slice before
   // evaluating D. This changes shading only, not the accepted polynomial.
   for(int step=0;step<3;step++){
@@ -104,24 +104,28 @@ vec4 projectContact(vec4 sphere){
     vec4 correction=(plus.x+minus.x)*g/max(dot(g,g),1e-25);
     correction*=min(1.0,0.025/max(length(correction),1e-20));
     sphere=normalize(sphere-correction);
+    normal=g;
   }
   return sphere;
 }
 float contactCubic(vec3 u) {
   return (u.y-4.0*u.z)*(u.y+2.0*u.z)*(u.y+7.0*u.z);
 }
-vec4 projectSurface(vec4 sphere){
+vec4 projectSurface(vec4 sphere,out vec4 normal){
   // Atlas triangles approximate F=0. Correct their interpolated points before
   // evaluating D, so flat faces cannot introduce false divisor contours.
   for(int step=0;step<4;step++){
     vec3 a=vec3(dot(uDivisorPlane[0],sphere),dot(uDivisorPlane[1],sphere),dot(uDivisorPlane[2],sphere));
     vec3 b=vec3(dot(uDivisorPlane[3],sphere),dot(uDivisorPlane[4],sphere),dot(uDivisorPlane[5],sphere));
-    DivJet f=surfaceField(a,b);
-    vec4 g=f.a.x*uDivisorPlane[0]+f.a.y*uDivisorPlane[1]+f.a.z*uDivisorPlane[2]+f.b.x*uDivisorPlane[3]+f.b.y*uDivisorPlane[4]+f.b.z*uDivisorPlane[5];
-    g-=sphere*dot(sphere,g);
+    DivJet4 f=surfaceField(a,b);
+    vec4 g=f.g-sphere*dot(sphere,f.g);
     vec4 correction=f.v*g/max(dot(g,g),1e-25);
-    correction*=min(1.0,0.025/max(length(correction),1e-20));
+    float size=length(correction);
+    correction*=min(1.0,0.025/max(size,1e-20));
     sphere=normalize(sphere-correction);
+    normal=g;
+    // A correction of two units in the last place leaves nothing for a further step.
+    if(size<2.4e-7)break;
   }
   return sphere;
 }
@@ -129,8 +133,19 @@ float pixelDivisor(out vec2 complexValue) {
   vec3 p=vPosition*uDisplayScale+uOriginalCenter;
   float r2=dot(p,p);
   vec4 sphere=vec4(2.0*p,r2-1.0)/(1.0+r2);
-  if(uHomeScene)sphere=projectContact(sphere);
-  else if(uDivisorStrength>0.0)sphere=projectSurface(sphere);
+  // The point's motion across one pixel, from the smooth interpolated position.
+  vec4 sx=dFdx(sphere),sy=dFdy(sphere),normal=vec4(0.0);
+  if(uHomeScene)sphere=projectContact(sphere,normal);
+  else if(uDivisorStrength>0.0)sphere=projectSurface(sphere,normal);
+  // Flat triangles are not tangent to the surface. Keep only the motion along it, so a factor
+  // that meets the surface at a shallow angle is measured by how it changes on the surface.
+  normal/=max(length(normal),1e-30);
+  sx-=sphere*dot(sphere,sx); sx-=normal*dot(normal,sx);
+  sy-=sphere*dot(sphere,sy); sy-=normal*dot(normal,sy);
+  divAx=vec3(dot(uDivisorPlane[0],sx),dot(uDivisorPlane[1],sx),dot(uDivisorPlane[2],sx));
+  divBx=vec3(dot(uDivisorPlane[3],sx),dot(uDivisorPlane[4],sx),dot(uDivisorPlane[5],sx));
+  divAy=vec3(dot(uDivisorPlane[0],sy),dot(uDivisorPlane[1],sy),dot(uDivisorPlane[2],sy));
+  divBy=vec3(dot(uDivisorPlane[3],sy),dot(uDivisorPlane[4],sy),dot(uDivisorPlane[5],sy));
   vec3 a=vec3(dot(uDivisorPlane[0],sphere),dot(uDivisorPlane[1],sphere),dot(uDivisorPlane[2],sphere));
   vec3 b=vec3(dot(uDivisorPlane[3],sphere),dot(uDivisorPlane[4],sphere),dot(uDivisorPlane[5],sphere));
   // Preserve the homepage's contact-cubic palette at its corrected point.
@@ -194,40 +209,42 @@ float distanceOpacity(float distanceToCamera) {
   float strength = smoothstep(0.0, 0.18, uTransFar);
   return clamp(1.0 - (1.0-uTransMinAlpha)*strength*(1.0-smoothT), 0.0, 1.0);
 }
-void main() {
-  if(uDepthOnly) {
-    float alpha = distanceOpacity(length(uCamera-vPosition));
-    if(uRenderPass == 1 && alpha < 1.0) discard;
-    if(uRenderPass == 2) {
-      if(alpha >= 1.0) discard; // this portion is already in the opaque background
-      ivec2 pixel = ivec2(gl_FragCoord.xy);
-      highp float z = gl_FragCoord.z;
-      if(z >= texelFetch(uOpaqueDepth,pixel,0).r) discard;
-      // Highp depth sampling is essential on mobile. Two 24-bit depth units
-      // avoid re-peeling the identical surface sample; lowp samplers break this.
-      if(uHasPreviousDepth && z <= texelFetch(uPreviousDepth,pixel,0).r + 1.2e-7) discard;
-      if(texelFetch(uAccumulated,pixel,0).a >= 0.9999) discard;
-    }
-    outColor=vec4(0.0);return;
-  }
-  // Derivatives need neighbouring fragments, including those subsequently
-  // discarded by x-ray depth peeling. Evaluate before divergent discards.
-  vec2 complexValue;
-  float field = pixelDivisor(complexValue);
-  float pixelWidth = max(length(vec2(dFdx(field),dFdy(field))),1e-35);
-  float divisor = 1.0-smoothstep(0.55,1.45,abs(field)/pixelWidth);
-  float alpha = distanceOpacity(length(uCamera-vPosition));
-  if(uRenderPass == 1 && alpha < 1.0) discard;
+// Whether this pass drops the fragment: the split between the opaque background and the peeled
+// layers, and the dissolve at the projection box. The depth prepass applies exactly these
+// tests, so the shading that follows runs only where its result is kept.
+bool dropped(float alpha) {
+  if(uRenderPass == 1 && alpha < 1.0) return true;
   if(uRenderPass == 2) {
-    if(alpha >= 1.0) discard; // this portion is already in the opaque background
+    if(alpha >= 1.0) return true; // this portion is already in the opaque background
     ivec2 pixel = ivec2(gl_FragCoord.xy);
     highp float z = gl_FragCoord.z;
-    if(z >= texelFetch(uOpaqueDepth,pixel,0).r) discard;
+    if(z >= texelFetch(uOpaqueDepth,pixel,0).r) return true;
     // Highp depth sampling is essential on mobile. Two 24-bit depth units
     // avoid re-peeling the identical surface sample; lowp samplers break this.
-    if(uHasPreviousDepth && z <= texelFetch(uPreviousDepth,pixel,0).r + 1.2e-7) discard;
-    if(texelFetch(uAccumulated,pixel,0).a >= 0.9999) discard;
+    if(uHasPreviousDepth && z <= texelFetch(uPreviousDepth,pixel,0).r + 1.2e-7) return true;
+    if(texelFetch(uAccumulated,pixel,0).a >= 0.9999) return true;
   }
+  // The mathematical projection box is [-10,10]^3.  Dissolve the last shell
+  // instead of exposing marching-cube cut faces at the finite box boundary.
+  // Dropping fragments, rather than darkening them, leaves no opaque black
+  // pixels and no visible box cut.
+  vec3 stereo = vPosition*uDisplayScale + uOriginalCenter;
+  float boxDistance = max(abs(stereo.x),max(abs(stereo.y),abs(stereo.z)));
+  float edgeFade = uProjectionBox > 0.0 ? 1.0-smoothstep(0.825*uProjectionBox,0.992*uProjectionBox,boxDistance) : 1.0;
+  return edgeFade < 1.0 && pixelNoise(ivec2(gl_FragCoord.xy)) > edgeFade;
+}
+void main() {
+  float alpha = distanceOpacity(length(uCamera-vPosition));
+  if(uDepthOnly) {
+    if(dropped(alpha)) discard;
+    outColor=vec4(0.0);return;
+  }
+  // Derivatives need neighbouring fragments, including those this pass drops,
+  // so the divisor is evaluated before any fragment is discarded.
+  vec2 complexValue;
+  // The distance to the divisor, already in pixels.
+  float divisor = 1.0-smoothstep(0.55,1.45,pixelDivisor(complexValue));
+  if(dropped(alpha)) discard;
   vec3 N = normalize(vNormal);
   if (!gl_FrontFacing) N = -N;
   vec3 V = normalize(uCamera-vPosition);
@@ -253,19 +270,9 @@ void main() {
   vec3 divisorColor = mix(vec3(1.0,0.72,0.92),vec3(0.68,0.90,1.0),0.5+0.5*sin(TAU*phase));
   color += divisorColor*(0.96*divisor)*uDivisorStrength;
 
-  // The mathematical projection box is [-10,10]^3.  Dissolve the last shell
-  // instead of exposing marching-cube cut faces at the finite box boundary.
-  vec3 stereo = vPosition*uDisplayScale + uOriginalCenter;
-  float boxDistance = max(abs(stereo.x),max(abs(stereo.y),abs(stereo.z)));
-  float edgeFade = uProjectionBox > 0.0 ? 1.0-smoothstep(0.825*uProjectionBox,0.992*uProjectionBox,boxDistance) : 1.0;
-  float screenNoise = pixelNoise(ivec2(gl_FragCoord.xy));
-  // Apply the same coverage fade to every slice. Multiplying generic-slice
-  // colour by this fade left opaque black pixels and a visible box cut.
-  if (screenNoise > edgeFade) discard;
-
   color = aces(color);
   color = pow(color,vec3(1.0/2.2));
-  color += (screenNoise-0.5)/420.0;
+  color += (pixelNoise(ivec2(gl_FragCoord.xy))-0.5)/420.0;
 
   // Only the peeled layer uses alpha. Normal/zero-reach rendering is exactly
   // the original depth-writing, unblended path; no edge-alpha multiplier.
@@ -405,23 +412,7 @@ void main() {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       for (let i = 0; i < 3; i++) bindTexture(i, null);
     }
-    const depthOnlyLoc = gl.getUniformLocation(surfaceProgram, 'uDepthOnly');
-    function drawWithPrepass(drawSurface) {
-      gl.uniform1i(depthOnlyLoc, 1);
-      gl.colorMask(false, false, false, false);
-      gl.depthFunc(gl.LEQUAL);
-      gl.depthMask(true);
-      drawSurface();
-      gl.uniform1i(depthOnlyLoc, 0);
-      gl.colorMask(true, true, true, true);
-      gl.depthFunc(gl.EQUAL);
-      gl.depthMask(false);
-      drawSurface();
-      gl.depthFunc(gl.LEQUAL);
-      gl.depthMask(true);
-    }
-    function render(width, height, vao, drawSurface, layers = 6, usePrepass = false) {
-      const drawLayer = () => (usePrepass ? drawWithPrepass(drawSurface) : drawSurface());
+    function render(width, height, vao, drawLayer, layers = 6) {
       ensureTargets(width, height);
       const t = targets;
       gl.viewport(0, 0, width, height);
@@ -642,13 +633,16 @@ void main() {
 
   const SCRIPT_BASE = new URL('.', location.href);
   function create(canvas, options = {}) {
-    // In production this core runs only in a dedicated worker. The host forwards
-    // sizes and input; no graphics API is called by the page's UI thread.
+    // In production this core runs only in a dedicated worker, drawing into a
+    // worker-owned OffscreenCanvas. The host forwards sizes and input and
+    // presents finished frames; no graphics API is called by the page's UI thread.
     const { view: window, page: document, reducedMotion: reduced } = options.host;
     const assetBase = SCRIPT_BASE;
     const onStatus = typeof options.onStatus === 'function' ? options.onStatus : () => {};
     const onModeChange =
       typeof options.onModeChange === 'function' ? options.onModeChange : () => {};
+    // Called after each completed frame, so the host can present it.
+    const onFrame = typeof options.onFrame === 'function' ? options.onFrame : () => {};
     const gl = canvas.getContext('webgl2', {
       alpha: true,
       antialias: true,
@@ -690,7 +684,8 @@ void main() {
           'TransNear',
           'TransFar',
           'TransMinAlpha',
-          'RenderPass'
+          'RenderPass',
+          'DepthOnly'
         ])
           U[name] = gl.getUniformLocation(p, 'u' + name);
         U.DivisorPlane = gl.getUniformLocation(p, 'uDivisorPlane[0]');
@@ -858,6 +853,33 @@ void main() {
       awaitingFirstFrame = true;
     }
     const meshes = HodgeMeshes.create(assetBase, usable);
+    let generated = null;
+    async function generate(selected, id) {
+      if (generated?.id === selected.id) return generated.mesh;
+      status('loading', 'Generating the slice…');
+      const r = selected.render;
+      // Yield between grid rows so input and the worker heartbeat stay live.
+      let deadline = performance.now() + 16;
+      const mesh = await HodgeSliceMesh.build(
+        {
+          terms: selected.F,
+          planeMatrix: r.planeMatrix,
+          phaseSigns: r.phaseSigns,
+          centerOriginal: r.centerOriginal,
+          displayScale: r.displayScale,
+          complexScale: r.complexScale
+        },
+        async () => {
+          if (id !== job || !usable()) throw new Error('Cancelled');
+          if (performance.now() < deadline) return;
+          await new Promise((resolve) => setTimeout(resolve, 0));
+          if (id !== job || !usable()) throw new Error('Cancelled');
+          deadline = performance.now() + 16;
+        }
+      );
+      generated = { id: selected.id, mesh };
+      return mesh;
+    }
     async function setCase(selected) {
       if (!usable()) return;
       cancel();
@@ -887,8 +909,8 @@ void main() {
           throw new Error('Invalid saved camera orientation.');
         homeOrientation = ScreenTrackball.normalize(saved.orientation);
         resetCamera();
-        if (!r.mesh) throw new Error('This instance has no saved slice.');
-        const mesh = await meshes.load(r.mesh);
+        // The homepage ships a curated mesh; atlas slices are generated here.
+        const mesh = r.mesh ? await meshes.load(r.mesh) : await generate(selected, id);
         if (id !== job || !usable()) return;
         upload(mesh, selected);
       } catch (error) {
@@ -1198,6 +1220,7 @@ void main() {
           gl.bindFramebuffer(gl.FRAMEBUFFER, null);
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           needsDraw = false;
+          onFrame();
         }
         return;
       }
@@ -1270,7 +1293,26 @@ void main() {
       gl.uniform1f(U.TransNear, 0);
       gl.uniform1f(U.TransFar, 2);
       gl.uniform1f(U.TransMinAlpha, 0.18);
-      const draw = () => gl.drawElements(gl.TRIANGLES, activeCount, gl.UNSIGNED_INT, 0),
+      // Where a divisor is evaluated, lay down depth with the cheap fragment tests alone and
+      // then shade only where the depth matches: hidden fragments, and those a pass drops,
+      // never reach the divisor. Other scenes shade cheaply and are drawn once.
+      const triangles = () => gl.drawElements(gl.TRIANGLES, activeCount, gl.UNSIGNED_INT, 0),
+        draw = !activeMeta.divisorVisible
+          ? triangles
+          : () => {
+              gl.uniform1i(U.DepthOnly, 1);
+              gl.colorMask(false, false, false, false);
+              gl.depthFunc(gl.LEQUAL);
+              gl.depthMask(true);
+              triangles();
+              gl.uniform1i(U.DepthOnly, 0);
+              gl.colorMask(true, true, true, true);
+              gl.depthFunc(gl.EQUAL);
+              gl.depthMask(false);
+              triangles();
+              gl.depthFunc(gl.LEQUAL);
+              gl.depthMask(true);
+            },
         bounds = Math.max(1.01, activeMeta.positionBound || 0),
         distanceToBounds = Math.hypot(...eye.map((c) => Math.max(0, Math.abs(c) - bounds)));
       if (distanceToBounds < 2) {
@@ -1281,8 +1323,7 @@ void main() {
             canvas.height,
             activeVao,
             draw,
-            6,
-            activeMeta.projectionBox === 0
+            6
           );
         } catch (error) {
           if (!usable()) return;
@@ -1312,6 +1353,7 @@ void main() {
       }
       gl.flush();
       needsDraw = false;
+      onFrame();
     }
     frameId = requestAnimationFrame(frame);
     return {

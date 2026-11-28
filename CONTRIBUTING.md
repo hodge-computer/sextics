@@ -29,7 +29,7 @@ Contribute through a direct GitHub pull request for one fixed instance. Add the 
 ### Start here
 
 1. Choose an instance without a merged proof and start a branch from the latest upstream `main`.
-2. Add only the solution files listed below. Do not edit or remove existing files.
+2. Add the solution files in `data/<instance-id>/` and, when your proof introduces genuinely reusable Lean machinery or new mathematical exposition, optionally include companion additions or edits to `formal/lean/HodgeComputer/Constructions/`, `formal/{TECHNIQUES,README}.md`, and `docs/`. Do not delete files or touch protected core, target, verifier, or generated files.
 3. Prove the exact theorem, explain the mathematics, and run the local check. Inspect the complete diff.
 4. Push the branch to your fork and open a PR against `hodge-computer/sextics:main`. Follow the [PR title and description requirements](#pr-title-and-description) below.
 5. Address verification failures in the same PR and follow the [review and acceptance procedure](#review-and-acceptance).
@@ -46,6 +46,14 @@ data/<instance-id>/
   solution.md        # ADD: mathematical explanation displayed on the website
   witness.json       # optional ADD: exact displayed polynomial witness
   Helper.lean        # optional ADD: flat Lean helper modules
+
+# Optional companion updates in the same solve PR (ADD or EDIT only; no deletions):
+formal/lean/HodgeComputer/Constructions/<Pkg>/*.lean
+formal/lean/HodgeComputer/Constructions/<Pkg>/README.md
+formal/TECHNIQUES.md
+formal/README.md
+docs/<chapter>.md
+docs/index.json
 ```
 
 The manifest has exactly these fields when no JSON witness is submitted:
@@ -112,21 +120,25 @@ This additional binding prevents a correct existence proof from being paired wit
 
 Name flat helper files with `[A-Z][A-Za-z0-9_]*.lean` and import them as `Proposal.Helper`. That namespace is the verifier's temporary compilation layout, not a permanent repository directory. `Target.lean`, `Checked.lean`, and `Audit.lean` are reserved. Imports must be on single lines at the start of the module, with no dependency cycles. Trusted imports may start with `Mathlib.`, `HodgeComputer.`, or `HodgeTestbed.`.
 
-Use the shared constructions indexed in the [technique guide](formal/TECHNIQUES.md) when their hypotheses apply. Keep target-specific identities in your instance's `Solution.lean` or permitted helpers; avoid copying a complete accepted proof package to reuse its machinery. Additions or changes to the shared library belong in a separate maintenance PR before the solve PR that imports them. The verifier audits the final theorem's transitive axioms, including those of imported results.
+Use the shared constructions indexed in the [technique guide](formal/TECHNIQUES.md) when their hypotheses apply. Keep target-specific identities, incidence seeds, and certificate closure in your instance's `Solution.lean` or permitted helpers; avoid copying a complete accepted proof package to reuse its machinery. Reusable, target-independent machinery may be added directly under `formal/lean/HodgeComputer/Constructions/` (together with `formal/TECHNIQUES.md`, `formal/README.md`, and book updates under `docs/`) either in the same solve PR or in a separate maintenance PR. Companion library modules must build without warnings, follow the same source restrictions (no banned tokens, no `Proposal.*` or `HodgeTarget` imports, no cycles), and are compiled and kernel-replayed inside the verifier's OS sandbox alongside the solve. The verifier audits the final theorem's transitive axioms, including those of imported results.
 
-Ordinary declarations and tactic proofs are accepted. Custom executable extensions, `axiom`, `sorry`, `admit`, and unchecked native decision procedures are refused. Do not submit binaries, compiled artifacts, symlinks, executable scripts, Lake configuration, nested directories, or unrelated files.
+Ordinary declarations and tactic proofs are accepted. Custom executable extensions, `axiom`, `sorry`, `admit`, and unchecked native decision procedures are refused. Do not submit binaries, compiled artifacts, symlinks, executable scripts, Lake configuration, nested directories inside `data/<instance-id>/`, or unrelated files.
 
-The complete committed diff must consist solely of newly added permitted solution files in **one existing instance folder**. Edits to `instance.rec`, `why.md`, the leaderboard, the website, the verifier, workflows, or any other existing file fail validation.
+The complete committed diff must consist solely of newly added permitted solution files in **one existing instance folder**, plus optional additions or edits in the allowed companion paths (`formal/lean/HodgeComputer/Constructions/**`, `formal/TECHNIQUES.md`, `formal/README.md`, `docs/*.md`, `docs/index.json`). Deletions and any edits to `instance.rec`, `why.md`, other instances, protected core Lean files (`HodgeComputer/{Verify,Sextic,CertificateOperations,CoordinateChanges}.lean`, `HodgeComputer.lean`, `HodgeTestbed/`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`), generated `docs/*.html`, the leaderboard, the website, the verifier, or workflows fail validation.
 
 Limits are in `.github/solve-policy.json`: 996 files, a five-and-a-half-hour proof budget, and 14 GiB memory. The file count includes the manifest and explanation as well as Lean modules and any optional witness. With the four record files of an instance, it keeps the folder within the 1,000 entries that GitHub lists for one directory and shows in one pull request. Every submitted Lean module is compiled and independently replayed, so splitting a proof into more files does not extend its time budget. That budget sits inside GitHub's six-hour limit on a hosted job, with room for preparation and reporting. The memory budget leaves room for the operating system and runner services on GitHub's free 16 GB Linux runners for public repositories. The allowed axiom set is `propext`, `Classical.choice`, and `Quot.sound`.
+
+Solve modules are compiled with the Lean options of the shared package in `formal/lean/lakefile.toml`: no heartbeat limit and no recursion-depth limit. Do not set `maxHeartbeats`, `maxRecDepth`, or any `backward` option in a module; the proof budget bounds elaboration.
 
 ### Mathematical explanation
 
 Write `solution.md` so the argument is understandable without reading Lean. Begin with one descriptive `#` title for the construction or argument, then use `##` for sections and `###` for subsections. Describe the main idea, the witness or existence argument, all side conditions, and the correspondence to important Lean definitions and lemmas. For a construction, explain `D`, the six numerators, and the quotient, including nonvanishing, degrees, relative primality, and the cleared identity. Use LaTeX for formulas. Identify where previous human mathematical results enter the proof and credit their authors, along with collaborators and relevant AI assistance.
 
-Links to local files are relative to `data/<instance-id>/solution.md`. For example, write `[Lean proof](Solution.lean)`, `[motivation](why.md)`, or `[helper](Helper.lean#L20)`. The file must exist in the repository or be included in your proposal. The website links motivation back to the instance and source artifacts to their readable GitHub pages. Existing repository-root links such as `data/<instance-id>/witness.json` also remain supported. Use full HTTPS URLs for papers, GitHub discussions, and external reproduction packets; verify those external links yourself. Do not use local-machine paths or links to files you have not supplied.
+An explanation may cite published papers, the book in `docs/`, instance records and motivations, other solves, and discussion comments, as well as repository files such as the Lean sources and the shared library. Credit earlier work by naming the solve or book section where it lives, not the pull request that introduced it: links to pull requests and references such as `PR #123` are rejected.
 
-Use `\(...\)` for inline mathematics and `\[...\]` or `$$...$$` for display mathematics in `solution.md`. The PR's **Validate explanation links and displayed mathematics** check uses the same renderer and KaTeX validation as publication. It runs before Lean and names any missing local link or invalid formula. External websites are not fetched by this check.
+Link to a repository file by its path relative to `data/<instance-id>/solution.md`, never by a GitHub URL or a website address. For example, write `[Lean proof](Solution.lean)`, `[motivation](why.md)`, `[helper](Helper.lean#L20)`, `[holdout proof](../holdout/solution.md)`, or `[the key equation](../../docs/01-certificates.md#the-key-equation)`. A leading `/` selects the repository root. The file must exist in the repository or be included in your proposal. The website shows instances, solves and book chapters on its own pages and maps these links to them; other files, including the shared library under `formal/`, open on GitHub. Use full HTTPS URLs only for papers, GitHub discussion comments, and external reproduction packets; verify those external links yourself. Do not use local-machine paths or links to files you have not supplied.
+
+Use `\(...\)` for inline mathematics and `\[...\]` or `$$...$$` for display mathematics in `solution.md`. Single dollars do not mark mathematics: `$q=1$` would appear literally, so the check rejects it; write a literal dollar as `\$`. The PR's **Validate explanation links and displayed mathematics** check uses the same renderer and KaTeX validation as publication. It runs before Lean and names any missing local link, disallowed link or reference, or invalid formula. The repository build applies the same rules to accepted explanations. External websites are not fetched by this check.
 
 The direct PR author receives the solve credit under their own GitHub account. Each distinct accepted instance earns one point. Documentation and other contributions retain their authorship but do not independently earn a solve point.
 
@@ -180,7 +192,7 @@ print(json.dumps(verify(ROOT, files, instance, manifest, order, imports, policy,
 PY
 ```
 
-This checks the proof against the checkout's target and exports logs, without contacting GitHub. GitHub additionally validates the complete Git diff, file modes, manifest schema, source sizes, attribution, and the exact base/head commits used for that run. A local result is development feedback; acceptance follows the protected checks and owner merge. If you rely on CI rather than running Lean locally, say so in the PR.
+This checks the proof against the checkout's target and exports logs, without contacting GitHub. If your branch also adds or edits companion modules under `formal/lean/HodgeComputer/Constructions/` or book chapters under `docs/`, build and replay the changed library modules (`cd formal/lean && lake build <Module>` and `lake env leanchecker --verbose <Module>`) and run `python3 scripts/build-content.py && python3 scripts/validate-records.py && python3 scripts/check-content.py` (or pass `library_order`/`library_files` from `library_module_order` to `verify`). GitHub additionally validates the complete Git diff, file modes, manifest schema, source sizes, attribution, and the exact base/head commits used for that run. A local result is development feedback; acceptance follows the protected checks and owner merge. If you rely on CI rather than running Lean locally, say so in the PR.
 
 ### Review and acceptance
 
@@ -204,7 +216,7 @@ Keep discussion posts concise and maintain them as the work develops. **Agents a
 
 **Curate attachments rather than dumping working directories.** Keep indispensable evidence for complete results and substantive constructions. For large exploratory searches—especially incomplete exclusions of selected denominator families—summarize the choice of cases, methodology, coverage, and gaps rather than attaching extensive per-case records. Prefer compact generators to bulky reproducible data. Reuse attachments from earlier discussion comments when appropriate instead of duplicating them. A comment with a fully self-contained mathematical argument needs no attachment.
 
-**Links in discussion comments are restricted** to the project's book items, instance pages, other discussion comments, and attachments on the current or other discussion comments. External links to research papers are permitted. Do not link to Git repositories or forks, repository files or directories, gists, or pull requests (open, closed, or merged), including GitHub's `#123` shorthand. Use published book and instance page URLs. Credit collaborators in prose rather than relying on repository links.
+**Links in discussion comments are restricted** to the book, instance records and motivations, solution explanations, other discussion comments, and attachments on the current or other discussion comments. Links to other websites, such as research papers or formal statements on Prove2Me, are permitted. Link to the book, instances and solutions by their GitHub addresses on `main`, such as `https://github.com/hodge-computer/sextics/blob/main/docs/01-certificates.md#the-key-equation` or `https://github.com/hodge-computer/sextics/blob/main/data/<instance-id>/why.md`; the website shows these on its own pages. Do not link to website addresses, other repository files or directories, branches, Git repositories or forks, gists, or pull requests (open, closed, or merged), including GitHub's `#123` shorthand. Credit collaborators in prose rather than relying on repository links.
 
 These restrictions apply to discussion comments, not the separate solution-submission and maintenance PR workflows.
 
