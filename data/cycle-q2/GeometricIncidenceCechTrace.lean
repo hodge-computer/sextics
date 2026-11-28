@@ -95,7 +95,9 @@ def complexBoundaries (r θ : ℂ) : Submodule ℂ (OverlapDegreeOne r θ) where
   smul_mem' := by
     rintro c _ ⟨⟨a, b⟩, rfl⟩
     refine ⟨(c • a, c • b), ?_⟩
-    simp [degreeOneCoboundary, smul_sub]
+    change firstDegreeOneRestriction r θ (c • a) - secondDegreeOneRestriction r θ (c • b) =
+      c • (firstDegreeOneRestriction r θ a - secondDegreeOneRestriction r θ b)
+    rw [firstDegreeOneRestriction_smul, secondDegreeOneRestriction_smul, smul_sub]
 
 instance degreeOneCechComplexModule (r θ : ℂ) : Module ℂ (DegreeOneCech r θ) :=
   inferInstanceAs (Module ℂ ((OverlapDegreeOne r θ) ⧸ complexBoundaries r θ))
@@ -595,7 +597,7 @@ theorem quotient_mon_bd_add_two_zero (a b c d : ℕ) :
 theorem degreeNine_mon_class_mem_line     (a b c d : ℕ) (hdegree : a + b + c + d = 9) :
     quotient (mon a b c d) ∈ degreeNineLine := by
   induction a using Nat.strong_induction_on generalizing b c d with
-  | h a ih =>
+  | ind a ih =>
       by_cases ha : a < 2
       · by_cases hc : c < 4
         · by_cases hbd : b < 2 ∨ d < 2
@@ -628,7 +630,6 @@ theorem homogeneous_degreeNine_class_mem_line     {p : Poly} (hp : p.IsHomogeneo
         simpa only [Finsupp.degree_eq_weight_one, Pi.one_def] using hd
       rw [Finsupp.degree_eq_sum] at hdegree
       norm_num [Fin.sum_univ_succ] at hdegree
-      rw [show (Fin.succ (2 : Fin 3) : Fin 4) = 3 from rfl] at hdegree
       omega
 
 
@@ -1124,7 +1125,7 @@ theorem mixedCechClass_exists_degreeNine
           mixedCechClass n m p hp = degreeNineCechClass 57 1 q hq := by
     intro s
     induction s using Nat.strong_induction_on with
-    | h s ih =>
+    | ind s ih =>
         intro n m hsum p hp
         cases n with
         | zero =>
@@ -1252,7 +1253,6 @@ theorem derivativeTrace_explicit (θ : ℂ) (v : Fin 9 → ℂ) :
   norm_num [derivativeTrace, derivativeTraceCoefficients, Fin.sum_univ_succ,
     Matrix.cons_val_zero', Matrix.cons_val_succ', Matrix.head_cons, Matrix.tail_cons,
     Fin.reduceSucc]
-  rw [show ((Fin.succ (2 : Fin 3)).succ.succ.succ.succ.succ : Fin 9) = 8 from rfl]
   ring
 
 /-- Exact characteristic-zero version of the two-entry functional used in

@@ -67,13 +67,13 @@ private theorem term_eq (a b c d : ℕ) (z : ℂ) :
   simp only [term, X_pow_eq_monomial, C_apply, monomial_mul, mul_one, zero_add, he]
 
 private theorem coefficient_mul_term (a b c d A B C D : ℕ) (z : ℂ) (p : Poly) :
-    coeff (exponent A B C D) (p * term a b c d z) =
+    (p * term a b c d z).coeff (exponent A B C D) =
       if a ≤ A ∧ b ≤ B ∧ c ≤ C ∧ d ≤ D then
-        coeff (exponent (A-a) (B-b) (C-c) (D-d)) p * z else 0 := by
+        p.coeff (exponent (A-a) (B-b) (C-c) (D-d)) * z else 0 := by
   simp only [term, coeff_mul_monomial', exponent_le_iff, exponent_sub]
 
 private theorem coefficient_term (a b c d A B C D : ℕ) (z : ℂ) :
-    coeff (exponent A B C D) (term a b c d z) =
+    (term a b c d z).coeff (exponent A B C D) =
       if a = A ∧ b = B ∧ c = C ∧ d = D then z else 0 := by
   simp only [term, coeff_monomial, exponent_eq_iff]
 
@@ -129,7 +129,7 @@ theorem literalTraceLinear_mul_quadric (p : Poly) :
     literalTraceLinear (p * relation 57 0) = 0 := by
   rw [quadric_terms, mul_add]
   simp only [literalTraceLinear, LinearMap.add_apply, LinearMap.smul_apply,
-    lcoeff_apply, smul_eq_mul, coeff_add, coefficient_mul_term]
+    lcoeff_apply, smul_eq_mul, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coefficient_mul_term]
   norm_num
   ring
 
@@ -139,7 +139,7 @@ theorem literalTraceLinear_mul_cubic (p : Poly) :
     literalTraceLinear (p * curveH 1) = 0 := by
   rw [cubic_terms]
   simp only [mul_add, literalTraceLinear, LinearMap.add_apply, LinearMap.smul_apply,
-    lcoeff_apply, smul_eq_mul, coeff_add, coefficient_mul_term]
+    lcoeff_apply, smul_eq_mul, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coefficient_mul_term]
   norm_num
   ring_nf
   simp only [Complex.I_sq]
@@ -777,7 +777,7 @@ theorem literal_normalConnectingClass_ne_zero :
     connectingClass 57 1 derivativeA 0 ≠ 0 := by
   intro hz
   have hs := congrArg (normalCechEquivalence 57 1) hz
-  rw [connectingClass_eq_scalar, map_zero] at hs
+  rw [connectingClass_eq_scalar, (normalCechEquivalence 57 1).map_zero] at hs
   have hm : normalOverlapCoefficient 57 1 derivativeA 0 ∈ scalarBoundaries 57 1 :=
     (Submodule.Quotient.mk_eq_zero _).mp hs
   have hm' := (scalarBoundaries 57 1).smul_mem weightedSelectedCubic hm
