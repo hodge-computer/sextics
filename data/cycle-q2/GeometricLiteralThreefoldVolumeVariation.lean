@@ -332,19 +332,8 @@ abbrev chartPartial (a : I) := localizedBaseDerivation (Submonoid.powers h) (L h
 
 private theorem chain (d : Derivation R (Pol R) (L h)) (p : Pol R) :
     d p = ∑ a, d (X a) * ι h (pderiv a p) := by
-  classical
-  induction p using MvPolynomial.induction_on with
-  | C c =>
-    change d (algebraMap R (Pol R) c) = _
-    simp
-  | add p q hp hq =>
-    simp only [map_add, hp, hq, mul_add, Finset.sum_add_distrib]
-  | mul_X p j hp =>
-    rw [d.leibniz, hp]
-    simp only [pderiv_mul, map_add, map_mul, mul_add, Finset.sum_add_distrib, pderiv_X]
-    simp [Algebra.smul_def, Pi.single_apply, apply_ite, ι, mul_comm]
-    simp only [mul_add, Finset.mul_sum]
-    ring_nf
+  simpa only [AlgHom.id_apply, Algebra.smul_def, mul_comm] using
+    CycleQ2PolynomialChainRule.apply (AlgHom.id R (Pol R)) d p
 
 /-- First-order variation of every signed coordinate minor. Differentiating
 the identity d(F)=B in the ambient localization supplies the correction to

@@ -61,6 +61,81 @@ theorem familyChartThreeForm_seed (i : Fin 4) :
 
 end Marked
 
+namespace MarkedEdge
+open CycleQ2GeometricExteriorSheaf CycleQ2LiteralThreefoldTestEdges
+
+/-- The signed coordinate expansion of contraction commutes with base
+change for both the differentials and the tangent coefficients. -/
+theorem map_contractedOmitted {R S M N : Type} [CommRing R] [CommRing S]
+    [AddCommGroup M] [AddCommGroup N] [Module R M] [Module S N]
+    (φ : R →+* S) (d : M →ₛₗ[φ] N) (e : Fin 4 → M) (v : Fin 4 → R) (j : Fin 4) :
+    exteriorMap φ d 2 (contractedOmitted e v j) =
+      contractedOmitted (fun a => d (e a)) (fun a => φ (v a)) j := by
+  simp only [contractedOmitted, map_smulₛₗ, map_sum, map_zsmul, exteriorMap_wedge, map_pow, map_neg, map_one]
+
+theorem map_oriented_edge {R S M N : Type} [CommRing R] [CommRing S]
+    [AddCommGroup M] [AddCommGroup N] [Module R M] [Module S N]
+    (φ : R →+* S) (d : M →ₛₗ[φ] N) (t : ℕ) (c v : Fin 4 → R) (e : Fin 4 → M)
+    (c' v' : Fin 4 → S) (e' : Fin 4 → N)
+    (hc : ∀ a, φ (c a) = c' a) (hv : ∀ a, φ (v a) = v' a) (he : ∀ a, d (e a) = e' a) :
+    exteriorMap φ d 2 ((-1 : R)^t • ∑ a, c a • contractedOmitted e v a) =
+      (-1 : S)^t • ∑ a, c' a • contractedOmitted e' v' a := by
+  simp only [map_smulₛₗ, map_neg, map_one, map_pow, map_sum, hc, map_contractedOmitted, he, hv]
+
+open CycleQ2LiteralThreefoldChartLift CycleQ2LiteralThreefoldLiftDifference
+  CycleQ2LiteralThreefoldLiftTransition CycleQ2LiteralThreefoldResidueChartMaps
+  CycleQ2LiteralThreefoldResidueMinors (coordIndex)
+open MarkedSpread MarkedDifference
+open CycleQ2IncidenceEtaleParameter CycleQ2IncidenceSeedFiber
+open CycleQ2LiteralThreefoldChartVolume.Relative (baseChangeWithD)
+open MvPolynomial
+
+/-- The moving edge two-form on the common chart of the two lifts, written
+in the target coordinates using the tangent difference on that overlap. -/
+def familyEdge (i : Fin 4) (k : Fin 3) :
+    ⋀[MarkedDifference.Ring i k]^2 (KaehlerDifferential ParameterAlgebra (MarkedDifference.Ring i k)) :=
+  let j := targetIndex i k
+  let ρ := targetRestriction i k
+  let e := fun a : Fin 4 => KaehlerDifferential.D ParameterAlgebra (MarkedDifference.Ring i k)
+    (ρ (familyBasePoint j (X (coordIndex a))))
+  let v := fun a : Fin 4 => MarkedDifference.coefficient i k (X (coordIndex a))
+  (-1 : MarkedDifference.Ring i k)^j.val •
+    ∑ a, ρ (familyWeight j (coordIndex a)) • contractedOmitted e v a
+
+variable {U : Type} [CommRing U] [Algebra ℂ U]
+
+abbrev overlapDifferential (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[ℂ] U) :=
+  baseChangeWithD seedAlgHom (MarkedDifference.specialize i k g) (specialize_coefficientScalar i k g)
+
+/-- Exterior specialization on the common marked overlap. -/
+abbrev specializeForms (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[ℂ] U) (n : ℕ) :=
+  exteriorMap (MarkedDifference.specialize i k g) (overlapDifferential i k g).val n
+
+/-- The relative edge restricts to the original marked edge after any
+further fixed-overlap restriction. -/
+theorem familyEdge_seed (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[ℂ] U) :
+    specializeForms i k g 2 (familyEdge i k) = edgeAt i k g := by
+  let j := targetIndex i k
+  let f := g.comp (fixedTargetMap i k)
+  let d := overlapDifferential i k g
+  let φ := MarkedDifference.specialize i k g
+  let ρ := targetRestriction i k
+  have hw (a : Fin 4) : φ (ρ (familyWeight j (coordIndex a))) = f (seedWeights j (coordIndex a)) :=
+    (specialize_targetRestriction i k g _).trans (congrArg f (familyWeight_seed j (coordIndex a)))
+  have he (a : Fin 4) : d.val (KaehlerDifferential.D ParameterAlgebra (MarkedDifference.Ring i k)
+      (ρ (familyBasePoint j (X (coordIndex a))))) =
+        KaehlerDifferential.D ℂ U (f (q j (X (coordIndex a)))) := by
+    refine (d.property _).trans (congrArg (KaehlerDifferential.D ℂ U) ?_)
+    refine (specialize_targetRestriction i k g _).trans (congrArg f ?_)
+    rw [closedSeedMap_basePoint, MvPolynomial.map_X]
+  have hv (a : Fin 4) : φ (MarkedDifference.coefficient i k (X (coordIndex a))) =
+      ((normalizedLift i k g).x (coordIndex a)).snd - ((canonical j f).x (coordIndex a)).snd :=
+    coefficient_seed i k g (coordIndex a)
+  rw [edgeAt_expansion]
+  exact map_oriented_edge φ d.val j.val _ _ _ _ _ _ hw hv he
+
+end MarkedEdge
+
 private theorem sign_variation (b : Basis (Fin 3) S (OneForms S)) (n : ℕ) (w : JetForms S 3) :
     firstVariation b ((-1 : Jet S)^n • w) = (-1 : S)^n • firstVariation b w := by
   have he : (-1 : Jet S)^n = algebraMap S (Jet S) ((-1 : S)^n) := by simp
@@ -180,3 +255,5 @@ end
 #print axioms CycleQ2LiteralThreefoldDeformedCocycle.pair_patch
 
 #print axioms CycleQ2LiteralThreefoldDeformedCocycle.familyChartThreeForm_seed
+
+#print axioms CycleQ2LiteralThreefoldDeformedCocycle.MarkedEdge.familyEdge_seed
