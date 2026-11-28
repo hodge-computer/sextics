@@ -623,6 +623,53 @@ end CycleQ2GenericPencilField
 
 end
 
+noncomputable section
+namespace CycleQ2GenericPencilResidue
+
+open KaehlerDifferential
+open scoped TensorProduct LaurentSeries KaehlerDifferential
+
+variable {k K A B : Type*} [Field k] [Field K] [CommRing A] [CommRing B]
+  [Algebra k K] [Algebra k A] [Algebra k B] [Algebra (RatFunc k) B]
+  [Algebra A B] [IsScalarTower k A B] [IsScalarTower k (RatFunc k) B]
+  [Algebra.IsPushout k (RatFunc k) A B]
+
+/-- Scalar in the regular time frame of a relative one-form on the generic pencil.
+The tensor factors keep the time ring first and the pencil parameter second,
+as in the common function field map. -/
+def framedTimeForm (e : Ω[A⁄k] ≃ₗ[A] A) (η : Ω[B⁄RatFunc k]) : A ⊗[k] RatFunc k :=
+  (((e.toLinearMap.restrictScalars k).rTensor (RatFunc k))
+    ((TensorProduct.comm k (RatFunc k) Ω[A⁄k])
+      ((tensorKaehlerEquivBase k (RatFunc k) A B).symm η)))
+
+/-- In a time frame, taking a Laurent coefficient of an intrinsic differential
+agrees with taking the Laurent coefficient of its scalar in the common field. -/
+theorem timeCoefficient_in_field (e : Ω[A⁄k] ≃ₗ[A] A) (g : A →ₐ[k] K)
+    (η : Ω[B⁄RatFunc k]) (n : ℤ) :
+    g (e (timeCoefficient n η)) =
+      ((intoField g (framedTimeForm e η) : RatFunc K) : LaurentSeries K).coeff n := by
+  rw [← coefficient_in_field]
+  apply congrArg g
+  exact (DFunLike.congr_fun
+    (coefficient_natural n (e.toLinearMap.restrictScalars k)) _).symm
+
+/-- If the traced one-form has the displayed Laurent representative on the pencil
+torus, its logarithmic residue is the generic value of the regular time one-form
+obtained by coefficient extraction. For an injective time-chart map this regular
+one-form is unique. -/
+theorem torus_residue_unique_timeForm (e : Ω[A⁄k] ≃ₗ[A] A) (g : A →ₐ[k] K)
+    (hg : Function.Injective g) (η : Ω[B⁄RatFunc k]) (p : LaurentPolynomial K)
+    (h : intoField g (framedTimeForm e η) = fromTorus p) :
+    ∃! α : Ω[A⁄k], g (e α) = p.coeff 0 := by
+  have hη : g (e (timeCoefficient 0 η)) = p.coeff 0 := by
+    rw [timeCoefficient_in_field, h, coeff_fromTorus]
+  exact ⟨timeCoefficient 0 η, hη, fun α hα => e.injective (hg (hα.trans hη.symm))⟩
+
+end CycleQ2GenericPencilResidue
+end
+
+#print axioms CycleQ2GenericPencilResidue.torus_residue_unique_timeForm
+
 #print axioms CycleQ2GenericPencilAlgebra.chartInputs
 #print axioms CycleQ2GenericPencilAlgebra.chartMap_finite
 #print axioms CycleQ2PencilGenericFactors.finite_app_trace
