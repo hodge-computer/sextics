@@ -1,4 +1,5 @@
 import Proposal.GeometricLiteralThreefoldLiftDifference
+import Proposal.GeometricLocalizedDerivations
 
 /-! Infinitesimal coordinate coefficients of the canonical lift on the full fixed chart.
 
@@ -201,5 +202,149 @@ theorem existsUnique_residueCoefficient (i : Fin 4) :
   exact ⟨residueCoefficient i V H, fun _ _ hW hJ => residueCoefficient_independent hW hV hJ hH,
     fun c hc => (hc V H hV hH).symm⟩
 
+namespace PrincipalVariation
+open MvPolynomial CycleQ2GeometricLocalizedDerivations
+abbrev I := Option (Fin 3)
+abbrev Pol (R : Type) [CommRing R] := MvPolynomial I R
+variable {R : Type} [CommRing R] (h : Pol R)
+
+def divergence (N : I → Pol R) : Localization.Away h :=
+  ∑ a, localizedBaseDerivation (Submonoid.powers h) (Localization.Away h) (pderiv a)
+    (algebraMap _ (Localization.Away h) (N a) * IsLocalization.Away.invSelf h)
+
+variable {C : Type} [CommRing C] (σ : R →+* C) (f : Pol C)
+abbrev Q := Pol C ⧸ Ideal.span ({f} : Set (Pol C))
+abbrev mk := Ideal.Quotient.mk (Ideal.span ({f} : Set (Pol C)))
+abbrev seed := (mk f).comp (MvPolynomial.map σ)
+
+variable (hh : seed σ f h = 1)
+def specialize : Localization.Away h →+* Q f :=
+  IsLocalization.Away.lift h (show IsUnit (seed σ f h) by rw [hh]; exact isUnit_one)
+
+private theorem inverse_seed :
+    specialize h σ f hh (IsLocalization.Away.invSelf h) = 1 := by
+  have ht := congrArg (specialize h σ f hh) (IsLocalization.Away.mul_invSelf (S := Localization.Away h) h)
+  rw [map_mul, map_one] at ht
+  change specialize h σ f hh (algebraMap _ (Localization.Away h) h) * _ = 1 at ht
+  have he : specialize h σ f hh (algebraMap _ (Localization.Away h) h) = seed σ f h :=
+    IsLocalization.Away.lift_eq _ _ _
+  rwa [he, hh, one_mul] at ht
+
+private theorem divergence_seed (N : I → Pol R) :
+    specialize h σ f hh (divergence h N) =
+      mk f (∑ a, pderiv a (map σ (N a))) -
+      mk f (∑ a, map σ (N a) * pderiv a (map σ h)) := by
+  unfold divergence
+  rw [map_sum, map_sum, map_sum, ← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro a _
+  let d := localizedBaseDerivation (Submonoid.powers h) (Localization.Away h) (pderiv a)
+  have ht : IsLocalization.Away.invSelf (S := Localization.Away h) h *
+      algebraMap _ (Localization.Away h) h = 1 :=
+    (mul_comm _ _).trans (IsLocalization.Away.mul_invSelf h)
+  have hi := d.leibniz_of_mul_eq_one ht
+  have he (p : Pol R) : specialize h σ f hh (algebraMap _ (Localization.Away h) p) = mk f (map σ p) :=
+    IsLocalization.Away.lift_eq _ _ _
+  change specialize h σ f hh (d (_ * _)) = _
+  rw [d.leibniz, hi]
+  simp only [d, localizedBaseDerivation_algebraMap, smul_eq_mul, map_add, map_mul, map_neg, map_pow,
+    he, inverse_seed h σ f hh, ← pderiv_map, one_pow, one_mul]
+  ring
+
+/-- The divergence of the localized vector specializes to the corrected
+hypersurface coefficient. The multiplier records the transverse derivative
+of the denominator, whose value on the marked hypersurface is one. -/
+theorem exists_seed_multiplier (N : I → Pol R) (B : Pol C)
+    (hN : ∑ a, map σ (N a) * pderiv a f = B * map σ h) :
+    ∃ H : Pol C, (∑ a, map σ (N a) * pderiv a f) - B = f * H ∧
+      specialize h σ f hh (divergence h N) =
+        mk f ((∑ a, pderiv a (map σ (N a))) - H) := by
+  have hzero : mk f (map σ h - 1) = 0 := by
+    rw [map_sub, map_one]
+    exact sub_eq_zero.mpr hh
+  obtain ⟨l,hl⟩ := Ideal.mem_span_singleton.mp (Ideal.Quotient.eq_zero_iff_mem.mp hzero)
+  have he : map σ h = 1 + f * l := by linear_combination hl
+  refine ⟨B * l, ?_, ?_⟩
+  · rw [hN, he]
+    ring
+  · rw [divergence_seed, map_sub]
+    apply congrArg (mk f (∑ a, pderiv a (map σ (N a))) - ·)
+    have hf : mk f f = 0 :=
+      Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_singleton _))
+    calc
+      mk f (∑ a, map σ (N a) * pderiv a (map σ h)) =
+          mk f (∑ a, map σ (N a) * pderiv a f) * mk f l := by
+        rw [map_sum, map_sum, Finset.sum_mul]
+        apply Finset.sum_congr rfl
+        intro a _
+        rw [he, map_add, Derivation.map_one_eq_zero, zero_add, pderiv_mul]
+        simp only [map_mul, map_add, hf, zero_mul, add_zero]
+        ring
+      _ = mk f (B * l) := by
+        rw [hN, map_mul, show mk f (map σ h) = 1 from hh, mul_one, map_mul]
+
+
+section Relative
+open CycleQ2LiteralThreefoldChartLift
+
+variable {A : Type} [CommRing A] [Algebra ℂ A] (σ : A →ₐ[ℂ] ℂ)
+  (F : Pol A) (f B : Pol ℂ) (c : I → RelativeLift.T f)
+  (hf : map σ.toRingHom F = f)
+  (hc : ∑ a, c a * RelativeLift.q f (pderiv a f) = 1)
+
+/-- The localized test velocity recovers a polynomial representative and
+multiplier for the marked residue variation. -/
+theorem localized_velocity_seed :
+    let h := RelativeLift.denominator F f c
+    let N := RelativeLift.numerator (R := A) f B c
+    let W := fun a => map σ.toRingHom (N a)
+    let φ := RelativeLift.evalLoc σ F f c hf hc
+    (∀ a, mk f (W a) = φ (RelativeLift.liftD F f B c (X a))) ∧
+      ∃ H : Pol ℂ, (∑ a, W a * pderiv a f) - B = f * H ∧
+        φ (divergence h N) = mk f ((∑ a, pderiv a (W a)) - H) := by
+  dsimp only
+  let h := RelativeLift.denominator F f c
+  let N := RelativeLift.numerator (R := A) f B c
+  have hh : seed σ.toRingHom f h = 1 := RelativeLift.denominator_seed σ F f c hf hc
+  constructor
+  · intro a
+    rw [RelativeLift.liftD_coordinate, map_mul]
+    change _ = specialize h σ.toRingHom f hh (algebraMap _ (Localization.Away h) (N a)) *
+      specialize h σ.toRingHom f hh (IsLocalization.Away.invSelf h)
+    rw [inverse_seed, mul_one]
+    exact (IsLocalization.Away.lift_eq (S := Localization.Away h) (g := seed σ.toRingHom f) h
+      (show IsUnit (seed σ.toRingHom f h) by rw [hh]; exact isUnit_one) (N a)).symm
+  · have hp := congrArg (MvPolynomial.map σ.toRingHom) (RelativeLift.numerator_pairing F f B c)
+    have hb : σ.toRingHom.comp (algebraMap ℂ A) = RingHom.id ℂ := RingHom.ext fun x => σ.commutes x
+    simp only [map_sum, map_mul, ← pderiv_map, hf, map_map, hb, map_id] at hp
+    exact exists_seed_multiplier h σ.toRingHom f hh N B hp
+
+end Relative
+
+end PrincipalVariation
+
+section Marked
+open MarkedSpread CycleQ2IncidenceEtaleParameter CycleQ2IncidenceSeedFiber
+
+/-- The divergence of the actual family velocity on the marked principal open. -/
+def familyDivergence (i : Fin 4) : Localization.Away (denominator i) :=
+  PrincipalVariation.divergence (denominator i) (velocityNumerator i)
+
+/-- The moving ambient vector sends the family equation exactly to the test.
+Its divergence specializes to the fixed chart's residue variation for every
+choice of polynomial representatives. -/
+theorem familyDivergence_seed (i : Fin 4) (V : Index → P) (H : P)
+    (hV : Represents i V) (hH : IsMultiplier i V H) :
+    seedRestriction i (familyDivergence i) = residueCoefficient i V H := by
+  obtain ⟨hv, J, hJ, he⟩ := PrincipalVariation.localized_velocity_seed seedAlgHom
+    (familyEquation i) (seedF i) (test i) (seedWeights i) (equation_seed i) (seedWeights_identity i)
+  let W : Index → P := fun a => MvPolynomial.map seedMap (velocityNumerator i a)
+  have hW : Represents i W := fun a => (hv a).trans (testLift_seed_coordinate i a)
+  exact he.trans (residueCoefficient_independent hW hV hJ hH)
+
+end Marked
+
 end CycleQ2LiteralThreefoldVolumeVariation
 end
+
+#print axioms CycleQ2LiteralThreefoldVolumeVariation.familyDivergence_seed
