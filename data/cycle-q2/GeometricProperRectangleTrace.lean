@@ -1650,7 +1650,16 @@ def map (f : A ⟶ B) (g : A' ⟶ B') (a : A ⟶ A') (b : B ⟶ B')
 
 @[simp] theorem map_id (f : A ⟶ B) :
     map f f (𝟙 A) (𝟙 B) (by simp) = 𝟙 _ := by
-  simp only [map, mappingCone.map_id, Functor.map_id]
+  unfold map
+  rw [mappingCone.map_id]
+  exact (CategoryTheory.shiftFunctor CC (-1 : ℤ)).map_id _
+
+private theorem map_congr (f : A ⟶ B) (g : A' ⟶ B') {a a' : A ⟶ A'} {b b' : B ⟶ B'}
+    (h : f ≫ b = a ≫ g) (h' : f ≫ b' = a' ≫ g)
+    (ha : a = a') (hb : b = b') : map f g a b h = map f g a' b' h' := by
+  subst a'
+  subst b'
+  rfl
 
 theorem map_comp {A'' B'' : CC} (f : A ⟶ B) (g : A' ⟶ B') (l : A'' ⟶ B'')
     (a : A ⟶ A') (b : B ⟶ B') (a' : A' ⟶ A'') (b' : B' ⟶ B'')
@@ -2066,7 +2075,8 @@ def addSystem : System X where
         (F.res (inf_le_inf (le_refl U) (le_refl V))) = 𝟙 _ := by
       apply biprod.hom_ext <;> simp only [biprod.map_fst, biprod.map_snd,
         T.system.res_id, F.res_id, Category.comp_id, Category.id_comp]
-    simp only [hpair, T.system.res_id, CycleQ2CechMappingCocone.map_id]
+    exact (CycleQ2CechMappingCocone.map_congr _ _ _ (by simp) hpair
+      (T.system.res_id (U ⊓ V))).trans (CycleQ2CechMappingCocone.map_id _)
   res_comp h g := by
     rw [CycleQ2CechMappingCocone.map_comp]
     have hpair :
@@ -2076,7 +2086,7 @@ def addSystem : System X where
       apply biprod.hom_ext
       · simp only [Category.assoc, biprod.map_fst, biprod.map_fst_assoc, T.system.res_comp]
       · simp only [Category.assoc, biprod.map_snd, biprod.map_snd_assoc, F.res_comp]
-    rw [hpair, T.system.res_comp]
+    exact CycleQ2CechMappingCocone.map_congr _ _ _ _ hpair (T.system.res_comp _ _)
 
 def add : Augmented F (W ⊔ V) where
   system := addSystem T V
@@ -2103,7 +2113,7 @@ structure Comparison {F G : System X} {W : Opens X}
 def singleComparison {F G : System X} (ρ : System.Morphism F G) (W : Opens X) :
     Comparison ρ (single F W) (single G W) where
   hom := System.restrictMorphism ρ W
-  square _ := by simp only [single, System.identity, Category.id_comp, Category.comp_id]
+  square U := (Category.id_comp (ρ.app (U ⊓ W))).trans (Category.comp_id _).symm
 
 namespace Comparison
 
@@ -2155,7 +2165,8 @@ def add : Comparison ρ (T.add V) (T'.add V) where
           · simp only [Category.assoc, biprod.map_fst, biprod.map_fst_assoc, c.hom.natural h]
           · simp only [Category.assoc, biprod.map_snd, biprod.map_snd_assoc,
               ρ.natural (inf_le_inf h (le_refl V))]
-        rw [ha, c.hom.natural (inf_le_inf h (le_refl V))] }
+        exact CycleQ2CechMappingCocone.map_congr _ _ _ _ ha
+          (c.hom.natural (inf_le_inf h (le_refl V))) }
   square U := CycleQ2CechMappingCocone.zeroLift_natural
     (Augmented.vertices T V U) (Augmented.overlap T V U) (Augmented.vertices_overlap T V U)
     (Augmented.vertices T' V U) (Augmented.overlap T' V U) (Augmented.vertices_overlap T' V U)
@@ -2806,7 +2817,7 @@ theorem face_shape (v : ι → Opens X) (c : Cover X) (hc : c.fromFamily v)
 theorem four_face_shape (v : Fin 4 → Opens X) (U Z : Opens X)
     (hZ : Z ∈ (four (v 0) (v 1) (v 2) (v 3)).faces U) :
     ∃ S : Finset (Fin 4), S.Nonempty ∧ Z = U ⊓ S.inf v :=
-  face_shape v _ ⟨⟨⟨⟨0, rfl⟩, ⟨1, rfl⟩⟩, ⟨2, rfl⟩⟩, ⟨3, rfl⟩⟩ U Z hZ
+  face_shape v (four (v 0) (v 1) (v 2) (v 3)) ⟨⟨⟨⟨0, rfl⟩, ⟨1, rfl⟩⟩, ⟨2, rfl⟩⟩, ⟨3, rfl⟩⟩ U Z hZ
 
 end Cover
 
@@ -2888,7 +2899,7 @@ private theorem preimage_finset_inf (v : Fin 4 → X.Opens) (S : Finset (Fin 4))
 /-- The three outer faces are exactly the two original affine curve
 charts and their original affine overlap, with the whole target open
 retained. -/
-theorem curve_face (B : X.Opens) (Z : Y.Opens)
+theorem curve_face (B : X.Opens) (Z : Scheme.Opens Y)
     (hZ : Z ∈ (curveCover f q).faces (CycleQ2RectangularTrace.baseOpen f q B)) :
     ∃ A : C.Opens, IsAffineOpen A ∧ Z = productOpen p q A B := by
   simp only [curveCover, Cover.faces, Finset.mem_union, Finset.mem_singleton] at hZ
@@ -2909,7 +2920,7 @@ theorem curve_face (B : X.Opens) (Z : Y.Opens)
 
 /-- Every inner face is an actual one of the fifteen nonempty target
 intersections, times the same original affine curve chart. -/
-theorem target_face (v : Fin 4 → X.Opens) (A : C.Opens) (B : X.Opens) (Z : Y.Opens)
+theorem target_face (v : Fin 4 → X.Opens) (A : C.Opens) (B : X.Opens) (Z : Scheme.Opens Y)
     (hZ : Z ∈ (targetCover f q v).faces (productOpen p q A B)) :
     ∃ S : Finset (Fin 4), S.Nonempty ∧ Z = productOpen p q A (B ⊓ S.inf v) := by
   obtain ⟨S, hS, hZ⟩ := Cover.four_face_shape

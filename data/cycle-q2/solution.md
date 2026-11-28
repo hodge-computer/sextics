@@ -1,5 +1,11 @@
 # A nonconstructive geometric route for cycle-q2
 
+## Tensor products on the target Čech cover
+
+Tensoring a curve complex with the two-open Čech complex of the target commutes with adjoining the overlap. The chain isomorphism includes the sign from the degree of the curve factor. It commutes with restriction in either variable and sends compatible sections with zero overlap primitive to the original positive augmentation. Lean 4.36 compiled this construction and independent kernel replay passed for the extracted namespace. [Signed comparison and its naturality](GeometricCurveTensorFiber.lean)
+
+The four-open assembly and comparison also passed kernel replay in an extraction on Lean 4.36. The finite native face construction was checked separately against the historical Lean 4.33.1 geometric dependencies. Identifying the full-cover action on the marked class with the cylinder correspondence still requires a geometric comparison. [Four-open assembly](GeometricProperRectangleTrace.lean)
+
 ## Regular differentials on finite pencil charts
 
 Let \(R\) be the coordinate ring of a nonempty smooth integral affine time chart over a characteristic-zero field \(k\), with a rank-one frame for its Kähler differentials. The generic pencil chart \(k(t)\otimes_k R\) is a Dedekind domain of positive dimension. Its fraction field is \(\operatorname{Frac}(R)(t)\), via the same coefficient map used for the Laurent expansion. A finite morphism on the original affine pencil chart still gives a finite algebra on this generic slice. The multiplication trace of a finite reduced source on its generic fiber is the sum of the field traces of its components. [Finite pencil algebra and field comparison](GeometricPencilTraceAlgebra.lean)
