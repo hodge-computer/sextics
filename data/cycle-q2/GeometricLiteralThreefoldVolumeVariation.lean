@@ -323,6 +323,94 @@ end Relative
 
 end PrincipalVariation
 
+namespace Cofactor
+open MvPolynomial CycleQ2GeometricLocalizedDerivations PrincipalVariation
+variable {R : Type} [CommRing R] (h : Pol R)
+abbrev L := Localization.Away h
+abbrev ι := algebraMap (Pol R) (L h)
+abbrev chartPartial (a : I) := localizedBaseDerivation (Submonoid.powers h) (L h) (pderiv a)
+
+private theorem chain (d : Derivation R (Pol R) (L h)) (p : Pol R) :
+    d p = ∑ a, d (X a) * ι h (pderiv a p) := by
+  classical
+  induction p using MvPolynomial.induction_on with
+  | C c =>
+    change d (algebraMap R (Pol R) c) = _
+    simp
+  | add p q hp hq =>
+    simp only [map_add, hp, hq, mul_add, Finset.sum_add_distrib]
+  | mul_X p j hp =>
+    rw [d.leibniz, hp]
+    simp only [pderiv_mul, map_add, map_mul, mul_add, Finset.sum_add_distrib, pderiv_X]
+    simp [Algebra.smul_def, Pi.single_apply, apply_ite, ι, mul_comm]
+    simp only [mul_add, Finset.mul_sum]
+    ring_nf
+
+/-- First-order variation of every signed coordinate minor. Differentiating
+the identity d(F)=B in the ambient localization supplies the correction to
+the varying gradient. -/
+theorem gradient_variation (d : Derivation R (Pol R) (L h)) (F B : Pol R)
+    (hF : d F = ι h B) (j : I) :
+    ι h (pderiv j F) * (∑ a, chartPartial h a (d (X a))) +
+        (d (pderiv j F) - ι h (pderiv j B)) =
+      ∑ a, (ι h (pderiv j F) * chartPartial h a (d (X a)) -
+        chartPartial h j (d (X a)) * ι h (pderiv a F)) := by
+  have he := congrArg (chartPartial h j) ((chain h d F).symm.trans hF)
+  have hmap (p : Pol R) : chartPartial h j (ι h p) = ι h (pderiv j p) :=
+    localizedBaseDerivation_algebraMap _ _ _ _
+  rw [map_sum, hmap] at he
+  simp only [Derivation.leibniz, smul_eq_mul, hmap, Finset.sum_add_distrib] at he
+  have hmix : (∑ a, d (X a) * ι h (pderiv j (pderiv a F))) = d (pderiv j F) := by
+    rw [chain h d (pderiv j F)]
+    exact Finset.sum_congr rfl fun a _ => congrArg (fun z => d (X a) * ι h z) (pderiv_comm j a F)
+  rw [hmix] at he
+  rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
+  have hcomm : (∑ a, ι h (pderiv a F) * chartPartial h j (d (X a))) =
+      ∑ a, chartPartial h j (d (X a)) * ι h (pderiv a F) :=
+    Finset.sum_congr rfl fun _ _ => mul_comm _ _
+  rw [hcomm] at he
+  linear_combination he
+
+section Relative
+open CycleQ2LiteralThreefoldChartLift RelativeLift RelativeTaylor
+variable {A : Type} [CommRing A] [Algebra ℂ A] (F : Pol A) (f B : Pol ℂ) (c : I → T f)
+local notation "h₀" => RelativeLift.denominator F f c
+local notation "ψ" => quotientMap F f c
+local notation "D" => liftD F f B c
+local notation "τ" => chartTaylor F f B c
+
+/-- The first jet of a partial of the varying equation F − ε B. -/
+def gradientJet (j : I) : TrivSqZeroExt (ClosedChart F f c) (ClosedChart F f c) :=
+  τ (pderiv j F) - TrivSqZeroExt.inr 1 * τ (pderiv j (MvPolynomial.map (algebraMap ℂ A) B))
+
+/-- The normalized residue jet has the required first-order cofactors on
+the varying hypersurface, before passing to the marked fiber. -/
+theorem gradientJet_cofactor (j : I) :
+    gradientJet F f B c j *
+      (1 + TrivSqZeroExt.inr (ψ (divergence h₀ (numerator (R := A) f B c)))) =
+    TrivSqZeroExt.inl (ψ (ι h₀ (pderiv j F))) +
+      TrivSqZeroExt.inr (ψ (∑ a, (ι h₀ (pderiv j F) * chartPartial h₀ a (D (X a)) -
+        chartPartial h₀ j (D (X a)) * ι h₀ (pderiv a F)))) := by
+  have hd : (∑ a, chartPartial h₀ a (D (X a))) = divergence h₀ (numerator (R := A) f B c) :=
+    Finset.sum_congr rfl fun a _ => congrArg (chartPartial h₀ a) (liftD_coordinate F f B c a)
+  have hc := gradient_variation h₀ D F (MvPolynomial.map (algebraMap ℂ A) B) (liftD_on_F F f B c) j
+  rw [hd] at hc
+  have he := congrArg ψ hc
+  rw [map_add, map_mul, map_sub] at he
+  apply TrivSqZeroExt.ext
+  · change (_ - 0 * _) * (1 + 0) = _ + 0
+    rw [zero_mul, sub_zero, add_zero, mul_one, add_zero]
+    rfl
+  · simp only [gradientJet, DualNumber.snd_mul, TrivSqZeroExt.fst_mul, TrivSqZeroExt.fst_sub,
+      TrivSqZeroExt.snd_sub, TrivSqZeroExt.fst_inr, TrivSqZeroExt.snd_inr, TrivSqZeroExt.snd_inl,
+      TrivSqZeroExt.fst_add, TrivSqZeroExt.snd_add, TrivSqZeroExt.fst_one, TrivSqZeroExt.snd_one,
+      zero_mul, sub_zero, zero_add, one_mul, add_zero, mul_one]
+    exact he
+
+end Relative
+
+end Cofactor
+
 section Marked
 open MarkedSpread CycleQ2IncidenceEtaleParameter CycleQ2IncidenceSeedFiber
 
@@ -342,9 +430,27 @@ theorem familyDivergence_seed (i : Fin 4) (V : Index → P) (H : P)
   have hW : Represents i W := fun a => (hv a).trans (testLift_seed_coordinate i a)
   exact he.trans (residueCoefficient_independent hW hV hJ hH)
 
+/-- The gradient of the actual deformed sextic along the varying marked point. -/
+abbrev familyGradientJet (i : Fin 4) :=
+  Cofactor.gradientJet (familyEquation i) (seedF i) (test i) (seedWeights i)
+
+/-- The relative residue multiplier reproduces all four first-order cofactors
+on the original varying hypersurface. -/
+theorem familyGradientJet_cofactor (i : Fin 4) (j : Index) :
+    let h := denominator i
+    let ψ := RelativeTaylor.quotientMap (familyEquation i) (seedF i) (seedWeights i)
+    let g := fun a => Cofactor.ι h (pderiv a (familyEquation i))
+    familyGradientJet i j * (1 + TrivSqZeroExt.inr (ψ (familyDivergence i))) =
+      TrivSqZeroExt.inl (ψ (g j)) + TrivSqZeroExt.inr (ψ (∑ a,
+        (g j * Cofactor.chartPartial h a (testLift i (X a)) -
+         Cofactor.chartPartial h j (testLift i (X a)) * g a))) :=
+  Cofactor.gradientJet_cofactor (familyEquation i) (seedF i) (test i) (seedWeights i) j
+
 end Marked
 
 end CycleQ2LiteralThreefoldVolumeVariation
 end
 
 #print axioms CycleQ2LiteralThreefoldVolumeVariation.familyDivergence_seed
+
+#print axioms CycleQ2LiteralThreefoldVolumeVariation.familyGradientJet_cofactor
