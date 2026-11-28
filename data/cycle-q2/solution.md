@@ -1,5 +1,11 @@
 # A nonconstructive geometric route for cycle-q2
 
+## Regular differentials on finite pencil charts
+
+Let \(R\) be the coordinate ring of a nonempty smooth integral affine time chart over a characteristic-zero field \(k\), with a rank-one frame for its Kähler differentials. The generic pencil chart \(k(t)\otimes_k R\) is a Dedekind domain of positive dimension. Its fraction field is \(\operatorname{Frac}(R)(t)\), via the same coefficient map used for the Laurent expansion. A finite morphism on the original affine pencil chart still gives a finite algebra on this generic slice. The multiplication trace of a finite reduced source on its generic fiber is the sum of the field traces of its components. [Finite pencil algebra and field comparison](GeometricPencilTraceAlgebra.lean)
+
+For a regular relative differential over the generic pencil chart, extracting a Laurent coefficient in \(t\) gives a regular differential on the original time chart and commutes with restriction. In the logarithmic frame \(dt/t\), the residue of a Laurent polynomial is its constant coefficient. The theorem compares the two calculations when their images agree in the common function field. Lean 4.36 compiled this entire helper and independent kernel replay passed. Constructing the specific global time differential from the marked moving surface still requires an identification with its traced pairing.
+
 ## Lean 4.36 verification of the residue-to-certificate implication
 
 On 28 November 2026, Lean 4.36 compiled the protected target generated from upstream commit `d22d255` and all four proposal modules used by the implication from an exact residue to a certificate. Independent kernel replay with `leanchecker` passed for each module. The axiom report for `CycleQ2AffineExactness.protected_certificate_of_exact_residueSourceForm` lists `propext`, `Classical.choice` and `Quot.sound`. [Affine residue and certificate implication](AffineChartResiduePrimitive.lean)
