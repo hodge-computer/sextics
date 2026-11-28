@@ -378,7 +378,7 @@ choice of a trace-matched class or supplied nonvanishing assertion. -/
 theorem trace_ambientPairedNumerator (r : ℂ) :
     traceLinear r (mon 3 0 3 3) = (1 + Complex.I) / 6 := by
   rw [traceLinear_apply]
-  simp only [traceNumerator, add_mul, mul_assoc, mon_mul, coeff_add, coeff_C_mul,
+  simp only [traceNumerator, add_mul, mul_assoc, mon_mul, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_C_mul,
     coeff_top_mon]
   norm_num <;> ring
 
@@ -666,7 +666,7 @@ theorem scalarPair_zero_of_normalClass_zero (r θ : ℂ)
     (hz : connectingClass r θ A L = 0) :
     scalarRelativeNormalCechClass r θ A L σ = 0 := by
   have hs := congrArg (normalCechEquivalence r θ) hz
-  rw [connectingClass_eq_scalar, map_zero] at hs
+  rw [connectingClass_eq_scalar, (normalCechEquivalence r θ).map_zero] at hs
   have hm : normalOverlapCoefficient r θ A L ∈ scalarBoundaries r θ :=
     (Submodule.Quotient.mk_eq_zero _).mp hs
   have hm' : normalOverlapCoefficient r θ A L ∈

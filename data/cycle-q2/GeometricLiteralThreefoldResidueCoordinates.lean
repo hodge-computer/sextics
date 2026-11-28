@@ -192,27 +192,31 @@ theorem conormal_change {S : Type*} [CommRing S] [Algebra R S]
 def coordinateVolume (x : Option (Fin 3) → R) : ⋀[R]^4 (KaehlerDifferential ℂ R) :=
   exteriorPower.ιMulti R 4 (fun l => KaehlerDifferential.D ℂ R (x (finSuccEquiv 3 l)))
 
-private def differentialRealization (x : Option (Fin 3) → R) :
-    (Fin 4 → R) →ₗ[R] KaehlerDifferential ℂ R :=
-  (Pi.basisFun R (Fin 4)).constr R (fun l => KaehlerDifferential.D ℂ R (x (finSuccEquiv 3 l)))
+section
+omit [Algebra ℂ R]
+variable (K : Type*) [CommRing K] [Algebra K R]
 
-private theorem realization_basis (x : Option (Fin 3) → R) (l : Fin 4) :
-    differentialRealization x (Pi.basisFun R (Fin 4) l) =
-      KaehlerDifferential.D ℂ R (x (finSuccEquiv 3 l)) :=
+def differentialRealization (x : Option (Fin 3) → R) :
+    (Fin 4 → R) →ₗ[R] KaehlerDifferential K R :=
+  (Pi.basisFun R (Fin 4)).constr R (fun l => KaehlerDifferential.D K R (x (finSuccEquiv 3 l)))
+
+theorem realization_basis (x : Option (Fin 3) → R) (l : Fin 4) :
+    differentialRealization K x (Pi.basisFun R (Fin 4) l) =
+      KaehlerDifferential.D K R (x (finSuccEquiv 3 l)) :=
   Basis.constr_basis _ _ _ _
 
 private theorem realization_direction (i : Fin 4) (x : Option (Fin 3) → R) (l : Fin 4) :
-    differentialRealization x (linearDirections (R := R) i l) =
-      KaehlerDifferential.D ℂ R (linearValues i x l) := by
+    differentialRealization K x (linearDirections (R := R) i l) =
+      KaehlerDifferential.D K R (linearValues i x l) := by
   refine Fin.succAboveCases i ?_ (fun a => ?_) l
   · simp [linearDirections, linearValues]
   · simp only [linearDirections, linearValues, Fin.insertNth_apply_succAbove, realization_basis, finSuccEquiv_succ]
 
-private theorem realizedColumn (i : Fin 4) (k : Fin 3) (x : Option (Fin 3) → R) (t : R)
+theorem realizedColumn (i : Fin 4) (k : Fin 3) (x : Option (Fin 3) → R) (t : R)
     (ht : t * x (some k) = 1) (l : Fin 4) :
-    differentialRealization x (jacobianColumns i k x t l) =
-      KaehlerDifferential.D ℂ R (changedCoordinate i (i.succAbove k) x t (finSuccEquiv 3 l)) := by
-  have hinv := (KaehlerDifferential.D ℂ R).leibniz_of_mul_eq_one ht
+    differentialRealization K x (jacobianColumns i k x t l) =
+      KaehlerDifferential.D K R (changedCoordinate i (i.succAbove k) x t (finSuccEquiv 3 l)) := by
+  have hinv := (KaehlerDifferential.D K R).leibniz_of_mul_eq_one ht
   induction l using Fin.cases with
   | zero =>
     simp only [jacobianColumns, Fin.cons_zero, map_sub, map_smul, realization_basis,
@@ -227,6 +231,8 @@ private theorem realizedColumn (i : Fin 4) (k : Fin 3) (x : Option (Fin 3) → R
       linearValues, smul_smul]
     module
 
+end
+
 /-- The change of the actual ordered four-differential in every algebra
 receiving a point of the ambient overlap. -/
 theorem coordinateVolume_change (i : Fin 4) (k : Fin 3) (x : Option (Fin 3) → R) (t : R)
@@ -234,9 +240,9 @@ theorem coordinateVolume_change (i : Fin 4) (k : Fin 3) (x : Option (Fin 3) → 
     coordinateVolume (changedCoordinate i (i.succAbove k) x t) =
       ((-1 : R) ^ (i.val + (i.succAbove k).val) * t^6) • coordinateVolume x := by
   let b := Pi.basisFun R (Fin 4)
-  have h := congrArg (exteriorPower.map 4 (differentialRealization x))
+  have h := congrArg (exteriorPower.map 4 (differentialRealization ℂ x))
     (CycleQ2ResidueWedgeLinear.topWedge_eq_det_smul b (jacobianColumns i k x t))
-  simpa only [exteriorPower.map_apply_ιMulti, map_smul, Function.comp_def, realizedColumn i k x t ht,
+  simpa only [exteriorPower.map_apply_ιMulti, map_smul, Function.comp_def, realizedColumn ℂ i k x t ht,
     b, realization_basis, coordinateVolume, jacobianColumns_det] using h
 
 open scoped TensorProduct

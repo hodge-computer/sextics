@@ -121,20 +121,21 @@ private theorem evalClosed_scalar (r : R) :
   exact h
 
 /-- Specialization of relative Kähler forms along a square of coefficient and chart maps. -/
-def baseChangeWithD {A B : Type} [CommRing A] [CommRing B] [Algebra R A] [Algebra ℂ B]
-    (π : A →+* B) (hπ : ∀ r, π (algebraMap R A r) = algebraMap ℂ B (σ r)) :
-    {d : KaehlerDifferential R A →ₛₗ[π] KaehlerDifferential ℂ B //
-      ∀ a, d (KaehlerDifferential.D R A a) = KaehlerDifferential.D ℂ B (π a)} := by
-  letI : Algebra R ℂ := σ.toRingHom.toAlgebra
-  letI : Algebra R B := ((algebraMap ℂ B).comp σ.toRingHom).toAlgebra
+def baseChangeWithD {T : Type} [CommRing T] [Algebra ℂ T] (σ : R →ₐ[ℂ] T)
+    {A B : Type} [CommRing A] [CommRing B] [Algebra R A] [Algebra T B]
+    (π : A →+* B) (hπ : ∀ r, π (algebraMap R A r) = algebraMap T B (σ r)) :
+    {d : KaehlerDifferential R A →ₛₗ[π] KaehlerDifferential T B //
+      ∀ a, d (KaehlerDifferential.D R A a) = KaehlerDifferential.D T B (π a)} := by
+  letI : Algebra R T := σ.toRingHom.toAlgebra
+  letI : Algebra R B := ((algebraMap T B).comp σ.toRingHom).toAlgebra
   letI : Algebra A B := π.toAlgebra
-  letI : IsScalarTower R ℂ B := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
+  letI : IsScalarTower R T B := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
   letI : IsScalarTower R A B := IsScalarTower.of_algebraMap_eq (fun x => (hπ x).symm)
-  let m := KaehlerDifferential.map R ℂ A B
+  let m := KaehlerDifferential.map R T A B
   refine ⟨{ toFun := m, map_add' := m.map_add,
             map_smul' := fun a x => (m.map_smul a x).trans
               (IsScalarTower.algebraMap_smul B a (m x)).symm }, ?_⟩
-  exact KaehlerDifferential.map_D R ℂ A B
+  exact KaehlerDifferential.map_D R T A B
 
 /-- Pullback of relative differentials along the marked coefficient and chart maps. -/
 def seedOne : KaehlerDifferential R (ClosedChart F f c) →ₛₗ[evalClosed F f c σ hf hc]

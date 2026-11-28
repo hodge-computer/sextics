@@ -410,7 +410,7 @@ theorem chartCoefficientMap_D (V : Over U) (s : Γ(X, V.left)) :
     (chartCoefficientMap e f h l).val.app (op V)
         ((universalDifferential X.sheaf (schemeCoefficient f)).d (X := op V.left) s) =
       (chartCoefficientDerivation e f h l).d (X := op V) s :=
-  PresheafOfModules.Derivation.congr_d
+  PresheafOfModulesOfCommRing.Derivation.congr_d
     (restrictedLift_fac X.sheaf (schemeCoefficient f) U
       (ChartStructureModule (X := X) (U := U)) (chartCoefficientDerivation e f h l)) s
 
@@ -538,10 +538,10 @@ theorem chartCoefficientMap_restrictedBasisSection
 omit l in
 theorem chartSection_reconstruction (b : Module.Basis (Fin 2) A (KaehlerDifferential ℂ A))
     (V : Over U) (ω : (ChartDifferentialModule f).val.obj (op V)) :
-    ω = ((chartCoefficientMap e f h (b.coord 0)).val.app (op V) ω : Γ(X, V.left)) •
-      chartRestrictedBasisSection e f h b V 0 +
-      ((chartCoefficientMap e f h (b.coord 1)).val.app (op V) ω : Γ(X, V.left)) •
-      chartRestrictedBasisSection e f h b V 1 := by
+    ω = SMul.smul (M := Γ(X, V.left)) ((chartCoefficientMap e f h (b.coord 0)).val.app (op V) ω)
+      (chartRestrictedBasisSection e f h b V 0) +
+      SMul.smul (M := Γ(X, V.left)) ((chartCoefficientMap e f h (b.coord 1)).val.app (op V) ω)
+      (chartRestrictedBasisSection e f h b V 1) := by
   have hh := congrArg (fun k : ChartDifferentialModule f ⟶ ChartDifferentialModule f =>
       k.val.app (op V) ω) (chartReconstructionMap_eq e f h b)
   change (unitMapFromChart (ChartDifferentialModule f) (chartBasisSection e f h b 0)).val.app (op V)
@@ -626,15 +626,14 @@ theorem chartBasisVectorMap_coefficient
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro a
+  have hs := ((chartCoefficientMap e f h (b.coord j)).val.app V).hom.map_smul
+    (show ((ringSheaf X.sheaf).over U).obj.obj V from a) (chartRestrictedBasisSection e f h b V.unop i)
+  let c : Γ(X, V.unop.left) := a
+  have hc := congrArg (fun z : Γ(X, V.unop.left) => c * z)
+    (chartCoefficientMap_restrictedBasisSection e f h b V.unop j i)
   split_ifs with hij
-  · change (chartCoefficientMap e f h (b.coord j)).val.app V
-        (a • chartRestrictedBasisSection e f h b V.unop i) = a
-    rw [map_smul, chartCoefficientMap_restrictedBasisSection, if_pos hij]
-    exact mul_one (show Γ(X, V.unop.left) from a)
-  · change (chartCoefficientMap e f h (b.coord j)).val.app V
-        (a • chartRestrictedBasisSection e f h b V.unop i) = 0
-    rw [map_smul, chartCoefficientMap_restrictedBasisSection, if_neg hij]
-    exact mul_zero (show Γ(X, V.unop.left) from a)
+  · exact (hs.trans hc).trans (show c * (if j = i then 1 else 0) = c by simp [hij])
+  · exact (hs.trans hc).trans (show c * (if j = i then 1 else 0) = 0 by simp [hij])
 
 omit l in
 /-- The original algebraic rank-two basis gives an isomorphism of the genuine differential

@@ -298,7 +298,7 @@ def scaleLocalAdditiveHom (U : Opens T) (r : R.obj.obj (op U))
       R.obj.map W.unop.hom.op r • z)
       (ConcreteCategory.congr_hom (f.naturality h) x)).trans
         (congrArg (fun a : R.obj.obj (op W.unop.left) =>
-          a • N.val.map h.unop.left.op (f.app V x)) hr.symm)
+          a • N.val.restrictₛₗ h.unop.left.op (f.app V x)) hr.symm)
 
 def scaleLocalLinearHom (U : Opens T) (r : R.obj.obj (op U))
     (f : LocalLinearHom R M N U) : LocalLinearHom R M N U :=

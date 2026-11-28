@@ -1,4 +1,5 @@
 import Proposal.GeometricLiteralThreefoldTangentCoordinates
+import Proposal.GeometricLiteralThreefoldLiftTransition
 
 /-!
 # The differences of first-order coordinate lifts
@@ -97,10 +98,28 @@ theorem tangent_cocycle (x y z : Lift i S)
 end AlongPoint
 
 namespace CommonChart
-open MvPolynomial CycleQ2GeometricSurfaceFirstOrder (dualMap)
+open MvPolynomial
+open CycleQ2GeometricSurfaceFirstOrder (dualMap)
 
 variable {K S : Type} [CommRing K] [CommRing S] [Algebra K S]
 abbrev Poly (K : Type) [CommRing K] := MvPolynomial (Option (Fin 3)) K
+
+/-- Evaluation of the polynomial algebra at first-order coordinates over its coefficient ring. -/
+abbrev coordinateTaylor (x : Option (Fin 3) → Jet S) : Poly K →ₐ[K] Jet S := aeval x
+
+theorem coordinateTaylor_X (x : Option (Fin 3) → Jet S) (a : Option (Fin 3)) :
+    coordinateTaylor (K := K) x (X a) = x a := aeval_X _ _
+
+abbrev Deforms (z : Poly K →ₐ[K] Jet S) (F B : Poly K) :=
+  z F = TrivSqZeroExt.inr 1 * z B
+
+theorem deforms_of_coordinates [Algebra ℂ K] [Algebra ℂ S] [IsScalarTower ℂ K S]
+    (x : Option (Fin 3) → Jet S) (F : Poly K) (B : Poly ℂ)
+    (h : aeval x F = (TrivSqZeroExt.inr 1 : Jet S) * aeval x B) :
+    Deforms (coordinateTaylor x) F (MvPolynomial.map (algebraMap ℂ K) B) := by
+  unfold Deforms coordinateTaylor
+  rw [MvPolynomial.aeval_map_algebraMap]
+  exact h
 
 variable (F B d : Poly K) (z : Poly K →ₐ[K] Jet S)
 abbrev base : Poly K →+* S := (TrivSqZeroExt.fstHom K S S).toRingHom.comp z.toRingHom
@@ -141,6 +160,17 @@ theorem targetMap_base (p : Poly K) : targetMap F B d z hz (targetBase F d p) = 
 
 abbrev left : Poly K →+* Jet (Common d z) :=
   (dualMap (algebraMap S (Common d z))).comp z.toRingHom
+
+/-- The common localization receives the target principal chart over the
+original coefficient ring. -/
+def targetMapAlg : Target F d →ₐ[K] Common d z where
+  toRingHom := targetMap F B d z hz
+  commutes' c := by
+    change targetMap F B d z hz (targetBase F d (C c)) = _
+    rw [targetMap_base]
+    change algebraMap S (Common d z) (z (algebraMap K (Poly K) c)).fst = _
+    rw [AlgHom.commutes]
+    exact (IsScalarTower.algebraMap_apply K S (Common d z) c).symm
 
 variable (τ : Poly K →ₐ[K] Jet (Target F d))
 abbrev right : Poly K →+* Jet (Common d z) :=
@@ -306,19 +336,16 @@ abbrev targetIndex (i : Fin 4) (k : Fin 3) := i.succAbove k
 abbrev localizedSource (i : Fin 4) (k : Fin 3) :=
   PivotOverlap (fun a : Index => familyTaylor i (X a)) k
 
-abbrev sourceTaylor (i : Fin 4) (k : Fin 3) :
-    ChartPolynomial ParameterAlgebra →ₐ[ParameterAlgebra] Jet (localizedSource i k) :=
-  aeval (MarkedOverlap.coordinates i k)
+abbrev sourceTaylor (i : Fin 4) (k : Fin 3) :=
+  CommonChart.coordinateTaylor (K := ParameterAlgebra) (MarkedOverlap.coordinates i k)
 
 abbrev testPolynomial (j : Fin 4) :=
   MvPolynomial.map (algebraMap ℂ ParameterAlgebra) (test j)
 
 private theorem source_equation (i : Fin 4) (k : Fin 3) :
-    sourceTaylor i k (familyEquation (targetIndex i k)) =
-      TrivSqZeroExt.inr 1 * sourceTaylor i k (testPolynomial (targetIndex i k)) := by
-  unfold sourceTaylor testPolynomial
-  rw [MvPolynomial.aeval_map_algebraMap]
-  exact MarkedOverlap.coordinates_equation i k
+    CommonChart.Deforms (sourceTaylor i k) (familyEquation (targetIndex i k)) (testPolynomial (targetIndex i k)) :=
+  CommonChart.deforms_of_coordinates (MarkedOverlap.coordinates i k) (familyEquation (targetIndex i k))
+    (test (targetIndex i k)) (MarkedOverlap.coordinates_equation i k)
 
 /-- Both marked lifts are defined on this further localization of the normalized overlap. -/
 abbrev Ring (i : Fin 4) (k : Fin 3) :=
@@ -429,6 +456,54 @@ abbrev specialize (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[ℂ] U) :
 abbrev targetRestriction (i : Fin 4) (k : Fin 3) : FamilyChart (targetIndex i k) →+* Ring i k :=
   CommonChart.targetMap (familyEquation (targetIndex i k)) (testPolynomial _)
     (MarkedSpread.denominator _) (sourceTaylor i k) (source_equation i k)
+
+/-- The two restrictions to the common principal open preserve the varying coefficients. -/
+abbrev sourceRestrictionAlg (i : Fin 4) (k : Fin 3) : FamilyChart i →ₐ[ParameterAlgebra] Ring i k :=
+  (IsScalarTower.toAlgHom ParameterAlgebra (localizedSource i k) (Ring i k)).comp
+    (IsScalarTower.toAlgHom ParameterAlgebra (FamilyChart i) (localizedSource i k))
+
+theorem targetRestriction_base (i : Fin 4) (k : Fin 3) (p : ChartPolynomial ParameterAlgebra) :
+    targetRestriction i k (familyBasePoint (targetIndex i k) p) =
+      algebraMap (localizedSource i k) (Ring i k) (sourceTaylor i k p).fst :=
+  CommonChart.targetMap_base _ _ _ _ _ p
+
+abbrev targetRestrictionAlg (i : Fin 4) (k : Fin 3) :
+    FamilyChart (targetIndex i k) →ₐ[ParameterAlgebra] Ring i k :=
+  CommonChart.targetMapAlg (familyEquation (targetIndex i k)) (testPolynomial _)
+    (MarkedSpread.denominator _) (sourceTaylor i k) (source_equation i k)
+
+/-- The reciprocal of the source pivot restricted to the common ring. -/
+abbrev inversePivot (i : Fin 4) (k : Fin 3) : Ring i k :=
+  algebraMap (localizedSource i k) (Ring i k)
+    (IsLocalization.Away.invSelf (S := localizedSource i k) (familyTaylor i (X (some k))).fst)
+
+theorem inversePivot_mul (i : Fin 4) (k : Fin 3) :
+    inversePivot i k * sourceRestrictionAlg i k (familyBasePoint i (X (some k))) = 1 := by
+  let p := (familyTaylor i (X (some k))).fst
+  let g := algebraMap (localizedSource i k) (Ring i k)
+  change g (IsLocalization.Away.invSelf p) * g (algebraMap (FamilyChart i) (localizedSource i k) p) = 1
+  rw [← map_mul, mul_comm, IsLocalization.Away.mul_invSelf, map_one]
+
+private theorem overlap_fst {A S : Type} [CommRing A] [Algebra ℂ A] [CommRing S]
+    (i : Fin 4) (k : Fin 3) (x : Index → Jet A) (g : PivotOverlap x k →+* S) (a : Index) :
+    g (relativeOverlapJet i k x a).fst =
+      CycleQ2LiteralThreefoldResidueCoordinates.changedCoordinate i (i.succAbove k)
+        (fun b => g (algebraMap A (PivotOverlap x k) (x b).fst))
+        (g (IsLocalization.Away.invSelf (S := PivotOverlap x k) (x (some k)).fst)) a := by
+  let V := PivotOverlap x k
+  let z := fun b => dualMap (algebraMap A V) (x b)
+  let t := inverseJet (z (some k)) (IsLocalization.Away.invSelf (S := V) (x (some k)).fst)
+  let φ := g.comp (TrivSqZeroExt.fstHom V V V).toRingHom
+  exact map_changedCoordinate φ i (i.succAbove k) z t a
+
+theorem targetRestriction_coordinate (i : Fin 4) (k : Fin 3) (a : Index) :
+    targetRestrictionAlg i k (familyBasePoint (targetIndex i k) (X a)) =
+      CycleQ2LiteralThreefoldResidueCoordinates.changedCoordinate i (targetIndex i k)
+        (fun b => sourceRestrictionAlg i k (familyBasePoint i (X b))) (inversePivot i k) a := by
+  change targetRestriction i k (familyBasePoint _ (X a)) = _
+  rw [targetRestriction_base, CommonChart.coordinateTaylor_X]
+  exact overlap_fst i k (fun b : Index => familyTaylor i (X b))
+    (algebraMap (localizedSource i k) (Ring i k)) a
 
 theorem specialize_targetRestriction (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[ℂ] U)
     (u : FamilyChart (targetIndex i k)) :

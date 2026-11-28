@@ -1,5 +1,6 @@
 import Proposal.GeometricLiteralThreefoldLiftDifference
 import Proposal.GeometricLocalizedDerivations
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
 /-! Infinitesimal coordinate coefficients of the canonical lift on the full fixed chart.
 
@@ -400,6 +401,374 @@ end Relative
 
 end Cofactor
 
+namespace WeightedTransition
+
+set_option backward.isDefEq.respectTransparency true
+set_option backward.isDefEq.respectTransparency.types true
+
+open CycleQ2GeometricIncidenceProj CycleQ2IncidenceDehomogenizedChart
+  CycleQ2LiteralThreefoldResidueCoordinates CycleQ2LiteralThreefoldLiftTransition
+open CycleQ2GeometricSurfaceFirstOrder (dualMap)
+
+variable {R : Type} [CommRing R]
+
+/-- Jacobian of a first-order velocity field in an ordered source frame. -/
+def flowMatrix {n : Type} [DecidableEq n] [Fintype n] (A : Matrix n n R) :
+    Matrix n n (DualNumber R) :=
+  1 + (TrivSqZeroExt.inr 1 : DualNumber R) • A.map (algebraMap R (DualNumber R))
+
+theorem det_flowMatrix {n : Type} [DecidableEq n] [Fintype n] (A : Matrix n n R) :
+    (flowMatrix A).det = 1 + TrivSqZeroExt.inr A.trace := by
+  let e : DualNumber R := TrivSqZeroExt.inr 1
+  let f : Polynomial R →ₐ[R] DualNumber R := Polynomial.aeval e
+  let M := (1 : Matrix n n (Polynomial R)) + (Polynomial.X : Polynomial R) • A.map Polynomial.C
+  have hm : f.mapMatrix M = flowMatrix A := by
+    apply Matrix.ext
+    intro i j
+    change f ((1 : Matrix n n (Polynomial R)) i j + Polynomial.X * Polynomial.C (A i j)) =
+      (1 : Matrix n n (DualNumber R)) i j + e * algebraMap R (DualNumber R) (A i j)
+    simp [Matrix.one_apply, apply_ite, f]
+    exact mul_comm _ _
+  have he : e ^ 2 = 0 := by rw [pow_two]; exact TrivSqZeroExt.inr_mul_inr R 1 1
+  rw [← hm, ← f.map_det, Matrix.det_one_add_X_smul]
+  simp only [map_add, map_one, map_smul, map_mul, map_pow, show f Polynomial.X = e from Polynomial.aeval_X e, he,
+    mul_zero, add_zero]
+  congr 1
+  change A.trace • (TrivSqZeroExt.inr 1 : DualNumber R) = _
+  rw [← TrivSqZeroExt.inr_smul, smul_eq_mul, mul_one]
+
+/-- Evaluate a source coordinate and its directional derivative simultaneously. -/
+def withDirection (x : Option (Fin 3) → R) (d : Fin 4 → R) (a : Option (Fin 3)) :
+    DualNumber R := (x a, d ((finSuccEquiv 3).symm a))
+
+/-- Apply one source tangent row to a coordinate differential. -/
+def rowFunctional (d : Fin 4 → R) : (Fin 4 → R) →ₗ[R] R :=
+  (Pi.basisFun R (Fin 4)).constr R d
+
+private theorem functional_basis (d : Fin 4 → R) (l : Fin 4) :
+    rowFunctional d (Pi.basisFun R (Fin 4) l) = d l :=
+  Module.Basis.constr_basis _ _ _ _
+
+private theorem linear_direction (i : Fin 4) (x : Option (Fin 3) → R) (d : Fin 4 → R) (l : Fin 4) :
+    linearValues i (withDirection x d) l =
+      (linearValues i x l, rowFunctional d (linearDirections i l)) := by
+  refine Fin.succAboveCases i ?_ (fun a => ?_) l
+  · apply TrivSqZeroExt.ext <;> simp [linearValues, linearDirections]
+  · simp only [linearValues, linearDirections, Fin.insertNth_apply_succAbove, functional_basis]
+    rfl
+
+/-- A source tangent row evaluated on each normalized target coordinate. -/
+theorem directional_change (i : Fin 4) (k : Fin 3) (x : Option (Fin 3) → R) (t : R)
+    (d : Fin 4 → R) (l : Fin 4) :
+    (changedCoordinate i (i.succAbove k) (withDirection x d)
+      (inverseJet (withDirection x d (some k)) t) (finSuccEquiv 3 l)).snd =
+      rowFunctional d (jacobianColumns i k x t l) := by
+  induction l using Fin.cases with
+  | zero =>
+    simp only [finSuccEquiv_zero, changedCoordinate, pow_two, DualNumber.snd_mul,
+      TrivSqZeroExt.fst_mul, jacobianColumns, Fin.cons_zero, map_sub, map_smul,
+      functional_basis, smul_eq_mul]
+    change x none * (t * -(t^2 * d k.succ) + -(t^2 * d k.succ) * t) + d 0 * (t*t) = _
+    ring
+  | succ a =>
+    change (linearValues i (withDirection x d) ((i.succAbove k).succAbove a) *
+      inverseJet (withDirection x d (some k)) t).snd = _
+    rw [DualNumber.snd_mul, linear_direction]
+    simp only [jacobianColumns, Fin.cons_succ, map_sub, map_smul, functional_basis, smul_eq_mul]
+    change linearValues i x ((i.succAbove k).succAbove a) * -(t^2 * d k.succ) +
+      rowFunctional d (linearDirections i ((i.succAbove k).succAbove a)) * t = _
+    ring
+
+/-- All four directional derivatives of the normalized coordinates. -/
+theorem directional_matrix (i : Fin 4) (k : Fin 3) (x : Option (Fin 3) → R) (t : R)
+    (M : Matrix (Fin 4) (Fin 4) R) :
+    (fun r l : Fin 4 => (changedCoordinate i (i.succAbove k) (withDirection x (M r))
+      (inverseJet (withDirection x (M r) (some k)) t) (finSuccEquiv 3 l)).snd) =
+    M * (Pi.basisFun R (Fin 4)).toMatrix (jacobianColumns i k x t) := by
+  funext r l
+  rw [directional_change, Matrix.mul_apply]
+  simp only [Module.Basis.toMatrix_apply, rowFunctional, Module.Basis.constr_apply_fintype,
+    Module.Basis.equivFun_apply, Pi.basisFun_repr, smul_eq_mul]
+  exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
+
+/-- The four derivatives of the normalized moving coordinates. The outer
+dual number records a coordinate derivative and the inner one records time. -/
+def normalizedJacobian (i : Fin 4) (k : Fin 3) (x : Option (Fin 3) → DualNumber R)
+    (t : R) (A : Matrix (Fin 4) (Fin 4) R) : Matrix (Fin 4) (Fin 4) (DualNumber R) :=
+  fun r l => (changedCoordinate i (i.succAbove k) (withDirection x (flowMatrix A r))
+    (inverseJet (withDirection x (flowMatrix A r) (some k)) (inverseJet (x (some k)) t))
+    (finSuccEquiv 3 l)).snd
+
+theorem det_normalizedJacobian (i : Fin 4) (k : Fin 3) (x : Option (Fin 3) → DualNumber R)
+    (t : R) (A : Matrix (Fin 4) (Fin 4) R) :
+    (normalizedJacobian i k x t A).det =
+      (1 + TrivSqZeroExt.inr A.trace) *
+      ((-1)^(i.val+(i.succAbove k).val) * (inverseJet (x (some k)) t)^6) := by
+  unfold normalizedJacobian
+  rw [directional_matrix, Matrix.det_mul, det_flowMatrix, jacobianColumns_det]
+
+private theorem inl_add_velocity (a b : R) :
+    (1 + TrivSqZeroExt.inr a : DualNumber R) * (1 + TrivSqZeroExt.inr b) =
+      1 + TrivSqZeroExt.inr (a+b) := by
+  rw [add_mul, one_mul, mul_add, mul_one, TrivSqZeroExt.inr_mul_inr, add_zero,
+    add_assoc, add_comm (TrivSqZeroExt.inr b), TrivSqZeroExt.inr_add]
+
+/-- The logarithmic variation of the equation's chart factor t⁶. -/
+def weightCorrection (z : DualNumber R) (t : R) : R := -(6 * t * z.snd)
+
+private theorem scale_inverse_six (z : DualNumber R) (t : R) (ht : t * z.fst = 1) :
+    (TrivSqZeroExt.inl z.fst * inverseJet z t : DualNumber R)^6 =
+      1 + TrivSqZeroExt.inr (weightCorrection z t) := by
+  have h : (TrivSqZeroExt.inl z.fst * inverseJet z t : DualNumber R) =
+      1 + TrivSqZeroExt.inr (-(t*z.snd)) := by
+    apply TrivSqZeroExt.ext
+    · change z.fst * t = 1 + 0
+      rw [add_zero, mul_comm, ht]
+    · change z.fst * -(t^2 * z.snd) + 0*t = 0 + -(t*z.snd)
+      linear_combination -(t*z.snd)*ht
+  rw [h]
+  simp only [pow_succ, pow_zero, one_mul, inl_add_velocity]
+  unfold weightCorrection
+  congr 2
+  ring
+
+/-- The moving Jacobian relative to the undeformed target volume frame. -/
+def normalizedVolumeVelocity (i : Fin 4) (k : Fin 3) (x : Option (Fin 3) → DualNumber R)
+    (t : R) (A : Matrix (Fin 4) (Fin 4) R) : R :=
+  (((-1 : DualNumber R)^(i.val+(i.succAbove k).val) * (TrivSqZeroExt.inl (x (some k)).fst)^6 *
+    (normalizedJacobian i k x t A).det)).snd
+
+/-- The Jacobian is measured relative to the ordinary target coordinates.
+Its infinitesimal trace changes by precisely the variation of the chart
+factor of a sextic. Subtracting that variation recovers the source trace. -/
+theorem corrected_normalized_trace (i : Fin 4) (k : Fin 3) (x : Option (Fin 3) → DualNumber R)
+    (t : R) (ht : t * (x (some k)).fst = 1) (A : Matrix (Fin 4) (Fin 4) R) :
+    normalizedVolumeVelocity i k x t A - weightCorrection (x (some k)) t = A.trace := by
+  unfold normalizedVolumeVelocity
+  let s := (-1 : DualNumber R)^(i.val+(i.succAbove k).val)
+  have hs : s*s = 1 := by rw [← mul_pow]; simp
+  rw [det_normalizedJacobian]
+  change (s * _ * ((1 + TrivSqZeroExt.inr A.trace) * (s * _))).snd - _ = _
+  have ha (p u v : DualNumber R) : s * p^6 * (v * (s * u^6)) = v * (p*u)^6 := by
+    calc
+      _ = (s*s) * (v * (p*u)^6) := by ring
+      _ = _ := by rw [hs, one_mul]
+  rw [ha, scale_inverse_six _ _ ht, inl_add_velocity]
+  simp
+
+
+private theorem inverse_six (z : DualNumber R) (t : R) (ht : t * z.fst = 1) :
+    inverseJet z t ^ 6 = TrivSqZeroExt.inl (t^6) *
+      (1 + TrivSqZeroExt.inr (weightCorrection z t)) := by
+  rw [← scale_inverse_six _ _ ht, mul_pow, ← mul_assoc, ← TrivSqZeroExt.inl_pow,
+    ← mul_pow, ← TrivSqZeroExt.inl_mul, ht, TrivSqZeroExt.inl_one, one_pow, one_mul]
+
+/-- The same correction is the multiple of the target equation introduced
+by changing charts. This identity holds in the ambient algebra, before the
+equation is set to zero. -/
+theorem normalized_equation_velocity {K : Type} [CommRing K] [Algebra ℂ K] [Algebra K R]
+    (i : Fin 4) (k : Fin 3) (x : Option (Fin 3) → DualNumber R) (t : R)
+    (ht : t * (x (some k)).fst = 1) (F B : MvPolynomial (Fin 5) K)
+    (hF : F.IsWeightedHomogeneous geometricWeight 6)
+    (hB : B.IsWeightedHomogeneous geometricWeight 6)
+    (hv : (MvPolynomial.aeval x (dehomogenize i F)).snd =
+      (MvPolynomial.aeval x (dehomogenize i B)).fst) :
+    let y := normalizedCoordinates i k x t
+    (MvPolynomial.aeval y (dehomogenize (i.succAbove k) F)).snd =
+      (MvPolynomial.aeval y (dehomogenize (i.succAbove k) B)).fst +
+      weightCorrection (x (some k)) t * (MvPolynomial.aeval y (dehomogenize (i.succAbove k) F)).fst := by
+  let u := inverseJet (x (some k)) t
+  have hu : u * linearValues i x (i.succAbove k) = 1 := by
+    rw [linearValues, Fin.insertNth_apply_succAbove]
+    exact inverseJet_mul _ _ ht
+  dsimp only [normalizedCoordinates]
+  rw [homogeneous_change_over i _ x u hu F hF, homogeneous_change_over i _ x u hu B hB,
+    inverse_six _ _ ht]
+  simp only [DualNumber.snd_mul, TrivSqZeroExt.fst_mul, TrivSqZeroExt.fst_inl,
+    TrivSqZeroExt.snd_inl, TrivSqZeroExt.fst_add, TrivSqZeroExt.snd_add,
+    TrivSqZeroExt.fst_one, TrivSqZeroExt.snd_one, TrivSqZeroExt.fst_inr, TrivSqZeroExt.snd_inr,
+    zero_add, add_zero, mul_one, hv]
+  ring
+
+section Ambient
+open MvPolynomial PrincipalVariation CycleQ2LiteralThreefoldChartLift
+variable {K S : Type} [CommRing K] [Algebra ℂ K] [CommRing S] [Algebra K S]
+variable (F : Pol K) (f B : Pol ℂ) (c : I → RelativeLift.T f)
+local notation "L₀" => RelativeLift.Loc F f c
+local notation "D" => RelativeLift.liftD F f B c
+
+/-- Evaluate the chart Taylor lift on the ambient algebra. -/
+def ambientTaylor (φ : L₀ →+* S)
+    (hφ : ∀ u : K, φ (algebraMap (Pol K) L₀ (algebraMap K (Pol K) u)) = algebraMap K S u) :
+    Pol K →ₐ[K] DualNumber S where
+  toFun p := (φ (algebraMap (Pol K) L₀ p), φ (D p))
+  map_zero' := by
+    apply TrivSqZeroExt.ext
+    · exact map_zero (φ.comp (algebraMap (Pol K) L₀))
+    · change φ (D 0) = 0
+      rw [map_zero, map_zero]
+  map_one' := by
+    apply TrivSqZeroExt.ext
+    · exact map_one (φ.comp (algebraMap (Pol K) L₀))
+    · change φ (D 1) = 0
+      rw [Derivation.map_one_eq_zero, map_zero]
+  map_add' p q := by
+    apply TrivSqZeroExt.ext
+    · exact map_add (φ.comp (algebraMap (Pol K) L₀)) p q
+    · change φ (D (p+q)) = φ (D p) + φ (D q)
+      rw [map_add, map_add]
+  map_mul' p q := by
+    apply TrivSqZeroExt.ext
+    · exact map_mul (φ.comp (algebraMap (Pol K) L₀)) p q
+    · change φ (D (p*q)) = _ * _ + _ * _
+      rw [Derivation.leibniz, Algebra.smul_def, Algebra.smul_def, map_add, map_mul, map_mul]
+      change _ + φ (algebraMap (Pol K) L₀ q) * φ (D p) = _ + φ (D p) * φ (algebraMap (Pol K) L₀ q)
+      rw [mul_comm (φ (D p))]
+  commutes' r := by
+    apply TrivSqZeroExt.ext
+    · exact hφ r
+    · change φ (D (algebraMap K (Pol K) r)) = 0
+      rw [Derivation.map_algebraMap, map_zero]
+
+private theorem ambientTaylor_aeval (φ : L₀ →+* S)
+    (hφ : ∀ u : K, φ (algebraMap (Pol K) L₀ (algebraMap K (Pol K) u)) = algebraMap K S u) :
+    aeval (fun a => ambientTaylor F f B c φ hφ (X a)) = ambientTaylor F f B c φ hφ := by
+  apply MvPolynomial.algHom_ext
+  intro a
+  rw [aeval_X]
+
+/-- When the source ambient velocity sends F to B, the normalized ambient
+velocity sends the target F to B plus its computed multiple of F. -/
+theorem ambient_target_equation (φ : L₀ →+* S)
+    (hφ : ∀ u : K, φ (algebraMap (Pol K) L₀ (algebraMap K (Pol K) u)) = algebraMap K S u)
+    (i : Fin 4) (k : Fin 3) (t : S)
+    (ht : t * (ambientTaylor F f B c φ hφ (X (some k))).fst = 1)
+    (G Q : MvPolynomial (Fin 5) K) (hG : G.IsWeightedHomogeneous geometricWeight 6)
+    (hQ : Q.IsWeightedHomogeneous geometricWeight 6) (hF : dehomogenize i G = F)
+    (hB : dehomogenize i Q = MvPolynomial.map (algebraMap ℂ K) B) :
+    let x := fun a => ambientTaylor F f B c φ hφ (X a)
+    let y := normalizedCoordinates i k x t
+    (aeval y (dehomogenize (i.succAbove k) G)).snd =
+      (aeval y (dehomogenize (i.succAbove k) Q)).fst +
+      weightCorrection (x (some k)) t * (aeval y (dehomogenize (i.succAbove k) G)).fst := by
+  apply normalized_equation_velocity (ht := ht) (hF := hG) (hB := hQ)
+  rw [ambientTaylor_aeval, hF, hB]
+  exact congrArg φ (RelativeLift.liftD_on_F F f B c)
+
+end Ambient
+
+section Relative
+open MvPolynomial PrincipalVariation CycleQ2LiteralThreefoldChartLift
+variable {K : Type} [CommRing K] [Algebra ℂ K]
+variable (F : Pol K) (f B : Pol ℂ) (c : I → RelativeLift.T f)
+
+local notation "h₀" => RelativeLift.denominator F f c
+local notation "τ" => RelativeTaylor.chartTaylor F f B c
+local notation "A₀" => RelativeTaylor.ClosedChart F f c
+local notation "L₀" => Localization.Away h₀
+
+/-- The source first derivative and its spatial derivatives use the
+ambient localization, where coordinate partials can still be applied. -/
+def velocityJacobian {S : Type} [CommRing S] (φ : L₀ →+* S) : Matrix (Fin 4) (Fin 4) S :=
+  fun r l => φ (Cofactor.chartPartial h₀ (finSuccEquiv 3 r)
+    (RelativeLift.liftD F f B c (X (finSuccEquiv 3 l))))
+
+theorem trace_velocityJacobian {S : Type} [CommRing S] (φ : L₀ →+* S) :
+    (velocityJacobian F f B c φ).trace =
+      φ (PrincipalVariation.divergence h₀ (RelativeLift.numerator (R := K) f B c)) := by
+  unfold Matrix.trace velocityJacobian PrincipalVariation.divergence
+  rw [map_sum, ← (finSuccEquiv 3).sum_comp]
+  apply Finset.sum_congr rfl
+  intro l _
+  simp only [RelativeLift.liftD_coordinate]
+  rfl
+
+variable (i : Fin 4) (k : Fin 3)
+local notation "P₀" => PivotOverlap (fun a : I => τ (X a)) k
+
+abbrev sourceCoordinates (a : I) : DualNumber P₀ :=
+  dualMap (algebraMap A₀ P₀) (τ (X a))
+
+abbrev sourcePivotInverse : P₀ := IsLocalization.Away.invSelf (τ (X (some k))).fst
+
+abbrev ambientRestriction : L₀ →+* P₀ := (algebraMap A₀ P₀).comp (RelativeTaylor.quotientMap F f c)
+
+/-- Measure the transported velocity in the ordinary target volume frame. -/
+def targetVolumeVelocity : P₀ :=
+  let x := sourceCoordinates F f B c k
+  let A := velocityJacobian F f B c (ambientRestriction F f B c k)
+  normalizedVolumeVelocity i k x (sourcePivotInverse F f B c k) A
+
+theorem targetVolumeVelocity_corrected :
+    targetVolumeVelocity F f B c i k -
+      weightCorrection (sourceCoordinates F f B c k (some k)) (sourcePivotInverse F f B c k) =
+      ambientRestriction F f B c k
+        (PrincipalVariation.divergence h₀ (RelativeLift.numerator (R := K) f B c)) := by
+  unfold targetVolumeVelocity
+  rw [corrected_normalized_trace, trace_velocityJacobian]
+  exact (mul_comm _ _).trans (IsLocalization.Away.mul_invSelf (τ (X (some k))).fst)
+end Relative
+
+/-- Chain rule through an arbitrary coefficient-preserving evaluation of an
+ambient polynomial localization. Both sides differentiate in the target. -/
+theorem localization_chain {K S L I : Type} [CommRing K] [CommRing L] [CommRing S]
+    [Fintype I] [DecidableEq I] [Algebra K L] [Algebra K S]
+    [Algebra (MvPolynomial I K) L] (N : Submonoid (MvPolynomial I K)) [IsLocalization N L]
+    (δ : I → Derivation K L L)
+    (hδ : ∀ a p, δ a (algebraMap (MvPolynomial I K) L p) = algebraMap _ L (MvPolynomial.pderiv a p))
+    (φ : L →+* S) (hφ : ∀ u : K, φ (algebraMap (MvPolynomial I K) L (MvPolynomial.C u)) = algebraMap K S u)
+    (D : Derivation K S S) (z : L) :
+    D (φ z) = ∑ a, D (φ (algebraMap (MvPolynomial I K) L (MvPolynomial.X a))) * φ (δ a z) := by
+  let f : MvPolynomial I K →ₐ[K] S :=
+    { toRingHom := φ.comp (algebraMap _ L), commutes' := hφ }
+  let v := fun a => D (f (MvPolynomial.X a))
+  let E := fun w : L => ∑ a, v a * φ (δ a w)
+  have hp (p : MvPolynomial I K) : D (φ (algebraMap _ L p)) = E (algebraMap _ L p) := by
+    change D (f p) = ∑ a, v a * φ (δ a (algebraMap _ L p))
+    rw [CycleQ2PolynomialChainRule.apply f D p]
+    exact Finset.sum_congr rfl fun a _ => by rw [hδ]; exact mul_comm _ _
+  have he (b c : L) : E (b*c) = φ b * E c + φ c * E b := by
+    unfold E
+    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro a _
+    rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul, map_add, map_mul, map_mul]
+    ring
+  obtain ⟨⟨p,n⟩,hz⟩ := IsLocalization.surj N z
+  change D (φ z) = E z
+  apply ((IsLocalization.map_units L n).map φ).mul_left_cancel
+  have hD := congrArg (fun b => D (φ b)) hz
+  have hE := congrArg E hz
+  dsimp only at hD hE
+  rw [map_mul, Derivation.leibniz, smul_eq_mul, smul_eq_mul, hp, hp] at hD
+  rw [he] at hE
+  linear_combination hD - hE
+
+section
+open MvPolynomial PrincipalVariation CycleQ2LiteralThreefoldChartLift
+variable {K S : Type} [CommRing K] [Algebra ℂ K] [CommRing S] [Algebra K S]
+variable (F : Pol K) (f B : Pol ℂ) (c : I → RelativeLift.T f)
+local notation "h₀" => RelativeLift.denominator F f c
+local notation "L₀" => Localization.Away h₀
+
+/-- Spatial derivatives of the marked ambient Taylor point in an arbitrary
+target frame are obtained by multiplying the source velocity Jacobian on
+the left by the matrix of spatial derivatives of its source coordinates. -/
+theorem ambientTaylor_spatial (φ : L₀ →+* S)
+    (hφ : ∀ u : K, φ (algebraMap (Pol K) L₀ (C u)) = algebraMap K S u)
+    (D : Fin 4 → Derivation K S S) (r l : Fin 4) :
+    let x := fun a => ambientTaylor F f B c φ hφ (X a)
+    D r (x (finSuccEquiv 3 l)).snd =
+      ∑ b : Fin 4, D r (x (finSuccEquiv 3 b)).fst * velocityJacobian F f B c φ b l := by
+  change D r (φ (RelativeLift.liftD F f B c (X _))) = _
+  rw [localization_chain (Submonoid.powers h₀) (Cofactor.chartPartial h₀)
+    (fun a p => CycleQ2GeometricLocalizedDerivations.localizedBaseDerivation_algebraMap _ _ _ _) φ hφ (D r)]
+  exact ((finSuccEquiv 3).sum_comp _).symm
+
+end
+
+end WeightedTransition
+
 section Marked
 open MarkedSpread CycleQ2IncidenceEtaleParameter CycleQ2IncidenceSeedFiber
 
@@ -435,6 +804,56 @@ theorem familyGradientJet_cofactor (i : Fin 4) (j : Index) :
          Cofactor.chartPartial h j (testLift i (X a)) * g a))) :=
   Cofactor.gradientJet_cofactor (familyEquation i) (seedF i) (test i) (seedWeights i) j
 
+section
+set_option backward.isDefEq.respectTransparency true
+set_option backward.isDefEq.respectTransparency.types true
+
+/-- Divergence of the marked relative lift read in the undeformed target
+volume frame, on the actual source pivot localization. -/
+abbrev familyTargetVolumeVelocity (i : Fin 4) (k : Fin 3) :=
+  WeightedTransition.targetVolumeVelocity (familyEquation i) (seedF i) (test i) (seedWeights i) i k
+
+theorem familyTargetVolumeVelocity_corrected (i : Fin 4) (k : Fin 3) :
+    let x := WeightedTransition.sourceCoordinates (familyEquation i) (seedF i) (test i) (seedWeights i) k
+    let t := WeightedTransition.sourcePivotInverse (familyEquation i) (seedF i) (test i) (seedWeights i) k
+    familyTargetVolumeVelocity i k - WeightedTransition.weightCorrection (x (some k)) t =
+      WeightedTransition.ambientRestriction (familyEquation i) (seedF i) (test i) (seedWeights i) k
+        (familyDivergence i) :=
+  WeightedTransition.targetVolumeVelocity_corrected (familyEquation i) (seedF i) (test i) (seedWeights i) i k
+
+open CycleQ2GeometricIncidenceProj CycleQ2GeometricLiteralDirection
+  CycleQ2IncidenceDehomogenizedChart CycleQ2IncidenceChartSeedFiber
+  CycleQ2LiteralThreefoldLiftTransition
+
+/-- The two ambient velocities on the moving sextic differ by the explicit
+multiple of the defining polynomial introduced by the chart change. -/
+theorem familyNormalizedEquationVelocity {S : Type} [CommRing S] [Algebra ParameterAlgebra S]
+    (i : Fin 4) (k : Fin 3) (φ : Localization.Away (denominator i) →+* S)
+    (hφ : ∀ u : ParameterAlgebra, φ (algebraMap _ (Localization.Away (denominator i))
+      (MvPolynomial.C u : ChartPolynomial ParameterAlgebra)) = algebraMap ParameterAlgebra S u)
+    (t : S) (ht : t * (WeightedTransition.ambientTaylor (familyEquation i) (seedF i) (test i)
+      (seedWeights i) φ hφ (X (some k))).fst = 1) :
+    let x := fun a => WeightedTransition.ambientTaylor (familyEquation i) (seedF i) (test i)
+      (seedWeights i) φ hφ (X a)
+    let y := normalizedCoordinates i k x t
+    (aeval y (familyEquation (i.succAbove k))).snd =
+      (aeval y (MvPolynomial.map (algebraMap ℂ ParameterAlgebra) (test (i.succAbove k)))).fst +
+      WeightedTransition.weightCorrection (x (some k)) t * (aeval y (familyEquation (i.succAbove k))).fst := by
+  let ι := algebraMap ℂ ParameterAlgebra
+  let Q := MvPolynomial.map ι ambientTest
+  have hQ : Q.IsWeightedHomogeneous geometricWeight 6 := by
+    intro d hd
+    apply test_homogeneous
+    intro h
+    exact hd (by rw [show Q = MvPolynomial.map ι ambientTest from rfl, MvPolynomial.coeff_map, h, map_zero])
+  have hmap (j : Fin 4) : dehomogenize j Q = MvPolynomial.map ι (test j) :=
+    (map_dehomogenize ι j ambientTest).symm
+  have he := WeightedTransition.ambient_target_equation (familyEquation i) (seedF i) (test i)
+    (seedWeights i) φ hφ i k t ht (pointEquationF incidencePoint) Q (pointEquationF_homogeneous _) hQ rfl (hmap i)
+  rw [hmap (i.succAbove k)] at he
+  exact he
+end
+
 end Marked
 
 end CycleQ2LiteralThreefoldVolumeVariation
@@ -443,3 +862,7 @@ end
 #print axioms CycleQ2LiteralThreefoldVolumeVariation.familyDivergence_seed
 
 #print axioms CycleQ2LiteralThreefoldVolumeVariation.familyGradientJet_cofactor
+
+#print axioms CycleQ2LiteralThreefoldVolumeVariation.familyTargetVolumeVelocity_corrected
+
+#print axioms CycleQ2LiteralThreefoldVolumeVariation.familyNormalizedEquationVelocity
