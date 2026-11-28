@@ -822,3 +822,44 @@ theorem gradient_zero {K : Type*} [Field K] [CharZero K] (a b c d : K)
   gradient_zero_of_chart (by norm_num) (by norm_num) gradient_chart_no_zero a b c d hg
 
 end CycleQ2LiteralAmbientEquation
+
+
+noncomputable section
+namespace CycleQ2LiteralAmbientEquation
+open MvPolynomial CycleQ2IncidenceEquations CycleQ2GeometricSeedSmooth
+
+/-- Cubing each gradient generator retains its radical and places it in the
+invariant sector of the order-three action. -/
+def cubedGradientIdeal : Ideal SeedPolynomial :=
+  Ideal.span (Set.range (fun j : Fin 5 => (pderiv j (smoothF (57 : ℂ) Complex.I))^3))
+
+private theorem weightTwo_partial :
+    pderiv (4 : Fin 5) (smoothF (57 : ℂ) Complex.I) = 3 * X (4 : Fin 5)^2 := by
+  rw [← seedFamily_at_incidence_seed, seedFamily_expanded]
+  simp [smoothB, Derivation.leibniz]
+
+theorem coordinate_mem_cubedGradient_radical (j : Fin 5) :
+    X j ∈ cubedGradientIdeal.radical := by
+  rw [Ideal.radical_eq_sInf, Ideal.mem_sInf]
+  rintro J ⟨hle,hprime⟩
+  let : J.IsPrime := hprime
+  let f := algebraMap SeedPolynomial J.ResidueField
+  let : CharZero J.ResidueField := charZero_of_injective_ringHom (f.comp C).injective
+  have partialZero (a : Fin 5) : f (pderiv a (smoothF (57 : ℂ) Complex.I)) = 0 := by
+    apply Ideal.algebraMap_residueField_eq_zero.mpr
+    exact hprime.mem_of_pow_mem 3 (hle (Ideal.subset_span ⟨a,rfl⟩))
+  have hg (a : Fin 4) : gradient (f (X 0)) (f (X 1)) (f (X 2)) (f (X 3)) a = 0 := by
+    rw [← gradient_map, ← pderiv_incidence]
+    exact partialZero a.castSucc
+  obtain ⟨ha,hb,hc,hd⟩ := gradient_zero _ _ _ _ hg
+  have hw := partialZero 4
+  rw [weightTwo_partial, map_mul, map_ofNat, map_pow] at hw
+  have h4 : f (X (4 : Fin 5)) = 0 :=
+    (pow_eq_zero_iff (by decide : 2 ≠ 0)).mp ((mul_eq_zero.mp hw).resolve_left (by norm_num))
+  apply Ideal.algebraMap_residueField_eq_zero.mp
+  fin_cases j <;> assumption
+
+end CycleQ2LiteralAmbientEquation
+end
+
+#print axioms CycleQ2LiteralAmbientEquation.coordinate_mem_cubedGradient_radical

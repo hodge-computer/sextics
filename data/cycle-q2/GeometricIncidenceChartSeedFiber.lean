@@ -64,13 +64,20 @@ theorem map_dehomogenize {R T : Type} [CommRing R] [CommRing T]
       | last =>
         change MvPolynomial.map f (dehomogenize (S := R) i (X (Fin.last 4))) =
           dehomogenize (S := T) i (MvPolynomial.map f (X (Fin.last 4)))
-        simp only [MvPolynomial.map_X, dehomogenize, aeval_X, Fin.lastCases_last,
-          map_sub, map_pow, map_linearCoordinate]
+        have hx {A : Type} [CommRing A] :
+            dehomogenize (S := A) i (X (Fin.last 4)) = X none - linearCoordinate i 2 ^ 2 := by
+          rw [dehomogenize, aeval_X, Fin.lastCases_last]
+        rw [MvPolynomial.map_X f (Fin.last 4), hx (A := R), hx (A := T)]
+        let g : ChartPolynomial R →+* ChartPolynomial T := MvPolynomial.map f
+        exact (g.map_sub _ _).trans (congrArg₂ (· - ·) (MvPolynomial.map_X f none)
+          ((g.map_pow _ 2).trans (congrArg (· ^ 2) (map_linearCoordinate f i 2))))
       | cast j =>
         change MvPolynomial.map f (dehomogenize (S := R) i (X j.castSucc)) =
           dehomogenize (S := T) i (MvPolynomial.map f (X j.castSucc))
-        simp only [MvPolynomial.map_X, dehomogenize, aeval_X, Fin.lastCases_castSucc,
-          map_linearCoordinate]
+        have hx {A : Type} [CommRing A] :
+            dehomogenize (S := A) i (X j.castSucc) = linearCoordinate i j := by
+          rw [dehomogenize, aeval_X, Fin.lastCases_castSucc]
+        rw [MvPolynomial.map_X f j.castSucc, hx (A := R), hx (A := T), map_linearCoordinate]
   exact RingHom.congr_fun h p
 
 theorem literal_pointEquationF :

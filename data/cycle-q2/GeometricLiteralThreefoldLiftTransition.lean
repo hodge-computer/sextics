@@ -1,6 +1,7 @@
 import Proposal.GeometricLiteralThreefoldChartLift
 import Proposal.GeometricLiteralThreefoldResidueChartMaps
 import Proposal.GeometricFamilyDeformation
+import Mathlib.RingTheory.MvPolynomial.Tower
 
 /-!
 # The actual first-order transition over every pair of weight-one charts
@@ -153,6 +154,181 @@ def normalizedLift (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[ℂ] S) 
     Lift (i.succAbove k) S :=
   change (sourceLift i k g) (i.succAbove k) (↑(sourceUnit i k g)⁻¹) (sourceUnit_normalizes i k g)
 
+section
+
+open CycleQ2GeometricIncidenceProj CycleQ2IncidenceDehomogenizedChart
+  CycleQ2IncidenceEtaleParameter CycleQ2GeometricLiteralDirection
+
+/-- Normalize in the lifted target coordinate using the inverse of
+its reduction on the overlap. -/
+def normalizedCoordinates (i : Fin 4) (k : Fin 3) (x : Option (Fin 3) → Jet S) (t : S) :
+    Option (Fin 3) → Jet S :=
+  changedCoordinate i (i.succAbove k) x (inverseJet (x (some k)) t)
+
+omit [Algebra ℂ S] [Algebra ℂ U] in
+theorem normalizedCoordinates_map (i : Fin 4) (k : Fin 3)
+    (x : Option (Fin 3) → Jet S) (t : S) (φ : S →+* U) (a : Option (Fin 3)) :
+    dualMap φ (normalizedCoordinates i k x t a) =
+      normalizedCoordinates i k (fun b => dualMap φ (x b)) (φ t) a := by
+  unfold normalizedCoordinates
+  rw [map_changedCoordinate]
+  have h : dualMap φ (inverseJet (x (some k)) t) =
+      inverseJet (dualMap φ (x (some k))) (φ t) := by
+    apply TrivSqZeroExt.ext
+    · rfl
+    · change φ (-(t ^ 2 * _)) = -((φ t)^2 * φ _)
+      rw [map_neg, map_mul, map_pow]
+  rw [h]
+
+/-- The marked deformation has the same equation in the normalized target
+coordinates over the varying coefficient algebra. -/
+theorem normalizedCoordinates_equation {K : Type} [CommRing K] [Algebra ℂ K]
+    [Algebra K S] (i : Fin 4) (k : Fin 3) (x : Option (Fin 3) → Jet S) (t : S)
+    (ht : t * (x (some k)).fst = 1)
+    (F : MvPolynomial (Fin 5) K) (B : MvPolynomial (Fin 5) ℂ)
+    (hF : F.IsWeightedHomogeneous geometricWeight 6)
+    (hB : B.IsWeightedHomogeneous geometricWeight 6)
+    (hx : aeval x (dehomogenize i F) = (TrivSqZeroExt.inr 1 : Jet S) *
+      aeval x (dehomogenize i B)) :
+    aeval (normalizedCoordinates i k x t) (dehomogenize (i.succAbove k) F) =
+      (TrivSqZeroExt.inr 1 : Jet S) * aeval (normalizedCoordinates i k x t)
+        (dehomogenize (i.succAbove k) B) := by
+  let u := inverseJet (x (some k)) t
+  have hu : u * linearValues i x (i.succAbove k) = 1 := by
+    rw [linearValues, Fin.insertNth_apply_succAbove]
+    exact inverseJet_mul _ _ ht
+  unfold normalizedCoordinates
+  rw [homogeneous_change_over i _ x u hu F hF, homogeneous_change_over i _ x u hu B hB, hx]
+  ring
+
+/-- Restriction of both parts of a relative jet along a coefficient-algebra map. -/
+private def relativeJetMap {K L M : Type} [CommRing K] [CommRing L] [CommRing M]
+    [Algebra K L] [Algebra K M] (g : L →ₐ[K] M) : Jet L →ₐ[K] Jet M where
+  __ := dualMap g.toRingHom
+  commutes' c := by
+    apply TrivSqZeroExt.ext
+    · exact g.commutes c
+    · exact map_zero g
+
+private theorem relativeJetMap_eps {K L M : Type} [CommRing K] [CommRing L] [CommRing M]
+    [Algebra K L] [Algebra K M] (g : L →ₐ[K] M) :
+    relativeJetMap g (TrivSqZeroExt.inr 1 : Jet L) = (TrivSqZeroExt.inr 1 : Jet M) := by
+  apply TrivSqZeroExt.ext
+  · exact map_zero g
+  · exact map_one g
+
+/-- Restriction of a varying chart Taylor map to a further algebra preserves
+the marked deformation equation. -/
+private theorem relativeTaylor_equation {K L M : Type} [CommRing K] [CommRing L] [CommRing M]
+    [Algebra ℂ K] [Algebra K L] [Algebra K M] [Algebra ℂ M] [IsScalarTower ℂ K M]
+    (F : MvPolynomial Index K) (B : MvPolynomial Index ℂ)
+    (τ : MvPolynomial Index K →ₐ[K] Jet L) (g : L →ₐ[K] M)
+    (h : τ F = TrivSqZeroExt.inr 1 * τ (MvPolynomial.map (algebraMap ℂ K) B)) :
+    let x := fun a : Index => dualMap g.toRingHom (τ (X a))
+    aeval x F = (TrivSqZeroExt.inr 1 : Jet M) * aeval x B := by
+  dsimp only
+  let ρ := (relativeJetMap g).comp τ
+  have hρ : aeval (fun a : Index => dualMap g.toRingHom (τ (X a))) = ρ := by
+    apply MvPolynomial.algHom_ext
+    intro a
+    rw [aeval_X]
+    rfl
+  rw [← MvPolynomial.aeval_map_algebraMap K _ B, hρ]
+  change relativeJetMap g (τ F) = _ * relativeJetMap g (τ _)
+  rw [h, map_mul, relativeJetMap_eps]
+
+section
+variable {L : Type} [CommRing L] [Algebra ℂ L]
+
+/-- Localization of a varying chart at the reduction of the new pivot. -/
+abbrev PivotOverlap (x : Index → Jet L) (k : Fin 3) :=
+  Localization.Away (x (some k)).fst
+
+def relativeOverlapJet (i : Fin 4) (k : Fin 3) (x : Index → Jet L) :
+    Index → Jet (PivotOverlap x k) :=
+  normalizedCoordinates i k (fun b => dualMap (algebraMap L (PivotOverlap x k)) (x b))
+    (IsLocalization.Away.invSelf (x (some k)).fst)
+
+theorem relativeOverlapJet_specialize (i : Fin 4) (k : Fin 3) (x : Index → Jet L)
+    (φ : L →+* U) (e : U) (he : e * φ (x (some k)).fst = 1) (a : Index) :
+    let h : IsUnit (φ (x (some k)).fst) :=
+      isUnit_iff_exists_inv.mpr ⟨e, (mul_comm _ _).trans he⟩
+    let f := IsLocalization.Away.lift (S := PivotOverlap x k) (x (some k)).fst h
+    dualMap f (relativeOverlapJet i k x a) =
+      normalizedCoordinates i k (fun b => dualMap φ (x b)) e a := by
+  intro h f
+  unfold relativeOverlapJet
+  rw [normalizedCoordinates_map]
+  have hmap (b : L) : f (algebraMap L (PivotOverlap x k) b) = φ b :=
+    IsLocalization.Away.lift_eq _ h b
+  have hx (b : Index) : dualMap f (dualMap (algebraMap L (PivotOverlap x k)) (x b)) =
+      dualMap φ (x b) := by
+    apply TrivSqZeroExt.ext <;> exact hmap _
+  rw [funext hx]
+  have hi : f (IsLocalization.Away.invSelf (x (some k)).fst) = e := by
+    apply h.mul_right_cancel
+    have hm := congrArg f (IsLocalization.Away.mul_invSelf (S := PivotOverlap x k) (x (some k)).fst)
+    rw [map_mul, map_one, hmap] at hm
+    rw [mul_comm, hm, he]
+  rw [hi]
+
+end
+
+namespace MarkedOverlap
+
+open MarkedSpread
+
+/-- Relative normalized jet on the pivot localization of the varying marked hypersurface. -/
+def coordinates (i : Fin 4) (k : Fin 3) :=
+  relativeOverlapJet i k (fun a : Index => familyTaylor i (X a))
+
+theorem coordinates_equation (i : Fin 4) (k : Fin 3) :
+    aeval (coordinates i k) (familyEquation (i.succAbove k)) =
+      TrivSqZeroExt.inr 1 * aeval (coordinates i k) (test (i.succAbove k)) := by
+  let x := fun a : Index => familyTaylor i (X a)
+  let S := PivotOverlap x k
+  let g := IsScalarTower.toAlgHom ParameterAlgebra (FamilyChart i) S
+  refine normalizedCoordinates_equation i k (fun a => dualMap g.toRingHom (x a))
+    (IsLocalization.Away.invSelf (S := S) (x (some k)).fst) ?_
+    (pointEquationF incidencePoint) ambientTest (pointEquationF_homogeneous _) test_homogeneous ?_
+  · exact (mul_comm _ _).trans (IsLocalization.Away.mul_invSelf (x (some k)).fst)
+  · exact relativeTaylor_equation (familyEquation i) (test i) (familyTaylor i) g (familyTaylor_equation i)
+
+private def seedSource (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[ℂ] U) :=
+  (g.comp (sourceMap i k)).toRingHom.comp (closedSeedMap i)
+
+private theorem seedSource_jet (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[ℂ] U)
+    (a : Index) :
+    dualMap (seedSource i k g) (familyTaylor i (X a)) = (sourceLift i k g).x a := by
+  exact congrArg (dualMap (g.comp (sourceMap i k)).toRingHom) (familyTaylor_seed_coordinate i a)
+
+private theorem seedSource_inverse (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[ℂ] U) :
+    coefficients i k g (overlapInverse k) * seedSource i k g (familyTaylor i (X (some k))).fst = 1 := by
+  have h := congrArg TrivSqZeroExt.fst (seedSource_jet i k g (some k))
+  change seedSource i k g (familyTaylor i (X (some k))).fst = _ at h
+  rw [h]
+  exact source_inverse i k g
+
+/-- Specialization of this relative overlap to its marked overlap, followed
+by any further restriction of its coefficients. -/
+def specialize (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[ℂ] U) :
+    PivotOverlap (fun a : Index => familyTaylor i (X a)) k →+* U :=
+  IsLocalization.Away.lift (g := seedSource i k g) _ (isUnit_iff_exists_inv.mpr
+    ⟨_, (mul_comm _ _).trans (seedSource_inverse i k g)⟩)
+
+theorem coordinates_seed (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[ℂ] U)
+    (a : Index) :
+    dualMap (specialize i k g) (coordinates i k a) = (normalizedLift i k g).x a := by
+  have h := relativeOverlapJet_specialize i k (fun b : Index => familyTaylor i (X b))
+    (seedSource i k g) _ (seedSource_inverse i k g) a
+  dsimp only at h
+  rw [funext (seedSource_jet i k g)] at h
+  exact h
+
+end MarkedOverlap
+
+end
+
 /-- The target and the normalized source lift the same literal point. -/
 theorem normalizedLift_fst (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[ℂ] S) (a : Index) :
     ((normalizedLift i k g).x a).fst = g (fixedTargetMap i k (q (i.succAbove k) (X a))) := by
@@ -269,3 +445,6 @@ end
 #print axioms CycleQ2LiteralThreefoldLiftTransition.change_comp
 
 #print axioms CycleQ2LiteralThreefoldLiftTransition.overlapLift_target_coordinate
+
+#print axioms CycleQ2LiteralThreefoldLiftTransition.MarkedOverlap.coordinates_equation
+#print axioms CycleQ2LiteralThreefoldLiftTransition.MarkedOverlap.coordinates_seed

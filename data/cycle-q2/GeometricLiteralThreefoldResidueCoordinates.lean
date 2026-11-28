@@ -93,47 +93,69 @@ def changedCoordinate (i j : Fin 4) (x : Option (Fin 3) → R) (t : R) :
   | none => x none * t ^ 2
   | some a => Fin.insertNth (α := fun _ => R) i 1 (fun h => x (some h)) (j.succAbove a) * t
 
-theorem eval_linearCoordinate (i : Fin 4) (x : Option (Fin 3) → R) (k : Fin 4) :
-    aeval x (linearCoordinate (S := ℂ) i k) = Fin.insertNth (α := fun _ => R) i 1 (fun h => x (some h)) k := by
+section
+
+variable {K : Type} [CommRing K] [Algebra ℂ K] [Algebra K R]
+theorem eval_linearCoordinate_over (i : Fin 4) (x : Option (Fin 3) → R) (k : Fin 4) :
+    aeval x (linearCoordinate (S := K) i k) = Fin.insertNth (α := fun _ => R) i 1 (fun h => x (some h)) k := by
   refine Fin.succAboveCases i ?_ (fun a => ?_) k <;> simp
 
-theorem changed_linear (i j : Fin 4) (x : Option (Fin 3) → R) (t : R)
+theorem changed_linear_over (i j : Fin 4) (x : Option (Fin 3) → R) (t : R)
     (ht : t * Fin.insertNth (α := fun _ => R) i 1 (fun h => x (some h)) j = 1) (k : Fin 4) :
-    aeval (changedCoordinate i j x t) (linearCoordinate (S := ℂ) j k) =
-      t * aeval x (linearCoordinate (S := ℂ) i k) := by
+    aeval (changedCoordinate i j x t) (linearCoordinate (S := K) j k) =
+      t * aeval x (linearCoordinate (S := K) i k) := by
   refine Fin.succAboveCases j ?_ (fun a => ?_) k
-  · rw [linearCoordinate_self, map_one, eval_linearCoordinate, ht]
-  · rw [linearCoordinate_succAbove, aeval_X, eval_linearCoordinate]
+  · rw [linearCoordinate_self, map_one, eval_linearCoordinate_over, ht]
+  · rw [linearCoordinate_succAbove, aeval_X, eval_linearCoordinate_over]
     exact mul_comm _ _
 
 /-- Restriction of a weighted-homogeneous equation to any two weight-one
 charts, including the shifted weight-two coordinate. -/
-theorem homogeneous_change (i j : Fin 4) (x : Option (Fin 3) → R) (t : R)
+theorem homogeneous_change_over (i j : Fin 4) (x : Option (Fin 3) → R) (t : R)
     (ht : t * Fin.insertNth (α := fun _ => R) i 1 (fun h => x (some h)) j = 1)
-    (p : MvPolynomial (Fin 5) ℂ) {n : ℕ} (hp : p.IsWeightedHomogeneous geometricWeight n) :
+    (p : MvPolynomial (Fin 5) K) {n : ℕ} (hp : p.IsWeightedHomogeneous geometricWeight n) :
     aeval (changedCoordinate i j x t) (dehomogenize j p) =
       t^n * aeval x (dehomogenize i p) := by
-  let f : MvPolynomial (Fin 5) ℂ →ₐ[ℂ] R := (aeval x).comp (dehomogenize i)
+  let f : MvPolynomial (Fin 5) K →ₐ[K] R := (aeval x).comp (dehomogenize i)
   let y : Fin 5 → R := fun l => f (X l)
   have hf : aeval y = f := by ext k; exact aeval_X y k
-  have hg : (aeval (changedCoordinate i j x t)).comp (dehomogenize (S := ℂ) j) =
+  have hg : (aeval (changedCoordinate i j x t)).comp (dehomogenize (S := K) j) =
       aeval (fun l => t ^ geometricWeight l * y l) := by
     apply MvPolynomial.algHom_ext
     intro l
     rw [aeval_X]
-    change aeval (changedCoordinate i j x t) (dehomogenize (S := ℂ) j (X l)) =
-        t ^ geometricWeight l * aeval x (dehomogenize (S := ℂ) i (X l))
+    change aeval (changedCoordinate i j x t) (dehomogenize (S := K) j (X l)) =
+        t ^ geometricWeight l * aeval x (dehomogenize (S := K) i (X l))
     refine Fin.lastCases ?_ (fun k => ?_) l
     · rw [dehomogenize_last, dehomogenize_last, map_sub, map_sub, map_pow, map_pow,
-        aeval_X, aeval_X, weight_last, changed_linear i j x t ht]
+        aeval_X, aeval_X, weight_last, changed_linear_over i j x t ht]
       change x none * t ^ 2 - _ = _
       ring
     · rw [dehomogenize_castSucc, dehomogenize_castSucc, weight_castSucc, pow_one,
-        changed_linear i j x t ht]
-  change ((aeval (changedCoordinate i j x t)).comp (dehomogenize (S := ℂ) j)) p =
+        changed_linear_over i j x t ht]
+  change ((aeval (changedCoordinate i j x t)).comp (dehomogenize (S := K) j)) p =
       t ^ n * f p
   rw [hg, ← hf]
-  exact weighted_homogeneous_eval_scale (algebraMap ℂ R) y t p n hp
+  exact weighted_homogeneous_eval_scale (algebraMap K R) y t p n hp
+
+end
+
+theorem eval_linearCoordinate (i : Fin 4) (x : Option (Fin 3) → R) (k : Fin 4) :
+    aeval x (linearCoordinate (S := ℂ) i k) = Fin.insertNth (α := fun _ => R) i 1 (fun h => x (some h)) k :=
+  eval_linearCoordinate_over (K := ℂ) i x k
+
+theorem changed_linear (i j : Fin 4) (x : Option (Fin 3) → R) (t : R)
+    (ht : t * Fin.insertNth (α := fun _ => R) i 1 (fun h => x (some h)) j = 1) (k : Fin 4) :
+    aeval (changedCoordinate i j x t) (linearCoordinate (S := ℂ) j k) =
+      t * aeval x (linearCoordinate (S := ℂ) i k) :=
+  changed_linear_over (K := ℂ) i j x t ht k
+
+theorem homogeneous_change (i j : Fin 4) (x : Option (Fin 3) → R) (t : R)
+    (ht : t * Fin.insertNth (α := fun _ => R) i 1 (fun h => x (some h)) j = 1)
+    (p : MvPolynomial (Fin 5) ℂ) {n : ℕ} (hp : p.IsWeightedHomogeneous geometricWeight n) :
+    aeval (changedCoordinate i j x t) (dehomogenize j p) =
+      t^n * aeval x (dehomogenize i p) :=
+  homogeneous_change_over i j x t ht p hp
 
 /-- Specialization to the literal fixed threefold sextic in the seed charts. -/
 theorem seedF_change (i j : Fin 4) (x : Option (Fin 3) → R) (t : R)

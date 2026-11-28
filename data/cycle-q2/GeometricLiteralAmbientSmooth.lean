@@ -275,6 +275,84 @@ theorem literal_mem_seedSmoothBase (s : Spec (CommRingCat.of ℂ)) :
 
 end CycleQ2LiteralAmbientSmooth
 
+namespace CycleQ2MarkedGradientOpen
+open MvPolynomial CycleQ2IncidenceNormalForm CycleQ2IncidenceEquations
+  CycleQ2HomogeneousIdealArithmetic CycleQ2LiteralAmbientEquation
+variable {R : Type} [CommRing R] [Algebra ℂ R]
+
+private def cubedDegree (j : Fin 5) : ℕ := if j = 4 then 12 else 15
+
+omit [Algebra ℂ R] in
+private theorem cubed_partial_homogeneous {q : CycleQ2IncidenceEquations.Poly R} (hq : HG q (6,0)) (j : Fin 5) :
+    HG ((pderiv j q)^3) (cubedDegree j,0) := by
+  let d : Grade := (6 - (fullGrading j).1, -(fullGrading j).2)
+  have hp : HG (pderiv j q) d := hq.pderiv (by fin_cases j <;> decide)
+  have he : 3 • d = (cubedDegree j,0) := by fin_cases j <;> decide
+  exact he ▸ hp.pow 3
+
+/-- A single coefficient localization through the marked r=57 sextic puts
+a power of every weight-one coordinate in the ideal of the five cone partials.
+The same localization works after arbitrary further coefficient maps. -/
+theorem exists_coordinate_power_open (σ : R →ₐ[ℂ] ℂ) (q : CycleQ2IncidenceEquations.Poly R)
+    (hq : HG q (6,0)) (hseed : MvPolynomial.map σ.toRingHom q = smoothF (57 : ℂ) Complex.I) :
+    ∃ (s : R) (n : ℕ), σ s = 1 ∧ ∀ (S : Type) [CommRing S] (φ : R →+* S),
+      IsUnit (φ s) → ∀ i : Fin 4,
+        (X i.castSucc : CycleQ2IncidenceEquations.Poly S)^n ∈ Ideal.span (Set.range (fun j => pderiv j (MvPolynomial.map φ q))) := by
+  classical
+  choose k hk using fun j : Fin 5 =>
+    Ideal.mem_radical_iff.mp (coordinate_mem_cubedGradient_radical j)
+  let N := 6 * (16 + k 0 + k 1 + k 2 + k 3 + 2*k 4)
+  let g := fun j : Fin 5 => (pderiv j q)^3
+  have he : generatorIdeal (fun j => MvPolynomial.map σ.toRingHom (g j)) = cubedGradientIdeal := by
+    unfold generatorIdeal cubedGradientIdeal g
+    simp only [map_pow, ← pderiv_map, hseed]
+  have hm (e : FullInvariantIndex N) :
+      (monomial (fullExponentOf e.val) 1 : CycleQ2IncidenceEquations.Poly ℂ) ∈ cubedGradientIdeal := by
+    have hex : ∃ j, k j ≤ fullExponentOf e.val j := by
+      by_contra! hall
+      have hd := e.property.1
+      have h0 := hall 0
+      have h1 := hall 1
+      have h2 := hall 2
+      have h3 := hall 3
+      have h4 := hall 4
+      simp only [fullExponentOf_apply] at h0 h1 h2 h3 h4
+      unfold fullDegree at hd
+      dsimp [N] at hd
+      omega
+    obtain ⟨j,hj⟩ := hex
+    have he' : Finsupp.single j (k j) ≤ fullExponentOf e.val := Finsupp.single_le_iff.mpr hj
+    rw [show (monomial (fullExponentOf e.val) 1 : CycleQ2IncidenceEquations.Poly ℂ) =
+        X j^(k j) * monomial (fullExponentOf e.val-Finsupp.single j (k j)) 1 by
+      rw [X_pow_eq_monomial,monomial_mul_monomial,one_mul,add_tsub_cancel_of_le he']]
+    exact Ideal.mul_mem_right _ _ (hk j)
+  have hmem (p : CycleQ2IncidenceEquations.Poly ℂ) (hp : HG p (N,0)) :
+      p ∈ generatorIdeal (fun j => MvPolynomial.map σ.toRingHom (g j)) := by
+    rw [he, ← fullInvariantPolynomial_of_homogeneous hp]
+    apply Ideal.sum_mem
+    intro e _
+    simpa only [C_mul_monomial,mul_one] using
+      Ideal.mul_mem_left cubedGradientIdeal (C (p.coeff (fullExponentOf e.val))) (hm e)
+  obtain ⟨s,hs,hopen⟩ := CycleQ2HomogeneousIdealOpen.exists_homogeneous_open σ.toRingHom
+    (algebraMap ℂ R) σ.commutes g cubedDegree (cubed_partial_homogeneous hq) N
+    (fun j => by simp only [cubedDegree, N]; split <;> omega) hmem
+  refine ⟨s,N,hs,?_⟩
+  intro S _ φ hφ i
+  have hp : HG ((X i.castSucc : CycleQ2IncidenceEquations.Poly S)^N) (N,0) := by
+    have h := (isWeightedHomogeneous_X S fullGrading i.castSucc).pow N
+    have hdeg : N • fullGrading i.castSucc = (N,0) := by
+      fin_cases i <;> simp [N,fullGrading, Prod.smul_mk, show (6 : ZMod 3) = 0 by decide]
+    exact hdeg ▸ h
+  have hj := hopen S φ hφ _ hp
+  suffices generatorIdeal (fun j => MvPolynomial.map φ (g j)) ≤
+      Ideal.span (Set.range (fun j => pderiv j (MvPolynomial.map φ q))) from this hj
+  apply Ideal.span_le.mpr
+  rintro _ ⟨j,rfl⟩
+  change MvPolynomial.map φ ((pderiv j q)^3) ∈ _
+  rw [map_pow, ← pderiv_map]
+  exact Ideal.pow_mem_of_mem _ (Ideal.subset_span (Set.mem_range_self j)) _ (by decide)
+end CycleQ2MarkedGradientOpen
+
 end
 
 #print axioms CycleQ2LiteralAmbientSmooth.incidenceFiber_smoothOfRelativeDimension
@@ -283,3 +361,5 @@ end
 #print axioms CycleQ2LiteralAmbientSmooth.literal_fiber_smooth
 #print axioms CycleQ2LiteralAmbientSmooth.incidenceFiber_proper
 #print axioms CycleQ2LiteralAmbientSmooth.literal_mem_seedSmoothBase
+
+#print axioms CycleQ2MarkedGradientOpen.exists_coordinate_power_open
