@@ -527,8 +527,8 @@ theorem sections_exact {S : ShortComplex (AbSheaf X)} (hS : S.ShortExact)
     sheafToPresheaf (Opens.grothendieckTopology X) AddCommGrpCat ⋙
       (evaluation (Opens X)ᵒᵖ AddCommGrpCat).obj (op V)
   have hex : (S.map E).Exact :=
-    (((Functor.preservesFiniteLimits_tfae E).out 1 3 rfl rfl).mpr
-      inferInstance S ⟨hS.exact, hS.mono_f⟩).left
+    ((Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono E).mp
+      inferInstance S hS).1
   exact (ShortComplex.ab_exact_iff (S.map E)).mp hex x hx
 
 theorem mapZero_exact {S : ShortComplex (AbSheaf X)} (hS : S.ShortExact)

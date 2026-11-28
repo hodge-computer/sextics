@@ -32,7 +32,7 @@ variable (hc : ∀ (U : Y.Opens) (c : ℂ),
 /-- Pullback of functions followed by the actual universal differential
 is a natural derivation into the actual direct image. -/
 def imageDifferentialDerivation :
-    (imageDifferentialModule j cX).val.Derivation' (coefficientMap Y.sheaf cY) where
+    PresheafOfModulesOfCommRing.Derivation' (imageDifferentialModule j cX).val (coefficientMap Y.sheaf cY) where
   d {U} := ((universalDifferential X.sheaf cX).d
     (X := op (j ⁻¹ᵁ U.unop))).comp (j.app U.unop).hom.toAddMonoidHom
   d_mul {U} a b := by
@@ -64,7 +64,7 @@ theorem schemeDifferentialMap_D (U : Y.Opens) (a : Γ(Y,U)) :
     (schemeDifferentialMap j cX cY hc).val.app (op U)
       ((universalDifferential Y.sheaf cY).d a) =
       (universalDifferential X.sheaf cX).d (j.app U a) :=
-  PresheafOfModules.Derivation.congr_d
+  PresheafOfModulesOfCommRing.Derivation.congr_d
     (differentialLift_fac Y.sheaf cY (imageDifferentialModule j cX)
       (imageDifferentialDerivation j cX cY hc)) a
 
