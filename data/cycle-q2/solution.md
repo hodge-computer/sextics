@@ -4078,7 +4078,7 @@ class before applying it controls the full fourth-cohomology class.
 
 For reproducibility, a fresh bounded replay invoked only seed_divisor
 and higgs_field from the unchanged
-[finite verifier](https://github.com/hodge-computer/sextics/blob/34993b6d1ad0b0a4b6b4f1c1eb75954e963c2e44/scripts/verify-hodge-locus-span.py).
+[finite verifier](../../scripts/verify-hodge-locus-span.py) (revision `34993b6d1ad0b0a4b6b4f1c1eb75954e963c2e44`).
 The seed algebra has length 96 and socle degree 9; the obstruction and
 augmented ranks are 7 and 8. The Higgs calculation has dimension 33,
 35 directions, and one scalar solution parameter. The run took 0.126
@@ -6498,9 +6498,9 @@ none of the analytic or geometric arguments below is being claimed as a
 Lean-checked theorem.
 
 The strategy is the project's moving-Hodge-class argument in
-[Chapter 3D](https://github.com/hodge-computer/sextics/blob/01b48136366f28affae56762c42d707642baa0d5/docs/03d-hodge-loci.md)
+[Chapter 3D](../../docs/03d-hodge-loci.md) (revision `01b48136366f28affae56762c42d707642baa0d5`)
 and the support argument in
-[Chapter 3, section 3.6](https://github.com/hodge-computer/sextics/blob/01b48136366f28affae56762c42d707642baa0d5/docs/03-geometric-support.md).
+[Chapter 3, section 3.6](../../docs/03-geometric-support.md) (revision `01b48136366f28affae56762c42d707642baa0d5`).
 Credit for the project and its underlying mathematical strategy belongs to
 Ben Diamond and the project's collaborators, with the moving-class method
 drawing on Claire Voisin's work. This exposition was prepared for fqlx with
@@ -6698,7 +6698,7 @@ Also
 In particular the two ranks are seven and eight.
 
 These finite assertions come from the
-[pinned exact verifier](https://github.com/hodge-computer/sextics/blob/520a2a29c40cc40e1df2b1c41980552f25d08e65/scripts/verify-hodge-locus-span.py);
+[pinned exact verifier](../../scripts/verify-hodge-locus-span.py) (revision `520a2a29c40cc40e1df2b1c41980552f25d08e65`);
 the complete recorded certificates and independent checks remain in
 Part I and the appendices below.
 
@@ -7507,9 +7507,9 @@ The complete ordinary proof already appears below under
 [Complete classical proof and finite certificates](#complete-classical-proof-and-finite-certificates).
 The relevant upstream primary sources, read at the pinned revision
 `01b48136366f28affae56762c42d707642baa0d5`, are
-[Chapter 3D, especially §§3D.1–3D.5](https://github.com/hodge-computer/sextics/blob/01b48136366f28affae56762c42d707642baa0d5/docs/03d-hodge-loci.md)
+[Chapter 3D, especially §§3D.1–3D.5](../../docs/03d-hodge-loci.md) (revision `01b48136366f28affae56762c42d707642baa0d5`)
 and
-[Chapter 3, §3.6](https://github.com/hodge-computer/sextics/blob/01b48136366f28affae56762c42d707642baa0d5/docs/03-geometric-support.md).
+[Chapter 3, §3.6](../../docs/03-geometric-support.md) (revision `01b48136366f28affae56762c42d707642baa0d5`).
 The final example of §3D.5 specifies the exact coefficient-\(1/2\)
 cycle-q2 polynomial and the exact numerator, not merely a nearby family.
 
@@ -7583,7 +7583,7 @@ differences of curves already consists of integrally homologous cycles.
 ### Fresh bounded finite replay
 
 The inspected primary script was
-[verify-hodge-locus-span.py at 520a2a29c40cc40e1df2b1c41980552f25d08e65](https://github.com/hodge-computer/sextics/blob/520a2a29c40cc40e1df2b1c41980552f25d08e65/scripts/verify-hodge-locus-span.py),
+[verify-hodge-locus-span.py at 520a2a29c40cc40e1df2b1c41980552f25d08e65](../../scripts/verify-hodge-locus-span.py),
 SHA-256
 
 ~~~text
@@ -7672,7 +7672,7 @@ positive sign and volume order:
 [residueSourceForm and normalDensity](https://github.com/fqlx/sextics/blob/f8ed3c415c88065f6b3c51ff464dcf50ee29ffbb/data/cycle-q2/GeometricFormalInputs03Part02.lean),
 [affineNormalSource, coordinateDifferential, and volume](https://github.com/fqlx/sextics/blob/f8ed3c415c88065f6b3c51ff464dcf50ee29ffbb/data/cycle-q2/GeometricFormalInputs03Part01.lean),
 and the upstream
-[normalSourceTwo](https://github.com/hodge-computer/sextics/blob/01b48136366f28affae56762c42d707642baa0d5/formal/lean/HodgeComputer/Constructions/HigherResidues/HigherResidue.lean).
+[normalSourceTwo](../../formal/lean/HodgeComputer/Constructions/HigherResidues/HigherResidue.lean) (revision `01b48136366f28affae56762c42d707642baa0d5`).
 The extra division by \(g\) in the source form gives exactly the powers
 \(g^{-3},g^{-4},g^{-5}\) above.
 
@@ -14676,49 +14676,49 @@ These results concern the original homogeneous classes and actual differential-s
 ### Genuine projective cohomology of the inverse-square normal frames
 
 `GeometricProjectiveNormalClass.lean` constructs an actual module sheaf on the
-literal projective curve $C=C_{57,1}$. On the existing cover $U_1=D_+(g_1)$,
-$U_2=D_+(g_2)$, let $t=x_2/x_1$. The sheaf $M$ is the existing
-`TwistedModule.moduleSheaf` with transition $t^{-2}$. Its interpretation is
+literal projective curve \(C=C_{57,1}\). On the existing cover \(U_1=D_+(g_1)\),
+\(U_2=D_+(g_2)\), let \(t=x_2/x_1\). The sheaf \(M\) is the existing
+`TwistedModule.moduleSheaf` with transition \(t^{-2}\). Its interpretation is
 fixed by the actual surface-relative conormal duals: the two frames are
-$x_i^{-2}\gamma$, where $\gamma=(g_2,-g_1,0)$ is the proved intrinsic
+\(x_i^{-2}\gamma\), where \(\gamma=(g_2,-g_1,0)\) is the proved intrinsic
 normal-kernel generator. The helper proves their literal equation values,
 the inverse-square overlap transition, and compatibility with both canonical
 tensor–Hom restriction maps. The maps from the degree-zero projective chart
 rings into these relative-normal modules are injective and respect scalar
 multiplication.
 
-For every homogeneous cubic $\sigma$, actual sheaf gluing constructs a
-module-sheaf morphism $\mu_\sigma:M\to\mathcal O_C(1)$. The image of the
-source frame on $U_i$ is the degree-one fraction $\sigma/x_i^2$; its
-coefficient in the ordinary degree-one frame $x_i$ is
-$\sigma/x_i^3$. No global comparison map is supplied as a hypothesis.
+For every homogeneous cubic \(\sigma\), actual sheaf gluing constructs a
+module-sheaf morphism \(\mu_\sigma:M\to\mathcal O_C(1)\). The image of the
+source frame on \(U_i\) is the degree-one fraction \(\sigma/x_i^2\); its
+coefficient in the ordinary degree-one frame \(x_i\) is
+\(\sigma/x_i^3\). No global comparison map is supplied as a hypothesis.
 
-For a homogeneous polynomial $p$ of degree six, the degree-zero fraction
-$p x_1^2/(g_1g_2)$ defines an actual overlap section of $M$, and its
+For a homogeneous polynomial \(p\) of degree six, the degree-zero fraction
+\(p x_1^2/(g_1g_2)\) defines an actual overlap section of \(M\), and its
 Mayer–Vietoris boundary gives a genuine derived class
-$\alpha_p\in H^1(C,M)$. The theorem `cubicH1Map_normalClass` proves that
-$H^1(\mu_\sigma)(\alpha_p)$ is exactly the previously constructed
-degree-one class with numerator $p\sigma$, including its specified
+\(\alpha_p\in H^1(C,M)\). The theorem `cubicH1Map_normalClass` proves that
+\(H^1(\mu_\sigma)(\alpha_p)\) is exactly the previously constructed
+degree-one class with numerator \(p\sigma\), including its specified
 denominator and sign. Composing with the proved literal canonical sheaf
 isomorphism gives the following closed statements:
 
-* For $p_A=x_2^3x_3^3$ and
-  $L=i x_0^2x_1+(i-1)x_0^3$,
+* For \(p_A=x_2^3x_3^3\) and
+  \(L=i x_0^2x_1+(i-1)x_0^3\),
   `selectedCubicPairing_literalNormalClass` identifies the image of
-  $\alpha_{p_A}$ with `selectedAmbientClass`. This target is nonzero, so
-  `literalNormalClass_ne_zero` proves $\alpha_{p_A}\ne0$. Its overlap
+  \(\alpha_{p_A}\) with `selectedAmbientClass`. This target is nonzero, so
+  `literalNormalClass_ne_zero` proves \(\alpha_{p_A}\ne0\). Its overlap
   normal homomorphism is exactly
   `relativeConnectingRepresentative 57 1 derivativeA 0`.
-* For $p_L=kL$, the theorem
+* For \(p_L=kL\), the theorem
   `selectedIncidenceNormalClass_in_seven_kernels` proves that the same seven
-  specified cubic maps kill $\alpha_{p_L}$. Its overlap homomorphism is
+  specified cubic maps kill \(\alpha_{p_L}\). Its overlap homomorphism is
   exactly `relativeConnectingRepresentative 57 1 0 weightedSelectedCubic`.
 
 These are actual sheaf morphisms and derived cohomology classes, with closed
 literal parameter values. The remaining geometric comparison is to identify
-$M$ with the intrinsic normal sheaf of the actual projective immersion and
+\(M\) with the intrinsic normal sheaf of the actual projective immersion and
 to identify this explicit cubic morphism with the surface-normal adjunction
-pairing. This helper does not establish the surface Cartier $H^2$ boundary,
+pairing. This helper does not establish the surface Cartier \(H^2\) boundary,
 its nonvanishing, or a geometric Serre trace, and does not close the final
 `missing_geometric_existence` obligation.
 
@@ -16497,7 +16497,7 @@ the support argument must supply those inputs for the protected residue.
 ## Proof selected for formalization — 13 November 2026
 
 The route to formalize is the surface-section argument of
-[Diamond's Chapter 3D](https://github.com/hodge-computer/sextics/blob/01b48136366f28affae56762c42d707642baa0d5/docs/03d-hodge-loci.md).
+[Diamond's Chapter 3D](../../docs/03d-hodge-loci.md) (revision `01b48136366f28affae56762c42d707642baa0d5`).
 The precise classical conclusion is
 \[
 \exists \eta\in\Omega^3_{K/\mathbb C},\qquad d\eta=\rho,
@@ -16891,7 +16891,7 @@ fqlx with OpenAI ChatGPT assistance.
 
 ## Upstream compatibility — 13 November 2026
 
-Following `benediamond`'s [review comment](https://github.com/hodge-computer/sextics/pull/245#issuecomment-6857093789),
+Following `benediamond`'s review,
 the branch incorporates upstream `main` at
 [`01b4813`](https://github.com/hodge-computer/sextics/commit/01b48136366f28affae56762c42d707642baa0d5).
 The merge is conflict-free. It preserves every cycle-q2 Lean source and the
@@ -16947,7 +16947,7 @@ compilation, kernel replay, or full proposal verification was run for this
 documentation update, and no expanded coefficient witness is claimed.
 
 The audit starts from the actual
-[Chapter 3D source](https://github.com/hodge-computer/sextics/blob/97c875622f1c2573d0fcbff9e30b239f2fb6b176/docs/03d-hodge-loci.md),
+[Chapter 3D source](../../docs/03d-hodge-loci.md) (revision `97c875622f1c2573d0fcbff9e30b239f2fb6b176`),
 not from an earlier assertion of completeness in this explanation. The
 [surface-section revision](https://github.com/hodge-computer/sextics/commit/88d582a3a6144dfe6a7bfb42ecb97eff26512cda)
 credits Fable 5.2 and replaces the Fano-fourfold density route with moving
@@ -17009,7 +17009,7 @@ socle functional with Serre trace.
 
 The original seed and Higgs routines were replayed without running the
 supplementary fourfold computations. The source was the
-[pinned verifier](https://github.com/hodge-computer/sextics/blob/97c875622f1c2573d0fcbff9e30b239f2fb6b176/scripts/verify-hodge-locus-span.py),
+[pinned verifier](../../scripts/verify-hodge-locus-span.py) (revision `97c875622f1c2573d0fcbff9e30b239f2fb6b176`),
 whose SHA-256 is
 `9d673eff17a53fee04eb2677615db689833cf33b5fa23fe16ad42467d22a40a9`.
 
@@ -17954,7 +17954,7 @@ Prepared for `fqlx` with OpenAI ChatGPT assistance. Credit to
 `benediamond` and collaborators for the geometric route, and to Claire
 Voisin and the other authors cited in the reconstruction for its classical
 inputs. The proof reconstructs and expands
-[Chapter 3D at the pinned source revision](https://github.com/hodge-computer/sextics/blob/520a2a29c40cc40e1df2b1c41980552f25d08e65/docs/03d-hodge-loci.md);
+[Chapter 3D at the pinned source revision](../../docs/03d-hodge-loci.md) (revision `520a2a29c40cc40e1df2b1c41980552f25d08e65`);
 it does not claim independent authorship of that strategy.
 
 ### Exact conclusion and geometric route
@@ -18024,7 +18024,7 @@ of the older formal continuation.
 
 The appendices contain the complete integer Higgs forest certificate and
 the exact-check receipt. For independent reproduction, retrieve the
-[pinned finite-input script](https://github.com/hodge-computer/sextics/blob/520a2a29c40cc40e1df2b1c41980552f25d08e65/scripts/verify-hodge-locus-span.py).
+[pinned finite-input script](../../scripts/verify-hodge-locus-span.py) (revision `520a2a29c40cc40e1df2b1c41980552f25d08e65`).
 With Python 3 and NumPy available, import that downloaded file and call only
 the two functions below; running the script's `main()` also performs two
 larger fourfold calculations that this proof does not use.
@@ -18557,8 +18557,8 @@ allows the needed legal denominators to be enlarged.
 ## Why the geometric route would supply the primitive
 
 The geometric references are
-[Chapter 3D](https://github.com/hodge-computer/sextics/blob/bab597060182b81323aadc09f3d51ff8d4448b64/docs/03d-hodge-loci.md)
-and [Chapter 1](https://github.com/hodge-computer/sextics/blob/bab597060182b81323aadc09f3d51ff8d4448b64/docs/01-certificates.md).
+[Chapter 3D](../../docs/03d-hodge-loci.md) (revision `bab597060182b81323aadc09f3d51ff8d4448b64`)
+and [Chapter 1](../../docs/01-certificates.md) (revision `bab597060182b81323aadc09f3d51ff8d4448b64`).
 They are mathematical references, not Lean imports or added axioms.
 
 For \(\omega^3=1,\ \omega\ne1\), use
@@ -22053,7 +22053,7 @@ Then there is an open neighborhood `V ⊂ S` of `s` such that `Z_V ↪ X_V` is a
 
 The empty special fiber is allowed: the proposition does **not** imply that `Z_s`, `Z_V`, or any moving cycle is nonempty.
 
-**Application to the actual PR #245 declarations**
+**Application to the proposal declarations**
 
 Use the **unchanged** `r=57`, `θ=1` incidence seed, not the distinct sparse trace parameter satisfying `r³=2`.
 
