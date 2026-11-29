@@ -212,10 +212,12 @@ include hj hπ in
 /-- Shrink at a parameter point by one coefficient to make the given
 affine chart smooth over the coefficient ring. -/
 theorem exists_smooth_away (x : PrimeSpectrum P) (V : (sp(P)).Opens) (hx : x ∈ V)
-    [Smooth (f ∣_ V)] : ∃ s : P, s ∉ x.asIdeal ∧
+    [Smooth (f ∣_ V)] (W : (sp(P)).Opens) (hw : x ∈ W) :
+    ∃ s : P, PrimeSpectrum.basicOpen s ≤ W ∧ s ∉ x.asIdeal ∧
       Algebra.Smooth R (Localization.Away (algebraMap P A s)) := by
-  obtain ⟨_, ⟨s, rfl⟩, hs, hV⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp PrimeSpectrum.isBasis_basic_opens hx
-  refine ⟨s, hs, ?_⟩
+  obtain ⟨_, ⟨s, rfl⟩, hs, hV⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp PrimeSpectrum.isBasis_basic_opens
+    (show x ∈ V ⊓ W from ⟨hx, hw⟩)
+  refine ⟨s, hV.trans inf_le_right, hs, ?_⟩
   let L := Localization.Away (algebraMap P A s)
   let l : sp(L) ⟶ sp(A) := Spec.map (CommRingCat.ofHom (algebraMap A L))
   let : IsOpenImmersion l := IsOpenImmersion.of_isLocalization (algebraMap P A s)
@@ -224,7 +226,7 @@ theorem exists_smooth_away (x : PrimeSpectrum P) (V : (sp(P)).Opens) (hx : x ∈
     rintro _ ⟨z, rfl⟩
     change (j ≫ f) (l z) ∈ V
     rw [hj]
-    apply hV
+    apply hV.trans inf_le_left
     change algebraMap P A s ∉ (l z).asIdeal
     exact fun hz => z.isPrime.ne_top (z.asIdeal.eq_top_of_isUnit_mem hz
       (IsLocalization.Away.algebraMap_isUnit (S := L) (algebraMap P A s)))

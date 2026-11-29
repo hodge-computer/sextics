@@ -357,7 +357,7 @@ theorem projective_coordinate_exists (p : AmbientProjectiveSpace 3) :
   simpa only [pow_one] using hmem
 
 /-- The actual closed curve in the standard projective spectrum. -/
-def projectiveCurve (r θ : ℂ) : Set (AmbientProjectiveSpace 3) :=
+noncomputable def projectiveCurve (r θ : ℂ) : Set (AmbientProjectiveSpace 3) :=
   ProjectiveSpectrum.zeroLocus (ambientGrading 3)
     ({relation r 0, h + C θ * X 0 ^ 3} : Set Poly)
 

@@ -618,19 +618,20 @@ variable {K P A L B S : Type} [CommRing K] [CommRing L] [Algebra ℂ K] [Algebra
     (π : Spec (CommRingCat.of P) ⟶ Spec (CommRingCat.of K))
     (hπ : π = Spec.map (CommRingCat.ofHom (algebraMap K P))) [Smooth π]
     (x : PrimeSpectrum P) (V : (Spec (CommRingCat.of P)).Opens) (hx : x ∈ V) [Smooth (f ∣_ V)]
+    (W : (Spec (CommRingCat.of P)).Opens) (hw : x ∈ W)
     (σ : K →ₐ[ℂ] L) (τ : S →ₐ[ℂ] L) (hτ : ∀ r, τ (algebraMap K S r) = σ r)
     (φ : A →+* B) (hφ : ∀ r, φ (algebraMap K A r) = algebraMap L B (σ r))
     (hu : ∀ s : P, s ∉ x.asIdeal → IsUnit (φ (algebraMap P A s)))
-include hj hπ hx hτ hu in
+include hj hπ hx hw hτ hu in
 theorem exists_slice_generic_chart_form (n : ℕ) (ω : Form K A n)
     (h : exteriorMap φ (baseChangeWithD σ φ hφ).val n ω ≠ 0) :
-    ∃ s : P, s ∉ x.asIdeal ∧ Algebra.Smooth K (Localization.Away (algebraMap P A s)) ∧
+    ∃ s : P, PrimeSpectrum.basicOpen s ≤ W ∧ s ∉ x.asIdeal ∧ Algebra.Smooth K (Localization.Away (algebraMap P A s)) ∧
       GenericFiberForms.genericSlicePullback K S (Localization.Away (algebraMap P A s)) n
         (exteriorPullback (IsScalarTower.toAlgHom K A (Localization.Away (algebraMap P A s))) n ω) ≠ 0 := by
-  obtain ⟨s,hs,hL⟩ := CycleQ2SmoothAffineIntegralNeighborhood.exists_smooth_away f j hj π hπ x V hx
+  obtain ⟨s,hsW,hs,hL⟩ := CycleQ2SmoothAffineIntegralNeighborhood.exists_smooth_away f j hj π hπ x V hx W hw
   letI := hL
   obtain ⟨ψ,hψ,hd⟩ := exists_away_evaluation σ φ hφ _ (hu s hs) n ω h
-  exact ⟨s,hs,hL,GenericFiberForms.genericSlicePullback_ne_zero K S _
+  exact ⟨s,hsW,hs,hL,GenericFiberForms.genericSlicePullback_ne_zero K S _
     (GenericFiberForms.slicePullback_ne_zero_of_evaluation σ τ hτ ψ hψ n _ hd)⟩
 end GenericChartEvaluation
 
@@ -650,15 +651,16 @@ variable {K P S A B E : Type} [CommRing K] [Algebra ℂ K] [CommRing P] [CommRin
     (seed : P →+* ℂ) (jet : P →+* ℂ[ε]) (b : ℂ[ε] →+* B) (hseed : ∀ r, (jet r).fst = seed r)
     (V : (Spec (CommRingCat.of P)).Opens)
     (hx : PrimeSpectrum.comap seed (default : PrimeSpectrum ℂ) ∈ V) [SmoothOfRelativeDimension 1 (f ∣_ V)]
+    (W : (Spec (CommRingCat.of P)).Opens) (hw : PrimeSpectrum.comap seed (default : PrimeSpectrum ℂ) ∈ W)
     (σ : K →ₐ[ℂ] ℂ) (τ : S →ₐ[ℂ] ℂ) (hτ : ∀ r, τ (algebraMap K S r) = σ r)
     (p : A →+* B) (hp : ∀ r, p (algebraMap K A r) = algebraMap ℂ B (σ r))
     (l : B →ₐ[ℂ] E) (hi : I ≤ RingHom.ker (l.toRingHom.comp p))
     (hpoint : ∀ r, p (algebraMap P A r) = b (jet r))
-include hj hπ hseed hx hτ hpoint in
+include hj hπ hseed hx hw hτ hpoint in
 /-- The marked evaluation on the full equation quotient detects an ordinary
 form on the generic fiber of a coefficient slice through the marked point. -/
 theorem quotientAfter_generic_slice (ω : Form K (A ⧸ I) 2) (h : quotientAfter σ p hp I l hi 2 ω ≠ 0) :
-    ∃ s : P, s ∉ (PrimeSpectrum.comap seed (default : PrimeSpectrum ℂ)).asIdeal ∧
+    ∃ s : P, PrimeSpectrum.basicOpen s ≤ W ∧ s ∉ (PrimeSpectrum.comap seed (default : PrimeSpectrum ℂ)).asIdeal ∧
       Algebra.Smooth K (Localization.Away (algebraMap P (A ⧸ I) s)) ∧
       GenericFiberForms.genericSlicePullback K S (Localization.Away (algebraMap P (A ⧸ I) s)) 2
         (exteriorPullback (IsScalarTower.toAlgHom K (A ⧸ I) _) 2 ω) ≠ 0 := by
@@ -674,9 +676,32 @@ theorem quotientAfter_generic_slice (ω : Form K (A ⧸ I) 2) (h : quotientAfter
     exact (hj.map b).map l
   letI : Smooth (f ∣_ V) := SmoothOfRelativeDimension.smooth 1 _
   letI : Smooth π := SmoothOfRelativeDimension.smooth 1 _
-  apply exists_slice_generic_chart_form f j hj π hπ _ V hx σ τ hτ φ hφ hu 2 ω
+  apply exists_slice_generic_chart_form f j hj π hπ _ V hx W hw σ τ hτ φ hφ hu 2 ω
   exact h
 end MarkedSlice
+
+namespace MarkedParameterOpen
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+private theorem ambient_open {X Y : Scheme} (p : Y ⟶ X) [IsPreimmersion p]
+    (y : Y) (U : Y.Opens) (hy : y ∈ U) :
+    ∃ W : X.Opens, p y ∈ W ∧ p ⁻¹ᵁ W = U := by
+  obtain ⟨w,hw,he⟩ := p.isEmbedding.isInducing.isOpen_iff.mp U.isOpen
+  exact ⟨⟨w,hw⟩, show y ∈ p ⁻¹' w from he.symm ▸ hy, SetLike.ext' he⟩
+variable {P R T : Scheme} (i : T ⟶ R) [IsClosedImmersion i] (f : P ⟶ R) (V : P.Opens)
+abbrev parameterProjection := pullback.snd i (V.ι ≫ f) ≫ V.ι
+theorem marked_neighborhood {C D : Scheme} (g : C ⟶ P) (a : D ⟶ C) (x : D)
+    (l : D ⟶ (g ⁻¹ᵁ V).toScheme) (hl : l ≫ (g ⁻¹ᵁ V).ι = a)
+    (b : (g ⁻¹ᵁ V).toScheme ⟶ pullback i (V.ι ≫ f))
+    (hb : b ≫ pullback.snd i (V.ι ≫ f) = g ∣_ V)
+    (U : (pullback i (V.ι ≫ f)).Opens) (hU : (l ≫ b) x ∈ U) :
+    ∃ W : P.Opens, (a ≫ g) x ∈ W ∧ (parameterProjection i f V) ⁻¹ᵁ W = U := by
+  obtain ⟨W,hw,he⟩ := ambient_open (parameterProjection i f V) ((l ≫ b) x) U hU
+  have h : (l ≫ b) ≫ parameterProjection i f V = a ≫ g := by
+    dsimp only [parameterProjection]
+    rw [Category.assoc, ← Category.assoc b, hb, morphismRestrict_ι, ← Category.assoc, hl]
+  change ((l ≫ b) ≫ parameterProjection i f V) x ∈ W at hw
+  exact ⟨W, h ▸ hw, he⟩
+end MarkedParameterOpen
 
 end CycleQ2IncidenceLogSpread
 
@@ -1653,9 +1678,10 @@ def GenericCurveOverlapEdge (s : ParameterAlgebra) : Prop :=
     CycleQ2IncidenceLogSpread.GenericFiberForms.genericSlicePullback SexticRing MonicRing L 2
       (exteriorPullback (IsScalarTower.toAlgHom SexticRing A L) 2 (curveOverlapEdge t i k)) ≠ 0
 
-theorem exists_genericCurveOverlapEdge (ht : AlgebraicIndependent ℚ t)
+theorem exists_genericCurveOverlapEdge (W : (AlgebraicGeometry.Spec (CommRingCat.of ParameterAlgebra)).Opens)
+    (hW : seedBasePoint ∈ W) (ht : AlgebraicIndependent ℚ t)
     (h : toCurveForm (movingCoefficient t i k ht) ≠ 0) :
-    ∃ s : ParameterAlgebra, GenericCurveOverlapEdge t i k s := by
+    ∃ s : ParameterAlgebra, PrimeSpectrum.basicOpen s ≤ W ∧ GenericCurveOverlapEdge t i k s := by
   obtain ⟨j,hj,he⟩ := exists_curveOverlapOpen t i k
   letI := hj
   obtain ⟨V,hV,hsm,_,_⟩ := CycleQ2LiteralAbelJacobiSeedLiftDimension.dimension_one_neighborhood_of_seedMinorCover t
@@ -1669,7 +1695,7 @@ theorem exists_genericCurveOverlapEdge (ht : AlgebraicIndependent ℚ t)
     DFunLike.congr_fun monicSeedEval_comp r
   apply CycleQ2IncidenceLogSpread.quotientAfter_generic_slice
     (curveOverlapIdeal t i k) (relativeCurveToBase incidencePoint t) j he parameterToSextics rfl seedMap
-    firstOrderMap.toRingHom (overlapTimeScalar i k).toRingHom firstOrderMap_fst V hV sexticSeed τ hτ
+    firstOrderMap.toRingHom (overlapTimeScalar i k).toRingHom firstOrderMap_fst V hV W hW sexticSeed τ hτ
     (markedTime i k) (timePoint_sextic (overlapTimeScalar i k) i k (fixedToDual i k))
     (thickEvaluation t i k) (curveOverlapIdeal_time t i k)
     (MarkedDifference.timeMap_scalar ((overlapTimeScalar i k).comp firstOrderMap)
@@ -1923,15 +1949,47 @@ theorem exists_incidenceCurve_germ :
   obtain ⟨hreg,_⟩ := hseed.1
   exact ⟨t,ht,exists_nonzero_curveOverlapEdgeAtSeed t V hV ht hreg⟩
 
+open CycleQ2LiteralIncidenceGenericSmoothCurve (testMap)
+open CycleQ2IncidenceLogSpread.MarkedParameterOpen (parameterProjection)
+open CycleQ2IncidenceTimeCurve (parameterToSextics)
+open CycleQ2LiteralIncidenceTimeCurve (toIncidence seed seed_to_incidence)
+open CycleQ2LiteralAbelJacobiTimeFamily (seedLift seedLift_fac)
+
+/-- The generic overlap can be selected inside the same integral time
+neighborhood used to normalize the proper parameter curve. -/
+theorem exists_generic_form_on_marked_parameter_open :
+    ∃ (t : Fin 3 → ℂ) (_ : AlgebraicIndependent ℚ t) (V : parameterScheme.Opens)
+      (hV : seedBasePoint ∈ V) (C : Scheme) (c : C ⟶ Spec (CommRingCat.of genericField))
+      (D : Scheme) (a : D ⟶ Time toRaw V) (U : (Time toRaw V).Opens),
+      IsIntegral C ∧ IsProper c ∧ SmoothOfRelativeDimension 1 c ∧
+      CycleQ2MarkedParameterSpread.marked V hV ∈ U ∧ IsIntegral U.toScheme ∧
+      IsIntegral ((testMap V) ⁻¹ᵁ U).toScheme ∧
+      (∃ k : D ⟶ ((testMap V) ⁻¹ᵁ U).toScheme, IsOpenImmersion k ∧ IsDominant k ∧
+        k ≫ ((testMap V) ⁻¹ᵁ U).ι ≫ testMap V = a) ∧
+      ∃ (i : Fin 4) (k : Fin 3) (s : ParameterAlgebra),
+        (parameterProjection toRaw parameterToSextics V) ⁻¹ᵁ (PrimeSpectrum.basicOpen s) ≤ U ∧
+        GenericCurveOverlapEdge t i k s := by
+  obtain ⟨t,ht,V,hV,C,c,r,hc,D,j,a,ha,hC,hp,hd,hseed,_⟩ := exists_literal_graph_with_seed_trace
+  obtain ⟨hreg,_⟩ := hseed.1
+  obtain ⟨U,_,hm,hI,hK,_,rK,k,hk,hdom,he,_⟩ := hseed.2
+  obtain ⟨W,hw,hW⟩ := CycleQ2IncidenceLogSpread.MarkedParameterOpen.marked_neighborhood
+    toRaw parameterToSextics V toIncidence seed (default : Spec (CommRingCat.of ℂ))
+    (seedLift V hV) (seedLift_fac V hV) (fixedToTime toRaw V seedPoint seedPoint_toRaw)
+    (fixedToTime_snd toRaw V seedPoint seedPoint_toRaw) U hm
+  rw [seed_to_incidence] at hw
+  obtain ⟨i,l,h⟩ := exists_nonzero_markedCoefficient t V hV ht hreg
+  obtain ⟨s,hs,hform⟩ := exists_genericCurveOverlapEdge t i l W hw ht h
+  refine ⟨t,ht,V,hV,C,c,D,a,U,hC,hp,hd,hm,hI,hK,⟨k,hk,hdom,he⟩,i,l,s,?_,hform⟩
+  rw [← hW]
+  exact fun _ hx => hs hx
+
 /-- The marked trace detects a nonzero ordinary two-form on a smooth affine
 chart over the function field of the normalized monic sextics. -/
 theorem exists_incidenceCurve_generic_form :
     ∃ (t : Fin 3 → ℂ) (_ : AlgebraicIndependent ℚ t) (i : Fin 4) (k : Fin 3)
       (s : CycleQ2IncidenceEtaleParameter.ParameterAlgebra), GenericCurveOverlapEdge t i k s := by
-  obtain ⟨t,ht,V,hV,C,c,r,hc,D,j,a,ha,_,_,_,hseed,_⟩ := exists_literal_graph_with_seed_trace
-  obtain ⟨hreg,_⟩ := hseed.1
-  obtain ⟨i,k,h⟩ := exists_nonzero_markedCoefficient t V hV ht hreg
-  exact ⟨t,ht,i,k,exists_genericCurveOverlapEdge t i k ht h⟩
+  obtain ⟨t,ht,_,_,_,_,_,_,_,_,_,_,_,_,_,_,i,k,s,_,h⟩ := exists_generic_form_on_marked_parameter_open
+  exact ⟨t,ht,i,k,s,h⟩
 
 end Cech
 
@@ -1960,3 +2018,5 @@ end CycleQ2MarkedGysinNumerator
 
 #print axioms CycleQ2IncidenceLogSpread.GenericFiberForms.sliceOne_d
 #print axioms CycleQ2IncidenceLogSpread.exists_slice_generic_chart_form
+
+#print axioms CycleQ2MarkedGysinNumerator.ProjectiveEdge.exists_generic_form_on_marked_parameter_open

@@ -94,7 +94,7 @@ theorem value_coefficient [CharP R 109] (e : CurveTuple) (p : Sparse) :
   induction p with
   | nil => simp [coefficient]
   | cons a p ih =>
-    rw [value_cons,coeff_add,termValue_curveVariables,coeff_monomial,ih]
+    rw [value_cons,AddMonoidAlgebra.coeff_add,Finsupp.add_apply,termValue_curveVariables,coeff_monomial,ih]
     by_cases he : curveTuple a.1=e
     · simp [coefficient,he,←CharP.cast_eq_mod R 109,Nat.cast_add]
     · have he' : tupleExponent (curveTuple a.1)≠tupleExponent e :=

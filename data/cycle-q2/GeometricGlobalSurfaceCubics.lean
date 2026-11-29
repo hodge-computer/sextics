@@ -58,10 +58,6 @@ private theorem thirdCubicSection_restrict (n t : SurfacePoly) (p : WeightedPoly
           (thirdPatchChart_overComplex 57 1 n t) V).symm)
   unfold thirdCubicSection
   rw [CanonicalForms.val.map_smul, hres]
-  change (Surface.presheaf.map k.left.op
-      (chartSection (thirdPatchChart 57 1 n t) W
-        (algebraMap SurfacePoly (AdjunctionPatch (thirdEquations 57 1) n t)
-          (thirdDehomogenize p)))) • _ = _
   exact congrArg (fun a : Γ(Surface,V.left) => a •
     chartResidueSheafSection (projectiveToComplex 57 1) (thirdEquations 57 1) n t
       (thirdPatchChart 57 1 n t) (thirdPatchChart_overComplex 57 1 n t) V)
