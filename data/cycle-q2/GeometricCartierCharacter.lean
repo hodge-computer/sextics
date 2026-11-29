@@ -42,7 +42,7 @@ theorem regroup_coeff_coeff (p : Poly R) (e : Fin 2 →₀ ℕ) (d : Fin 3 →�
       (mergeExponent e d).mapDomain splitIndex := by
     ext z
     obtain ⟨j,rfl⟩ := splitIndex.surjective z
-    rw [Finsupp.mapDomain_apply splitIndex.injective]
+    rw [Finsupp.mapDomain_apply_of_injective splitIndex.injective]
     fin_cases j <;> rfl
   rw [heq]
   exact coeff_rename_mapDomain splitIndex splitIndex.injective p (mergeExponent e d)
@@ -65,7 +65,7 @@ private theorem standard_of_regroup {p : Poly R}
   have hu : (regroup R p).coeff u ≠ 0 := by
     intro hz
     have hd := regroup_coeff_coeff R p u d
-    rw [hz, coeff_zero, hmerge] at hd
+    rw [hz, hmerge] at hd
     exact he hd.symm
   have hh := hp u hu
   simpa [u] using hh
@@ -295,7 +295,7 @@ theorem globalLaurent_weight [Nontrivial R] (r ι : R)
   obtain ⟨d,rfl⟩ := (mem_range_castExponent e).mpr hpos
   have hcoeff (u : Base R) (d : Fin 3 →₀ ℕ) :
       (baseToLaurent R u).coeff (castExponent d) = u.coeff d :=
-    Finsupp.mapDomain_apply castExponent_injective _ _
+    Finsupp.mapDomain_apply_of_injective castExponent_injective _ _
   have hc : ((seedBasis R r ι).repr
       (Ideal.Quotient.mk (equationsIdeal (smoothH ι) (smoothF r ι)) p) ab).coeff d ≠ 0 := by
     simpa only [hcoeff] using hne
@@ -502,7 +502,7 @@ theorem globalLaurent_character [Nontrivial R] (r ι : R)
   obtain ⟨d,rfl⟩ := (mem_range_castExponent e).mpr hpos
   have hcoeff (u : Base R) (d : Fin 3 →₀ ℕ) :
       (baseToLaurent R u).coeff (castExponent d) = u.coeff d :=
-    Finsupp.mapDomain_apply castExponent_injective _ _
+    Finsupp.mapDomain_apply_of_injective castExponent_injective _ _
   have hc : ((seedBasis R r ι).repr
       (Ideal.Quotient.mk (equationsIdeal (smoothH ι) (smoothF r ι)) p) ab).coeff d ≠ 0 := by
     simpa only [hcoeff] using hne

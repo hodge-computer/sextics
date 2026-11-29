@@ -3231,7 +3231,7 @@ section Lift
 variable {X : TopCat.{0}} (R : X.Sheaf CommRingCat.{0})
   (c : ℂ →+* R.obj.obj (op ⊤))
   (M : SheafOfModules.{0} (ringSheaf R))
-  (d : M.val.Derivation' (coefficientMap R c))
+  (d : PresheafOfModulesOfCommRing.Derivation' M.val (coefficientMap R c))
   (O : Opens X) {A : Type} [CommRing A] [Algebra ℂ A]
   (f : A →+* R.obj.obj (op O))
   (hf : ∀ z : ℂ, f (algebraMap ℂ A z) = coefficientOn R c O z)
@@ -3302,12 +3302,10 @@ theorem exteriorSectionLift_restriction
   | zero => simp only [map_zero]
   | add x y _ _ hx hy => simp only [map_add, hx, hy]
   | smul a x _ hx =>
-      simp only [map_smulₛₗ]
-      change R.obj.map (homOfLE hPO).op (f a) •
-          (exteriorSheaf R M.val n).val.map (homOfLE hPO).op
-            (exteriorSectionLift R c M d O f hf n x) =
-        g (φ a) • exteriorSectionLift R c M d P g hg n (exteriorDifferentialMap φ n x)
-      rw [hfg, hx]
+      rw [(exteriorSectionLift R c M d O f hf n).map_smulₛₗ, (exteriorSheaf R M.val n).val.map_smul,
+        (exteriorDifferentialMap φ n).map_smulₛₗ, (exteriorSectionLift R c M d P g hg n).map_smulₛₗ]
+      exact congrArg₂ (fun (r : R.obj.obj (op P)) (z : (exteriorSheaf R M.val n).val.obj (op P)) =>
+        r • z) (hfg a) hx
 
 end Lift
 
@@ -3452,7 +3450,7 @@ section Composition
 variable {X : TopCat.{0}} (R : X.Sheaf CommRingCat.{0})
   (c : ℂ →+* R.obj.obj (op ⊤))
   (M : SheafOfModules.{0} (ringSheaf R))
-  (d : M.val.Derivation' (coefficientMap R c)) (O : Opens X)
+  (d : PresheafOfModulesOfCommRing.Derivation' M.val (coefficientMap R c)) (O : Opens X)
   {A B : Type} [CommRing A] [CommRing B] [Algebra ℂ A] [Algebra ℂ B]
   (f : A →+* R.obj.obj (op O))
   (hf : ∀ z : ℂ, f (algebraMap ℂ A z) = coefficientOn R c O z)
@@ -3553,13 +3551,11 @@ theorem chartExteriorSheafSection_restrict {V W : Over U} (k : V ⟶ W)
   | zero => simp only [map_zero]
   | add x y _ _ hx hy => simp only [map_add,hx,hy]
   | smul a x _ hx =>
-      simp only [map_smulₛₗ]
-      change X.presheaf.map k.left.op (chartSection e W a) •
-          (exteriorSheaf X.sheaf
-            (differentialSheaf X.sheaf (schemeCoefficient f)).val n).val.map
-              k.left.op (chartExteriorSheafSection e f h n W x) =
-        chartSection e V a • chartExteriorSheafSection e f h n V x
-      rw [chartSection_naturality,hx]
+      let N := (exteriorSheaf X.sheaf (differentialSheaf X.sheaf (schemeCoefficient f)).val n).val
+      rw [(chartExteriorSheafSection e f h n W).map_smulₛₗ, N.map_smul,
+        (chartExteriorSheafSection e f h n V).map_smulₛₗ]
+      exact congrArg₂ (fun (r : Γ(X, V.left)) (z : N.obj (op V.left)) => r • z)
+        (chartSection_naturality e k a) hx
 
 end Chart
 

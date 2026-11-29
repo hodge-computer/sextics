@@ -1610,9 +1610,9 @@ def refinedGenerator (r θ : ℂ) (i : Fin 4) (j : Fin 3) : RefinedRing r θ i j
 theorem localizedIdeal_principal_first (r θ : ℂ) (z : SurfaceRing r θ) :
     (curveIdealOnSurface r θ).map (algebraMap (SurfaceRing r θ)
       (Localization.Away (surfaceQuotient r θ (originalG1 r) * z))) =
-        Ideal.span ({algebraMap (SurfaceRing r θ)
+        Ideal.span ({(algebraMap (SurfaceRing r θ)
           (Localization.Away (surfaceQuotient r θ (originalG1 r) * z))
-          (surfaceQuotient r θ originalF2)} : Set _) := by
+          (surfaceQuotient r θ originalF2))} : Set _) := by
   let L := Localization.Away (surfaceQuotient r θ (originalG1 r) * z)
   let φ : WeightedPoly →+* L := (algebraMap (SurfaceRing r θ) L).comp (surfaceQuotient r θ)
   have hu : IsUnit (φ (originalG1 r)) :=
@@ -1624,9 +1624,9 @@ theorem localizedIdeal_principal_first (r θ : ℂ) (z : SurfaceRing r θ) :
 theorem localizedIdeal_principal_second (r θ : ℂ) (z : SurfaceRing r θ) :
     (curveIdealOnSurface r θ).map (algebraMap (SurfaceRing r θ)
       (Localization.Away (surfaceQuotient r θ originalG2 * z))) =
-        Ideal.span ({algebraMap (SurfaceRing r θ)
+        Ideal.span ({(algebraMap (SurfaceRing r θ)
           (Localization.Away (surfaceQuotient r θ originalG2 * z))
-          (surfaceQuotient r θ (originalF1 r))} : Set _) := by
+          (surfaceQuotient r θ (originalF1 r)))} : Set _) := by
   let L := Localization.Away (surfaceQuotient r θ originalG2 * z)
   let φ : WeightedPoly →+* L := (algebraMap (SurfaceRing r θ) L).comp (surfaceQuotient r θ)
   have hu : IsUnit (φ originalG2) :=

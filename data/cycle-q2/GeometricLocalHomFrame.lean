@@ -133,40 +133,44 @@ theorem inclusionCoefficient_restrict {O P : Opens T} (a : P ⟶ O)
       R.obj.map a.op (inclusionCoefficient R L ι O x) :=
   PresheafOfModules.naturality_apply ι.val a.op x
 
+/-- Restriction with the module of sections on the smaller open as codomain. -/
+private abbrev restrictSection {O P : Opens T} (h : P ⟶ O) (s : K.val.obj (op O)) :
+    K.val.obj (op P) := K.val.map h.op s
+
 /-- A regular section acts on the original ideal by literal multiplication
 with the original ideal-inclusion morphism. -/
 def regularSection (O : Opens T) (s : K.val.obj (op O)) : LocalLinearHom R L K O :=
   ⟨{
     app V := AddCommGrpCat.ofHom
       { toFun := fun x => inclusionCoefficient R L ι V.unop.left x •
-          K.val.map V.unop.hom.op s
+          restrictSection R K V.unop.hom s
         map_zero' := by rw [map_zero, zero_smul]
         map_add' x y := by rw [map_add, add_smul] }
     naturality {V W} a := by
       apply ConcreteCategory.hom_ext
       intro x
       change inclusionCoefficient R L ι W.unop.left (L.val.map a.unop.left.op x) •
-          K.val.map W.unop.hom.op s =
+          restrictSection R K W.unop.hom s =
         K.val.map a.unop.left.op
           (inclusionCoefficient R L ι V.unop.left x •
-            K.val.map V.unop.hom.op s)
+            restrictSection R K V.unop.hom s)
       rw [K.val.map_smul, inclusionCoefficient_restrict,
         ← PresheafOfModules.map_comp_apply]
       congr 1
   }, by
     intro V r x
     change inclusionCoefficient R L ι V.left (r • x) •
-      K.val.map V.hom.op s = r •
-        (inclusionCoefficient R L ι V.left x • K.val.map V.hom.op s)
+      restrictSection R K V.hom s = r •
+        (inclusionCoefficient R L ι V.left x • restrictSection R K V.hom s)
     rw [(inclusionCoefficient R L ι V.left).map_smul
       (show R.obj.obj (op V.left) from r) x]
     exact mul_smul (show R.obj.obj (op V.left) from r)
-      (inclusionCoefficient R L ι V.left x) (K.val.map V.hom.op s)⟩
+      (inclusionCoefficient R L ι V.left x) (restrictSection R K V.hom s)⟩
 
 theorem regularSection_app (O : Opens T) (s : K.val.obj (op O))
     (V : Over O) (x : L.val.obj (op V.left)) :
     (regularSection R L K ι O s).val.app (op V) x =
-      (ι.val.app (op V.left) x : R.obj.obj (op V.left)) • K.val.map V.hom.op s := rfl
+      (inclusionCoefficient R L ι V.left x) • restrictSection R K V.hom s := rfl
 
 def regularSectionLinearMap (O : Opens T) :
     K.val.obj (op O) →ₗ[R.obj.obj (op O)] LocalLinearHom R L K O where
@@ -175,17 +179,17 @@ def regularSectionLinearMap (O : Opens T) :
     apply localLinearHom_ext
     intro V x
     change inclusionCoefficient R L ι V.left x •
-      K.val.map V.hom.op (s + t) =
-      inclusionCoefficient R L ι V.left x • K.val.map V.hom.op s +
-        inclusionCoefficient R L ι V.left x • K.val.map V.hom.op t
-    rw [map_add, smul_add]
+      restrictSection R K V.hom (s + t) =
+      inclusionCoefficient R L ι V.left x • restrictSection R K V.hom s +
+        inclusionCoefficient R L ι V.left x • restrictSection R K V.hom t
+    rw [restrictSection, map_add, smul_add]
   map_smul' r s := by
     apply localLinearHom_ext
     intro V x
     change inclusionCoefficient R L ι V.left x •
-      K.val.map V.hom.op (r • s) = R.obj.map V.hom.op r •
-        (inclusionCoefficient R L ι V.left x • K.val.map V.hom.op s)
-    rw [K.val.map_smul]
+      restrictSection R K V.hom (r • s) = R.obj.map V.hom.op r •
+        (inclusionCoefficient R L ι V.left x • restrictSection R K V.hom s)
+    rw [restrictSection, K.val.map_smul]
     exact @smul_comm (R.obj.obj (op V.left)) (R.obj.obj (op V.left))
       (K.val.obj (op V.left)) _ _ _ _ _ _
 
@@ -195,10 +199,11 @@ theorem regularSection_restrict {O P : Opens T} (h : P ⟶ O)
       regularSection R L K ι P (K.val.map h.op s) := by
   apply localLinearHom_ext
   intro V x
-  change (ι.val.app (op V.left) x : R.obj.obj (op V.left)) •
-    K.val.map (V.hom ≫ h).op s =
-    (ι.val.app (op V.left) x : R.obj.obj (op V.left)) •
-      K.val.map V.hom.op (K.val.map h.op s)
+  change (inclusionCoefficient R L ι V.left x) •
+    restrictSection R K (V.hom ≫ h) s =
+    (inclusionCoefficient R L ι V.left x) •
+      restrictSection R K V.hom (K.val.map h.op s)
+  unfold restrictSection
   rw [op_comp, PresheafOfModules.map_comp_apply]
 
 /-- The canonical regular-to-pole inclusion into the actual internal Hom. -/
@@ -212,10 +217,10 @@ def regularInclusion : K ⟶ moduleHomSheaf R L K where
 theorem regularInclusion_evaluate (O : Opens T) (s : K.val.obj (op O))
     (x : L.val.obj (op O)) :
     localLinearHomEvaluate R L K O ((regularInclusion R L K ι).val.app (op O) s) x =
-      (ι.val.app (op O) x : R.obj.obj (op O)) • s := by
+      (inclusionCoefficient R L ι O x) • s := by
   have h := regularSection_app R L K ι O s (Over.mk (𝟙 O)) x
   exact h.trans (congrArg
-    (fun z : K.val.obj (op O) => (ι.val.app (op O) x : R.obj.obj (op O)) • z)
+    (fun z : K.val.obj (op O) => (inclusionCoefficient R L ι O x) • z)
     (ConcreteCategory.congr_hom (K.val.presheaf.map_id (op O)) s))
 
 /-- Under an actual target line frame, the canonical regular inclusion is
@@ -229,13 +234,13 @@ theorem internalHomFrame_regularInclusion (eK : LocalFrame R K U)
   apply localLinearHom_ext
   intro V x
   change eK.app V.left (V.hom.le.trans hO)
-      ((ι.val.app (op V.left) x : R.obj.obj (op V.left)) • K.val.map V.hom.op s) =
+      ((inclusionCoefficient R L ι V.left x) • restrictSection R K V.hom s) =
     R.obj.map V.hom.op (eK.app O hO s) •
-      (ι.val.app (op V.left) x : R.obj.obj (op V.left))
+      (inclusionCoefficient R L ι V.left x)
   rw [map_smul]
   have he := eK.naturality V.hom.le hO s
   change R.obj.map V.hom.op (eK.app O hO s) =
-    eK.app V.left (V.hom.le.trans hO) (K.val.map V.hom.op s) at he
+    eK.app V.left (V.hom.le.trans hO) (restrictSection R K V.hom s) at he
   rw [← he]
   change (inclusionCoefficient R L ι V.left x) *
       (R.obj.map V.hom.op (frameCoordinate eK O hO s)) =
