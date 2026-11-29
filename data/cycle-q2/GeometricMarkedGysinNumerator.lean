@@ -1,4 +1,5 @@
 import Mathlib.Algebra.Module.LocalizedModule.Basic
+import Mathlib.RingTheory.TensorProduct.Quotient
 import Proposal.GeometricLocalGysinProjection
 import Proposal.GeometricIncidenceLogarithmicSpecialization
 import Proposal.GeometricMarkedFundamentalClass
@@ -56,7 +57,6 @@ end CycleQ2IncidenceLogSpread
 
 namespace CycleQ2IncidenceLogSpread
 section QuotientPullback
-open CycleQ2DoubleGysinCotangent (intersectionRing)
 open CycleQ2WeightedCoordinateExterior (Form)
 open CycleQ2ExactFrameThreeDeRham (onePullback onePullback_d exteriorPullback)
 open CycleQ2GeometricExteriorSheaf (exteriorMap exteriorMap_wedge)
@@ -66,34 +66,28 @@ open Module KaehlerDifferential
 variable {K L A B : Type} [CommRing K] [CommRing L] [Algebra ℂ K] [Algebra ℂ L]
   [CommRing A] [CommRing B] [Algebra K A] [Algebra L B]
   (σ : K →ₐ[ℂ] L) (φ : A →+* B) (hφ : ∀ r, φ (algebraMap K A r) = algebraMap L B (σ r))
-  (f g : A) (hf : φ f = 0) (hg : φ g = 0)
+  (I : Ideal A) (hI : I ≤ RingHom.ker φ)
 
-/-- Evaluation on any point satisfying both original equations factors through
-their scheme-theoretic intersection. -/
-def intersectionPoint : intersectionRing f g →+* B :=
-  Ideal.Quotient.lift (CycleQ2DoubleGysinCotangent.ideal f g) φ (by
-    have h : CycleQ2DoubleGysinCotangent.ideal f g ≤ RingHom.ker φ := by
-      rw [CycleQ2DoubleGysinCotangent.ideal, Ideal.span_le, Set.pair_subset_iff]
-      exact ⟨hf, hg⟩
-    exact fun x hx => h hx)
+/-- Evaluation through the defining ideal of a closed subscheme. -/
+abbrev quotientPoint : (A ⧸ I) →+* B := Ideal.Quotient.lift I φ (fun _ hx => hI hx)
 
 include hφ in
-private theorem intersectionPoint_scalar (r : K) :
-    intersectionPoint φ f g hf hg (algebraMap K (intersectionRing f g) r) = algebraMap L B (σ r) :=
+private theorem quotientPoint_scalar (r : K) :
+    quotientPoint φ I hI (algebraMap K (A ⧸ I) r) = algebraMap L B (σ r) :=
   hφ r
 
-def intersectionForms (n : ℕ) := exteriorMap (intersectionPoint φ f g hf hg)
-  (baseChangeWithD σ _ (intersectionPoint_scalar σ φ hφ f g hf hg)).val n
+def quotientForms (n : ℕ) := exteriorMap (quotientPoint φ I hI)
+  (baseChangeWithD σ _ (quotientPoint_scalar σ φ hφ I hI)).val n
 
 /-- Pulling a regular form from the equation quotient to the point gives
 the same result as evaluating the ambient form directly. -/
-theorem intersectionForms_restrict (n : ℕ) (ω : Form K A n) :
-    intersectionForms σ φ hφ f g hf hg n (exteriorPullback (Ideal.Quotient.mkₐ K (CycleQ2DoubleGysinCotangent.ideal f g)) n ω) =
+theorem quotientForms_restrict (n : ℕ) (ω : Form K A n) :
+    quotientForms σ φ hφ I hI n (exteriorPullback (Ideal.Quotient.mkₐ K I) n ω) =
       exteriorMap φ (baseChangeWithD σ φ hφ).val n ω := by
-  let q := Ideal.Quotient.mkₐ K (CycleQ2DoubleGysinCotangent.ideal f g)
-  let ψ := intersectionPoint φ f g hf hg
+  let q := Ideal.Quotient.mkₐ K I
+  let ψ := quotientPoint φ I hI
   let d := baseChangeWithD σ φ hφ
-  let e := baseChangeWithD σ ψ (intersectionPoint_scalar σ φ hφ f g hf hg)
+  let e := baseChangeWithD σ ψ (quotientPoint_scalar σ φ hφ I hI)
   apply (CycleQ2GeometricExteriorSheaf.exteriorMap_composition q.toRingHom ψ φ
     (onePullback q) e.val d.val (fun _ => rfl) ?_ n ω).symm
   intro α
@@ -110,23 +104,23 @@ theorem intersectionForms_restrict (n : ℕ) (ω : Form K A n) :
   | smul r x _ hx => rw [map_smulₛₗ, map_smulₛₗ, map_smulₛₗ, hx]; rfl
 
 variable {E : Type} [CommRing E] [Algebra L E] (j : B →ₐ[L] E)
-  (hf' : j (φ f) = 0) (hg' : j (φ g) = 0)
+  (hJ : I ≤ RingHom.ker (j.toRingHom.comp φ))
 
 include hφ in
 private theorem composite_scalar (r : K) :
     (j.toRingHom.comp φ) (algebraMap K A r) = algebraMap L E (σ r) :=
   (congrArg j (hφ r)).trans (j.commutes _)
 
-def intersectionAfter (n : ℕ) :=
-  intersectionForms σ (j.toRingHom.comp φ) (composite_scalar σ φ hφ j) f g hf' hg' n
+def quotientAfter (n : ℕ) :=
+  quotientForms σ (j.toRingHom.comp φ) (composite_scalar σ φ hφ j) I hJ n
 
 /-- The quotient can also be evaluated after a second point is imposed on
-the specialized chart, provided the composite kills the two equations. -/
-theorem intersectionAfter_restrict (n : ℕ) (ω : Form K A n) :
-    intersectionAfter σ φ hφ f g j hf' hg' n (exteriorPullback (Ideal.Quotient.mkₐ K (CycleQ2DoubleGysinCotangent.ideal f g)) n ω) =
+the specialized chart, provided the composite kills the defining ideal. -/
+theorem quotientAfter_restrict (n : ℕ) (ω : Form K A n) :
+    quotientAfter σ φ hφ I j hJ n (exteriorPullback (Ideal.Quotient.mkₐ K I) n ω) =
       exteriorPullback j n (exteriorMap φ (baseChangeWithD σ φ hφ).val n ω) := by
-  unfold intersectionAfter
-  rw [intersectionForms_restrict]
+  unfold quotientAfter
+  rw [quotientForms_restrict]
   let d := baseChangeWithD σ φ hφ
   let e := baseChangeWithD σ (j.toRingHom.comp φ) (composite_scalar σ φ hφ j)
   apply CycleQ2GeometricExteriorSheaf.exteriorMap_composition φ j.toRingHom _ d.val
@@ -163,24 +157,23 @@ theorem localized_ne_zero_of_image {A B M N : Type} [CommRing A] [CommRing B]
 section FirstOrderGerm
 open Module
 open scoped DualNumber
-open CycleQ2DoubleGysinCotangent (intersectionRing)
 open CycleQ2WeightedCoordinateExterior (Form)
 
 variable {P K A B E : Type} [CommRing P] [CommRing K] [Algebra ℂ K] [CommRing A]
   [Algebra K A] [Algebra P A] [CommRing B] [Algebra ℂ B] [CommRing E] [Algebra ℂ E]
   (σ : K →ₐ[ℂ] ℂ) (φ : A →+* B) (hφ : ∀ r, φ (algebraMap K A r) = algebraMap ℂ B (σ r))
-  (f g : A) (j : B →ₐ[ℂ] E) (hf : j (φ f) = 0) (hg : j (φ g) = 0)
+  (I : Ideal A) (j : B →ₐ[ℂ] E) (hI : I ≤ RingHom.ker (j.toRingHom.comp φ))
   (seed : P →+* ℂ) (jet : P →+* ℂ[ε]) (b : ℂ[ε] →+* B)
   (hseed : ∀ r, (jet r).fst = seed r) (hpoint : ∀ r, φ (algebraMap P A r) = b (jet r))
 
 include hseed hpoint in
 /-- A nonzero first-order evaluation on the graph survives localization at
 every parameter denominator nonzero at the marked point. -/
-theorem intersectionAfter_germ_ne_zero {n : ℕ} (α : Form K (intersectionRing f g) n)
-    (h : intersectionAfter σ φ hφ f g j hf hg n α ≠ 0) :
-    LocalizedModule.mkLinearMap (((IsUnit.submonoid ℂ).comap seed).map (algebraMap P (intersectionRing f g)))
-      (Form K (intersectionRing f g) n) α ≠ 0 := by
-  refine localized_ne_zero_of_image _ _ (intersectionAfter σ φ hφ f g j hf hg n) ?_ h
+theorem quotientAfter_germ_ne_zero {n : ℕ} (α : Form K (A ⧸ I) n)
+    (h : quotientAfter σ φ hφ I j hI n α ≠ 0) :
+    LocalizedModule.mkLinearMap (((IsUnit.submonoid ℂ).comap seed).map (algebraMap P (A ⧸ I)))
+      (Form K (A ⧸ I) n) α ≠ 0 := by
+  refine localized_ne_zero_of_image _ _ (quotientAfter σ φ hφ I j hI n) ?_ h
   rintro ⟨x,hx⟩
   obtain ⟨r,hr,rfl⟩ := hx
   have hu : IsUnit (jet r) := TrivSqZeroExt.isUnit_iff_isUnit_fst.mpr
@@ -190,6 +183,86 @@ theorem intersectionAfter_germ_ne_zero {n : ℕ} (α : Form K (intersectionRing 
   exact (hu.map b).map j
 
 end FirstOrderGerm
+
+section TwoEquations
+open CycleQ2DoubleGysinCotangent (intersectionRing)
+open CycleQ2WeightedCoordinateExterior (Form)
+open CycleQ2ExactFrameThreeDeRham (exteriorPullback)
+open CycleQ2GeometricExteriorSheaf (exteriorMap)
+open CycleQ2LiteralThreefoldChartVolume.Relative (baseChangeWithD)
+variable {K L A B : Type} [CommRing K] [CommRing L] [Algebra ℂ K] [Algebra ℂ L]
+  [CommRing A] [CommRing B] [Algebra K A] [Algebra L B]
+  (σ : K →ₐ[ℂ] L) (φ : A →+* B) (hφ : ∀ r, φ (algebraMap K A r) = algebraMap L B (σ r))
+  (f g : A) (hf : φ f = 0) (hg : φ g = 0)
+
+include hf hg in
+private theorem killsPair : CycleQ2DoubleGysinCotangent.ideal f g ≤ RingHom.ker φ := by
+  rw [CycleQ2DoubleGysinCotangent.ideal, Ideal.span_le, Set.pair_subset_iff]
+  exact ⟨hf,hg⟩
+
+abbrev intersectionPoint := quotientPoint φ _ (killsPair φ f g hf hg)
+abbrev intersectionForms (n : ℕ) := quotientForms σ φ hφ _ (killsPair φ f g hf hg) n
+
+theorem intersectionForms_restrict (n : ℕ) (ω : Form K A n) :
+    intersectionForms σ φ hφ f g hf hg n (exteriorPullback (Ideal.Quotient.mkₐ K (CycleQ2DoubleGysinCotangent.ideal f g)) n ω) =
+      exteriorMap φ (baseChangeWithD σ φ hφ).val n ω :=
+  quotientForms_restrict _ _ _ _ _ _ _
+
+variable {E : Type} [CommRing E] [Algebra L E] (j : B →ₐ[L] E) (hf' : j (φ f) = 0) (hg' : j (φ g) = 0)
+abbrev intersectionAfter (n : ℕ) := quotientAfter σ φ hφ _ j (killsPair (j.toRingHom.comp φ) f g hf' hg') n
+
+theorem intersectionAfter_restrict (n : ℕ) (ω : Form K A n) :
+    intersectionAfter σ φ hφ f g j hf' hg' n (exteriorPullback (Ideal.Quotient.mkₐ K (CycleQ2DoubleGysinCotangent.ideal f g)) n ω) =
+      exteriorPullback j n (exteriorMap φ (baseChangeWithD σ φ hφ).val n ω) :=
+  quotientAfter_restrict _ _ _ _ _ _ _ _
+
+end TwoEquations
+
+section
+open scoped DualNumber
+open CycleQ2DoubleGysinCotangent (intersectionRing)
+open CycleQ2WeightedCoordinateExterior (Form)
+variable {P K A B E : Type} [CommRing P] [CommRing K] [Algebra ℂ K] [CommRing A]
+  [Algebra K A] [Algebra P A] [CommRing B] [Algebra ℂ B] [CommRing E] [Algebra ℂ E]
+  (σ : K →ₐ[ℂ] ℂ) (φ : A →+* B) (hφ : ∀ r, φ (algebraMap K A r) = algebraMap ℂ B (σ r))
+  (f g : A) (j : B →ₐ[ℂ] E) (hf : j (φ f) = 0) (hg : j (φ g) = 0)
+  (seed : P →+* ℂ) (jet : P →+* ℂ[ε]) (b : ℂ[ε] →+* B)
+  (hseed : ∀ r, (jet r).fst = seed r) (hpoint : ∀ r, φ (algebraMap P A r) = b (jet r))
+include hseed hpoint in
+theorem intersectionAfter_germ_ne_zero {n : ℕ} (α : Form K (intersectionRing f g) n)
+    (h : intersectionAfter σ φ hφ f g j hf hg n α ≠ 0) :
+    LocalizedModule.mkLinearMap (((IsUnit.submonoid ℂ).comap seed).map (algebraMap P (intersectionRing f g)))
+      (Form K (intersectionRing f g) n) α ≠ 0 :=
+  quotientAfter_germ_ne_zero σ φ hφ _ j (killsPair (j.toRingHom.comp φ) f g hf hg)
+    seed jet b hseed hpoint α h
+end
+
+/-- Compatible evaluations of every polynomial kill the extended defining
+ideal of the original closed chart. -/
+theorem mappedKernel_le_of_evaluation {P A C B : Type} [CommRing P] [CommRing A]
+    [CommRing C] [CommRing B] (a : P →+* A) (q : P →+* C) (φ : A →+* B) (v : C →+* B)
+    (hw : ∀ w, φ (a w) = v (q w)) : (RingHom.ker q).map a ≤ RingHom.ker φ := by
+  rw [Ideal.map_le_iff_le_comap]
+  intro w h
+  exact (hw w).trans ((congrArg v (show q w = 0 from h)).trans (map_zero v))
+
+section
+open scoped TensorProduct
+variable {P D C : Type} [CommRing P] [CommRing D] [CommRing C] [Algebra P D] [Algebra P C]
+  (hq : Function.Surjective (algebraMap P C))
+
+/-- The closed chart defined by the extended polynomial ideal is the
+base change of the original affine closed subscheme. -/
+def closedChartTensorEquiv :
+    (D ⧸ (RingHom.ker (algebraMap P C)).map (algebraMap P D)) ≃ₐ[D] D ⊗[P] C :=
+  (Algebra.TensorProduct.quotIdealMapEquivTensorQuot D (RingHom.ker (algebraMap P C))).trans
+    (Algebra.TensorProduct.congr (AlgEquiv.refl (R := D) (A₁ := D))
+      (Ideal.quotientKerAlgEquivOfSurjective (f := Algebra.ofId P C) hq))
+
+theorem closedChartTensorEquiv_mk (d : D) :
+    closedChartTensorEquiv hq (Ideal.Quotient.mk _ d) = d ⊗ₜ[P] (1 : C) := by
+  simp [closedChartTensorEquiv, Algebra.TensorProduct.congr]
+end
 
 end CycleQ2IncidenceLogSpread
 
@@ -985,17 +1058,22 @@ theorem familyNumerator_contraction (ht : AlgebraicIndependent ℚ t) :
   · change pairVelocity t ht i k (thickEvaluation t i k (row t i k p)) = 0
     rw [(thick_pair_equations t i k p).2, map_zero]
 
-/-- The signed Čech coefficient can be read on the actual varying graph.
-First evaluate its regular edge on the thickening, then contract there. -/
-theorem familyGraphEdge_coefficient (ht : AlgebraicIndependent ℚ t) :
-    contractRestrict (pairVelocity t ht i k) (familyGraphToThickForms t i k p 2 (familyGraphEdge t i k p)) =
+private theorem thickTest_coefficient (ht : AlgebraicIndependent ℚ t) :
+    contractRestrict (pairVelocity t ht i k) (exteriorPullback (thickEvaluation t i k) 2 (testEdge i k)) =
       toCurveForm (movingCoefficient t i k ht) := by
-  rw [familyGraphEdge_thick, movingCoefficient_eq]
+  rw [movingCoefficient_eq]
   change contractRestrict (pairVelocity t ht i k)
     (CycleQ2ExteriorSectionNaturality.exteriorDifferentialMap
       (IsScalarTower.toAlgHom ℂ (DualPair i k) (BPair t i k)) 2 (testEdge i k)) = _
   rw [CycleQ2LiteralThreefoldPairMotion.exterior_pullTwo, contract_pullTwo]
   exact (coefficient_projects (velocity t i k ht) (testEdge i k)).symm
+
+/-- The signed Čech coefficient can be read on the actual varying graph.
+First evaluate its regular edge on the thickening, then contract there. -/
+theorem familyGraphEdge_coefficient (ht : AlgebraicIndependent ℚ t) :
+    contractRestrict (pairVelocity t ht i k) (familyGraphToThickForms t i k p 2 (familyGraphEdge t i k p)) =
+      toCurveForm (movingCoefficient t i k ht) := by
+  rw [familyGraphEdge_thick, thickTest_coefficient]
 
 open CycleQ2IncidenceEtaleParameter (ParameterAlgebra seedMap)
 open CycleQ2IncidenceFirstOrder (firstOrderMap firstOrderMap_fst)
@@ -1020,6 +1098,87 @@ theorem familyGraphEdgeAtSeed_ne_zero (ht : AlgebraicIndependent ℚ t)
   apply h
   rw [← familyGraphEdge_coefficient t i k p ht]
   exact (congrArg (contractRestrict (pairVelocity t ht i k)) hz).trans (map_zero _)
+
+section IncidenceCurve
+open CycleQ2IncidenceEtaleParameter (incidencePoint)
+open CycleQ2RelativeCurveChart (AffineCurveChart affineSectionIdeal)
+open CycleQ2IncidenceDehomogenizedChart (dehomogenizedMap)
+open scoped TensorProduct
+
+abbrev overlapPolynomial := (MarkedDifference.sourceRestrictionAlg i k).toRingHom.comp
+  (MarkedSpread.familyBasePoint i)
+
+abbrev curvePolynomial : CycleQ2IncidenceSymbolFiber.P →+* AffineCurveChart incidencePoint t i :=
+  (Ideal.Quotient.mk (affineSectionIdeal incidencePoint t i)).comp (dehomogenizedMap incidencePoint i)
+
+abbrev curveOverlapIdeal := (RingHom.ker (curvePolynomial t i)).map (overlapPolynomial i k)
+abbrev curveOverlapRing := MarkedDifference.Ring i k ⧸ curveOverlapIdeal t i k
+
+section TensorPresentation
+local instance : Algebra CycleQ2IncidenceSymbolFiber.P (MarkedDifference.Ring i k) :=
+  (overlapPolynomial i k).toAlgebra
+local instance : Algebra CycleQ2IncidenceSymbolFiber.P (AffineCurveChart incidencePoint t i) :=
+  (curvePolynomial t i).toAlgebra
+
+/-- The overlap cut out by all curve equations is the base change of the
+original affine incidence curve chart to the moving ambient overlap. -/
+def curveOverlapTensor : curveOverlapRing t i k ≃ₐ[MarkedDifference.Ring i k]
+    MarkedDifference.Ring i k ⊗[CycleQ2IncidenceSymbolFiber.P] AffineCurveChart incidencePoint t i :=
+  CycleQ2IncidenceLogSpread.closedChartTensorEquiv
+    (show Function.Surjective (curvePolynomial t i) from
+      Ideal.Quotient.mk_surjective.comp Ideal.Quotient.mk_surjective)
+end TensorPresentation
+
+private theorem curvePolynomial_time (w : CycleQ2IncidenceSymbolFiber.P) :
+    thickEvaluation t i k (markedTime i k (overlapPolynomial i k w)) =
+      algebraMap (B t i) (BPair t i k) (relativeEval t i w) := by
+  refine ((congrArg (thickEvaluation t i k) (movingOverlap_polynomial i k w)).trans
+    (thickEvaluation_source t i k _)).trans ?_
+  exact congrArg (algebraMap (B t i) (BPair t i k))
+    ((evaluates_jet t i (MvPolynomial.map firstOrderMap.toRingHom w)).trans (dualEval_parameter t i w))
+
+private theorem curveOverlapIdeal_time :
+    curveOverlapIdeal t i k ≤ RingHom.ker ((thickEvaluation t i k).toRingHom.comp (markedTime i k)) := by
+  let v := (algebraMap (B t i) (BPair t i k)).comp
+    (Algebra.TensorProduct.includeRight (R := ParameterAlgebra) (A := ℂ[ε])
+      (B := AffineCurveChart incidencePoint t i)).toRingHom
+  exact CycleQ2IncidenceLogSpread.mappedKernel_le_of_evaluation
+    (overlapPolynomial i k) (curvePolynomial t i) _ v (curvePolynomial_time t i k)
+
+def curveOverlapEdge : Form SexticRing (curveOverlapRing t i k) 2 :=
+  exteriorPullback (Ideal.Quotient.mkₐ SexticRing (curveOverlapIdeal t i k)) 2 (sexticEdge i k)
+
+abbrev curveOverlapToThickForms (n : ℕ) := CycleQ2IncidenceLogSpread.quotientAfter
+  sexticSeed (markedTime i k) (timePoint_sextic (overlapTimeScalar i k) i k (fixedToDual i k))
+  (curveOverlapIdeal t i k) (thickEvaluation t i k) (curveOverlapIdeal_time t i k) n
+
+theorem curveOverlapEdge_thick :
+    curveOverlapToThickForms t i k 2 (curveOverlapEdge t i k) =
+      exteriorPullback (thickEvaluation t i k) 2 (testEdge i k) := by
+  refine (CycleQ2IncidenceLogSpread.quotientAfter_restrict sexticSeed (markedTime i k)
+    (timePoint_sextic (overlapTimeScalar i k) i k (fixedToDual i k))
+    _ (thickEvaluation t i k) (curveOverlapIdeal_time t i k) 2 (sexticEdge i k)).trans ?_
+  exact congrArg (exteriorPullback (thickEvaluation t i k) 2) (sexticEdge_dualPair i k)
+
+def curveOverlapEdgeAtSeed := LocalizedModule.mkLinearMap
+  (((IsUnit.submonoid ℂ).comap seedMap).map (algebraMap ParameterAlgebra (curveOverlapRing t i k)))
+  (Form SexticRing (curveOverlapRing t i k) 2) (curveOverlapEdge t i k)
+
+theorem curveOverlapEdgeAtSeed_ne_zero (ht : AlgebraicIndependent ℚ t)
+    (h : toCurveForm (movingCoefficient t i k ht) ≠ 0) : curveOverlapEdgeAtSeed t i k ≠ 0 := by
+  refine CycleQ2IncidenceLogSpread.quotientAfter_germ_ne_zero sexticSeed (markedTime i k)
+    (timePoint_sextic (overlapTimeScalar i k) i k (fixedToDual i k))
+    _ (thickEvaluation t i k) (curveOverlapIdeal_time t i k) seedMap firstOrderMap.toRingHom
+    (overlapTimeScalar i k).toRingHom firstOrderMap_fst
+    (MarkedDifference.timeMap_scalar ((overlapTimeScalar i k).comp firstOrderMap)
+      (MarkedSpread.firstOrder_fixesSextic (overlapTimeScalar i k)) i k (fixedToDual i k)) _ ?_
+  intro hz
+  have he : exteriorPullback (thickEvaluation t i k) 2 (testEdge i k) = 0 :=
+    (curveOverlapEdge_thick t i k).symm.trans hz
+  apply h
+  rw [← thickTest_coefficient t i k ht, he, map_zero]
+
+end IncidenceCurve
 
 end FixedSexticTime
 
@@ -1185,29 +1344,40 @@ theorem numerator_trace_ne_zero (hreg : ∀ i, CycleQ2SeedSectionAffineInjective
   rw [numerator_class,map_neg]
   exact neg_ne_zero.mpr (differentialTrace_curveClass_ne_zero t hreg)
 
+include V hV in
+private theorem exists_nonzero_markedCoefficient (hreg : ∀ i, CycleQ2SeedSectionAffineInjective.ChartRegular t i) :
+    ∃ (i : Fin 4) (k : Fin 3), toCurveForm (movingCoefficient t i k ht) ≠ 0 := by
+  classical
+  by_contra! h
+  have hz : numeratorCochain t V hV ht = 0 := by
+    funext u v
+    dsimp only [numeratorCochain]
+    split_ifs <;> simp [coefficientOn, h]
+  let Z := CycleQ2FiniteCechOneAdditivity.oneCocycles (F := curveForms t) (vertexOpen t)
+  have hcycle : (⟨numeratorCochain t V hV ht, numerator_closed t V hV ht⟩ : Z) = 0 :=
+    Subtype.ext hz
+  let c := CycleQ2FiniteCechOneAdditivity.cechOneClassHom (F := curveForms t)
+    (vertexOpen t) (vertexOpen_cover t)
+  apply numerator_trace_ne_zero t V hV ht hreg
+  change differentialTrace t hreg (c ⟨numeratorCochain t V hV ht, numerator_closed t V hV ht⟩) = 0
+  rw [hcycle, map_zero, map_zero]
+
 include V hV ht in
 /-- The marked trace detects one chart pair on which every choice of
 equation row has nonzero graph edge after localization at the marked
 parameter point. -/
 theorem exists_nonzero_familyGraphEdgeAtSeed (hreg : ∀ i, CycleQ2SeedSectionAffineInjective.ChartRegular t i) :
     ∃ (i : Fin 4) (k : Fin 3), ∀ p : CycleQ2SegreCech.Chart, familyGraphEdgeAtSeed t i k p ≠ 0 := by
-  classical
-  have someCoefficient : ∃ (i : Fin 4) (k : Fin 3), toCurveForm (movingCoefficient t i k ht) ≠ 0 := by
-    by_contra! h
-    have hz : numeratorCochain t V hV ht = 0 := by
-      funext u v
-      dsimp only [numeratorCochain]
-      split_ifs <;> simp [coefficientOn, h]
-    let Z := CycleQ2FiniteCechOneAdditivity.oneCocycles (F := curveForms t) (vertexOpen t)
-    have hcycle : (⟨numeratorCochain t V hV ht, numerator_closed t V hV ht⟩ : Z) = 0 :=
-      Subtype.ext hz
-    let c := CycleQ2FiniteCechOneAdditivity.cechOneClassHom (F := curveForms t)
-      (vertexOpen t) (vertexOpen_cover t)
-    apply numerator_trace_ne_zero t V hV ht hreg
-    change differentialTrace t hreg (c ⟨numeratorCochain t V hV ht, numerator_closed t V hV ht⟩) = 0
-    rw [hcycle, map_zero, map_zero]
-  obtain ⟨i,k,h⟩ := someCoefficient
+  obtain ⟨i,k,h⟩ := exists_nonzero_markedCoefficient t V hV ht hreg
   exact ⟨i,k,fun p => familyGraphEdgeAtSeed_ne_zero t i k p ht h⟩
+
+include V hV ht in
+/-- The marked trace detects the two-form on the affine incidence curve itself
+after base change to one moving overlap and localization at the marked parameter. -/
+theorem exists_nonzero_curveOverlapEdgeAtSeed (hreg : ∀ i, CycleQ2SeedSectionAffineInjective.ChartRegular t i) :
+    ∃ (i : Fin 4) (k : Fin 3), curveOverlapEdgeAtSeed t i k ≠ 0 := by
+  obtain ⟨i,k,h⟩ := exists_nonzero_markedCoefficient t V hV ht hreg
+  exact ⟨i,k,curveOverlapEdgeAtSeed_ne_zero t i k ht h⟩
 
 open CategoryTheory.Limits CycleQ2LiteralIncidenceRelativeSpread
   CycleQ2LiteralIncidenceNormalizedSlice CycleQ2LiteralIncidenceRelativeCompletion
@@ -1260,3 +1430,5 @@ end CycleQ2MarkedGysinNumerator
 #print axioms CycleQ2MarkedGysinNumerator.ProjectiveEdge.movingEdgeOnGraph_gysin
 
 #print axioms CycleQ2MarkedGysinNumerator.ProjectiveEdge.exists_nonzero_familyGraphEdgeAtSeed
+
+#print axioms CycleQ2MarkedGysinNumerator.ProjectiveEdge.exists_nonzero_curveOverlapEdgeAtSeed
