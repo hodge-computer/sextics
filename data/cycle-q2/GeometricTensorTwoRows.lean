@@ -367,3 +367,203 @@ end CycleQ2TensorTwoRows
 
 #print axioms CycleQ2TensorTwoRows.Extension.positive_map
 #print axioms CycleQ2TensorTwoRows.Extension.bottom_map
+
+namespace CycleQ2TensorTwoRows.Extension
+
+open CategoryTheory CategoryTheory.Limits MonoidalCategory HomologicalComplex CochainComplex
+open scoped MonoidalCategory TensorProduct
+variable {k : Type} [Field k]
+private abbrev NC (k : Type) [Field k] := CochainComplex (ModuleCat.{0} k) ℕ
+private abbrev emb := ComplexShape.embeddingUpNat
+
+/-- Coefficients and differentials of a nonnegative complex presented by two tensor rows. -/
+structure TwoRowPresentation (V H S : NC k) where
+  zero : V.X 0 ⊗ H.X 0 ≅ S.X 0
+  pos (n : ℕ) : (V.X 0 ⊗ H.X (n+1)) ⊞ (V.X 1 ⊗ H.X n) ≅ S.X (n+1)
+  zero_d : bottomNext V H ≫ (pos 0).hom = zero.hom ≫ S.d 0 1
+  pos_d (n : ℕ) : positiveNext V H n ≫ (pos (n+1)).hom = (pos n).hom ≫ S.d (n+1) (n+2)
+
+namespace TwoRowPresentation
+variable {V H S : NC k} (P : TwoRowPresentation V H S) (z : ∀ n, 2 ≤ n → IsZero (V.X n))
+private abbrev total := tensorObj (V.extend emb) (H.extend emb)
+
+private def coeff : (n : ℕ) → (total (V := V) (H := H)).X (n:ℤ) ≅ S.X n
+  | 0 => bottom V H z ≪≫ P.zero
+  | n+1 => positive V H z n ≪≫ P.pos n
+
+private theorem coeff_d (n : ℕ) :
+    (coeff P z n).inv ≫ (total (V := V) (H := H)).d (n:ℤ) ((n:ℤ)+1) ≫ (coeff P z (n+1)).hom =
+      S.d n (n+1) := by
+  cases n with
+  | zero =>
+    change (P.zero.inv ≫ (bottom V H z).inv) ≫ _ ≫ (positive V H z 0).hom ≫ (P.pos 0).hom = _
+    erw [Category.assoc, ← Category.assoc _ (positive V H z 0).hom, ← Category.assoc (bottom V H z).inv,
+      bottom_d V H z, P.zero_d, P.zero.inv_hom_id_assoc]
+  | succ n =>
+    let e := positive V H z n
+    let e' := positive V H z (n+1)
+    change ((P.pos n).inv ≫ e.inv) ≫ _ ≫ e'.hom ≫ (P.pos (n+1)).hom = _
+    erw [Category.assoc, ← Category.assoc _ e'.hom, ← Category.assoc e.inv, positive_d,
+      P.pos_d, (P.pos n).inv_hom_id_assoc]
+
+private def intCoeff : (a : ℤ) → (total (V := V) (H := H)).X a ≅ (S.extend emb).X a
+  | .ofNat n => coeff P z n ≪≫ (S.extendXIso emb (i := n) rfl).symm
+  | .negSucc n => (negative V H z _ (by omega)).iso
+      (S.isZero_extend_X emb _ (fun i hi => by change (i:ℤ)=Int.negSucc n at hi; omega))
+
+/-- A two-row coefficient presentation identifies the integer-indexed tensor complex itself. -/
+def iso : total (V := V) (H := H) ≅ S.extend emb := by
+  refine HomologicalComplex.Hom.isoOfComponents (intCoeff P z) ?_
+  intro a b hab
+  have h : a + 1 = b := hab
+  subst b
+  cases a with
+  | negSucc n => exact (negative V H z _ (by omega)).eq_of_src _ _
+  | ofNat n =>
+    let e := coeff P z n
+    let e' := coeff P z (n+1)
+    let t := S.extendXIso emb (i := n) rfl
+    let t' := S.extendXIso emb (i := n+1) rfl
+    have hd : (S.extend emb).d (n:ℤ) ((n:ℤ)+1) = t.hom ≫ S.d n (n+1) ≫ t'.inv :=
+      S.extend_d_eq emb (i := n) (j := n+1) rfl rfl
+    change (e.hom ≫ t.inv) ≫ _ = _ ≫ e'.hom ≫ t'.inv
+    have hcoef : e.inv ≫ (total (V := V) (H := H)).d (n:ℤ) ((n:ℤ)+1) ≫ e'.hom = S.d n (n+1) :=
+      coeff_d P z n
+    erw [hd, Category.assoc, t.inv_hom_id_assoc, ← hcoef]
+    simp only [Category.assoc, e.hom_inv_id_assoc]
+    rfl
+
+variable {V' H' S' : NC k} (P' : TwoRowPresentation V' H' S')
+  (z' : ∀ n, 2 ≤ n → IsZero (V'.X n)) (f : V ⟶ V') (g : H ⟶ H') (a : S ⟶ S')
+  (h₀ : (f.f 0 ⊗ₘ g.f 0) ≫ P'.zero.hom = P.zero.hom ≫ a.f 0)
+  (hpos : ∀ n, biprod.map (f.f 0 ⊗ₘ g.f (n+1)) (f.f 1 ⊗ₘ g.f n) ≫ (P'.pos n).hom =
+    (P.pos n).hom ≫ a.f (n+1))
+private abbrev tensorMap := HomologicalComplex.tensorHom (extendMap f emb) (extendMap g emb)
+
+include h₀ hpos in
+private theorem coeff_map (n : ℕ) :
+    (coeff P z n).inv ≫ (tensorMap f g).f (n:ℤ) ≫ (coeff P' z' n).hom = a.f n := by
+  cases n with
+  | zero =>
+    change (P.zero.inv ≫ (bottom V H z).inv) ≫ _ ≫ (bottom V' H' z').hom ≫ P'.zero.hom = _
+    erw [Category.assoc, ← Category.assoc _ (bottom V' H' z').hom, ← Category.assoc (bottom V H z).inv,
+      bottom_map V H f g z z', h₀, P.zero.inv_hom_id_assoc]
+  | succ n =>
+    let e := positive V H z n
+    let e' := positive V' H' z' n
+    change ((P.pos n).inv ≫ e.inv) ≫ _ ≫ e'.hom ≫ (P'.pos n).hom = _
+    erw [Category.assoc, ← Category.assoc _ e'.hom, ← Category.assoc e.inv, positive_map V H f g z z',
+      hpos, (P.pos n).inv_hom_id_assoc]
+
+include h₀ hpos in
+theorem iso_natural :
+    tensorMap f g ≫ (P'.iso z').hom = (P.iso z).hom ≫ extendMap a emb := by
+  apply HomologicalComplex.Hom.ext
+  funext i
+  cases i with
+  | negSucc n => exact (negative V H z _ (by omega)).eq_of_src _ _
+  | ofNat n =>
+    let e := coeff P z n
+    let e' := coeff P' z' n
+    let t := S.extendXIso emb (i := n) rfl
+    let t' := S'.extendXIso emb (i := n) rfl
+    have ha : (extendMap a emb).f (n:ℤ) = t.hom ≫ a.f n ≫ t'.inv := extendMap_f a emb rfl
+    have h : e.inv ≫ (tensorMap f g).f (n:ℤ) ≫ e'.hom = a.f n := coeff_map P z P' z' f g a h₀ hpos n
+    change (tensorMap f g).f _ ≫ e'.hom ≫ t'.inv = (e.hom ≫ t.inv) ≫ _
+    erw [ha, Category.assoc, t.inv_hom_id_assoc, ← h]
+    simp only [Category.assoc, e.hom_inv_id_assoc]
+
+end TwoRowPresentation
+end CycleQ2TensorTwoRows.Extension
+
+namespace CycleQ2TensorTwoRows.Extension
+open CategoryTheory CategoryTheory.Limits MonoidalCategory HomologicalComplex
+open scoped MonoidalCategory TensorProduct
+variable {k : Type} [Field k]
+variable (V H : CochainComplex (ModuleCat.{0} k) ℕ)
+
+private theorem product_inl (U W : ModuleCat.{0} k) :
+    biprod.inl ≫ (ModuleCat.biprodIsoProd U W).hom = ModuleCat.ofHom (LinearMap.inl k U W) := by
+  apply (cancel_mono (ModuleCat.biprodIsoProd U W).inv).mp
+  rw [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  apply biprod.hom_ext <;>
+    simp only [biprod.inl_fst, biprod.inl_snd, Category.assoc, ModuleCat.biprodIsoProd_inv_comp_fst,
+      ModuleCat.biprodIsoProd_inv_comp_snd] <;> rfl
+
+private theorem product_inr (U W : ModuleCat.{0} k) :
+    biprod.inr ≫ (ModuleCat.biprodIsoProd U W).hom = ModuleCat.ofHom (LinearMap.inr k U W) := by
+  apply (cancel_mono (ModuleCat.biprodIsoProd U W).inv).mp
+  rw [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  apply biprod.hom_ext <;>
+    simp only [biprod.inr_fst, biprod.inr_snd, Category.assoc, ModuleCat.biprodIsoProd_inv_comp_fst,
+      ModuleCat.biprodIsoProd_inv_comp_snd] <;> rfl
+
+private abbrev hterm (n : ℕ) := V.X 0 ⊗ H.X n
+private abbrev mterm (n : ℕ) := V.X 1 ⊗ H.X n
+abbrev horizontalCoefficient (p n : ℕ) :=
+  TensorProduct.map (LinearMap.id (R := k) (M := V.X p)) (H.d n (n+1)).hom
+abbrev verticalCoefficient (n : ℕ) :=
+  TensorProduct.map (V.d 0 1).hom (LinearMap.id (R := k) (M := H.X n))
+
+/-- The ordinary product coordinates of the differential out of total degree zero. -/
+theorem bottom_matrix : bottomNext V H ≫ (ModuleCat.biprodIsoProd _ _).hom =
+    ModuleCat.ofHom ((horizontalCoefficient V H 0 0).prod (verticalCoefficient V H 0)) := by
+  unfold bottomNext
+  erw [Preadditive.add_comp, Category.assoc, Category.assoc, product_inr, product_inl]
+  apply ModuleCat.hom_ext
+  apply TensorProduct.ext'
+  intro a ω
+  change (0,(V.d 0 1).hom a ⊗ₜ[k] ω) + (a ⊗ₜ[k] (H.d 0 1).hom ω,0) =
+    (horizontalCoefficient V H 0 0 (a ⊗ₜ[k] ω), verticalCoefficient V H 0 (a ⊗ₜ[k] ω))
+  simp [horizontalCoefficient, verticalCoefficient]
+
+/-- The lower-right entry of the positive-degree differential is minus the horizontal derivative. -/
+theorem positive_matrix (n : ℕ) : positiveNext V H n ≫ (ModuleCat.biprodIsoProd _ _).hom =
+    (ModuleCat.biprodIsoProd _ _).hom ≫ ModuleCat.ofHom
+      (((horizontalCoefficient V H 0 (n+1)).comp (LinearMap.fst _ (hterm V H (n+1)) (mterm V H n))).prod
+        ((verticalCoefficient V H (n+1)).comp (LinearMap.fst _ _ _) -
+          (horizontalCoefficient V H 1 n).comp (LinearMap.snd _ _ _))) := by
+  unfold positiveNext
+  apply biprod.hom_ext'
+  · erw [← Category.assoc, biprod.inl_desc, Preadditive.add_comp, Category.assoc, Category.assoc,
+      product_inr, product_inl, ← Category.assoc, product_inl]
+    apply ModuleCat.hom_ext
+    apply TensorProduct.ext'
+    intro a ω
+    change (0,(V.d 0 1).hom a ⊗ₜ[k] ω) + (a ⊗ₜ[k] (H.d (n+1) (n+2)).hom ω,0) =
+      (horizontalCoefficient V H 0 (n+1) (a ⊗ₜ[k] ω), verticalCoefficient V H (n+1) (a ⊗ₜ[k] ω) - horizontalCoefficient V H 1 n 0)
+    simp [horizontalCoefficient, verticalCoefficient]
+  · erw [← Category.assoc, biprod.inr_desc, Preadditive.neg_comp, Category.assoc, product_inr,
+      ← Category.assoc, product_inr]
+    apply ModuleCat.hom_ext
+    apply TensorProduct.ext'
+    intro α ω
+    change -(0,α ⊗ₜ[k] (H.d n (n+1)).hom ω) =
+      (horizontalCoefficient V H 0 (n+1) 0, verticalCoefficient V H (n+1) 0 - horizontalCoefficient V H 1 n (α ⊗ₜ[k] ω))
+    simp [horizontalCoefficient, verticalCoefficient]
+
+variable {V H} {V' H' : CochainComplex (ModuleCat.{0} k) ℕ}
+  (v : V ⟶ V') (h : H ⟶ H')
+/-- Both tensor factors restrict in their original order on the two positive-degree summands. -/
+theorem positive_matrix_map (n : ℕ) :
+    biprod.map (v.f 0 ⊗ₘ h.f (n+1)) (v.f 1 ⊗ₘ h.f n) ≫ (ModuleCat.biprodIsoProd _ _).hom =
+      (ModuleCat.biprodIsoProd _ _).hom ≫ ModuleCat.ofHom
+        ((TensorProduct.map (v.f 0).hom (h.f (n+1)).hom).prodMap
+          (TensorProduct.map (v.f 1).hom (h.f n).hom)) := by
+  apply biprod.hom_ext'
+  · erw [← Category.assoc, biprod.inl_map, Category.assoc, product_inl, ← Category.assoc, product_inl]
+    apply ModuleCat.hom_ext
+    apply TensorProduct.ext'
+    intro a x
+    change ((v.f 0).hom a ⊗ₜ[k] (h.f (n+1)).hom x,0) =
+      (TensorProduct.map (v.f 0).hom (h.f (n+1)).hom (a ⊗ₜ[k] x), TensorProduct.map (v.f 1).hom (h.f n).hom 0)
+    simp only [TensorProduct.map_tmul, map_zero]
+  · erw [← Category.assoc, biprod.inr_map, Category.assoc, product_inr, ← Category.assoc, product_inr]
+    apply ModuleCat.hom_ext
+    apply TensorProduct.ext'
+    intro a x
+    change (0,(v.f 1).hom a ⊗ₜ[k] (h.f n).hom x) =
+      (TensorProduct.map (v.f 0).hom (h.f (n+1)).hom 0, TensorProduct.map (v.f 1).hom (h.f n).hom (a ⊗ₜ[k] x))
+    simp only [TensorProduct.map_tmul, map_zero]
+
+end CycleQ2TensorTwoRows.Extension
