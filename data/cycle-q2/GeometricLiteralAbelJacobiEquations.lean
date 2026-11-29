@@ -101,6 +101,15 @@ private theorem sextic_coefficients :
   simp only [pointEquationF, pointMap_familyF, map_fullInvariantPolynomial]
   exact congrArg (fullInvariantPolynomial 6) (funext firstOrderIncidencePoint_sextic)
 
+/-- The moving time parameter fixes the entire shifted sextic polynomial
+before passing to any quotient chart. -/
+theorem firstOrder_chart_sextic (i : Fin 4) :
+    MvPolynomial.map firstOrderMap.toRingHom (dehomogenizedEquations incidencePoint i 0) =
+      MvPolynomial.map (algebraMap ℂ ℂ[ε]) (seedF i) := by
+  change MvPolynomial.map _ (dehomogenize i (pointEquationF incidencePoint)) =
+    MvPolynomial.map _ (dehomogenize i (pointEquationF seed))
+  rw [map_dehomogenize, sextic_coefficients, ← map_dehomogenize]
+
 theorem cubic_coefficients :
     MvPolynomial.map firstOrderMap.toRingHom (pointEquationH incidencePoint) =
       MvPolynomial.map (algebraMap ℂ ℂ[ε]) (pointEquationH seed) +

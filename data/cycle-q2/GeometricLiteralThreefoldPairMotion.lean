@@ -42,7 +42,7 @@ attribute [local instance] CycleQ2IncidenceSeedFiber.seedAlgebra
 section Pullback
 variable {R S : Type} [CommRing R] [CommRing S] [Algebra ℂ R] [Algebra ℂ S] [Algebra R S] [IsScalarTower ℂ R S]
 
-private theorem exterior_pullTwo :
+theorem exterior_pullTwo :
     exteriorDifferentialMap (IsScalarTower.toAlgHom ℂ R S) 2 = pullTwo R S := by
   unfold exteriorDifferentialMap pullTwo
   congr 1

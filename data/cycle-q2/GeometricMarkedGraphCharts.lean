@@ -356,7 +356,8 @@ def DisplaysAt {X₁ Y₀ Y₁ : Scheme.{0}} (o : Y₁ ⟶ Y₀) [IsOpenImmersio
       CycleQ2NoetherianSupport.res (CycleQ2ClosedGraphSupport.complement incl)
         (show G.U.1 ≤ ⊤ from le_top) z = CycleQ2SmoothSurfaceGysin.chartClass π incl G ∧
       ∃ u : Fin 4 → Γ(Y₁,G.U.1), u 0 = G.f ∧ u 1 = G.g ∧
-        CycleQ2LocalGysinProjection.HasNativeProjection π incl ⟨G.U.1,G.U.2,G.frame⟩ u
+        CycleQ2LocalGysinProjection.HasNativeProjection π incl ⟨G.U.1,G.U.2,G.frame⟩ u ∧
+        CycleQ2GraphSurfaceProjection.ComputesSupportedResidue π incl G u
 
 /-- Apply the local presentation to the normalized class on the restricted
 product. Both equations of the returned chart are the literal restrictions
@@ -391,11 +392,13 @@ theorem normalized_on_presented_open
         Y₀.presheaf.map (homOfLE e').op ≫ (o.appIso B'.U.1).hom := by
     rw [Category.assoc,← o.appIso_hom_naturality,← Category.assoc,← Y₀.presheaf.map_comp]
     rfl
+  obtain ⟨u,hu₀,hu₁,hproj⟩ := hres
   exact ⟨V,B',e',hxT,hyB,hBG.trans hGN,
     hfB.trans ((congrArg (Y₁.presheaf.map (homOfLE hBG).op) hf).trans
       (ConcreteCategory.congr_hom natural (onPart e₀ V f))),
     hgB.trans ((congrArg (Y₁.presheaf.map (homOfLE hBG).op) hg).trans
-      (ConcreteCategory.congr_hom natural (onPart e₀ V g))),hclass,hres⟩
+      (ConcreteCategory.congr_hom natural (onPart e₀ V g))),hclass,u,hu₀,hu₁,hproj,
+    CycleQ2GraphSurfaceProjection.computesSupportedResidue π incl B' u hproj⟩
 
 end CycleQ2PresentedGraphChart
 

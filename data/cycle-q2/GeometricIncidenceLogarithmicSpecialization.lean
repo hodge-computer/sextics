@@ -49,6 +49,10 @@ private theorem relativeOne_D (a : A) :
 def relativeTwo : Form k A 2 →ₛₗ[φ.toRingHom] Form l B 2 :=
   exteriorMap φ.toRingHom (relativeOne (l := l) φ) 2
 
+/-- Pullback of top-degree test products to a changed differential base. -/
+def relativeFour : Form k A 4 →ₛₗ[φ.toRingHom] Form l B 4 :=
+  exteriorMap φ.toRingHom (relativeOne (l := l) φ) 4
+
 private theorem relative_log (u : Aˣ) :
     relativeOne (l := l) φ (logarithm (K := k) u) = logarithm (K := l) (Units.map φ.toRingHom u) := by
   unfold logarithm

@@ -274,6 +274,51 @@ theorem relativeOverlapJet_specialize (i : Fin 4) (k : Fin 3) (x : Index → Jet
 
 end
 
+namespace MovingPivot
+variable {A U : Type} [CommRing A] [CommRing U] [Algebra ℂ A] [Algebra ℂ U]
+variable (i : Fin 4) (k : Fin 3) (x : Index → Jet A) (p : A →+* U)
+  (r : PivotOverlap x k →+* U)
+variable (hx : ∀ a, dualMap p (x a) =
+  dualMap (r.comp (algebraMap A (PivotOverlap x k))) (x a))
+include hx in
+private theorem pivot_unit : IsUnit (p (x (some k)).fst) := by
+  have h := congrArg TrivSqZeroExt.fst (hx (some k))
+  change p (x (some k)).fst = r (algebraMap A (PivotOverlap x k) (x (some k)).fst) at h
+  rw [h]
+  exact (IsLocalization.Away.algebraMap_isUnit (S := PivotOverlap x k) (x (some k)).fst).map r
+
+def lift : PivotOverlap x k →+* U := IsLocalization.Away.lift _ (pivot_unit k x p r hx)
+
+theorem lift_base (a : A) : lift k x p r hx (algebraMap A (PivotOverlap x k) a) = p a :=
+  IsLocalization.Away.lift_eq _ _ _
+
+private theorem lift_inverse :
+    lift k x p r hx (IsLocalization.Away.invSelf (x (some k)).fst) =
+      r (IsLocalization.Away.invSelf (x (some k)).fst) := by
+  let a := (x (some k)).fst
+  have h : p a = r (algebraMap A (PivotOverlap x k) a) := congrArg TrivSqZeroExt.fst (hx (some k))
+  apply (pivot_unit k x p r hx).mul_left_cancel
+  have hr := congrArg r (IsLocalization.Away.mul_invSelf (S := PivotOverlap x k) a)
+  have hp := congrArg (lift k x p r hx) (IsLocalization.Away.mul_invSelf (S := PivotOverlap x k) a)
+  rw [map_mul, map_one, lift_base] at hp
+  rw [map_mul, map_one, ← h] at hr
+  exact hp.trans hr.symm
+
+theorem coordinates (a : Index) :
+    dualMap (lift k x p r hx) (relativeOverlapJet i k x a) =
+      dualMap r (relativeOverlapJet i k x a) := by
+  unfold relativeOverlapJet
+  rw [normalizedCoordinates_map, normalizedCoordinates_map, lift_inverse]
+  congr 1
+  funext b
+  calc
+    dualMap (lift k x p r hx) (dualMap (algebraMap A (PivotOverlap x k)) (x b)) =
+        dualMap p (x b) := by
+      apply TrivSqZeroExt.ext <;> exact lift_base k x p r hx _
+    _ = _ := hx b
+
+end MovingPivot
+
 namespace MarkedOverlap
 
 open MarkedSpread
@@ -324,6 +369,48 @@ theorem coordinates_seed (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[�
   dsimp only at h
   rw [funext (seedSource_jet i k g)] at h
   exact h
+
+section Time
+open CycleQ2IncidenceEtaleParameter
+variable (s : ParameterAlgebra →ₐ[ℂ] U) (hs : FixesSextic s)
+variable (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[ℂ] U)
+
+private theorem movingSource_same (a : Index) :
+    let x := fun a : Index => familyTaylor i (X a)
+    dualMap (movingChart s hs i (g.comp (sourceMap i k))) (x a) =
+      dualMap ((specialize i k g).comp (algebraMap (FamilyChart i) (PivotOverlap x k))) (x a) := by
+  dsimp only
+  let f := g.comp (sourceMap i k)
+  have hr (u : FamilyChart i) : specialize i k g (algebraMap _ _ u) = seedSource i k g u :=
+    IsLocalization.Away.lift_eq _ (isUnit_iff_exists_inv.mpr
+      ⟨_, (mul_comm _ _).trans (seedSource_inverse i k g)⟩) u
+  have h := movingChart_jet s hs i f a
+  apply TrivSqZeroExt.ext
+  · exact (congrArg TrivSqZeroExt.fst h).trans (hr _).symm
+  · exact (congrArg TrivSqZeroExt.snd h).trans (hr _).symm
+
+/-- The full first-order normalization on the source pivot overlap, retaining
+the coefficient motion of the time curve. -/
+abbrev timeMap : PivotOverlap (fun a : Index => familyTaylor i (X a)) k →+* U :=
+  MovingPivot.lift k _ (movingChart s hs i (g.comp (sourceMap i k)))
+    (specialize i k g) (movingSource_same s hs i k g)
+
+theorem timeMap_base (u : FamilyChart i) :
+    timeMap s hs i k g (algebraMap (FamilyChart i) _ u) =
+      movingChart s hs i (g.comp (sourceMap i k)) u :=
+  MovingPivot.lift_base _ _ _ _ (movingSource_same s hs i k g) u
+
+theorem timeMap_scalar (r : ParameterAlgebra) :
+    timeMap s hs i k g (algebraMap ParameterAlgebra _ r) = s r := by
+  apply (congrArg (timeMap s hs i k g) (IsScalarTower.algebraMap_apply ParameterAlgebra
+    (FamilyChart i) (PivotOverlap (fun a : Index => familyTaylor i (X a)) k) r)).trans
+  exact (MovingPivot.lift_base _ _ _ _ (movingSource_same s hs i k g) _).trans
+    (movingChart_scalar s hs i _ r)
+
+theorem coordinates_time (a : Index) :
+    dualMap (timeMap s hs i k g) (coordinates i k a) = (normalizedLift i k g).x a :=
+  (MovingPivot.coordinates i k _ _ _ (movingSource_same s hs i k g) a).trans (coordinates_seed i k g a)
+end Time
 
 end MarkedOverlap
 

@@ -135,6 +135,139 @@ theorem familyEdge_seed (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[ℂ
   rw [edgeAt_expansion]
   exact map_oriented_edge φ d.val j.val _ _ _ _ _ _ hw hv he
 
+section Time
+open CycleQ2IncidenceTimeCurve CycleQ2IncidenceFirstOrder
+open scoped DualNumber
+
+open CycleQ2IncidenceDehomogenizedChart CycleQ2IncidenceChartSeedFiber CycleQ2GeometricIncidenceProj
+  CycleQ2LiteralIncidenceCylinderMap CycleQ2IncidenceImageLine CycleQ2LiteralAbelJacobiEquations
+
+/-- The fixed-coordinate polynomial with only the independent sextic coefficients. -/
+abbrev rawEquation (i : Fin 4) := dehomogenize i (pointEquationF universalPoint)
+private abbrev rawToParameters := IsScalarTower.toAlgHom ℂ SexticRing ParameterAlgebra
+
+theorem rawEquation_to_family (i : Fin 4) :
+    map rawToParameters.toRingHom (rawEquation i) = familyEquation i := by
+  change map sexticToParameter (dehomogenize i (pointEquationF universalPoint)) =
+    dehomogenize i (pointEquationF incidencePoint)
+  rw [map_dehomogenize, universal_to_incidence]
+
+abbrev rawChart (i : Fin 4) := RelativeTaylor.ClosedChart (rawEquation i) (seedF i) (seedWeights i)
+
+abbrev rawChartToFamily (i : Fin 4) : rawChart i →+* FamilyChart i :=
+  RelativeTaylor.coeffChartTo rawToParameters (rawEquation i) (familyEquation i)
+    (rawEquation_to_family i) (seedF i) (seedWeights i)
+
+theorem rawChartToFamily_weight (i : Fin 4) (a : RelativeLift.Index) :
+    rawChartToFamily i (RelativeTaylor.closedWeight (rawEquation i) (seedF i) (seedWeights i) a) =
+      familyWeight i a :=
+  RelativeTaylor.coeffChartTo_weight _ _ _ _ _ _ _
+
+theorem rawChartToFamily_jet (i : Fin 4) (a : RelativeLift.Index) :
+    let x := RelativeTaylor.chartTaylor (rawEquation i) (seedF i) (CycleQ2LiteralThreefoldKodairaSpencer.test i)
+      (seedWeights i) (X a)
+    ((rawChartToFamily i x.fst, rawChartToFamily i x.snd) : Jet (FamilyChart i)) = familyTaylor i (X a) :=
+  RelativeTaylor.coeffChartTo_jet _ _ _ _ _ _ _ _
+
+/-- The same coordinate expression over the sextic coefficients. On this
+base the incidence time can contribute an ordinary differential. -/
+abbrev sexticOverlapAlgebra (i : Fin 4) (k : Fin 3) : Algebra SexticRing (MarkedDifference.Ring i k) :=
+  ((algebraMap ParameterAlgebra (MarkedDifference.Ring i k)).comp sexticToParameter).toAlgebra
+
+attribute [local instance] sexticOverlapAlgebra
+
+def sexticEdge (i : Fin 4) (k : Fin 3) :
+    ⋀[MarkedDifference.Ring i k]^2 (KaehlerDifferential SexticRing (MarkedDifference.Ring i k)) :=
+  let j := targetIndex i k
+  let ρ := targetRestriction i k
+  let e := fun a : Fin 4 => KaehlerDifferential.D SexticRing (MarkedDifference.Ring i k)
+    (ρ (familyBasePoint j (X (coordIndex a))))
+  let v := fun a : Fin 4 => MarkedDifference.coefficient i k (X (coordIndex a))
+  (-1 : MarkedDifference.Ring i k)^j.val •
+    ∑ a, ρ (familyWeight j (coordIndex a)) • contractedOmitted e v a
+
+/-- Passing to differentials relative to the whole incidence base
+recovers the edge of the previously constructed relative cocycle. -/
+def forgetTimeForms (i : Fin 4) (k : Fin 3) (n : ℕ) :=
+  let R := MarkedDifference.Ring i k
+  exteriorMap (RingHom.id R) (baseChangeWithD
+    (IsScalarTower.toAlgHom ℂ SexticRing ParameterAlgebra) (RingHom.id R) (fun _ => rfl)).val n
+
+theorem sexticEdge_relative (i : Fin 4) (k : Fin 3) :
+    forgetTimeForms i k 2 (sexticEdge i k) = familyEdge i k := by
+  let R := MarkedDifference.Ring i k
+  let d := baseChangeWithD (IsScalarTower.toAlgHom ℂ SexticRing ParameterAlgebra)
+    (RingHom.id R) (fun _ => rfl)
+  exact map_oriented_edge (RingHom.id R) d.val (targetIndex i k).val _ _ _ _ _ _
+    (fun _ => rfl) (fun _ => rfl) (fun _ => d.property _)
+
+private abbrev sexticSeed : SexticRing →ₐ[ℂ] ℂ :=
+  seedAlgHom.comp (IsScalarTower.toAlgHom ℂ SexticRing ParameterAlgebra)
+
+theorem rawEquation_seed (i : Fin 4) : map sexticSeed.toRingHom (rawEquation i) = seedF i := by
+  change map (seedAlgHom.toRingHom.comp rawToParameters.toRingHom) (rawEquation i) = _
+  rw [← map_map, rawEquation_to_family, equation_seed]
+
+/-- On the original sextic chart, extension to the incidence algebra and
+evaluation along moving time agree with the point of the fixed sextic on
+every element of the localized quotient. -/
+theorem rawChartToFamily_time (b : ℂ[ε] →ₐ[ℂ] U) (i : Fin 4) (g : T i →ₐ[ℂ] U) :
+    (movingChart (b.comp firstOrderMap) (firstOrder_fixesSextic b) i g).comp (rawChartToFamily i) =
+      g.toRingHom.comp (RelativeTaylor.evalClosed (rawEquation i) (seedF i) (seedWeights i)
+        sexticSeed (rawEquation_seed i) (seedWeights_identity i)) := by
+  apply RelativeTaylor.movingPoint_comp_coeffChartTo
+  intro x
+  have h := DFunLike.congr_fun CycleQ2LiteralIncidenceTimeCurve.firstOrder_constant_sextic x
+  change firstOrderMap (sexticToParameter x) = algebraMap ℂ ℂ[ε] (seedMap (sexticToParameter x)) at h
+  exact (congrArg b h).trans (b.commutes _)
+
+variable (b : ℂ[ε] →ₐ[ℂ] U) (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[ℂ] U)
+
+abbrev timePoint := MarkedDifference.timeMap (b.comp firstOrderMap) (firstOrder_fixesSextic b) i k g
+
+private theorem timePoint_sextic (r : SexticRing) :
+    timePoint b i k g (algebraMap SexticRing (MarkedDifference.Ring i k) r) =
+      algebraMap ℂ U (sexticSeed r) := by
+  have h := MarkedDifference.timeMap_scalar (b.comp firstOrderMap) (firstOrder_fixesSextic b) i k g
+    (sexticToParameter r)
+  have hs := DFunLike.congr_fun CycleQ2LiteralIncidenceTimeCurve.firstOrder_constant_sextic r
+  change firstOrderMap (sexticToParameter r) = algebraMap ℂ ℂ[ε] (seedMap (sexticToParameter r)) at hs
+  exact h.trans ((congrArg b hs).trans (b.commutes _))
+
+theorem timePoint_time :
+    timePoint b i k g (algebraMap ParameterAlgebra (MarkedDifference.Ring i k)
+      (algebraMap CycleQ2IncidenceTraceFamily.TraceRing ParameterAlgebra CycleQ2IncidenceTraceFamily.traceParameter)) =
+      b ε :=
+  (MarkedDifference.timeMap_scalar (b.comp firstOrderMap) (firstOrder_fixesSextic b) i k g _).trans
+    (congrArg b firstOrderMap_traceParameter)
+
+def timeForms (n : ℕ) := exteriorMap (timePoint b i k g)
+  (baseChangeWithD sexticSeed _ (timePoint_sextic b i k g)).val n
+
+/-- Pulling the sextic-relative edge to the actual time fiber gives the
+ordinary fixed-sextic edge on that moving point. -/
+theorem sexticEdge_time : timeForms b i k g 2 (sexticEdge i k) = edgeAt i k g := by
+  let s := b.comp firstOrderMap
+  let hs := firstOrder_fixesSextic b
+  let j := targetIndex i k
+  let f := g.comp (fixedTargetMap i k)
+  let φ := timePoint b i k g
+  let d := baseChangeWithD sexticSeed φ (timePoint_sextic b i k g)
+  let ρ := targetRestriction i k
+  have hw (a : Fin 4) : φ (ρ (familyWeight j (coordIndex a))) = f (seedWeights j (coordIndex a)) :=
+    (timeMap_target s hs i k g _).trans (movingChart_weight s hs j f _)
+  have he (a : Fin 4) : d.val (KaehlerDifferential.D SexticRing (MarkedDifference.Ring i k)
+      (ρ (familyBasePoint j (X (coordIndex a))))) =
+        KaehlerDifferential.D ℂ U (f (q j (X (coordIndex a)))) := by
+    refine (d.property _).trans (congrArg (KaehlerDifferential.D ℂ U) ?_)
+    exact (timeMap_target s hs i k g _).trans
+      (RelativeTaylor.movingPoint_jet_fst s (familyEquation j) _ (CycleQ2LiteralThreefoldKodairaSpencer.test j)
+        (seedWeights j) f (hs j) (seedWeights_identity j) (coordIndex a))
+  rw [edgeAt_expansion]
+  exact map_oriented_edge φ d.val j.val _ _ _ _ _ _ hw (fun a => coefficient_time s hs i k g (coordIndex a)) he
+
+end Time
+
 end MarkedEdge
 
 private theorem sign_variation (b : Basis (Fin 3) S (OneForms S)) (n : ℕ) (w : JetForms S 3) :

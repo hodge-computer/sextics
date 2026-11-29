@@ -88,6 +88,32 @@ theorem cup_wedge (u v : M) (ω : ⋀[R]^2 M) :
   rw [front_coe, front_coe]
   simp [exteriorPower.ιMulti_apply_coe, ExteriorAlgebra.ιMulti_apply, mul_assoc]
 
+/-- Exterior pullback commutes with the product of two two-forms, also when
+it is semilinear over a change of the coefficient ring. -/
+theorem exteriorMap_cup22 (φ : R →+* S) (h : M →ₛₗ[φ] N) (α β : ⋀[R]^2 M) :
+    exteriorMap φ h 4 (cup22 α β) = cup22 (exteriorMap φ h 2 α) (exteriorMap φ h 2 β) := by
+  have hα : α ∈ Submodule.span R (Set.range (exteriorPower.ιMulti R 2)) := by
+    rw [exteriorPower.ιMulti_span]; trivial
+  induction hα using Submodule.span_induction with
+  | mem x hx =>
+    obtain ⟨v,rfl⟩ := hx
+    have hv : v = ![v 0,v 1] := by funext l; fin_cases l <;> rfl
+    rw [hv,cup_wedge,exteriorMap_front,exteriorMap_front,exteriorMap_wedge]
+    have hh : (fun l : Fin 2 => h (![v 0,v 1] l)) = ![h (v 0),h (v 1)] := by funext l; fin_cases l <;> rfl
+    rw [hh,cup_wedge]
+  | zero =>
+    have hz {B E : Type} [CommRing B] [AddCommGroup E] [Module B E] (e : ⋀[B]^2 E) : cup22 0 e = 0 :=
+      Subtype.ext (zero_mul _)
+    rw [hz, map_zero, map_zero, hz]
+  | add a b _ _ ha hb =>
+    have hd {B E : Type} [CommRing B] [AddCommGroup E] [Module B E] (u v w : ⋀[B]^2 E) :
+        cup22 (u+v) w = cup22 u w + cup22 v w := Subtype.ext (add_mul _ _ _)
+    rw [hd,map_add,ha,hb,map_add,hd]
+  | smul a x _ hx =>
+    have hs {B E : Type} [CommRing B] [AddCommGroup E] [Module B E] (b : B) (u v : ⋀[B]^2 E) :
+        cup22 (b • u) v = b • cup22 u v := Subtype.ext (smul_mul_assoc _ _ _)
+    rw [hs,map_smulₛₗ,hx,map_smulₛₗ,hs]
+
 end
 
 variable {k R B : Type} [Field k] [CommRing R] [CommRing B] [Algebra k R] [Algebra k B]
@@ -1219,6 +1245,178 @@ end CycleQ2DoubleGysinTwoDeRham
 #print axioms CycleQ2FourfoldTopSupport.topPost_doubleConnecting
 #print axioms CycleQ2DoubleGysinTwoDeRham.gysinTwo_projection
 #print axioms CycleQ2DoubleGysinTwoDeRham.graphGysinTwo_projection
+
+namespace CycleQ2GraphSurfaceSections
+open AlgebraicGeometry CategoryTheory TopologicalSpace
+open CycleQ2SmoothRelativeFrames (sectionCoefficients)
+open CycleQ2ExactFrameThreeDeRham (exteriorPullback)
+open CycleQ2AffineDeRhamFunctorial (exteriorPullback_comp)
+open CycleQ2WeightedCoordinateExterior (Form)
+open CycleQ2LocalGysinProjection (surfaceRestriction)
+open CycleQ2DoubleGysinCotangent (ideal intersectionRing)
+
+variable {k : Type} [Field k] {X Z : Scheme.{0}} (p : X ⟶ Spec (CommRingCat.of k))
+  (i : Z ⟶ X) [IsClosedImmersion i] (U : X.affineOpens) (f g : Γ(X,U.1))
+  (heq : ideal f g = i.ker.ideal U)
+
+/-- The two original equations present the coordinate ring of the actual
+closed surface on this affine open. -/
+def quotientEquiv :
+  letI := (sectionCoefficients p U.1).toAlgebra
+  letI := (sectionCoefficients (i ≫ p) (i ⁻¹ᵁ U.1)).toAlgebra
+  intersectionRing f g ≃ₐ[k] Γ(Z,i ⁻¹ᵁ U.1) :=
+  letI := (sectionCoefficients p U.1).toAlgebra
+  letI := (sectionCoefficients (i ≫ p) (i ⁻¹ᵁ U.1)).toAlgebra
+  let φ := surfaceRestriction p i U.1
+  (Ideal.quotientEquivAlgOfEq k (show ideal f g = RingHom.ker φ.toRingHom from
+    heq.trans (i.ker_apply U))).trans
+    (Ideal.quotientKerAlgEquivOfSurjective (f := φ) (i.app_surjective U.1 U.2))
+
+theorem quotientEquiv_mk (a : Γ(X,U.1)) :
+    quotientEquiv p i U f g heq (Ideal.Quotient.mk _ a) = surfaceRestriction p i U.1 a := rfl
+
+theorem inverse_comp :
+  letI := (sectionCoefficients p U.1).toAlgebra
+  letI := (sectionCoefficients (i ≫ p) (i ⁻¹ᵁ U.1)).toAlgebra
+  (quotientEquiv p i U f g heq).symm.toAlgHom.comp (surfaceRestriction p i U.1) =
+    Ideal.Quotient.mkₐ k (ideal f g) := by
+  letI := (sectionCoefficients p U.1).toAlgebra
+  letI := (sectionCoefficients (i ≫ p) (i ⁻¹ᵁ U.1)).toAlgebra
+  ext a
+  exact (quotientEquiv p i U f g heq).injective <|
+    ((quotientEquiv p i U f g heq).apply_symm_apply _).trans (quotientEquiv_mk p i U f g heq a).symm
+
+/-- Pullback to sections on the closed surface agrees in every exterior degree
+with quotient pullback in the original two-equation presentation. -/
+theorem pullback_to_quotient (n : ℕ) :
+  letI := (sectionCoefficients p U.1).toAlgebra
+  letI := (sectionCoefficients (i ≫ p) (i ⁻¹ᵁ U.1)).toAlgebra
+  ∀ ω : Form k Γ(X,U.1) n,
+    exteriorPullback (quotientEquiv p i U f g heq).symm.toAlgHom n
+      (exteriorPullback (surfaceRestriction p i U.1) n ω) =
+      exteriorPullback (Ideal.Quotient.mkₐ k (ideal f g)) n ω := by
+  letI := (sectionCoefficients p U.1).toAlgebra
+  letI := (sectionCoefficients (i ≫ p) (i ⁻¹ᵁ U.1)).toAlgebra
+  intro ω
+  rw [← exteriorPullback_comp, inverse_comp]
+
+/-- Transport a map out of the equation quotient to ordinary differential forms
+on the closed surface, using its affine section-ring isomorphism. -/
+def onSurface {H : Type} [AddCommGroup H] (n : ℕ) :
+    letI := (sectionCoefficients p U.1).toAlgebra
+    letI := (sectionCoefficients (i ≫ p) (i ⁻¹ᵁ U.1)).toAlgebra
+    (Form k (intersectionRing f g) n →+ H) → (Form k Γ(Z,i ⁻¹ᵁ U.1) n →+ H) :=
+  letI := (sectionCoefficients p U.1).toAlgebra
+  letI := (sectionCoefficients (i ≫ p) (i ⁻¹ᵁ U.1)).toAlgebra
+  fun h => h.comp (exteriorPullback (quotientEquiv p i U f g heq).symm.toAlgHom n).toAddMonoidHom
+
+theorem onSurface_pullback {H : Type} [AddCommGroup H] (n : ℕ) :
+    letI := (sectionCoefficients p U.1).toAlgebra
+    letI := (sectionCoefficients (i ≫ p) (i ⁻¹ᵁ U.1)).toAlgebra
+    ∀ (h : Form k (intersectionRing f g) n →+ H) (ω : Form k Γ(X,U.1) n),
+      onSurface p i U f g heq n h (exteriorPullback (surfaceRestriction p i U.1) n ω) =
+        h (exteriorPullback (Ideal.Quotient.mkₐ k (ideal f g)) n ω) := by
+  intro h ω
+  exact congrArg h (pullback_to_quotient p i U f g heq n ω)
+
+end CycleQ2GraphSurfaceSections
+
+namespace CycleQ2GraphSurfaceProjection
+open AlgebraicGeometry CategoryTheory Opposite TopologicalSpace Module KaehlerDifferential
+open CycleQ2SmoothRelativeFrames (sectionCoefficients)
+open CycleQ2SmoothSurfaceGysin (Chart)
+open CycleQ2LocalGysinProjection (surfaceRestriction residue HasNativeProjection cup22)
+open CycleQ2ExactFrameThreeDeRham (exteriorPullback)
+open CycleQ2WeightedCoordinateExterior (Form)
+open CycleQ2FramedCechFormRow (intersection first)
+open CycleQ2PrincipalLogSupportClass (restrictionUnit)
+open CycleQ2IntrinsicLogSupportClass (logForm)
+open CycleQ2RelativeAffineOverlap (restrict)
+open CycleQ2DoubleGysinTwoDeRham (graphSourceMap graphGysinTwo productSection)
+open CycleQ2LocalPrincipalGysin (cover union_le)
+open CycleQ2FourfoldTopSupport (complex target shifted_closed)
+open CycleQ2InjectiveCech (AbSheaf Sections)
+
+variable {k : Type} [Field k] [CharZero k] {X Z : Scheme.{0}}
+  (p : X ⟶ Spec (CommRingCat.of k)) [SmoothOfRelativeDimension 4 p]
+  (i : Z ⟶ X) [IsClosedImmersion i] (C : Chart p i)
+
+local instance (Y : TopCat.{0}) : HasDerivedCategory.{1} (AbSheaf Y) := HasDerivedCategory.standard _
+private abbrev E := DerivedCategory.singleFunctor (AbSheaf (show TopCat from X)) 0
+private abbrev W : CycleQ2IntrinsicFramedAffineSite.FramedOpen p 4 := ⟨C.U.1,C.U.2,C.frame⟩
+private abbrev locus_eq := CycleQ2SmoothTwoChartAgreement.locus_of_span i C.U C.f C.g C.equations
+abbrev supportedSix := (E.obj (CycleQ2ClosedGraphSupport.support i C.U.1) ⟶ (target p)⟦(6 : ℤ)⟧)
+
+/-- The ordered two-equation Gysin map on the ordinary two-forms of the actual
+closed graph. Its values lie in degree six of the fourfold with graph support. -/
+def surfaceGysinTwo :
+    letI := (sectionCoefficients (i ≫ p) (i ⁻¹ᵁ C.U.1)).toAlgebra
+    Form k Γ(Z,i ⁻¹ᵁ C.U.1) 2 →+ supportedSix p i C :=
+  CycleQ2GraphSurfaceSections.onSurface p i C.U C.f C.g C.equations 2
+    (graphGysinTwo p (W p i C) C.f C.g i (locus_eq p i C))
+
+/-- Cup on the original ordered logarithmic section followed by the two support
+boundaries, with the source refinement of the normalized fundamental class. -/
+def orderedProduct :
+    letI := (sectionCoefficients p C.U.1).toAlgebra
+    Form k Γ(X,C.U.1) 2 → supportedSix p i C := fun ω =>
+  E.map (graphSourceMap p (W p i C) C.f C.g i (locus_eq p i C)) ≫
+    CycleQ2RelativeOpenSupport.relativeOfSection (K := complex p) 4 (cover C.f C.g) (union_le C.f C.g)
+      (show Sections (((complex p)⟦(4 : ℤ)⟧).X 0) (cover C.f C.g).X₁ from productSection p (W p i C) C.f C.g ω)
+      (shifted_closed p (cover C.f C.g).X₁ (productSection p (W p i C) C.f C.g ω))
+
+theorem surfaceGysinTwo_pullback :
+    letI := (sectionCoefficients p C.U.1).toAlgebra
+    letI := (sectionCoefficients (i ≫ p) (i ⁻¹ᵁ C.U.1)).toAlgebra
+    ∀ ω : Form k Γ(X,C.U.1) 2,
+      surfaceGysinTwo p i C (exteriorPullback (surfaceRestriction p i C.U.1) 2 ω) = orderedProduct p i C ω := by
+  intro ω
+  exact (CycleQ2GraphSurfaceSections.onSurface_pullback p i C.U C.f C.g C.equations 2 _ ω).trans
+    (CycleQ2DoubleGysinTwoDeRham.graphGysinTwo_projection p (W p i C) C.f C.g i (locus_eq p i C) ω)
+
+/-- Any two ambient lifts of a test form on the graph give the same actual
+supported de Rham class on the original chart. -/
+theorem orderedProduct_eq_of_restriction_eq :
+    letI := (sectionCoefficients p C.U.1).toAlgebra
+    letI := (sectionCoefficients (i ≫ p) (i ⁻¹ᵁ C.U.1)).toAlgebra
+    ∀ (ω η : Form k Γ(X,C.U.1) 2),
+      exteriorPullback (surfaceRestriction p i C.U.1) 2 ω = exteriorPullback (surfaceRestriction p i C.U.1) 2 η →
+      orderedProduct p i C ω = orderedProduct p i C η := by
+  intro ω η h
+  exact (surfaceGysinTwo_pullback p i C ω).symm.trans
+    ((congrArg (surfaceGysinTwo p i C) h).trans (surfaceGysinTwo_pullback p i C η))
+
+/-- Clearing the two original poles and taking the ordered normal residue
+recovers, by Gysin on the graph, the supported class of the test product. -/
+def ComputesSupportedResidue (u : Fin 4 → Γ(X,C.U.1)) : Prop :=
+  let W' := W p i C
+  let B := intersection p 4 W' (u 0) (u 1)
+  let hB : B.1 ≤ W'.1 := (first p 4 W' (u 0) (u 1)).le.trans (X.basicOpen_le _)
+  letI := (sectionCoefficients p C.U.1).toAlgebra
+  letI := (sectionCoefficients p B.1).toAlgebra
+  letI := (sectionCoefficients (i ≫ p) (i ⁻¹ᵁ C.U.1)).toAlgebra
+  let φ := surfaceRestriction p i C.U.1
+  let l := restrict p hB
+  let F := restrictionUnit (u 0) (show B.1 ≤ X.basicOpen (u 0) from inf_le_left)
+  let G := restrictionUnit (u 1) (show B.1 ≤ X.basicOpen (u 1) from inf_le_right)
+  ∃ b : Basis (Fin 4) Γ(X,C.U.1) Ω[Γ(X,C.U.1)⁄k], (∀ j, b j = D k Γ(X,C.U.1) (u j)) ∧
+    ∀ (ω : Form k Γ(X,C.U.1) 2) (ν : Form k Γ(X,C.U.1) 4),
+      exteriorPullback l 4 ν = ((F : Γ(X,B.1)) * G) •
+        cup22 (logForm p 4 B F G) (exteriorPullback l 2 ω) →
+      surfaceGysinTwo p i C (residue b φ ν) = orderedProduct p i C ω
+
+theorem computesSupportedResidue (u : Fin 4 → Γ(X,C.U.1))
+    (h : HasNativeProjection p i (W p i C) u) : ComputesSupportedResidue p i C u := by
+  obtain ⟨b,hb,hν⟩ := h
+  refine ⟨b,hb,?_⟩
+  intro ω ν hω
+  obtain ⟨v,hv,hr⟩ := hν ω
+  rw [(hv ν).mp hω,hr]
+  exact surfaceGysinTwo_pullback p i C ω
+
+end CycleQ2GraphSurfaceProjection
+
+#print axioms CycleQ2GraphSurfaceProjection.computesSupportedResidue
 
 /-!
 # Intrinsic de Rham transport along the actual open immersion

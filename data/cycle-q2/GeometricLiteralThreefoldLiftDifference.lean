@@ -323,6 +323,69 @@ def tangentDerivation :
   letI := ((TrivSqZeroExt.fstHom K (Common d z) _).comp v).toRingHom.toAlgebra
   jetDerivationOver v (fun _ => rfl)
 
+namespace Moving
+open MvPolynomial CycleQ2LiteralThreefoldChartLift
+variable {K S U : Type} [CommRing K] [CommRing S] [CommRing U]
+  [Algebra ℂ K] [Algebra ℂ U] [Algebra K S]
+variable (s : K →ₐ[ℂ] U) (F B : Poly K) (f : RelativeLift.P)
+  (c : Index → RelativeLift.T f) (g : RelativeLift.T f →ₐ[ℂ] U)
+  (hF : map s.toRingHom F = map (algebraMap ℂ U) f)
+  (hc : ∑ a, c a * RelativeLift.q f (pderiv a f) = 1)
+variable (x : Index → Jet S) (φ : S →+* U)
+variable (hφ : ∀ r, φ (algebraMap K S r) = s r)
+  (hx : ∀ a, φ (x a).fst = g (RelativeLift.q f (X a)))
+
+include hφ hx in
+theorem evaluate_base (p : Poly K) :
+    φ (base (aeval x) p) = RelativeTaylor.pointEvaluation s f g p := by
+  have h : φ.comp (base (aeval x)) = RelativeTaylor.pointEvaluation s f g := by
+    apply MvPolynomial.ringHom_ext
+    · intro r
+      change φ (aeval x (C r : Poly K)).fst = _
+      rw [aeval_C, RelativeTaylor.pointEvaluation_constant]
+      exact hφ r
+    · intro a
+      change φ (aeval x (X a : Poly K)).fst = _
+      rw [aeval_X, RelativeTaylor.pointEvaluation_coordinate]
+      exact hx a
+  exact DFunLike.congr_fun h p
+
+include hφ hx hF hc in
+theorem denominator_unit :
+    IsUnit (φ (base (aeval x) (RelativeLift.denominator F f c))) := by
+  rw [evaluate_base s f g x φ hφ hx, RelativeTaylor.pointEvaluation_denominator s F f c g hF hc]
+  exact isUnit_one
+
+def lift : Common (RelativeLift.denominator F f c) (aeval x) →+* U :=
+  specialize _ _ φ (denominator_unit s F f c g hF hc x φ hφ hx)
+
+theorem lift_base (a : S) :
+    lift s F f c g hF hc x φ hφ hx
+      (algebraMap S (Common (RelativeLift.denominator F f c) (aeval x)) a) = φ a :=
+  IsLocalization.Away.lift_eq _ (denominator_unit s F f c g hF hc x φ hφ hx) _
+
+variable (hz : aeval x F = TrivSqZeroExt.inr 1 * aeval x B)
+
+theorem lift_target (a : RelativeTaylor.ClosedChart F f c) :
+    lift s F f c g hF hc x φ hφ hx
+      (targetMap F B (RelativeLift.denominator F f c) (aeval x) hz a) =
+      RelativeTaylor.movingPoint s F f c g hF hc a :=
+  specialize_target F B _ _ hz φ _ _ (fun p =>
+    (evaluate_base s f g x φ hφ hx p).trans
+      (RelativeTaylor.movingPoint_base s F f c g hF hc p).symm) a
+
+theorem lift_coefficient (T : Poly K →ₐ[K] Jet (RelativeTaylor.ClosedChart F f c)) (a : Index) :
+    lift s F f c g hF hc x φ hφ hx
+      (difference F B (RelativeLift.denominator F f c) (aeval x) hz T (X a)) =
+      φ (x a).snd - RelativeTaylor.movingPoint s F f c g hF hc (T (X a)).snd := by
+  have h := difference_specialize F B (RelativeLift.denominator F f c) (aeval x) hz φ _
+    (denominator_unit s F f c g hF hc x φ hφ hx) (fun p =>
+      (evaluate_base s f g x φ hφ hx p).trans
+        (RelativeTaylor.movingPoint_base s F f c g hF hc p).symm) T (X a)
+  simpa only [lift, aeval_X] using h
+
+end Moving
+
 end CommonChart
 
 namespace MarkedDifference
@@ -534,6 +597,57 @@ theorem coefficient_seed (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[�
     (X a : ChartPolynomial ParameterAlgebra)).snd - seedTarget i k g (familyTaylor _ (X a)).snd at h
   rw [aeval_X] at h
   exact h.trans (congrArg₂ (· - ·) hs ht)
+
+section Time
+open CycleQ2LiteralAbelJacobiEquations
+variable (s : ParameterAlgebra →ₐ[ℂ] U) (hs : FixesSextic s)
+variable (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[ℂ] U)
+
+private theorem time_coordinate (a : Index) :
+    MarkedOverlap.timeMap s hs i k g (MarkedOverlap.coordinates i k a).fst =
+      (g.comp (fixedTargetMap i k)) (q (targetIndex i k) (X a)) :=
+  (congrArg TrivSqZeroExt.fst (MarkedOverlap.coordinates_time s hs i k g a)).trans (normalizedLift_fst i k g a)
+
+/-- Evaluate the double localization on the fixed sextic with the moving
+incidence coefficients. This map applies to the entire common chart ring. -/
+abbrev timeMap : Ring i k →+* U :=
+  CommonChart.Moving.lift s (familyEquation _) (seedF _) (seedWeights _) (g.comp (fixedTargetMap i k))
+    (hs _) (seedWeights_identity _) (MarkedOverlap.coordinates i k) (MarkedOverlap.timeMap s hs i k g)
+    (MarkedOverlap.timeMap_scalar s hs i k g) (time_coordinate s hs i k g)
+
+theorem timeMap_scalar (r : ParameterAlgebra) :
+    timeMap s hs i k g (algebraMap ParameterAlgebra (Ring i k) r) = s r := by
+  apply (congrArg (timeMap s hs i k g)
+    (IsScalarTower.algebraMap_apply ParameterAlgebra (localizedSource i k) (Ring i k) r)).trans
+  exact (CommonChart.Moving.lift_base s _ _ _ _ (hs _) (seedWeights_identity _) _ _
+    (MarkedOverlap.timeMap_scalar s hs i k g) (time_coordinate s hs i k g) _).trans
+      (MarkedOverlap.timeMap_scalar s hs i k g r)
+
+theorem timeMap_source (u : FamilyChart i) :
+    timeMap s hs i k g (sourceRestrictionAlg i k u) = movingChart s hs i (g.comp (sourceMap i k)) u :=
+  (CommonChart.Moving.lift_base s _ _ _ _ (hs _) (seedWeights_identity _) _ _
+    (MarkedOverlap.timeMap_scalar s hs i k g) (time_coordinate s hs i k g) _).trans
+      (MarkedOverlap.timeMap_base s hs i k g u)
+
+theorem timeMap_target (u : FamilyChart (targetIndex i k)) :
+    timeMap s hs i k g (targetRestriction i k u) = movingChart s hs _ (g.comp (fixedTargetMap i k)) u :=
+  CommonChart.Moving.lift_target s _ _ _ _ _ (hs _) (seedWeights_identity _) _ _
+    (MarkedOverlap.timeMap_scalar s hs i k g) (time_coordinate s hs i k g) (source_equation i k) u
+
+theorem coefficient_time (a : Index) :
+    timeMap s hs i k g (coefficient i k (X a)) =
+      ((normalizedLift i k g).x a).snd - ((canonical (targetIndex i k) (g.comp (fixedTargetMap i k))).x a).snd := by
+  let j := targetIndex i k
+  let f := g.comp (fixedTargetMap i k)
+  have h := CommonChart.Moving.lift_coefficient s (familyEquation j) (testPolynomial j)
+    (seedF j) (seedWeights j) f (hs j) (seedWeights_identity j) _ _
+    (MarkedOverlap.timeMap_scalar s hs i k g) (time_coordinate s hs i k g) (source_equation i k) (familyTaylor j) a
+  have hv := congrArg TrivSqZeroExt.snd (MarkedOverlap.coordinates_time s hs i k g a)
+  have ht := congrArg TrivSqZeroExt.snd (movingChart_jet s hs j f a)
+  exact h.trans (congrArg₂ (· - ·) hv (ht.trans
+    (congrArg (fun z : Jet (T j) => f z.snd) (familyTaylor_seed_coordinate j a))))
+
+end Time
 
 end MarkedDifference
 

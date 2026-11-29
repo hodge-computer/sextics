@@ -1,6 +1,7 @@
 import Proposal.GeometricLocalGysinProjection
 import Proposal.GeometricIncidenceLogarithmicSpecialization
 import Proposal.GeometricMarkedFundamentalClass
+import Proposal.GeometricLiteralThreefoldDeformedCocycle
 
 /-! The regular numerator of the marked logarithmic cochain on the actual
 dual-number chart specializes to the moving adjunction numerator on the seed curve.
@@ -14,6 +15,62 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option autoImplicit false
 noncomputable section
+
+namespace CycleQ2IncidenceLogSpread
+open CycleQ2WeightedCoordinateExterior (Form)
+open CycleQ2NativeDoubleLocalization (T cochain)
+open CycleQ2LocalGysinProjection (cup22 exteriorMap_cup22)
+variable {k l A B : Type} [CommRing k] [CommRing l] [CommRing A] [CommRing B]
+  [Algebra k A] [Algebra k l] [Algebra l B] [Algebra k B] [IsScalarTower k l B]
+
+/-- On the original double localization, the entire ordered test product
+commutes with base change of ring and differential coefficient ring. -/
+theorem native_product_baseChange (φ : A →ₐ[k] B) (f g : A) (β : Form k (T f g) 2) :
+    relativeFour (l := l) (onOverlap φ f g) (cup22 (cochain (K := k) f g) β) =
+      cup22 (cochain (K := l) (φ f) (φ g)) (relativeTwo (l := l) (onOverlap φ f g) β) := by
+  rw [← native_baseChange (l := l) φ f g]
+  exact exteriorMap_cup22 _ _ _ _
+end CycleQ2IncidenceLogSpread
+
+namespace CycleQ2IncidenceSymbolDomain
+open CategoryTheory AlgebraicGeometry CycleQ2IncidenceEtaleParameter
+open CycleQ2LiteralIncidenceRelativeSpread (Time)
+open CycleQ2LiteralIncidenceNormalizedSlice (toRaw)
+open CycleQ2LiteralIncidenceRelativeCompletion (Completion structureMap inclusion)
+open CycleQ2LiteralIncidenceGenericCorrespondence (genericField genericPoint)
+open CycleQ2GenericTimeCoefficients (ground)
+open CycleQ2IncidenceSymbolFiber (H G)
+open CycleQ2IncidenceLogSpread (relativeTwo relativeFour onOverlap native_product_baseChange)
+open CycleQ2NativeDoubleLocalization (cochain)
+open CycleQ2MarkedLogarithmicVelocity (cubicJet rowJet)
+open CycleQ2LocalGysinProjection (cup22)
+open CycleQ2WeightedCoordinateExterior (Form)
+attribute [local instance] CycleQ2IncidenceTimeCurve.timeParameterCommRing
+
+variable (V : parameterScheme.Opens) {D C : Scheme.{0}} {R : Type} [CommRing R]
+  [Algebra genericField R] [Algebra ℂ R] [IsScalarTower ℂ genericField R]
+  (r : C ⟶ Completion V) (c : C ⟶ Spec (CommRingCat.of genericField))
+  (hc : r ≫ structureMap V = c ≫ genericPoint)
+  (j : D ⟶ C) (a : D ⟶ Time toRaw V) (ha : j ≫ r = a ≫ inclusion V)
+  (u : Spec (CommRingCat.of R) ⟶ D) (hu : ground c j u = algebraMap genericField R)
+
+/-- The same four-form on the incidence pole chart restricts at the marked
+and generic times to the products with their original ordered cubic and row. -/
+theorem common_test_product (t : Fin 3 → ℂ) (i : Fin 4) (e : CycleQ2SegreCech.Chart)
+    (β : Form ℂ (CycleQ2NativeDoubleLocalization.T (eqn i (H i)) (eqn i (G t i e))) 2) :
+    let f := eqn i (H i)
+    let g := eqn i (G t i e)
+    let τ := toGeneric V r c hc j a ha u hu i
+    let ω := cup22 (universalSymbol t i e) β
+    relativeFour (l := ℂ) (onOverlap (toMarked i) f g) ω =
+        cup22 (cochain (K := ℂ) (cubicJet i) (rowJet t i e))
+          (relativeTwo (l := ℂ) (onOverlap (toMarked i) f g) β) ∧
+      relativeFour (l := genericField) (onOverlap τ f g) ω =
+        cup22 (cochain (K := genericField) (τ f) (τ g))
+          (relativeTwo (l := genericField) (onOverlap τ f g) β) :=
+  ⟨native_product_baseChange (l := ℂ) (toMarked i) _ _ β,
+    native_product_baseChange (l := genericField) (toGeneric V r c hc j a ha u hu i) _ _ β⟩
+end CycleQ2IncidenceSymbolDomain
 
 namespace CycleQ2MarkedGysinNumerator
 
@@ -557,6 +614,167 @@ theorem intrinsic_edge_projection (ht : AlgebraicIndependent ℚ t) :
   rw [hν,smul_smul,hcancel,one_smul]
   exact intrinsicGysinEdge_eq t i k p
 
+section FixedSexticTime
+open CycleQ2LiteralThreefoldDeformedCocycle.MarkedEdge
+open CycleQ2GeometricSurfaceFirstOrder (dualMap)
+
+variable (A : Type) [CommRing A] [Algebra ℂ A]
+
+/-- Extend the original scalar map on both coordinates of a dual number. -/
+private def timeScalar : ℂ[ε] →ₐ[ℂ] DualNumber A where
+  toRingHom := dualMap (algebraMap ℂ A)
+  commutes' r := by
+    apply TrivSqZeroExt.ext
+    · rfl
+    · exact map_zero (algebraMap ℂ A)
+
+private theorem timeScalar_eps : timeScalar A ε = (ε : DualNumber A) := by
+  apply TrivSqZeroExt.ext
+  · exact map_zero (algebraMap ℂ A)
+  · exact map_one (algebraMap ℂ A)
+
+variable {K U : Type} [CommRing K] [Algebra ℂ K] [CommRing U] [Algebra ℂ U]
+variable (s : K →ₐ[ℂ] ℂ[ε]) (f : RelativeLift.P) (h : RelativeLift.T f →ₐ[ℂ] U)
+
+private theorem pointEvaluation_jet (p : MvPolynomial RelativeLift.Index K) :
+    RelativeTaylor.pointEvaluation ((timeScalar U).comp s) f ((IsScalarTower.toAlgHom ℂ U (DualNumber U)).comp h) p =
+      dualMap h.toRingHom (eval₂Hom (dualMap ((RelativeLift.q f).toRingHom.comp C))
+        (fun a => algebraMap (RelativeLift.T f) (DualNumber (RelativeLift.T f)) ((RelativeLift.q f) (X a)))
+          (map s.toRingHom p)) := by
+  let j := eval₂Hom (dualMap ((RelativeLift.q f).toRingHom.comp C))
+    (fun a => algebraMap (RelativeLift.T f) (DualNumber (RelativeLift.T f)) ((RelativeLift.q f) (X a)))
+  have e : RelativeTaylor.pointEvaluation ((timeScalar U).comp s) f ((IsScalarTower.toAlgHom ℂ U (DualNumber U)).comp h) =
+      (dualMap h.toRingHom).comp (j.comp (map s.toRingHom)) := by
+    apply MvPolynomial.ringHom_ext
+    · intro r
+      rw [RelativeTaylor.pointEvaluation_constant]
+      simp only [RingHom.comp_apply, map_C, j, eval₂Hom_C]
+      apply TrivSqZeroExt.ext
+      · exact (h.commutes (s r).fst).symm
+      · exact (h.commutes (s r).snd).symm
+    · intro a
+      rw [RelativeTaylor.pointEvaluation_coordinate]
+      simp only [RingHom.comp_apply, map_X, j, eval₂Hom_X']
+      apply TrivSqZeroExt.ext
+      · rfl
+      · exact (map_zero h).symm
+  exact DFunLike.congr_fun e p
+
+abbrev overlapTimeScalar := timeScalar (Pair i k)
+
+private abbrev fixedToDual := IsScalarTower.toAlgHom ℂ (Pair i k) (DualPair i k)
+
+theorem movingOverlap_time :
+    timePoint (overlapTimeScalar i k) i k (fixedToDual i k)
+      (algebraMap CycleQ2IncidenceEtaleParameter.ParameterAlgebra (CycleQ2LiteralThreefoldLiftDifference.MarkedDifference.Ring i k)
+        (algebraMap CycleQ2IncidenceTraceFamily.TraceRing _ CycleQ2IncidenceTraceFamily.traceParameter)) = ε := by
+  exact (timePoint_time (overlapTimeScalar i k) i k (fixedToDual i k)).trans (timeScalar_eps _)
+
+/-- The incidence polynomials on the moving overlap evaluate with their
+actual coefficient jets and the stationary ambient coordinates. -/
+theorem movingOverlap_polynomial (w : CycleQ2IncidenceSymbolFiber.P) :
+    timePoint (overlapTimeScalar i k) i k (fixedToDual i k)
+      (CycleQ2LiteralThreefoldLiftDifference.MarkedDifference.sourceRestrictionAlg i k
+        (MarkedSpread.familyBasePoint i w)) =
+      toDualPair i k (CycleQ2IncidenceSymbolFiber.markedMap i w) := by
+  let s := (overlapTimeScalar i k).comp CycleQ2IncidenceFirstOrder.firstOrderMap
+  let hs := MarkedSpread.firstOrder_fixesSextic (overlapTimeScalar i k)
+  refine (CycleQ2LiteralThreefoldLiftDifference.MarkedDifference.timeMap_source s hs i k (fixedToDual i k) _).trans ?_
+  refine (RelativeTaylor.movingPoint_base s _ _ _ _ _ _ w).trans ?_
+  exact pointEvaluation_jet CycleQ2IncidenceFirstOrder.firstOrderMap
+    (CycleQ2LiteralAbelJacobiEquations.seedF i) (sourceMap i k) w
+
+theorem movingOverlap_graphEquations :
+    let e := fun w => timePoint (overlapTimeScalar i k) i k (fixedToDual i k)
+      (CycleQ2LiteralThreefoldLiftDifference.MarkedDifference.sourceRestrictionAlg i k (MarkedSpread.familyBasePoint i w))
+    e (H i) = cubic i k ∧ e (G t i p) = row t i k p :=
+  ⟨movingOverlap_polynomial i k (H i), movingOverlap_polynomial i k (G t i p)⟩
+
+/-- The edge on the incidence base relative to sextic coefficients pulls
+directly to the two-form used on the first-order ambient overlap. -/
+theorem sexticEdge_dualPair :
+    timeForms (overlapTimeScalar i k) i k (fixedToDual i k) 2 (sexticEdge i k) = testEdge i k := by
+  rw [sexticEdge_time, ← nativeEdge_restrict i k (fixedToDual i k)]
+  exact DFunLike.congr_fun (CycleQ2LiteralThreefoldPairMotion.exterior_pullTwo
+    (R := Pair i k) (S := DualPair i k)) (nativeEdge i k)
+
+abbrev movingEdgeOnGraph := (exteriorPullback (graphQuotientMap t i k p) 2).toAddMonoidHom.comp
+  (timeForms (overlapTimeScalar i k) i k (fixedToDual i k) 2).toAddMonoidHom
+
+/-- The graph's cubic and row are imposed after the first-order
+specialization of the varying edge. -/
+theorem movingEdgeOnGraph_test :
+    movingEdgeOnGraph t i k p (sexticEdge i k) = intrinsicTestEdge t i k p :=
+  congrArg (exteriorPullback (graphQuotientMap t i k p) 2) (sexticEdge_dualPair i k)
+
+theorem movingEdgeOnGraph_gysin :
+    CycleQ2DoubleGysinTwoForms.gysinTwo (k := ℂ) (cubic i k) (row t i k p)
+      (movingEdgeOnGraph t i k p (sexticEdge i k)) = intrinsicGysinEdge t i k p :=
+  congrArg _ (movingEdgeOnGraph_test t i k p)
+
+/-- Mixed curve coefficient obtained directly on the moving time overlap. -/
+def movingCoefficient (ht : AlgebraicIndependent ℚ t) :=
+  curveCoefficient (velocity t i k ht)
+    (timeForms (overlapTimeScalar i k) i k (fixedToDual i k) 2 (sexticEdge i k))
+
+theorem movingCoefficient_eq (ht : AlgebraicIndependent ℚ t) :
+    movingCoefficient t i k ht = nativeCoefficient t i k ht :=
+  congrArg (curveCoefficient (velocity t i k ht)) (sexticEdge_dualPair i k)
+
+end FixedSexticTime
+
+section RelativeTest
+open CycleQ2LiteralThreefoldDeformedCocycle.MarkedEdge (familyEdge specializeForms familyEdge_seed)
+
+/-- Restrict a relative edge two-form to the closed marked fiber, pull it to
+the first-order overlap and then to the original cubic-and-row graph. -/
+def relativeEdgeOnGraph :=
+  (exteriorPullback (graphQuotientMap t i k p) 2).toAddMonoidHom.comp
+    ((pullTwo (Pair i k) (DualPair i k)).toAddMonoidHom.comp
+      (specializeForms i k (AlgHom.id ℂ (Pair i k)) 2).toAddMonoidHom)
+
+/-- The actual varying edge gives the intrinsic marked test on this graph. -/
+theorem relativeEdgeOnGraph_test :
+    relativeEdgeOnGraph t i k p (familyEdge i k) = intrinsicTestEdge t i k p := by
+  exact congrArg (fun ω => exteriorPullback (graphQuotientMap t i k p) 2 (pullTwo (Pair i k) (DualPair i k) ω))
+    (familyEdge_seed i k (AlgHom.id ℂ (Pair i k)))
+
+/-- The ordered Gysin product of a specialized relative edge uses the native
+pole quotient of these same two marked equations. -/
+def relativeEdgeGysin :=
+  (CycleQ2DoubleGysinTwoForms.gysinTwo (k := ℂ) (cubic i k) (row t i k p)).toAddMonoidHom.comp
+    (relativeEdgeOnGraph t i k p)
+
+theorem relativeEdgeGysin_test :
+    relativeEdgeGysin t i k p (familyEdge i k) = intrinsicGysinEdge t i k p :=
+  congrArg (CycleQ2DoubleGysinTwoForms.gysinTwo (k := ℂ) (cubic i k) (row t i k p))
+    (relativeEdgeOnGraph_test t i k p)
+
+/-- Contraction of the cleared numerator of the relative test product keeps
+both ordered conormals. Its curve coefficient is the contraction of the
+specialized relative edge used by the signed twelve-open detector. -/
+theorem relativeEdgeGysin_contraction (ht : AlgebraicIndependent ℚ t) :
+    let C := APair t i k
+    let l := IsScalarTower.toAlgHom ℂ (DualPair i k) (PoleRing t i k p)
+    let F := cubic i k
+    let G := row t i k p
+    let denominator := localizedF (K := ℂ) F G * localizedG (K := ℂ) F G
+    let j := alongCurve (R := DualPair i k) (C := C)
+    let w := velocity t i k ht
+    let β := nativeCoefficient t i k ht
+    ∃ ν : Form ℂ (DualPair i k) 4,
+      relativeEdgeGysin t i k p (familyEdge i k) =
+        (CycleQ2DoubleGysinOneForms.singleImages (K := ℂ) F G 4).mkQ
+          ((↑denominator⁻¹ : PoleRing t i k p) • exteriorPullback l 4 ν) ∧
+      interior 3 (ambientVelocity w) (exteriorMap (algebraMap (DualPair i k) C) j 4 ν) =
+        front 2 (j (D ℂ (DualPair i k) F)) (front 1 (j (D ℂ (DualPair i k) G))
+          ((exteriorPower.oneEquiv C _).symm β)) ∧
+      toCurveForm β = contractRestrict ((pairVelocity t ht i k).compAlgebraMap (FixedOverlap i k))
+        (specializeForms i k (AlgHom.id ℂ (Pair i k)) 2 (familyEdge i k)) := by
+  simpa only [relativeEdgeGysin_test, familyEdge_seed, nativeEdge] using intrinsic_edge_projection t i k p ht
+
+end RelativeTest
+
 section Cech
 open CategoryTheory AlgebraicGeometry TopologicalSpace
 open CycleQ2LiteralThreefoldCurveTestSections CycleQ2LiteralThreefoldVertexMotion
@@ -593,7 +811,7 @@ def coefficientOn (u v : Vertex) (h : chartIndex u < chartIndex v) (W : (Curve t
   let k := slot i j h
   seedOne t i k W (withinNativePair t i V hV j h U inf_le_right W
     (over_chart t V hV u v W hu hv) (on_chart t u W hu))
-    (toCurveForm (nativeCoefficient t i k ht))
+    (toCurveForm (movingCoefficient t i k ht))
 
 set_option maxRecDepth 4096 in
 private theorem on_increasing_edge (u v : Vertex) (h : chartIndex u < chartIndex v) (W : (Curve t).Opens)
@@ -606,6 +824,7 @@ private theorem on_increasing_edge (u v : Vertex) (h : chartIndex u < chartIndex
   let U := fixedOpen i ⊓ fixedOpen j
   let hW := over_chart t V hV u v W hu hv
   let hY := on_chart t u W hu
+  simp only [coefficientOn, movingCoefficient_eq]
   exact (nativeTest_edge t V hV ht u v W hu hv).trans
     ((evaluatedTest_native t ht i V hV j h U inf_le_left inf_le_right W hW hY).trans
       (congrArg (seedOne t i k W (withinNativePair t i V hV j h U inf_le_right W hW hY))
@@ -711,3 +930,8 @@ end CycleQ2MarkedGysinNumerator
 #print axioms CycleQ2MarkedGysinNumerator.ProjectiveEdge.numerator_trace_ne_zero
 
 #print axioms CycleQ2MarkedGysinNumerator.ProjectiveEdge.exists_literal_graph_with_seed_trace
+
+#print axioms CycleQ2IncidenceSymbolDomain.common_test_product
+#print axioms CycleQ2MarkedGysinNumerator.ProjectiveEdge.relativeEdgeGysin_contraction
+
+#print axioms CycleQ2MarkedGysinNumerator.ProjectiveEdge.movingEdgeOnGraph_gysin
