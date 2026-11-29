@@ -671,12 +671,56 @@ private def pairSum {I J : Type} (V : I → Type) (E : I → J → Type) {W : Ty
   map_zero' := by simp
   map_add' u v := by simp only [Prod.fst_add, Prod.snd_add, Pi.add_apply, map_add]; abel
 
-def pairDifferential (i : Fin 4) (k : Fin 3) (a j : Fin 4) : Three →+ Form (GradientPair.Patch i k a j) 3 :=
-  let ρ : MarkedDifference.Ring i k →ₐ[ParameterAlgebra] GradientPair.Patch i k a j := GradientPair.restrict i k a j
-  let b : Basis (Fin 3) (GradientPair.Patch i k a j) (KaehlerDifferential ParameterAlgebra (GradientPair.Patch i k a j)) := (GradientPair.target_basis i k a j).choose
-  pairSum (W := Form (GradientPair.Patch i k a j) 3) (fun l => Form (FamilyChart l) 3) (fun l m => Form (MarkedDifference.Ring l m) 2)
-    i (i.succAbove k) k (pull (ρ.comp (MarkedDifference.sourceRestrictionAlg i k)) 3)
-    (pull (ρ.comp (MarkedDifference.targetRestrictionAlg i k)) 3) ((MarkedEdge.additive (K := ParameterAlgebra) (A := GradientPair.Patch i k a j) b).comp (pull ρ 2))
+private def pairPackage {I J : Type} (V : I → Type) (E : I → J → Type) {W : Type}
+    [∀ i, AddCommGroup (V i)] [∀ i k, AddCommGroup (E i k)] [AddCommGroup W]
+    (i t : I) (k : J) (s : V i →+ W) (v : V t →+ W) (d : E i k →+ W)
+    (x : ∀ l, V l) (e : ∀ l m, E l m) (h : d (e i k) = s (x i) - v (x t)) :
+    {f : ((∀ l, V l) × (∀ l m, E l m)) →+ W // f (fun l => -x l, e) = 0} :=
+  ⟨pairSum V E i t k s v d, by
+    change v (-(x t)) - s (-(x i)) - d (e i k) = 0
+    rw [map_neg, map_neg, neg_sub_neg, ← h, sub_self]⟩
+
+private theorem edgeDerivative_apply {R S : Type} [CommRing R] [CommRing S]
+    [Algebra ParameterAlgebra R] [Algebra ParameterAlgebra S] (φ : R →ₐ[ParameterAlgebra] S)
+    (b : Basis (Fin 3) S (KaehlerDifferential ParameterAlgebra S)) (ω : Form R 2) :
+    ((MarkedEdge.additive b).comp (pull φ 2)) ω = MarkedEdge.frameExteriorD2 b (exteriorMap φ.toRingHom
+      (baseChangeWithD (AlgHom.id ℂ ParameterAlgebra) φ.toRingHom φ.commutes).val 2 ω) := rfl
+
+private abbrev sourceVertexMap (i : Fin 4) (k : Fin 3) (a j : Fin 4) :
+    Form (FamilyChart i) 3 →+ Form (GradientPair.Patch i k a j) 3 :=
+  (CycleQ2LiteralThreefoldDeformedTransition.MarkedVolume.pull
+    ((GradientPair.restrict i k a j).comp (MarkedDifference.sourceRestrictionAlg i k)) 3).toAddMonoidHom
+
+private abbrev targetVertexMap (i : Fin 4) (k : Fin 3) (a j : Fin 4) :
+    Form (FamilyChart (i.succAbove k)) 3 →+ Form (GradientPair.Patch i k a j) 3 :=
+  (CycleQ2LiteralThreefoldDeformedTransition.MarkedVolume.pull
+    ((GradientPair.restrict i k a j).comp (MarkedDifference.targetRestrictionAlg i k)) 3).toAddMonoidHom
+
+private abbrev targetFrame (i : Fin 4) (k : Fin 3) (a j : Fin 4) :=
+  (GradientPair.target_basis i k a j).choose
+
+private abbrev edgeDerivativeMap (i : Fin 4) (k : Fin 3) (a j : Fin 4) :
+    Form (MarkedDifference.Ring i k) 2 →+ Form (GradientPair.Patch i k a j) 3 :=
+  (MarkedEdge.additive (K := ParameterAlgebra) (A := GradientPair.Patch i k a j)
+    (targetFrame i k a j)).comp (pull (GradientPair.restrict i k a j) 2)
+
+private theorem edgeDerivative_eq (i : Fin 4) (k : Fin 3) (a j : Fin 4) :
+    edgeDerivativeMap i k a j (familyEdge i k) =
+      sourceVertexMap i k a j (familyChartThreeForm i) -
+        targetVertexMap i k a j (familyChartThreeForm (i.succAbove k)) :=
+  (edgeDerivative_apply (GradientPair.restrict i k a j) (targetFrame i k a j) (familyEdge i k)).trans
+    (GradientPair.pair_patch i k a j (targetFrame i k a j) (GradientPair.target_basis i k a j).choose_spec)
+
+private def pairComponent (i : Fin 4) (k : Fin 3) (a j : Fin 4) :
+    {f : Three →+ Form (GradientPair.Patch i k a j) 3 // f cochain = 0} :=
+  pairPackage (I := Fin 4) (J := Fin 3) (fun l => (Form (FamilyChart l) 3 : Type))
+    (fun l m => (Form (MarkedDifference.Ring l m) 2 : Type))
+    (W := (Form (GradientPair.Patch i k a j) 3 : Type)) i (i.succAbove k) k
+    (sourceVertexMap i k a j) (targetVertexMap i k a j) (edgeDerivativeMap i k a j)
+    familyChartThreeForm familyEdge (edgeDerivative_eq i k a j)
+
+def pairDifferential (i : Fin 4) (k : Fin 3) (a j : Fin 4) :
+    Three →+ Form (GradientPair.Patch i k a j) 3 := (pairComponent i k a j).val
 
 private def edgeSum {I J V W : Type} (E : I → J → Type) [AddCommGroup V]
     [∀ i k, AddCommGroup (E i k)] [AddCommGroup W]
@@ -724,15 +768,7 @@ theorem triple_closed (i : Fin 4) (k m n : Fin 3) (hl : (i.succAbove k).succAbov
   sub_eq_zero.mpr (CycleQ2LiteralThreefoldDeRhamTestClass.MarkedFace.familyEdge_face i k m n hl).symm
 
 theorem pair_closed (i : Fin 4) (k : Fin 3) (a j : Fin 4) :
-    pairDifferential i k a j cochain = 0 := by
-  let ρ := GradientPair.restrict i k a j
-  let b := (GradientPair.target_basis i k a j).choose
-  have e := GradientPair.pair_patch i k a j b (GradientPair.target_basis i k a j).choose_spec
-  change pull (ρ.comp (MarkedDifference.targetRestrictionAlg i k)) 3 (-familyChartThreeForm (i.succAbove k)) -
-    pull (ρ.comp (MarkedDifference.sourceRestrictionAlg i k)) 3 (-familyChartThreeForm i) -
-    MarkedEdge.frameExteriorD2 b (pull ρ 2 (familyEdge i k)) = 0
-  rw [map_neg, map_neg, neg_sub_neg, sub_eq_zero]
-  exact e.symm
+    pairDifferential i k a j cochain = 0 := (pairComponent i k a j).property
 
 /-- The relative test has zero degree-four boundary on the marked vertex,
 pair and triple charts. -/
