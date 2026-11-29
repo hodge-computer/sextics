@@ -1125,7 +1125,7 @@ private theorem tensor_glue {V : X.Opens} (hV : IsAffineOpen V)
     intro i
     rw [natural,← coordinate_res,hz']
 
-abbrev formsModule (n : ℕ) (V : X.Opens) : ModuleCat.{0} k :=
+def formsModule (n : ℕ) (V : X.Opens) : ModuleCat.{0} k :=
   letI : Algebra k Γ(X,V) := (sectionCoefficients q V).toAlgebra
   ModuleCat.of k (Form k Γ(X,V) n)
 
@@ -1554,8 +1554,8 @@ def complex : CochainComplex (ModuleCat.{0} k) ℕ :=
 
 theorem complex_d (n : ℕ) :
     (complex p q r hU hV).d n (n+1) =
-      ModuleCat.ofHom (differentialLinear p q r hU hV n (n+1)) :=
-  CochainComplex.of_d _ _ n
+      ModuleCat.ofHom (differentialLinear p q r hU hV n (n+1)) := by
+  simp only [complex, CochainComplex.of_d]
 
 private abbrev forgetComplex :=
   (forget₂ (ModuleCat.{0} k) AddCommGrpCat.{0}).mapHomologicalComplex (.up ℕ)
@@ -3084,6 +3084,7 @@ private theorem affineD_square {V : X.Opens} (hV : IsAffineOpen V) (n : ℕ) (x 
 
 /-- The horizontal relative de Rham complex over the coefficient field on an unframed affine face. -/
 def affineHorizontal {V : X.Opens} (hV : IsAffineOpen V) : CochainComplex (ModuleCat.{0} k) ℕ :=
+  letI := (sectionCoefficients q V).toAlgebra
   CochainComplex.of (fun n => formsModule q n V) (fun n => ModuleCat.ofHom (affineDLinear q r hV n))
     (fun n => ModuleCat.hom_ext (LinearMap.ext (affineD_square q r hV n)))
 
@@ -3094,6 +3095,8 @@ theorem affineHorizontal_d {V : X.Opens} (hV : IsAffineOpen V) (n : ℕ) :
 /-- Restriction between the unframed target complexes is pullback of ordinary exterior forms. -/
 def affineHorizontalRestriction {V W : X.Opens} (hV : IsAffineOpen V) (hW : IsAffineOpen W) (h : W ≤ V) :
     affineHorizontal q r hV ⟶ affineHorizontal q r hW :=
+  letI := (sectionCoefficients q V).toAlgebra
+  letI := (sectionCoefficients q W).toAlgebra
   CochainComplex.ofHom (fun n => ModuleCat.ofHom (formsRestriction q n h)) (by
     intro n
     rw [affineHorizontal_d, affineHorizontal_d]
@@ -3656,3 +3659,117 @@ end CycleQ2FourAffineTargetTotal
 #print axioms CycleQ2FourAffineTargetTotal.target
 #print axioms CycleQ2FourAffineTargetTotal.degreeFourCoordinates
 #print axioms CycleQ2FourAffineTargetTotal.degreeFourOnFullIntersection
+
+namespace CycleQ2UnframedAffineRectangle
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace HomologicalComplex
+open CycleQ2SmoothRelativeFrames (sectionCoefficients)
+open CycleQ2TensorTwoRows.Extension
+open CycleQ2AffineTargetTensorDescent (affineHorizontal affineHorizontal_d affineHorizontalRestriction)
+open CycleQ2ProjectiveLineStructure (structureMap)
+open CycleQ2LaurentProjectiveLine (line)
+open scoped MonoidalCategory TensorProduct KaehlerDifferential
+
+variable {k : Type} [Field k] [CharZero k] {C X : Scheme.{0}}
+  (p : C ⟶ Spec (CommRingCat.of k)) (q : X ⟶ Spec (CommRingCat.of k)) (r : ℕ)
+  [SmoothOfRelativeDimension 1 p] [SmoothOfRelativeDimension r q]
+  {U U' : C.Opens} {V V' : X.Opens}
+
+private abbrev curveRow (U : C.Opens) :=
+  letI := (sectionCoefficients p U).toAlgebra
+  CycleQ2CurveCechFiber.row (ModuleCat.ofHom (KaehlerDifferential.D k Γ(C,U)).toLinearMap)
+
+omit [CharZero k] [SmoothOfRelativeDimension 1 p] in
+private theorem curveRow_vanish (U : C.Opens) (n : ℕ) (hn : 2 ≤ n) : IsZero ((curveRow p U).X n) := by
+  obtain ⟨i, rfl⟩ : ∃ i, n = i+2 := ⟨n-2, by omega⟩
+  exact ModuleCat.isZero_iff_subsingleton.mpr (inferInstanceAs (Subsingleton (Fin 0 → k)))
+
+private def curveRowRestriction (h : U' ≤ U) : curveRow p U ⟶ curveRow p U' := by
+  letI (W : C.Opens) := (sectionCoefficients p W).toAlgebra
+  let u := CycleQ2RelativeAffineOverlap.restrict p h
+  exact CycleQ2CurveCechFiber.rowMap (KaehlerDifferential.D k Γ(C,U)).toLinearMap
+    (KaehlerDifferential.D k Γ(C,U')).toLinearMap u.toLinearMap (CycleQ2NativeCurveTraceComplex.pullLinear u)
+    (CycleQ2ExactFrameThreeDeRham.onePullback_d u)
+
+private def tensorPresentation (hU : IsAffineOpen U) (hV : IsAffineOpen V) :
+    TwoRowPresentation (curveRow p U) (affineHorizontal q r hV) (complex p q r hU hV) where
+  zero := Iso.refl _
+  pos _ := ModuleCat.biprodIsoProd _ _
+  zero_d := by
+    erw [complex_d_signedNext, Iso.refl_hom, Category.id_comp]
+    have hm := bottom_matrix (curveRow p U) (affineHorizontal q r hV)
+    simp only [horizontalCoefficient, verticalCoefficient, affineHorizontal_d] at hm
+    exact hm
+  pos_d n := by
+    rw [complex_d_signedNext]
+    have hm := positive_matrix (curveRow p U) (affineHorizontal q r hV) n
+    simp only [horizontalCoefficient, verticalCoefficient, affineHorizontal_d] at hm
+    exact hm
+
+local notation "E" => ComplexShape.embeddingUpNat
+variable (f : C ⟶ line k)
+  [SmoothOfRelativeDimension 1 (f ≫ structureMap k)]
+
+/-- On the original unframed affine rectangle the signed two-row complex is the tensor
+of the actual curve row and the target's relative de Rham complex. -/
+def affineTensorIso (hU : IsAffineOpen U) (hV : IsAffineOpen V) :
+    tensorObj (CycleQ2NativeCurveFiber.affineRow k f U) ((affineHorizontal q r hV).extend E) ≅
+      (complex (f ≫ structureMap k) q r hU hV).extend E :=
+  (tensorPresentation (f ≫ structureMap k) q r hU hV).iso (curveRow_vanish (f ≫ structureMap k) U)
+
+/-- The tensor identification commutes with both native restrictions on the entire affine face. -/
+theorem affineTensorIso_restriction (hU : IsAffineOpen U) (hV : IsAffineOpen V)
+    (hU' : IsAffineOpen U') (hV' : IsAffineOpen V') (h : U' ≤ U) (g : V' ≤ V) :
+    tensorHom (CycleQ2NativeCurveFiber.affineRestriction k f h)
+        (extendMap (affineHorizontalRestriction q r hV hV' g) E) ≫ (affineTensorIso q r f hU' hV').hom =
+      (affineTensorIso q r f hU hV).hom ≫
+        extendMap (restriction (f ≫ structureMap k) q r hU hV hU' hV' h g) E := by
+  let p := f ≫ structureMap k
+  let t := curveRowRestriction p h
+  let b := affineHorizontalRestriction q r hV hV' g
+  refine TwoRowPresentation.iso_natural (tensorPresentation p q r hU hV) (curveRow_vanish p U)
+    (tensorPresentation p q r hU' hV') (curveRow_vanish p U') t b
+    (restriction p q r hU hV hU' hV' h g) ?_ ?_
+  · change (_ ⊗ₘ _) ≫ (Iso.refl _).hom = (Iso.refl _).hom ≫ _
+    simp only [Iso.refl_hom, Category.comp_id]
+    rfl
+  · intro n
+    exact positive_matrix_map t b n
+
+end CycleQ2UnframedAffineRectangle
+
+#print axioms CycleQ2UnframedAffineRectangle.affineTensorIso
+#print axioms CycleQ2UnframedAffineRectangle.affineTensorIso_restriction
+
+namespace CycleQ2FourAffineTargetTotal
+
+open CategoryTheory AlgebraicGeometry TopologicalSpace HomologicalComplex
+open CycleQ2ProjectiveLineStructure (structureMap)
+open CycleQ2LaurentProjectiveLine (line)
+open CycleQ2LiteralIncidenceGenericCorrespondence (genericField)
+open CycleQ2NativeWeightedCover (ambientToField)
+open CycleQ2NativeMarkedRectangle (native_face_affine)
+open CycleQ2UnframedAffineRectangle (affineTensorIso affineTensorIso_restriction)
+
+local instance : SmoothOfRelativeDimension 3 ambientToField := CycleQ2NativeGenericSmooth.ambient_smooth
+local notation "E" => ComplexShape.embeddingUpNat
+variable {C : Scheme.{0}} (f : C ⟶ line genericField)
+  [SmoothOfRelativeDimension 1 (f ≫ structureMap genericField)] {A A' : C.Opens}
+
+/-- The target factor is precisely the entry of the native fifteen-face diagram. -/
+def faceTensorIso (a : IsAffineOpen A) (S : Finset (Fin 4)) (s : S.Nonempty) :
+    tensorObj (CycleQ2NativeCurveFiber.affineRow genericField f A) (nativeFaces.obj S s) ≅
+      (CycleQ2UnframedAffineRectangle.complex (f ≫ structureMap genericField) ambientToField 3 a
+        (native_face_affine S s)).extend E :=
+  affineTensorIso ambientToField 3 f a (native_face_affine S s)
+
+/-- Both tensor restrictions agree with the rectangle restriction for every inclusion of native faces. -/
+theorem faceTensorIso_restriction (a : IsAffineOpen A) (a' : IsAffineOpen A') (h : A' ≤ A)
+    {S T : Finset (Fin 4)} (s : S.Nonempty) (t : T.Nonempty) (g : S ⊆ T) :
+    tensorHom (CycleQ2NativeCurveFiber.affineRestriction genericField f h) (nativeFaces.res s t g) ≫
+      (faceTensorIso f a' T t).hom = (faceTensorIso f a S s).hom ≫
+        extendMap (CycleQ2UnframedAffineRectangle.restriction (f ≫ structureMap genericField) ambientToField 3
+          a (native_face_affine S s) a' (native_face_affine T t) h (face_le g)) E :=
+  affineTensorIso_restriction ambientToField 3 f a (native_face_affine S s) a' (native_face_affine T t) h _
+
+end CycleQ2FourAffineTargetTotal
