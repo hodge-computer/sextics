@@ -12,7 +12,7 @@ The same calculation applies to the full defining ideal of the affine incidence 
 
 Lean 4.36 and independent kernel replay checked the quotient pullback, pole cancellation, tensor-product identification and localization arguments. A separate check carried a nonzero trace through the proposal's finite Čech cohomology construction to a nonzero form on the quotient by the full defining ideal. That check took the marked trace and the compatible chart maps as inputs. The full incidence specialization has not passed an end-to-end build. A nonzero germ of a two-form at the marked parameter still leaves open whether the generic supported correspondence yields a nonzero combination of the 66 residue classes.
 
-Four full proposal modules also passed elaboration and independent kernel replay, covering restriction of ordinary exterior forms on the surface, local Hom frames, the Cartier character calculation and graded Čech descent. [Surface overlap](GeometricSurfaceResidueOverlap.lean) · [Local Hom frames](GeometricLocalHomFrame.lean) · [Cartier characters](GeometricCartierCharacter.lean) · [Čech descent](GeometricGradedCechDescent.lean)
+Five full proposal modules also passed elaboration and independent kernel replay. They cover restriction of ordinary exterior forms on the surface, local Hom frames, Cartier characters, graded Čech descent and the normalized Cartier class. [Surface overlap](GeometricSurfaceResidueOverlap.lean) · [Local Hom frames](GeometricLocalHomFrame.lean) · [Cartier characters](GeometricCartierCharacter.lean) · [Čech descent](GeometricGradedCechDescent.lean) · [Normalized Cartier class](GeometricNormalizedCartierClass.lean)
 
 ## Extending the marked test to the varying affine charts
 

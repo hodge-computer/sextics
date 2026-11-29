@@ -1412,6 +1412,15 @@ theorem exists_literal_graph_with_seed_trace :
   rw [numerator_class,map_neg]
   exact ⟨rfl,neg_ne_zero.mpr htrace⟩
 
+/-- The seed-compatible family supplies the marked parameters and regularity
+needed for a nonzero germ on an actual affine incidence curve overlap. -/
+theorem exists_incidenceCurve_germ :
+    ∃ t : Fin 3 → ℂ, AlgebraicIndependent ℚ t ∧
+      ∃ (i : Fin 4) (k : Fin 3), curveOverlapEdgeAtSeed t i k ≠ 0 := by
+  obtain ⟨t,ht,V,hV,C,c,r,hc,D,j,a,ha,_,_,_,hseed,_⟩ := exists_literal_graph_with_seed_trace
+  obtain ⟨hreg,_⟩ := hseed.1
+  exact ⟨t,ht,exists_nonzero_curveOverlapEdgeAtSeed t V hV ht hreg⟩
+
 end Cech
 
 end ProjectiveEdge
@@ -1432,3 +1441,5 @@ end CycleQ2MarkedGysinNumerator
 #print axioms CycleQ2MarkedGysinNumerator.ProjectiveEdge.exists_nonzero_familyGraphEdgeAtSeed
 
 #print axioms CycleQ2MarkedGysinNumerator.ProjectiveEdge.exists_nonzero_curveOverlapEdgeAtSeed
+
+#print axioms CycleQ2MarkedGysinNumerator.ProjectiveEdge.exists_incidenceCurve_germ

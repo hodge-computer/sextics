@@ -156,7 +156,7 @@ variable {R : Type*} [CommRing R]
 
 theorem smoothH_leading_coefficient (ι : R) :
     (smoothH ι).coeff (Finsupp.single 0 3) = 1 := by
-  simp only [smoothH, smoothB, smoothA, coeff_sub, coeff_add, coeff_C_mul,
+  simp only [smoothH, smoothB, smoothA, coeff_sub, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_C_mul,
     X_pow_eq_monomial]
   simp only [X, monomial_mul, coeff_monomial]
   have h3 : (Finsupp.single (3 : Fin 5) 3 : FullExponent) ≠ Finsupp.single 0 3 := by
@@ -204,8 +204,8 @@ theorem smoothF_leading_coefficient (r ι : R) :
       ((X 0 : Poly R)^6 - (C r)^3 * X 1^3 * X 3^3 + X 2^6) 0 :=
     ((h0.pow 6).sub ((((isWeightedHomogeneous_C wOnly r).pow 3).mul
       (h1.pow 3)).mul (h3.pow 3))).add (h2.pow 6)
-  rw [smoothF, coeff_add, hprod.coeff_eq_zero _ wOnly_leading_ne, add_zero,
-    seedG, CycleQ2SegreSeed.seedG_expanded, coeff_add,
+  rw [smoothF, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hprod.coeff_eq_zero _ wOnly_leading_ne, add_zero,
+    seedG, CycleQ2SegreSeed.seedG_expanded, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
     hpart.coeff_eq_zero _ wOnly_leading_ne, zero_add, coeff_X_pow, if_pos rfl]
 
 theorem seedCubicCoefficients_unit (ι : R) :
