@@ -1190,7 +1190,7 @@ private theorem fixed_forms :
   rw [CycleQ2FramedAffineSite.restrict_id]
   exact LinearMap.ext CycleQ2AffineDeRhamFunctorial.onePullback_id
 
-private theorem row_zero {V W : X.Opens} (h : W ≤ V) (x : ordinary p q U V 0) :
+theorem row_zero {V W : X.Opens} (h : W ≤ V) (x : ordinary p q U V 0) :
     letI := (sectionCoefficients p U).toAlgebra
     CycleQ2OrdinaryTensorRows.map p q (le_refl U) h 0 x =
       TensorProduct.map LinearMap.id (formsRestriction q 0 h) x := by
@@ -1201,7 +1201,7 @@ private theorem row_zero {V W : X.Opens} (h : W ≤ V) (x : ordinary p q U V 0) 
   rw [fixed_functions]
   rfl
 
-private theorem row_succ {V W : X.Opens} (h : W ≤ V) (n : ℕ)
+theorem row_succ {V W : X.Opens} (h : W ≤ V) (n : ℕ)
     (x : ordinary p q U V (n+1)) :
     letI := (sectionCoefficients p U).toAlgebra
     CycleQ2OrdinaryTensorRows.map p q (le_refl U) h (n+1) x =
@@ -1641,7 +1641,9 @@ open CochainComplex.HomComplex CategoryTheory.Pretriangulated
 
 private abbrev CC := CochainComplex AddCommGrpCat.{0} ℤ
 
-variable {A B C A' B' C' : CC}
+section
+variable {C₀ : Type*} [Category* C₀] [Preadditive C₀] [HasBinaryBiproducts C₀]
+variable {A B C A' B' C' : CochainComplex C₀ ℤ}
 
 /-- The map of actual mapping cocones induced by a commutative square. -/
 def map (f : A ⟶ B) (g : A' ⟶ B') (a : A ⟶ A') (b : B ⟶ B')
@@ -1652,23 +1654,23 @@ def map (f : A ⟶ B) (g : A' ⟶ B') (a : A ⟶ A') (b : B ⟶ B')
     map f f (𝟙 A) (𝟙 B) (by simp) = 𝟙 _ := by
   unfold map
   rw [mappingCone.map_id]
-  exact (CategoryTheory.shiftFunctor CC (-1 : ℤ)).map_id _
+  exact (CategoryTheory.shiftFunctor (CochainComplex C₀ ℤ) (-1 : ℤ)).map_id _
 
-private theorem map_congr (f : A ⟶ B) (g : A' ⟶ B') {a a' : A ⟶ A'} {b b' : B ⟶ B'}
+theorem map_congr (f : A ⟶ B) (g : A' ⟶ B') {a a' : A ⟶ A'} {b b' : B ⟶ B'}
     (h : f ≫ b = a ≫ g) (h' : f ≫ b' = a' ≫ g)
     (ha : a = a') (hb : b = b') : map f g a b h = map f g a' b' h' := by
   subst a'
   subst b'
   rfl
 
-theorem map_comp {A'' B'' : CC} (f : A ⟶ B) (g : A' ⟶ B') (l : A'' ⟶ B'')
+theorem map_comp {A'' B'' : CochainComplex C₀ ℤ} (f : A ⟶ B) (g : A' ⟶ B') (l : A'' ⟶ B'')
     (a : A ⟶ A') (b : B ⟶ B') (a' : A' ⟶ A'') (b' : B' ⟶ B'')
     (h : f ≫ b = a ≫ g) (h' : g ≫ b' = a' ≫ l) :
     map f g a b h ≫ map g l a' b' h' =
       map f l (a ≫ a') (b ≫ b') (by rw [reassoc_of% h, h', Category.assoc]) := by
   simp only [map, ← Functor.map_comp, ← mappingCone.map_comp]
 
-theorem ext_to (f : A ⟶ B) (n : ℤ) {D : AddCommGrpCat.{0}}
+theorem ext_to (f : A ⟶ B) (n : ℤ) {D : C₀}
     {u v : D ⟶ (mappingCocone f).X n}
     (h₁ : u ≫ (mappingCocone.fst f).f n = v ≫ (mappingCocone.fst f).f n)
     (h₂ : u ≫ (mappingCocone.snd f).v n (n + -1) rfl =
@@ -1727,6 +1729,10 @@ theorem zeroLift_natural (f : A ⟶ B) (g : B ⟶ C) (h : f ≫ g = 0)
   simp only [HomologicalComplex.comp_f, zeroLift_f, Category.assoc, inl_map]
   rw [← Category.assoc, ← HomologicalComplex.comp_f, h₁,
     HomologicalComplex.comp_f, Category.assoc]
+
+end
+
+variable {A B C A' B' C' : CC}
 
 /-- A quasi-isomorphism on both entries gives a quasi-isomorphism on
 their actual mapping cone. -/
@@ -2986,3 +2992,667 @@ end CycleQ2FourTargetRectangleCohomology
 #print axioms CycleQ2FourTargetRectangleCohomology.classes
 #print axioms CycleQ2FourTargetRectangleCohomology.classes_natural
 #print axioms CycleQ2FourTargetRectangleCohomology.globalClasses
+
+namespace CycleQ2AffineTargetTensorDescent
+
+open CategoryTheory AlgebraicGeometry TopologicalSpace Opposite
+open CycleQ2IntrinsicDeRhamSheaves (sheafForms differential onBasisIso onBasisIso_d)
+open CycleQ2IntrinsicFramedAffineSite (FramedOpen frame)
+open CycleQ2IntrinsicOrdinaryExterior (toSheaf toSheaf_onBasis)
+open CycleQ2SmoothRelativeFrames (sectionCoefficients)
+open CycleQ2ArbitraryFrameDifferential (d)
+
+variable {k : Type} [Field k] [CharZero k] {X : Scheme.{0}}
+  (q : X ⟶ Spec (CommRingCat.of k)) (r : ℕ) [SmoothOfRelativeDimension r q]
+
+/-- The intrinsic exterior derivative on ordinary forms of one affine target open. -/
+def affineD {V : X.Opens} (hV : IsAffineOpen V) (n : ℕ) :
+    formsModule q n V →+ formsModule q (n+1) V :=
+  (formsEquiv q r (n+1) V hV).symm.toAddMonoidHom.comp
+    (((differential q r n).hom.app (op V)).hom.comp (formsEquiv q r n V hV).toAddMonoidHom)
+
+private theorem affineD_apply {V : X.Opens} (hV : IsAffineOpen V) (n : ℕ)
+    (x : formsModule q n V) :
+    formsEquiv q r (n+1) V hV (affineD q r hV n x) =
+      (differential q r n).hom.app (op V) (formsEquiv q r n V hV x) :=
+  (formsEquiv q r (n+1) V hV).apply_symm_apply _
+
+theorem affineD_restriction {V W : X.Opens} (hV : IsAffineOpen V) (hW : IsAffineOpen W)
+    (h : W ≤ V) (n : ℕ) (x : formsModule q n V) :
+    formsRestriction q (n+1) h (affineD q r hV n x) =
+      affineD q r hW n (formsRestriction q n h x) := by
+  apply (formsEquiv q r (n+1) W hW).injective
+  rw [← formsEquiv_natural q r (n+1) h hW hV, affineD_apply, affineD_apply,
+    ← formsEquiv_natural q r n h hW hV]
+  exact ((differential q r n).hom.naturality_apply (homOfLE h).op _).symm
+
+theorem affineD_framed (W : FramedOpen q r) (n : ℕ) (x : formsModule q n W.1) :
+    letI := (sectionCoefficients q W.1).toAlgebra
+    affineD q r W.2.1 n x = d (frame q r W) n x := by
+  letI := (sectionCoefficients q W.1).toAlgebra
+  apply (formsEquiv q r (n+1) W.1 W.2.1).injective
+  rw [affineD_apply]
+  change (differential q r n).hom.app (op W.1) ((toSheaf q r n).app (op W.1) x) =
+    (toSheaf q r (n+1)).app (op W.1) _
+  rw [toSheaf_onBasis q r n W, toSheaf_onBasis q r (n+1) W]
+  apply (ConcreteCategory.bijective_of_isIso ((onBasisIso q r (n+1)).hom.app (op W))).injective
+  let e₀ := (onBasisIso q r n).app (op W)
+  let e₁ := (onBasisIso q r (n+1)).app (op W)
+  let δ := (differential q r n).hom.app (op W.1)
+  let dW := (CycleQ2IntrinsicFramedAffineSite.exterior q r n).app (op W)
+  have hd := ConcreteCategory.congr_hom (onBasisIso_d q r n W) (e₀.inv x)
+  change e₁.hom (δ (e₀.inv x)) = dW (e₀.hom (e₀.inv x)) at hd
+  rw [Iso.inv_hom_id_apply] at hd
+  change e₁.hom (δ (e₀.inv x)) = e₁.hom (e₁.inv (d (frame q r W) n x))
+  rw [Iso.inv_hom_id_apply]
+  refine hd.trans ?_
+  change (CycleQ2IntrinsicFramedAffineSite.chartComplex q r W).d n (n+1) x = _
+  simp only [CycleQ2IntrinsicFramedAffineSite.chartComplex, CycleQ2FrameDifferentialNaturality.affineComplex,
+    CochainComplex.of_d] <;> rfl
+
+private theorem forms_ext {V : X.Opens} (hV : IsAffineOpen V) (n : ℕ)
+    {x y : formsModule q n V} (h : ∀ i : Index q r V,
+      formsRestriction q n i.2 x = formsRestriction q n i.2 y) : x = y := by
+  apply (formsEquiv q r n V hV).injective
+  apply (sheafForms q r n).eq_of_locally_eq' (fun i : Index q r V => i.1.1) V
+    (fun i => homOfLE i.2) (cover q r V)
+  intro i
+  rw [formsEquiv_natural q r n i.2 i.1.2.1 hV, formsEquiv_natural q r n i.2 i.1.2.1 hV, h i]
+
+/-- Field-linear exterior derivative, allowing arbitrary affine target faces in the tensor rows. -/
+def affineDLinear {V : X.Opens} (hV : IsAffineOpen V) (n : ℕ) :
+    formsModule q n V →ₗ[k] formsModule q (n+1) V where
+  __ := affineD q r hV n
+  map_smul' a x := by
+    change affineD q r hV n (a • x) = a • affineD q r hV n x
+    apply forms_ext q r hV (n+1)
+    intro i
+    letI := (sectionCoefficients q i.1.1).toAlgebra
+    rw [(formsRestriction q (n+1) i.2).map_smul, affineD_restriction q r hV i.1.2.1 i.2 n (a • x),
+      affineD_restriction q r hV i.1.2.1 i.2 n x,
+      affineD_framed q r i.1 n (formsRestriction q n i.2 (a • x)),
+      affineD_framed q r i.1 n (formsRestriction q n i.2 x),
+      (formsRestriction q n i.2).map_smul, (d (frame q r i.1) n).map_smul]
+
+private theorem affineD_square {V : X.Opens} (hV : IsAffineOpen V) (n : ℕ) (x : formsModule q n V) :
+    affineD q r hV (n+1) (affineD q r hV n x) = 0 := by
+  apply (formsEquiv q r (n+1+1) V hV).injective
+  rw [affineD_apply, affineD_apply, map_zero]
+  have h := congrArg (fun t : sheafForms q r n ⟶ sheafForms q r (n+1+1) => t.hom.app (op V))
+    (CycleQ2IntrinsicDeRhamSheaves.differential_square q r n)
+  exact ConcreteCategory.congr_hom h (formsEquiv q r n V hV x)
+
+/-- The horizontal relative de Rham complex over the coefficient field on an unframed affine face. -/
+def affineHorizontal {V : X.Opens} (hV : IsAffineOpen V) : CochainComplex (ModuleCat.{0} k) ℕ :=
+  CochainComplex.of (fun n => formsModule q n V) (fun n => ModuleCat.ofHom (affineDLinear q r hV n))
+    (fun n => ModuleCat.hom_ext (LinearMap.ext (affineD_square q r hV n)))
+
+theorem affineHorizontal_d {V : X.Opens} (hV : IsAffineOpen V) (n : ℕ) :
+    (affineHorizontal q r hV).d n (n+1) = ModuleCat.ofHom (affineDLinear q r hV n) := by
+  simp only [affineHorizontal, CochainComplex.of_d]
+
+/-- Restriction between the unframed target complexes is pullback of ordinary exterior forms. -/
+def affineHorizontalRestriction {V W : X.Opens} (hV : IsAffineOpen V) (hW : IsAffineOpen W) (h : W ≤ V) :
+    affineHorizontal q r hV ⟶ affineHorizontal q r hW :=
+  CochainComplex.ofHom (fun n => ModuleCat.ofHom (formsRestriction q n h)) (by
+    intro n
+    rw [affineHorizontal_d, affineHorizontal_d]
+    exact ModuleCat.hom_ext (LinearMap.ext (fun x => (affineD_restriction q r hV hW h n x).symm)))
+
+end CycleQ2AffineTargetTensorDescent
+
+namespace CycleQ2UnframedAffineRectangle
+
+open CategoryTheory AlgebraicGeometry TopologicalSpace KaehlerDifferential
+open CycleQ2AffineTargetTensorDescent (formsModule formsRestriction affineDLinear affineD
+  affineD_restriction affineD_framed ordinary_ext)
+open CycleQ2SmoothRelativeFrames (sectionCoefficients)
+open CycleQ2OrdinaryTensorRows (ordinary map)
+open CycleQ2IntrinsicFramedAffineSite (FramedOpen frame)
+open CycleQ2ArbitraryFrameDifferential (d)
+open scoped TensorProduct KaehlerDifferential
+
+variable {k : Type} [Field k] [CharZero k] {C X : Scheme.{0}}
+  (p : C ⟶ Spec (CommRingCat.of k)) (q : X ⟶ Spec (CommRingCat.of k)) (r : ℕ)
+  [SmoothOfRelativeDimension 1 p] [SmoothOfRelativeDimension r q]
+  {U : C.Opens} {V : X.Opens}
+
+/-- The ordinary exterior tensor differential on an arbitrary affine target face,
+with the horizontal derivative carrying the minus sign on curve one-forms. -/
+def signedNext (U : C.Opens) (hV : IsAffineOpen V) (n : ℕ) :
+    ordinary p q U V n →ₗ[k] ordinary p q U V (n+1) := by
+  letI := (sectionCoefficients p U).toAlgebra
+  let H (j : ℕ) := TensorProduct.map (LinearMap.id (R := k) (M := Γ(C,U))) (affineDLinear q r hV j)
+  let M (j : ℕ) := TensorProduct.map (LinearMap.id (R := k) (M := Ω[Γ(C,U)⁄k])) (affineDLinear q r hV j)
+  let D₁ (j : ℕ) := TensorProduct.map (D k Γ(C,U)).toLinearMap (LinearMap.id (R := k) (M := formsModule q j V))
+  cases n with
+  | zero => exact (H 0).prod (D₁ 0)
+  | succ j =>
+    exact ((H (j+1)).comp (LinearMap.fst _ _ _)).prod
+      ((D₁ (j+1)).comp (LinearMap.fst _ _ _) - (M j).comp (LinearMap.snd _ _ _))
+
+private theorem horizontal_on_patch (P : Type) [AddCommGroup P] [Module k P] (hV : IsAffineOpen V)
+    (W : FramedOpen q r) (h : W.1 ≤ V) (n : ℕ) (x : P ⊗[k] formsModule q n V) :
+    letI := (sectionCoefficients q W.1).toAlgebra
+    TensorProduct.map LinearMap.id (d (frame q r W) n)
+        (TensorProduct.map LinearMap.id (formsRestriction q n h) x) =
+      TensorProduct.map LinearMap.id (formsRestriction q (n+1) h)
+        (TensorProduct.map LinearMap.id (affineDLinear q r hV n) x) := by
+  letI := (sectionCoefficients q W.1).toAlgebra
+  induction x using TensorProduct.induction_on with
+  | zero => simp only [map_zero]
+  | tmul a ω =>
+    simp only [TensorProduct.map_tmul, LinearMap.id_apply]
+    apply congrArg (fun z => a ⊗ₜ[k] z)
+    exact ((affineD_restriction q r hV W.2.1 h n ω).trans
+      (affineD_framed q r W n (formsRestriction q n h ω))).symm
+  | add x y hx hy => simp only [map_add, hx, hy]
+
+private theorem vertical_on_patch {P Q F G : Type} [AddCommGroup P] [Module k P]
+    [AddCommGroup Q] [Module k Q] [AddCommGroup F] [Module k F] [AddCommGroup G] [Module k G]
+    (v : P →ₗ[k] Q) (t : F →ₗ[k] G) (x : P ⊗[k] F) :
+    TensorProduct.map v LinearMap.id (TensorProduct.map LinearMap.id t x) =
+      TensorProduct.map LinearMap.id t (TensorProduct.map v LinearMap.id x) := by
+  induction x using TensorProduct.induction_on with
+  | zero => simp only [map_zero]
+  | tmul a ω => simp only [TensorProduct.map_tmul, LinearMap.id_apply]
+  | add x y hx hy => simp only [map_add, hx, hy]
+
+/-- On the original unframed affine rectangle, the transported intrinsic differential
+equals the signed tensor matrix before passing to any target chart or to cohomology. -/
+theorem differential_eq_signedNext (hU : IsAffineOpen U) (hV : IsAffineOpen V) (n : ℕ)
+    (x : ordinary p q U V n) :
+    differential p q r hU hV n (n+1) x = signedNext p q r U hV n x := by
+  letI := (sectionCoefficients p U).toAlgebra
+  apply ordinary_ext p q r U hV (n+1)
+  intro i
+  let W := i.1
+  letI := (sectionCoefficients q W.1).toAlgebra
+  refine (differential_on_patch p q r hU hV n (n+1) x W i.2).trans ?_
+  simp only [CycleQ2OrdinaryTensorRows.complex, CycleQ2UnframedSignedTensor.complex, CochainComplex.of_d]
+  cases n with
+  | zero =>
+    rw [CycleQ2AffineTargetTensorDescent.row_zero p q U i.2,
+      CycleQ2AffineTargetTensorDescent.row_succ p q U i.2 0]
+    apply Prod.ext (horizontal_on_patch q r Γ(C,U) hV W i.2 0 x)
+    exact vertical_on_patch (D k Γ(C,U)).toLinearMap (formsRestriction q 0 i.2) x
+  | succ j =>
+    rw [CycleQ2AffineTargetTensorDescent.row_succ p q U i.2 j,
+      CycleQ2AffineTargetTensorDescent.row_succ p q U i.2 (j+1)]
+    apply Prod.ext (horizontal_on_patch q r Γ(C,U) hV W i.2 (j+1) x.1)
+    change TensorProduct.map (D k Γ(C,U)).toLinearMap LinearMap.id
+        (TensorProduct.map LinearMap.id (formsRestriction q (j+1) i.2) x.1) -
+      TensorProduct.map LinearMap.id (d (frame q r W) j)
+        (TensorProduct.map LinearMap.id (formsRestriction q j i.2) x.2) =
+      TensorProduct.map (LinearMap.id (R := k) (M := Ω[Γ(C,U)⁄k])) (formsRestriction q (j+1) i.2)
+        (TensorProduct.map (D k Γ(C,U)).toLinearMap LinearMap.id x.1 -
+          TensorProduct.map LinearMap.id (affineDLinear q r hV j) x.2)
+    rw [map_sub]
+    exact congrArg₂ (· - ·)
+      (vertical_on_patch (D k Γ(C,U)).toLinearMap (formsRestriction q (j+1) i.2) x.1)
+      (horizontal_on_patch q r Ω[Γ(C,U)⁄k] hV W i.2 j x.2)
+
+/-- The matrix is the differential of the existing affine rectangle complex. -/
+theorem complex_d_signedNext (hU : IsAffineOpen U) (hV : IsAffineOpen V) (n : ℕ) :
+    (complex p q r hU hV).d n (n+1) = ModuleCat.ofHom (signedNext p q r U hV n) := by
+  rw [complex_d]
+  exact ModuleCat.hom_ext (LinearMap.ext (differential_eq_signedNext p q r hU hV n))
+
+/-- The unframed signed matrix commutes with both geometric restrictions on the original rectangles. -/
+theorem signedNext_restriction {U' : C.Opens} {V' : X.Opens}
+    (hU : IsAffineOpen U) (hV : IsAffineOpen V) (hU' : IsAffineOpen U') (hV' : IsAffineOpen V')
+    (h : U' ≤ U) (g : V' ≤ V) (n : ℕ) (x : ordinary p q U V n) :
+    map p q h g (n+1) (signedNext p q r U hV n x) =
+      signedNext p q r U' hV' n (map p q h g n x) := by
+  rw [← differential_eq_signedNext p q r hU hV n x,
+    ← differential_eq_signedNext p q r hU' hV' n (map p q h g n x)]
+  exact differential_natural p q r hU hV hU' hV' h g n (n+1) x
+
+end CycleQ2UnframedAffineRectangle
+
+#print axioms CycleQ2UnframedAffineRectangle.differential_eq_signedNext
+
+namespace CycleQ2NativeMarkedRectangle
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace
+open HomologicalComplex
+open CycleQ2LiteralIncidenceRelativeSpread CycleQ2LiteralIncidenceNormalizedSlice
+open CycleQ2LiteralIncidenceRelativeCompletion CycleQ2LiteralIncidenceRelativeCorrespondence
+open CycleQ2LiteralIncidenceGenericCorrespondence CycleQ2GenericSmoothCurveGraph
+open CycleQ2IncidenceEtaleParameter (parameterScheme)
+open CycleQ2IncidenceSeedFiberCover (seedBasePoint)
+open CycleQ2GenericHodgeModel (genericHodgeIso nativeCoordinateOpen)
+open CycleQ2MonicGenericSmooth (coeff)
+open CycleQ2GeometricHodgeThreefold (coordinateOpen)
+open CycleQ2NativeWeightedCover (ambientToField)
+open CycleQ2LaurentProjectiveLine (line)
+open CycleQ2ProjectiveLineStructure (structureMap)
+open CycleQ2ProductCoefficients (productBase)
+open CycleQ2InjectiveCech (AbSheaf freeOpenMap)
+open CycleQ2ClosedGraphSupport (complement)
+open CycleQ2SurvivingProductGysin (SupportedClass)
+open CycleQ2MarkedClosureOpen (goodOpen)
+open CycleQ2MarkedOpenGysin (Normalized)
+open CycleQ2IntrinsicFramedAffineSite (FramedOpen)
+open CycleQ2GenericGraphFunctionStalk (chartField functionPoint)
+open CycleQ2FourTargetRectangleCohomology (complex classes classes_natural globalClasses)
+open CycleQ2RectangularTrace (baseOpen)
+attribute [local instance] HasDerivedCategory.standard HasExt.standard
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+set_option maxRecDepth 6000
+local notation "T" => ambientToField
+local instance : SmoothOfRelativeDimension 3 T := CycleQ2NativeGenericSmooth.ambient_smooth
+
+theorem native_cover : (⨆ i, nativeCoordinateOpen i) = ⊤ := by
+  have h : genericHodgeIso.hom ⁻¹ᵁ (⨆ i, nativeCoordinateOpen i) = ⊤ := by
+    rw [Scheme.Hom.preimage_iSup]
+    simp only [CycleQ2GenericHodgeModel.genericHodgeIso_preimage_coordinate]
+    exact CycleQ2GeometricHodgeThreefold.coordinateOpens_cover coeff
+      (by rw [CycleQ2MonicGenericAmbientChart.genericCoeff_vertex]; exact isUnit_one)
+  simpa only [← Scheme.Hom.comp_preimage, Iso.inv_hom_id, Scheme.Hom.id_preimage,
+    Scheme.Hom.preimage_top] using congrArg (fun U => genericHodgeIso.inv ⁻¹ᵁ U) h
+
+theorem native_face_affine (S : Finset (Fin 4)) (hS : S.Nonempty) :
+    IsAffineOpen (S.inf nativeCoordinateOpen) := by
+  obtain ⟨i,hi⟩ := hS
+  have h := CycleQ2HodgeCubicIntrinsicForms.face_affine coeff i S hi
+  rw [← CycleQ2GenericHodgeModel.genericHodgeIso_preimage_face] at h
+  simpa only [← Scheme.Hom.comp_preimage, Iso.inv_hom_id, Scheme.Hom.id_preimage]
+    using h.preimage_of_isIso genericHodgeIso.inv
+
+section
+variable {C : Scheme.{0}} [IsIntegral C] (f : C ⟶ line genericField) [IsFinite f]
+  [SmoothOfRelativeDimension 1 (f ≫ structureMap genericField)]
+local notation "p" => f ≫ structureMap genericField
+local notation "π" => pullback.snd p T
+local notation "P" => productBase p T
+local instance : SmoothOfRelativeDimension 4 P := CycleQ2ProductFramedOpen.smooth_product p T 3
+local notation "E" => DerivedCategory.singleFunctor (AbSheaf (show TopCat from genericProduct p)) 0
+
+/-- On each of the fifteen native target faces, the original rectangle differential is
+the signed tensor differential for every affine curve chart, including their overlap. -/
+theorem native_face_differential (A : C.Opens) (hA : IsAffineOpen A)
+    (S : Finset (Fin 4)) (hS : S.Nonempty) (n : ℕ)
+    (x : CycleQ2OrdinaryTensorRows.ordinary p T A (S.inf nativeCoordinateOpen) n) :
+    CycleQ2UnframedAffineRectangle.differential p T 3 hA (native_face_affine S hS) n (n+1) x =
+      CycleQ2UnframedAffineRectangle.signedNext p T 3 A (native_face_affine S hS) n x :=
+  CycleQ2UnframedAffineRectangle.differential_eq_signedNext p T 3 hA (native_face_affine S hS) n x
+
+/-- Degree four on the original two curve charts, four target charts and all their faces. -/
+abbrev model := complex f T 3 nativeCoordinateOpen
+
+/-- The ordinary class of the given supported cycle in the full proper product Čech model. -/
+def representative {S : Scheme.{0}} (b : S ⟶ genericProduct p) [IsClosedImmersion b]
+    (Γ : SupportedClass P b) : ((model f).obj ⊤).homology 4 :=
+  (globalClasses f T 3 nativeCoordinateOpen native_cover native_face_affine 4).symm
+    ((E).map (CycleQ2SupportMV.π (complement b) ⊤) ≫ Γ)
+
+theorem representative_eq_iff {S : Scheme.{0}} (b : S ⟶ genericProduct p) [IsClosedImmersion b]
+    (Γ : SupportedClass P b) (x : ((model f).obj ⊤).homology 4) :
+    x = representative f b Γ ↔
+      globalClasses f T 3 nativeCoordinateOpen native_cover native_face_affine 4 x =
+        (E).map (CycleQ2SupportMV.π (complement b) ⊤) ≫ Γ := by
+  exact (globalClasses f T 3 nativeCoordinateOpen native_cover native_face_affine 4).eq_symm_apply
+
+private theorem affine_faces (B : genericAmbient.Opens) (hB : IsAffineOpen B)
+    (S : Finset (Fin 4)) (hS : S.Nonempty) : IsAffineOpen (B ⊓ S.inf nativeCoordinateOpen) := by
+  letI : IsProper T := CycleQ2NativeWeightedCover.ambient_proper
+  exact isAffineHom_diagonal_iff.mp (inferInstance : IsAffineHom (pullback.diagonal T))
+    ⊤ (isAffineOpen_top _) B (by simp) _ (by simp) hB (native_face_affine S hS)
+
+/-- Restriction in the rectangle model agrees with forgetting support and restricting
+the original graph class on the proper product. -/
+theorem representative_restriction {S : Scheme.{0}} (b : S ⟶ genericProduct p) [IsClosedImmersion b]
+    (Γ : SupportedClass P b) (B : genericAmbient.Opens) (hB : IsAffineOpen B) :
+    classes f T 3 nativeCoordinateOpen native_cover B (affine_faces B hB) 4
+        (homologyMap ((model f).res (show baseOpen f T B ≤ ⊤ from le_top)) 4 (representative f b Γ)) =
+      (E).map (freeOpenMap (show baseOpen f T B ≤ ⊤ from le_top)) ≫
+        (E).map (CycleQ2SupportMV.π (complement b) ⊤) ≫ Γ := by
+  have topFaces (S : Finset (Fin 4)) (hS : S.Nonempty) :
+      IsAffineOpen (⊤ ⊓ S.inf nativeCoordinateOpen) := by
+    simpa only [top_inf_eq] using native_face_affine S hS
+  refine (classes_natural f T 3 nativeCoordinateOpen native_cover (show B ≤ ⊤ from le_top)
+    topFaces (affine_faces B hB) 4 (representative f b Γ)).trans ?_
+  change (E).map (freeOpenMap _) ≫
+    globalClasses f T 3 nativeCoordinateOpen native_cover native_face_affine 4 (representative f b Γ) = _
+  rw [(representative_eq_iff f b Γ _).mp rfl]
+
+/-- The same global representative restricts to zero on every affine target open avoiding
+the graph. This is restriction inside the original rectangle model. -/
+theorem representative_off {S : Scheme.{0}} (b : S ⟶ genericProduct p) [IsClosedImmersion b]
+    (Γ : SupportedClass P b) (B : genericAmbient.Opens) (hB : IsAffineOpen B)
+    (hoff : π ⁻¹ᵁ B ≤ complement b) :
+    homologyMap ((model f).res (show baseOpen f T B ≤ ⊤ from le_top)) 4
+      (representative f b Γ) = 0 := by
+  apply (classes f T 3 nativeCoordinateOpen native_cover B (affine_faces B hB) 4).injective
+  rw [map_zero, representative_restriction f b Γ B hB]
+  exact CycleQ2MarkedFunctionPoint.forget_off b (π ⁻¹ᵁ B) hoff Γ
+
+variable [IsDominant f]
+open CycleQ2ProperRectangleTrace (cylinder horizontal)
+
+local notation "curveCochains" => CycleQ2NativeCurveTraceComplex.complex genericField f
+
+/-- Restrict the full native Čech class to a framed affine target, then apply the
+degree-one curve cup and proper trace. The result is an ordinary degree-three class. -/
+def degreeOneCylinder (B : FramedOpen T 3) (w : (curveCochains).X 1)
+    (hw : (curveCochains).d 1 2 w = 0) :
+    ((model f).obj ⊤).homology 4 →+ (horizontal T 3 B).homology 3 :=
+  (cylinder f T 3 B w hw 4).comp <|
+    (classes f T 3 nativeCoordinateOpen native_cover B.1 (affine_faces B.1 B.2.1) 4).toAddMonoidHom.comp
+      (homologyMap ((model f).res (show baseOpen f T B.1 ≤ ⊤ from le_top)) 4).hom
+
+theorem degreeOneCylinder_representative {S : Scheme.{0}} (b : S ⟶ genericProduct p) [IsClosedImmersion b]
+    (Γ : SupportedClass P b) (B : FramedOpen T 3) (w : (curveCochains).X 1)
+    (hw : (curveCochains).d 1 2 w = 0) :
+    degreeOneCylinder f B w hw (representative f b Γ) =
+      cylinder f T 3 B w hw 4 ((E).map (freeOpenMap (show baseOpen f T B.1 ≤ ⊤ from le_top)) ≫
+        (E).map (CycleQ2SupportMV.π (complement b) ⊤) ≫ Γ) := by
+  exact congrArg (cylinder f T 3 B w hw 4) (representative_restriction f b Γ B.1 B.2.1)
+
+theorem degreeOneCylinder_off {S : Scheme.{0}} (b : S ⟶ genericProduct p) [IsClosedImmersion b]
+    (Γ : SupportedClass P b) (B : FramedOpen T 3) (hoff : π ⁻¹ᵁ B.1 ≤ complement b)
+    (w : (curveCochains).X 1) (hw : (curveCochains).d 1 2 w = 0) :
+    degreeOneCylinder f B w hw (representative f b Γ) = 0 := by
+  rw [degreeOneCylinder_representative, CycleQ2MarkedFunctionPoint.forget_off b (π ⁻¹ᵁ B.1) hoff Γ, map_zero]
+
+end
+
+set_option maxHeartbeats 3000000 in
+/-- The full seed-compatible marked graph gives a nonzero normalized supported class.
+Its ordinary representative on the four original target charts vanishes on a framed
+affine neighborhood of the actual function point. -/
+theorem exists_full_marked_representative :
+    ∃ (t : Fin 3 → ℂ) (_ : AlgebraicIndependent ℚ t)
+      (V : parameterScheme.Opens) (hV : seedBasePoint ∈ V)
+      (C : Scheme) (f : C ⟶ line genericField)
+      (hC : IsIntegral C) (hf : IsFinite f) (hd : IsDominant f),
+      letI := hC
+      letI := hf
+      letI := hd
+      let c := f ≫ structureMap genericField
+      ∃ (_ : IsProper c) (hc₁ : SmoothOfRelativeDimension 1 c),
+        letI := hc₁
+        ∃ (r : C ⟶ Completion V)
+          (hc : r ≫ CycleQ2LiteralIncidenceRelativeCompletion.structureMap V = c ≫ genericPoint)
+          (D : Scheme) (j : D ⟶ C) (a : D ⟶ Time toRaw V)
+          (ha : j ≫ r = a ≫ CycleQ2LiteralIncidenceRelativeCompletion.inclusion V),
+          let m := fromTest V t r j a ha
+          let b := m.imageι ≫ embeddingGeneric V t r c hc
+          let q := productBase c T
+          CycleQ2MarkedGenericSurvives.SeedCompatible t V hV c r j a ∧
+          ∃ (hm : IsOpenImmersion m) (hb : IsClosedImmersion b) (h₄ : SmoothOfRelativeDimension 4 q),
+            letI := hm
+            letI := hb
+            letI := h₄
+            ∃ Γ : SupportedClass q b, Γ ≠ 0 ∧
+              Normalized q b (goodOpen b m.toImage)
+                (CycleQ2NoetherianSupport.res (complement b) (show goodOpen b m.toImage ≤ ⊤ from le_top) Γ) ∧
+              ∃ B : FramedOpen T 3, Set.range functionPoint ⊆ (B.1 : Set genericAmbient) ∧
+                (pullback.snd c T) ⁻¹ᵁ B.1 ≤ complement b ∧
+                homologyMap ((model f).res (show baseOpen f T B.1 ≤ ⊤ from le_top)) 4
+                  (representative f b Γ) = 0 ∧
+                ∀ (w : (CycleQ2NativeCurveTraceComplex.complex genericField f).X 1)
+                  (hw : (CycleQ2NativeCurveTraceComplex.complex genericField f).d 1 2 w = 0),
+                  degreeOneCylinder f B w hw (representative f b Γ) = 0 := by
+  obtain ⟨t,ht,V,hV,C,c,r,hc,D,j,a,ha,hcompat,hC,hp,hsm,hproj,_,_,_,_,_,_,_,hm,
+    hb,h₄,_,_,_,Γ,hΓ,hNorm,A,hpoint,hoff,_⟩ := CycleQ2SeedCompatibleClosureClass.exists_full_product_class
+  obtain ⟨f,hf,hd,hfc⟩ := hproj
+  subst c
+  letI := hC
+  letI := hf
+  letI := hd
+  letI := hsm
+  letI := hm
+  letI := hb
+  letI := h₄
+  obtain ⟨B,hB,hBA⟩ := CycleQ2NativeWeightedTopGerm.exists_framed_neighborhood T 3 functionPoint A
+    (hpoint ⟨IsLocalRing.closedPoint chartField,rfl⟩)
+  exact ⟨t,ht,V,hV,C,f,hC,hf,hd,hp,hsm,r,hc,D,j,a,ha,hcompat,hm,hb,h₄,Γ,hΓ,hNorm,
+    B,hB,fun y hy => hoff (hBA hy),representative_off f _ Γ B.1 B.2.1 (fun y hy => hoff (hBA hy)),
+    degreeOneCylinder_off f _ Γ B (fun y hy => hoff (hBA hy))⟩
+
+end CycleQ2NativeMarkedRectangle
+
+#print axioms CycleQ2NativeMarkedRectangle.native_face_differential
+#print axioms CycleQ2NativeMarkedRectangle.representative_off
+#print axioms CycleQ2NativeMarkedRectangle.degreeOneCylinder_representative
+#print axioms CycleQ2NativeMarkedRectangle.exists_full_marked_representative
+
+namespace CycleQ2FourAffineTargetTotal
+
+open CategoryTheory CategoryTheory.Limits CochainComplex
+open CycleQ2CechMappingCocone (zeroLift zeroLift_natural)
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+set_option maxRecDepth 5000
+
+variable {k : Type} [Field k]
+private abbrev TargetComplex (k : Type) [Field k] := CochainComplex (ModuleCat.{0} k) ℤ
+private abbrev Face := Finset (Fin 4)
+
+private def coconeCoordinates {A B : TargetComplex k} (f : A ⟶ B) (n : ℤ) :
+    (mappingCocone f).X n ≅ A.X n ⊞ B.X (n + -1) where
+  hom := biprod.lift ((mappingCocone.fst f).f n) ((mappingCocone.snd f).v n (n + -1) rfl)
+  inv := biprod.desc ((mappingCocone.inl f).v n n (add_zero n))
+    ((mappingCocone.inr f).1.v (n + -1) n (by omega))
+  hom_inv_id := by rw [biprod.lift_desc]; exact mappingCocone.id_X f n (n + -1) rfl
+  inv_hom_id := by
+    apply biprod.hom_ext' <;> apply biprod.hom_ext <;>
+      simp only [biprod.inl_desc_assoc, biprod.inr_desc_assoc, Category.assoc,
+        biprod.lift_fst, biprod.lift_snd, Category.comp_id,
+        biprod.inl_fst, biprod.inl_snd, biprod.inr_fst, biprod.inr_snd,
+        mappingCocone.inl_v_fst_f, mappingCocone.inl_v_snd_v,
+        mappingCocone.inr_v_fst_f, mappingCocone.inr_v_snd_v]
+
+
+/-- Data on the fifteen genuine nonempty target intersections. Increasing the subset
+of coordinates restricts the complex to a smaller geometric open. -/
+structure Faces (k : Type) [Field k] where
+  obj (S : Finset (Fin 4)) : S.Nonempty → CochainComplex (ModuleCat.{0} k) ℤ
+  res {S T : Finset (Fin 4)} (s : S.Nonempty) (t : T.Nonempty) :
+    S ⊆ T → (obj S s ⟶ obj T t)
+  res_id {S : Finset (Fin 4)} (s : S.Nonempty) : res s s (by rfl) = 𝟙 _
+  res_comp {S T U : Finset (Fin 4)} (s : S.Nonempty) (t : T.Nonempty) (u : U.Nonempty) (h : S ⊆ T) (g : T ⊆ U) :
+    res s t h ≫ res t u g = res s u (h.trans g)
+
+variable (F : Faces k)
+
+/-- A partial cover on the intersections with an additional face S. The augmentation
+is required only when S itself is a genuine face. -/
+structure Stage where
+  obj (S : Face) : TargetComplex k
+  cochains (S : Face) (n : ℤ) : ModuleCat.{0} k
+  coordinates (S : Face) (n : ℤ) : (obj S).X n ≅ cochains S n
+  res {S T : Face} : S ⊆ T → (obj S ⟶ obj T)
+  res_id (S : Face) : res (show S ⊆ S from by rfl) = 𝟙 _
+  res_comp {S T U : Face} (h : S ⊆ T) (g : T ⊆ U) : res h ≫ res g = res (h.trans g)
+  aug {S : Face} (s : S.Nonempty) : F.obj S s ⟶ obj S
+  aug_res {S T : Face} (s : S.Nonempty) (t : T.Nonempty) (h : S ⊆ T) :
+    aug s ≫ res h = F.res s t h ≫ aug t
+
+private def single (i : Fin 4) : Stage F where
+  obj S := F.obj (insert i S) (Finset.insert_nonempty i S)
+  cochains S n := (F.obj (insert i S) (Finset.insert_nonempty i S)).X n
+  coordinates _ _ := Iso.refl _
+  res h := F.res _ _ (Finset.insert_subset_insert i h)
+  res_id _ := F.res_id _
+  res_comp h g := F.res_comp _ _ _ (Finset.insert_subset_insert i h) (Finset.insert_subset_insert i g)
+  aug {S} s := F.res s _ (Finset.subset_insert i S)
+  aug_res {S T} s t h := (F.res_comp s _ _ (Finset.subset_insert i S) (Finset.insert_subset_insert i h)).trans
+    (F.res_comp s t _ h (Finset.subset_insert i T)).symm
+
+namespace Stage
+variable {F} (A : Stage F) (i : Fin 4)
+private abbrev ne (S : Face) := Finset.insert_nonempty i S
+private abbrev le (S : Face) := Finset.subset_insert i S
+private abbrev ins {S T : Face} (h : S ⊆ T) := Finset.insert_subset_insert i h
+private def overlap (S : Face) :
+    A.obj S ⊞ F.obj (insert i S) (ne i S) ⟶ A.obj (insert i S) :=
+  biprod.desc (A.res (le i S)) (-A.aug (ne i S))
+
+private def vertices {S : Face} (s : S.Nonempty) :
+    F.obj S s ⟶ A.obj S ⊞ F.obj (insert i S) (ne i S) :=
+  biprod.lift (A.aug s) (F.res s _ (le i S))
+
+private theorem vertices_overlap {S : Face} (s : S.Nonempty) :
+    vertices A i s ≫ overlap A i S = 0 := by
+  simp only [vertices, overlap, biprod.lift_desc, Preadditive.comp_neg, A.aug_res s (ne i S) (le i S),
+    add_neg_cancel]
+
+private abbrev vertexMap {S T : Face} (h : S ⊆ T) :=
+  biprod.map (A.res h) (F.res (ne i S) (ne i T) (ins i h))
+
+private theorem overlap_res {S T : Face} (h : S ⊆ T) :
+    overlap A i S ≫ A.res (ins i h) = vertexMap A i h ≫ overlap A i T := by
+  apply biprod.hom_ext'
+  · simp only [overlap, vertexMap, biprod.inl_desc_assoc, biprod.inl_map_assoc, biprod.inl_desc, A.res_comp]
+  · simp only [overlap, vertexMap, biprod.inr_desc_assoc, biprod.inr_map_assoc, biprod.inr_desc,
+      Preadditive.neg_comp, Preadditive.comp_neg, A.aug_res (ne i S) (ne i T) (ins i h)]
+
+private theorem vertices_res {S T : Face} (s : S.Nonempty) (t : T.Nonempty) (h : S ⊆ T) :
+    vertices A i s ≫ vertexMap A i h = F.res s t h ≫ vertices A i t := by
+  apply biprod.hom_ext
+  · simp only [vertices, vertexMap, Category.assoc, biprod.map_fst, biprod.lift_fst_assoc,
+      biprod.lift_fst, A.aug_res s t h]
+  · simp only [vertices, vertexMap, Category.assoc, biprod.map_snd, biprod.lift_snd_assoc,
+      biprod.lift_snd, F.res_comp]
+
+/-- Append one original open by the signed restriction cocone, preserving both vertices
+of the augmentation and setting its overlap primitive to zero. -/
+def append : Stage F where
+  obj S := mappingCocone (overlap A i S)
+  cochains S n := (A.cochains S n ⊞ (F.obj (insert i S) (ne i S)).X n) ⊞ A.cochains (insert i S) (n + -1)
+  coordinates S n := coconeCoordinates (overlap A i S) n ≪≫ biprod.mapIso
+    (((HomologicalComplex.eval (ModuleCat.{0} k) (.up ℤ) n).mapBiprod _ _) ≪≫
+      biprod.mapIso (A.coordinates S n) (Iso.refl _))
+    (A.coordinates (insert i S) (n + -1))
+  res h := CycleQ2CechMappingCocone.map _ _ (vertexMap A i h) (A.res (ins i h)) (overlap_res A i h)
+  res_id S := by
+    refine (CycleQ2CechMappingCocone.map_congr _ _ _ _ ?_ (A.res_id (insert i S))).trans
+      (CycleQ2CechMappingCocone.map_id _)
+    change biprod.map (A.res _) (F.res _ _ _) = _
+    apply biprod.hom_ext <;>
+      simp only [biprod.map_fst, biprod.map_snd, A.res_id, F.res_id, Category.comp_id, Category.id_comp]
+  res_comp {S T U} h g := by
+    rw [CycleQ2CechMappingCocone.map_comp]
+    apply CycleQ2CechMappingCocone.map_congr _ _ _ _ _ (A.res_comp _ _)
+    apply biprod.hom_ext <;>
+      simp only [vertexMap, Category.assoc, biprod.map_fst, biprod.map_snd, biprod.map_fst_assoc,
+        biprod.map_snd_assoc, A.res_comp, F.res_comp]
+  aug s := zeroLift (vertices A i s) (overlap A i _) (vertices_overlap A i s)
+  aug_res s t h := zeroLift_natural _ _ _ _ _ _ _ _ _ (vertices_res A i s t h) (overlap_res A i h)
+
+
+private def overlapComponent (S : Face) (n : ℤ) :
+    ((A.append i).obj S).X n ⟶ (A.obj (insert i S)).X (n + -1) :=
+  (mappingCocone.snd (overlap A i S)).v n (n + -1) rfl
+
+end Stage
+
+/-- The ordered target cover, constructed from its four vertices, six edges, four
+triple intersections and one quadruple intersection. -/
+def four : Stage F := (((single F 0).append 1).append 2).append 3
+
+/-- The final face in the ordered cover is the intersection of all four coordinates. -/
+def allFace : Finset (Fin 4) := insert 0 (insert 1 (insert 2 (insert 3 ∅)))
+
+theorem allFace_eq_univ : allFace = Finset.univ := by decide
+
+/-- The component of a target cochain in Čech degree three, on the intersection of all four opens. -/
+def quadrupleComponent (n : ℤ) :
+    ((four F).obj ∅).X n ⟶ (F.obj allFace (Finset.insert_nonempty _ _)).X (n + -1 + -1 + -1) :=
+  Stage.overlapComponent (((single F 0).append 1).append 2) 3 ∅ n ≫
+    Stage.overlapComponent ((single F 0).append 1) 2 (insert 3 ∅) (n + -1) ≫
+    Stage.overlapComponent (single F 0) 1 (insert 2 (insert 3 ∅)) (n + -1 + -1)
+
+end CycleQ2FourAffineTargetTotal
+
+namespace CycleQ2FourAffineTargetTotal
+
+open CategoryTheory CategoryTheory.Limits HomologicalComplex CochainComplex
+open AlgebraicGeometry TopologicalSpace Opposite
+open CycleQ2IntrinsicDeRhamSheaves (sheafForms)
+open CycleQ2AffineTargetTensorDescent
+  (affineHorizontal affineHorizontalRestriction formsRestriction formsEquiv formsEquiv_natural)
+open CycleQ2LiteralIncidenceGenericCorrespondence (genericAmbient genericField)
+open CycleQ2GenericHodgeModel (nativeCoordinateOpen)
+open CycleQ2NativeWeightedCover (ambientToField)
+open CycleQ2NativeMarkedRectangle (native_face_affine)
+
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+
+private theorem horizontal_id {k : Type} [Field k] [CharZero k] {X : Scheme.{0}}
+    (q : X ⟶ Spec (CommRingCat.of k)) (r : ℕ) [SmoothOfRelativeDimension r q]
+    {U : X.Opens} (hU : IsAffineOpen U) :
+    affineHorizontalRestriction q r hU hU (le_refl U) = 𝟙 _ := by
+  apply HomologicalComplex.hom_ext
+  intro n
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  change formsRestriction q n (le_refl U) x = x
+  apply (formsEquiv q r n U hU).injective
+  rw [← formsEquiv_natural q r n (le_refl U) hU hU]
+  exact ConcreteCategory.congr_hom ((sheafForms q r n).obj.map_id (op U)) _
+
+private theorem horizontal_comp {k : Type} [Field k] [CharZero k] {X : Scheme.{0}}
+    (q : X ⟶ Spec (CommRingCat.of k)) (r : ℕ) [SmoothOfRelativeDimension r q]
+    {U V W : X.Opens} (hU : IsAffineOpen U) (hV : IsAffineOpen V) (hW : IsAffineOpen W)
+    (h : V ≤ U) (g : W ≤ V) :
+    affineHorizontalRestriction q r hU hV h ≫ affineHorizontalRestriction q r hV hW g =
+      affineHorizontalRestriction q r hU hW (g.trans h) := by
+  apply HomologicalComplex.hom_ext
+  intro n
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  change formsRestriction q n g (formsRestriction q n h x) = formsRestriction q n (g.trans h) x
+  apply (formsEquiv q r n W hW).injective
+  rw [← formsEquiv_natural q r n g hW hV, ← formsEquiv_natural q r n h hV hU,
+    ← formsEquiv_natural q r n (g.trans h) hW hU]
+  exact (ConcreteCategory.congr_hom
+    ((sheafForms q r n).obj.map_comp (homOfLE h).op (homOfLE g).op) _).symm
+
+private theorem face_le {S T : Finset (Fin 4)} (h : S ⊆ T) :
+    T.inf nativeCoordinateOpen ≤ S.inf nativeCoordinateOpen :=
+  Finset.le_inf (fun i hi => Finset.inf_le (h hi))
+
+local instance : SmoothOfRelativeDimension 3 ambientToField := CycleQ2NativeGenericSmooth.ambient_smooth
+private abbrev extendComplex := ComplexShape.embeddingUpNat.extendFunctor (ModuleCat.{0} genericField)
+
+/-- The actual coefficient-field complexes and exterior pullbacks on all nonempty native faces. -/
+def nativeFaces : Faces genericField where
+  obj S s := extendComplex.obj (affineHorizontal ambientToField 3 (native_face_affine S s))
+  res s t h := extendComplex.map
+    (affineHorizontalRestriction ambientToField 3 (native_face_affine _ s) (native_face_affine _ t) (face_le h))
+  res_id s := by
+    rw [horizontal_id]
+    exact extendComplex.map_id _
+  res_comp s t u h g := by rw [← CategoryTheory.Functor.map_comp, horizontal_comp]
+
+/-- The full four-open relative de Rham Čech total of the actual generic threefold over
+its original coefficient field. Its value at the empty index denotes the full cover. -/
+def target : CochainComplex (ModuleCat.{0} genericField) ℤ := (four nativeFaces).obj ∅
+
+
+/-- In degree four the four vertex entries have form degree four, the six pair
+entries have degree three, the four triple entries have degree two, and the last
+entry has degree one. Each entry is taken on its original native face. -/
+def degreeFourCoordinates : target.X 4 ≅ (four nativeFaces).cochains ∅ 4 :=
+  (four nativeFaces).coordinates ∅ 4
+
+/-- The degree-one ordinary exterior form on the actual quadruple intersection
+appearing in a degree-four target cochain. -/
+def degreeFourOnFullIntersection : target.X 4 ⟶
+    CycleQ2AffineTargetTensorDescent.formsModule ambientToField 1 (allFace.inf nativeCoordinateOpen) :=
+  quadrupleComponent nativeFaces 4 ≫
+    ((affineHorizontal ambientToField 3 (native_face_affine allFace (Finset.insert_nonempty _ _))).extendXIso
+      ComplexShape.embeddingUpNat (i := 1) rfl).hom
+
+end CycleQ2FourAffineTargetTotal
+
+#print axioms CycleQ2FourAffineTargetTotal.target
+#print axioms CycleQ2FourAffineTargetTotal.degreeFourCoordinates
+#print axioms CycleQ2FourAffineTargetTotal.degreeFourOnFullIntersection

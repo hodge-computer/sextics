@@ -769,6 +769,169 @@ end
 
 end WeightedTransition
 
+namespace WeightedCoordinateTrace
+open WeightedTransition CycleQ2LiteralThreefoldLiftTransition CycleQ2LiteralThreefoldResidueCoordinates
+variable {K R : Type} [CommRing K] [CommRing R] [Algebra K R]
+
+/-- A target partial differentiates both coefficients of a moving coordinate. -/
+def jetDirection (D : Derivation K R R) (z : DualNumber R) : DualNumber R :=
+  ⟨D z.fst, D z.snd⟩
+
+private def tangentHom (D : Derivation K R R) : DualNumber R →+* DualNumber (DualNumber R) where
+  toFun z := ⟨z, jetDirection D z⟩
+  map_zero' := TrivSqZeroExt.ext rfl (TrivSqZeroExt.ext (map_zero D) (map_zero D))
+  map_one' := TrivSqZeroExt.ext rfl (TrivSqZeroExt.ext D.map_one_eq_zero (map_zero D))
+  map_add' x y := TrivSqZeroExt.ext rfl (TrivSqZeroExt.ext (map_add D _ _) (map_add D _ _))
+  map_mul' x y := by
+    apply TrivSqZeroExt.ext
+    · rfl
+    · change jetDirection D (x*y) = x * jetDirection D y + jetDirection D x * y
+      apply TrivSqZeroExt.ext
+      · change D (x.fst * y.fst) = x.fst * D y.fst + D x.fst * y.fst
+        rw [D.leibniz, smul_eq_mul, smul_eq_mul, mul_comm y.fst]
+      · change D (x.fst*y.snd + x.snd*y.fst) =
+          x.fst * D y.snd + x.snd * D y.fst + (D x.fst * y.snd + D x.snd * y.fst)
+        simp only [map_add, Derivation.leibniz, smul_eq_mul]
+        ring
+
+private theorem tangent_inverse (D : Derivation K R R) (z : DualNumber R) (t : R) (ht : t*z.fst = 1) :
+    tangentHom D (inverseJet z t) = inverseJet (tangentHom D z) (inverseJet z t) := by
+  have hu := inverseJet_mul z t ht
+  apply left_inv_eq_right_inv (a := tangentHom D z)
+  · rw [← map_mul, hu, map_one]
+  · exact (mul_comm (tangentHom D z) (inverseJet (tangentHom D z) (inverseJet z t))).trans (inverseJet_mul (tangentHom D z) (inverseJet z t) hu)
+
+abbrev spatial (D : Fin 4 → Derivation K R R) (x : Option (Fin 3) → R) : Matrix (Fin 4) (Fin 4) R :=
+  fun r l => D r (x (finSuccEquiv 3 l))
+
+private abbrev jetSpatial (D : Fin 4 → Derivation K R R) (x : Option (Fin 3) → DualNumber R) :
+    Matrix (Fin 4) (Fin 4) (DualNumber R) := fun r l => jetDirection (D r) (x (finSuccEquiv 3 l))
+
+private theorem spatial_jet (D : Fin 4 → Derivation K R R)
+    (i : Fin 4) (k : Fin 3) (x : Option (Fin 3) → DualNumber R) (t : R)
+    (ht : t * (x (some k)).fst = 1) :
+    jetSpatial D (normalizedCoordinates i k x t) =
+    jetSpatial D x *
+      (Pi.basisFun (DualNumber R) (Fin 4)).toMatrix (jacobianColumns i k x (inverseJet (x (some k)) t)) := by
+  let M : Matrix (Fin 4) (Fin 4) (DualNumber R) := fun r l => jetDirection (D r) (x (finSuccEquiv 3 l))
+  change _ = M * _
+  rw [← directional_matrix i k x (inverseJet (x (some k)) t) M]
+  funext r l
+  have hmap := map_changedCoordinate (R := DualNumber R) (S := DualNumber (DualNumber R)) (tangentHom (D r)) i (i.succAbove k) x (inverseJet (x (some k)) t) (finSuccEquiv 3 l)
+  have he : (fun a => tangentHom (D r) (x a)) = withDirection x (M r) := by
+    funext a
+    change (x a, jetDirection (D r) (x a)) = (x a, jetDirection (D r) (x ((finSuccEquiv 3) ((finSuccEquiv 3).symm a))))
+    rw [Equiv.apply_symm_apply]
+  rw [he, tangent_inverse _ _ _ ht] at hmap
+  have hz := congrFun he (some k)
+  rw [hz] at hmap
+  exact congrArg TrivSqZeroExt.snd hmap
+
+private theorem flow_entry (A : Matrix (Fin 4) (Fin 4) R) (r l : Fin 4) :
+    flowMatrix A r l = ((1 : Matrix (Fin 4) (Fin 4) R) r l, A r l) := by
+  by_cases h : r = l <;> apply TrivSqZeroExt.ext <;>
+    simp [flowMatrix, Matrix.one_apply, h, smul_eq_mul, TrivSqZeroExt.algebraMap_eq_inl]
+
+private theorem source_flow (D : Fin 4 → Derivation K R R)
+    (x : Option (Fin 3) → DualNumber R) (A : Matrix (Fin 4) (Fin 4) R)
+    (hchain : ∀ r l, D r (x (finSuccEquiv 3 l)).snd = ∑ a,
+      D r (x (finSuccEquiv 3 a)).fst * A a l) :
+    jetSpatial D x =
+      (algebraMap R (DualNumber R)).mapMatrix (spatial D (fun a => (x a).fst)) * flowMatrix A := by
+  apply Matrix.ext
+  intro r l
+  rw [Matrix.mul_apply]
+  simp only [flow_entry, RingHom.mapMatrix_apply, Matrix.map_apply]
+  have mf (z : R) (p : DualNumber R) : ((TrivSqZeroExt.inl z : DualNumber R) * p).fst = z*p.fst := rfl
+  have ms (z : R) (p : DualNumber R) : ((TrivSqZeroExt.inl z : DualNumber R) * p).snd = z*p.snd := by
+    change z*p.snd + 0*p.fst = z*p.snd
+    rw [zero_mul, add_zero]
+  apply TrivSqZeroExt.ext
+  · simp [jetSpatial, spatial, jetDirection, TrivSqZeroExt.fst_sum, TrivSqZeroExt.algebraMap_eq_inl, mf,
+      Matrix.one_apply, mul_ite]
+  · simpa only [TrivSqZeroExt.snd_sum, TrivSqZeroExt.algebraMap_eq_inl, ms, TrivSqZeroExt.snd_mk, spatial, jetDirection, jetSpatial] using hchain r l
+
+/-- Measured in ordinary target coordinates, the signed normalized determinant
+is the divergence of the transported ambient velocity. -/
+theorem normalized_divergence (D : Fin 4 → Derivation K R R)
+    (i : Fin 4) (k : Fin 3) (x : Option (Fin 3) → DualNumber R) (t : R)
+    (ht : t * (x (some k)).fst = 1) (A : Matrix (Fin 4) (Fin 4) R)
+    (hchain : ∀ r l, D r (x (finSuccEquiv 3 l)).snd = ∑ a, D r (x (finSuccEquiv 3 a)).fst * A a l)
+    (htarget : ∀ r l : Fin 4, D r (normalizedCoordinates i k x t (finSuccEquiv 3 l)).fst =
+      (1 : Matrix (Fin 4) (Fin 4) R) r l) :
+    (∑ l : Fin 4, D l (normalizedCoordinates i k x t (finSuccEquiv 3 l)).snd) =
+      normalizedVolumeVelocity i k x t A := by
+  let y := normalizedCoordinates i k x t
+  let Y := spatial D (fun a => (y a).snd)
+  let C := spatial D (fun a => (x a).fst)
+  let ι := algebraMap R (DualNumber R)
+  have hy : jetSpatial D y = flowMatrix Y := by
+    apply Matrix.ext
+    intro r l
+    rw [flow_entry]
+    exact TrivSqZeroExt.ext (htarget r l) rfl
+  have he : flowMatrix Y = ι.mapMatrix C * normalizedJacobian i k x t A := by
+    have hJ : normalizedJacobian i k x t A = flowMatrix A *
+        (Pi.basisFun (DualNumber R) (Fin 4)).toMatrix (jacobianColumns i k x (inverseJet (x (some k)) t)) :=
+      directional_matrix i k x (inverseJet (x (some k)) t) (flowMatrix A)
+    rw [← hy, spatial_jet D i k x t ht, source_flow D x A hchain, Matrix.mul_assoc, hJ]
+  have hd := congrArg Matrix.det he
+  rw [det_flowMatrix, Matrix.det_mul, ← RingHom.map_det] at hd
+  let n := i.val+(i.succAbove k).val
+  let p := (x (some k)).fst
+  have hbase := congrArg TrivSqZeroExt.fst hd
+  rw [det_normalizedJacobian] at hbase
+  have hb : 1 = C.det * ((-1 : R)^n * t^6) := by
+    simpa only [TrivSqZeroExt.fst_add, TrivSqZeroExt.fst_one, TrivSqZeroExt.fst_inr, add_zero,
+      TrivSqZeroExt.fst_mul, TrivSqZeroExt.fst_pow, TrivSqZeroExt.fst_neg, ι,
+      TrivSqZeroExt.algebraMap_eq_inl, TrivSqZeroExt.fst_inl, one_mul, n, inverseJet, TrivSqZeroExt.fst_mk] using hbase
+  have hu : ((-1 : R)^n * t^6) * ((-1 : R)^n * p^6) = 1 := by
+    rw [mul_mul_mul_comm, ← mul_pow, ← mul_pow, show t * p = 1 from ht]
+    simp
+  have hC := left_inv_eq_right_inv hb.symm hu
+  have hsign : ι (C.det) = (-1 : DualNumber R)^n * (TrivSqZeroExt.inl p)^6 := by
+    rw [hC, map_mul, map_pow, map_pow, map_neg, map_one]
+    rfl
+  rw [hsign] at hd
+  have htime := congrArg TrivSqZeroExt.snd hd
+  simpa only [TrivSqZeroExt.snd_add, TrivSqZeroExt.snd_one, TrivSqZeroExt.snd_inr,
+    zero_add, Y, y, Matrix.trace, Matrix.diag_apply, spatial, normalizedVolumeVelocity, n, p] using htime
+
+theorem corrected_divergence (D : Fin 4 → Derivation K R R)
+    (i : Fin 4) (k : Fin 3) (x : Option (Fin 3) → DualNumber R) (t : R)
+    (ht : t * (x (some k)).fst = 1) (A : Matrix (Fin 4) (Fin 4) R)
+    (hchain : ∀ r l, D r (x (finSuccEquiv 3 l)).snd = ∑ a, D r (x (finSuccEquiv 3 a)).fst * A a l)
+    (htarget : ∀ r l : Fin 4, D r (normalizedCoordinates i k x t (finSuccEquiv 3 l)).fst =
+      (1 : Matrix (Fin 4) (Fin 4) R) r l) :
+    (∑ l : Fin 4, D l (normalizedCoordinates i k x t (finSuccEquiv 3 l)).snd) -
+      weightCorrection (x (some k)) t = A.trace := by
+  rw [normalized_divergence D i k x t ht A hchain htarget, corrected_normalized_trace i k x t ht A]
+
+section Ambient
+open MvPolynomial PrincipalVariation CycleQ2LiteralThreefoldChartLift
+variable {K S : Type} [CommRing K] [Algebra ℂ K] [CommRing S] [Algebra K S]
+variable (F : Pol K) (f B : Pol ℂ) (c : I → RelativeLift.T f)
+local notation "h₀" => RelativeLift.denominator F f c
+local notation "L₀" => Localization.Away h₀
+
+/-- The divergence in ordinary target coordinates of the normalized ambient
+Taylor lift, less the sextic multiplier, is the actual source divergence. -/
+theorem ambient_corrected_divergence (φ : L₀ →+* S)
+    (hφ : ∀ u : K, φ (algebraMap (Pol K) L₀ (C u)) = algebraMap K S u)
+    (D : Fin 4 → Derivation K S S) (i : Fin 4) (k : Fin 3) (t : S) :
+    let x := fun a => ambientTaylor F f B c φ hφ (X a)
+    let y := normalizedCoordinates i k x t
+    t * (x (some k)).fst = 1 →
+    (∀ r l : Fin 4, D r (y (finSuccEquiv 3 l)).fst = (1 : Matrix (Fin 4) (Fin 4) S) r l) →
+    (∑ l : Fin 4, D l (y (finSuccEquiv 3 l)).snd) - weightCorrection (x (some k)) t =
+      φ (PrincipalVariation.divergence h₀ (RelativeLift.numerator (R := K) f B c)) := by
+  intro x y ht hy
+  exact (corrected_divergence D i k x t ht (velocityJacobian F f B c φ)
+    (ambientTaylor_spatial F f B c φ hφ D) hy).trans (trace_velocityJacobian F f B c φ)
+end Ambient
+
+end WeightedCoordinateTrace
+
 section Marked
 open MarkedSpread CycleQ2IncidenceEtaleParameter CycleQ2IncidenceSeedFiber
 
@@ -866,3 +1029,5 @@ end
 #print axioms CycleQ2LiteralThreefoldVolumeVariation.familyTargetVolumeVelocity_corrected
 
 #print axioms CycleQ2LiteralThreefoldVolumeVariation.familyNormalizedEquationVelocity
+
+#print axioms CycleQ2LiteralThreefoldVolumeVariation.WeightedCoordinateTrace.ambient_corrected_divergence
