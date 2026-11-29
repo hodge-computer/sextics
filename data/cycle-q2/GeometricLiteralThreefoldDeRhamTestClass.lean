@@ -663,23 +663,34 @@ local instance : AddCommGroup Four := Prod.instAddCommGroup
 same sign convention as on the marked fiber. -/
 def cochain : Three := (fun i => -familyChartThreeForm i, familyEdge)
 
-def pairDifferential (i : Fin 4) (k : Fin 3) (a j : Fin 4) : Three →+ Form (GradientPair.Patch i k a j) 3 where
-  toFun c :=
-    let ρ := GradientPair.restrict i k a j
-    let b := (GradientPair.target_basis i k a j).choose
-    pull (ρ.comp (MarkedDifference.targetRestrictionAlg i k)) 3 (c.1 (i.succAbove k)) -
-      pull (ρ.comp (MarkedDifference.sourceRestrictionAlg i k)) 3 (c.1 i) -
-      MarkedEdge.additive b (pull ρ 2 (c.2 i k))
+private def pairSum {I J : Type} (V : I → Type) (E : I → J → Type) {W : Type}
+    [∀ i, AddCommGroup (V i)] [∀ i k, AddCommGroup (E i k)] [AddCommGroup W]
+    (i t : I) (k : J) (s : V i →+ W) (v : V t →+ W) (d : E i k →+ W) :
+    ((∀ l, V l) × (∀ l m, E l m)) →+ W where
+  toFun c := v (c.1 t) - s (c.1 i) - d (c.2 i k)
   map_zero' := by simp
   map_add' u v := by simp only [Prod.fst_add, Prod.snd_add, Pi.add_apply, map_add]; abel
 
-def tripleDifferential (i : Fin 4) (k m n : Fin 3) (hl : (i.succAbove k).succAbove m = i.succAbove n) :
-    Three →+ Form (FullRing i k m n hl) 2 where
-  toFun c := pull (firstEdgeAlg i k m n hl) 2 (c.2 i k) +
-      pull (middleEdgeAlg i k m n hl) 2 (c.2 (i.succAbove k) m) -
-      pull (longEdgeAlg i k m n hl) 2 (c.2 i n)
+def pairDifferential (i : Fin 4) (k : Fin 3) (a j : Fin 4) : Three →+ Form (GradientPair.Patch i k a j) 3 :=
+  let ρ : MarkedDifference.Ring i k →ₐ[ParameterAlgebra] GradientPair.Patch i k a j := GradientPair.restrict i k a j
+  let b : Basis (Fin 3) (GradientPair.Patch i k a j) (KaehlerDifferential ParameterAlgebra (GradientPair.Patch i k a j)) := (GradientPair.target_basis i k a j).choose
+  pairSum (W := Form (GradientPair.Patch i k a j) 3) (fun l => Form (FamilyChart l) 3) (fun l m => Form (MarkedDifference.Ring l m) 2)
+    i (i.succAbove k) k (pull (ρ.comp (MarkedDifference.sourceRestrictionAlg i k)) 3)
+    (pull (ρ.comp (MarkedDifference.targetRestrictionAlg i k)) 3) ((MarkedEdge.additive (K := ParameterAlgebra) (A := GradientPair.Patch i k a j) b).comp (pull ρ 2))
+
+private def edgeSum {I J V W : Type} (E : I → J → Type) [AddCommGroup V]
+    [∀ i k, AddCommGroup (E i k)] [AddCommGroup W]
+    (i t : I) (k m n : J) (x : E i k →+ W) (y : E t m →+ W) (z : E i n →+ W) :
+    (V × (∀ i k, E i k)) →+ W where
+  toFun c := x (c.2 i k) + y (c.2 t m) - z (c.2 i n)
   map_zero' := by simp
   map_add' u v := by simp only [Prod.snd_add, Pi.add_apply, map_add]; abel
+
+def tripleDifferential (i : Fin 4) (k m n : Fin 3) (hl : (i.succAbove k).succAbove m = i.succAbove n) :
+    Three →+ Form (FullRing i k m n hl) 2 :=
+  edgeSum (V := (l : Fin 4) → Form (FamilyChart l) 3)
+    (fun l p => Form (MarkedDifference.Ring l p) 2) i (i.succAbove k) k m n
+    (pull (firstEdgeAlg i k m n hl) 2) (pull (middleEdgeAlg i k m n hl) 2) (pull (longEdgeAlg i k m n hl) 2)
 
 /-- The mixed differential of the marked relative chart calculations. Its
 vertex component takes values in the zero fourth exterior powers on the
