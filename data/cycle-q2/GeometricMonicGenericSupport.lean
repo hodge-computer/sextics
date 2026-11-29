@@ -1211,6 +1211,20 @@ theorem fieldEquiv_integral (a : integralChart) :
   exact (congrArg fractionsEquiv (functionFieldEquiv_integral a)).trans
     (IsFractionRing.ringEquivOfRingEquiv_algebraMap quotientEquiv.toRingEquiv _)
 
+private def polynomialToIntegral :
+    CycleQ2WeightedPoleThree.PolynomialRing →+* integralChart :=
+  (integralChartEquiv.trans quotientEquiv).symm.toRingEquiv.toRingHom.comp
+    (CycleQ2MonicWeightedPrimitiveSpecialization.projection universalAffine)
+
+theorem fieldEquiv_polynomial (p : CycleQ2WeightedPoleThree.PolynomialRing) :
+    fieldEquiv (algebraMap genericChartRing chartField (integralToGeneric (polynomialToIntegral p))) =
+      fieldValue universalAffine p := by
+  rw [fieldEquiv_integral]
+  let e := integralChartEquiv.trans quotientEquiv
+  change algebraMap (ChartRing universalAffine) W
+    (e (e.symm (CycleQ2MonicWeightedPrimitiveSpecialization.projection universalAffine p))) = _
+  rw [AlgEquiv.apply_symm_apply] <;> rfl
+
 private theorem coeff_value (a : MonicRing) :
     algebraMap K W (algebraMap MonicRing K a) =
       algebraMap (ChartRing universalAffine) W (algebraMap MonicRing (ChartRing universalAffine) a) := by
@@ -1451,6 +1465,166 @@ end CycleQ2NativeNormalResidue
 #print axioms CycleQ2NativeNormalResidue.exists_regular_representative
 #print axioms CycleQ2NativeNormalResidue.exact_wedge_on_patch
 
+namespace CycleQ2NativeFrameResidue
+
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+
+open CycleQ2NormalWeightedCotangent (A Cubic cubicIso)
+open CycleQ2NativeNormalFunctionField (toField toField_native)
+open CycleQ2NativeNormalResidue (Patch evaluatePatch evaluatePatch_algebraMap)
+open CycleQ2MonicGenericAmbientDomain (integralToGeneric)
+open CycleQ2NativeWeightedFieldAlgebra (polynomialToIntegral fieldEquiv_polynomial)
+open CycleQ2WeightedPoleThree (PolynomialRing)
+open CycleQ2WeightedPoleJets (normalNumerator normalizedFiberResidue normalizedFiberResidue_fraction
+  labelPolynomial labelOrder genericFrameRealization genericFrameRealization_eq_sum)
+open CycleQ2UniversalPoleFrame (Label)
+open CycleQ2GenericWeightedSpatialDenominator (universalAffine)
+open CycleQ2MonicWeightedPrimitiveSpecialization (fieldValue)
+open CycleQ2WeightedCoordinateExterior (Form volume)
+open CycleQ2WeightedRationalRestriction (evaluate evaluate_wedge)
+open CycleQ2UniversalWeightedDeRham (K W coordinate coordinateBasis coordinateBasis_apply exteriorDerivative)
+open MvPolynomial
+
+private abbrev n := CycleQ2MonicWeightedPrimitiveIdentity.normal universalAffine
+private abbrev v := fieldValue universalAffine
+
+/-- The dehomogenized coordinates on the native cubic chart. -/
+def polynomialValue : PolynomialRing →+* A :=
+  (algebraMap Cubic A).comp (cubicIso.toRingEquiv.toRingHom.comp
+    (integralToGeneric.comp polynomialToIntegral))
+
+theorem polynomialValue_field (p : PolynomialRing) : toField (polynomialValue p) = v p :=
+  (toField_native _).trans (fieldEquiv_polynomial p)
+
+/-- The pole computation uses the derivative in the first affine coordinate.
+The native cubic chart has already inverted the derivative in its last coordinate. -/
+def spatialNormal : A := polynomialValue n
+
+theorem spatialNormal_ne_zero : spatialNormal ≠ 0 := by
+  intro h
+  apply CycleQ2UniversalWeightedTransfer.universal_normal_ne_zero
+  exact (polynomialValue_field n).symm.trans ((congrArg toField h).trans toField.map_zero)
+
+private theorem spatialUnit (g : A) :
+    IsUnit (algebraMap A (Patch (g * spatialNormal)) spatialNormal) := by
+  have h : IsUnit (algebraMap A (Patch (g * spatialNormal)) (g * spatialNormal)) :=
+    IsLocalization.Away.algebraMap_isUnit _
+  rw [map_mul] at h
+  exact isUnit_of_mul_isUnit_right h
+
+def patchPolynomial (g : A) : PolynomialRing →+* Patch (g * spatialNormal) :=
+  (algebraMap A _).comp polynomialValue
+
+private theorem patchPolynomial_field (g : A) (hs : g * spatialNormal ≠ 0) (p : PolynomialRing) :
+    evaluatePatch _ hs (patchPolynomial g p) = v p :=
+  (evaluatePatch_algebraMap _ hs _).trans (polynomialValue_field p)
+
+/-- The normalized residue scalar is regular on this one patch in all pole orders. -/
+def coefficient (g : A) (k : ℕ) (p : PolynomialRing) : Patch (g * spatialNormal) :=
+  patchPolynomial g (normalNumerator k p) * (↑((spatialUnit g).unit⁻¹) : Patch _)^(2*k+1)
+
+theorem coefficient_field (g : A) (hs : g * spatialNormal ≠ 0) (k : ℕ) (p : PolynomialRing) :
+    evaluatePatch _ hs (coefficient g k p) = normalizedFiberResidue k p := by
+  have hi := CycleQ2NativeNormalResidue.inverse_image (g * spatialNormal) hs spatialNormal
+    (spatialUnit g)
+  change _ = (toField (polynomialValue n))⁻¹ at hi
+  rw [polynomialValue_field] at hi
+  rw [coefficient,map_mul,map_pow,hi,patchPolynomial_field,normalizedFiberResidue_fraction,
+    div_eq_mul_inv,inv_pow]
+
+/-- Free coordinates for the spatial normal, in their order in the rational residue. -/
+def freeVolume (g : A) : Form K (Patch (g * spatialNormal)) 3 :=
+  exteriorPower.ιMulti _ 3 (KaehlerDifferential.D K _ ∘
+    fun j : Fin 3 => patchPolynomial g (X j.succ))
+
+theorem freeVolume_field (g : A) (hs : g * spatialNormal ≠ 0) :
+    evaluate (evaluatePatch _ hs) 3 (freeVolume g) = volume coordinateBasis := by
+  rw [freeVolume,evaluate_wedge]
+  apply congrArg (exteriorPower.ιMulti W 3)
+  funext j
+  change KaehlerDifferential.D K W (evaluatePatch _ hs (patchPolynomial g (X j.succ))) =
+    coordinateBasis j
+  rw [patchPolynomial_field,coordinateBasis_apply] <;> rfl
+
+/-- One regular ordinary three-form for the complete generic vector, on any
+prescribed nonempty principal open refined by the spatial normal. -/
+def frameForm (g : A) (u : Label → K) : Form K (Patch (g * spatialNormal)) 3 :=
+  ∑ l, algebraMap K (Patch (g * spatialNormal)) (u l) •
+    (coefficient g (labelOrder l) (labelPolynomial l) • freeVolume g)
+
+theorem frameForm_realization (g : A) (hg : g ≠ 0) (u : Label → K) :
+    (LinearMap.range exteriorDerivative).mkQ
+      (evaluate (evaluatePatch _ (mul_ne_zero hg spatialNormal_ne_zero)) 3 (frameForm g u)) =
+        genericFrameRealization u := by
+  rw [genericFrameRealization_eq_sum,frameForm,map_sum,map_sum]
+  apply Finset.sum_congr rfl
+  intro l _
+  rw [LinearMap.map_smulₛₗ,LinearMap.map_smulₛₗ]
+  change (LinearMap.range exteriorDerivative).mkQ
+    (evaluatePatch _ _ (algebraMap K _ (u l)) •
+      (evaluatePatch _ _ (coefficient g (labelOrder l) (labelPolynomial l)) •
+        evaluate (evaluatePatch _ _) 3 (freeVolume g))) = _
+  rw [AlgHom.commutes,IsScalarTower.algebraMap_smul W,coefficient_field,freeVolume_field,map_smul]
+
+private abbrev patchD (s : A) :=
+  CycleQ2WeightedCoordinateExterior.exteriorD2
+    (CycleQ2NativeNormalResidue.liftedBasis (Patch s))
+    (CycleQ2WeightedCoordinateExterior.exactFrameDirection
+      (CycleQ2NativeNormalResidue.liftedBasis (Patch s)))
+
+/-- Top relative de Rham classes in the ordinary affine complex of this
+three-dimensional patch. -/
+abbrev PatchClasses (s : A) := Form K (Patch s) 3 ⧸ LinearMap.range (patchD s)
+
+private def evaluationLinear (s : A) (hs : s ≠ 0) :
+    Form K (Patch s) 3 →ₗ[K] Form K W 3 where
+  toFun := evaluate (evaluatePatch s hs) 3
+  map_add' := (evaluate (evaluatePatch s hs) 3).map_add
+  map_smul' a ω := by
+    rw [RingHom.id_apply,← IsScalarTower.algebraMap_smul (Patch s) a ω,LinearMap.map_smulₛₗ]
+    change evaluatePatch s hs (algebraMap K (Patch s) a) • _ = _
+    rw [AlgHom.commutes,IsScalarTower.algebraMap_smul W]
+
+/-- Restriction from ordinary affine top cohomology to rational top cohomology. -/
+def restrictClass (s : A) (hs : s ≠ 0) :
+    PatchClasses s →ₗ[K] CycleQ2WeightedPoleJets.FieldResidueClasses :=
+  (LinearMap.range (patchD s)).liftQ
+    ((LinearMap.range exteriorDerivative).mkQ.comp (evaluationLinear s hs)) (by
+      rintro _ ⟨η,rfl⟩
+      change (LinearMap.range exteriorDerivative).mkQ
+        (evaluate (evaluatePatch s hs) 3 (patchD s η)) = 0
+      rw [Submodule.mkQ_apply,Submodule.Quotient.mk_eq_zero]
+      exact ⟨evaluate (evaluatePatch s hs) 2 η,
+        CycleQ2WeightedRationalRestriction.evaluate_d _ _ (CycleQ2NativeNormalResidue.exact_wedge_on_patch s) η⟩)
+
+private def frameFormLinear (g : A) : (Label → K) →ₗ[K] Form K (Patch (g * spatialNormal)) 3 where
+  toFun := frameForm g
+  map_add' u v := by
+    simp only [frameForm,Pi.add_apply,map_add,add_smul,Finset.sum_add_distrib]
+  map_smul' a u := by
+    rw [RingHom.id_apply,← IsScalarTower.algebraMap_smul (Patch (g * spatialNormal)) a (frameForm g u)]
+    simp only [frameForm,Pi.smul_apply,smul_eq_mul,map_mul,Finset.smul_sum,mul_smul,RingHom.id_apply]
+
+/-- Ordinary top cohomology representatives of the independent pole-symbol frame. -/
+def frameClass (g : A) : (Label → K) →ₗ[K] PatchClasses (g * spatialNormal) :=
+  (LinearMap.range (patchD (g * spatialNormal))).mkQ.comp (frameFormLinear g)
+
+/-- The existing rational 66-label realization factors through ordinary top
+de Rham cohomology on every one of the specified native affine patches. -/
+theorem restrictClass_comp_frameClass (g : A) (hg : g ≠ 0) :
+    (restrictClass (g * spatialNormal) (mul_ne_zero hg spatialNormal_ne_zero)).comp
+      (frameClass g) = genericFrameRealization := by
+  apply LinearMap.ext
+  intro u
+  exact frameForm_realization g hg u
+
+end CycleQ2NativeFrameResidue
+
+#print axioms CycleQ2NativeFrameResidue.frameForm_realization
+#print axioms CycleQ2NativeFrameResidue.restrictClass_comp_frameClass
+
+
 end
 
 section
@@ -1548,6 +1722,26 @@ theorem exists_off_graph {V : parameterScheme.Opens} {t : Fin 3 → ℂ}
   obtain ⟨q, hq, ω, hw⟩ := exists_regular_representative (normalImage g) hga
   exact ⟨normalImage g * q, hq, patch_off hc q, ω, hw⟩
 
+open CycleQ2NativeFrameResidue (spatialNormal spatialNormal_ne_zero frameForm frameForm_realization)
+open CycleQ2UniversalPoleFrame (Label)
+open CycleQ2WeightedPoleJets (genericFrameRealization)
+open CycleQ2UniversalWeightedDeRham (exteriorDerivative)
+
+/-- All 66 generic residues have regular representatives on a single nonempty
+native affine open disjoint from the swept image of this proper surface. -/
+theorem frame_off_graph {V : parameterScheme.Opens} {t : Fin 3 → ℂ}
+    (hs : SmoothOfRelativeDimension 2 (surfaceStructure V t))
+    (hp : IsProper (graphStructure V t)) :
+    ∃ g : A, ∃ hg : g ≠ 0,
+      (∀ x : Spec (CommRingCat.of (Patch (g * spatialNormal))),
+        patchInclusion (g * spatialNormal) x ∈ complement V t) ∧
+      ∀ u : Label → K, (LinearMap.range exteriorDerivative).mkQ
+        (evaluate (evaluatePatch _ (mul_ne_zero hg spatialNormal_ne_zero)) 3 (frameForm g u)) =
+          genericFrameRealization u := by
+  obtain ⟨s,hs₀,hc⟩ := exists_basic_open V t hs hp
+  have hg : normalImage s ≠ 0 := (map_ne_zero_iff _ normalImage_injective).mpr hs₀
+  exact ⟨normalImage s,hg,patch_off hc spatialNormal,frameForm_realization _ hg⟩
+
 /-- Exactness on the actual affine patch for its ordinary differential
 would already discharge the protected exactness obligation. -/
 theorem protected_exact_of_boundary {s : A} (hs : s ≠ 0) (ω : Form K (Patch s) 3)
@@ -1561,6 +1755,7 @@ theorem protected_exact_of_boundary {s : A} (hs : s ≠ 0) (ω : Form K (Patch s
 
 end CycleQ2NativeResidueOffGraph
 
+#print axioms CycleQ2NativeResidueOffGraph.frame_off_graph
 #print axioms CycleQ2NativeResidueOffGraph.exists_off_graph
 #print axioms CycleQ2NativeResidueOffGraph.protected_exact_of_boundary
 
@@ -6046,11 +6241,12 @@ def topGerm (s : A) (hs : s ≠ 0) (ω : VertexSections s) :
     (vertex s).1 (x s hs) (x_mem_vertex s hs)
     ((cokernel.π topMap).hom.app (op (vertex s).1) ω)
 
-theorem protected_of_zero_topGerm (s : A) (hs : s ≠ 0) (ω : VertexSections s)
-    (hω : evaluate (evaluatePatch s hs) 3 (asOrdinaryForm s ω) = sourceForm)
+/-- A local ordinary top boundary gives a rational primitive of the evaluation of
+the original form, with no prescribed numerator. -/
+theorem rational_boundary_of_zero_topGerm (s : A) (hs : s ≠ 0) (ω : VertexSections s)
     (h : topGerm s hs ω = 0) :
-    ∃ η : CycleQ2AffineExterior.Form 3, CycleQ2AffineExterior.exteriorD3 η =
-      CycleQ2AffineExactness.residueSourceForm CycleQ2AffineClearing.affineA := by
+    evaluate (evaluatePatch s hs) 3 (asOrdinaryForm s ω) ∈
+      LinearMap.range CycleQ2UniversalWeightedDeRham.exteriorDerivative := by
   obtain ⟨U, k, hx, η, hη⟩ := exists_local_primitive topMap ω (x s hs) (x_mem_vertex s hs) h
   obtain ⟨V, hV, hxV, hle⟩ :=
     (Opens.isBasis_iff_nbhd.mp (CycleQ2FiniteExactAffineAtlas.isBasis ambientToField 3)) hx
@@ -6074,13 +6270,69 @@ theorem protected_of_zero_topGerm (s : A) (hs : s ≠ 0) (ω : VertexSections s)
   have he : D θ = (onBasisIso ambientToField 3).hom.app (op v) α :=
     (onBasis_top ambientToField v ζ).symm.trans
       (congrArg ((onBasisIso ambientToField 3).hom.app (op v)) hζ)
-  have hv : evalForm ambientToField (functionPoint s hs) (functionPoint_over s hs) v hxV α = sourceForm :=
-    (evalForm_restrict ambientToField (functionPoint s hs) (functionPoint_over s hs)
-      j hxV ω).trans ((eval_vertex s hs ω).trans hω)
-  exact protected_exact_of_affine_boundary φ D hD _ hv θ he
+  have hv := (evalForm_restrict ambientToField (functionPoint s hs) (functionPoint_over s hs)
+      j hxV ω).trans (eval_vertex s hs ω)
+  exact ⟨evaluate φ 2 θ, (evaluate_d φ D hD θ).trans ((congrArg (evaluate φ 3) he).trans hv)⟩
+
+theorem protected_of_zero_topGerm (s : A) (hs : s ≠ 0) (ω : VertexSections s)
+    (hω : evaluate (evaluatePatch s hs) 3 (asOrdinaryForm s ω) = sourceForm)
+    (h : topGerm s hs ω = 0) :
+    ∃ η : CycleQ2AffineExterior.Form 3, CycleQ2AffineExterior.exteriorD3 η =
+      CycleQ2AffineExactness.residueSourceForm CycleQ2AffineClearing.affineA := by
+  apply CycleQ2UniversalWeightedDeRham.protected_exact_of_source_exact
+  rw [← hω]
+  exact rational_boundary_of_zero_topGerm s hs ω h
+
+open CycleQ2NativeFrameResidue (spatialNormal spatialNormal_ne_zero frameForm frameForm_realization)
+open CycleQ2WeightedPoleJets (genericFrameKernel genericFrameRealization)
+open CycleQ2UniversalPoleFrame (Label)
+
+/-- Evaluation in rational de Rham cohomology depends only on the ordinary
+top cokernel germ at the function point. -/
+theorem rationalClass_eq_of_topGerm_eq (s : A) (hs : s ≠ 0) (ω η : VertexSections s)
+    (h : topGerm s hs ω = topGerm s hs η) :
+    (LinearMap.range CycleQ2UniversalWeightedDeRham.exteriorDerivative).mkQ
+      (evaluate (evaluatePatch s hs) 3 (asOrdinaryForm s ω)) =
+    (LinearMap.range CycleQ2UniversalWeightedDeRham.exteriorDerivative).mkQ
+      (evaluate (evaluatePatch s hs) 3 (asOrdinaryForm s η)) := by
+  have hg : topGerm s hs (ω - η) = 0 := by
+    have hsub : topGerm s hs (ω - η) = topGerm s hs ω - topGerm s hs η := by
+      simp only [topGerm,map_sub]
+    rw [hsub,h,sub_self]
+  have hsub : asOrdinaryForm s (ω - η) = asOrdinaryForm s ω - asOrdinaryForm s η := by
+    simp only [asOrdinaryForm,map_sub]
+  have he := rational_boundary_of_zero_topGerm s hs _ hg
+  rw [hsub,map_sub] at he
+  apply sub_eq_zero.mp
+  rw [← map_sub,Submodule.mkQ_apply,Submodule.Quotient.mk_eq_zero]
+  exact he
+
+/-- Comparison of an ordinary geometric vertex with the pole vector whose
+ordinary representative has the same germ. -/
+theorem genericFrameRealization_of_topGerm_eq (g : A) (hg : g ≠ 0) (u : Label → K)
+    (ω : VertexSections (g * spatialNormal))
+    (h : topGerm _ (mul_ne_zero hg spatialNormal_ne_zero) ω =
+      topGerm _ (mul_ne_zero hg spatialNormal_ne_zero) (asVertexSection _ (frameForm g u))) :
+    (LinearMap.range CycleQ2UniversalWeightedDeRham.exteriorDerivative).mkQ
+      (evaluate (evaluatePatch _ (mul_ne_zero hg spatialNormal_ne_zero)) 3 (asOrdinaryForm _ ω)) =
+      genericFrameRealization u := by
+  rw [rationalClass_eq_of_topGerm_eq _ _ _ _ h,roundTrip,frameForm_realization]
+
+/-- Ordinary local vanishing of the explicitly represented generic vector puts
+that same vector in the rational residue kernel. -/
+theorem mem_genericFrameKernel_of_zero_topGerm (g : A) (hg : g ≠ 0) (u : Label → K)
+    (h : topGerm (g * spatialNormal) (mul_ne_zero hg spatialNormal_ne_zero)
+      (asVertexSection _ (frameForm g u)) = 0) : u ∈ genericFrameKernel := by
+  have he := rational_boundary_of_zero_topGerm _ _ _ h
+  rw [roundTrip] at he
+  change genericFrameRealization u = 0
+  rw [← frameForm_realization g hg u,Submodule.mkQ_apply,Submodule.Quotient.mk_eq_zero]
+  exact he
 
 end CycleQ2NativeWeightedTopGerm
 
+#print axioms CycleQ2NativeWeightedTopGerm.genericFrameRealization_of_topGerm_eq
+#print axioms CycleQ2NativeWeightedTopGerm.mem_genericFrameKernel_of_zero_topGerm
 #print axioms CycleQ2NativeWeightedTopGerm.protected_of_zero_topGerm
 
 end

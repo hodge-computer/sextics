@@ -787,6 +787,38 @@ the summand indexed by `k` represents `k!` times a pole of order `k+1`. -/
 def normalizedFiberResidue (k : ℕ) (p : PolynomialRing) : W :=
   atField v (normalFraction k p)
 
+/-- The integral numerator of the normalized normal residue. -/
+def normalNumerator (k : ℕ) (p : PolynomialRing) : PolynomialRing :=
+  (normalFraction k p).num
+
+private theorem normalFraction_power (k : ℕ) (p : PolynomialRing) :
+    (normalFraction k p).power = 2*k+1 := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    change (normalStep^[k+1] _).power = _
+    rw [Function.iterate_succ_apply']
+    change (normalFraction k p).power + 2 = _
+    rw [ih]
+    omega
+
+theorem normalNumerator_zero (p : PolynomialRing) : normalNumerator 0 p = p := rfl
+
+theorem normalNumerator_succ (k : ℕ) (p : PolynomialRing) :
+    normalNumerator (k+1) p =
+      n * dx (normalNumerator k p) - ((2*k+1 : ℕ) : PolynomialRing) *
+        normalNumerator k p * dx n := by
+  change (normalStep^[k+1] _).num = _
+  rw [Function.iterate_succ_apply']
+  change n * dx (normalNumerator k p) -
+    ((normalFraction k p).power : PolynomialRing) * normalNumerator k p * dx n = _
+  rw [normalFraction_power]
+
+theorem normalizedFiberResidue_fraction (k : ℕ) (p : PolynomialRing) :
+    normalizedFiberResidue k p = v (normalNumerator k p) / (v n)^(2*k+1) := by
+  change v (normalNumerator k p) / (v n)^(normalFraction k p).power = _
+  rw [normalFraction_power]
+
 theorem normalizedFiberResidue_eq (k : ℕ) (p : PolynomialRing) :
     normalizedFiberResidue k p = (k.factorial : W) * fiberResidue k p := by
   have hk : (k.factorial : W) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
@@ -1525,6 +1557,50 @@ theorem genericSymbolFrame_injective : Function.Injective genericSymbolFrame := 
 def genericFrameRealization : (Label → K) →ₗ[K] FieldResidueClasses :=
   genericResidueRealization.comp genericSymbolFrame
 
+open CycleQ2HiggsJacobianFrames (exp)
+open CycleQ2GeometricHiggsGradedIndices (upperIndex lowerIndex)
+
+/-- Pole two on the upper labels and pole three on the lower labels. -/
+def labelOrder : Label → ℕ
+  | .inl _ => 1
+  | .inr _ => 2
+
+def labelExponent : Label → Fin 5 →₀ ℕ
+  | .inl i => exp (upperIndex i).val
+  | .inr i => exp (lowerIndex i).val
+
+/-- The very same integral affine numerator used by the rational pole quotient. -/
+def labelPolynomial (l : Label) : PolynomialRing :=
+  chart (weightedHomogeneousComponent geometricWeight (6 * labelOrder l)
+    (monomial (labelExponent l) (1 : Coeff)))
+
+private theorem genericFrame_label (l : Label) :
+    genericResidueRealization (genericFrameEquationEquiv
+      (CycleQ2UniversalPoleFrame.basisSymbol genericCoefficientMap l)) =
+    (LinearMap.range exteriorDerivative).mkQ
+      (normalizedFiberResidue (labelOrder l) (labelPolynomial l) • volume coordinateBasis) := by
+  let k := labelOrder l
+  let p := monomial (labelExponent l) (1 : Coeff)
+  have hm : MvPolynomial.map (algebraMap Coeff K) p = monomial (labelExponent l) (1 : K) := by
+    simp [p]
+  have he : genericFrameEquationEquiv (CycleQ2UniversalPoleFrame.basisSymbol genericCoefficientMap l) =
+      CycleQ2PolynomialPoleSymbols.specialize (algebraMap Coeff K) (monicFamily ℂ)
+        (symbol Coeff (monicFamily ℂ) k p) := by
+    rw [CycleQ2PolynomialPoleSymbols.specialize_symbol, hm]
+    cases l <;> rfl
+  rw [he,genericResidueRealization_specialize]
+  change residueClassesEquiv (residueRealization (symbol Coeff (monicFamily ℂ) k p)) = _
+  rw [residueRealization_symbol] <;> rfl
+
+/-- A representative of the complete generic frame, with the sign and factorial
+convention of the normalized polynomial quotient. -/
+theorem genericFrameRealization_eq_sum (u : Label → K) :
+    genericFrameRealization u = ∑ l, u l • (LinearMap.range exteriorDerivative).mkQ
+      (normalizedFiberResidue (labelOrder l) (labelPolynomial l) • volume coordinateBasis) := by
+  change genericResidueRealization (genericFrameEquationEquiv
+    (∑ l, u l • CycleQ2UniversalPoleFrame.basisSymbol genericCoefficientMap l)) = _
+  simp only [map_sum,map_smul,genericFrame_label]
+
 def genericFrameKernel : Submodule K (Label → K) := LinearMap.ker genericFrameRealization
 
 private theorem genericFrameConnection_exists (e : FullSexticTailIndex) :
@@ -1692,6 +1768,9 @@ theorem protected_exact_of_genericFrameKernel_eq_top (h : genericFrameKernel = �
 
 end Chart
 end CycleQ2WeightedPoleJets
+
+#print axioms CycleQ2WeightedPoleJets.normalizedFiberResidue_fraction
+#print axioms CycleQ2WeightedPoleJets.genericFrameRealization_eq_sum
 #print axioms CycleQ2WeightedPoleJets.fiberTangent_residue
 
 #print axioms CycleQ2WeightedPoleJets.coefficient_residue

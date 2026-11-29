@@ -3773,3 +3773,818 @@ theorem faceTensorIso_restriction (a : IsAffineOpen A) (a' : IsAffineOpen A') (h
   affineTensorIso_restriction ambientToField 3 f a (native_face_affine S s) a' (native_face_affine T t) h _
 
 end CycleQ2FourAffineTargetTotal
+
+namespace CycleQ2FourAffineTargetTotal
+
+open CategoryTheory CategoryTheory.Limits CochainComplex
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+set_option maxRecDepth 5000
+
+variable {k : Type} [Field k] {F G H : Faces k}
+
+/-- A map of coefficient complexes compatible with every inclusion of nonempty faces. -/
+structure FaceMap (F G : Faces k) where
+  app {S : Finset (Fin 4)} (s : S.Nonempty) : F.obj S s ⟶ G.obj S s
+  natural {S T : Finset (Fin 4)} (s : S.Nonempty) (t : T.Nonempty) (h : S ⊆ T) :
+    F.res s t h ≫ app t = app s ≫ G.res s t h
+
+namespace FaceMap
+
+def identity (F : Faces k) : FaceMap F F where
+  app _ := 𝟙 _
+  natural _ _ _ := by simp
+
+def comp (ρ : FaceMap F G) (σ : FaceMap G H) : FaceMap F H where
+  app s := ρ.app s ≫ σ.app s
+  natural s t h := by rw [reassoc_of% (ρ.natural s t h), σ.natural s t h, Category.assoc]
+
+end FaceMap
+
+/-- A map of partial Čech totals preserves all restrictions and their augmentations. -/
+structure StageMap (ρ : FaceMap F G) (A : Stage F) (B : Stage G) where
+  app (S : Finset (Fin 4)) : A.obj S ⟶ B.obj S
+  natural {S T : Finset (Fin 4)} (h : S ⊆ T) : A.res h ≫ app T = app S ≫ B.res h
+  augmentation {S : Finset (Fin 4)} (s : S.Nonempty) : A.aug s ≫ app S = ρ.app s ≫ B.aug s
+
+namespace StageMap
+variable {ρ : FaceMap F G} {σ : FaceMap G H} {A : Stage F} {B : Stage G} {C : Stage H}
+
+def identity (A : Stage F) : StageMap (FaceMap.identity F) A A where
+  app _ := 𝟙 _
+  natural _ := by simp
+  augmentation s := (Category.comp_id _).trans (Category.id_comp _).symm
+
+def comp (c : StageMap ρ A B) (d : StageMap σ B C) : StageMap (ρ.comp σ) A C where
+  app S := c.app S ≫ d.app S
+  natural h := by rw [reassoc_of% (c.natural h), d.natural h, Category.assoc]
+  augmentation s := by rw [reassoc_of% (c.augmentation s), d.augmentation s]; exact (Category.assoc _ _ _).symm
+
+private def singleMap (ρ : FaceMap F G) (i : Fin 4) : StageMap ρ (single F i) (single G i) where
+  app S := ρ.app (Finset.insert_nonempty i S)
+  natural h := ρ.natural _ _ (Finset.insert_subset_insert i h)
+  augmentation s := ρ.natural s _ (Finset.subset_insert i _)
+
+variable (c : StageMap ρ A B) (i : Fin 4)
+
+private abbrev vertex (S : Finset (Fin 4)) := biprod.map (c.app S) (ρ.app (Finset.insert_nonempty i S))
+
+private theorem overlap (S : Finset (Fin 4)) :
+    Stage.overlap A i S ≫ c.app (insert i S) = vertex c i S ≫ Stage.overlap B i S := by
+  apply biprod.hom_ext'
+  · simp only [Stage.overlap, vertex, biprod.inl_desc_assoc, biprod.inl_map_assoc, biprod.inl_desc]
+    exact c.natural _
+  · simp only [Stage.overlap, vertex, biprod.inr_desc_assoc, biprod.inr_map_assoc, biprod.inr_desc,
+      Preadditive.neg_comp, Preadditive.comp_neg, c.augmentation]
+
+private theorem vertices {S : Finset (Fin 4)} (s : S.Nonempty) :
+    Stage.vertices A i s ≫ vertex c i S = ρ.app s ≫ Stage.vertices B i s := by
+  apply biprod.hom_ext
+  · simp only [Stage.vertices, vertex, Category.assoc, biprod.map_fst, biprod.lift_fst_assoc,
+      biprod.lift_fst, c.augmentation]
+  · simp only [Stage.vertices, vertex, Category.assoc, biprod.map_snd, biprod.lift_snd_assoc,
+      biprod.lift_snd, ρ.natural]
+
+/-- Pass a coefficient comparison through one signed restriction cocone. -/
+def append : StageMap ρ (A.append i) (B.append i) where
+  app S := CycleQ2CechMappingCocone.map _ _ (vertex c i S) (c.app (insert i S)) (overlap c i S)
+  natural {S T} h := by
+    dsimp only [Stage.append]
+    rw [CycleQ2CechMappingCocone.map_comp, CycleQ2CechMappingCocone.map_comp]
+    refine CycleQ2CechMappingCocone.map_congr _ _ _ _ ?_ (c.natural _)
+    apply biprod.hom_ext <;>
+      simp only [vertex, Stage.vertexMap, Category.assoc, biprod.map_fst, biprod.map_fst_assoc,
+        biprod.map_snd, biprod.map_snd_assoc, c.natural, ρ.natural]
+  augmentation s := CycleQ2CechMappingCocone.zeroLift_natural _ _ (Stage.vertices_overlap A i s) _ _ (Stage.vertices_overlap B i s) _ _ _
+    (vertices c i s) (overlap c i _)
+
+variable {i}
+
+private theorem cocone_isIso {W X Y Z : CochainComplex (ModuleCat.{0} k) ℤ}
+    (f : W ⟶ X) (g : Y ⟶ Z) (a : W ⟶ Y) (b : X ⟶ Z)
+    (h : f ≫ b = a ≫ g) [IsIso a] [IsIso b] : IsIso (CycleQ2CechMappingCocone.map f g a b h) := by
+  have hh : g ≫ inv b = inv a ≫ f := by
+    apply (cancel_mono b).mp
+    rw [Category.assoc, IsIso.inv_hom_id, Category.comp_id, Category.assoc, h, IsIso.inv_hom_id_assoc]
+  refine ⟨⟨CycleQ2CechMappingCocone.map g f (inv a) (inv b) hh, ?_, ?_⟩⟩ <;>
+    rw [CycleQ2CechMappingCocone.map_comp] <;>
+    refine (CycleQ2CechMappingCocone.map_congr _ _ _ _ ?_ ?_).trans (CycleQ2CechMappingCocone.map_id _) <;> simp
+
+/-- A pointwise isomorphism of augmented rows remains one after appending a face. -/
+theorem append_isIso (i : Fin 4) (ha : ∀ S, IsIso (c.app S))
+    (hρ : ∀ (S : Finset (Fin 4)) (s : S.Nonempty), IsIso (ρ.app s)) (S : Finset (Fin 4)) :
+    IsIso ((c.append i).app S) := by
+  let := ha S
+  let := ha (insert i S)
+  let := hρ _ (Finset.insert_nonempty i S)
+  let : IsIso (vertex c i S) := (biprod.mapIso (asIso (c.app S)) (asIso (ρ.app (Finset.insert_nonempty i S)))).isIso_hom
+  exact cocone_isIso _ _ _ _ (overlap c i S)
+
+/-- Equality of two composites on appended totals follows from the two squares on each input. -/
+theorem append_square {F' G' : Faces k} {τ : FaceMap F F'} {υ : FaceMap G G'} {ρ' : FaceMap F' G'}
+    {A' : Stage F'} {B' : Stage G'} (t : StageMap τ A A') (u : StageMap υ B B') (c' : StageMap ρ' A' B') (i : Fin 4)
+    (hface : ∀ (S : Finset (Fin 4)) (s : S.Nonempty), ρ.app s ≫ υ.app s = τ.app s ≫ ρ'.app s)
+    (hstage : ∀ S, c.app S ≫ u.app S = t.app S ≫ c'.app S) (S : Finset (Fin 4)) :
+    (c.append i).app S ≫ (u.append i).app S = (t.append i).app S ≫ (c'.append i).app S := by
+  dsimp only [append]
+  rw [CycleQ2CechMappingCocone.map_comp, CycleQ2CechMappingCocone.map_comp]
+  apply CycleQ2CechMappingCocone.map_congr _ _ _ _ _ (hstage _)
+  apply biprod.hom_ext <;>
+    simp only [vertex, Category.assoc, biprod.map_fst, biprod.map_snd, biprod.map_fst_assoc, biprod.map_snd_assoc,
+      hface, hstage]
+
+private theorem append_comp_eq {η : FaceMap F H} (d : StageMap σ B C) (e : StageMap η A C) (i : Fin 4)
+    (hface : ∀ (S : Finset (Fin 4)) (s : S.Nonempty), ρ.app s ≫ σ.app s = η.app s)
+    (hstage : ∀ S, c.app S ≫ d.app S = e.app S) (S : Finset (Fin 4)) :
+    (c.append i).app S ≫ (d.append i).app S = (e.append i).app S := by
+  dsimp only [append]
+  rw [CycleQ2CechMappingCocone.map_comp]
+  apply CycleQ2CechMappingCocone.map_congr _ _ _ _ _ (hstage _)
+  apply biprod.hom_ext <;>
+    simp only [vertex, Category.assoc, biprod.map_fst, biprod.map_snd, biprod.map_fst_assoc, biprod.map_snd_assoc,
+      hface, hstage]
+
+theorem append_comp (d : StageMap σ B C) (i : Fin 4) (S : Finset (Fin 4)) :
+    (c.append i).app S ≫ (d.append i).app S = ((c.comp d).append i).app S :=
+  append_comp_eq c d (c.comp d) i (fun _ _ => rfl) (fun _ => rfl) S
+
+private theorem append_id {c : StageMap (FaceMap.identity F) A A} (i : Fin 4)
+    (h : ∀ S, c.app S = 𝟙 _) (S : Finset (Fin 4)) :
+    (c.append i).app S = 𝟙 _ := by
+  refine (CycleQ2CechMappingCocone.map_congr _ _ _ (by simp) ?_ (h (insert i S))).trans
+    (CycleQ2CechMappingCocone.map_id _)
+  apply biprod.hom_ext <;>
+    simp only [vertex, FaceMap.identity, biprod.map_fst, biprod.map_snd, h, Category.comp_id, Category.id_comp]
+
+end StageMap
+
+def fourMap (ρ : FaceMap F G) : StageMap ρ (four F) (four G) :=
+  (((StageMap.singleMap ρ 0).append 1).append 2).append 3
+
+theorem fourMap_isIso (ρ : FaceMap F G) (hρ : ∀ (S : Finset (Fin 4)) (s : S.Nonempty), IsIso (ρ.app s)) (S) :
+    IsIso ((fourMap ρ).app S) :=
+  StageMap.append_isIso _ _ (StageMap.append_isIso _ _ (StageMap.append_isIso _ _ (fun _ => hρ _ _) hρ) hρ) hρ S
+
+/-- Assemble a facewise chain isomorphism into an isomorphism of the four-open totals. -/
+def fourIso (ρ : FaceMap F G) (hρ : ∀ (S : Finset (Fin 4)) (s : S.Nonempty), IsIso (ρ.app s)) (S) :
+    (four F).obj S ≅ (four G).obj S :=
+  letI := fourMap_isIso ρ hρ S
+  asIso ((fourMap ρ).app S)
+
+theorem fourMap_square {F' G' : Faces k} (ρ : FaceMap F G) (τ : FaceMap F F') (υ : FaceMap G G') (ρ' : FaceMap F' G')
+    (h : ∀ (S : Finset (Fin 4)) (s : S.Nonempty), ρ.app s ≫ υ.app s = τ.app s ≫ ρ'.app s) (S) :
+    (fourMap ρ).app S ≫ (fourMap υ).app S = (fourMap τ).app S ≫ (fourMap ρ').app S :=
+  StageMap.append_square _ _ _ _ _ h (StageMap.append_square _ _ _ _ _ h
+    (StageMap.append_square _ _ _ _ _ h (fun _ => h _ _))) S
+
+theorem fourMap_comp (ρ : FaceMap F G) (σ : FaceMap G H) (S) :
+    (fourMap ρ).app S ≫ (fourMap σ).app S = (fourMap (ρ.comp σ)).app S :=
+  StageMap.append_comp_eq _ _ _ _ (fun _ _ => rfl)
+    (StageMap.append_comp_eq _ _ _ _ (fun _ _ => rfl)
+      (StageMap.append_comp_eq _ _ _ _ (fun _ _ => rfl) (fun _ => rfl))) S
+
+theorem fourMap_id (F : Faces k) (S) : (fourMap (FaceMap.identity F)).app S = 𝟙 _ :=
+  StageMap.append_id _ (StageMap.append_id _ (StageMap.append_id _ (fun _ => rfl))) S
+
+end CycleQ2FourAffineTargetTotal
+
+namespace CycleQ2FourAffineTargetTotal
+
+open CategoryTheory CategoryTheory.Limits MonoidalCategory HomologicalComplex CochainComplex
+open CycleQ2RightTensorMappingCone (targetPairIso targetPairIso_target_natural targetPairIso_augmentation
+  targetPairIso_natural)
+
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+
+variable {k : Type} [Field k]
+private abbrev cx (k : Type) [Field k] := CochainComplex (ModuleCat.{0} k) ℤ
+private abbrev leftTensor (L : cx k) := (curriedTensor (ModuleCat.{0} k)).map₂CochainComplex.obj L
+variable (L : cx k) (F : Faces k)
+
+/-- Tensor the fifteen affine target intersections separately with a fixed curve complex. -/
+def tensorFaces : Faces k where
+  obj S s := (leftTensor L).obj (F.obj S s)
+  res s t h := (leftTensor L).map (F.res s t h)
+  res_id s := by rw [F.res_id, CategoryTheory.Functor.map_id]
+  res_comp s t u h g := by rw [← Functor.map_comp, F.res_comp]
+
+variable {F}
+private def tensorStage (A : Stage F) : Stage (tensorFaces L F) where
+  obj S := (leftTensor L).obj (A.obj S)
+  cochains S n := ((leftTensor L).obj (A.obj S)).X n
+  coordinates _ _ := Iso.refl _
+  res h := (leftTensor L).map (A.res h)
+  res_id S := by rw [A.res_id, CategoryTheory.Functor.map_id]
+  res_comp h g := by rw [← Functor.map_comp, A.res_comp]
+  aug s := (leftTensor L).map (A.aug s)
+  aug_res s t h := by
+    change (leftTensor L).map _ ≫ (leftTensor L).map _ = (leftTensor L).map _ ≫ (leftTensor L).map _
+    rw [← Functor.map_comp, ← Functor.map_comp, A.aug_res]
+
+variable (A : Stage F) (i : Fin 4)
+private def tensorAppendIso (S : Finset (Fin 4)) :
+    (tensorStage L (A.append i)).obj S ≅ ((tensorStage L A).append i).obj S :=
+  targetPairIso (A.res (Finset.subset_insert i S)) (A.aug (Finset.insert_nonempty i S)) L
+
+set_option maxHeartbeats 1200000 in
+private theorem tensorAppend_res {S T : Finset (Fin 4)} (h : S ⊆ T) :
+    (tensorStage L (A.append i)).res h ≫ (tensorAppendIso L A i T).hom =
+      (tensorAppendIso L A i S).hom ≫ ((tensorStage L A).append i).res h := by
+  let j := Finset.insert_subset_insert i h
+  let a (R : Finset (Fin 4)) := A.res (Finset.subset_insert i R)
+  let b (R : Finset (Fin 4)) := A.aug (Finset.insert_nonempty i R)
+  have ea : a S ≫ A.res j = A.res h ≫ a T :=
+    (A.res_comp _ _).trans (A.res_comp _ _).symm
+  have eb : b S ≫ A.res j = F.res _ _ j ≫ b T := A.aug_res _ _ _
+  exact targetPairIso_target_natural (a S) (b S) (a T) (b T) (A.res h) (F.res _ _ j) (A.res j) ea eb L
+
+set_option maxHeartbeats 1200000 in
+private theorem tensorAppend_aug {S : Finset (Fin 4)} (s : S.Nonempty) :
+    (tensorStage L (A.append i)).aug s ≫ (tensorAppendIso L A i S).hom = ((tensorStage L A).append i).aug s :=
+  targetPairIso_augmentation L (A.aug s) (F.res s _ (Finset.subset_insert i S))
+    (A.res (Finset.subset_insert i S)) (A.aug (Finset.insert_nonempty i S)) (A.aug_res _ _ _)
+
+end CycleQ2FourAffineTargetTotal
+
+namespace CycleQ2FourAffineTargetTotal
+
+open CategoryTheory CategoryTheory.Limits MonoidalCategory HomologicalComplex CochainComplex
+
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+set_option maxRecDepth 6000
+
+variable {k : Type} [Field k] (F : Faces k)
+variable {L L' : cx k}
+
+/-- A change of the curve complex acts on each of the fifteen affine tensor products. -/
+def tensorFacesMap (r : L ⟶ L') : FaceMap (tensorFaces L F) (tensorFaces L' F) where
+  app _ := tensorHom r (𝟙 _)
+  natural s t h := (((curriedTensor (ModuleCat.{0} k)).map₂CochainComplex.map r).naturality (F.res s t h))
+
+variable {F}
+
+private def tensorStageMap (r : L ⟶ L') (A : Stage F) :
+    StageMap (tensorFacesMap F r) (tensorStage L A) (tensorStage L' A) where
+  app S := tensorHom r (𝟙 (A.obj S))
+  natural h := (((curriedTensor (ModuleCat.{0} k)).map₂CochainComplex.map r).naturality (A.res h))
+  augmentation s := (((curriedTensor (ModuleCat.{0} k)).map₂CochainComplex.map r).naturality (A.aug s))
+
+/-- Keep both the comparison and its naturality in curve maps through each signed target-cover step. -/
+private structure TensorComparison (A : Stage F) where
+  model (L : cx k) : Stage (tensorFaces L F)
+  map {L L' : cx k} (r : L ⟶ L') : StageMap (tensorFacesMap F r) (model L) (model L')
+  compare (L : cx k) : StageMap (FaceMap.identity (tensorFaces L F)) (tensorStage L A) (model L)
+  isIso (L : cx k) (S : Finset (Fin 4)) : IsIso ((compare L).app S)
+  natural {L L' : cx k} (r : L ⟶ L') (S : Finset (Fin 4)) :
+    tensorHom r (𝟙 (A.obj S)) ≫ (compare L').app S = (compare L).app S ≫ (map r).app S
+
+private def tensorSingle (F : Faces k) (i : Fin 4) : TensorComparison (single F i) where
+  model L := single (tensorFaces L F) i
+  map r := StageMap.singleMap (tensorFacesMap F r) i
+  compare _ :=
+    { app := fun _ => 𝟙 _
+      natural := fun _ => (Category.comp_id _).trans (Category.id_comp _).symm
+      augmentation := fun _ => (Category.comp_id _).trans (Category.id_comp _).symm }
+  isIso _ _ := inferInstanceAs (IsIso (𝟙 _))
+  natural _ _ := (Category.comp_id _).trans (Category.id_comp _).symm
+
+namespace TensorComparison
+variable {A : Stage F} (P : TensorComparison A) (i : Fin 4)
+
+private def appendMap (L : cx k) : StageMap (FaceMap.identity (tensorFaces L F))
+    (tensorStage L (A.append i)) ((P.model L).append i) where
+  app S := (tensorAppendIso L A i S).hom ≫ ((P.compare L).append i).app S
+  natural h := by rw [reassoc_of% (tensorAppend_res L A i h), ((P.compare L).append i).natural h, Category.assoc]
+  augmentation s := by rw [reassoc_of% (tensorAppend_aug L A i s), ((P.compare L).append i).augmentation s]
+
+set_option maxHeartbeats 1200000 in
+private theorem append_natural (r : L ⟶ L') (S : Finset (Fin 4)) :
+    tensorHom r (𝟙 ((A.append i).obj S)) ≫ (P.appendMap i L').app S =
+      (P.appendMap i L).app S ≫ ((P.map r).append i).app S := by
+  let m := tensorStageMap r A
+  have first : tensorHom r (𝟙 ((A.append i).obj S)) ≫ (tensorAppendIso L' A i S).hom =
+      (tensorAppendIso L A i S).hom ≫ (m.append i).app S :=
+    CycleQ2RightTensorMappingCone.targetPairIso_natural L (A.res (Finset.subset_insert i S))
+      (A.aug (Finset.insert_nonempty i S)) r
+  have second := StageMap.append_square (P.compare L) m (P.map r) (P.compare L') i
+    (fun _ _ => (Category.id_comp _).trans (Category.comp_id _).symm) (fun S => (P.natural r S).symm) S
+  change _ ≫ (tensorAppendIso L' A i S).hom ≫ _ = ((tensorAppendIso L A i S).hom ≫ _) ≫ _
+  rw [← Category.assoc, first, Category.assoc, ← second, Category.assoc]
+
+private def append : TensorComparison (A.append i) where
+  model L := (P.model L).append i
+  map r := (P.map r).append i
+  compare L := P.appendMap i L
+  isIso L S := by
+    letI := StageMap.append_isIso (P.compare L) i (P.isIso L)
+      (fun _ _ => inferInstanceAs (IsIso (𝟙 _))) S
+    exact inferInstanceAs (IsIso ((tensorAppendIso L A i S).hom ≫ ((P.compare L).append i).app S))
+  natural := P.append_natural i
+
+end TensorComparison
+
+private def tensorFour (F : Faces k) : TensorComparison (four F) :=
+  (((tensorSingle F 0).append 1).append 2).append 3
+
+/-- Tensoring the genuine four-open Čech total is naturally isomorphic, as a complex,
+to forming the same signed Čech total of the fifteen tensor products. -/
+def tensorFourIso (L : cx k) (F : Faces k) (S : Finset (Fin 4)) :
+    tensorObj L ((four F).obj S) ≅ (four (tensorFaces L F)).obj S :=
+  letI := (tensorFour F).isIso L S
+  asIso (((tensorFour F).compare L).app S)
+
+theorem tensorFourIso_natural (F : Faces k) (r : L ⟶ L') (S : Finset (Fin 4)) :
+    tensorHom r (𝟙 ((four F).obj S)) ≫ (tensorFourIso L' F S).hom =
+      (tensorFourIso L F S).hom ≫ (fourMap (tensorFacesMap F r)).app S :=
+  (tensorFour F).natural r S
+
+end CycleQ2FourAffineTargetTotal
+
+namespace CycleQ2FourAffineTargetTotal
+
+open CategoryTheory AlgebraicGeometry TopologicalSpace HomologicalComplex
+open CycleQ2ProjectiveLineStructure (structureMap)
+open CycleQ2LaurentProjectiveLine (line)
+open CycleQ2SmoothRelativeFrames (sectionCoefficients)
+open CycleQ2NativeCurveFiber (affineRow affineRestriction)
+open CycleQ2GenericHodgeModel (nativeCoordinateOpen)
+open CycleQ2LiteralIncidenceGenericCorrespondence (genericField genericAmbient)
+open CycleQ2NativeWeightedCover (ambientToField)
+open CycleQ2NativeMarkedRectangle (native_face_affine)
+open CycleQ2UnframedAffineRectangle (restriction complex)
+open scoped KaehlerDifferential
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+
+local instance : SmoothOfRelativeDimension 3 ambientToField := CycleQ2NativeGenericSmooth.ambient_smooth
+variable {C : Scheme.{0}} (f : C ⟶ line genericField)
+  [SmoothOfRelativeDimension 1 (f ≫ structureMap genericField)]
+  {A A' A'' : C.Opens} {V W Z : genericAmbient.Opens}
+
+local notation "p" => f ≫ structureMap genericField
+local notation "q" => ambientToField
+
+private theorem rectangle_id (a : IsAffineOpen A) (v : IsAffineOpen V) :
+    restriction p q 3 a v a v (le_refl A) (le_refl V) = 𝟙 _ := by
+  apply HomologicalComplex.hom_ext
+  intro n
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  exact CycleQ2OrdinaryTensorRows.map_id p q n
+
+private theorem rectangle_comp (a : IsAffineOpen A) (v : IsAffineOpen V) (a' : IsAffineOpen A') (w : IsAffineOpen W)
+    (a'' : IsAffineOpen A'') (z : IsAffineOpen Z) (h : A' ≤ A) (h' : A'' ≤ A') (g : W ≤ V) (g' : Z ≤ W) :
+    restriction p q 3 a v a' w h g ≫ restriction p q 3 a' w a'' z h' g' =
+      restriction p q 3 a v a'' z (h'.trans h) (g'.trans g) := by
+  apply HomologicalComplex.hom_ext
+  intro n
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  exact CycleQ2OrdinaryTensorRows.map_comp p q h h' g g' n
+
+/-- On an actual affine curve chart use the original vector-space complex and restriction map on each target face. -/
+def rectangleFaces (a : IsAffineOpen A) : Faces genericField where
+  obj S s := extendComplex.obj (complex p q 3 a (native_face_affine S s))
+  res s t g := extendComplex.map (restriction p q 3 a (native_face_affine _ s) a (native_face_affine _ t)
+    (le_refl A) (face_le g))
+  res_id s := by rw [rectangle_id]; exact extendComplex.map_id _
+  res_comp s t u g g' := by rw [← Functor.map_comp, rectangle_comp]
+
+/-- Restriction in the curve direction acts on all fifteen unframed rectangle complexes. -/
+def curveRestrictionFaces (a : IsAffineOpen A) (a' : IsAffineOpen A') (h : A' ≤ A) :
+    FaceMap (rectangleFaces f a) (rectangleFaces f a') where
+  app s := extendComplex.map (restriction p q 3 a (native_face_affine _ s) a' (native_face_affine _ s)
+    h (le_refl _))
+  natural s t g := by
+    dsimp only [rectangleFaces]
+    rw [← Functor.map_comp, ← Functor.map_comp, rectangle_comp, rectangle_comp]
+
+omit [SmoothOfRelativeDimension 1 (f ≫ structureMap genericField)] in
+private theorem curveRow_restriction_id (A : C.Opens) :
+    affineRestriction genericField f (le_refl A) = 𝟙 _ := by
+  let := (sectionCoefficients p A).toAlgebra
+  let d := (KaehlerDifferential.D genericField Γ(C,A)).toLinearMap
+  let u := CycleQ2RelativeAffineOverlap.restrict p (le_refl A)
+  have hr : CycleQ2CurveCechFiber.rowMap d d u.toLinearMap
+      (CycleQ2NativeCurveTraceComplex.pullLinear u) (CycleQ2ExactFrameThreeDeRham.onePullback_d u) = 𝟙 _ := by
+    apply HomologicalComplex.hom_ext
+    intro n
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    match n with
+    | 0 =>
+      change u x = x
+      rw [show u = AlgHom.id genericField Γ(C,A) from CycleQ2FramedAffineSite.restrict_id p A]
+      rfl
+    | 1 =>
+      change CycleQ2ExactFrameThreeDeRham.onePullback u x = x
+      rw [show u = AlgHom.id genericField Γ(C,A) from CycleQ2FramedAffineSite.restrict_id p A]
+      exact CycleQ2AffineDeRhamFunctorial.onePullback_id _
+    | n+2 => exact @Subsingleton.elim (Fin 0 → genericField) _ _ _
+  change extendMap _ ComplexShape.embeddingUpNat = _
+  rw [hr, extendMap_id]
+  rfl
+
+/-- The affine tensor identifications form an isomorphism on the actual target-face diagram. -/
+def nativeFaceComparison (a : IsAffineOpen A) :
+    FaceMap (tensorFaces (affineRow genericField f A) nativeFaces) (rectangleFaces f a) where
+  app s := (faceTensorIso f a _ s).hom
+  natural s t g := by
+    have e := faceTensorIso_restriction f a a (le_refl A) s t g
+    rw [curveRow_restriction_id] at e
+    exact e
+
+theorem nativeFaceComparison_isIso (a : IsAffineOpen A) (S : Finset (Fin 4)) (s : S.Nonempty) :
+    IsIso ((nativeFaceComparison f a).app s) := (faceTensorIso f a S s).isIso_hom
+
+/-- Naturality with the geometric restriction in the curve factor, now on the same native target face. -/
+theorem nativeFaceComparison_curve (a : IsAffineOpen A) (a' : IsAffineOpen A') (h : A' ≤ A)
+    (S : Finset (Fin 4)) (s : S.Nonempty) :
+    (nativeFaceComparison f a).app s ≫ (curveRestrictionFaces f a a' h).app s =
+      (tensorFacesMap nativeFaces (affineRestriction genericField f h)).app s ≫ (nativeFaceComparison f a').app s := by
+  have e := faceTensorIso_restriction f a a' h s s (show S ⊆ S from by rfl)
+  rw [nativeFaces.res_id s] at e
+  exact e.symm
+
+end CycleQ2FourAffineTargetTotal
+
+namespace CycleQ2FourAffineTargetTotal
+
+open CategoryTheory CategoryTheory.Limits HomologicalComplex CochainComplex AlgebraicGeometry TopologicalSpace
+open CycleQ2ProjectiveLineStructure (structureMap)
+open CycleQ2LaurentProjectiveLine (line)
+open CycleQ2LiteralIncidenceGenericCorrespondence (genericField)
+open CycleQ2NativeCurveFiber (affineRow affineRestriction)
+
+variable {C : Scheme.{0}} (f : C ⟶ line genericField)
+  [SmoothOfRelativeDimension 1 (f ≫ structureMap genericField)] {A A' : C.Opens}
+
+/-- On an affine curve chart, the ordinary fifteen-face complex is the tensor with the full target total. -/
+def chartTensorIso (a : IsAffineOpen A) :
+    tensorObj (affineRow genericField f A) target ≅ (four (rectangleFaces f a)).obj ∅ :=
+  tensorFourIso _ nativeFaces ∅ ≪≫ fourIso (nativeFaceComparison f a) (nativeFaceComparison_isIso f a) ∅
+
+/-- The total comparison intertwines the geometric curve restriction on every target face. -/
+theorem chartTensorIso_restriction (a : IsAffineOpen A) (a' : IsAffineOpen A') (h : A' ≤ A) :
+    tensorHom (affineRestriction genericField f h) (𝟙 target) ≫ (chartTensorIso f a').hom =
+      (chartTensorIso f a).hom ≫ (fourMap (curveRestrictionFaces f a a' h)).app ∅ := by
+  have ht := tensorFourIso_natural nativeFaces (affineRestriction genericField f h) ∅
+  have hf := fourMap_square (nativeFaceComparison f a)
+    (tensorFacesMap nativeFaces (affineRestriction genericField f h)) (curveRestrictionFaces f a a' h)
+    (nativeFaceComparison f a') (nativeFaceComparison_curve f a a' h) ∅
+  exact ((CommSq.mk ht).vert_comp (CommSq.mk hf.symm)).w
+
+end CycleQ2FourAffineTargetTotal
+
+
+namespace CycleQ2CechMappingCocone
+
+open CategoryTheory CategoryTheory.Limits CochainComplex
+variable {C : Type*} [Category* C] [Preadditive C] [HasBinaryBiproducts C]
+  {A B Z A' B' Z' : CochainComplex C ℤ}
+
+/-- Transport the ordinary mapping cocone through a change of coordinates of its source and target. -/
+def congrIso {D D' : CochainComplex C ℤ} (f : D ⟶ Z) (g : D' ⟶ Z') (e : D ≅ D') (w : Z ≅ Z')
+    (sq : f ≫ w.hom = e.hom ≫ g) : mappingCocone f ≅ mappingCocone g := by
+  have invSq : g ≫ w.inv = e.inv ≫ f := by
+    apply (cancel_epi e.hom).mp
+    rw [← Category.assoc, ← sq, Category.assoc, Iso.hom_inv_id, Category.comp_id, Iso.hom_inv_id_assoc]
+  exact
+    { hom := map f g e.hom w.hom sq
+      inv := map g f e.inv w.inv invSq
+      hom_inv_id := by simpa only [map_comp, Iso.hom_inv_id] using map_id f
+      inv_hom_id := by simpa only [map_comp, Iso.inv_hom_id] using map_id g }
+
+/-- Changing the two charts and their overlap preserves the signed restriction cocone. -/
+def signedPairIso (u : A ⟶ Z) (v : B ⟶ Z) (u' : A' ⟶ Z') (v' : B' ⟶ Z')
+    (a : A ≅ A') (b : B ≅ B') (w : Z ≅ Z')
+    (hu : u ≫ w.hom = a.hom ≫ u') (hv : v ≫ w.hom = b.hom ≫ v') :
+    mappingCocone (biprod.desc u (-v)) ≅ mappingCocone (biprod.desc u' (-v')) := by
+  refine congrIso _ _ (biprod.mapIso a b) w ?_
+  apply biprod.hom_ext'
+  · simpa only [biprod.mapIso_hom, biprod.inl_desc_assoc, biprod.inl_map_assoc, biprod.inl_desc] using hu
+  · simpa only [biprod.mapIso_hom, biprod.inr_desc_assoc, biprod.inr_map_assoc, biprod.inr_desc,
+      Preadditive.neg_comp, Preadditive.comp_neg] using congrArg Neg.neg hv
+
+end CycleQ2CechMappingCocone
+
+
+namespace CycleQ2NativeCurveFiber
+
+open CategoryTheory CategoryTheory.Limits CochainComplex HomologicalComplex AlgebraicGeometry
+open CycleQ2LaurentProjectiveLine (line)
+open CycleQ2CechMappingCocone (signedPairIso)
+
+variable {k : Type} [Field k] [CharZero k] {X : Scheme.{0}} [IsIntegral X]
+  (f : X ⟶ line k) [IsFinite f] [IsDominant f]
+local notation "S" => CycleQ2FiniteCurveCover.square k f
+private abbrev CoverComplex (k : Type) [Field k] := CochainComplex (ModuleCat.{0} k) ℤ
+
+/-- Glue two target-cover chart comparisons to the global tensor using the original
+affine curve restrictions and the negative sign on the infinity chart. -/
+def curveTensorCoverIso (L : CoverComplex k) {A B W : CoverComplex k} (u : A ⟶ W) (v : B ⟶ W)
+    (a : tensorObj (affineRow k f (S).X₂) L ≅ A)
+    (b : tensorObj (affineRow k f (S).X₃) L ≅ B)
+    (w : tensorObj (affineRow k f (S).X₁) L ≅ W)
+    (hu : tensorHom (affineRestriction k f (S).f₁₂.le) (𝟙 L) ≫ w.hom = a.hom ≫ u)
+    (hv : tensorHom (affineRestriction k f (S).f₁₃.le) (𝟙 L) ≫ w.hom = b.hom ≫ v) :
+    tensorObj (CycleQ2CurveTensorTrace.curve k f) L ≅ mappingCocone (biprod.desc u (-v)) :=
+  tensorRectangle k f L ≪≫ signedPairIso _ _ u v a b w hu hv
+
+end CycleQ2NativeCurveFiber
+
+
+namespace CycleQ2FiniteOpenComplex
+
+open CategoryTheory CategoryTheory.Limits CochainComplex TopologicalSpace
+
+private def reindexOpen {X : TopCat.{0}} (F : System X) {U V : Opens X} (e : U = V) :
+    F.obj U ≅ F.obj V where
+  hom := F.res e.ge
+  inv := F.res e.le
+  hom_inv_id := (F.res_comp _ _).trans (F.res_id _)
+  inv_hom_id := (F.res_comp _ _).trans (F.res_id _)
+
+/-- Write the two-open complex on the whole space using the stated representatives
+of the two chart opens and their intersection. -/
+def pairAtTopIso {X : TopCat.{0}} (F : System X) (L R A B W : Opens X)
+    (ea : ⊤ ⊓ L = A) (eb : ⊤ ⊓ R = B) (ew : (⊤ ⊓ R) ⊓ L = W) (u : W ≤ A) (v : W ≤ B) :
+    (((Cover.one L).snoc R).assemble F).system.obj ⊤ ≅
+      mappingCocone (biprod.desc (F.res u) (-F.res v)) := by
+  change mappingCocone (biprod.desc (F.res _) (-(F.res _ ≫ 𝟙 _))) ≅ _
+  rw [Category.comp_id]
+  refine CycleQ2CechMappingCocone.signedPairIso _ _ _ _ (reindexOpen F ea) (reindexOpen F eb)
+    (reindexOpen F ew) ?_ ?_
+  · change F.res _ ≫ F.res _ = F.res _ ≫ F.res _
+    exact (F.res_comp _ _).trans (F.res_comp _ _).symm
+  · change F.res _ ≫ F.res _ = F.res _ ≫ F.res _
+    exact (F.res_comp _ _).trans (F.res_comp _ _).symm
+
+end CycleQ2FiniteOpenComplex
+
+namespace CycleQ2FourTargetRectangleCohomology
+
+open CategoryTheory CategoryTheory.Limits CochainComplex AlgebraicGeometry TopologicalSpace
+open CycleQ2LaurentProjectiveLine (line)
+open CycleQ2ProjectiveLineStructure (structureMap)
+open CycleQ2ProductAffineOpen (productOpen)
+open CycleQ2ProductOpenRestrictions (productOpen_mono)
+open CycleQ2FiniteOpenComplex
+
+variable {k : Type} [Field k] {C X : Scheme.{0}} (f : C ⟶ line k)
+  (q : X ⟶ Spec (CommRingCat.of k))
+local notation "p" => f ≫ structureMap k
+local notation "S" => CycleQ2FiniteCurveCover.square k f
+
+/-- Restriction of a geometric target-cover system when only the curve open shrinks. -/
+def onCurveChartRestriction (G : System (show TopCat from (pullback p q : Scheme)))
+    {A A' : C.Opens} (h : A' ≤ A) :
+    G.obj (productOpen p q A ⊤) ⟶ G.obj (productOpen p q A' ⊤) :=
+  G.res (productOpen_mono p q h (le_refl ⊤))
+
+/-- On the full product the outer curve cover is the signed mapping cocone of target-cover
+sections on the two original affine curve charts and their actual overlap. -/
+def outerChartIso [IsIntegral C] (G : System (show TopCat from (pullback p q : Scheme))) :
+    ((curveCover f q).assemble G).system.obj ⊤ ≅ mappingCocone
+      (biprod.desc (onCurveChartRestriction f q G (S).f₁₂.le) (-(onCurveChartRestriction f q G (S).f₁₃.le))) := by
+  refine pairAtTopIso G _ _ _ _ _ ?_ ?_ ?_ _ _
+  · change ⊤ ⊓ _ = _ ⊓ (pullback.snd p q) ⁻¹ᵁ ⊤
+    rw [top_inf_eq, Scheme.Hom.preimage_top, inf_top_eq]
+    rfl
+  · change ⊤ ⊓ _ = _ ⊓ (pullback.snd p q) ⁻¹ᵁ ⊤
+    rw [top_inf_eq, Scheme.Hom.preimage_top, inf_top_eq]
+    rfl
+  · change (⊤ ⊓ _) ⊓ _ = (pullback.fst p q) ⁻¹ᵁ CycleQ2FiniteCurveCover.torus k f ⊓
+      (pullback.snd p q) ⁻¹ᵁ ⊤
+    rw [top_inf_eq, Scheme.Hom.preimage_top, inf_top_eq, CycleQ2FiniteCurveCover.overlap_eq]
+    exact inf_comm _ _
+
+end CycleQ2FourTargetRectangleCohomology
+
+
+namespace CycleQ2FourTargetRectangleCohomology
+
+open CategoryTheory CategoryTheory.Limits CochainComplex HomologicalComplex AlgebraicGeometry TopologicalSpace
+open CycleQ2LaurentProjectiveLine (line)
+open CycleQ2ProjectiveLineStructure (structureMap)
+open CycleQ2FiniteOpenComplex
+
+variable {k : Type} [Field k] [CharZero k] {C X : Scheme.{0}} [IsIntegral C]
+  (f : C ⟶ line k) (q : X ⟶ Spec (CommRingCat.of k)) (r : ℕ)
+  [IsFinite f] [SmoothOfRelativeDimension 1 (f ≫ structureMap k)] [SmoothOfRelativeDimension r q]
+local notation "S" => CycleQ2FiniteCurveCover.square k f
+
+/-- The ordinary de Rham target-cover system, still evaluated on geometric opens of the product. -/
+def geometricTargetCover (v : Fin 4 → X.Opens) :=
+  ((targetCover f q v).assemble (sections (DR f q r))).system
+
+/-- The signed pair of ordinary target-cover complexes on the two curve charts and their overlap. -/
+def geometricCurvePair (v : Fin 4 → X.Opens) :=
+  let G := geometricTargetCover f q r v
+  mappingCocone (biprod.desc (onCurveChartRestriction f q G (S).f₁₂.le)
+    (-(onCurveChartRestriction f q G (S).f₁₃.le)))
+
+/-- The full geometric two-by-four cover is this signed pair before passing to cohomology. -/
+def fullOuterIso (v : Fin 4 → X.Opens) :
+    (complex f q r v).obj ⊤ ≅ geometricCurvePair f q r v :=
+  outerChartIso f q (geometricTargetCover f q r v)
+
+end CycleQ2FourTargetRectangleCohomology
+
+
+namespace CycleQ2NativeMarkedRectangle
+
+open CategoryTheory CategoryTheory.Limits HomologicalComplex AlgebraicGeometry
+open CycleQ2LiteralIncidenceGenericCorrespondence (genericField)
+open CycleQ2GenericSmoothCurveGraph (genericProduct)
+open CycleQ2GenericHodgeModel (nativeCoordinateOpen)
+open CycleQ2NativeWeightedCover (ambientToField)
+open CycleQ2LaurentProjectiveLine (line)
+open CycleQ2ProjectiveLineStructure (structureMap)
+open CycleQ2ProductCoefficients (productBase)
+open CycleQ2SurvivingProductGysin (SupportedClass)
+open CycleQ2FourTargetRectangleCohomology (geometricCurvePair fullOuterIso)
+
+variable {C : Scheme.{0}} [IsIntegral C] (f : C ⟶ line genericField) [IsFinite f]
+  [SmoothOfRelativeDimension 1 (f ≫ structureMap genericField)]
+local notation "p" => f ≫ structureMap genericField
+local notation "P" => productBase p ambientToField
+local instance : SmoothOfRelativeDimension 3 ambientToField := CycleQ2NativeGenericSmooth.ambient_smooth
+local instance : SmoothOfRelativeDimension 4 P := CycleQ2ProductFramedOpen.smooth_product p ambientToField 3
+
+/-- The ordinary image of this supported class on the actual signed pair of geometric chart totals. -/
+def representativeOnCurvePair {Y : Scheme.{0}} (b : Y ⟶ genericProduct p) [IsClosedImmersion b]
+    (Γ : SupportedClass P b) :
+    (geometricCurvePair f ambientToField 3 nativeCoordinateOpen).homology 4 :=
+  (homologyMap (fullOuterIso f ambientToField 3 nativeCoordinateOpen).hom 4) (representative f b Γ)
+
+end CycleQ2NativeMarkedRectangle
+
+
+namespace CycleQ2UnframedAffineRectangle
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace HomologicalComplex
+open CycleQ2IntrinsicDeRhamSheaves (relativeDeRhamInt)
+open CycleQ2ProductCoefficients (productBase)
+open CycleQ2ProductAffineOpen (productOpen)
+open CycleQ2ProductOpenRestrictions (productOpen_mono)
+open CycleQ2EvaluationExtension (comparison comparison_map)
+open CycleQ2UnframedProductChain (native nativeExtend nativeRestriction nativeExtend_natural)
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+
+variable {k : Type} [Field k] [CharZero k] {C X : Scheme.{0}}
+  (p : C ⟶ Spec (CommRingCat.of k)) (q : X ⟶ Spec (CommRingCat.of k)) (r : ℕ)
+  [SmoothOfRelativeDimension 1 p] [SmoothOfRelativeDimension r q]
+  {U U' : C.Opens} {V V' : X.Opens}
+
+local instance : SmoothOfRelativeDimension (1+r) (productBase p q) := CycleQ2ProductFramedOpen.smooth_product p q r
+private abbrev forgetZ (k : Type) [Field k] := (forget₂ (ModuleCat.{0} k) AddCommGrpCat.{0}).mapHomologicalComplex (.up ℤ)
+local notation "E" => ComplexShape.embeddingUpNat
+local notation "D" => relativeDeRhamInt (productBase p q) (1+r)
+
+/-- On any affine rectangle, forgetting the scalars gives the actual integer-indexed
+additive sections that occur in the finite-cover hypercohomology complex. -/
+def sectionIso (hU : IsAffineOpen U) (hV : IsAffineOpen V) :
+    (forgetZ k).obj ((complex p q r hU hV).extend E) ≅
+      CycleQ2RectangularSections.row D (productOpen p q U V) :=
+  (comparison (forget₂ (ModuleCat.{0} k) AddCommGrpCat.{0}) (complex p q r hU hV) E).symm ≪≫
+    ((E).extendFunctor AddCommGrpCat.{0}).mapIso (affineIso p q r hU hV) ≪≫ nativeExtend p q r U V
+
+/-- Simultaneous restriction agrees with the actual sheaf restriction on these integer-indexed sections. -/
+theorem sectionIso_restriction (hU : IsAffineOpen U) (hV : IsAffineOpen V) (hU' : IsAffineOpen U')
+    (hV' : IsAffineOpen V') (h : U' ≤ U) (g : V' ≤ V) :
+    (sectionIso p q r hU hV).hom ≫ CycleQ2RectangularSections.restriction D (productOpen_mono p q h g) =
+      (forgetZ k).map (extendMap (restriction p q r hU hV hU' hV' h g) E) ≫ (sectionIso p q r hU' hV').hom := by
+  let F := (E).extendFunctor AddCommGrpCat.{0}
+  let W := forget₂ (ModuleCat.{0} k) AddCommGrpCat.{0}
+  let e := comparison W (complex p q r hU hV) E
+  let e' := comparison W (complex p q r hU' hV') E
+  let m := restriction p q r hU hV hU' hV' h g
+  have first : CommSq e.hom (F.map ((W.mapHomologicalComplex (.up ℕ)).map m)) ((forgetZ k).map (extendMap m E)) e'.hom :=
+    ⟨(comparison_map W (complex p q r hU hV) m E).symm⟩
+  have middle : CommSq (affineIso p q r hU hV).hom ((W.mapHomologicalComplex (.up ℕ)).map m)
+      (nativeRestriction p q r h g) (affineIso p q r hU' hV').hom := ⟨affineIso_natural p q r hU hV hU' hV' h g⟩
+  have last : CommSq (nativeExtend p q r U V).hom (F.map (nativeRestriction p q r h g))
+      (CycleQ2RectangularSections.restriction D (productOpen_mono p q h g)) (nativeExtend p q r U' V').hom :=
+    ⟨nativeExtend_natural p q r h g⟩
+  exact (first.horiz_inv.horiz_comp ((F.map_commSq middle).horiz_comp last)).w
+
+end CycleQ2UnframedAffineRectangle
+
+namespace CycleQ2FourAffineTargetTotal
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace HomologicalComplex
+open CycleQ2LiteralIncidenceGenericCorrespondence (genericField)
+open CycleQ2ProjectiveLineStructure (structureMap)
+open CycleQ2LaurentProjectiveLine (line)
+open CycleQ2NativeWeightedCover (ambientToField)
+open CycleQ2NativeMarkedRectangle (native_face_affine)
+open CycleQ2GenericHodgeModel (nativeCoordinateOpen)
+open CycleQ2ProductCoefficients (productBase)
+open CycleQ2ProductAffineOpen (productOpen)
+open CycleQ2ProductOpenRestrictions (productOpen_mono)
+open CycleQ2IntrinsicDeRhamSheaves (relativeDeRhamInt)
+
+variable {C : Scheme.{0}} (f : C ⟶ line genericField) [SmoothOfRelativeDimension 1 (f ≫ structureMap genericField)]
+  {A A' : C.Opens}
+local notation "p" => f ≫ structureMap genericField
+local notation "q" => ambientToField
+private abbrev forgetNativeComplex := (forget₂ (ModuleCat.{0} genericField) AddCommGrpCat.{0}).mapHomologicalComplex (.up ℤ)
+local instance : SmoothOfRelativeDimension 3 q := CycleQ2NativeGenericSmooth.ambient_smooth
+local instance : SmoothOfRelativeDimension 4 (productBase p q) := CycleQ2ProductFramedOpen.smooth_product p q 3
+local notation "D" => relativeDeRhamInt (productBase p q) 4
+
+/-- Identify a leaf of the native coefficient-field diagram with the product-open section
+of the very sheaf complex used by the additive Čech representative. -/
+def faceSectionIso (a : IsAffineOpen A) (S : Finset (Fin 4)) (s : S.Nonempty) :
+    forgetNativeComplex.obj ((rectangleFaces f a).obj S s) ≅ CycleQ2RectangularSections.row D (productOpen p q A (S.inf nativeCoordinateOpen)) :=
+  CycleQ2UnframedAffineRectangle.sectionIso p q 3 a (native_face_affine S s)
+
+/-- The identifications on the fifteen genuine section complexes respect the geometric face inclusions. -/
+theorem faceSectionIso_natural (a : IsAffineOpen A) {S T : Finset (Fin 4)} (s : S.Nonempty) (t : T.Nonempty) (g : S ⊆ T) :
+    (faceSectionIso f a S s).hom ≫ CycleQ2RectangularSections.restriction D (productOpen_mono p q (le_refl A) (face_le g)) =
+      forgetNativeComplex.map ((rectangleFaces f a).res s t g) ≫ (faceSectionIso f a T t).hom :=
+  CycleQ2UnframedAffineRectangle.sectionIso_restriction p q 3 a (native_face_affine S s) a (native_face_affine T t) _ _
+
+/-- On a fixed native target face, restriction in the curve factor is the product open's restriction of sheaf sections. -/
+theorem faceSectionIso_curve (a : IsAffineOpen A) (a' : IsAffineOpen A') (h : A' ≤ A) (S : Finset (Fin 4)) (s : S.Nonempty) :
+    (faceSectionIso f a S s).hom ≫ CycleQ2RectangularSections.restriction D
+        (productOpen_mono p q h (le_refl (S.inf nativeCoordinateOpen))) =
+      forgetNativeComplex.map ((curveRestrictionFaces f a a' h).app s) ≫ (faceSectionIso f a' S s).hom :=
+  CycleQ2UnframedAffineRectangle.sectionIso_restriction p q 3 a (native_face_affine S s) a' (native_face_affine S s) h _
+
+end CycleQ2FourAffineTargetTotal
+
+namespace CycleQ2FourAffineTargetTotal
+open CategoryTheory CategoryTheory.Limits HomologicalComplex CochainComplex AlgebraicGeometry
+open CycleQ2LaurentProjectiveLine (line)
+open CycleQ2ProjectiveLineStructure (structureMap)
+open CycleQ2LiteralIncidenceGenericCorrespondence (genericField)
+open CycleQ2FiniteCurveCover (zero_affine infinity_affine torus_affine)
+open CycleQ2NativeCurveFiber (curveTensorCoverIso)
+
+variable {C : Scheme.{0}} [IsIntegral C] (f : C ⟶ line genericField) [IsFinite f]
+  [SmoothOfRelativeDimension 1 (f ≫ structureMap genericField)]
+local notation "S" => CycleQ2FiniteCurveCover.square genericField f
+
+/-- The coefficient-field total of the forty-five native affine rectangles. The three
+curve rows are glued by the difference of the two actual cover restrictions. -/
+def curveRectangleTotal : CochainComplex (ModuleCat.{0} genericField) ℤ :=
+  mappingCocone (biprod.desc
+    ((fourMap (curveRestrictionFaces f (zero_affine genericField f) (torus_affine genericField f) (S).f₁₂.le)).app ∅)
+    (-(fourMap (curveRestrictionFaces f (infinity_affine genericField f) (torus_affine genericField f) (S).f₁₃.le)).app ∅))
+
+/-- The proper curve tensor the full target complex agrees with the native rectangle total. -/
+def curveRectangleTensorIso [IsDominant f] :
+    tensorObj (CycleQ2CurveTensorTrace.curve genericField f) target ≅ curveRectangleTotal f :=
+  curveTensorCoverIso f target _ _ (chartTensorIso f (zero_affine genericField f))
+    (chartTensorIso f (infinity_affine genericField f)) (chartTensorIso f (torus_affine genericField f))
+    (chartTensorIso_restriction f _ _ (S).f₁₂.le) (chartTensorIso_restriction f _ _ (S).f₁₃.le)
+
+/-- The degree-four cohomology identification for the native three-by-fifteen complex. -/
+def curveRectangleH4Iso [IsDominant f] :
+    (tensorObj (CycleQ2CurveTensorTrace.curve genericField f) target).homology 4 ≅
+      (curveRectangleTotal f).homology 4 :=
+  (homologyFunctor (ModuleCat.{0} genericField) (.up ℤ) 4).mapIso (curveRectangleTensorIso f)
+
+end CycleQ2FourAffineTargetTotal
+
+namespace CycleQ2FourAffineTargetTotal
+
+open CategoryTheory CategoryTheory.Limits CochainComplex HomologicalComplex AlgebraicGeometry
+open CycleQ2LaurentProjectiveLine (line)
+open CycleQ2ProjectiveLineStructure (structureMap)
+open CycleQ2LiteralIncidenceGenericCorrespondence (genericField)
+open CycleQ2CurveOnePairing (cylinderInto)
+
+variable {C : Scheme.{0}} [IsIntegral C] (f : C ⟶ line genericField) [IsFinite f] [IsDominant f]
+  [SmoothOfRelativeDimension 1 (f ≫ structureMap genericField)]
+  (z : (CycleQ2NativeCurveTraceComplex.complex genericField f).X 1)
+  (hz : (CycleQ2NativeCurveTraceComplex.complex genericField f).d 1 2 z = 0)
+
+/-- Cup and proper trace by the curve cocycle on the full native rectangle complex. -/
+def curveRectangleCylinder : curveRectangleTotal f ⟶ target⟦(-1 : ℤ)⟧ :=
+  (curveRectangleTensorIso f).inv ≫ cylinderInto genericField f z hz target
+
+private abbrev shiftH3 :=
+  (((homologyFunctor (ModuleCat.{0} genericField) (.up ℤ) 0).shiftIso (-1 : ℤ) 4 3 (by decide)).app target).hom
+
+/-- In total degree four the proper curve action takes values in ordinary degree three on the four target opens. -/
+def curveRectangleCylinderH4 : (curveRectangleTotal f).homology 4 ⟶ target.homology 3 :=
+  homologyMap (curveRectangleCylinder f z hz) 4 ≫ shiftH3
+
+/-- The rectangle action agrees with cup and proper trace on the tensor product in cohomology. -/
+theorem curveRectangleCylinderH4_tensor :
+    (curveRectangleH4Iso f).hom ≫ curveRectangleCylinderH4 f z hz =
+      homologyMap (cylinderInto genericField f z hz target) 4 ≫ shiftH3 := by
+  let H := homologyFunctor (ModuleCat.{0} genericField) (.up ℤ) 4
+  let e := curveRectangleTensorIso f
+  let c := cylinderInto genericField f z hz target
+  change H.map e.hom ≫ H.map (e.inv ≫ c) ≫ _ = H.map c ≫ _
+  erw [← Category.assoc, ← H.map_comp, e.hom_inv_id_assoc]
+
+end CycleQ2FourAffineTargetTotal
