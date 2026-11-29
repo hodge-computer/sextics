@@ -116,6 +116,25 @@ theorem exteriorMap_cup22 (φ : R →+* S) (h : M →ₛₗ[φ] N) (α β : ⋀[
 
 end
 
+section EquationNumerator
+variable {K L A B : Type} [CommRing K] [CommRing L] [CommRing A] [CommRing B]
+  [Algebra K A] [Algebra L B]
+
+/-- The ordered regular numerator of an ambient test on a two-equation chart. -/
+def equationNumerator (f g : A) (ω : Form K A 2) : Form K A 4 :=
+  front 3 (D K A f) (front 2 (D K A g) ω)
+
+/-- Changing the coefficient and chart rings pulls back both conormal factors
+and the test through the same map. -/
+theorem equationNumerator_map (φ : A →+* B) (d : Ω[A⁄K] →ₛₗ[φ] Ω[B⁄L])
+    (hd : ∀ a, d (D K A a) = D L B (φ a)) (f g : A) (ω : Form K A 2) :
+    exteriorMap φ d 4 (equationNumerator f g ω) =
+      equationNumerator (φ f) (φ g) (exteriorMap φ d 2 ω) := by
+  unfold equationNumerator
+  rw [exteriorMap_front, exteriorMap_front, hd, hd]
+
+end EquationNumerator
+
 variable {k R B : Type} [Field k] [CommRing R] [CommRing B] [Algebra k R] [Algebra k B]
     (b : Basis (Fin 4) R Ω[R⁄k]) (φ : R →ₐ[k] B)
 

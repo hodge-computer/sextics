@@ -201,7 +201,7 @@ theorem sexticEdge_relative (i : Fin 4) (k : Fin 3) :
   exact map_oriented_edge (RingHom.id R) d.val (targetIndex i k).val _ _ _ _ _ _
     (fun _ => rfl) (fun _ => rfl) (fun _ => d.property _)
 
-private abbrev sexticSeed : SexticRing →ₐ[ℂ] ℂ :=
+abbrev sexticSeed : SexticRing →ₐ[ℂ] ℂ :=
   seedAlgHom.comp (IsScalarTower.toAlgHom ℂ SexticRing ParameterAlgebra)
 
 theorem rawEquation_seed (i : Fin 4) : map sexticSeed.toRingHom (rawEquation i) = seedF i := by
@@ -225,7 +225,7 @@ variable (b : ℂ[ε] →ₐ[ℂ] U) (i : Fin 4) (k : Fin 3) (g : FixedOverlap i
 
 abbrev timePoint := MarkedDifference.timeMap (b.comp firstOrderMap) (firstOrder_fixesSextic b) i k g
 
-private theorem timePoint_sextic (r : SexticRing) :
+theorem timePoint_sextic (r : SexticRing) :
     timePoint b i k g (algebraMap SexticRing (MarkedDifference.Ring i k) r) =
       algebraMap ℂ U (sexticSeed r) := by
   have h := MarkedDifference.timeMap_scalar (b.comp firstOrderMap) (firstOrder_fixesSextic b) i k g
@@ -241,8 +241,9 @@ theorem timePoint_time :
   (MarkedDifference.timeMap_scalar (b.comp firstOrderMap) (firstOrder_fixesSextic b) i k g _).trans
     (congrArg b firstOrderMap_traceParameter)
 
-def timeForms (n : ℕ) := exteriorMap (timePoint b i k g)
-  (baseChangeWithD sexticSeed _ (timePoint_sextic b i k g)).val n
+abbrev timeDifferential := baseChangeWithD sexticSeed _ (timePoint_sextic b i k g)
+
+def timeForms (n : ℕ) := exteriorMap (timePoint b i k g) (timeDifferential b i k g).val n
 
 /-- Pulling the sextic-relative edge to the actual time fiber gives the
 ordinary fixed-sextic edge on that moving point. -/

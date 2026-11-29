@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Module.LocalizedModule.Basic
 import Proposal.GeometricLocalGysinProjection
 import Proposal.GeometricIncidenceLogarithmicSpecialization
 import Proposal.GeometricMarkedFundamentalClass
@@ -30,6 +31,166 @@ theorem native_product_baseChange (φ : A →ₐ[k] B) (f g : A) (β : Form k (T
       cup22 (cochain (K := l) (φ f) (φ g)) (relativeTwo (l := l) (onOverlap φ f g) β) := by
   rw [← native_baseChange (l := l) φ f g]
   exact exteriorMap_cup22 _ _ _ _
+
+open CycleQ2NativeDoubleLocalization (localizedF localizedG localizedF_val localizedG_val)
+open CycleQ2ExactFrameThreeDeRham (exteriorPullback)
+open CycleQ2LocalGysinProjection (equationNumerator clears_poles)
+
+/-- Dividing the regular numerator by the product of the two chart equations
+in the double localization gives their ordered logarithmic product. -/
+theorem equationNumerator_fraction (f g : A) (ω : Form k A 2) :
+    let j := IsScalarTower.toAlgHom k A (T f g)
+    let u := localizedF (K := k) f g * localizedG (K := k) f g
+    (↑u⁻¹ : T f g) • exteriorPullback j 4 (equationNumerator f g ω) =
+      cup22 (cochain (K := k) f g) (exteriorPullback j 2 ω) := by
+  let F := localizedF (K := k) f g
+  let G := localizedG (K := k) f g
+  let j := IsScalarTower.toAlgHom k A (T f g)
+  have h := clears_poles f g F G (localizedF_val _ _) (localizedG_val _ _) ω
+  change (↑(F * G)⁻¹ : T f g) • exteriorPullback j 4 (equationNumerator f g ω) = _
+  change ((↑(F * G) : T f g) • cup22 (cochain (K := k) f g) (exteriorPullback j 2 ω)) =
+    exteriorPullback j 4 (equationNumerator f g ω) at h
+  rw [← h, smul_smul, Units.inv_mul, one_smul]
+
+end CycleQ2IncidenceLogSpread
+
+namespace CycleQ2IncidenceLogSpread
+section QuotientPullback
+open CycleQ2DoubleGysinCotangent (intersectionRing)
+open CycleQ2WeightedCoordinateExterior (Form)
+open CycleQ2ExactFrameThreeDeRham (onePullback onePullback_d exteriorPullback)
+open CycleQ2GeometricExteriorSheaf (exteriorMap exteriorMap_wedge)
+open CycleQ2LiteralThreefoldChartVolume.Relative (baseChangeWithD)
+open Module KaehlerDifferential
+
+variable {K L A B : Type} [CommRing K] [CommRing L] [Algebra ℂ K] [Algebra ℂ L]
+  [CommRing A] [CommRing B] [Algebra K A] [Algebra L B]
+  (σ : K →ₐ[ℂ] L) (φ : A →+* B) (hφ : ∀ r, φ (algebraMap K A r) = algebraMap L B (σ r))
+  (f g : A) (hf : φ f = 0) (hg : φ g = 0)
+
+/-- Evaluation on any point satisfying both original equations factors through
+their scheme-theoretic intersection. -/
+def intersectionPoint : intersectionRing f g →+* B :=
+  Ideal.Quotient.lift (CycleQ2DoubleGysinCotangent.ideal f g) φ (by
+    have h : CycleQ2DoubleGysinCotangent.ideal f g ≤ RingHom.ker φ := by
+      rw [CycleQ2DoubleGysinCotangent.ideal, Ideal.span_le, Set.pair_subset_iff]
+      exact ⟨hf, hg⟩
+    exact fun x hx => h hx)
+
+include hφ in
+private theorem intersectionPoint_scalar (r : K) :
+    intersectionPoint φ f g hf hg (algebraMap K (intersectionRing f g) r) = algebraMap L B (σ r) :=
+  hφ r
+
+def intersectionForms (n : ℕ) := exteriorMap (intersectionPoint φ f g hf hg)
+  (baseChangeWithD σ _ (intersectionPoint_scalar σ φ hφ f g hf hg)).val n
+
+/-- Pulling a regular form from the equation quotient to the point gives
+the same result as evaluating the ambient form directly. -/
+theorem intersectionForms_restrict (n : ℕ) (ω : Form K A n) :
+    intersectionForms σ φ hφ f g hf hg n (exteriorPullback (Ideal.Quotient.mkₐ K (CycleQ2DoubleGysinCotangent.ideal f g)) n ω) =
+      exteriorMap φ (baseChangeWithD σ φ hφ).val n ω := by
+  let q := Ideal.Quotient.mkₐ K (CycleQ2DoubleGysinCotangent.ideal f g)
+  let ψ := intersectionPoint φ f g hf hg
+  let d := baseChangeWithD σ φ hφ
+  let e := baseChangeWithD σ ψ (intersectionPoint_scalar σ φ hφ f g hf hg)
+  apply (CycleQ2GeometricExteriorSheaf.exteriorMap_composition q.toRingHom ψ φ
+    (onePullback q) e.val d.val (fun _ => rfl) ?_ n ω).symm
+  intro α
+  have h : α ∈ Submodule.span A (Set.range (D K A)) := by
+    rw [KaehlerDifferential.span_range_derivation]
+    trivial
+  induction h using Submodule.span_induction with
+  | mem x hx =>
+    obtain ⟨a, rfl⟩ := hx
+    rw [d.property, onePullback_d, e.property]
+    rfl
+  | zero => simp only [map_zero]
+  | add x y _ _ hx hy => simp only [map_add, hx, hy]
+  | smul r x _ hx => rw [map_smulₛₗ, map_smulₛₗ, map_smulₛₗ, hx]; rfl
+
+variable {E : Type} [CommRing E] [Algebra L E] (j : B →ₐ[L] E)
+  (hf' : j (φ f) = 0) (hg' : j (φ g) = 0)
+
+include hφ in
+private theorem composite_scalar (r : K) :
+    (j.toRingHom.comp φ) (algebraMap K A r) = algebraMap L E (σ r) :=
+  (congrArg j (hφ r)).trans (j.commutes _)
+
+def intersectionAfter (n : ℕ) :=
+  intersectionForms σ (j.toRingHom.comp φ) (composite_scalar σ φ hφ j) f g hf' hg' n
+
+/-- The quotient can also be evaluated after a second point is imposed on
+the specialized chart, provided the composite kills the two equations. -/
+theorem intersectionAfter_restrict (n : ℕ) (ω : Form K A n) :
+    intersectionAfter σ φ hφ f g j hf' hg' n (exteriorPullback (Ideal.Quotient.mkₐ K (CycleQ2DoubleGysinCotangent.ideal f g)) n ω) =
+      exteriorPullback j n (exteriorMap φ (baseChangeWithD σ φ hφ).val n ω) := by
+  unfold intersectionAfter
+  rw [intersectionForms_restrict]
+  let d := baseChangeWithD σ φ hφ
+  let e := baseChangeWithD σ (j.toRingHom.comp φ) (composite_scalar σ φ hφ j)
+  apply CycleQ2GeometricExteriorSheaf.exteriorMap_composition φ j.toRingHom _ d.val
+    (onePullback j) e.val (fun _ => rfl) ?_
+  intro α
+  have h : α ∈ Submodule.span A (Set.range (D K A)) := by
+    rw [KaehlerDifferential.span_range_derivation]
+    trivial
+  induction h using Submodule.span_induction with
+  | mem x hx =>
+    obtain ⟨a,rfl⟩ := hx
+    rw [e.property, d.property, onePullback_d]
+    rfl
+  | zero => simp only [map_zero]
+  | add x y _ _ hx hy => simp only [map_add, hx, hy]
+  | smul a x _ hx => rw [map_smulₛₗ, map_smulₛₗ, map_smulₛₗ, hx]; rfl
+
+end QuotientPullback
+
+/-- A semilinear image detects nonvanishing after localizing at scalars
+whose images are units. -/
+theorem localized_ne_zero_of_image {A B M N : Type} [CommRing A] [CommRing B]
+    [AddCommGroup M] [Module A M] [AddCommGroup N] [Module B N]
+    (S : Submonoid A) (φ : A →+* B) (u : M →ₛₗ[φ] N)
+    (hS : ∀ s : S, IsUnit (φ s)) {m : M} (hm : u m ≠ 0) :
+    LocalizedModule.mkLinearMap S M m ≠ 0 := by
+  intro h
+  obtain ⟨s,hs⟩ := (IsLocalizedModule.eq_zero_iff S (LocalizedModule.mkLinearMap S M)).mp h
+  change (s : A) • m = 0 at hs
+  apply hm
+  apply (hS s).smul_eq_zero.mp
+  rw [← u.map_smulₛₗ, hs, map_zero]
+
+section FirstOrderGerm
+open Module
+open scoped DualNumber
+open CycleQ2DoubleGysinCotangent (intersectionRing)
+open CycleQ2WeightedCoordinateExterior (Form)
+
+variable {P K A B E : Type} [CommRing P] [CommRing K] [Algebra ℂ K] [CommRing A]
+  [Algebra K A] [Algebra P A] [CommRing B] [Algebra ℂ B] [CommRing E] [Algebra ℂ E]
+  (σ : K →ₐ[ℂ] ℂ) (φ : A →+* B) (hφ : ∀ r, φ (algebraMap K A r) = algebraMap ℂ B (σ r))
+  (f g : A) (j : B →ₐ[ℂ] E) (hf : j (φ f) = 0) (hg : j (φ g) = 0)
+  (seed : P →+* ℂ) (jet : P →+* ℂ[ε]) (b : ℂ[ε] →+* B)
+  (hseed : ∀ r, (jet r).fst = seed r) (hpoint : ∀ r, φ (algebraMap P A r) = b (jet r))
+
+include hseed hpoint in
+/-- A nonzero first-order evaluation on the graph survives localization at
+every parameter denominator nonzero at the marked point. -/
+theorem intersectionAfter_germ_ne_zero {n : ℕ} (α : Form K (intersectionRing f g) n)
+    (h : intersectionAfter σ φ hφ f g j hf hg n α ≠ 0) :
+    LocalizedModule.mkLinearMap (((IsUnit.submonoid ℂ).comap seed).map (algebraMap P (intersectionRing f g)))
+      (Form K (intersectionRing f g) n) α ≠ 0 := by
+  refine localized_ne_zero_of_image _ _ (intersectionAfter σ φ hφ f g j hf hg n) ?_ h
+  rintro ⟨x,hx⟩
+  obtain ⟨r,hr,rfl⟩ := hx
+  have hu : IsUnit (jet r) := TrivSqZeroExt.isUnit_iff_isUnit_fst.mpr
+    (by rw [hseed]; exact hr)
+  change IsUnit (j (φ (algebraMap P A r)))
+  rw [hpoint]
+  exact (hu.map b).map j
+
+end FirstOrderGerm
+
 end CycleQ2IncidenceLogSpread
 
 namespace CycleQ2IncidenceSymbolDomain
@@ -138,7 +299,6 @@ abbrev overlap := CycleQ2NativeDoubleLocalization.T (F i) (G t i p)
 private abbrev fixedH := algebraMap (T i) (P i) (cubicOnT i)
 abbrev cubicConormalTest (β : Ω[P i⁄ℂ]) : Form ℂ (P i) 2 :=
   exteriorPower.ιMulti (P i) 2 ![D ℂ (P i) (fixedH i),β]
-
 
 open CycleQ2IncidenceSymbolDomain (eqn toMarked universalSymbol)
 open CycleQ2IncidenceSymbolFiber (H G) in
@@ -698,6 +858,92 @@ theorem sexticEdge_dualPair :
   exact DFunLike.congr_fun (CycleQ2LiteralThreefoldPairMotion.exterior_pullTwo
     (R := Pair i k) (S := DualPair i k)) (nativeEdge i k)
 
+open CycleQ2IncidenceTimeCurve (SexticRing)
+open CycleQ2LiteralThreefoldLiftDifference
+open CycleQ2LocalGysinProjection (equationNumerator equationNumerator_map)
+attribute [local instance] sexticOverlapAlgebra
+
+/-- The original incidence equation on the common open of the two chart lifts. -/
+abbrev overlapEquation (w : CycleQ2IncidenceSymbolFiber.P) : MarkedDifference.Ring i k :=
+  MarkedDifference.sourceRestrictionAlg i k (MarkedSpread.familyBasePoint i w)
+
+/-- The four-form before specialization, relative to the varying sextic. -/
+def familyNumerator : Form SexticRing (MarkedDifference.Ring i k) 4 :=
+  equationNumerator (overlapEquation i k (H i)) (overlapEquation i k (G t i p)) (sexticEdge i k)
+
+theorem familyNumerator_fraction :
+    let f := overlapEquation i k (H i)
+    let g := overlapEquation i k (G t i p)
+    let j := IsScalarTower.toAlgHom SexticRing (MarkedDifference.Ring i k) (CycleQ2NativeDoubleLocalization.T f g)
+    let u := localizedF (K := SexticRing) f g * localizedG (K := SexticRing) f g
+    (↑u⁻¹ : CycleQ2NativeDoubleLocalization.T f g) • exteriorPullback j 4 (familyNumerator t i k p) =
+      cup22 (cochain (K := SexticRing) f g) (exteriorPullback j 2 (sexticEdge i k)) :=
+  CycleQ2IncidenceLogSpread.equationNumerator_fraction _ _ _
+
+/-- Specialize the four-form as a single section, including both normal factors. -/
+theorem familyNumerator_time :
+    timeForms (overlapTimeScalar i k) i k (fixedToDual i k) 4 (familyNumerator t i k p) =
+      equationNumerator (cubic i k) (row t i k p) (testEdge i k) := by
+  let b := overlapTimeScalar i k
+  let g := fixedToDual i k
+  let d := timeDifferential b i k g
+  refine (equationNumerator_map (timePoint b i k g) d.val d.property _ _ (sexticEdge i k)).trans ?_
+  change equationNumerator
+    (timePoint b i k g (overlapEquation i k (H i)))
+    (timePoint b i k g (overlapEquation i k (G t i p)))
+    (timeForms b i k g 2 (sexticEdge i k)) = _
+  rw [(movingOverlap_graphEquations t i k p).1, (movingOverlap_graphEquations t i k p).2,
+    sexticEdge_dualPair]
+
+/-- The class of the specialized family numerator, with its original two poles,
+is the intrinsic Gysin class of the marked graph on this overlap. -/
+theorem familyNumerator_markedClass :
+    let f := cubic i k
+    let g := row t i k p
+    let j := IsScalarTower.toAlgHom ℂ (DualPair i k) (PoleRing t i k p)
+    let u := localizedF (K := ℂ) f g * localizedG (K := ℂ) f g
+    (CycleQ2DoubleGysinOneForms.singleImages (K := ℂ) f g 4).mkQ
+      ((↑u⁻¹ : PoleRing t i k p) • exteriorPullback j 4
+        (timeForms (overlapTimeScalar i k) i k (fixedToDual i k) 4 (familyNumerator t i k p))) =
+      intrinsicGysinEdge t i k p := by
+  dsimp only
+  rw [familyNumerator_time, CycleQ2IncidenceLogSpread.equationNumerator_fraction,
+    ← poleSymbol_eq, ← intrinsicGysinEdge_eq]
+
+/-- Restrict the varying two-form to the common graph where the original
+incidence cubic and row both vanish. -/
+abbrev familyGraphRing := CycleQ2DoubleGysinCotangent.intersectionRing
+  (overlapEquation i k (H i)) (overlapEquation i k (G t i p))
+
+def familyGraphEdge : Form SexticRing (familyGraphRing t i k p) 2 :=
+  exteriorPullback (Ideal.Quotient.mkₐ SexticRing
+    (CycleQ2DoubleGysinCotangent.ideal (overlapEquation i k (H i)) (overlapEquation i k (G t i p)))) 2
+    (sexticEdge i k)
+
+private abbrev markedTime := timePoint (overlapTimeScalar i k) i k (fixedToDual i k)
+
+private theorem markedThick_zero :
+    thickEvaluation t i k (markedTime i k (overlapEquation i k (H i))) = 0 ∧
+    thickEvaluation t i k (markedTime i k (overlapEquation i k (G t i p))) = 0 := by
+  rw [(movingOverlap_graphEquations t i k p).1, (movingOverlap_graphEquations t i k p).2]
+  exact thick_pair_equations t i k p
+
+/-- The actual first-order thickening evaluates ordinary forms on the
+two-equation quotient over the sextic coefficient ring. -/
+abbrev familyGraphToThickForms (n : ℕ) :=
+  CycleQ2IncidenceLogSpread.intersectionAfter sexticSeed (markedTime i k)
+    (timePoint_sextic (overlapTimeScalar i k) i k (fixedToDual i k))
+    (overlapEquation i k (H i)) (overlapEquation i k (G t i p)) (thickEvaluation t i k)
+    (markedThick_zero t i k p).1 (markedThick_zero t i k p).2 n
+
+theorem familyGraphEdge_thick :
+    familyGraphToThickForms t i k p 2 (familyGraphEdge t i k p) =
+      exteriorPullback (thickEvaluation t i k) 2 (testEdge i k) := by
+  refine (CycleQ2IncidenceLogSpread.intersectionAfter_restrict sexticSeed (markedTime i k)
+    (timePoint_sextic (overlapTimeScalar i k) i k (fixedToDual i k))
+    _ _ (thickEvaluation t i k) (markedThick_zero t i k p).1 (markedThick_zero t i k p).2 2 (sexticEdge i k)).trans ?_
+  exact congrArg (exteriorPullback (thickEvaluation t i k) 2) (sexticEdge_dualPair i k)
+
 abbrev movingEdgeOnGraph := (exteriorPullback (graphQuotientMap t i k p) 2).toAddMonoidHom.comp
   (timeForms (overlapTimeScalar i k) i k (fixedToDual i k) 2).toAddMonoidHom
 
@@ -720,6 +966,60 @@ def movingCoefficient (ht : AlgebraicIndependent ℚ t) :=
 theorem movingCoefficient_eq (ht : AlgebraicIndependent ℚ t) :
     movingCoefficient t i k ht = nativeCoefficient t i k ht :=
   congrArg (curveCoefficient (velocity t i k ht)) (sexticEdge_dualPair i k)
+
+/-- Contracting the specialized regular four-form leaves both ordered
+conormals and the coefficient measured on the marked curve. -/
+theorem familyNumerator_contraction (ht : AlgebraicIndependent ℚ t) :
+    let C := APair t i k
+    let j := alongCurve (R := DualPair i k) (C := C)
+    let w := velocity t i k ht
+    interior 3 (ambientVelocity w) (exteriorMap (algebraMap (DualPair i k) C) j 4
+      (timeForms (overlapTimeScalar i k) i k (fixedToDual i k) 4 (familyNumerator t i k p))) =
+        front 2 (j (D ℂ (DualPair i k) (cubic i k))) (front 1 (j (D ℂ (DualPair i k) (row t i k p)))
+          ((exteriorPower.oneEquiv C _).symm (movingCoefficient t i k ht))) := by
+  dsimp only
+  rw [familyNumerator_time, movingCoefficient_eq]
+  apply factor_contraction
+  · change pairVelocity t ht i k (thickEvaluation t i k (cubic i k)) = 0
+    rw [(thick_pair_equations t i k p).1, map_zero]
+  · change pairVelocity t ht i k (thickEvaluation t i k (row t i k p)) = 0
+    rw [(thick_pair_equations t i k p).2, map_zero]
+
+/-- The signed Čech coefficient can be read on the actual varying graph.
+First evaluate its regular edge on the thickening, then contract there. -/
+theorem familyGraphEdge_coefficient (ht : AlgebraicIndependent ℚ t) :
+    contractRestrict (pairVelocity t ht i k) (familyGraphToThickForms t i k p 2 (familyGraphEdge t i k p)) =
+      toCurveForm (movingCoefficient t i k ht) := by
+  rw [familyGraphEdge_thick, movingCoefficient_eq]
+  change contractRestrict (pairVelocity t ht i k)
+    (CycleQ2ExteriorSectionNaturality.exteriorDifferentialMap
+      (IsScalarTower.toAlgHom ℂ (DualPair i k) (BPair t i k)) 2 (testEdge i k)) = _
+  rw [CycleQ2LiteralThreefoldPairMotion.exterior_pullTwo, contract_pullTwo]
+  exact (coefficient_projects (velocity t i k ht) (testEdge i k)).symm
+
+open CycleQ2IncidenceEtaleParameter (ParameterAlgebra seedMap)
+open CycleQ2IncidenceFirstOrder (firstOrderMap firstOrderMap_fst)
+
+/-- Denominators from coefficient opens containing the marked incidence point. -/
+abbrev markedGraphDenominators : Submonoid (familyGraphRing t i k p) :=
+  ((IsUnit.submonoid ℂ).comap seedMap).map (algebraMap ParameterAlgebra (familyGraphRing t i k p))
+
+def familyGraphEdgeAtSeed :=
+  LocalizedModule.mkLinearMap (markedGraphDenominators t i k p)
+    (Form SexticRing (familyGraphRing t i k p) 2) (familyGraphEdge t i k p)
+
+theorem familyGraphEdgeAtSeed_ne_zero (ht : AlgebraicIndependent ℚ t)
+    (h : toCurveForm (movingCoefficient t i k ht) ≠ 0) : familyGraphEdgeAtSeed t i k p ≠ 0 := by
+  refine CycleQ2IncidenceLogSpread.intersectionAfter_germ_ne_zero sexticSeed (markedTime i k)
+    (timePoint_sextic (overlapTimeScalar i k) i k (fixedToDual i k)) _ _ (thickEvaluation t i k)
+    (markedThick_zero t i k p).1 (markedThick_zero t i k p).2 seedMap firstOrderMap.toRingHom
+    (overlapTimeScalar i k).toRingHom firstOrderMap_fst
+    (MarkedDifference.timeMap_scalar ((overlapTimeScalar i k).comp firstOrderMap)
+      (MarkedSpread.firstOrder_fixesSextic (overlapTimeScalar i k)) i k (fixedToDual i k)) _ ?_
+  intro hz
+  apply h
+  rw [← familyGraphEdge_coefficient t i k p ht]
+  exact (congrArg (contractRestrict (pairVelocity t ht i k)) hz).trans (map_zero _)
 
 end FixedSexticTime
 
@@ -869,7 +1169,6 @@ theorem numerator_cochain_eq : numeratorCochain t V hV ht = nativeTest t V hV ht
         exact (oneCocycle_diagonal (evaluatedTest t ht V hV) (evaluatedTest_closed t ht V hV) a W ha).symm
       exact diagonal _ _ (le_antisymm (le_of_not_gt h') (le_of_not_gt h)) _ _
 
-
 theorem numerator_closed : IsOneCocycle (curveForms t) (vertexOpen t) (numeratorCochain t V hV ht) :=
   (numerator_cochain_eq t V hV ht).symm ▸ nativeTest_closed t V hV ht
 
@@ -886,6 +1185,29 @@ theorem numerator_trace_ne_zero (hreg : ∀ i, CycleQ2SeedSectionAffineInjective
   rw [numerator_class,map_neg]
   exact neg_ne_zero.mpr (differentialTrace_curveClass_ne_zero t hreg)
 
+include V hV ht in
+/-- The marked trace detects one chart pair on which every choice of
+equation row has nonzero graph edge after localization at the marked
+parameter point. -/
+theorem exists_nonzero_familyGraphEdgeAtSeed (hreg : ∀ i, CycleQ2SeedSectionAffineInjective.ChartRegular t i) :
+    ∃ (i : Fin 4) (k : Fin 3), ∀ p : CycleQ2SegreCech.Chart, familyGraphEdgeAtSeed t i k p ≠ 0 := by
+  classical
+  have someCoefficient : ∃ (i : Fin 4) (k : Fin 3), toCurveForm (movingCoefficient t i k ht) ≠ 0 := by
+    by_contra! h
+    have hz : numeratorCochain t V hV ht = 0 := by
+      funext u v
+      dsimp only [numeratorCochain]
+      split_ifs <;> simp [coefficientOn, h]
+    let Z := CycleQ2FiniteCechOneAdditivity.oneCocycles (F := curveForms t) (vertexOpen t)
+    have hcycle : (⟨numeratorCochain t V hV ht, numerator_closed t V hV ht⟩ : Z) = 0 :=
+      Subtype.ext hz
+    let c := CycleQ2FiniteCechOneAdditivity.cechOneClassHom (F := curveForms t)
+      (vertexOpen t) (vertexOpen_cover t)
+    apply numerator_trace_ne_zero t V hV ht hreg
+    change differentialTrace t hreg (c ⟨numeratorCochain t V hV ht, numerator_closed t V hV ht⟩) = 0
+    rw [hcycle, map_zero, map_zero]
+  obtain ⟨i,k,h⟩ := someCoefficient
+  exact ⟨i,k,fun p => familyGraphEdgeAtSeed_ne_zero t i k p ht h⟩
 
 open CategoryTheory.Limits CycleQ2LiteralIncidenceRelativeSpread
   CycleQ2LiteralIncidenceNormalizedSlice CycleQ2LiteralIncidenceRelativeCompletion
@@ -934,4 +1256,7 @@ end CycleQ2MarkedGysinNumerator
 #print axioms CycleQ2IncidenceSymbolDomain.common_test_product
 #print axioms CycleQ2MarkedGysinNumerator.ProjectiveEdge.relativeEdgeGysin_contraction
 
+#print axioms CycleQ2MarkedGysinNumerator.ProjectiveEdge.familyNumerator_markedClass
 #print axioms CycleQ2MarkedGysinNumerator.ProjectiveEdge.movingEdgeOnGraph_gysin
+
+#print axioms CycleQ2MarkedGysinNumerator.ProjectiveEdge.exists_nonzero_familyGraphEdgeAtSeed
