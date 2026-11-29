@@ -227,7 +227,7 @@ private theorem vertexSection_eq (v : TotalTwo) {i j : Fin 4} (e : i = j)
   cases e
   rfl
 
-private theorem edge_boundary (v : TotalTwo) (i j : Fin 4) (hij : i < j)
+theorem edge_boundary (v : TotalTwo) (i j : Fin 4) (hij : i < j)
     (W : Threefold.Opens) (hi : W ≤ fixedOpen i) (hj : W ≤ fixedOpen j) :
     edge (edgeBoundary v) i j hij W (le_inf hi hj) =
       res HodgeSheaf hj (vertexSection v j) - res HodgeSheaf hi (vertexSection v i) := by
