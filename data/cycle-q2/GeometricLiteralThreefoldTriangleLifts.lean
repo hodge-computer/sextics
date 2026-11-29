@@ -126,6 +126,10 @@ end Endpoints
 
 namespace MarkedTriangle
 
+set_option maxHeartbeats 2500000
+set_option synthInstance.maxHeartbeats 200000
+set_option maxRecDepth 5000
+
 open MvPolynomial CycleQ2LiteralThreefoldLiftDifference
   CycleQ2LiteralThreefoldChartLift.MarkedSpread
 open CycleQ2LiteralThreefoldTangentCoordinates (difference difference_change)
@@ -217,10 +221,10 @@ theorem sourceInverse_mul (i : Fin 4) (k : Fin 3) :
 theorem source_X (i : Fin 4) (k : Fin 3) (a : Index) :
     MarkedDifference.source i k (X a) = normalizedCoordinates i k
       (fun b => dualMap (sourceRestriction i k) (familyTaylor i (X b))) (sourceInverse i k) a := by
-  change dualMap (algebraMap (MarkedDifference.localizedSource i k) (MarkedDifference.Ring i k))
-    (aeval (MarkedOverlap.coordinates i k) (X a : ChartPolynomial ParameterAlgebra)) = _
-  rw [aeval_X]
-  exact normalizedCoordinates_map i k _ _ _ a
+  let g := algebraMap (MarkedDifference.localizedSource i k) (MarkedDifference.Ring i k)
+  have h := congrArg (dualMap g)
+    (CommonChart.coordinateTaylor_X (K := ParameterAlgebra) (MarkedOverlap.coordinates i k) a)
+  exact h.trans (normalizedCoordinates_map i k _ _ g a)
 
 /-- Both canonical overlap rings are restricted over the same middle chart.
 Their affine pushout imposes agreement on that entire chart and retains the
@@ -343,8 +347,23 @@ theorem long_source {V : Type} [CommRing V] (i : Fin 4) (k m n : Fin 3)
       dualMap p u = dualMap p u * (w * x (some n)) := by rw [hw, mul_one]
       _ = w * (dualMap p u * x (some n)) := by ring
       _ = w := by rw [hpu, mul_one]
-  rw [congrFun he a, map_changedCoordinate, hl, funext hx, heq, source_X, normalizedCoordinates_map]
-  rfl
+  let z := fun b : Index => dualMap (sourceRestriction i n) (familyTaylor i (X b))
+  calc
+    _ = dualMap p (changedCoordinate i ((i.succAbove k).succAbove m) (original i k m) u a) :=
+      congrArg (dualMap p) (congrFun he a)
+    _ = changedCoordinate i ((i.succAbove k).succAbove m)
+        (fun b => dualMap p (original i k m b)) (dualMap p u) a :=
+      map_changedCoordinate (dualMap p) i _ _ _ a
+    _ = changedCoordinate i ((i.succAbove k).succAbove m) x (dualMap p u) a :=
+      congrArg (fun y => changedCoordinate i ((i.succAbove k).succAbove m) y (dualMap p u) a) (funext hx)
+    _ = changedCoordinate i ((i.succAbove k).succAbove m) x w a :=
+      congrArg (fun t => changedCoordinate i ((i.succAbove k).succAbove m) x t a) heq
+    _ = changedCoordinate i (i.succAbove n) x w a :=
+      congrArg (fun j => changedCoordinate i j x w a) hl
+    _ = dualMap q (normalizedCoordinates i n z (sourceInverse i n) a) :=
+      (normalizedCoordinates_map i n z (sourceInverse i n) q a).symm
+    _ = _ := congrArg (dualMap q) (source_X i n a).symm
+
 
 /-- After matching the two endpoint chart restrictions, all three terms
 are the original pairwise relative tangent coefficients in the last chart. -/
@@ -382,8 +401,13 @@ abbrev lastChart (i : Fin 4) (k m n : Fin 3) (hl : (i.succAbove k).succAbove m =
 
 /-- All three native localized pair rings with their three endpoint charts
 matched, representing the simultaneous intersection. -/
-abbrev FullRing (i : Fin 4) (k m n : Fin 3) (hl : (i.succAbove k).succAbove m = i.succAbove n) :=
+def FullRing (i : Fin 4) (k m n : Fin 3) (hl : (i.succAbove k).succAbove m = i.succAbove n) :=
   Endpoints.Ring (firstChart i k m) (sourceRestriction i n) (lastChart i k m n hl) (MarkedDifference.targetRestriction i n)
+
+instance fullRingCommRing (i : Fin 4) (k m n : Fin 3) (hl : (i.succAbove k).succAbove m = i.succAbove n) :
+    CommRing (FullRing i k m n hl) := by
+  unfold FullRing
+  infer_instance
 
 abbrev shortEdges (i : Fin 4) (k m n : Fin 3) (hl : (i.succAbove k).succAbove m = i.succAbove n) :
     Ring i k m →+* FullRing i k m n hl :=
@@ -430,7 +454,7 @@ def rightAlg (i : Fin 4) (k m : Fin 3) : MarkedDifference.Ring (i.succAbove k) m
     let t := algebraMap ParameterAlgebra (FamilyChart (i.succAbove k)) c
     calc
       _ = right i k m (sourceRestriction (i.succAbove k) m t) :=
-        congrArg (right i k m) ((MarkedDifference.sourceRestrictionAlg _ m).commutes c).symm
+        congrArg (right i k m) ((MarkedDifference.sourceRestrictionAlg (i.succAbove k) m).commutes c).symm
       _ = left i k m (MarkedDifference.targetRestriction i k t) := (RingPush.common _ _ t).symm
       _ = _ := congrArg (left i k m) ((MarkedDifference.targetRestrictionAlg i k).commutes c)
 
@@ -448,16 +472,27 @@ theorem source_agreement (i : Fin 4) (k m n : Fin 3) (hl : (i.succAbove k).succA
     (shortEdges i k m n hl).comp (firstChart i k m) = (longEdge i k m n hl).comp (sourceRestriction i n) :=
   Endpoints.source (firstChart i k m) (sourceRestriction i n) (lastChart i k m n hl) (MarkedDifference.targetRestriction i n)
 
+private theorem sourceAlg_apply (i : Fin 4) (k : Fin 3) (a : FamilyChart i) :
+    MarkedDifference.sourceRestrictionAlg i k a = sourceRestriction i k a := rfl
+
+private theorem targetAlg_apply (i : Fin 4) (k : Fin 3) (a : FamilyChart (i.succAbove k)) :
+    MarkedDifference.targetRestrictionAlg i k a = MarkedDifference.targetRestriction i k a := rfl
+
+private theorem source_scalar (i : Fin 4) (k : Fin 3) (c : ParameterAlgebra) :
+    sourceRestriction i k (algebraMap ParameterAlgebra (FamilyChart i) c) =
+      algebraMap ParameterAlgebra (MarkedDifference.Ring i k) c :=
+  (sourceAlg_apply i k _).symm.trans ((MarkedDifference.sourceRestrictionAlg i k).commutes c)
+
+private theorem scalar_full (i : Fin 4) (k m n : Fin 3) (hl : (i.succAbove k).succAbove m = i.succAbove n) (c : ParameterAlgebra) :
+    algebraMap ParameterAlgebra (FullRing i k m n hl) c =
+      shortEdges i k m n hl (left i k m (algebraMap ParameterAlgebra (MarkedDifference.Ring i k) c)) := rfl
+
 def longEdgeAlg (i : Fin 4) (k m n : Fin 3) (hl : (i.succAbove k).succAbove m = i.succAbove n) :
     MarkedDifference.Ring i n →ₐ[ParameterAlgebra] FullRing i k m n hl where
   toRingHom := longEdge i k m n hl
   commutes' c := by
-    let t := algebraMap ParameterAlgebra (FamilyChart i) c
-    calc
-      _ = longEdge i k m n hl (sourceRestriction i n t) :=
-        congrArg (longEdge i k m n hl) ((MarkedDifference.sourceRestrictionAlg i n).commutes c).symm
-      _ = shortEdges i k m n hl (firstChart i k m t) := (RingHom.congr_fun (source_agreement i k m n hl) t).symm
-      _ = _ := congrArg ((shortEdges i k m n hl).comp (left i k m)) ((MarkedDifference.sourceRestrictionAlg i k).commutes c)
+    rw [scalar_full, ← source_scalar i n, ← source_scalar i k]
+    exact (RingHom.congr_fun (source_agreement i k m n hl) (algebraMap ParameterAlgebra (FamilyChart i) c)).symm
 
 theorem middle_agreement (i : Fin 4) (k m : Fin 3) :
     (left i k m).comp (MarkedDifference.targetRestriction i k) = (right i k m).comp (sourceRestriction (i.succAbove k) m) :=
@@ -481,11 +516,13 @@ theorem full_middle (i : Fin 4) (k m n : Fin 3) (hl : (i.succAbove k).succAbove 
     (a : FamilyChart (i.succAbove k)) :
     firstEdgeAlg i k m n hl (MarkedDifference.targetRestrictionAlg i k a) =
       middleEdgeAlg i k m n hl (MarkedDifference.sourceRestrictionAlg (i.succAbove k) m a) :=
-  congrArg (shortEdges i k m n hl) (RingHom.congr_fun (middle_agreement i k m) a)
+  by
+    simp only [firstEdgeAlg, middleEdgeAlg, AlgHom.comp_apply, sourceAlg_apply, targetAlg_apply]
+    exact congrArg (shortEdges i k m n hl) (RingHom.congr_fun (middle_agreement i k m) a)
 
 theorem full_last (i : Fin 4) (k m n : Fin 3) (hl : (i.succAbove k).succAbove m = i.succAbove n)
     (a : FamilyChart (i.succAbove n)) :
-    middleEdgeAlg i k m n hl (MarkedDifference.targetRestrictionAlg _ m (castChart hl.symm a)) =
+    middleEdgeAlg i k m n hl (MarkedDifference.targetRestrictionAlg (i.succAbove k) m (castChart hl.symm a)) =
       longEdgeAlg i k m n hl (MarkedDifference.targetRestrictionAlg i n a) :=
   RingHom.congr_fun (target_agreement i k m n hl) a
 
