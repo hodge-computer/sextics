@@ -4588,3 +4588,171 @@ theorem curveRectangleCylinderH4_tensor :
   erw [← Category.assoc, ← H.map_comp, e.hom_inv_id_assoc]
 
 end CycleQ2FourAffineTargetTotal
+
+noncomputable section
+namespace CycleQ2CechMappingCocone
+open CategoryTheory CategoryTheory.Limits HomologicalComplex CochainComplex
+open CochainComplex.HomComplex
+variable {C D : Type*} [Category* C] [Category* D] [Preadditive C] [Preadditive D]
+  [HasBinaryBiproducts C] [HasBinaryBiproducts D]
+variable (H : C ⥤ D) [H.Additive]
+variable {A B A' B' : CochainComplex C ℤ}
+
+def additiveCoconeIso (f : A ⟶ B) :
+    (H.mapHomologicalComplex (ComplexShape.up ℤ)).obj (mappingCocone f) ≅ mappingCocone ((H.mapHomologicalComplex (ComplexShape.up ℤ)).map f) :=
+  ((H.mapHomologicalComplex (ComplexShape.up ℤ)).commShiftIso (-1 : ℤ)).app (mappingCone f) ≪≫
+    (CategoryTheory.shiftFunctor _ (-1 : ℤ)).mapIso (mappingCone.mapHomologicalComplexIso f H)
+
+private theorem mappedCone_inl (f : A ⟶ B) (n m : ℤ) (h : n + 1 = m) :
+    H.map ((mappingCone.inl f).v m n (by omega)) ≫
+      (mappingCone.mapHomologicalComplexIso f H).hom.f n = (mappingCone.inl ((H.mapHomologicalComplex (ComplexShape.up ℤ)).map f)).v m n (by omega) := by
+  change _ ≫ (mappingCone.mapHomologicalComplexXIso f H n).hom = _
+  rw [mappingCone.mapHomologicalComplexXIso_eq f H n m h, mappingCone.mapHomologicalComplexXIso'_hom]
+  simp [Preadditive.comp_add, ← H.map_comp_assoc]
+
+@[reassoc] theorem additiveCoconeIso_inl (f : A ⟶ B) (n : ℤ) :
+    H.map ((mappingCocone.inl f).v n n (add_zero n)) ≫ (additiveCoconeIso H f).hom.f n =
+      (mappingCocone.inl ((H.mapHomologicalComplex (ComplexShape.up ℤ)).map f)).v n n (add_zero n) := by
+  simp only [additiveCoconeIso, Iso.trans_hom, HomologicalComplex.comp_f,
+    Functor.mapIso_hom, shiftFunctor_map_f', mappingCocone.inl,
+    Cochain.rightShift_v (n := -1) _ (-1) 0 (zero_add _) n n (add_zero n) (n + -1) rfl,
+    shiftFunctorObjXIso, HomologicalComplex.XIsoOfEq_rfl, Iso.refl_inv, Category.comp_id]
+  have hh : (((H.mapHomologicalComplex (ComplexShape.up ℤ)).commShiftIso (-1 : ℤ)).app
+      (mappingCone f)).hom.f n = 𝟙 _ := rfl
+  rw [hh]
+  erw [Category.id_comp]
+  exact mappedCone_inl H f (n + -1) n (by omega)
+
+/-- Applying an additive functor preserves the augmentation with zero
+overlap primitive, with its original sign. -/
+theorem additiveCoconeIso_zeroLift {X : CochainComplex C ℤ} (u : X ⟶ A) (f : A ⟶ B)
+    (h : u ≫ f = 0) :
+    let F := H.mapHomologicalComplex (ComplexShape.up ℤ)
+    F.map (zeroLift u f h) ≫ (additiveCoconeIso H f).hom =
+      zeroLift (F.map u) (F.map f) (by rw [← Functor.map_comp, h, Functor.map_zero]) := by
+  dsimp only
+  ext n
+  change H.map ((zeroLift u f h).f n) ≫ _ = _
+  rw [zeroLift_f, H.map_comp, Category.assoc, additiveCoconeIso_inl, zeroLift_f]
+  rfl
+
+local notation "HC" => (H.mapHomologicalComplex (ComplexShape.up ℤ))
+variable (f : A ⟶ B) (g : A' ⟶ B') (a : A ⟶ A') (b : B ⟶ B') (w : f ≫ b = a ≫ g)
+private theorem coneMap_left (n m : ℤ) (h : n + 1 = m) :
+    (mappingCone.inl f).v m n (by omega) ≫ (mappingCone.map f g a b w).f n =
+      a.f m ≫ (mappingCone.inl g).v m n (by omega) := by
+  simp only [mappingCone.map, mappingCone.inl_v_desc_f, Cochain.zero_cochain_comp_v, Cochain.ofHom_v]
+
+private theorem coneMap_right (n : ℤ) :
+    (mappingCone.inr f).f n ≫ (mappingCone.map f g a b w).f n =
+      b.f n ≫ (mappingCone.inr g).f n := by
+  simp [mappingCone.map]
+
+private theorem coneIso_natural_f (n : ℤ) :
+    H.map ((mappingCone.map f g a b w).f n) ≫ (mappingCone.mapHomologicalComplexIso g H).hom.f n =
+      (mappingCone.mapHomologicalComplexIso f H).hom.f n ≫
+        (mappingCone.map ((HC).map f) ((HC).map g) ((HC).map a) ((HC).map b)
+          (by rw [← Functor.map_comp, ← Functor.map_comp,w])).f n := by
+  let e := mappingCone.mapHomologicalComplexXIso f H n
+  have hl : (mappingCone.inl ((HC).map f)).v (n+1) n (by omega) ≫ e.inv =
+      H.map ((mappingCone.inl f).v (n+1) n (by omega)) := by
+    rw [Iso.comp_inv_eq]
+    change _ = _ ≫ (mappingCone.mapHomologicalComplexXIso f H n).hom
+    rw [mappingCone.mapHomologicalComplexXIso_eq f H n (n+1) rfl, mappingCone.mapHomologicalComplexXIso'_hom]
+    simp [Preadditive.comp_add, ← H.map_comp_assoc]
+  have hr : (mappingCone.inr ((HC).map f)).f n ≫ e.inv = H.map ((mappingCone.inr f).f n) := by
+    rw [Iso.comp_inv_eq]
+    exact (HomologicalComplex.congr_hom (mappingCone.map_inr f H) n).symm
+  apply (cancel_epi e.inv).mp
+  apply mappingCone.ext_from ((HC).map f) (n+1) n rfl
+  · simp only [← Category.assoc, hl]
+    rw [← H.map_comp, coneMap_left f g a b w n (n+1) rfl, H.map_comp, Category.assoc]
+    have hg := mappedCone_inl H g n (n+1) rfl
+    rw [hg]
+    rw [Iso.comp_inv_eq] at hl
+    exact (coneMap_left ((HC).map f) ((HC).map g) ((HC).map a) ((HC).map b) _ n (n+1) rfl).symm.trans
+      (congrArg (· ≫ _) hl)
+  · simp only [← Category.assoc, hr]
+    rw [← H.map_comp, coneMap_right f g a b w n, H.map_comp, Category.assoc]
+    have hg := HomologicalComplex.congr_hom (mappingCone.map_inr g H) n
+    change H.map _ ≫ (mappingCone.mapHomologicalComplexIso g H).hom.f n = _ at hg
+    rw [hg]
+    rw [Iso.comp_inv_eq] at hr
+    exact (coneMap_right ((HC).map f) ((HC).map g) ((HC).map a) ((HC).map b) _ n).symm.trans (congrArg (· ≫ _) hr)
+
+private theorem coconeIso_component (n : ℤ) :
+    (additiveCoconeIso H f).hom.f n =
+      (mappingCone.mapHomologicalComplexIso f H).hom.f (n + -1) := by
+  simp only [additiveCoconeIso, Iso.trans_hom, HomologicalComplex.comp_f,
+    Functor.mapIso_hom, shiftFunctor_map_f']
+  have hh : (((HC).commShiftIso (-1 : ℤ)).app
+    (mappingCone f)).hom.f n = 𝟙 _ := rfl
+  rw [hh]
+  erw [Category.id_comp]
+
+/-- The signed cocone comparison commutes with maps of two-open covers. -/
+theorem additiveCoconeIso_natural :
+    let F := H.mapHomologicalComplex (ComplexShape.up ℤ)
+    F.map (map f g a b w) ≫ (additiveCoconeIso H g).hom =
+      (additiveCoconeIso H f).hom ≫ map (F.map f) (F.map g) (F.map a) (F.map b)
+        (by rw [← Functor.map_comp, ← Functor.map_comp, w]) := by
+  dsimp only
+  ext n
+  simp only [HomologicalComplex.comp_f, coconeIso_component]
+  exact coneIso_natural_f H f g a b w (n + -1)
+
+end CycleQ2CechMappingCocone
+end
+
+#print axioms CycleQ2CechMappingCocone.additiveCoconeIso_natural
+#print axioms CycleQ2CechMappingCocone.additiveCoconeIso_zeroLift
+
+noncomputable section
+set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+namespace CycleQ2CechMappingCocone
+open CategoryTheory CategoryTheory.Limits HomologicalComplex CochainComplex
+variable {C D : Type*} [Category* C] [Category* D] [Preadditive C] [Preadditive D]
+  [HasBinaryBiproducts C] [HasBinaryBiproducts D]
+attribute [local instance] preservesBinaryBiproducts_of_preservesBiproducts
+variable (H : C ⥤ D) [H.Additive] {X A B Z : CochainComplex C ℤ}
+local notation "CH" => (H.mapHomologicalComplex (ComplexShape.up ℤ))
+variable (u : A ⟶ Z) (v : B ⟶ Z)
+private theorem signedComparison :
+    (CH).map (biprod.desc u (-v)) ≫ 𝟙 _ = ((CH).mapBiprod A B).hom ≫
+      biprod.desc ((CH).map u) (-(CH).map v) := by
+  rw [Category.comp_id, ← Functor.map_neg, biprod.mapBiprod_hom_desc]
+
+/-- Forgetting coefficients in the signed Čech complex agrees with
+forming the two-open complex from the underlying complexes. -/
+def additivePairIso :
+    (CH).obj (mappingCocone (biprod.desc u (-v))) ≅
+      mappingCocone (biprod.desc ((CH).map u) (-(CH).map v)) :=
+  additiveCoconeIso H _ ≪≫ congrIso _ _ ((CH).mapBiprod A B) (Iso.refl _) (signedComparison H u v)
+
+variable (a : X ⟶ A) (b : X ⟶ B) (h : a ≫ u = b ≫ v)
+
+include h in
+private theorem signedZero : biprod.lift a b ≫ biprod.desc u (-v) = 0 := by
+  rw [biprod.lift_desc,Preadditive.comp_neg,h,add_neg_cancel]
+
+include h in
+private theorem mappedMatch : (CH).map a ≫ (CH).map u = (CH).map b ≫ (CH).map v := by
+  rw [← Functor.map_comp, ← Functor.map_comp,h]
+
+theorem additivePairIso_augmentation :
+    (CH).map (zeroLift (biprod.lift a b) (biprod.desc u (-v)) (signedZero u v a b h)) ≫
+      (additivePairIso H u v).hom =
+    zeroLift (biprod.lift ((CH).map a) ((CH).map b)) (biprod.desc ((CH).map u) (-(CH).map v))
+      (signedZero _ _ _ _ (mappedMatch H u v a b h)) := by
+  rw [additivePairIso, Iso.trans_hom, ← Category.assoc, additiveCoconeIso_zeroLift]
+  change zeroLift _ _ _ ≫ map _ _ _ _ _ = _
+  have e := zeroLift_natural ((CH).map (biprod.lift a b)) ((CH).map (biprod.desc u (-v))) (by rw [← Functor.map_comp,signedZero u v a b h,Functor.map_zero])
+    (biprod.lift ((CH).map a) ((CH).map b)) (biprod.desc ((CH).map u) (-(CH).map v))
+    (signedZero _ _ _ _ (mappedMatch H u v a b h))
+    (𝟙 _) ((CH).mapBiprod A B).hom (𝟙 _) (by rw [biprod.map_lift_mapBiprod, Category.id_comp]) (signedComparison H u v)
+  exact e.trans (Category.id_comp _)
+end CycleQ2CechMappingCocone
+end
+#print axioms CycleQ2CechMappingCocone.additivePairIso_augmentation
