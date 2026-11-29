@@ -44,7 +44,7 @@ theorem standard_eq_zero_of_coefficients {d : ℕ} {p : Poly R}
     (hs : FullStandard p) (hp : HG p (d, 0))
     (hc : ∀ q : StandardIndex d, p.coeff (standardExponent q) = 0) : p = 0 := by
   ext e
-  simp only [coeff_zero]
+  simp only [AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
   by_contra he
   have hs' := hs e (mem_support_iff.mpr he)
   have hd := (fullGrading_eq_iff e d).mp (hp he)
@@ -1119,7 +1119,7 @@ theorem coefficientRelations_cofactorEquations
   have hh := congrArg (fun p : Poly R => p.coeff (standardExponent row.2))
     (normal_cofactor_relations hc Fc hu Fu M row.1)
   simp_rw [hterm] at hh
-  simp only [coeff_sum, coeff_smul, smul_eq_mul, coeff_zero] at hh
+  simp only [coeff_sum, coeff_smul, smul_eq_mul, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply] at hh
   change (∑ q : ColumnIndex, coefficientRelations hc Fc hu Fu M row q *
     cofactorEquations hc Fc hu Fu M (columnEquiv q)) = 0
   simpa only [coefficientRelations, Fintype.sum_prod_type, mul_comm] using hh

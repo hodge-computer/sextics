@@ -57,7 +57,7 @@ theorem idealUnit_restrict {O P : Opens T} (hPO : P ≤ O) (hO : O ≤ U) :
 include he in
 theorem reconstruct_ideal (O : Opens T) (hO : O ≤ U)
     (x : L.val.obj (op O)) :
-    (ι.val.app (op O) x : R.obj.obj (op O)) • idealUnit R L e O hO = x := by
+    inclusionCoefficient R L ι O x • idealUnit R L e O hO = x := by
   apply (e.app O hO).injective
   rw [map_smul]
   change (inclusionCoefficient R L ι O x) *
@@ -82,23 +82,23 @@ def regularSectionEquiv (O : Opens T) (hO : O ≤ U) :
   right_inv H := by
     apply localLinearHom_ext
     intro V x
-    change (ι.val.app (op V.left) x : R.obj.obj (op V.left)) •
-      K.val.map V.hom.op
-        (H.val.app (op (Over.mk (𝟙 O))) (idealUnit R L e O hO)) =
+    change @SMul.smul (R.obj.obj (op V.left)) (K.val.obj (op V.left)) _
+      (inclusionCoefficient R L ι V.left x)
+      (K.val.map V.hom.op (H.val.app (op (Over.mk (𝟙 O))) (idealUnit R L e O hO))) =
       H.val.app (op V) x
     have hn := ConcreteCategory.congr_hom
       (H.val.naturality
         (Over.homMk V.hom : V ⟶ Over.mk (𝟙 O)).op) (idealUnit R L e O hO)
     change H.val.app (op V) (L.val.map V.hom.op (idealUnit R L e O hO)) =
-      K.val.map V.hom.op
-        (H.val.app (op (Over.mk (𝟙 O))) (idealUnit R L e O hO)) at hn
+      K.val.map V.hom.op (H.val.app (op (Over.mk (𝟙 O))) (idealUnit R L e O hO)) at hn
     rw [← hn]
     have hu : L.val.map V.hom.op (idealUnit R L e O hO) =
         idealUnit R L e V.left (V.hom.le.trans hO) :=
       idealUnit_restrict R L e V.hom.le hO
-    rw [hu, ← H.property V]
-    exact congrArg (H.val.app (op V))
-      (reconstruct_ideal R L ι e he V.left (V.hom.le.trans hO) x)
+    rw [hu]
+    exact (H.property V (inclusionCoefficient R L ι V.left x)
+      (idealUnit R L e V.left (V.hom.le.trans hO))).symm.trans
+      (congrArg (H.val.app (op V)) (reconstruct_ideal R L ι e he V.left (V.hom.le.trans hO) x))
   map_add' s t := (regularSectionLinearMap R L K ι O).map_add s t
   map_smul' r s := (regularSectionLinearMap R L K ι O).map_smul r s
 

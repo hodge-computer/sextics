@@ -1,3 +1,5 @@
+import Mathlib.AlgebraicGeometry.Morphisms.Etale
+import Mathlib.LinearAlgebra.ExteriorPower.Basis
 import Mathlib.RingTheory.Etale.StandardEtale
 import Mathlib.RingTheory.Polynomial.UniqueFactorization
 import Mathlib.RingTheory.Localization.AtPrime.Basic
@@ -196,3 +198,62 @@ theorem exists_integral_chart {R : Type} [CommRing R] [IsDomain R] [UniqueFactor
 end CycleQ2SmoothAffineIntegralNeighborhood
 
 #print axioms CycleQ2SmoothAffineIntegralNeighborhood.exists_integral_chart
+
+namespace CycleQ2SmoothAffineIntegralNeighborhood
+section Shrink
+open CategoryTheory AlgebraicGeometry
+local notation "sp(" R ")" => Spec (CommRingCat.of R)
+variable {P A R : Type} [CommRing P] [CommRing A] [CommRing R]
+    [Algebra P A] [Algebra R P] [Algebra R A] [IsScalarTower R P A]
+variable {X : Scheme} (f : X ⟶ sp(P)) (j : sp(A) ⟶ X) [IsOpenImmersion j]
+    (hj : j ≫ f = Spec.map (CommRingCat.ofHom (algebraMap P A)))
+    (π : sp(P) ⟶ sp(R)) (hπ : π = Spec.map (CommRingCat.ofHom (algebraMap R P))) [Smooth π]
+include hj hπ in
+/-- Shrink at a parameter point by one coefficient to make the given
+affine chart smooth over the coefficient ring. -/
+theorem exists_smooth_away (x : PrimeSpectrum P) (V : (sp(P)).Opens) (hx : x ∈ V)
+    [Smooth (f ∣_ V)] : ∃ s : P, s ∉ x.asIdeal ∧
+      Algebra.Smooth R (Localization.Away (algebraMap P A s)) := by
+  obtain ⟨_, ⟨s, rfl⟩, hs, hV⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp PrimeSpectrum.isBasis_basic_opens hx
+  refine ⟨s, hs, ?_⟩
+  let L := Localization.Away (algebraMap P A s)
+  let l : sp(L) ⟶ sp(A) := Spec.map (CommRingCat.ofHom (algebraMap A L))
+  let : IsOpenImmersion l := IsOpenImmersion.of_isLocalization (algebraMap P A s)
+  have hl : Set.range (l ≫ j) ⊆ Set.range (f ⁻¹ᵁ V).ι := by
+    rw [Scheme.Opens.range_ι]
+    rintro _ ⟨z, rfl⟩
+    change (j ≫ f) (l z) ∈ V
+    rw [hj]
+    apply hV
+    change algebraMap P A s ∉ (l z).asIdeal
+    exact fun hz => z.isPrime.ne_top (z.asIdeal.eq_top_of_isUnit_mem hz
+      (IsLocalization.Away.algebraMap_isUnit (S := L) (algebraMap P A s)))
+  let m := IsOpenImmersion.lift (f ⁻¹ᵁ V).ι (l ≫ j) hl
+  have e : m ≫ (f ∣_ V) ≫ V.ι ≫ π = Spec.map (CommRingCat.ofHom (algebraMap R L)) := by
+    rw [← Category.assoc (f ∣_ V), morphismRestrict_ι, Category.assoc, ← Category.assoc m,
+      IsOpenImmersion.lift_fac, Category.assoc, ← Category.assoc j, hj, hπ, ← Spec.map_comp]
+    change Spec.map (CommRingCat.ofHom (algebraMap A L)) ≫ _ = _
+    rw [← Spec.map_comp]
+    congr 1
+    ext r
+    exact (IsScalarTower.algebraMap_apply R A L r).symm ▸
+      congrArg (algebraMap A L) (IsScalarTower.algebraMap_apply R P A r).symm
+  apply RingHom.smooth_algebraMap.mp
+  apply (HasRingHomProperty.Spec_iff (P := @Smooth) (φ := CommRingCat.ofHom (algebraMap R L))).mp
+  rw [← e]
+  infer_instance
+end Shrink
+
+open scoped TensorProduct
+open Module KaehlerDifferential
+/-- Exterior powers preserve the free-module splitting of a projective module. -/
+theorem projective_exterior (A M : Type) [CommRing A] [AddCommGroup M] [Module A M]
+    [h : Projective A M] (n : ℕ) : Projective A (⋀[A]^n M) := by
+  obtain ⟨i, hs⟩ := Module.projective_def'.mp h
+  exact Projective.of_split (exteriorPower.map n i) (exteriorPower.map n (Finsupp.linearCombination A (id : M → M)))
+    (by rw [← exteriorPower.map_comp, hs, exteriorPower.map_id])
+
+end CycleQ2SmoothAffineIntegralNeighborhood
+
+#print axioms CycleQ2SmoothAffineIntegralNeighborhood.exists_smooth_away
+#print axioms CycleQ2SmoothAffineIntegralNeighborhood.projective_exterior

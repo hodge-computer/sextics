@@ -1,3 +1,11 @@
+import Mathlib.LinearAlgebra.ExteriorAlgebra.BaseChange
+import Mathlib.RingTheory.Kaehler.TensorProduct
+import Mathlib.RingTheory.Flat.Localization
+import Mathlib.RingTheory.Smooth.Flat
+import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+import Mathlib.AlgebraicGeometry.Pullbacks
+import Mathlib.RingTheory.Localization.Ideal
+import Proposal.GeometricSmoothAffineIntegralNeighborhood
 import Mathlib.Algebra.Module.LocalizedModule.Basic
 import Mathlib.RingTheory.TensorProduct.Quotient
 import Proposal.GeometricLocalGysinProjection
@@ -263,6 +271,412 @@ theorem closedChartTensorEquiv_mk (d : D) :
     closedChartTensorEquiv hq (Ideal.Quotient.mk _ d) = d ⊗ₜ[P] (1 : C) := by
   simp [closedChartTensorEquiv, Algebra.TensorProduct.congr]
 end
+
+namespace CurveChartOpen
+section Pullback
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+open scoped TensorProduct
+
+private theorem pullback_cancel_mono {A B C D E : Scheme} (f : A ⟶ B) (g : A ⟶ C)
+    (i : B ⟶ D) (j : C ⟶ D) (m : D ⟶ E) [Mono m]
+    (h : IsPullback f g (i ≫ m) (j ≫ m)) : IsPullback f g i j where
+  w := (cancel_mono m).mp (by simpa only [Category.assoc] using h.w)
+  isLimit' := ⟨PullbackCone.isLimitAux' _ (fun s => by
+    have hs : s.fst ≫ (i ≫ m) = s.snd ≫ (j ≫ m) := by
+      simpa only [Category.assoc] using congrArg (· ≫ m) s.condition
+    refine ⟨h.lift s.fst s.snd hs, h.lift_fst _ _ _, h.lift_snd _ _ _, ?_⟩
+    intro t ht₁ ht₂
+    exact h.hom_ext (ht₁.trans (h.lift_fst _ _ _).symm) (ht₂.trans (h.lift_snd _ _ _).symm))⟩
+
+variable {P Q D C : Type} [CommRing P] [CommRing Q] [CommRing D] [CommRing C]
+  [Algebra P D] [Algebra P C]
+variable (p : P →+* Q) (hp : Function.Surjective p) (d : Q →+* D) (c : Q →+* C)
+  (hd : d.comp p = algebraMap P D) (hc : c.comp p = algebraMap P C)
+
+abbrev specMap {R S : Type} [CommRing R] [CommRing S] (u : R →+* S) :=
+  Spec.map (CommRingCat.ofHom u)
+
+include hp hd hc in
+/-- An open of a closed chart pulls back to an open of any affine scheme
+mapping to that chart, even when the tensor product is formed over its ambient ring. -/
+private theorem tensorCurve_open (ho : IsOpenImmersion (specMap d)) :
+    IsOpenImmersion (specMap (Algebra.TensorProduct.includeRight (R := P) (A := D) (B := C)).toRingHom) := by
+  have hmono := IsClosedImmersion.spec_of_surjective (CommRingCat.ofHom p) hp
+  let : IsClosedImmersion (specMap p) := hmono
+  have sq := isPullback_SpecMap_of_isPushout _ _ _ _ (CommRingCat.isPushout_tensorProduct P D C)
+  have e₁ : specMap (algebraMap P D) = specMap d ≫ specMap p := by
+    rw [← hd, specMap, CommRingCat.ofHom_comp, Spec.map_comp]
+  have e₂ : specMap (algebraMap P C) = specMap c ≫ specMap p := by
+    rw [← hc, specMap, CommRingCat.ofHom_comp, Spec.map_comp]
+  change IsPullback _ _ (specMap (algebraMap P D)) (specMap (algebraMap P C)) at sq
+  rw [e₁,e₂] at sq
+  exact MorphismProperty.IsStableUnderBaseChange.of_isPullback (P := @IsOpenImmersion)
+    (pullback_cancel_mono _ _ _ _ _ sq) ho
+end Pullback
+
+section Quotient
+open CategoryTheory AlgebraicGeometry
+open scoped TensorProduct
+variable {P D C : Type} [CommRing P] [CommRing D] [CommRing C] [Algebra P D] [Algebra P C]
+private abbrev J := (RingHom.ker (algebraMap P C)).map (algebraMap P D)
+private theorem quotient_open (hq : Function.Surjective (algebraMap P C))
+    (ho : IsOpenImmersion (specMap (Algebra.TensorProduct.includeRight (R := P) (A := D) (B := C)).toRingHom)) :
+    ∃ h : C →+* (D ⧸ J (P := P) (C := C) (D := D)),
+      IsOpenImmersion (specMap (R := C) (S := D ⧸ J (P := P) (C := C) (D := D)) h) ∧
+      h.comp (algebraMap P C) = (Ideal.Quotient.mk _).comp (algebraMap P D) := by
+  let j := Algebra.TensorProduct.includeRight (R := P) (A := D) (B := C)
+  let e := CycleQ2IncidenceLogSpread.closedChartTensorEquiv (D := D) hq
+  refine ⟨e.symm.toRingEquiv.toRingHom.comp j.toRingHom, ?_, ?_⟩
+  · let : IsOpenImmersion (specMap j.toRingHom) := ho
+    let : IsIso (CommRingCat.ofHom e.symm.toRingEquiv.toRingHom) :=
+      inferInstanceAs (IsIso e.toRingEquiv.toCommRingCatIso.inv)
+    change IsOpenImmersion (Spec.map (CommRingCat.ofHom j.toRingHom ≫ CommRingCat.ofHom e.symm.toRingEquiv.toRingHom))
+    rw [Spec.map_comp]
+    infer_instance
+  · apply RingHom.ext
+    intro x
+    apply e.injective
+    change e (e.symm (j (algebraMap P C x))) = e (algebraMap D _ (algebraMap P D x))
+    rw [e.apply_symm_apply, e.commutes, j.commutes, IsScalarTower.algebraMap_apply P D (D ⊗[P] C)]
+end Quotient
+
+open AlgebraicGeometry CategoryTheory
+section Hypersurface
+variable {P : Type} [CommRing P] (F s : P)
+abbrev S := Localization.Away s
+abbrev Q := P ⧸ (Ideal.span {F} : Ideal P)
+abbrev A := S s ⧸ (Ideal.span {algebraMap P (S s) F} : Ideal (S s))
+abbrev base : P →+* A F s := (Ideal.Quotient.mk _).comp (algebraMap P (S s))
+
+/-- The localized hypersurface presentation is the principal open of the
+original hypersurface, with the same map on each polynomial. -/
+theorem exists_open_chart :
+    ∃ d : Q F →+* A F s, IsOpenImmersion (Spec.map (CommRingCat.ofHom d)) ∧
+      d.comp (Ideal.Quotient.mk _) = base F s := by
+  let I : Ideal P := Ideal.span {F}
+  have he : I.map (algebraMap P (S s)) = Ideal.span {algebraMap P (S s) F} := by
+    rw [show I = Ideal.span {F} from rfl, Ideal.map_span, Set.image_singleton]
+  let T := fun J : Ideal (S s) => ∃ d : Q F →+* (S s ⧸ J),
+    IsOpenImmersion (Spec.map (CommRingCat.ofHom d)) ∧
+      d.comp (Ideal.Quotient.mk _) = (Ideal.Quotient.mk J).comp (algebraMap P (S s))
+  change T (Ideal.span {algebraMap P (S s) F})
+  rw [← he]
+  let B := S s ⧸ I.map (algebraMap P (S s))
+  have : IsLocalization.Away (Ideal.Quotient.mk I s) B := by
+    change IsLocalization (Submonoid.powers (Ideal.Quotient.mk I s)) B
+    rw [← Submonoid.map_powers]
+    exact inferInstanceAs (IsLocalization (Algebra.algebraMapSubmonoid (P ⧸ I) (Submonoid.powers s)) B)
+  exact ⟨algebraMap (P ⧸ I) B, IsOpenImmersion.of_isLocalization (Ideal.Quotient.mk I s), rfl⟩
+
+variable (u : A F s) (v : Localization.Away u)
+abbrev overlap : P →+* Localization.Away v :=
+  (algebraMap (Localization.Away u) (Localization.Away v)).comp
+    ((algebraMap (A F s) (Localization.Away u)).comp (base F s))
+
+theorem exists_open_overlap :
+    ∃ d : Q F →+* Localization.Away v, IsOpenImmersion (Spec.map (CommRingCat.ofHom d)) ∧
+      d.comp (Ideal.Quotient.mk _) = overlap F s u v := by
+  obtain ⟨a,ha,he⟩ := exists_open_chart F s
+  let b := algebraMap (A F s) (Localization.Away u)
+  let c := algebraMap (Localization.Away u) (Localization.Away v)
+  refine ⟨c.comp (b.comp a), ?_, ?_⟩
+  · let : IsOpenImmersion (Spec.map (CommRingCat.ofHom a)) := ha
+    let : IsOpenImmersion (Spec.map (CommRingCat.ofHom b)) := IsOpenImmersion.of_isLocalization u
+    let : IsOpenImmersion (Spec.map (CommRingCat.ofHom c)) := IsOpenImmersion.of_isLocalization v
+    change IsOpenImmersion (Spec.map ((CommRingCat.ofHom a ≫ CommRingCat.ofHom b) ≫ CommRingCat.ofHom c))
+    rw [Spec.map_comp, Spec.map_comp]
+    infer_instance
+  · ext w
+    exact congrArg (c.comp b) (DFunLike.congr_fun he w)
+end Hypersurface
+
+variable {P C : Type} [CommRing P] [CommRing C] (q : P →+* C) (hq : Function.Surjective q)
+    (F s : P) (u : A F s) (v : Localization.Away u)
+include hq in
+/-- Quotienting the moving overlap by the full pulled-back curve ideal gives
+an open immersion into the original curve, over the ambient polynomial ring. -/
+theorem exists_curve_open (hF : q F = 0) :
+    ∃ h : C →+* (Localization.Away v ⧸ (RingHom.ker q).map (overlap F s u v)),
+      IsOpenImmersion (Spec.map (CommRingCat.ofHom (R := C) (S := Localization.Away v ⧸ (RingHom.ker q).map (overlap F s u v)) h)) ∧
+      h.comp q = (Ideal.Quotient.mk _).comp (overlap F s u v) := by
+  let D := Localization.Away v
+  let : Algebra P D := (overlap F s u v).toAlgebra
+  let : Algebra P C := q.toAlgebra
+  let I : Ideal P := Ideal.span {F}
+  have hI : I ≤ RingHom.ker q := Ideal.span_le.mpr (Set.singleton_subset_iff.mpr hF)
+  let c : Q F →+* C := Ideal.Quotient.lift I q (fun x hx => hI hx)
+  obtain ⟨d, ho, hd⟩ := exists_open_overlap F s u v
+  apply quotient_open (D := D) (show Function.Surjective (algebraMap P C) from hq)
+  exact tensorCurve_open (Ideal.Quotient.mk I) Ideal.Quotient.mk_surjective d c hd rfl ho
+end CurveChartOpen
+
+section PrincipalOpenEvaluation
+open CycleQ2WeightedCoordinateExterior (Form)
+open CycleQ2ExactFrameThreeDeRham (onePullback onePullback_d exteriorPullback)
+open CycleQ2GeometricExteriorSheaf (exteriorMap exteriorMap_composition)
+open CycleQ2LiteralThreefoldChartVolume.Relative (baseChangeWithD)
+open Module KaehlerDifferential
+variable {K L A B : Type} [CommRing K] [CommRing L] [Algebra ℂ K] [Algebra ℂ L]
+    [CommRing A] [CommRing B] [Algebra K A] [Algebra L B]
+    (σ : K →ₐ[ℂ] L) (φ : A →+* B) (hφ : ∀ r, φ (algebraMap K A r) = algebraMap L B (σ r))
+include hφ in
+/-- A first-order evaluation that sees the form still sees it after restricting
+to a principal open containing the evaluation. -/
+theorem exists_away_evaluation (s : A) (hs : IsUnit (φ s)) (n : ℕ) (ω : Form K A n)
+    (h : exteriorMap φ (baseChangeWithD σ φ hφ).val n ω ≠ 0) :
+    ∃ (ψ : Localization.Away s →+* B) (hψ : ∀ r, ψ (algebraMap K (Localization.Away s) r) = algebraMap L B (σ r)),
+      exteriorMap ψ (baseChangeWithD σ ψ hψ).val n
+        (exteriorPullback (IsScalarTower.toAlgHom K A (Localization.Away s)) n ω) ≠ 0 := by
+  let S := Localization.Away s
+  let j := IsScalarTower.toAlgHom K A S
+  let ψ : S →+* B := IsLocalization.Away.lift s hs
+  have hψ (x : A) : ψ (j x) = φ x := IsLocalization.Away.lift_eq s hs x
+  have hσ (r : K) : ψ (algebraMap K S r) = algebraMap L B (σ r) := by
+    rw [← j.commutes]; exact (hψ _).trans (hφ r)
+  let e := baseChangeWithD σ ψ hσ
+  let d := baseChangeWithD σ φ hφ
+  have he : ∀ α, e.val (onePullback j α) = d.val α := by
+    intro α
+    have hm : α ∈ Submodule.span A (Set.range (D K A)) := by
+      rw [KaehlerDifferential.span_range_derivation]; trivial
+    induction hm using Submodule.span_induction with
+    | mem x hx =>
+      obtain ⟨a, rfl⟩ := hx
+      rw [onePullback_d, e.property, d.property, hψ]
+    | zero => simp only [map_zero]
+    | add x y _ _ hx hy => simp only [map_add,hx,hy]
+    | smul a x _ hx => rw [map_smulₛₗ, map_smulₛₗ, map_smulₛₗ, hx]; exact congrArg (· • d.val x) (hψ a)
+  refine ⟨ψ,hσ,?_⟩
+  intro hz
+  apply h
+  rw [exteriorMap_composition j.toRingHom ψ φ (onePullback j) e.val d.val (fun x => (hψ x).symm) (fun x => (he x).symm) n ω]
+  exact hz
+end PrincipalOpenEvaluation
+
+namespace GenericFiberForms
+section
+open Module KaehlerDifferential
+open scoped TensorProduct
+open CycleQ2GeometricExteriorSheaf (exteriorMap exteriorMap_wedge)
+variable {A B M N : Type} [CommRing A] [CommRing B] [Algebra A B]
+  [AddCommGroup M] [Module A M] [AddCommGroup N] [Module B N]
+variable (e : B ⊗[A] M ≃ₗ[B] N)
+def oneForm : M →ₛₗ[algebraMap A B] N where
+  toFun x := e (1 ⊗ₜ[A] x)
+  map_add' x y := by rw [TensorProduct.tmul_add, map_add]
+  map_smul' a x := by
+    rw [TensorProduct.tmul_smul, ← IsScalarTower.algebraMap_smul B]; exact e.map_smul _ _
+private def allForms : ExteriorAlgebra A M →+* ExteriorAlgebra B N :=
+  (ExteriorAlgebra.map e.toLinearMap).toRingHom.comp
+    ((ExteriorAlgebra.baseChangeEquiv A M B).toAlgHom.toRingHom.comp
+      (Algebra.TensorProduct.includeRight (R := A) (A := B) (B := ExteriorAlgebra A M)).toRingHom)
+private theorem allForms_iota (x : M) :
+    allForms e (ExteriorAlgebra.ι A x) = ExteriorAlgebra.ι B (oneForm e x) := by
+  change ExteriorAlgebra.map e.toLinearMap (ExteriorAlgebra.baseChangeEquiv A M B
+    (1 ⊗ₜ[A] ExteriorAlgebra.ι A x)) = _
+  rw [ExteriorAlgebra.baseChangeEquiv_apply, ExteriorAlgebra.map_apply_ι]
+  rfl
+private theorem allForms_smul (a : A) (x : ExteriorAlgebra A M) :
+    allForms e (a • x) = algebraMap A B a • allForms e x := by
+  change (ExteriorAlgebra.map e.toLinearMap) (ExteriorAlgebra.baseChangeEquiv A M B (1 ⊗ₜ[A] (a • x))) = _
+  rw [TensorProduct.tmul_smul, ← IsScalarTower.algebraMap_smul B, map_smul, map_smul]
+  rfl
+private theorem graded_image (n : ℕ) (ω : ⋀[A]^n M) :
+    (exteriorMap (algebraMap A B) (oneForm e) n ω : ExteriorAlgebra B N) = allForms e ω := by
+  have h : ω ∈ Submodule.span A (Set.range (exteriorPower.ιMulti A n)) := by rw [exteriorPower.ιMulti_span]; trivial
+  induction h using Submodule.span_induction with
+  | mem z hz =>
+    obtain ⟨v,rfl⟩ := hz
+    rw [exteriorMap_wedge]
+    change ExteriorAlgebra.ιMulti B n _ = allForms e (ExteriorAlgebra.ιMulti A n v)
+    simp only [ExteriorAlgebra.ιMulti_apply, map_list_prod, List.map_ofFn, allForms_iota, Function.comp_def]
+  | zero => simp
+  | add x y _ _ hx hy => simp only [map_add,Submodule.coe_add,hx,hy]
+  | smul a x _ hx => simp only [map_smulₛₗ,Submodule.coe_smul_of_tower,allForms_smul,hx]
+
+private theorem fiber_image_ne_zero [Flat A B] [FaithfulSMul A B] (n : ℕ) [Flat A (⋀[A]^n M)]
+    (ω : ⋀[A]^n M) (hw : ω ≠ 0) : exteriorMap (algebraMap A B) (oneForm e) n ω ≠ 0 := by
+  intro hz
+  have h₁ := (graded_image e n ω).symm.trans (congrArg Subtype.val hz)
+  change allForms e ω = 0 at h₁
+  let g := ExteriorAlgebra.map e.toLinearMap
+  have hg : Function.Injective g := by
+    have hgf : (ExteriorAlgebra.map e.symm.toLinearMap).comp g = AlgHom.id B _ := by
+      rw [show g = ExteriorAlgebra.map e.toLinearMap from rfl, ExteriorAlgebra.map_comp_map, show e.symm.toLinearMap.comp e.toLinearMap = LinearMap.id from LinearMap.ext e.symm_apply_apply, ExteriorAlgebra.map_id]
+    exact Function.LeftInverse.injective (fun x => DFunLike.congr_fun hgf x)
+  have hz' : (1 : B) ⊗ₜ[A] (ω : ExteriorAlgebra A M) = 0 :=
+    (ExteriorAlgebra.baseChangeEquiv A M B).injective ((hg (h₁.trans (map_zero g).symm)).trans (map_zero _).symm)
+  let i := (⋀[A]^n M).subtype
+  have hz'' : (1 : B) ⊗ₜ[A] ω = 0 :=
+    Flat.lTensor_preserves_injective_linearMap i Subtype.val_injective (hz'.trans (map_zero (i.lTensor B)).symm)
+  exact hw (Flat.tensorProduct_mk_injective A (⋀[A]^n M) B (hz''.trans (TensorProduct.tmul_zero _ _).symm))
+end
+
+section
+open Module KaehlerDifferential
+open scoped TensorProduct
+open CycleQ2GeometricExteriorSheaf (exteriorMap exteriorMap_composition)
+open CycleQ2LiteralThreefoldChartVolume.Relative (baseChangeWithD)
+open CycleQ2WeightedCoordinateExterior (Form)
+attribute [local instance] Algebra.TensorProduct.rightAlgebra
+variable (R S A : Type) [CommRing R] [CommRing S] [CommRing A] [Algebra R S] [Algebra R A]
+abbrev Slice := A ⊗[R] S
+local instance : Algebra.IsPushout R S A (Slice R S A) := Algebra.IsPushout.symm inferInstance
+abbrev sliceOne := oneForm (tensorKaehlerEquiv R S A (Slice R S A))
+theorem sliceOne_d (a : A) : sliceOne R S A (D R A a) = D S (Slice R S A) (algebraMap A _ a) := by
+  change tensorKaehlerEquiv R S A (Slice R S A) (1 ⊗ₜ[A] D R A a) = _
+  rw [tensorKaehlerEquiv_tmul_D]
+  exact one_smul (Slice R S A) (D S (Slice R S A) (algebraMap A (Slice R S A) a))
+
+/-- Ordinary differential forms pulled back along a change of coefficient rings. -/
+def slicePullback (n : ℕ) := exteriorMap (algebraMap A (Slice R S A)) (sliceOne R S A) n
+variable {R S A} {L E : Type} [CommRing L] [CommRing E] [Algebra L E]
+    [Algebra ℂ R] [Algebra ℂ S] [Algebra ℂ L]
+    (σ : R →ₐ[ℂ] L) (τ : S →ₐ[ℂ] L) (hτ : ∀ r, τ (algebraMap R S r) = σ r)
+    (φ : A →+* E) (hφ : ∀ r, φ (algebraMap R A r) = algebraMap L E (σ r))
+include hτ in
+theorem slicePullback_ne_zero_of_evaluation (n : ℕ) (ω : Form R A n)
+    (h : exteriorMap φ (baseChangeWithD σ φ hφ).val n ω ≠ 0) : slicePullback R S A n ω ≠ 0 := by
+  let θ := (algebraMap L E).comp τ.toRingHom
+  letI : Algebra R E := ((algebraMap L E).comp σ.toRingHom).toAlgebra
+  let f : A →ₐ[R] E := { __ := φ, commutes' := hφ }
+  let g : S →ₐ[R] E := { __ := θ, commutes' := fun r => congrArg (algebraMap L E) (hτ r) }
+  let b := Algebra.TensorProduct.lift f g (fun _ _ => Commute.all _ _)
+  have hb (a : A) : b (algebraMap A (Slice R S A) a) = φ a := by
+    change b (a ⊗ₜ[R] 1) = _
+    simp [b, f]
+  have hs (s : S) : b (algebraMap S (Slice R S A) s) = algebraMap L E (τ s) := by
+    change b (1 ⊗ₜ[R] s) = _
+    simp [b, g, θ]
+  let e := baseChangeWithD τ b.toRingHom hs
+  let d := baseChangeWithD σ φ hφ
+  have he : ∀ x, d.val x = e.val (sliceOne R S A x) := by
+    intro x
+    have hx : x ∈ Submodule.span A (Set.range (D R A)) := by rw [KaehlerDifferential.span_range_derivation]; trivial
+    induction hx using Submodule.span_induction with
+    | mem z hz =>
+      obtain ⟨a,rfl⟩ := hz
+      rw [d.property, sliceOne_d, e.property]
+      exact congrArg (D L E) (hb a).symm
+    | zero => simp only [map_zero]
+    | add x y _ _ hx hy => simp only [map_add,hx,hy]
+    | smul a x _ hx =>
+      rw [map_smulₛₗ, map_smulₛₗ, map_smulₛₗ, hx]
+      exact congrArg (· • e.val (sliceOne R S A x)) (hb a).symm
+  intro hz
+  apply h
+  rw [exteriorMap_composition (algebraMap A (Slice R S A)) b.toRingHom φ
+    (sliceOne R S A) e.val d.val (fun r => (hb r).symm) he n ω]
+  exact (congrArg (exteriorMap b.toRingHom e.val n) hz).trans (map_zero _)
+
+end
+
+section
+open Module
+open scoped TensorProduct
+attribute [local instance] Algebra.TensorProduct.rightAlgebra
+variable (R A : Type) [CommRing R] [IsDomain R] [CommRing A] [Algebra R A]
+abbrev Fiber := Slice R (FractionRing R) A
+abbrev fiberPullback (n : ℕ) := slicePullback R (FractionRing R) A n
+
+/-- Flatness protects the actual differential form under passage to the generic fiber. -/
+theorem fiberPullback_ne_zero [Algebra.Smooth R A] (n : ℕ) (ω : ⋀[A]^n (KaehlerDifferential R A)) (h : ω ≠ 0) :
+    fiberPullback R A n ω ≠ 0 := by
+  let B := Fiber R A
+  let : FaithfulSMul A B := (faithfulSMul_iff_algebraMap_injective A B).mpr (by
+    intro a b he
+    apply Flat.tensorProduct_mk_injective R A (FractionRing R)
+    exact congrArg (TensorProduct.comm R A (FractionRing R)) he)
+  let : Projective A (⋀[A]^n (KaehlerDifferential R A)) :=
+    CycleQ2SmoothAffineIntegralNeighborhood.projective_exterior A (KaehlerDifferential R A) n
+  exact fiber_image_ne_zero _ n ω h
+end
+
+open Module
+open scoped TensorProduct
+attribute [local instance] Algebra.TensorProduct.rightAlgebra
+variable (R S A : Type) [CommRing R] [CommRing S] [IsDomain S] [CommRing A] [Algebra R S] [Algebra R A]
+def genericSlicePullback (n : ℕ) (ω : ⋀[A]^n (KaehlerDifferential R A)) :=
+  fiberPullback S (Slice R S A) n (slicePullback R S A n ω)
+theorem genericSlicePullback_ne_zero [Algebra.Smooth R A] {n : ℕ} {ω : ⋀[A]^n (KaehlerDifferential R A)}
+    (h : slicePullback R S A n ω ≠ 0) : genericSlicePullback R S A n ω ≠ 0 := by
+  letI : Algebra.Smooth S (Slice R S A) := Algebra.Smooth.of_equiv (Algebra.TensorProduct.commRight R S A)
+  exact fiberPullback_ne_zero S _ n _ h
+end GenericFiberForms
+
+section GenericChartEvaluation
+open CategoryTheory AlgebraicGeometry
+open CycleQ2WeightedCoordinateExterior (Form)
+open CycleQ2ExactFrameThreeDeRham (exteriorPullback)
+open CycleQ2GeometricExteriorSheaf (exteriorMap)
+open CycleQ2LiteralThreefoldChartVolume.Relative (baseChangeWithD)
+variable {K P A L B S : Type} [CommRing K] [CommRing L] [Algebra ℂ K] [Algebra ℂ L]
+    [CommRing P] [CommRing A] [CommRing B] [Algebra L B] [CommRing S] [IsDomain S] [Algebra ℂ S] [Algebra K S]
+    [Algebra K P] [Algebra K A] [Algebra P A] [IsScalarTower K P A]
+    {X : Scheme} (f : X ⟶ Spec (CommRingCat.of P)) (j : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion j]
+    (hj : j ≫ f = Spec.map (CommRingCat.ofHom (algebraMap P A)))
+    (π : Spec (CommRingCat.of P) ⟶ Spec (CommRingCat.of K))
+    (hπ : π = Spec.map (CommRingCat.ofHom (algebraMap K P))) [Smooth π]
+    (x : PrimeSpectrum P) (V : (Spec (CommRingCat.of P)).Opens) (hx : x ∈ V) [Smooth (f ∣_ V)]
+    (σ : K →ₐ[ℂ] L) (τ : S →ₐ[ℂ] L) (hτ : ∀ r, τ (algebraMap K S r) = σ r)
+    (φ : A →+* B) (hφ : ∀ r, φ (algebraMap K A r) = algebraMap L B (σ r))
+    (hu : ∀ s : P, s ∉ x.asIdeal → IsUnit (φ (algebraMap P A s)))
+include hj hπ hx hτ hu in
+theorem exists_slice_generic_chart_form (n : ℕ) (ω : Form K A n)
+    (h : exteriorMap φ (baseChangeWithD σ φ hφ).val n ω ≠ 0) :
+    ∃ s : P, s ∉ x.asIdeal ∧ Algebra.Smooth K (Localization.Away (algebraMap P A s)) ∧
+      GenericFiberForms.genericSlicePullback K S (Localization.Away (algebraMap P A s)) n
+        (exteriorPullback (IsScalarTower.toAlgHom K A (Localization.Away (algebraMap P A s))) n ω) ≠ 0 := by
+  obtain ⟨s,hs,hL⟩ := CycleQ2SmoothAffineIntegralNeighborhood.exists_smooth_away f j hj π hπ x V hx
+  letI := hL
+  obtain ⟨ψ,hψ,hd⟩ := exists_away_evaluation σ φ hφ _ (hu s hs) n ω h
+  exact ⟨s,hs,hL,GenericFiberForms.genericSlicePullback_ne_zero K S _
+    (GenericFiberForms.slicePullback_ne_zero_of_evaluation σ τ hτ ψ hψ n _ hd)⟩
+end GenericChartEvaluation
+
+section MarkedSlice
+open CategoryTheory AlgebraicGeometry
+open CycleQ2WeightedCoordinateExterior (Form)
+open CycleQ2ExactFrameThreeDeRham (exteriorPullback)
+open scoped DualNumber TensorProduct
+variable {K P S A B E : Type} [CommRing K] [Algebra ℂ K] [CommRing P] [CommRing S] [Algebra ℂ S] [IsDomain S]
+    [Algebra K S] [CommRing A] [CommRing B] [CommRing E] [Algebra ℂ E] [Algebra ℂ B]
+    [Algebra K P] [Algebra K A] [Algebra P A] [IsScalarTower K P A]
+    (I : Ideal A) {X : Scheme} (f : X ⟶ Spec (CommRingCat.of P))
+    (j : Spec (CommRingCat.of (A ⧸ I)) ⟶ X) [IsOpenImmersion j]
+    (hj : j ≫ f = Spec.map (CommRingCat.ofHom (algebraMap P (A ⧸ I))))
+    (π : Spec (CommRingCat.of P) ⟶ Spec (CommRingCat.of K))
+    (hπ : π = Spec.map (CommRingCat.ofHom (algebraMap K P))) [SmoothOfRelativeDimension 1 π]
+    (seed : P →+* ℂ) (jet : P →+* ℂ[ε]) (b : ℂ[ε] →+* B) (hseed : ∀ r, (jet r).fst = seed r)
+    (V : (Spec (CommRingCat.of P)).Opens)
+    (hx : PrimeSpectrum.comap seed (default : PrimeSpectrum ℂ) ∈ V) [SmoothOfRelativeDimension 1 (f ∣_ V)]
+    (σ : K →ₐ[ℂ] ℂ) (τ : S →ₐ[ℂ] ℂ) (hτ : ∀ r, τ (algebraMap K S r) = σ r)
+    (p : A →+* B) (hp : ∀ r, p (algebraMap K A r) = algebraMap ℂ B (σ r))
+    (l : B →ₐ[ℂ] E) (hi : I ≤ RingHom.ker (l.toRingHom.comp p))
+    (hpoint : ∀ r, p (algebraMap P A r) = b (jet r))
+include hj hπ hseed hx hτ hpoint in
+/-- The marked evaluation on the full equation quotient detects an ordinary
+form on the generic fiber of a coefficient slice through the marked point. -/
+theorem quotientAfter_generic_slice (ω : Form K (A ⧸ I) 2) (h : quotientAfter σ p hp I l hi 2 ω ≠ 0) :
+    ∃ s : P, s ∉ (PrimeSpectrum.comap seed (default : PrimeSpectrum ℂ)).asIdeal ∧
+      Algebra.Smooth K (Localization.Away (algebraMap P (A ⧸ I) s)) ∧
+      GenericFiberForms.genericSlicePullback K S (Localization.Away (algebraMap P (A ⧸ I) s)) 2
+        (exteriorPullback (IsScalarTower.toAlgHom K (A ⧸ I) _) 2 ω) ≠ 0 := by
+  let φ := quotientPoint (l.toRingHom.comp p) I hi
+  have hφ (r : K) : φ (algebraMap K (A ⧸ I) r) = algebraMap ℂ E (σ r) :=
+    (congrArg l (hp r)).trans (l.commutes _)
+  have hu (s : P) (hs : s ∉ (PrimeSpectrum.comap seed (default : PrimeSpectrum ℂ)).asIdeal) :
+      IsUnit (φ (algebraMap P (A ⧸ I) s)) := by
+    have hn : seed s ≠ 0 := fun hz => hs (show seed s ∈ (default : PrimeSpectrum ℂ).asIdeal from hz ▸ Ideal.zero_mem _)
+    have hj : IsUnit (jet s) := TrivSqZeroExt.isUnit_iff_isUnit_fst.mpr (by rw [hseed]; exact isUnit_iff_ne_zero.mpr hn)
+    change IsUnit (l (p (algebraMap P A s)))
+    rw [hpoint]
+    exact (hj.map b).map l
+  letI : Smooth (f ∣_ V) := SmoothOfRelativeDimension.smooth 1 _
+  letI : Smooth π := SmoothOfRelativeDimension.smooth 1 _
+  apply exists_slice_generic_chart_form f j hj π hπ _ V hx σ τ hτ φ hφ hu 2 ω
+  exact h
+end MarkedSlice
 
 end CycleQ2IncidenceLogSpread
 
@@ -1129,6 +1543,48 @@ def curveOverlapTensor : curveOverlapRing t i k ≃ₐ[MarkedDifference.Ring i k
       Ideal.Quotient.mk_surjective.comp Ideal.Quotient.mk_surjective)
 end TensorPresentation
 
+section CurveOpen
+open CategoryTheory AlgebraicGeometry
+open CycleQ2FirstOrderCurveCharts (originalCurveChart originalCurveChart_overBase)
+open CycleQ2RelativeConstantCurve (relativeCurve relativeCurveToBase)
+
+/-- The chart on which the edge is evaluated is an open of the original
+projective incidence curve, with its original parameter morphism. -/
+theorem exists_curveOverlapOpen :
+    ∃ j : Spec (CommRingCat.of (curveOverlapRing t i k)) ⟶ relativeCurve incidencePoint t,
+      IsOpenImmersion j ∧ j ≫ relativeCurveToBase incidencePoint t =
+        Spec.map (CommRingCat.ofHom (algebraMap ParameterAlgebra (curveOverlapRing t i k))) := by
+  let F := MarkedSpread.familyEquation i
+  let s := MarkedSpread.denominator i
+  let u := (MarkedSpread.familyTaylor i (MvPolynomial.X (some k))).fst
+  let v := CommonChart.base (MarkedDifference.sourceTaylor i k)
+    (MarkedSpread.denominator (MarkedDifference.targetIndex i k))
+  have hF : curvePolynomial t i F = 0 := by
+    simp only [F, curvePolynomial, MarkedSpread.familyEquation, RingHom.comp_apply,
+      CycleQ2IncidenceDehomogenizedChart.dehomogenizedMap_equation, map_zero]
+  obtain ⟨h,ho,he⟩ := CycleQ2IncidenceLogSpread.CurveChartOpen.exists_curve_open
+    (P := CycleQ2IncidenceSymbolFiber.P) (C := AffineCurveChart incidencePoint t i) (curvePolynomial t i)
+    (show Function.Surjective (curvePolynomial t i) from Ideal.Quotient.mk_surjective.comp Ideal.Quotient.mk_surjective) F s u v hF
+  change (h.comp (curvePolynomial t i)) = (Ideal.Quotient.mk _).comp (overlapPolynomial i k) at he
+  let j := Spec.map (CommRingCat.ofHom (R := AffineCurveChart incidencePoint t i)
+    (S := curveOverlapRing t i k) h)
+  letI : IsOpenImmersion j := ho
+  refine ⟨j ≫ originalCurveChart t i, inferInstance, ?_⟩
+  rw [Category.assoc, originalCurveChart_overBase]
+  change Spec.map (CommRingCat.ofHom (R := AffineCurveChart incidencePoint t i) (S := curveOverlapRing t i k) h) ≫ _ = _
+  rw [← Spec.map_comp]
+  congr 1
+  apply CommRingCat.hom_ext
+  apply RingHom.ext
+  intro a
+  have hscalar := DFunLike.congr_fun he (MvPolynomial.C a)
+  have ha : overlapPolynomial i k (MvPolynomial.C a) = algebraMap ParameterAlgebra (MarkedDifference.Ring i k) a :=
+    ((MarkedDifference.sourceRestrictionAlg i k).comp (MarkedSpread.familyBasePointAlg i)).commutes a
+  exact hscalar.trans (congrArg (Ideal.Quotient.mk (curveOverlapIdeal t i k)) ha)
+
+end CurveOpen
+
+
 private theorem curvePolynomial_time (w : CycleQ2IncidenceSymbolFiber.P) :
     thickEvaluation t i k (markedTime i k (overlapPolynomial i k w)) =
       algebraMap (B t i) (BPair t i k) (relativeEval t i w) := by
@@ -1177,6 +1633,52 @@ theorem curveOverlapEdgeAtSeed_ne_zero (ht : AlgebraicIndependent ℚ t)
     (curveOverlapEdge_thick t i k).symm.trans hz
   apply h
   rw [← thickTest_coefficient t i k ht, he, map_zero]
+
+
+section GenericChart
+open CategoryTheory AlgebraicGeometry
+open CycleQ2IncidenceTimeCurve (parameterToSextics parameterToSextics_smooth_relative_one)
+open CycleQ2IncidenceSeedFiberCover (seedBasePoint)
+open CycleQ2RelativeConstantCurve (relativeCurveToBase)
+
+open CycleQ2LiteralIncidenceNormalizedSlice (MonicRing rawToMonic monicSeedEval monicSeedEval_comp)
+local instance : Algebra SexticRing MonicRing := rawToMonic.toAlgebra
+
+/-- The edge on a smooth affine open of the family, pulled back as an
+ordinary two-form on its fiber over the generic monic sextic field. -/
+def GenericCurveOverlapEdge (s : ParameterAlgebra) : Prop :=
+  let A := curveOverlapRing t i k
+  let L := Localization.Away (algebraMap ParameterAlgebra A s)
+  s ∉ seedBasePoint.asIdeal ∧ Algebra.Smooth SexticRing L ∧
+    CycleQ2IncidenceLogSpread.GenericFiberForms.genericSlicePullback SexticRing MonicRing L 2
+      (exteriorPullback (IsScalarTower.toAlgHom SexticRing A L) 2 (curveOverlapEdge t i k)) ≠ 0
+
+theorem exists_genericCurveOverlapEdge (ht : AlgebraicIndependent ℚ t)
+    (h : toCurveForm (movingCoefficient t i k ht) ≠ 0) :
+    ∃ s : ParameterAlgebra, GenericCurveOverlapEdge t i k s := by
+  obtain ⟨j,hj,he⟩ := exists_curveOverlapOpen t i k
+  letI := hj
+  obtain ⟨V,hV,hsm,_,_⟩ := CycleQ2LiteralAbelJacobiSeedLiftDimension.dimension_one_neighborhood_of_seedMinorCover t
+    (CycleQ2LiteralAbelJacobiBertiniMinor.prime_minor_of_independent t ht)
+  letI := hsm
+  letI := parameterToSextics_smooth_relative_one
+  letI : IsScalarTower SexticRing ParameterAlgebra (MarkedDifference.Ring i k) :=
+    IsScalarTower.of_algebraMap_eq (fun _ => rfl)
+  let τ : MonicRing →ₐ[ℂ] ℂ := { __ := monicSeedEval, commutes' := fun a => MvPolynomial.eval_C a }
+  have hτ (r : SexticRing) : τ (algebraMap SexticRing MonicRing r) = sexticSeed r :=
+    DFunLike.congr_fun monicSeedEval_comp r
+  apply CycleQ2IncidenceLogSpread.quotientAfter_generic_slice
+    (curveOverlapIdeal t i k) (relativeCurveToBase incidencePoint t) j he parameterToSextics rfl seedMap
+    firstOrderMap.toRingHom (overlapTimeScalar i k).toRingHom firstOrderMap_fst V hV sexticSeed τ hτ
+    (markedTime i k) (timePoint_sextic (overlapTimeScalar i k) i k (fixedToDual i k))
+    (thickEvaluation t i k) (curveOverlapIdeal_time t i k)
+    (MarkedDifference.timeMap_scalar ((overlapTimeScalar i k).comp firstOrderMap)
+      (MarkedSpread.firstOrder_fixesSextic (overlapTimeScalar i k)) i k (fixedToDual i k)) (curveOverlapEdge t i k)
+  change curveOverlapToThickForms t i k 2 (curveOverlapEdge t i k) ≠ 0
+  intro hz
+  apply h
+  rw [← thickTest_coefficient t i k ht, ← curveOverlapEdge_thick t i k, hz, map_zero]
+end GenericChart
 
 end IncidenceCurve
 
@@ -1421,6 +1923,16 @@ theorem exists_incidenceCurve_germ :
   obtain ⟨hreg,_⟩ := hseed.1
   exact ⟨t,ht,exists_nonzero_curveOverlapEdgeAtSeed t V hV ht hreg⟩
 
+/-- The marked trace detects a nonzero ordinary two-form on a smooth affine
+chart over the function field of the normalized monic sextics. -/
+theorem exists_incidenceCurve_generic_form :
+    ∃ (t : Fin 3 → ℂ) (_ : AlgebraicIndependent ℚ t) (i : Fin 4) (k : Fin 3)
+      (s : CycleQ2IncidenceEtaleParameter.ParameterAlgebra), GenericCurveOverlapEdge t i k s := by
+  obtain ⟨t,ht,V,hV,C,c,r,hc,D,j,a,ha,_,_,_,hseed,_⟩ := exists_literal_graph_with_seed_trace
+  obtain ⟨hreg,_⟩ := hseed.1
+  obtain ⟨i,k,h⟩ := exists_nonzero_markedCoefficient t V hV ht hreg
+  exact ⟨t,ht,i,k,exists_genericCurveOverlapEdge t i k ht h⟩
+
 end Cech
 
 end ProjectiveEdge
@@ -1443,3 +1955,8 @@ end CycleQ2MarkedGysinNumerator
 #print axioms CycleQ2MarkedGysinNumerator.ProjectiveEdge.exists_nonzero_curveOverlapEdgeAtSeed
 
 #print axioms CycleQ2MarkedGysinNumerator.ProjectiveEdge.exists_incidenceCurve_germ
+
+#print axioms CycleQ2MarkedGysinNumerator.ProjectiveEdge.exists_incidenceCurve_generic_form
+
+#print axioms CycleQ2IncidenceLogSpread.GenericFiberForms.sliceOne_d
+#print axioms CycleQ2IncidenceLogSpread.exists_slice_generic_chart_form
