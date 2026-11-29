@@ -692,12 +692,12 @@ def tripleDifferential (i : Fin 4) (k m n : Fin 3) (hl : (i.succAbove k).succAbo
     (fun l p => Form (MarkedDifference.Ring l p) 2) i (i.succAbove k) k m n
     (pull (firstEdgeAlg i k m n hl) 2) (pull (middleEdgeAlg i k m n hl) 2) (pull (longEdgeAlg i k m n hl) 2)
 
-/-- The mixed differential of the marked relative chart calculations. Its
-vertex component takes values in the zero fourth exterior powers on the
-gradient charts. -/
-def differential : Three →+ Four where
-  toFun c := (0, fun i k a j => pairDifferential i k a j c,
-    fun t => tripleDifferential t.i t.k t.m t.n t.last_eq c)
+private def collectMaps {U V I J L : Type} [AddCommGroup U] [AddCommGroup V]
+    (W : I → J → I → I → Type) (Z : L → Type)
+    [∀ i k a j, AddCommGroup (W i k a j)] [∀ f, AddCommGroup (Z f)]
+    (p : ∀ i k a j, U →+ W i k a j) (t : ∀ f, U →+ Z f) :
+    U →+ (V × (∀ i k a j, W i k a j) × (∀ f, Z f)) where
+  toFun c := (0, fun i k a j => p i k a j c, fun f => t f c)
   map_zero' := by
     refine Prod.ext rfl (Prod.ext ?_ ?_)
     · funext i k a j
@@ -710,6 +710,14 @@ def differential : Three →+ Four where
       exact map_add _ u v
     · funext t
       exact map_add _ u v
+
+/-- The mixed differential of the marked relative chart calculations. Its
+vertex component takes values in the zero fourth exterior powers on the
+gradient charts. -/
+def differential : Three →+ Four :=
+  collectMaps (V := VertexFour) (fun i k a j => Form (GradientPair.Patch i k a j) 3)
+    (fun f : Face => Form (FullRing f.i f.k f.m f.n f.last_eq) 2) pairDifferential
+    (fun f => tripleDifferential f.i f.k f.m f.n f.last_eq)
 
 theorem triple_closed (i : Fin 4) (k m n : Fin 3) (hl : (i.succAbove k).succAbove m = i.succAbove n) :
     tripleDifferential i k m n hl cochain = 0 :=
