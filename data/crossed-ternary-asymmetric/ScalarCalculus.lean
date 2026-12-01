@@ -309,7 +309,6 @@ theorem scalar_primitive_of_data (φ : P2 →+* K) (hφ : Function.Injective φ)
       hzuu,hz3,smul_eq_mul,smul_zero,mul_zero,zero_mul,sub_self,add_zero,zero_add,zero_div,
       nsmul_eq_mul,and_self,neg_zero,true_and]
 
-
 end CrossedFanoElliptic
 end
 end

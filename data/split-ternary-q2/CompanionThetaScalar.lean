@@ -154,7 +154,6 @@ lemma evaluated_hessian_T (φ : P2 →+* K) (u : K) (hu : u^3=φ SplitFCompanion
     simp [ambientD,order,clearedAffineEquation,base_expanded,integerPartial_apply,
       MvPolynomial.pderiv_mul,Derivation.leibniz_pow,smul_eq_mul,evaluation_X,hc,map_ofNat,hz2,hz3,hz5,hz6,hz7,hb2,hb3,hb5,hb6,hb7] <;> ring
 
-
 lemma base_chain_at (φ : P2 →+* K) (D : Derivation ℤ K K) (j : Fin 2)
     (hc : ∀ c,D (φ (MvPolynomial.C c))=0)
     (hx : ∀ i : Fin 2,D (φ (MvPolynomial.X i))=if i=j then 1 else 0) :
@@ -175,7 +174,6 @@ lemma cubic_derivative (D : Derivation ℤ K K) (φ : P2 →+* K) (u : K)
   norm_num only at h
   apply (eq_div_iff (mul_ne_zero (by norm_num) (pow_ne_zero _ hu0))).mpr
   linear_combination h
-
 
 lemma delta_evaluation_chain (φ : P2 →+* K) (u : K) (hu : u^3=φ SplitFCompanion.p) (p : P4) :
     delta (evaluation φ u hu p)=∑ j,evaluation φ u hu (ambientD j p)*
@@ -215,8 +213,6 @@ lemma evaluation_killed (φ : P2 →+* K) (u : K) (hu : u^3=φ SplitFCompanion.p
         algebraMap K (E K) u*a (K:=K),algebraMap K (E K) u*b (K:=K)] i)=0 := by
     fin_cases i <;> simp [coefficient_scalar,hφ,huD,Derivation.leibniz,coefficient_a,coefficient_b,smul_eq_mul]
   rw [hz,mul_zero]
-
-
 
 lemma source_values (φ : P2 →+* K) (u : K) (hu : u^3=φ p) (hu0 : u≠0) :
     evaluation φ u hu denominator≠0 ∧

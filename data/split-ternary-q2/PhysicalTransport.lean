@@ -185,7 +185,6 @@ end SplitTernaryPhysical
 end
 end
 
-
 noncomputable section
 namespace SplitTernaryPhysical
 open MvPolynomial HoldoutConstruction

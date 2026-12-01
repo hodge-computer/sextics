@@ -26,13 +26,13 @@ def horizontal (k : Fin 4) : Derivation ℚ FunctionField FunctionField :=
 theorem horizontal_map_S (P : BasePoly) :
     horizontal 0 (baseMap P) = baseMap (QuadricContactLift.horizontalS P) := by
   rw [horizontal_map]; rfl
- theorem horizontal_map_T (P : BasePoly) :
+theorem horizontal_map_T (P : BasePoly) :
     horizontal 1 (baseMap P) = baseMap (QuadricContactLift.horizontalT P) := by
   rw [horizontal_map]; rfl
- theorem horizontal_map_B (P : BasePoly) :
+theorem horizontal_map_B (P : BasePoly) :
     horizontal 2 (baseMap P) = baseMap (QuadricContactLift.horizontalB P) := by
   rw [horizontal_map]; rfl
- theorem horizontal_map_C (P : BasePoly) :
+theorem horizontal_map_C (P : BasePoly) :
     horizontal 3 (baseMap P) = baseMap (QuadricContactLift.horizontalC P) := by
   rw [horizontal_map]; rfl
 

@@ -14,7 +14,6 @@ independent coordinate by the constant-coefficient injectivity theorem.
 
 noncomputable section
 
-
 namespace HoldoutConicIncidence
 
 open HoldoutConstruction Polynomial
@@ -118,7 +117,6 @@ proved before any algebra structure or finite-extension instance is used.
 -/
 
 noncomputable section
-
 
 namespace HoldoutConicIncidence
 

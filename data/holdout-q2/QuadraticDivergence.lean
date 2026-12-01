@@ -12,7 +12,6 @@ theorem denominator_good_ne_zero : denominator (2 : ℚ) 2 1 1 ≠ 0 := by
 
 end HodgeComputer.CubicSurfaces.QuinticReduction
 
-
 /-! The actual divergence source for the explicit quintic Jacobian primitive.
 The expansion uses the same ten monomials as the generic contact solver. -/
 noncomputable section
@@ -36,7 +35,7 @@ def coefficients (a b c d : R) : Fin 10 → R :=
     -23328*a^7*c^3*d^5,
     -432*z^2*a^3*c^3*d^2]
 
- theorem numerators_divergence (a b c d : R) :
+theorem numerators_divergence (a b c d : R) :
     divergence (HodgeComputer.CubicSurfaces.QuinticReduction.numerators a b c d) =
       QuadraticSolver.quadratic (coefficients a b c d) := by
   simp only [divergence, Fin.sum_univ_four, HodgeComputer.CubicSurfaces.QuinticReduction.numerators,
@@ -54,7 +53,7 @@ of every source coefficient. -/
 def normalizedCoefficients (a b c d u : R) : Fin 10 → R :=
   fun i => u * coefficients a b c d i
 
- theorem primitive_divergence (a b c d u : R) :
+theorem primitive_divergence (a b c d u : R) :
     divergence (HodgeComputer.CubicSurfaces.QuinticReduction.primitive a b c d u) =
       QuadraticSolver.quadratic (normalizedCoefficients a b c d u) := by
   unfold HodgeComputer.CubicSurfaces.QuinticReduction.primitive
@@ -62,7 +61,7 @@ def normalizedCoefficients (a b c d u : R) : Fin 10 → R :=
   simp only [QuadraticSolver.quadratic, normalizedCoefficients,
     map_mul, Finset.mul_sum, mul_assoc]
 
- theorem cubic_eq (a b c d : R) :
+theorem cubic_eq (a b c d : R) :
     HodgeComputer.CubicSurfaces.QuinticReduction.cubic a b c d = HodgeComputer.CubicSurfaces.LineContact.cubic a b c d := by
   simp only [HodgeComputer.CubicSurfaces.QuinticReduction.cubic, HodgeComputer.CubicSurfaces.QuinticReduction.term, HodgeComputer.CubicSurfaces.LineContact.cubic, map_one]
   ring

@@ -18,7 +18,6 @@ OpenAI ChatGPT assistance for a contribution through GitHub account fqlx.
 
 noncomputable section
 
-
 namespace HoldoutConstruction
 
 private theorem residue_source_map_append_zero

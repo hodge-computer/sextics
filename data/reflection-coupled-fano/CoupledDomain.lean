@@ -91,7 +91,6 @@ theorem physical_irreducible (k : ℂ) : Irreducible (hypersurface k 6 2) := by
   rw [show (6 : ℕ) = 2*3 by decide, pow_mul, Complex.I_sq]
   norm_num
 
-
 theorem polynomial_map {S : Type*} [CommRing S] (phi : R →+* S)
     (k : R) (n m : ℕ) :
     (polynomial k n m).map (MvPolynomial.map phi) = polynomial (phi k) n m := by
@@ -159,7 +158,6 @@ theorem hypersurface_not_dvd_pderiv_zero [CharZero R]
   rw [axis_equation k n m hn, axis_gradient] at hm
   have hc := (Polynomial.X_pow_dvd_iff.mp hm) 5 (by decide)
   norm_num at hc
-
 
 theorem physical_isHomogeneous (k : R) : (hypersurface k 6 2).IsHomogeneous 6 := by
   have hx (i : Fin 6) := MvPolynomial.isHomogeneous_X R i

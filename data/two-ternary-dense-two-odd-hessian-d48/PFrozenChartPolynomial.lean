@@ -34,7 +34,6 @@ theorem dehomogenize_F : dehomogenize Frozen.F = squareCoverPoly H := by
   have h3 : Fin.cases (1 : Poly 5) X (3 : Fin 6) = X (2 : Fin 5) := rfl
   have h4 : Fin.cases (1 : Poly 5) X (4 : Fin 6) = X (3 : Fin 5) := rfl
   have h5 : Fin.cases (1 : Poly 5) X (5 : Fin 6) = X (4 : Fin 5) := rfl
-
   norm_num [dehomogenize, squareCoverPoly, Frozen.F, Frozen.X0, Frozen.X1,
     Frozen.X2, Frozen.Y0, Frozen.Y1, Frozen.Y2, H, Fin.ext_iff, h1, h2, h3, h4, h5]
   ring
@@ -46,7 +45,6 @@ theorem dehomogenize_A : dehomogenize Frozen.A = X 3 := by
   have h3 : Fin.cases (1 : Poly 5) X (3 : Fin 6) = X (2 : Fin 5) := rfl
   have h4 : Fin.cases (1 : Poly 5) X (4 : Fin 6) = X (3 : Fin 5) := rfl
   have h5 : Fin.cases (1 : Poly 5) X (5 : Fin 6) = X (4 : Fin 5) := rfl
-
   norm_num [dehomogenize, Frozen.A, Frozen.X0, Frozen.Y1, h4]
 
 /-- The exact normal derivative, including every mixed term. -/

@@ -76,4 +76,3 @@ theorem inverse_mul_of_specialized_right_inverse
   Matrix.nonsing_inv_mul A (isUnit_det_of_specialized_right_inverse f A B h)
 
 end RegularSpecialization
-

@@ -45,4 +45,3 @@ theorem isUnit_mk_of_bezout {S : Type*} [CommRing S] (p g h q : S[X])
   simpa only [map_sub, map_mul, AdjoinRoot.mk_self, zero_mul, sub_zero, map_one] using he
 
 end AdjoinRootSpecialization
-

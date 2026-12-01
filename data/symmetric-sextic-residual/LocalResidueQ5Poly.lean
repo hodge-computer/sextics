@@ -1105,5 +1105,4 @@ end CacheRel
 
 -- Exact `k5Ops` / `A_C` bridge: matching `evalACache`, `evalGeomT`, and `evalBTot` to `SheetCalculus` and `p4_AC`!
 
-
 end SymmetricSexticResidual.LocalResidueQ5

@@ -79,7 +79,6 @@ theorem source (a b c d : R) :
   simp only [numerators, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
     term, denominator, e, r, map_add, map_sub, map_mul, map_pow, map_ofNat]
-
   ring
 
 theorem term_homogeneous (v : R) (i j k : Fin 4) :

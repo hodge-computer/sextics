@@ -41,7 +41,6 @@ theorem coverQuotientTangent_base (j : Fin 4) (c : BaseField) :
   · exact coverQuotientTangent_alpha j
   · exact coverQuotientTangent_beta j
 
-
 def coverQuotientResidueMap : MvPolynomial (Fin 5) BaseField →+* CoverField :=
   quotientFieldMap.comp targetResidueMap
 @[simp] lemma coverQuotientResidueMap_C (c : BaseField) :

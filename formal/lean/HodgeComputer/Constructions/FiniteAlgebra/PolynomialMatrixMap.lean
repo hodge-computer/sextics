@@ -24,7 +24,7 @@ instance coefficientAlgebra_comm (ρ : E →+* Matrix n n (MvPolynomial σ K)) :
   rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩ _
   exact (Commute.all a b).map ρ
 
- def coefficientLift (ρ : E →+* Matrix n n (MvPolynomial σ K)) :
+def coefficientLift (ρ : E →+* Matrix n n (MvPolynomial σ K)) :
     E →+* coefficientAlgebra ρ where
   toFun a := ⟨ρ a, Algebra.subset_adjoin ⟨a, rfl⟩⟩
   map_zero' := Subtype.ext (map_zero ρ)
@@ -32,7 +32,7 @@ instance coefficientAlgebra_comm (ρ : E →+* Matrix n n (MvPolynomial σ K)) :
   map_add' a b := Subtype.ext (map_add ρ a b)
   map_mul' a b := Subtype.ext (map_mul ρ a b)
 
- def commutingPolynomialEval (ρ : E →+* Matrix n n (MvPolynomial σ K)) :
+def commutingPolynomialEval (ρ : E →+* Matrix n n (MvPolynomial σ K)) :
     MvPolynomial σ E →+* Matrix n n (MvPolynomial σ K) :=
   (coefficientAlgebra ρ).val.toRingHom.comp
     (MvPolynomial.eval₂Hom (coefficientLift ρ)
@@ -49,7 +49,7 @@ instance coefficientAlgebra_comm (ρ : E →+* Matrix n n (MvPolynomial σ K)) :
       (MvPolynomial.X i : MvPolynomial σ K) • (1 : Matrix n n (MvPolynomial σ K)) := by
   simp [commutingPolynomialEval, Algebra.algebraMap_eq_smul_one]
 
- def polynomialMatrixMap (ρ : E →+* Matrix n n K) :
+def polynomialMatrixMap (ρ : E →+* Matrix n n K) :
     MvPolynomial σ E →+* Matrix n n (MvPolynomial σ K) :=
   commutingPolynomialEval (MvPolynomial.C.mapMatrix.comp ρ)
 
@@ -63,7 +63,7 @@ instance coefficientAlgebra_comm (ρ : E →+* Matrix n n (MvPolynomial σ K)) :
       (MvPolynomial.X i : MvPolynomial σ K) • (1 : Matrix n n (MvPolynomial σ K)) := by
   exact commutingPolynomialEval_X _ _
 
- theorem polynomialMatrixMap_deriv (ρ : E →+* Matrix n n K) (i : σ)
+theorem polynomialMatrixMap_deriv (ρ : E →+* Matrix n n K) (i : σ)
     (p : MvPolynomial σ E) :
     polynomialMatrixMap ρ (MvPolynomial.pderiv i p) =
       matrixDeriv (MvPolynomial.pderiv i) (polynomialMatrixMap ρ p) := by
@@ -88,13 +88,13 @@ instance coefficientAlgebra_comm (ρ : E →+* Matrix n n (MvPolynomial σ K)) :
   | mul_X p j hp =>
       simp only [MvPolynomial.pderiv_mul, map_add, map_mul, matrixDeriv_mul, hp, hX]
 
- theorem polynomialMatrixMap_commute (ρ : E →+* Matrix n n K)
+theorem polynomialMatrixMap_commute (ρ : E →+* Matrix n n K)
     (p q : MvPolynomial σ E) :
     polynomialMatrixMap ρ p * polynomialMatrixMap ρ q =
       polynomialMatrixMap ρ q * polynomialMatrixMap ρ p := by
   rw [← map_mul, ← map_mul, mul_comm p q]
 
- theorem polynomialMatrixMap_base [Algebra K E]
+theorem polynomialMatrixMap_base [Algebra K E]
     (ρ : E →ₐ[K] Matrix n n K) (p : MvPolynomial σ K) :
     polynomialMatrixMap ρ.toRingHom (MvPolynomial.map (algebraMap K E) p) =
       p • (1 : Matrix n n (MvPolynomial σ K)) := by
@@ -116,14 +116,14 @@ instance coefficientAlgebra_comm (ρ : E →+* Matrix n n (MvPolynomial σ K)) :
   simpa only [RingHom.comp_apply, Algebra.algebraMap_eq_smul_one] using
     RingHom.congr_fun hh p
 
- theorem polynomialMatrixMap_divergence [Fintype σ]
+theorem polynomialMatrixMap_divergence [Fintype σ]
     (ρ : E →+* Matrix n n K) (u : σ → MvPolynomial σ E)
     (h : ∑ i, MvPolynomial.pderiv i (u i) = 0) :
     (∑ i, matrixDeriv (MvPolynomial.pderiv i) (polynomialMatrixMap ρ (u i))) = 0 := by
   have hh := congrArg (polynomialMatrixMap ρ) h
   simpa only [map_sum, map_zero, polynomialMatrixMap_deriv] using hh
 
- theorem polynomialMatrixMap_tangency [Fintype σ]
+theorem polynomialMatrixMap_tangency [Fintype σ]
     (ρ : E →+* Matrix n n K) (u : σ → MvPolynomial σ E) (l : MvPolynomial σ E)
     (h : ∑ i, u i * MvPolynomial.pderiv i l = 0) :
     (∑ i, polynomialMatrixMap ρ (u i) *
@@ -131,7 +131,7 @@ instance coefficientAlgebra_comm (ρ : E →+* Matrix n n (MvPolynomial σ K)) :
   have hh := congrArg (polynomialMatrixMap ρ) h
   simpa only [map_sum, map_mul, map_zero, polynomialMatrixMap_deriv] using hh
 
- theorem polynomialMatrixMap_source [Fintype σ] [Algebra K E]
+theorem polynomialMatrixMap_source [Fintype σ] [Algebra K E]
     (ρ : E →ₐ[K] Matrix n n K) (u : σ → MvPolynomial σ E)
     (l j : MvPolynomial σ E) (G : MvPolynomial σ K)
     (h : ∑ i, u i * MvPolynomial.pderiv i (MvPolynomial.map (algebraMap K E) G) = j * l) :
@@ -141,7 +141,7 @@ instance coefficientAlgebra_comm (ρ : E →+* Matrix n n (MvPolynomial σ K)) :
   simpa only [MvPolynomial.pderiv_map, map_sum, map_mul, polynomialMatrixMap_base,
     Matrix.mul_smul, Matrix.mul_one] using hh
 
- theorem polynomialMatrixMap_monomial [Algebra K E]
+theorem polynomialMatrixMap_monomial [Algebra K E]
     (ρ : E →ₐ[K] Matrix n n K) (s : σ →₀ ℕ) (a : E) (i j : n) :
     polynomialMatrixMap ρ.toRingHom (MvPolynomial.monomial s a) i j =
       MvPolynomial.monomial s (ρ a i j) := by
@@ -155,7 +155,7 @@ instance coefficientAlgebra_comm (ρ : E →+* Matrix n n (MvPolynomial σ K)) :
   rw [mul_comm, MvPolynomial.C_mul_monomial, mul_one]
   rfl
 
- theorem polynomialMatrixMap_homogeneous [Algebra K E]
+theorem polynomialMatrixMap_homogeneous [Algebra K E]
     (ρ : E →ₐ[K] Matrix n n K) (p : MvPolynomial σ E) (d : ℕ)
     (hp : p.IsHomogeneous d) (i j : n) :
     (polynomialMatrixMap ρ.toRingHom p i j).IsHomogeneous d := by
@@ -179,4 +179,3 @@ end QuadricContact
 #print axioms QuadricContact.polynomialMatrixMap_source
 
 #print axioms QuadricContact.polynomialMatrixMap_homogeneous
-

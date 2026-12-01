@@ -41,8 +41,8 @@ omit [Fintype n] in
   · subst b; simp
   · simp [h]
 
- omit [DecidableEq n] in
- theorem matrixDeriv_mul (δ : Derivation k R R) (A B : Matrix n n R) :
+omit [DecidableEq n] in
+theorem matrixDeriv_mul (δ : Derivation k R R) (A B : Matrix n n R) :
     matrixDeriv δ (A * B) = matrixDeriv δ A * B + A * matrixDeriv δ B := by
   ext a b
   simp only [matrixDeriv_apply, Matrix.mul_apply, map_sum, Derivation.leibniz,
@@ -56,16 +56,16 @@ omit [Fintype n] in
     intro j _
     ring
 
- omit [Fintype n] [DecidableEq n] in
- theorem matrixDeriv_smul (δ : Derivation k R R) (c : R) (A : Matrix n n R) :
+omit [Fintype n] [DecidableEq n] in
+theorem matrixDeriv_smul (δ : Derivation k R R) (c : R) (A : Matrix n n R) :
     matrixDeriv δ (c • A) = δ c • A + c • matrixDeriv δ A := by
   ext a b
   simp only [matrixDeriv_apply, Matrix.smul_apply, Matrix.add_apply,
     smul_eq_mul, Derivation.leibniz]
   ring
 
- omit [DecidableEq n] in
- theorem deriv_trace (δ : Derivation k R R) (A : Matrix n n R) :
+omit [DecidableEq n] in
+theorem deriv_trace (δ : Derivation k R R) (A : Matrix n n R) :
     δ A.trace = (matrixDeriv δ A).trace := by
   simp [Matrix.trace]
 
@@ -156,7 +156,7 @@ theorem trace_contact_divergence
     rw [deriv_trace, matrixDeriv_mul, hH i, zero_mul, zero_add]
   simpa only [hd, mul_comm, Finset.mul_sum] using h'
 
- theorem trace_contact_source (L C H J : Matrix n n R) (D : R)
+theorem trace_contact_source (L C H J : Matrix n n R) (D : R)
     (U : ι → Matrix n n R) (g : ι → R)
     (hLC : L * C = D • 1)
     (hsource : ∑ i, g i • U i = J * L) :
@@ -206,7 +206,7 @@ theorem functional_contact_divergence
     (comatrix_contact_divergence δ L C D U hLC hCL hcomm hdiv htan)
   simpa only [hτ, map_smul, map_sum, smul_eq_mul, mul_comm] using h
 
- theorem functional_contact_source
+theorem functional_contact_source
     (L C J : Matrix n n R) (D : R) (U : ι → Matrix n n R) (g : ι → R)
     (τ : Matrix n n R →ₗ[R] R) (hLC : L * C = D • 1)
     (hsource : ∑ i, g i • U i = J * L) :
@@ -223,14 +223,14 @@ def columnFunctional (w : n → R) (j : n) : Matrix n n R →ₗ[R] R where
   map_add' A B := by simp [mul_add, Finset.sum_add_distrib]
   map_smul' c A := by simp [Finset.mul_sum, mul_left_comm]
 
- omit [DecidableEq n] in
- theorem deriv_columnFunctional (δ : Derivation k R R) (w : n → R) (j : n)
+omit [DecidableEq n] in
+theorem deriv_columnFunctional (δ : Derivation k R R) (w : n → R) (j : n)
     (hw : ∀ a, δ (w a) = 0) (M : Matrix n n R) :
     δ (columnFunctional w j M) = columnFunctional w j (matrixDeriv δ M) := by
   simp only [columnFunctional, LinearMap.coe_mk, AddHom.coe_mk, map_sum,
     Derivation.leibniz, hw, mul_zero, add_zero, smul_eq_mul, matrixDeriv_apply]
 
- theorem pderiv_contact_column {K σ : Type*} [CommRing K] [Fintype σ]
+theorem pderiv_contact_column {K σ : Type*} [CommRing K] [Fintype σ]
     (L J : Matrix n n (MvPolynomial σ K))
     (U : σ → Matrix n n (MvPolynomial σ K)) (w : n → K) (j : n)
     (G A : MvPolynomial σ K)
@@ -265,4 +265,3 @@ end QuadricContact
 #print axioms QuadricContact.pderiv_contact
 
 #print axioms QuadricContact.pderiv_contact_column
-

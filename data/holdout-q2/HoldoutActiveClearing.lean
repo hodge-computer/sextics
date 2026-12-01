@@ -105,7 +105,6 @@ theorem exists_active_representatives_with_fibre {ι : Type*} [Fintype ι]
           (fun s => C (RegularSpecialization.specialize (goodParameters k) ((P i).coeff s)) *
             ∏ j ∈ s.support, ratioBase k (v j) ^ s j)
 
-
 /-- The denominator/numerator packaging used by the pole-two cubic field.
 The common coefficient factor `u` does not change the relative degree 3. -/
 theorem exists_q2_representatives_with_fibre

@@ -239,7 +239,6 @@ def p31_c2 {R : Type*} [Field R] (S Q : R) : R :=
     (560 / 81 : R) * S * Q +
     (-146 / 81 : R) * S ^ 2
 
-
 lemma coeff_quadU {R : Type*} [CommRing R] (a0 a1 a2 : R) (n : ℕ) :
     (CoverParams.quadU a0 a1 a2).coeff n =
       match n with | 0 => a0 | 1 => a1 | 2 => a2 | _ => 0 := by
@@ -1722,6 +1721,5 @@ lemma W1_inf_weights_alg {R : Type*} [Field R] [CharZero R] (S Q T d20e : R)
         (w1_den_pref S Q T d20e) (w1_P0_4_D S Q T d20e) (w1_C4_D S Q T d20e)
         rfl rfl rfl rfl rfl rfl
   exact ⟨hres_v, hden_ne, hA4_dual, hA3_4, hA2_4⟩
-
 
 end SymmetricSexticResidual.LocalResidueInfAlg

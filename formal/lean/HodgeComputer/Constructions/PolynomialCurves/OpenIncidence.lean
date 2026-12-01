@@ -49,8 +49,6 @@ def openSquareEtaleEval (eqs : ι → MvPolynomial ι R) (x : ι → T)
       rw [MvPolynomial.aeval_X]
       exact hi)
 
-
-
 def openGenericEtaleMap (eqs : ι → MvPolynomial ι R) (i : ι)
     (I : Ideal (OpenSquareGeneric K eqs i)) :
     SquareEtaleRing eqs →ₐ[R] (OpenSquareGeneric K eqs i) ⧸ I :=

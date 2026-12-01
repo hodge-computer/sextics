@@ -1106,7 +1106,6 @@ theorem biv_denote_eq_of_kronecker3 {K : Type*} [CommRing K]
   rw [merge_denote, negBiv_denote] at hz
   linear_combination hz
 
-
 /-! ### Part 2: `PolyOps`, `PB`, `PolyOpsRel`, and Factored 3-Variable Hybrid Checkers -/
 
 /-- Polymorphic ring-operation backend allowing one polynomial algorithm to execute over

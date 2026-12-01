@@ -336,7 +336,6 @@ theorem equations_pderiv_eval (alpha beta k : R) (x : Fin 5 → R)
     simp [coeffEval, gradient, valueCurve, coefficientCoordinate, coefficientDegree,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
 
-
 @[simp] theorem valueCurve_constant (k : R) (x : Fin 5 → R) (v : Index → R)
     (i : Fin 5) : (valueCurve k x v i).coeff 0 = x i := by
   simp [valueCurve, Polynomial.coeff_map, phi_constant]

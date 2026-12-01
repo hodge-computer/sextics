@@ -101,7 +101,6 @@ theorem equations : 2 * directional F N = B * D ∧ divergenceNumerator D N = 0 
     (GenericQuadratic.N divergenceCoefficients) F_homogeneous
     polynomialPrimitive_homogeneous polynomialPrimitive_source quadratic_certificate
 
-
 /-- Exact norm-denominator profile, including the constant introduced by the
 Euler correction. This is the denominator-legality bridge. -/
 theorem D_norm_fiber {R : Type*} [CommRing R] (φ : K →+* R) :
@@ -114,7 +113,6 @@ theorem D_norm_fiber {R : Type*} [CommRing R] (φ : K →+* R) :
     (C (6:K) * GenericQuadratic.D) = _
   simp only [map_mul, MvPolynomial.eval₂Hom_C, RingHom.comp_apply, map_ofNat]
   exact congrArg (fun P : Polynomial R => 6 * P) (GenericQuadratic.D_norm_fiber φ)
-
 
 theorem certificate : D ≠ 0 ∧ D.IsHomogeneous 27 ∧
     (∀ i, (N i).IsHomogeneous 30) ∧

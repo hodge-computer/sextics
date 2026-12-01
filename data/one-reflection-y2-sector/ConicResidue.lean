@@ -15,7 +15,6 @@ trace then returns the primitive to the quotient's own function field.
 
 noncomputable section
 
-
 namespace HoldoutConicIncidence
 
 open HoldoutConstruction Polynomial

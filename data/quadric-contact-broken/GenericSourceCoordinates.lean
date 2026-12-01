@@ -25,7 +25,6 @@ lemma sourcePolyFamily_encode (i : Fin 8) :
   · exact (encode_source_6_data).symm
   · exact (encode_source_7_data).symm
 
-
 lemma sourceDataFamily_length : ∀ i, (sourceDataFamily i).length = 27 := by
   decide +kernel
 

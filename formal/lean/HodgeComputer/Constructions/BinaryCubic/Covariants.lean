@@ -3,7 +3,6 @@ import Mathlib.Tactic.Ring
 /-! Extracted from `benediamond`’s accepted two-ternary dense Hessian
 construction. The application and its mathematical credit are linked in README.md. -/
 
-
 /-! # Division-free cubic covariants used by the explicit scalar formula
 
 These are evaluated at U=1 after homogenizing the coefficients. In particular

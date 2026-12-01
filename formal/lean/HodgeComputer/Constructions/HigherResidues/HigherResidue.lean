@@ -433,9 +433,8 @@ theorem tangent_determinant_coefficients_zero_one {K : Type*} [Field K] [CharZer
   simp only [Polynomial.coeff_mul_C,hzero,hone]
   constructor <;> ring
 
-
- omit [CharZero K] in
- theorem tangent_linear_factorization
+omit [CharZero K] in
+theorem tangent_linear_factorization
     (A B W : Matrix (Fin 4) (Fin 4) K) (hB : B=W*A) :
     A.map C+(X : K[X]) • B.map C =
       (1+(X : K[X]) • W.map C)*A.map C := by

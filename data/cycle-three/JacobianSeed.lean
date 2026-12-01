@@ -33,7 +33,6 @@ theorem seed_incidence : reducedEquation r X x y = 0 := by
       congrArg (Polynomial.C : K →+* Polynomial K) (by decide : (5 : K) = 0)
   rw [he, hz, zero_mul]
 
-
 theorem specialized_equation (r t x y : Polynomial K) :
     CycleJacobian.equation 2 3 1 r t x y = reducedEquation r t x y := by
   have he : CycleJacobian.equation 2 3 1 r t x y - reducedEquation r t x y =

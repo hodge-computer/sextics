@@ -278,7 +278,6 @@ lemma FibreSpecializes.pow (Φ : F →+* E L) (ψplus ψminus : F →+* L) (r s 
   | zero => simpa using FibreSpecializes.one Φ ψplus ψminus r s
   | succ n h => rw [pow_succ]; exact h.mul Φ ψplus ψminus r s hs hf
 
-
 lemma polynomial_specialization {R : Type*} [CommRing R]
   (Φ : F →+* E L) (ψplus ψminus : F →+* L) (r s : L) (hs : s^2=r^3-432)
   (θ : R →+* F) (z : F)

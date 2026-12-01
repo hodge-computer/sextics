@@ -106,7 +106,6 @@ theorem cubeLast_hypersurface (k : ℂ) :
     show (4 : Fin 6) ≠ 5 by decide, ite_false, ite_true]
   ring
 
-
 theorem cubeLast_univariate (p : HodgeComputer.Sextic.Poly) :
     MvPolynomial.finSuccEquiv ℂ 5 (cubeLast p) =
       (MvPolynomial.finSuccEquiv ℂ 5 p).map (cubeVariable (4 : Fin 5)) := by
@@ -161,7 +160,6 @@ theorem cubic_normalized_identities
     ring
   · rw [lift_divergenceNumerator, h2, map_mul, cubeLast_hypersurface]
     ring
-
 
 end CyclicTriple
 

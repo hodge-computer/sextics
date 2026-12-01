@@ -12,7 +12,6 @@ vector is then obtained from those same coefficients.
 
 noncomputable section
 
-
 namespace HoldoutConicIncidence
 
 open HoldoutConstruction Polynomial

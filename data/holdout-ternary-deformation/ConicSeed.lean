@@ -53,7 +53,6 @@ lemma seed_raw_gradient : gradient (1 : Polynomial K) 0 seedCurve = rawGradient 
   funext i
   fin_cases i <;> dsimp [gradient,seedCurve,rawGradient] <;> ring
 
-
 def expandedGradient : Fin 5 → Polynomial K := ![(3) + (3)*X^1 + (2)*X^2 + (1)*X^4 + (2)*X^5 + (1)*X^7 + (2)*X^8 + (4)*X^9,
 (2) + (4)*X^1 + (2)*X^2 + (3)*X^5 + (2)*X^6 + (4)*X^7 + (2)*X^8 + (3)*X^9 + (3)*X^10,
 (1) + (3)*X^10,

@@ -286,7 +286,6 @@ end SplitCompanionSeed
 end
 end
 
-
 namespace SplitCompanion
 open Polynomial
 abbrev K := ZMod 5
@@ -439,7 +438,6 @@ def seedFreeRight : Matrix (Fin 12) (Fin 12) K := !![2, 0, 3, 0, 1, 0, 3, 0, 1, 
 0, 0, 0, 2, 0, 4, 0, 4, 0, 4, 0, 0;
 0, 0, 4, 0, 1, 0, 4, 0, 3, 0, 0, 0;
 0, 0, 0, 4, 0, 1, 0, 4, 0, 3, 0, 0]
-
 
 lemma seedJacobian_eq (which : Bool) (s : K) :
     seedJacobian which s=seedJacobianExplicit := by

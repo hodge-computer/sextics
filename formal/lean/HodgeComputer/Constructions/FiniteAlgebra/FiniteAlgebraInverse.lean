@@ -37,4 +37,3 @@ theorem map_ringInverse {B : Type*} [CommRing B] (f : A →+* B) (x : A) (h : Is
     Ring.inverse_mul_cancel _ (h.map f)]
 
 end FiniteAlgebraInverse
-

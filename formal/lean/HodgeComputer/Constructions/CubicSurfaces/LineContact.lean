@@ -67,7 +67,6 @@ theorem numerator_homogeneous (d e f g h : R) (i : Fin 4) :
   · exact ((nb_homogeneous d e f g h).C_mul g).sub
       ((minusNC_homogeneous e f g h).C_mul h)
 
-
 theorem numerator_divergence (d e f g h : R) :
     divergence (numerator d e f g h) = 0 := by
   simp only [divergence, Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero]

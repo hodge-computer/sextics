@@ -88,19 +88,19 @@ theorem resultant_stage1 (A B F H k r p u : K) :
   unfold QuadricContact.Subresultant.resultant resStage1 resStage1Part0 resStage1Part1 resStage1Part2 resStage1Part3 resStage1Part4
   ring
 
- theorem resultant_stage2 (A H k r p u q : K) :
+theorem resultant_stage2 (A H k r p u q : K) :
     resStage1 A (H+3*u*r^3) (A+2*H*(H+3*u*r^3)+k^2*r^3*(q-2*p*r)) H k r p u
     = r^3*resStage3 A H k r p u q := by
   unfold resStage1 resStage1Part0 resStage1Part1 resStage1Part2 resStage1Part3 resStage1Part4 resStage3 resStage3Part0 resStage3Part1 resStage3Part2 resStage3Part3 resStage3Part4 resStage3Part5 resStage3Part6 resStage3Part7 resStage3Part8 resStage3Part9 resStage3Part10 resStage3Part11 resStage3Part12 resStage3Part13
   ring
 
- theorem resultant_stage3 (H k r p u q s : K) :
+theorem resultant_stage3 (H k r p u q s : K) :
     resStage3 (H^2+k^2*r^2*(p*r^2-q*r+s)) H k r p u q
     = resStage4 H k r p u q s := by
   unfold resStage3 resStage3Part0 resStage3Part1 resStage3Part2 resStage3Part3 resStage3Part4 resStage3Part5 resStage3Part6 resStage3Part7 resStage3Part8 resStage3Part9 resStage3Part10 resStage3Part11 resStage3Part12 resStage3Part13 resStage4 resStage4Part0 resStage4Part1 resStage4Part2 resStage4Part3 resStage4Part4 resStage4Part5 resStage4Part6 resStage4Part7 resStage4Part8 resStage4Part9 resStage4Part10 resStage4Part11 resStage4Part12 resStage4Part13 resStage4Part14 resStage4Part15 resStage4Part16 resStage4Part17 resStage4Part18 resStage4Part19 resStage4Part20 resStage4Part21
   ring
 
- theorem resultant_stage4 (k r p u q s v : K) :
+theorem resultant_stage4 (k r p u q s v : K) :
     resStage4 (v-u*r^3) k r p u q s = eliminant r p q s k u v := by
   unfold resStage4 resStage4Part0 resStage4Part1 resStage4Part2 resStage4Part3 resStage4Part4 resStage4Part5 resStage4Part6 resStage4Part7 resStage4Part8 resStage4Part9 resStage4Part10 resStage4Part11 resStage4Part12 resStage4Part13 resStage4Part14 resStage4Part15 resStage4Part16 resStage4Part17 resStage4Part18 resStage4Part19 resStage4Part20 resStage4Part21 eliminant eliminantCoeff0 eliminantCoeff1 eliminantCoeff2 eliminantCoeff3 eliminantCoeff4 eliminantCoeff5 eliminantCoeff6 eliminantCoeff7 eliminantCoeff8 eliminantCoeff9 eliminantCoeff10 eliminantCoeff11 eliminantCoeff12 eliminantCoeff13 eliminantCoeff14 eliminantCoeff15 eliminantCoeff16 eliminantCoeff17 eliminantCoeff18 eliminantCoeff19 eliminantCoeff20 eliminantCoeff21 eliminantCoeff22 eliminantCoeff23 eliminantCoeff24 eliminantCoeff25 eliminantCoeff26 eliminantCoeff27
   ring
@@ -131,4 +131,3 @@ theorem eliminant_identity (r p q s k u v : K) :
 
 end GenericLineChart
 #print axioms GenericLineChart.eliminant_identity
-

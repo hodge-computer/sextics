@@ -116,7 +116,6 @@ lemma fieldEvalT_normal_ne_zero (which : Bool) :
   change conicTargetFieldMap which (residueMapT which (MvPolynomial.pderiv 0 (hypersurfaceT which)))≠0
   exact (_root_.map_ne_zero _).mpr (normal_ne_zero which)
 
-
 lemma sourceDerivationT_chain (which : Bool) (i : Fin 4) (P : P5) :
     sourceDerivation which i (fieldEvalT which P)=
       ∑ j,fieldEvalT which (MvPolynomial.pderiv j P)*bridgeMatrixT which j i.succ := by
@@ -162,7 +161,6 @@ lemma bridgeMatrixT_mixed (which : Bool) (i j k : Fin 4) :
 
 /-- The numerator whose second normal residue gives the protected first-block source. -/
 def poleTwoSource : P5 := 49*MvPolynomial.X 1^4*MvPolynomial.X 2^3*MvPolynomial.X 4*MvPolynomial.X 0
-
 
 /-- Degree-five rational q1 source, with its denominator kept explicit. -/
 def rationalNumerator : P5 := -7*MvPolynomial.X 1^4*MvPolynomial.X 2^3*MvPolynomial.X 4
@@ -220,7 +218,6 @@ theorem poleTwo_source_binding (which : Bool) :
     map_mul,map_pow,map_neg,map_zero,map_ofNat]
   field_simp [T_ne_zero which]
   ring
-
 
 /-- The second normal residue evaluated on the actual companion function field. -/
 def secondResidueT (which : Bool) (A : P5) : FunctionField which :=

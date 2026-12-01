@@ -1671,6 +1671,4 @@ lemma residue_eta_L_eq_main (r : CoverL) (hr : r ∈ RQ5) :
   simp only [CoverResidue.eta_L, CoverResidue.eta, eta_AC_eq_main_add_reg, map_add]
   rw [(regularAt_trace_eta_AC_reg r hr).residue_eq_zero, add_zero]
 
-
-
 end SymmetricSexticResidual.LocalResidueQ5

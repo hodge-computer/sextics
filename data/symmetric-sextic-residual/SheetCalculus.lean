@@ -1818,4 +1818,3 @@ theorem sheet_horiz_identity (a b U V : L)
 end SheetL
 
 end SymmetricSexticResidual.SheetCalculus
-

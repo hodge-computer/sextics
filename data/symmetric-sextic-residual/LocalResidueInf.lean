@@ -1297,7 +1297,6 @@ private def A32_2_q_e : Expr :=
 private def A32_1_q_e : Expr :=
   .add (.add (.add (.add (.mul (.num 482717070) eQ) (.mul (.mul (.num (-275562000)) eQ) eT)) (.add (.mul (.mul (.num (-1157172750)) eQ) (.pow eT 2)) (.add (.mul (.num 1567877310) (.pow eQ 2)) (.mul (.mul (.num (-1841555250)) (.pow eQ 2)) eT)))) (.add (.add (.mul (.num (-160905690)) eS) (.add (.mul (.mul (.num 91854000) eS) eT) (.mul (.mul (.num 385724250) eS) (.pow eT 2)))) (.add (.mul (.mul (.num (-1036249848)) eS) eQ) (.add (.mul (.mul (.mul (.num 1656892800) eS) eQ) eT) (.mul (.mul (.mul (.num (-783185400)) eS) eQ) (.pow eT 2)))))) (.add (.add (.add (.mul (.mul (.num (-1185956100)) eS) (.pow eQ 2)) (.mul (.mul (.mul (.num 1976593500) eS) (.pow eQ 2)) eT)) (.add (.mul (.num 171208026) (.pow eS 2)) (.add (.mul (.mul (.num (-347680350)) (.pow eS 2)) eT) (.mul (.mul (.num 261061800) (.pow eS 2)) (.pow eT 2))))) (.add (.add (.mul (.mul (.num 779622795) (.pow eS 2)) eQ) (.add (.mul (.mul (.mul (.num (-1244298300)) (.pow eS 2)) eQ) eT) (.mul (.mul (.mul (.num (-91788375)) (.pow eS 2)) eQ) (.pow eT 2)))) (.add (.mul (.num (-128101365)) (.pow eS 3)) (.add (.mul (.mul (.num 195144600) (.pow eS 3)) eT) (.mul (.mul (.num 30596125) (.pow eS 3)) (.pow eT 2))))))
 
-
 private def L5_e : Expr := .add (.sub (.mul (.num 77) eS) (.mul (.num 210) eQ)) (.num 45)
 private def S3Q_e : Expr := .sub eS (.mul (.num 3) eQ)
 private def T59_e : Expr := .sub (.mul (.num 5) eT) (.num 9)
