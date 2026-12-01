@@ -106,7 +106,6 @@ theorem squareLast_hypersurface (k : ℂ) :
     show (4 : Fin 6) ≠ 5 by decide, ite_false, ite_true]
   ring
 
-
 theorem squareLast_univariate (p : HodgeComputer.Sextic.Poly) :
     MvPolynomial.finSuccEquiv ℂ 5 (squareLast p) =
       (MvPolynomial.finSuccEquiv ℂ 5 p).map (squareVariable (4 : Fin 5)) := by
@@ -161,7 +160,6 @@ theorem reflection_normalized_identities
     ring
   · rw [lift_divergenceNumerator, h2, map_mul, squareLast_hypersurface]
     ring
-
 
 theorem reflection_source :
     X 5*squareLast (quotientSource (R := ℂ)) = physicalSource := by

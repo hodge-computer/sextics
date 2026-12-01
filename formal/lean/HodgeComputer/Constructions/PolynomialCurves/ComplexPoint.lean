@@ -53,5 +53,4 @@ theorem complex_point_of_etale_nontrivial {n : ℕ}
         exact hm _))
     exact (congrArg IsUnit hdet).mp hu
 
-
 end DeformedConic

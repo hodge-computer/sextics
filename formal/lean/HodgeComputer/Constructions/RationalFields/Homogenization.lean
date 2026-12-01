@@ -5,7 +5,6 @@ import Mathlib.Tactic.FieldSimp
 /-! Extracted from `benediamond`’s accepted two-ternary dense Hessian
 construction. The application and its mathematical credit are linked in README.md. -/
 
-
 /-!
 # Actual affine-to-homogeneous field transfer
 

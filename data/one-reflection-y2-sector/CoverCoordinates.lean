@@ -12,7 +12,6 @@ account fqlx.
 
 noncomputable section
 
-
 namespace HoldoutConstruction
 
 attribute [local instance] fermatCurve_adjoinRoot_isDomain fermat_base_charZero

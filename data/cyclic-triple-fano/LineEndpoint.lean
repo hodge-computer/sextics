@@ -13,8 +13,6 @@ namespace CyclicTriple.Endpoint
 
 open Polynomial HoldoutConstruction
 
-
-
 def polynomial (c : ℂ) : (MvPolynomial (Fin 4) ℂ)[X] :=
   X^6 + C (MvPolynomial.X 0^6 + MvPolynomial.X 1^6 + MvPolynomial.X 2^6 +
     MvPolynomial.X 3^2 + MvPolynomial.C c*MvPolynomial.X 0^3*MvPolynomial.X 3)
@@ -140,8 +138,6 @@ def residueMap (c : ℂ) : MvPolynomial (Fin 5) ℂ →+* Field c :=
   simp [residueMap]
 
 section FieldCalculus
-
-
 
 local instance (c : ℂ) : Algebra ℤ (Field c) := _root_.Ring.toIntAlgebra _
 

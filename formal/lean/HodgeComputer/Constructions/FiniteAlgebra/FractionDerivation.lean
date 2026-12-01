@@ -117,8 +117,8 @@ omit [IsScalarTower ℚ P F] in
     extend (F := F) D (algebraMap P F a) = algebraMap P F (D a) :=
   quotientD_map D a
 
- omit [IsScalarTower ℚ P F] in
- theorem extend_div (D : Derivation ℚ P P) (a b : P) (hb : b ≠ 0) :
+omit [IsScalarTower ℚ P F] in
+theorem extend_div (D : Derivation ℚ P P) (a b : P) (hb : b ≠ 0) :
     extend (F := F) D (algebraMap P F a / algebraMap P F b) =
       (algebraMap P F (D a) * algebraMap P F b -
         algebraMap P F a * algebraMap P F (D b)) / algebraMap P F b ^ 2 :=
@@ -127,4 +127,3 @@ omit [IsScalarTower ℚ P F] in
 end QuadricContactFraction
 #print axioms QuadricContactFraction.extend_map
 #print axioms QuadricContactFraction.extend_div
-

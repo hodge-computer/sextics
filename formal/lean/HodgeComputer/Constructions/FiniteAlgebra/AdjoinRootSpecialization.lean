@@ -81,4 +81,3 @@ theorem map_leftMulMatrix (f : R →+* S) (p : R[X]) (hp : p.Monic) {n : ℕ}
   simp only [map_mul, map_pow, specialize_root]
 
 end AdjoinRootSpecialization
-

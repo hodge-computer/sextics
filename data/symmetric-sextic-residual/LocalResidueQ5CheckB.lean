@@ -26,5 +26,4 @@ lemma master_values_ok : checkMasterTChunk (-9) 20 = true := by
   rw [show ((-1 : ℤ) + (4 : ℕ)) = 3 from rfl, show (8 : ℕ) = 4 + 4 from rfl, checkMasterTChunk_append, master_t_3, Bool.true_and]
   exact master_t_4
 
-
 end SymmetricSexticResidual.LocalResidueQ5

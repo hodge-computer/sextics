@@ -3,7 +3,6 @@ import HodgeComputer.Constructions.BinaryCubic.Covariants
 /-! Extracted from `benediamond`’s accepted two-ternary dense Hessian
 construction. The application and its mathematical credit are linked in README.md. -/
 
-
 /-! # Factored universal cancellation for the supplied radial scalar formula -/
 set_option autoImplicit false
 noncomputable section

@@ -14,7 +14,6 @@ ideal in the finite etale algebra.
 
 noncomputable section
 
-
 namespace HoldoutConicIncidence
 
 open HoldoutConstruction

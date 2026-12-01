@@ -3,7 +3,6 @@ import HodgeComputer.Constructions.RationalFields.ResidueReduction
 /-! Extracted from `benediamond`’s accepted two-ternary dense Hessian
 construction. The application and its mathematical credit are linked in README.md. -/
 
-
 /-!
 # The actual u=t² reflection-cover transfer
 

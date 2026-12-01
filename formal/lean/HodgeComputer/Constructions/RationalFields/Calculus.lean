@@ -4,7 +4,6 @@ import Mathlib.Tactic.Ring
 /-! Extracted from `benediamond`’s accepted two-ternary dense Hessian
 construction. The application and its mathematical credit are linked in README.md. -/
 
-
 /-! # Polynomial and rational vector fields in commuting algebraic coordinates -/
 
 set_option autoImplicit false

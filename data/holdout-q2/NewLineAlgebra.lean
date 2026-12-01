@@ -77,7 +77,6 @@ theorem P_specialize : P.map specialize=NewSpecialization.P := by
     Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_X,Polynomial.eval_C]
   ring
 
-
 abbrev E := AdjoinRoot P
 def root : E := AdjoinRoot.root P
 def toSpecial : E →+* AdjoinRoot NewSpecialization.P :=
@@ -123,7 +122,6 @@ theorem toSpecial_Den : toSpecial Den=AdjoinRoot.mk NewSpecialization.P NewSpeci
   simp only [Den,coordinateDen,kappa,tt,uu,map_mul,map_add,map_sub,map_pow,map_ofNat,
     toSpecial_root,ae,be,ce,de,toSpecial_algebraMap,specialize_a,specialize_b,specialize_c,specialize_d,
     AdjoinRoot.mk_X,AdjoinRoot.mk_C,← AdjoinRoot.algebraMap_eq]
-
 
 theorem isUnit_K : IsUnit K := by
   apply isUnit_of_special_isUnit

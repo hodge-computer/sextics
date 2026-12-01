@@ -3335,5 +3335,3 @@ lemma S_ab_mat_det {R : Type*} [CommRing R] (a0 a1 a2 b0 b1 b2 : R) :
 end SeriesAndVal
 
 end SymmetricSexticResidual.CoverAlgebra
-
-

@@ -2409,7 +2409,7 @@ private lemma evalBivK5_br_V0_243 (k : Fin 5) :
     evalBivK5 (br_V0_243_biv k) = 243 * (br_fn k S_K Q_K T_K x_K y_K 0 1 - br_fn k S_K Q_K T_K x_K y_K 0 0) := by
   fin_cases k <;>
     (simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, evalBivK5, br_V0_243_biv, br_fn,
-      LY_V1_27_biv, LY_V1_9_biv, eA5, e5S3Q, 
+      LY_V1_27_biv, LY_V1_9_biv, eA5, e5S3Q,
       scale_denote, denote, ringEval, eS, eQ, eT, vK5,
       LX_of, LY_of, dLX_fn, dLY_fn, u3_of, v3_of, u_of, v_of,
       Int.cast_neg, Int.cast_ofNat]; ring)
@@ -2574,7 +2574,6 @@ private lemma numM_12_of_eq_interp (mi : Fin 10) (a b : K5) :
   fin_cases mi <;> (
     simp only [numM_12_of, numM, ha2, ha1, ha0, hb2, hb1, hb0, RingHom.id_apply]
     exact hcomb _ _ _)
-
 
 private lemma br2_0_numM_bounds
     {a_s b_s U V : LaurentSeries K5} {a0 b0 w0 : K5}
@@ -3444,7 +3443,7 @@ private lemma br2_0_A0U_scaled_poly {F : Type*} [Field F] [CharZero F] (S Q T : 
       ⟨-(4000 / 7 : F) * B * Q * (-5 * S + 3 * Q) * (-A) * S ^ 4,
        (400 / 63 : F) * (-A) * B ^ 2 * S ^ 3 *
          (259 * S ^ 3 - 1722 * S ^ 2 * Q + 1932 * S * Q ^ 2 + 375 * S ^ 2 - 450 * S * Q + 405 * Q ^ 2)⟩ := by
-    ext <;> (simp only [d21, a2_v, a2_e, a1_v, a1_e, a0_v, a0_e, b2_v, b2_e, b1_v, b1_e, b0_v, 
+    ext <;> (simp only [d21, a2_v, a2_e, a1_v, a1_e, a0_v, a0_e, b2_v, b2_e, b1_v, b1_e, b0_v,
       dHS_v, dHS_e, dHQ_v, dHQ_e, a_s, b_s, ξS_s, ξQ_s, d_ab, A, B,
       Dual.C_val, Dual.C_eps, Dual.add_val, Dual.sub_val, Dual.mul_val, Dual.pow_eq,
       Dual.add_eps, Dual.sub_eps, Dual.mul_eps, Dual.ofNat_val, Dual.ofNat_eps,

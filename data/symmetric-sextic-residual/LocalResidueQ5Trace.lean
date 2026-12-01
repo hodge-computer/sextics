@@ -129,7 +129,7 @@ lemma evalGeomSQ_K5_props :
     rw [hLX27]; simp [evalUBivLK5, evalUBivL, hLX0_eq, hLX1_eq]; ring
   have hd0_ac : polyC (evalUBivLK5 dLX_0) = 27 * dLX_fn 0 U_C := by
     rw [hdLX0]; simp only [evalUBivLK5, evalUBivL, bivConst, evalBivL, evalYList, k5Ops, ringOps,
-      polyC_add, polyC_neg, polyC_mul, polyC_X, polyC_ofNat, 
+      polyC_add, polyC_neg, polyC_mul, polyC_X, polyC_ofNat,
       dLX_fn, u_of, Int.cast_neg, Int.cast_ofNat,
       map_neg, map_ofNat, mul_zero, add_zero]; ring
   have hd0_e0 : (evalUBivLK5 dLX_0).eval 0 = 25 := by
@@ -138,7 +138,7 @@ lemma evalGeomSQ_K5_props :
     rw [hdLX0]; simp [evalUBivLK5, evalUBivL, bivConst, evalBivL, evalYList, k5Ops, ringOps]
   have hd1_ac : polyC (evalUBivLK5 dLX_1) = 27 * dLX_fn 1 U_C := by
     rw [hdLX1]; simp only [evalUBivLK5, evalUBivL, bivConst, evalBivL, evalYList, k5Ops, ringOps,
-      polyC_add, polyC_neg, polyC_mul, polyC_X, polyC_ofNat, 
+      polyC_add, polyC_neg, polyC_mul, polyC_X, polyC_ofNat,
       dLX_fn, u_of, Int.cast_neg, Int.cast_ofNat,
       map_neg, map_ofNat, mul_zero, add_zero]; ring
   have hd1_e0 : (evalUBivLK5 dLX_1).eval 0 = -45 := by
@@ -181,16 +181,16 @@ lemma evalGeomSQ_K5_props :
       hS2', hSQ', hQ2', dDX2_fn, u3_of, S, Q, x, map_add, map_sub, map_mul, map_pow,
       map_ofNat, map_zero]; dsimp only [k5Ops, ringOps]; simp only [Int.cast_neg, Int.cast_ofNat, map_neg, map_mul, map_add, map_sub, map_ofNat, mul_zero, add_zero]; ring
   · simp only [evalBivLK5_bivAdd, evalBivLK5_bivSc, bivConst, evalBivLK5, evalBivL, evalYList, hu3_eq,
-      hS2', hSQ', hQ2', dDX2_fn, u3_of, S, Q, x, map_add, map_sub, map_mul, 
+      hS2', hSQ', hQ2', dDX2_fn, u3_of, S, Q, x, map_add, map_sub, map_mul,
       map_ofNat, map_zero]; dsimp only [k5Ops, ringOps]; simp only [Int.cast_neg, Int.cast_ofNat, map_neg, map_mul, map_add, map_sub, map_ofNat, mul_zero, add_zero]; ring
   · simp only [evalBivLK5_bivAdd, evalBivLK5_bivSc, bivConst, evalBivLK5, evalBivL, evalYList, hu3_eq,
-      hS2', hSQ', dDX2_fn, u3_of, S, Q, x, map_add, map_sub, map_mul, 
+      hS2', hSQ', dDX2_fn, u3_of, S, Q, x, map_add, map_sub, map_mul,
       map_ofNat, map_zero]; dsimp only [k5Ops, ringOps]; simp only [Int.cast_neg, Int.cast_ofNat, map_neg, map_mul, map_add, map_ofNat, mul_zero, add_zero]; ring
-  · simp only [evalBivLK5, evalBivL, evalYList, hS2', hSQ', hQ2', k5Ops, ringOps, dF5_fn, dH0_fn, S, Q, x, 
+  · simp only [evalBivLK5, evalBivL, evalYList, hS2', hSQ', hQ2', k5Ops, ringOps, dF5_fn, dH0_fn, S, Q, x,
       map_add, map_sub, map_mul, map_neg, map_ofNat, map_zero, Int.cast_neg, Int.cast_ofNat]; ring
-  · simp only [evalBivLK5, evalBivL, evalYList, hS2', hSQ', hQ2', k5Ops, ringOps, dF5_fn, dH0_fn, S, Q, 
+  · simp only [evalBivLK5, evalBivL, evalYList, hS2', hSQ', hQ2', k5Ops, ringOps, dF5_fn, dH0_fn, S, Q,
       map_add, map_sub, map_mul, map_ofNat, map_zero, Int.cast_ofNat]; ring
-  · simp only [evalBivLK5, evalBivL, evalYList, k5Ops, ringOps, dF5_fn, S, x, 
+  · simp only [evalBivLK5, evalBivL, evalYList, k5Ops, ringOps, dF5_fn, S, x,
       map_add, map_mul, map_ofNat, map_zero, Int.cast_ofNat]; ring
   · simp only [evalBivLK5, evalBivL, evalYList, hS2', hSQ', hQ2', k5Ops, ringOps, q1_a0, dH_dS, Int.cast_neg, Int.cast_ofNat]; ring
   · simp only [evalBivLK5, evalBivL, evalYList, hS2', hSQ', hQ2', k5Ops, ringOps, q2_b0, dH_dQ, Int.cast_ofNat]; ring
@@ -328,7 +328,7 @@ lemma evalGeomT_K5_props :
     rw [hbW, polyC_add, polyC_mul, polyC_C, polyC_X, hacP.2.2.2.2.2.2.2.1, hBv1_T, hT3', hT2']
     simp only [k5Ops, ringOps, CoverParams.Bv, CoverParams.Bv0, CoverParams.Bv1, CoverParams.Bv2, CoverParams.quadU,
       CoverParams.inv9, CoverParams.inv27, CoverParams.inv243, k5Params_inv3, k5Params_inv7,
-      k5Params_S, k5Params_Q, k5Params_T, polyC_add, polyC_sub, polyC_neg, polyC_mul, polyC_pow, polyC_C, polyC_X, polyC_ofNat, 
+      k5Params_S, k5Params_Q, k5Params_T, polyC_add, polyC_sub, polyC_neg, polyC_mul, polyC_pow, polyC_C, polyC_X, polyC_ofNat,
       map_add, map_sub, map_mul, map_inv₀, map_neg, map_pow, map_ofNat, Int.cast_ofNat]; ring
   -- BivL & basic `A_C` evaluations
   have hv3_eq : evalBivLK5 v3 = y_K - T_K + 2 := by rw [hv3]; simp only [evalBivLK5, evalBivL, evalYList, k5Ops, ringOps, Int.cast_ofNat]; ring
@@ -521,7 +521,7 @@ lemma evalGeomT_K5_props :
   have hEB_AC : polyC (evalUBivLK5 EB0_5103) + V_C * polyC (evalUBivLK5 EB1_5103) = 5103 * EB_of S Q T x y U_C V_C := by
     rw [hEB0, hEB1, hbr0_3, hbr1_3, hbr1_4]
     simp only [evalUBivLK5_ubSub, evalUBivLK5_ubSc, evalUBivLK5_ubBmul,
-      polyC_sub, polyC_mul, polyC_C, hST2', 
+      polyC_sub, polyC_mul, polyC_C, hST2',
       hW2_eq, hdF5_4_eq, hgsqP.2.2.2.2.1.2.2.1, hgsqP.2.2.2.2.2.2.2.2.1.1, hgsqP.2.2.2.2.2.1.1]; dsimp only [k5Ops, ringOps]; simp only [Int.cast_ofNat, map_neg, map_mul, map_ofNat]
     have hdX4 : dLX_fn 4 U_C = 0 := rfl
     simp only [EB_of, W2_of, br_fn, hdX4, dLY_fn]
@@ -563,7 +563,7 @@ lemma evalGeomT_K5_props :
       rw [hH0]; simp only [H0_of, S, Q, T, map_add, map_sub, map_mul, map_div₀, map_neg, map_pow, map_ofNat]
     have hAv0_AC : ιC_K5 Av0_243 = 243 * ιC_K5 k5Params.Av0 := by rw [hAv0]; simp [map_ofNat]
     have hCv0_AC : ιC_K5 Cv0_243 = 243 * ιC_K5 k5Params.Cv0 := by rw [hCv0]; simp [map_ofNat]
-    simp only [evalUBivLK5_ubAdd, evalUBivLK5_ubSub, evalUBivLK5_ubSc, evalUBivLK5_ubShift, evalUBivLK5_ubMulU, polyC_add, polyC_sub, polyC_mul, polyC_C, polyC_X, 
+    simp only [evalUBivLK5_ubAdd, evalUBivLK5_ubSub, evalUBivLK5_ubSc, evalUBivLK5_ubShift, evalUBivLK5_ubMulU, polyC_add, polyC_sub, polyC_mul, polyC_C, polyC_X,
       hgsqP.2.2.2.2.2.2.2.2.2.2.1]; dsimp only [k5Ops, ringOps]; simp only [Int.cast_neg, Int.cast_ofNat, map_neg, map_mul, map_ofNat, hH0_AC, hAv0_AC, hCv0_AC]
     dsimp only [q1_dot]
     rw [hA1_V, hB1_AC, hcA1_AC, show M_mid_int = 2250423 from rfl]
@@ -1347,6 +1347,5 @@ lemma sum_RQ5_eta_L_eq_BTot :
   rw [evalBivLK5_BTot_eq_dot_W, Finset.sum_mul, Finset.sum_div]
   apply Finset.sum_congr rfl; intro k _
   simp only [W_K5_scaled, W_K5, cK]; ring
-
 
 end SymmetricSexticResidual.LocalResidueQ5

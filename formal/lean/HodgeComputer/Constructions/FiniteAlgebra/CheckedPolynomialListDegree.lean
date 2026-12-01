@@ -25,4 +25,3 @@ lemma natDegree_encode_le (xs : List ℚ) (n : ℕ) (h : xs.length ≤ n+1) :
   exact List.getD_eq_default _ _ (le_trans h (Nat.succ_le_iff.mpr hm))
 
 end CheckedPolynomialLists
-

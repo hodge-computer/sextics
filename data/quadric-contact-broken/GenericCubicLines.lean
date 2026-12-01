@@ -115,7 +115,6 @@ theorem line_identity (B C : E) :
   exact unscaled_line root pe qe se ke ue ve x B C isUnit_ke isUnit_root
     common_root.1 common_root.2
 
-
 theorem rel0_zero : QuadricContact.ConcreteLine.rel0 pe ue x z = 0 := by
   simpa [GenericLineChart.cubic, QuadricContact.ConcreteLine.rel0, mul_comm] using line_identity 1 0
 

@@ -56,7 +56,6 @@ theorem numerator_homogeneous (k x y z w : R) (i : Fin 4) :
   · exact nb_homogeneous k x y z w
   · exact (minusNC_homogeneous k x y z w).neg
 
-
 theorem numerator_divergence (k x y z w : R) :
     divergence (numerator k x y z w) = 0 := by
   simp only [divergence, Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero]

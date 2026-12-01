@@ -5,7 +5,6 @@ import HodgeComputer.Constructions.BinaryCubic.RadialIdentity
 /-! Extracted from `benediamond`’s accepted two-ternary dense Hessian
 construction. The application and its mathematical credit are linked in README.md. -/
 
-
 /-! # Actual derivation rules for homogeneous coefficient blocks -/
 set_option autoImplicit false
 noncomputable section

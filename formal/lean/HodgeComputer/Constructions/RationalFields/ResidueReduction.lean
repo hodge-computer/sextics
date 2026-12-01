@@ -5,7 +5,6 @@ import Mathlib.Tactic.LinearCombination
 /-! Extracted from `benediamond`’s accepted two-ternary dense Hessian
 construction. The application and its mathematical credit are linked in README.md. -/
 
-
 /-!
 # The explicit residue-to-field correction
 

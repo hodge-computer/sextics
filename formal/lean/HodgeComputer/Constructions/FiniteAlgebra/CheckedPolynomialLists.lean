@@ -87,4 +87,3 @@ lemma eq_of_pad_eq {n : ℕ} {xs ys : List ℚ} (h : pad n xs = pad n ys) :
   rw [← encode_pad n xs, h, encode_pad]
 
 end CheckedPolynomialLists
-

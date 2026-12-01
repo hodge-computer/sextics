@@ -16,7 +16,6 @@ injective maps of residue function fields.
 
 noncomputable section
 
-
 namespace HoldoutConstruction
 
 open MvPolynomial

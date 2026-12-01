@@ -144,7 +144,6 @@ lemma field_values :
   repeat' apply And.intro
   all_goals first | trivial | ring
 
-
 end MixedPolarPhysicalChart
 
 #print axioms MixedPolarPhysicalChart.nonzero_of_point

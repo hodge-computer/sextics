@@ -103,185 +103,113 @@ theorem even_scaling (r q u v a : K)
   simp only [Matrix.smul_apply, smul_eq_mul, evenBlock, Matrix.mul_diagonal,
     Matrix.diagonal_mul]
   fin_cases i <;> fin_cases j
-
   · change ((r-1)^2*q^2)*(6) =
       (3*(r-1))*(2*r*(q^2) - 2*(q^2))*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(r-1))*(0)*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(3) =
       (3*(r-1))*(r*(q^2) - (q^2))*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(r-1))*(0)*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(6*a + u) =
       (3*(r-1))*(2*r^2 - 1)*(q)
-
     linear_combination scaling_cell_0 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(r-1))*(0)*(q)
-
     ring
-
   · change ((r-1)^2*q^2)*(3*a*u) =
       (3*(r-1))*(6*r^2 - 3*r)*(1)
-
     linear_combination scaling_cell_1 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(r-1))*(0)*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(-3*a^2 + 6*q^2) =
       (3*(r-1))*(r^3 + 3*r^2 - 2*r)*(1)
-
     linear_combination scaling_cell_2 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(3) =
       (3*(r-1))*(r*(q^2) - (q^2))*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(6*a*q^2 + 6*q) =
       (3*(r-1))*(2*r^2*(q^2) - 2*(q^2))*(q)
-
     linear_combination scaling_cell_3 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(6*a + u) =
       (3*(r-1))*(2*r^2 - 1)*(q)
-
     linear_combination scaling_cell_0 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(3*q*u) =
       (3*(r-1))*(6*r*(q^2) - 3*(q^2))*(1)
-
     linear_combination scaling_cell_4 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(a*v) =
       (3*(r-1))*(-2*r^3 + 3*r^2 - r)*(1)
-
     linear_combination scaling_cell_5 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(-6*a*q + 3*q^4 + 6) =
       (3*(r-1))*(r^3*(q^2) - r^2*(q^2) + 3*r*(q^2) - 2*(q^2))*(1)
-
     linear_combination scaling_cell_6 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(-3*a^2 + 6*q^2) =
       (3*(r-1))*(r^3 + 3*r^2 - 2*r)*(1)
-
     linear_combination scaling_cell_2 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(6*a + 6*q^3 + v) =
       (3*(r-1))*(2*r^3 + 2*r^2 - r - 1)*(q)
-
     linear_combination scaling_cell_7 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(6*a*q^2 + 6*q) =
       (3*(r-1))*(2*r^2*(q^2) - 2*(q^2))*(q)
-
     linear_combination scaling_cell_3 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(r-1))*(0)*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(q*v) =
       (3*(r-1))*(-2*r^2*(q^2) + 3*r*(q^2) - (q^2))*(1)
-
     linear_combination scaling_cell_8 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(3*q^2) =
       (3*(r-1))*(r^3 + r^2 - r)*(1)
-
     linear_combination scaling_cell_9 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(-6*a*q + 3*q^4 + 6) =
       (3*(r-1))*(r^3*(q^2) - r^2*(q^2) + 3*r*(q^2) - 2*(q^2))*(1)
-
     linear_combination scaling_cell_6 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(6*q) =
       (3*(r-1))*(2*r*(q^2) - 2*(q^2))*(q)
-
     ring
-
   · change ((r-1)^2*q^2)*(6*a + 6*q^3 + v) =
       (3*(r-1))*(2*r^3 + 2*r^2 - r - 1)*(q)
-
     linear_combination scaling_cell_7 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(r-1))*(0)*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(r-1))*(0)*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(3) =
       (3*(r-1))*(r*(q^2) - (q^2))*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(3*q^2) =
       (3*(r-1))*(r^3 + r^2 - r)*(1)
-
     linear_combination scaling_cell_9 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(r-1))*(0)*(q)
-
     ring
-
   · change ((r-1)^2*q^2)*(6*q) =
       (3*(r-1))*(2*r*(q^2) - 2*(q^2))*(q)
-
     ring
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(q^2)*(r-1)^2)*(0)*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(6) =
       (3*(q^2)*(r-1)^2)*(2)*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(q^2)*(r-1)^2)*(0)*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(3) =
       (3*(q^2)*(r-1)^2)*(1)*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(q^2)*(r-1)^2)*(0)*(q)
-
     ring
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(q^2)*(r-1)^2)*(0)*(q)
-
     ring
 
 theorem original_even_nonsingular (r q u v a : K)
@@ -309,185 +237,113 @@ theorem odd_scaling (r q u v a : K)
   simp only [Matrix.smul_apply, smul_eq_mul, oddBlock, Matrix.mul_diagonal,
     Matrix.diagonal_mul]
   fin_cases i <;> fin_cases j
-
   · change ((r-1)^2*q^2)*(6) =
       (3*(q^2)*(r-1)^2)*(2)*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(q^2)*(r-1)^2)*(0)*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(3) =
       (3*(q^2)*(r-1)^2)*(1)*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(q^2)*(r-1)^2)*(0)*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(q^2)*(r-1)^2)*(0)*(q)
-
     ring
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(q^2)*(r-1)^2)*(0)*(q)
-
     ring
-
   · change ((r-1)^2*q^2)*(3*a*u) =
       (3*(r-1))*(6*r^2 - 3*r)*(1)
-
     linear_combination scaling_cell_1 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(r-1))*(0)*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(-3*a^2 + 6*q^2) =
       (3*(r-1))*(r^3 + 3*r^2 - 2*r)*(1)
-
     linear_combination scaling_cell_2 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(3) =
       (3*(r-1))*(r*(q^2) - (q^2))*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(6*a + u) =
       (3*(r-1))*(2*r^2 - 1)*(q)
-
     linear_combination scaling_cell_0 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(r-1))*(0)*(q)
-
     ring
-
   · change ((r-1)^2*q^2)*(3*q*u) =
       (3*(r-1))*(6*r*(q^2) - 3*(q^2))*(1)
-
     linear_combination scaling_cell_4 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(a*v) =
       (3*(r-1))*(-2*r^3 + 3*r^2 - r)*(1)
-
     linear_combination scaling_cell_5 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(-6*a*q + 3*q^4 + 6) =
       (3*(r-1))*(r^3*(q^2) - r^2*(q^2) + 3*r*(q^2) - 2*(q^2))*(1)
-
     linear_combination scaling_cell_6 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(-3*a^2 + 6*q^2) =
       (3*(r-1))*(r^3 + 3*r^2 - 2*r)*(1)
-
     linear_combination scaling_cell_2 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(6*a*q^2 + 6*q) =
       (3*(r-1))*(2*r^2*(q^2) - 2*(q^2))*(q)
-
     linear_combination scaling_cell_3 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(6*a + u) =
       (3*(r-1))*(2*r^2 - 1)*(q)
-
     linear_combination scaling_cell_0 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(r-1))*(0)*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(q*v) =
       (3*(r-1))*(-2*r^2*(q^2) + 3*r*(q^2) - (q^2))*(1)
-
     linear_combination scaling_cell_8 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(3*q^2) =
       (3*(r-1))*(r^3 + r^2 - r)*(1)
-
     linear_combination scaling_cell_9 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(-6*a*q + 3*q^4 + 6) =
       (3*(r-1))*(r^3*(q^2) - r^2*(q^2) + 3*r*(q^2) - 2*(q^2))*(1)
-
     linear_combination scaling_cell_6 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(6*a + 6*q^3 + v) =
       (3*(r-1))*(2*r^3 + 2*r^2 - r - 1)*(q)
-
     linear_combination scaling_cell_7 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(6*a*q^2 + 6*q) =
       (3*(r-1))*(2*r^2*(q^2) - 2*(q^2))*(q)
-
     linear_combination scaling_cell_3 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(r-1))*(0)*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(r-1))*(0)*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(3) =
       (3*(r-1))*(r*(q^2) - (q^2))*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(3*q^2) =
       (3*(r-1))*(r^3 + r^2 - r)*(1)
-
     linear_combination scaling_cell_9 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(6*q) =
       (3*(r-1))*(2*r*(q^2) - 2*(q^2))*(q)
-
     ring
-
   · change ((r-1)^2*q^2)*(6*a + 6*q^3 + v) =
       (3*(r-1))*(2*r^3 + 2*r^2 - r - 1)*(q)
-
     linear_combination scaling_cell_7 r q u v a hU hV hA hQ
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(q^2)*(r-1)^2)*(0)*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(6) =
       (3*(q^2)*(r-1)^2)*(2)*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(q^2)*(r-1)^2)*(0)*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(3) =
       (3*(q^2)*(r-1)^2)*(1)*(1)
-
     ring
-
   · change ((r-1)^2*q^2)*(0) =
       (3*(q^2)*(r-1)^2)*(0)*(q)
-
     ring
-
   · change ((r-1)^2*q^2)*(6*q) =
       (3*(q^2)*(r-1)^2)*(2)*(q)
-
     ring
 
 theorem original_odd_nonsingular (r q u v a : K)

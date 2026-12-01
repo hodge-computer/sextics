@@ -67,23 +67,14 @@ def fromUni : Polynomial Coeff →+* Poly := Polynomial.eval₂RingHom (MvPolyno
 @[simp] theorem fromUni_t : fromUni Polynomial.X = MvPolynomial.X 0 := by simp [fromUni]
 
 theorem retract : fromUni.comp toUni = RingHom.id Poly := by
-
   apply MvPolynomial.ringHom_ext
-
   · intro c; simp [toUni,fromUni]
-
   · intro i; fin_cases i <;> simp only [RingHom.comp_apply,RingHom.id_apply]
-
     · change fromUni (toUni (X 0)) = X 0; simp only [toUni_X0,map_add,fromUni_t,fromUni_w0,fromUni_w1,fromUni_w2,fromUni_w3,fromUni_w4] <;> ring
-
     · change fromUni (toUni (X 1)) = X 1; simp only [toUni_X1,map_add,fromUni_t,fromUni_w0,fromUni_w1,fromUni_w2,fromUni_w3,fromUni_w4] <;> ring
-
     · change fromUni (toUni (X 2)) = X 2; simp only [toUni_X2,map_add,fromUni_t,fromUni_w0,fromUni_w1,fromUni_w2,fromUni_w3,fromUni_w4] <;> ring
-
     · change fromUni (toUni (X 3)) = X 3; simp only [toUni_X3,map_add,fromUni_t,fromUni_w0,fromUni_w1,fromUni_w2,fromUni_w3,fromUni_w4] <;> ring
-
     · change fromUni (toUni (X 4)) = X 4; simp only [toUni_X4,map_add,fromUni_t,fromUni_w0,fromUni_w1,fromUni_w2,fromUni_w3,fromUni_w4] <;> ring
-
     · change fromUni (toUni (X 5)) = X 5; simp only [toUni_X5,map_add,fromUni_t,fromUni_w0,fromUni_w1,fromUni_w2,fromUni_w3,fromUni_w4] <;> ring
 
 def specialize : Coeff →+* ℂ := MvPolynomial.eval (fun _ => 1)

@@ -80,7 +80,6 @@ lemma gradient_seed : gradient 1 3 r X x y=![g0,g1,g2] := by
   · exact g1_eq
   · exact g2_eq
 
-
 def coefficientJacobian : Matrix (Fin 13) (Fin 13) K := fun i j =>
   ((gradient 1 3 r X x y (slotCoordinate j))*X^(slotDegree j)).coeff i.val
 def seedMatrix : Matrix (Fin 13) (Fin 13) K := ![

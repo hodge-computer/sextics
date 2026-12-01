@@ -169,5 +169,4 @@ lemma H_eval_natDegree_le {S : Type*} [CommRing S] (f : R →+* S)
   rw [← h]
   exact Polynomial.natDegree_map_le.trans (H_natDegree_le a b k)
 
-
 end DeformedConic

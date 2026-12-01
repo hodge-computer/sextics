@@ -31,13 +31,13 @@ theorem determinant_homogeneous_rows
   · simpa [hs] using hp
   · simpa [hs] using hp.neg
 
- theorem determinant_homogeneous
+theorem determinant_homogeneous
     (M : Matrix n n (MvPolynomial σ K)) (d : ℕ)
     (h : ∀ a b, (M a b).IsHomogeneous d) :
     M.det.IsHomogeneous (Fintype.card n * d) := by
   simpa using determinant_homogeneous_rows M (fun _ => d) h
 
- theorem adjugate_homogeneous
+theorem adjugate_homogeneous
     (M : Matrix n n (MvPolynomial σ K)) (d : ℕ)
     (h : ∀ a b, (M a b).IsHomogeneous d) (i j : n) :
     (M.adjugate i j).IsHomogeneous ((Fintype.card n - 1) * d) := by
@@ -66,8 +66,8 @@ theorem determinant_homogeneous_rows
     simp
   simpa only [hdegree] using hh'
 
- omit [DecidableEq n] in
- theorem matrix_mul_homogeneous
+omit [DecidableEq n] in
+theorem matrix_mul_homogeneous
     (A B : Matrix n n (MvPolynomial σ K)) (a b : ℕ)
     (hA : ∀ i j, (A i j).IsHomogeneous a)
     (hB : ∀ i j, (B i j).IsHomogeneous b) (i j : n) :
@@ -75,8 +75,8 @@ theorem determinant_homogeneous_rows
   rw [Matrix.mul_apply]
   exact IsHomogeneous.sum Finset.univ _ _ (fun k _ => (hA i k).mul (hB k j))
 
- omit [DecidableEq n] in
- theorem matrix_trace_homogeneous
+omit [DecidableEq n] in
+theorem matrix_trace_homogeneous
     (A : Matrix n n (MvPolynomial σ K)) (a : ℕ)
     (hA : ∀ i j, (A i j).IsHomogeneous a) : A.trace.IsHomogeneous a := by
   exact IsHomogeneous.sum Finset.univ _ _ (fun i _ => hA i i)
@@ -111,4 +111,3 @@ end QuadricContact
 #print axioms QuadricContact.determinant_ne_zero_of_map_eq_one
 
 #print axioms QuadricContact.column_contact_numerator_homogeneous
-

@@ -117,7 +117,6 @@ theorem seed_original_odd (p : HoldoutConic.Seed) :
   original_odd_nonsingular _ _ _ _ _ (seed_U p) (seed_V p) (seed_A p) (seed_Q p)
     p.q_ne_zero (seed_odd_block p)
 
-
 end HoldoutConicJacobian
 
 #print axioms HoldoutConicJacobian.seed_full_block
@@ -187,8 +186,6 @@ theorem seedJacobian_entries (p : HoldoutConic.Seed) (i j : Index) :
         (coefficientCoordinate j) * Polynomial.X^coefficientDegree j).coeff
           (equationDegree i) := by
   rw [seedJacobian, equations_pderiv_eval, seed_gradient]
-
-
 
 theorem seedJacobian_blocks (p : HoldoutConic.Seed) :
     seedJacobian p = Matrix.fromBlocks

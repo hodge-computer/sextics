@@ -113,6 +113,5 @@ lemma paired_hessian_identity :
   field_simp
   ring
 
-
 end MixedPolarPhysicalCoordinates
 #print axioms MixedPolarPhysicalCoordinates.cubic_equation

@@ -175,7 +175,6 @@ lemma K_eval_natDegree_le {S : Type*} [CommRing S] (f : R →+* S)
   rw [← h]
   exact Polynomial.natDegree_map_le.trans (K_natDegree_le a b k)
 
-
 /-- The full positive-coefficient gradient matrix. -/
 def valueJacobian (a b : R) (k : Fin 4 → R) (v : Fin 12 → R) :
     Matrix (Fin 12) (Fin 12) R := fun i j =>

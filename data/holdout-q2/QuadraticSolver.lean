@@ -252,7 +252,6 @@ theorem coefficient_decomposition (basis : Module.Basis (Fin 27) K E)
     Fin.addCases_left, Fin.addCases_right, zero_mul, Finset.sum_const_zero, add_zero] at *
   simpa only [mul_comm] using hm
 
-
 def quadratic (target : Fin 10 → K) : Poly (K := K) :=
   ∑ j : Fin 10, C (target j) * quadraticMonomials j
 

@@ -318,7 +318,7 @@ lemma polyC_ca_cb_eq_q10_q20 :
     simp only [CoverParams.ca_h, CoverParams.cb_h, CoverParams.quadU,
       CoverParams.inv9, CoverParams.inv27, CoverParams.inv81,
       k5Params_inv3, k5Params_inv7, k5Params_S, k5Params_Q,
-      polyC_add, polyC_sub, polyC_neg, polyC_mul, polyC_pow, polyC_C, polyC_X, polyC_ofNat, 
+      polyC_add, polyC_sub, polyC_neg, polyC_mul, polyC_pow, polyC_C, polyC_X, polyC_ofNat,
       map_add, map_sub, map_mul, map_inv₀, map_neg, map_pow, map_ofNat,
       q1_a0, q2_b0, dH_dS, dH_dQ]; ring)
 
@@ -509,15 +509,15 @@ lemma evalACache_K5_props :
   set D10_0 : K5 := 189 * (A1_0 * cb0) - 243 * (ca0 * B1_0)
   have he0_A2 : (evalUPolyK5 A2).eval 0 = A2_0 := by
     rw [hA2]; simp only [evalUPolyK5_uAdd, evalUPolyK5_uSc, evalUPolyK5_uMul, evalUPolyK5_uShift,
-      Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X, 
+      Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
       he0_a5, he0_a15]; dsimp only [k5Ops, ringOps]; simp only [Int.cast_neg, Int.cast_ofNat, mul_zero, zero_mul, add_zero]; rfl
   have he0_B2 : (evalUPolyK5 B2).eval 0 = B2_0 := by
     rw [hB2]; simp only [evalUPolyK5_uAdd, evalUPolyK5_uSc, evalUPolyK5_uMul, evalUPolyK5_uShift,
-      Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X, 
+      Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
       hcb_e0, he0_a5]; dsimp only [k5Ops, ringOps]; simp only [Int.cast_neg, Int.cast_ofNat, mul_zero, zero_mul, add_zero]; rfl
   have he0_A1 : (evalUPolyK5 A1).eval 0 = A1_0 := by
     rw [hA1]; simp only [evalUPolyK5_uAdd, evalUPolyK5_uSc, evalUPolyK5_uShift,
-      Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X, 
+      Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
       he0_a5, he0_a15, hS15m9Q']; dsimp only [k5Ops, ringOps]; simp only [Int.cast_neg, Int.cast_ofNat, mul_zero, zero_mul, add_zero]; rfl
   have he0_B1 : (evalUPolyK5 B1).eval 0 = B1_0 := by
     rw [hB1]; simp only [evalUPolyK5_uAdd, evalUPolyK5_uSub, evalUPolyK5_uSc, evalUPolyK5_uShift,
@@ -611,16 +611,16 @@ lemma evalACache_K5_props :
   set D20_v : A_C := 189 * (A2_v * a) - 1701 * (567 * ca * B2_v)
   set D10_v : A_C := 189 * (A1_v * a) - 243 * (567 * ca * B1_v)
   have hp_A2 : polyC (evalUPolyK5 A2) = A2_v := by
-    rw [hA2]; simp only [evalUPolyK5_uAdd, evalUPolyK5_uSub, evalUPolyK5_uSc, evalUPolyK5_uShift, evalUPolyK5_uMul, polyC_add, polyC_sub, polyC_mul, polyC_C, polyC_X, 
+    rw [hA2]; simp only [evalUPolyK5_uAdd, evalUPolyK5_uSub, evalUPolyK5_uSc, evalUPolyK5_uShift, evalUPolyK5_uMul, polyC_add, polyC_sub, polyC_mul, polyC_C, polyC_X,
       hp_a5, hp_a15, hp_aa, hp_ab, hp_bb, hp_am3b2]; dsimp only [k5Ops, ringOps]; simp only [Int.cast_neg, Int.cast_ofNat, map_neg, map_ofNat]
     exact dHS_243_ring a b U_C
   have hp_B2 : polyC (evalUPolyK5 B2) = B2_v := by
-    rw [hB2]; simp only [evalUPolyK5_uAdd, evalUPolyK5_uSub, evalUPolyK5_uSc, evalUPolyK5_uShift, evalUPolyK5_uMul, polyC_add, polyC_sub, polyC_mul, polyC_C, polyC_X, 
+    rw [hB2]; simp only [evalUPolyK5_uAdd, evalUPolyK5_uSub, evalUPolyK5_uSc, evalUPolyK5_uShift, evalUPolyK5_uMul, polyC_add, polyC_sub, polyC_mul, polyC_C, polyC_X,
       hp_cb, hp_a5, hp_aa, hp_ab, hp_bb, hp_am3b2]; dsimp only [k5Ops, ringOps]; simp only [Int.cast_neg, Int.cast_ofNat, map_neg, map_ofNat]
     exact dHQ0_27_ring a b U_C
   have hp_A1 : polyC (evalUPolyK5 A1) = A1_v := by
     rw [hA1]; simp only [evalUPolyK5_uAdd, evalUPolyK5_uSub, evalUPolyK5_uSc, evalUPolyK5_uShift, polyC_add, polyC_sub, polyC_mul, polyC_C, polyC_X, polyC_ofNat, hS15m9Q', hA5', hSm3Q',
-      map_sub, map_mul, map_ofNat, 
+      map_sub, map_mul, map_ofNat,
       hp_a5, hp_a15, hp_cb, hp_sbqa, hp_b, hp_am3b]; dsimp only [k5Ops, ringOps]; simp only [Int.cast_neg, Int.cast_ofNat, map_neg, map_mul, map_sub, map_ofNat]
     change _ = 243 * q1_a1 a b S Q U_C 1
     rw [← dHS_bi_243_ring S Q a b U_C]
@@ -652,7 +652,7 @@ lemma evalACache_K5_props :
     dsimp only [D10_v, A1_v, B1_v]; rw [ha1_eq, hb1_eq]; simp only [a, hca_q, hcb_q]; ring
   have hp_m0 : polyC (evalUPolyK5 m0) = Cscale * m 0 := by
     rw [hm0]; simp only [evalUPolyK5_uAdd, evalUPolyK5_uSub, evalUPolyK5_uSc, evalUPolyK5_uMul,
-      polyC_add, polyC_sub, polyC_mul, polyC_C, hS2', map_mul, 
+      polyC_add, polyC_sub, polyC_mul, polyC_C, hS2', map_mul,
       hp_aa, hp_D10, hp_cb, hp_D20, hp_D21, hD21_m, hD20_m, hD10_m, Cscale, m, numM_lead3, a, S]; dsimp only [k5Ops, ringOps]; simp only [Int.cast_ofNat, map_mul, map_ofNat]; ring
   have hp_m1 : polyC (evalUPolyK5 m1) = Cscale * m 1 := by
     rw [hm1]; simp only [evalUPolyK5_uAdd, evalUPolyK5_uSub, evalUPolyK5_uSc, evalUPolyK5_uMul,
@@ -660,7 +660,7 @@ lemma evalACache_K5_props :
       hp_ab, hp_D10, hp_sbqa, hp_D20, hp_D21, hD21_m, hD20_m, hD10_m, Cscale, m, numM_lead3, a, b, S, Q]; ring
   have hp_m2 : polyC (evalUPolyK5 m2) = Cscale * m 2 := by
     rw [hm2]; simp only [evalUPolyK5_uAdd, evalUPolyK5_uSub, evalUPolyK5_uSc, evalUPolyK5_uMul,
-      polyC_add, polyC_sub, polyC_mul, polyC_C, hQ2', map_mul, 
+      polyC_add, polyC_sub, polyC_mul, polyC_C, hQ2', map_mul,
       hp_bb, hp_D10, hp_b, hp_D20, hp_D21, hD21_m, hD20_m, hD10_m, Cscale, m, numM_lead3, b, Q]; dsimp only [k5Ops, ringOps]; simp only [Int.cast_ofNat, map_mul, map_ofNat]; ring
   have hp_m4 : polyC (evalUPolyK5 m4) = Cscale * m 4 := by
     rw [hm4]; simp only [evalUPolyK5_uSub, evalUPolyK5_uSc, evalUPolyK5_uMul,

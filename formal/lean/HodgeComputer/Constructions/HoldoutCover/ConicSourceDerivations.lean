@@ -20,7 +20,6 @@ same twelve incidence equations used for the normal vector.
 
 noncomputable section
 
-
 namespace HoldoutConicIncidence
 
 open HoldoutConstruction Polynomial

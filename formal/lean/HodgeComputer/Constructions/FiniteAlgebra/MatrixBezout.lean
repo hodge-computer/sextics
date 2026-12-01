@@ -74,4 +74,3 @@ theorem relPrime_cubic_det (z a b : R) (M K : Matrix n n R)
 end QuadricContactMatrixBezout
 
 #print axioms QuadricContactMatrixBezout.relPrime_cubic_det
-

@@ -18,7 +18,7 @@ private theorem source9_checked :
 theorem source9_reduction : (-18*e*h+18*f*g) - source9 = P*source9_quotient := by
   have hh := eq_of_pad_eq source9_checked
   simpa only [encode_sub, encode_add, encode_mul, encode_pow, encode_scale, mul_assoc,
-    e, f, g, h, P, 
+    e, f, g, h, P,
     source9, source9_quotient, encode_singleton, encode_nil, map_zero,
     map_one, map_ofNat, map_neg, mul_zero, add_zero, pow_two] using hh
 
@@ -37,7 +37,7 @@ private theorem source2_checked :
 theorem source2_reduction : e*source9 - source2 = P*source2_quotient := by
   have hh := eq_of_pad_eq source2_checked
   simpa only [encode_sub, encode_add, encode_mul, encode_pow, encode_scale, mul_assoc,
-    e, f, g, h, P, source2, 
+    e, f, g, h, P, source2,
     source9, source2_quotient, encode_singleton, encode_nil, map_zero,
     map_one, map_ofNat, map_neg, mul_zero, add_zero, pow_two] using hh
 
@@ -56,7 +56,7 @@ private theorem source0_checked :
 theorem source0_reduction : e*source2 - source0 = P*source0_quotient := by
   have hh := eq_of_pad_eq source0_checked
   simpa only [encode_sub, encode_add, encode_mul, encode_pow, encode_scale, mul_assoc,
-    e, f, g, h, P, source0, source2, 
+    e, f, g, h, P, source0, source2,
     source9, source0_quotient, encode_singleton, encode_nil, map_zero,
     map_one, map_ofNat, map_neg, mul_zero, add_zero, pow_two] using hh
 
@@ -75,7 +75,7 @@ private theorem source3_checked :
 theorem source3_reduction : g*source9 - source3 = P*source3_quotient := by
   have hh := eq_of_pad_eq source3_checked
   simpa only [encode_sub, encode_add, encode_mul, encode_pow, encode_scale, mul_assoc,
-    e, f, g, h, P, source0, source2, source3, 
+    e, f, g, h, P, source0, source2, source3,
     source9, source3_quotient, encode_singleton, encode_nil, map_zero,
     map_one, map_ofNat, map_neg, mul_zero, add_zero, pow_two] using hh
 

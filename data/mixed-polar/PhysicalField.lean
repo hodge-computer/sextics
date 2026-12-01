@@ -201,7 +201,6 @@ theorem certificate_of_residue_solution
       Fin.cases_succ,mul_comm] at hdiv ⊢
     exact hdiv
 
-
 end MixedPolarPhysical
 #print axioms MixedPolarPhysical.sextic_irreducible
 #print axioms MixedPolarPhysical.certificate_of_normalized
