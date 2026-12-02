@@ -80,12 +80,12 @@ are `cover_source_binding` and `cover_normal_source_binding`.
 
 | Step | Declarations |
 | --- | --- |
-| Protected sextic and numerator | [HypersurfaceCoordinates.lean](HypersurfaceCoordinates.lean): `holdoutSextic` (the one-reflection sextic, name kept), `holdoutSextic_irreducible`; [HomogeneousCertificate.lean](HomogeneousCertificate.lean): `holdoutSource`, `holdoutCompanion` |
-| Equal-coefficient quotient and cover | [PhysicalCoverEmbedding.lean](PhysicalCoverEmbedding.lean): `holdoutPolynomial_commonCover`; [QuotientCoverField.lean](QuotientCoverField.lean), [CoverQuotientCompatibility.lean](CoverQuotientCompatibility.lean) with `weightedHypersurface alpha alpha`; [FermatIncidenceSeed.lean](FermatIncidenceSeed.lean) and [ConicEmbedding.lean](ConicEmbedding.lean): `fermatBeta`, `genericBeta` aliased to the alpha coefficient |
-| Seed, Section 2 | [CurveSeed.lean](CurveSeed.lean): `g`, `exists_parameter`, `gEven_neg`, `gOdd_neg`, `parameter_relation`, `Seed`, `Seed.beta_eq_alpha`, `Seed.base_relation`, `Seed.curve`; [CurveSeedIncidence.lean](CurveSeedIncidence.lean): `seedJacobian_nonsingular` |
-| Target data, Section 3 | [CoverScalars.lean](CoverScalars.lean), [CoverSourceBinding.lean](CoverSourceBinding.lean), [CoverDeckField.lean](CoverDeckField.lean), [HoldoutCertificateClosure.lean](HoldoutCertificateClosure.lean), [CoverCertificate.lean](CoverCertificate.lean) |
+| Protected sextic and numerator | [`HypersurfaceCoordinates.lean`](HypersurfaceCoordinates.lean): `holdoutSextic` (the one-reflection sextic, name kept), `holdoutSextic_irreducible`; [`HomogeneousCertificate.lean`](HomogeneousCertificate.lean): `holdoutSource`, `holdoutCompanion` |
+| Equal-coefficient quotient and cover | [`PhysicalCoverEmbedding.lean`](PhysicalCoverEmbedding.lean): `holdoutPolynomial_commonCover`; [`QuotientCoverField.lean`](QuotientCoverField.lean), [`CoverQuotientCompatibility.lean`](CoverQuotientCompatibility.lean) with `weightedHypersurface alpha alpha`; [`FermatIncidenceSeed.lean`](FermatIncidenceSeed.lean) and [`ConicEmbedding.lean`](ConicEmbedding.lean): `fermatBeta`, `genericBeta` aliased to the alpha coefficient |
+| Seed, Section 2 | [`CurveSeed.lean`](CurveSeed.lean): `g`, `exists_parameter`, `gEven_neg`, `gOdd_neg`, `parameter_relation`, `Seed`, `Seed.beta_eq_alpha`, `Seed.base_relation`, `Seed.curve`; [`CurveSeedIncidence.lean`](CurveSeedIncidence.lean): `seedJacobian_nonsingular` |
+| Target data, Section 3 | [`CoverScalars.lean`](CoverScalars.lean), [`CoverSourceBinding.lean`](CoverSourceBinding.lean), [`CoverDeckField.lean`](CoverDeckField.lean), [`HoldoutCertificateClosure.lean`](HoldoutCertificateClosure.lean), [`CoverCertificate.lean`](CoverCertificate.lean) |
 
-The closed wrapper [Solution.lean](Solution.lean) proves
+The closed wrapper [`Solution.lean`](Solution.lean) proves
 
 ```lean
 theorem Submission.certificate :
