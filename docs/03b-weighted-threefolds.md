@@ -569,3 +569,146 @@ The global rational residue theorem on \(\mathbb P^1_U\) then equates the sum of
 where \(R_{\mathrm{sp}}\) is the finite locus of spurious elimination poles where the leading elimination denominators vanish. The essential gain is algebraic: while \(R_m\) lives in a high-degree splitting field, the three terms on the right depend only on local Laurent expansions at \(U=0\) and \(U=\infty\) and a symmetric Euler power-sum trace over \(R_{\mathrm{sp}}\), all lying in \(K_5\). Once their sum is proved equal to \(P_{\mathrm{horiz}}\) in \(K_5\), adding the vertical Poisson field cancels \(P_{\mathrm{horiz}}\) over \(L\), finite normalized-trace descent ([Chapter 1](01-certificates.md#combining-certificates-and-descending-coefficients)) returns a rational solution in \(K_5^4\), and the ambient Piola lift produces a certificate on the sextic fourfold. Because the moving-line coordinates \((W,a,b)\) above each simple root \(r\in R_m\) are rational in \(r\) over \(K_5\), the summed horizontal field \(w_H=\sum_{r\in R_m}w_{\mathrm{horiz}}(r)=\operatorname{Tr}_{K_5[U]/(P_m)}(w_{\mathrm{horiz}})\) is already Galois-invariant in \(K_5^4\) and constructively determines an explicit cleared witness \((N,D)\); descending the residue-divergence equation on the cover avoids multiplying out the degree-\(m\) norms of the sheet denominators across all \(m\) branches.
 
 The worked formal realization of this mechanism is [symmetric-sextic-residual](../data/symmetric-sextic-residual/solution.md) (with \(m=34\) horizontal moving-line sheets and a degree-five spurious factor \(Q_5(U)\)); its target-independent quadratic-cover, Laurent-jet, and rational-residue infrastructure lives in [`QuadraticCovers`](../formal/lean/HodgeComputer/Constructions/QuadraticCovers/README.md), and the computational verification techniques for the resulting polynomial identities are developed in [Chapter 5, §5.8](05-computation.md#58-factored-kronecker-grid-verification-and-algebraic-residue-evaluation).
+
+## 3B.12 Two-prime \(p\)-curvature simplicity and algebraic formalization
+
+The geometric proofs of §§3B.1–3B.10 use three transcendental or derived inputs: complex conjugation in a variation of Hodge structure ([Chapter 4, §4.4](04-known-locus-and-frontier.md#strict-growth-and-sectors)) to propagate support from one nonzero class to an entire sector, proper relative flag Hilbert schemes (§3B.6, [Chapter 3, §3.6](03-geometric-support.md#36-supported-projectors-in-families)) or discrete-valuation completion ([Chapter 1](01-certificates.md#specialization)) to specialize to arbitrary smooth fibers, and Poincaré duality with resolution of singularities to extract divisor-supported classes from curve correspondences. For formalization over a characteristic-zero base field without analytic comparison, Hodge metrics, or relative Hilbert schemes, each step admits a purely algebraic counterpart. The arithmetic propagation mechanism—two-prime \(p\)-curvature simplicity for Gauss–Manin connection-stable subspaces, introduced by `fqlx`—replaces complex conjugation by reduction modulo opposite prime residue classes and pairs with unconditional iterated-differentiation specialization to produce rational certificates across an entire family for every pole order \(q\ge1\).
+
+### Normalized twisted pole symbols and regular Gauss–Manin frames
+
+Let \(z=(z_1,\ldots,z_r)\) carry positive weights \((w_1,\ldots,w_r)\) dividing six, set \(d_i=6/w_i\), and consider a smooth family of weighted degree-six equations
+
+\[
+H_t(z)=H_0(z)+\sum_{e\in E}t_e z^e,
+\qquad H_0(z)=\sum_{i=1}^r z_i^{d_i},
+\]
+
+over the polynomial ring \(A=\mathbb C[t_e:e\in E]\), with generic parameter field \(K=\operatorname{Frac}(A)\). Fix a positive rational twist parameter \(\alpha\in\mathbb Q_{>0}\), such as \(\alpha=5/3\) for the four-variable cyclic-cover core primitive of [Chapter 2, §2.8](02-explicit-constructions.md#suspending-a-weighted-core-primitive) or an integer pole parameter \(\alpha=q\ge1\) for ordinary weighted-threefold residues. Over \(K(z)\), define the twisted divergence operator and twisted parameter derivation along a derivation \(D\) of \(K\) by
+
+\[
+\mathcal D_{H_t}(W)=\operatorname{div}(W)-\frac{\alpha}{H_t}\,W(H_t),
+\qquad
+\nabla_D(f)=D(f)-\frac{\alpha\,D(H_t)}{H_t}\,f.
+\]
+
+Direct expansion shows that \(\nabla_D\) commutes componentwise with \(\mathcal D_{H_t}\).
+
+To descend the Gauss–Manin connection to positive characteristic without denominators, associate to any commutative ring \(R\) and any \(H\in R[z]\) the **normalized twisted pole-symbol module** \(\mathcal S(R,H)\), defined as the quotient of the free \(R\)-module \(\bigoplus_{k\ge0}R[z]\) of formal symbols \(\langle P,k\rangle\) by the Griffiths–Dwork integration-by-parts relations
+
+\[
+\langle Q\,\partial_i H,\,k+1\rangle=\langle\partial_i Q,\,k\rangle
+\qquad (Q\in R[z],\ 1\le i\le r,\ k\ge0).
+\]
+
+Every derivation \(D:R\to R\) induces a well-defined Gauss–Manin connection on \(\mathcal S(R,H)\) by
+
+\[
+\nabla_D\langle P,k\rangle=\langle D(P),k\rangle-\langle P\,D(H),k+1\rangle.
+\]
+
+Over \(K\), choose an integer shift \(s\in\{0,1\}\) with \(\alpha-s>0\) (taking \(s=1\) for the cyclic-cover exponent \(\alpha=5/3\), or \(s=0\) for any integer \(\alpha=q\ge1\)). The rising factorial \((\alpha-s)_k=\prod_{j=0}^{k-1}(\alpha-s+j)\) is then nonzero for all \(k\ge0\) and defines a \(K\)-linear, \(\nabla_D\)-equivariant realization
+
+\[
+\rho:\mathcal S(K,H_t)\longrightarrow K(z)/\operatorname{im}\mathcal D_{H_t},
+\qquad
+\langle P,k\rangle\longmapsto (\alpha-s)_k\,P\,H_t^{s-k}\pmod{\operatorname{im}\mathcal D_{H_t}},
+\]
+
+since \(\mathcal D_{H_t}(Q H_t^{s-k}e_i)=(\partial_i Q)H_t^{s-k}-(\alpha-s+k)Q(\partial_i H_t)H_t^{s-(k+1)}\).
+
+Call a monomial \(z^a\) reduced if \(a_i\le d_i-2\) for every \(i\). For a symmetry sector whose extreme reduced slices satisfy \(\mathcal U_0=\mathcal U_{18}=\emptyset\) (as in [Chapter 4, §4.4](04-known-locus-and-frontier.md#strict-growth-and-sectors)), fix the finite reduced monomial frame \(\mathcal B=\mathcal B_{\mathrm{up}}\sqcup\mathcal B_{\mathrm{lo}}\) of size \(N=m+n\) placing the degree-\(6\) slice \(\mathcal B_{\mathrm{up}}\) at pole index \(k=1\) and the degree-\(12\) slice \(\mathcal B_{\mathrm{lo}}\) at pole index \(k=2\). On the principal Zariski open \(U=D(\Delta)\subset\operatorname{Spec}A\) where the graded Jacobian multiplication matrices in the relevant degrees are invertible—with \(\Delta(t_{\mathrm{Fermat}})=1\)—Griffiths–Dwork reduction expresses every higher-pole symbol in the frame \(\mathcal B\), producing regular connection matrices \(B_e\in M_N(\mathcal O(U))\) for all \(e\in E\). Evaluating at the Fermat equation \(H_0\) against the explicit monomial normal-form functional proves linear independence of the frame over both \(\mathcal O(U)\) and \(K\). The **rational twisted-divergence kernel**
+
+\[
+W_{\mathrm{rat}}=\ker\bigl(\rho|_{\operatorname{span}_K(\mathcal B)}\bigr)\subset K^N
+\]
+
+consists of the frame coordinate vectors whose realizations lie in \(\operatorname{im}\mathcal D_{H_t}\). Because \(\nabla_{\partial_e}\) preserves \(\operatorname{im}\mathcal D_{H_t}\), \(W_{\mathrm{rat}}\) is stable under \(\nabla_{\partial_e}v=\partial_e v+B_e v\) for every \(e\in E\).
+
+### Two-prime \(p\)-curvature simplicity
+
+The simplicity criterion of `fqlx` shows that every \(\nabla\)-stable subspace \(W\subset K^N\) is either \(0\) or \(K^N\), provided the monomial edge graph between \(\mathcal B_{\mathrm{up}}\) and \(\mathcal B_{\mathrm{lo}}\) satisfies opposite strict-growth bounds. The proof runs in four purely algebraic steps.
+
+**1. Regular lattice and differential minor stability.** Intersecting \(W\) with \(\mathcal O(U)^N\) gives a finitely generated \(\nabla\)-stable \(\mathcal O(U)\)-submodule generated by the columns of a matrix \(P\in M_{N\times\ell}(\mathcal O(U))\) satisfying
+
+\[
+\partial_e P=P C_e-B_e P
+\qquad (e\in E)
+\]
+
+for matrices \(C_e\in M_\ell(\mathcal O(U))\). By the Leibniz rule for determinants, differentiating any \(k\times k\) minor of \(P\) produces an \(\mathcal O(U)\)-linear combination of \(k\times k\) minors of \(P\), so each determinantal ideal \(I_k(P)\subset\mathcal O(U)\) is stable under every \(\partial_e\). Because \(\mathcal O(U)\) is a localization of a polynomial ring over a characteristic-zero field, it has no proper nonzero \(\partial\)-stable ideal; thus \(I_k(P)\) is either \(0\) or \((1)\). Evaluating at \(t_{\mathrm{Fermat}}\) therefore preserves rank: \(\operatorname{rank}(P|_{t_{\mathrm{Fermat}}})=\dim_K W\).
+
+**2. Finite-type descent and \(\mathrm{ACF}_0\) transfer.** Record each frame-connection equation \(\nabla_{\partial_e}(\text{basis})=B_e(\text{basis})\) by a finite raw relation certificate in the free module \(\bigoplus_k\mathcal O(U)[z]\), and form the three zero-padded matrices \((P_0,P_{\mathrm{up}},P_{\mathrm{lo}})\) obtained from \(P_0=P|_{t_{\mathrm{Fermat}}}\) by retaining all rows, the upper block \(\mathcal B_{\mathrm{up}}\), or the lower block \(\mathcal B_{\mathrm{lo}}\). By rank–nullity on the coordinate projections of \(W_0=\operatorname{im}(P_0)\subset\mathbb C^m\oplus\mathbb C^n\), the ranks of these three matrices determine the four-entry **rank profile**
+
+\[
+\bigl(\dim\pi_{\mathrm{up}}(W_0),\ \dim\pi_{\mathrm{lo}}(W_0),\ \dim(W_0\cap V_{\mathrm{up}}),\ \dim(W_0\cap V_{\mathrm{lo}})\bigr).
+\]
+
+All coefficients of \(P,B_e,C_e\), the finite relation witnesses, and the nonzero defining minors of \((P_0,P_{\mathrm{up}},P_{\mathrm{lo}})\) lie in a finitely generated \(\mathbb Z\)-subalgebra \(S\subset\mathbb C\). By completeness of the first-order theory of algebraically closed fields of characteristic zero and Dirichlet's theorem on primes in arithmetic progressions, there exist arbitrarily large primes in both congruence classes \(p\equiv1\pmod6\) and \(q\equiv5\pmod6\) admitting ring homomorphisms \(\theta_p:S\to\overline{\mathbb F}_p\) and \(\theta_q:S\to\overline{\mathbb F}_q\) that preserve the ranks of all three matrices. The specialized subspaces \(W_p\subset\overline{\mathbb F}_p^N\) and \(W_q\subset\overline{\mathbb F}_q^N\) therefore share the same four-entry rank profile as \(W_0\).
+
+**3. Fermat \(p\)-curvature via one-dimensional strip arithmetic.** Over a field of prime characteristic \(p>6\), the scalar Leibniz cross-terms vanish modulo \(p\), so the \(p\)-fold iterate \(\Psi_p(\partial_e)=(\nabla_{\partial_e})^p\) at \(H_0\) is linear over scalars and preserves \(W_p\). It multiplies a reduced symbol \(\langle z^a,k\rangle\) by \((-1)^p z^{pe}\) while raising the pole index by \(p\). Repeated reduction against \(\partial_i H_0=d_i z_i^{d_i-1}\) factors coordinatewise: writing \(a_i+p e_i=d_i r_i+b_i\) with \(0\le b_i<d_i\), the \(i\)-th coordinate contributes \(0\) if \(b_i=d_i-1\) (since the remaining pole index is at least \(1\)) and otherwise
+
+\[
+\frac{1}{d_i^{r_i}}\prod_{j=0}^{r_i-1}(b_i+1+d_i j)\in\mathbb F_p.
+\]
+
+For \(a_i+1<d_i<p\), this product is nonzero modulo \(p\) if and only if \(d_i\nmid a_i+1+p h\) for every \(0\le h\le e_i\). Since every \(d_i\) divides \(6\), the condition splits cleanly by the residue of the prime modulo \(6\), while \(\mathcal U_0=\mathcal U_{18}=\emptyset\) excludes reduced outputs outside the two frame degrees:
+
+- at a **split prime** \(p\equiv1\pmod6\), one has \(p\equiv1\pmod{d_i}\), so the entry is nonzero precisely when \(a_i+e_i+1<d_i\) for all \(i\), with terminal exponent \(b=a+e\) and net pole shift \(+1\); thus \(\Psi_p(\partial_e)\) annihilates \(V_{\mathrm{lo}}\) and maps \(V_{\mathrm{up}}\to V_{\mathrm{lo}}\) by reduced multiplication \(z^a\mapsto c_{e,a}\,z^{a+e}\) (\(c_{e,a}\in\mathbb F_p^\times\));
+- at an **inert prime** \(q\equiv5\pmod6\), one has \(q\equiv-1\pmod{d_i}\), so the entry is nonzero precisely when \(e_i\le a_i\) for all \(i\), with terminal exponent \(b=a-e\) and net pole shift \(-1\); thus \(\Psi_q(\partial_e)\) annihilates \(V_{\mathrm{up}}\) and maps \(V_{\mathrm{lo}}\to V_{\mathrm{up}}\) by exact division \(z^a\mapsto c'_{e,a}\,z^{a-e}\) (\(c'_{e,a}\in\mathbb F_q^\times\)).
+
+**4. Non-split strict-growth dichotomy.** Stability of \(W_p\) under the forward operators \(F_e=\Psi_p(\partial_e)|_{V_{\mathrm{up}}}\) forces \(F_e(\pi_{\mathrm{up}}(W_p))\subset W_p\cap V_{\mathrm{lo}}\), while stability of \(W_q\) under the reverse operators \(G_e=\Psi_q(\partial_e)|_{V_{\mathrm{lo}}}\) forces \(G_e(\pi_{\mathrm{lo}}(W_q))\subset W_q\cap V_{\mathrm{up}}\). Each \(F_e\) and \(G_e\) is strictly order-preserving in the lexicographic order on exponents, so pivot counting as in [Chapter 4, §4.4](04-known-locus-and-frontier.md#strict-growth-and-sectors) bounds the image dimensions by the neighborhood sizes \(|N_{\mathrm{fwd}}(S)|\) and \(|N_{\mathrm{rev}}(T)|\) in the bipartite monomial graph joining \(a\in\mathcal B_{\mathrm{up}}\) to \(a+e\in\mathcal B_{\mathrm{lo}}\).
+
+In a symmetric frame with \(m=n\) (such as the \((33,33)\) order-three weighted threefold of [Chapter 3D, §3D.4](03d-hodge-loci.md#3d4-order-three-weighted-sextics)), the condition \(|N(S)|>|S|\) on nonempty proper subsets yields \(\dim(W_q\cap V_{\mathrm{up}})>\dim\pi_{\mathrm{lo}}(W_q)\) whenever \(0<\dim\pi_{\mathrm{lo}}(W_q)<n\) (and analogously \(\dim(W_p\cap V_{\mathrm{lo}})>\dim\pi_{\mathrm{up}}(W_p)\) whenever \(0<\dim\pi_{\mathrm{up}}(W_p)<n\)), contradicting the shared rank profile unless \(W_p=W_q=0\) or both are full. The same argument handles asymmetric twisted frames of ratio \(2:1\) (such as the \((32,16)\) \(\sigma\)-odd four-variable cyclic-cover frame with \(\alpha=5/3\)): if a \(2\)-to-\(1\) fiber partition \(\pi:\mathcal B_{\mathrm{up}}\to\mathcal B_{\mathrm{lo}}\) with two edge sections \(\mu_1,\mu_2\) certifies \(|N_{\mathrm{fwd}}(S)|\ge\lceil|S|/2\rceil\) for all \(S\subset\mathcal B_{\mathrm{up}}\), and a third edge map \(\tau:\mathcal B_{\mathrm{lo}}\to\mathcal B_{\mathrm{up}}\) for which \(\pi\circ\tau\) is a single \(n\)-cycle certifies \(|N_{\mathrm{rev}}(T)|>2|T|\) for all nonempty proper \(T\subset\mathcal B_{\mathrm{lo}}\), then whenever \(0<\dim\pi_{\mathrm{lo}}(W_q)<n\) the shared rank profile gives
+
+\[
+2\dim\pi_{\mathrm{lo}}(W_q)
+<\dim(W_q\cap V_{\mathrm{up}})
+=\dim(W_p\cap V_{\mathrm{up}})
+\le\dim\pi_{\mathrm{up}}(W_p)
+\le 2\dim(W_p\cap V_{\mathrm{lo}})
+\le 2\dim\pi_{\mathrm{lo}}(W_p),
+\]
+
+a contradiction since \(\dim\pi_{\mathrm{lo}}(W_p)=\dim\pi_{\mathrm{lo}}(W_q)\).
+
+Consequently \(W\in\{0,K^N\}\). Applying this dichotomy to \(W=W_{\mathrm{rat}}\) reduces the existence of generic rational primitives across the entire sector to exhibiting a **single nonzero element** of \(W_{\mathrm{rat}}\). Once \(W_{\mathrm{rat}}=K^N\), every basis symbol lies in \(\operatorname{im}\mathcal D_{H_t}\), and higher-pole numerators follow by coefficient differentiation as in [Chapter 4, §4.5](04-known-locus-and-frontier.md#45-coefficient-variation-and-pole-order).
+
+### Unconditional line specialization via iterated twisted differentiation
+
+Given a generic rational primitive \(\mathcal D_{H_t}(W)=A\) over \(K\), specializing to a specific nonzero target equation \(H_{\mathrm{target}}\) does not require discrete-valuation completion, Hensel lifting, or smoothness of the fiber. Choose a direction \(H'\) so that the restricted generic denominator along the line \(H(s)=H_{\mathrm{target}}+s H'\) is nonzero in \((\mathbb C[z])[s]\), and factor out its maximal power of \(s\): \(D(s)=s^m\widetilde D(s)\) with \(\widetilde D(0)\ne0\). Multiplying the restricted identity by \(s^m\) yields
+
+\[
+\mathcal D_{H(s)}(U)=s^m A,
+\qquad U=s^m W(s),
+\]
+
+where every component of \(U\in\operatorname{Frac}((\mathbb C[z])[s])^r\) is regular at \(s=0\).
+
+Let \(\nabla_s(f)=\partial_s f-\alpha(\partial_s H(s)/H(s))f\) be the twisted parameter derivation along the line. Because \(H(0)=H_{\mathrm{target}}\ne0\), \(\nabla_s\) preserves the subring of rational functions regular at \(s=0\), and it commutes componentwise with \(\mathcal D_{H(s)}\):
+
+\[
+\mathcal D_{H(s)}(\nabla_s^k U)=\nabla_s^k(s^m A).
+\]
+
+Induction on \(k\le m\) shows that
+
+\[
+\nabla_s^k(s^m A)=\frac{m!}{(m-k)!}\,s^{m-k}A+s^{m-k+1}r_k
+\]
+
+for an element \(r_k\) regular at \(s=0\). Taking \(k=m\), dividing by \(m!\), and evaluating at \(s=0\) produces a rational vector field \(W_0=(\nabla_s^m U|_{s=0})/m!\in\mathbb C(z)^r\) satisfying \(\mathcal D_{H_{\mathrm{target}}}(W_0)=A\), assuming only \(H_{\mathrm{target}}\ne0\).
+
+When \(H_{\mathrm{target}}\) and \(A\) are homogeneous, substituting \(z\mapsto uz\) and extracting the required homogeneous Taylor coefficient via a polynomial derivative recursion yields a homogeneous rational core primitive of the exact degree required by the [cyclic suspension of Chapter 2, §2.8](02-explicit-constructions.md#suspending-a-weighted-core-primitive). On a separated sextic \(F=H_{\mathrm{target}}(x)+B(v_0,v_1)\), pure monicity in the binary coordinates proves coprimality of the suspended denominator with \(F\) directly, producing an ambient fourfold certificate with no smoothness assumption on \(H_{\mathrm{target}}\) in the specialization step.
+
+### Parallel tracks: classical Hodge theory and algebraic formalization
+
+Each non-elementary step in the geometric proof of §§3B.1–3B.10 has a general scheme-level or pure-algebraic replacement suited to formal verification over any characteristic-zero field \(K\). The table below summarizes the correspondence; the general finite-cover algebraic de Rham, purity, and Künneth library is formalized in [`CechDeRham`](../formal/lean/HodgeComputer/Constructions/CechDeRham/README.md).
+
+| Proof stage | Classical Hodge-theoretic track | Concrete algebraic formalization track |
+| --- | --- | --- |
+| Cohomology with supports and excision | Derived sheaf cohomology \(R\Gamma_Z(X,\Omega^\bullet_X)\), injective resolutions, and Grothendieck duality | Finite-affine-cover Čech–de Rham bicomplexes \(\operatorname{Tot}(\check C^\bullet(\mathcal U,\Omega^\bullet_{X/K}))\), cover-independent mapping-fiber supported cohomology \(H^n_{X\setminus U}(X)\), octahedral fiber triangles, Zariski excision, and finite-cover Mayer–Vietoris ([`CechDeRham`](../formal/lean/HodgeComputer/Constructions/CechDeRham/README.md)) |
+| Local and product purity | Analytic tubular neighborhoods, formal completion, and the Cohen structure theorem | Permutable-regular local purity (\(H^n_{V\setminus\bigcup D(t_i)}(V)=0\) for \(n<2c\) when \((t_1,\ldots,t_c)\) is permutably regular and \(dt_1,\ldots,dt_c\) extend to a free \(\Omega^1\)-basis), closed-triple stratification vanishing, and Künneth product purity (\(H^n_{(X\setminus U)\times(Y\setminus V)}(X\times_K Y)=0\) for \(n<a+b\)) ([`CechDeRham`](../formal/lean/HodgeComputer/Constructions/CechDeRham/README.md)) |
+| Cycle-class extraction from correspondences | Transcendental Poincaré duality, Hodge polarization adjoints, and resolution of singularities (§3B.6) | Scheme-level Künneth isomorphism \(H^n_{\mathrm{dR}}(X\times_K Y)\cong\bigoplus_{p+q=n}H^p_{\mathrm{dR}}(X)\otimes_K H^q_{\mathrm{dR}}(Y)\), cup-product compatibility, slant pushforward, eigenspace collapse, and dual-functional extraction (`exists_ker_ne_zero_of_tensor_vanish`) ([`CechDeRham`](../formal/lean/HodgeComputer/Constructions/CechDeRham/README.md)) |
+| Sector propagation and specialization | Real variation of Hodge structure, complex-conjugation strict growth ([§4.4](04-known-locus-and-frontier.md#strict-growth-and-sectors)), and proper relative flag Hilbert schemes (§3B.6, [§3.6](03-geometric-support.md#36-supported-projectors-in-families)) | Two-prime \(p\)-curvature simplicity on normalized twisted pole symbols (above) and unconditional \(\nabla_s^m\) line specialization with algebraic homogenization |
+
+Three features make the algebraic track modular across families. First, defining supported cohomology directly as the cohomology of the restriction mapping fiber \(\operatorname{Fib}(C^\bullet(\mathcal U)\to C^\bullet(\mathcal U|_U))\) avoids derived categories and injective resolutions while retaining cover independence, exact pair sequences, Zariski excision, and Mayer–Vietoris by elementary homological algebra. Second, permutable-regular local purity proves codimension-\(c\) vanishing \(H^n_{V\setminus U}(V)=0\) (\(n<2c\)) directly on each affine chart via an explicit quasi-isomorphism to the algebraic Čech–de Rham total complex of the \(t_i\)-localizations, bypassing formal completion; paired with Künneth product purity and finite-cover Mayer–Vietoris, it removes high-codimension singular or bad loci globally. Third, once a correspondence supplies a nonzero class in \(H^n_{\mathrm{dR}}(C\times_K X)\) that vanishes on \(C\times_K(X\setminus D)\), eigenspace collapse isolates a single Künneth summand \(t\in H^{n-q_0}_{\mathrm{dR}}(C)\otimes_K H^{q_0}_{\mathrm{dR}}(X)^\chi\) annihilated by \(\mathrm{id}\otimes r\), where \(r\) is restriction to \(X\setminus D\). Contracting \(t\) against a dual coordinate functional on \(H^{n-q_0}_{\mathrm{dR}}(C)\) yields a nonzero global class \(w\in\ker r\subset H^{q_0}_{\mathrm{dR}}(X)^\chi\) supported on \(D\) (`exists_ker_ne_zero_of_tensor_vanish`) without invoking Poincaré duality, polarizations, or resolution of singularities. Feeding this single nonzero supported class into two-prime \(p\)-curvature simplicity fills the entire generic frame \(W_{\mathrm{rat}}=K^N\), and \(\nabla_s^m\) specialization delivers explicit certificates at every target member of the family.
