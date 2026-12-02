@@ -2183,9 +2183,9 @@ body:not(.exploring) .caption-divider {
 .case-heading {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 12px 16px;
+  gap: 10px 16px;
   padding-bottom: 14px;
   border-bottom: 2px solid var(--rule-strong);
 }
@@ -2204,13 +2204,19 @@ body:not(.exploring) .caption-divider {
 .status-certificate {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 7px 11px;
+  gap: 9px;
+  padding: 4px 10px;
   border: 1px solid var(--rule);
   border-radius: var(--radius);
   text-decoration: none;
   font-size: 12px;
+  line-height: 1.25;
   flex-shrink: 0;
+}
+
+.status-certificate .account-avatar {
+  width: 18px;
+  height: 18px;
 }
 
 .status-certificate.open {
@@ -2963,7 +2969,7 @@ body:not(.exploring) .caption-divider {
 .discussion-feed {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 6px;
 }
 
 .discussion-empty {
@@ -2995,14 +3001,22 @@ body:not(.exploring) .caption-divider {
 }
 
 .discussion-comment-header {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
-  padding: 8px 12px;
-  background: var(--header-band);
+  gap: 4px 8px;
+  padding: 7px 34px 7px 12px;
+  background: var(--surface-subtle);
   border-bottom: 1px solid var(--rule-subtle);
   font-size: 12px;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.discussion-comment-header:hover:not(:has(> a[href]:first-child:hover)),
+.discussion-comment-header:has(.discussion-comment-toggle:focus-visible) {
+  background: #EDE7D9;
 }
 
 .discussion-collapsed .discussion-comment-header {
@@ -3018,7 +3032,19 @@ body:not(.exploring) .caption-divider {
   font-family: var(--mono);
   font-size: 11.5px;
   font-weight: 600;
+  color: var(--ink);
   text-decoration: none;
+}
+
+.discussion-comment-header > a[href]:first-child {
+  position: relative;
+  z-index: 2;
+}
+
+.discussion-comment-header > a[href]:first-child:hover .discussion-author-name {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .discussion-author-name {
@@ -3037,7 +3063,6 @@ body:not(.exploring) .caption-divider {
   font-family: var(--mono);
   font-size: 10.5px;
   color: var(--muted);
-  text-decoration: none;
 }
 
 .discussion-edited,
@@ -3048,11 +3073,29 @@ body:not(.exploring) .caption-divider {
 }
 
 .discussion-comment-toggle {
-  margin-left: auto;
-  width: 26px;
-  height: 24px;
-  padding: 0;
-  justify-content: center;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 0 10px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  transition: color 0.14s ease;
+}
+
+.discussion-comment-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.discussion-comment-header:hover:not(:has(> a[href]:first-child:hover)) .discussion-comment-toggle,
+.discussion-comment-header:has(.discussion-comment-toggle:focus-visible) .discussion-comment-toggle {
+  color: var(--ink);
 }
 
 .discussion-comment-toggle svg {
@@ -3158,12 +3201,12 @@ body:not(.exploring) .caption-divider {
 }
 
 .discussion-replies {
-  margin-top: 12px;
+  margin-top: 10px;
   padding-left: 14px;
   border-left: 2px solid var(--rule);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .discussion-replies:empty {
@@ -4446,6 +4489,20 @@ html[data-theme='dark'] .theme-option[aria-pressed='true'] {
 
 html[data-theme='dark'] .discussion-comment {
   background: var(--surface-subtle);
+}
+
+html[data-theme='dark'] .discussion-comment-header {
+  background: #101829;
+}
+
+html[data-theme='dark'] .discussion-comment-header:hover:not(:has(> a[href]:first-child:hover)),
+html[data-theme='dark'] .discussion-comment-header:has(.discussion-comment-toggle:focus-visible) {
+  background: #16233A;
+}
+
+html[data-theme='dark'] .discussion-comment-header:hover:not(:has(> a[href]:first-child:hover)) .discussion-comment-toggle,
+html[data-theme='dark'] .discussion-comment-header:has(.discussion-comment-toggle:focus-visible) .discussion-comment-toggle {
+  color: var(--accent);
 }
 
 html[data-theme='dark'] .polynomial-row::before {
