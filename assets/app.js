@@ -400,12 +400,13 @@
   async function showSolution(record, anchor) {
     state.solutionId = record.id;
     const token = ++state.modalId,
-      account = accountFor(record.credit.githubLogin),
       dialog = $('infoDialog');
     dialog.classList.remove('participate-dialog', 'instance-participation');
     dialog.classList.add('solution-dialog');
     dialog.setAttribute('aria-labelledby', 'solutionTitle');
-    const header = `<header class="solution-header">
+    const renderHeader = () => {
+      const account = accountFor(record.credit.githubLogin);
+      return `<header class="solution-header">
       <p class="dialog-eyebrow">THE CONSTRUCTION</p>
       <h2 id="solutionTitle">${escape(record.title)}</h2>
       <div class="solution-contributor">
@@ -416,16 +417,20 @@
         <a class="solver-github-link" href="${escape(record.pullRequest.url)}" target="_blank" rel="noopener noreferrer">View pull request ↗</a>
       </div>
     </header>`;
+    };
     $('dialogContent').innerHTML =
-      header + '<p role="status">Loading the mathematical explanation…</p>';
+      renderHeader() + '<p role="status">Loading the mathematical explanation…</p>';
     syncMainPaneBounds();
     dialog.showModal();
     dialog.scrollTop = 0;
     try {
-      const content = await loadContent(record.content.solution);
+      const [content] = await Promise.all([
+        loadContent(record.content.solution),
+        loadProfiles([record.credit.githubLogin]).catch(() => {})
+      ]);
       if (token !== state.modalId || !dialog.open) return;
       $('dialogContent').innerHTML =
-        header +
+        renderHeader() +
         `<div class="solution-body mathematical-prose">${content}</div>
         <footer class="solution-footer">
           ${isProved(record) ? '<p>Lean proof verified.</p>' : ''}
@@ -445,7 +450,7 @@
     } catch (error) {
       if (token !== state.modalId || !dialog.open) return;
       $('dialogContent').innerHTML =
-        header + '<p>The explanation could not be loaded. Close this window and try again.</p>';
+        renderHeader() + '<p>The explanation could not be loaded. Close this window and try again.</p>';
       console.error(error);
     }
   }
@@ -1376,6 +1381,9 @@
 
     try {
       await loadCatalogue();
+      loadProfiles(
+        state.records.filter(isProved).map((r) => r.credit.githubLogin)
+      ).catch(() => {});
       HodgeDiscussion.startCounts();
       await route();
     } catch (error) {
