@@ -70,7 +70,7 @@ In local coordinates \(\ell=S-eU-fV\), \(m=T-gU-hV\), write
 \]
 has zero divergence and sends \(G\) to
 \((Q_1)_U(Q_2)_V-(Q_1)_V(Q_2)_U\).
-The local derivatives hold \(\ell,m\) fixed. `LineContact.lean` proves the
+The local derivatives hold \(\ell,m\) fixed. [`LineContact.lean`](../../formal/lean/HodgeComputer/Constructions/CubicSurfaces/LineContact.lean) proves the
 transported polynomial source, tangency, and divergence identities.
 
 The four gradient sources and six coefficient functionals of the line source
@@ -98,7 +98,7 @@ this degree-27 determinant.
 ## A small exact quintic reduction
 
 The preliminary 56-by-56 Jacobian inversion is replaced by four explicit cubic
-polynomials in `QuinticReduction.lean`. Put
+polynomials in [`QuinticReduction.lean`](../../formal/lean/HodgeComputer/Constructions/CubicSurfaces/QuinticReduction.lean). Put
 \[
  R=27\mathsf a^2\mathsf b+4\mathsf c^3,
  \qquad H=R(R^4-2916\mathsf a^8\mathsf d^6).
@@ -165,7 +165,7 @@ the full polynomial ring. It also proves denominator nonvanishing.
 
 Finally, the two endpoint certificates are combined over a product denominator.
 Relative primality, homogeneity, and the full cleared identity are preserved.
-`Solution.lean` binds the resulting theorem to the generated protected target.
+[`Solution.lean`](Solution.lean) binds the resulting theorem to the generated protected target.
 
 ## Attribution
 
