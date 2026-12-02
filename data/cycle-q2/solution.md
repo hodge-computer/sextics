@@ -1,5 +1,17 @@
 # A nonconstructive geometric route for cycle-q2
 
+## Current Lean proof and remaining comparison
+
+The entry point uses the two-prime dichotomy of `fqlx` for the 66-dimensional weighted residue frame. It selects the generic parameter curve and the marked graph with nonzero seed trace from `exists_literal_graph_with_seed_trace`. The open proof obligation is now in `Submission.genericFrameKernel_ne_bot`. The theorem `Submission.missing_geometric_existence` follows from that kernel statement by arithmetic simplicity and specialization. [Marked graph](GeometricMarkedGysinNumerator.lean) · [Arithmetic dichotomy](GeometricWeightedPoleThree.lean) · [Certificate](Solution.lean)
+
+Let \(C\) denote the selected curve, \(T\) the generic threefold, and \(U\) a nonempty affine open in the complement of the swept graph. The construction uses the finite-cover Čech–de Rham and Künneth machinery contributed by `benediamond` with the [four-plus-two-residual solve](../four-plus-two-residual/solution.md). A class supported away from \(C\times U\) has zero restriction there. Künneth naturality gives zero restriction for its \((1,3)\) component separately. A nonzero cup trace against one degree-three test class detects that component even though the invariant sector also has even cohomology. [Support](../../formal/lean/HodgeComputer/Constructions/CechDeRham/Support.lean) · [Projection and extraction](../../formal/lean/HodgeComputer/Constructions/CechDeRham/KunnethPushforward.lean)
+
+`DetectedClass.ker_ne_bot` applies these facts to a lift of the component to the weighted frame. Dual extraction gives a nonzero frame vector whose restriction to \(U\) vanishes. To finish the target, one must construct the supported class on this product, identify its generic cup trace with a nonzero test from the marked calculation, lift the component to the invariant frame, and compare Čech restriction with the ordinary differential forms on the native affine patch. The final map from patch classes to rational classes is already supplied by `restrictClass_comp_frameClass`. [Native patch comparison](GeometricMonicGenericSupport.lean)
+
+The certificate still depends on constructing this `DetectedClass` on the selected curve. [Geometric inputs and proof](GeometricExistence.lean)
+
+The development notes below record earlier stages of the draft and their verification status.
+
 ## The test on the first-order time curve
 
 The incidence time moves the cubic and the section while keeping the sextic coefficients fixed. The chart map now evaluates the moving incidence coefficients and the fixed ambient coordinates on the same ring. It sends the time parameter to the dual-number generator. On the subring coming from the universal sextic chart, evaluation agrees with specialization at the fixed sextic, including fractions. The chart denominator, normalized weights and four first-order coordinates commute with extension from the independent sextic coefficients. Lean 4.36 elaborated these ring maps and independent kernel replay passed. [Fixed sextic polynomial](GeometricLiteralAbelJacobiEquations.lean) · [Chart ring maps](GeometricLiteralThreefoldChartLift.lean)
