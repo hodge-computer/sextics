@@ -64,7 +64,7 @@
       "number": "3b",
       "title": "3B. Weighted threefolds and two-reflection sextics",
       "shortTitle": "Weighted threefolds",
-      "description": "Norm-contact curves, Abel–Jacobi residues, finite-jet spanning, two-reflection support, binary summands, and moving lines on cubic threefolds.",
+      "description": "Norm-contact curves, Abel–Jacobi residues, finite-jet spanning, two-reflection support, binary summands, moving lines on cubic threefolds, and two-prime p-curvature simplicity with algebraic de Rham formalization.",
       "source": "docs/03b-weighted-threefolds.md",
       "content": "docs/weighted-threefolds.html"
     },
