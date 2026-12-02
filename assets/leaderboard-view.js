@@ -22,7 +22,7 @@
         .map((id) => {
           const r = records().find((item) => item.id === id);
           if (!r) return '';
-          return `<div class="contribution-row"><a class="contribution-solution" href="#case/${encodeURIComponent(id)}/solution" aria-haspopup="dialog"><span class="contribution-check" aria-hidden="true">✓</span><span><strong>${escape(r.title)}</strong><small>Contributed construction · ${renderQ(r.q)}</small></span><span class="contribution-read">Read the construction ↗</span></a><a href="#case/${encodeURIComponent(id)}" aria-label="View instance: ${escape(r.title)}">Instance →</a></div>`;
+          return `<div class="contribution-row"><a class="contribution-solution" href="#case/${encodeURIComponent(id)}/solution" aria-haspopup="dialog"><span class="contribution-check" aria-hidden="true">✓</span><span><strong>${escape(r.title)}</strong><small>Contributed construction · ${renderQ(r.q)}</small></span><span class="contribution-read">Read the construction ↗</span></a></div>`;
         })
         .join('')}</div>`;
     }
@@ -250,6 +250,11 @@
         location.hash = HodgeRoutes.leaderboard(mode);
       });
     $('leaderboardRetry').addEventListener('click', () => current && show(current, { refresh: true }));
+    $('leaderboardRows').addEventListener('click', (event) => {
+      if (event.target.closest('a')) return;
+      const link = event.target.closest('tr')?.querySelector('a.github-account');
+      if (link) link.click();
+    });
     setInterval(refresh, 60000);
     window.addEventListener('focus', refresh);
     document.addEventListener('visibilitychange', refresh);

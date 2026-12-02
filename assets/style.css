@@ -11,6 +11,8 @@ html[data-theme='light'] {
   --surface-subtle: #F6F2E8;
   --surface-muted: #EAE4D5;
   --surface-hover: #DFD7C4;
+  --row-hover: #EDE7D9;
+  --row-hover-border: #C7BCA6;
   --ink: #171410;
   --ink-secondary: #595247;
   --muted: #6E6558;
@@ -110,9 +112,11 @@ html[data-theme='dark'] {
   --card: #0F1524;
   --header-band: #0C111E;
   --well: #060911;
-  --surface-subtle: #0C111D;
+  --surface-subtle: #0E1525;
   --surface-muted: #111829;
   --surface-hover: #172238;
+  --row-hover: #152238;
+  --row-hover-border: rgba(110, 225, 255, 0.28);
   --ink: #F2F6FF;
   --ink-secondary: #BDCCE3;
   --muted: #8FA1BD;
@@ -2819,11 +2823,15 @@ body:not(.exploring) .caption-divider {
 
 .case-pagination {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px 16px;
   margin-top: 28px;
   padding-top: 18px;
   border-top: 1px solid var(--rule-strong);
+}
+
+.case-pagination-entry {
+  min-width: 0;
 }
 
 .case-pagination-entry.next {
@@ -2958,7 +2966,8 @@ body:not(.exploring) .caption-divider {
 .discussion-intro {
   margin-bottom: 14px;
   border: 1px solid var(--rule);
-  background: var(--well);
+  background: var(--surface-subtle);
+  transition: border-color 0.14s ease;
 }
 
 .discussion-intro summary {
@@ -2967,6 +2976,20 @@ body:not(.exploring) .caption-divider {
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.discussion-intro summary:hover {
+  background: var(--row-hover);
+}
+
+.discussion-intro[open] {
+  border-color: var(--rule);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.discussion-intro[open] summary {
+  background: var(--accent-tint);
 }
 
 .discussion-intro > div {
@@ -3001,11 +3024,29 @@ body:not(.exploring) .caption-divider {
 .discussion-comment {
   border: 1px solid var(--rule);
   background: var(--surface);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.discussion-comment:hover:has(> .discussion-comment-header:hover:not(:has(> a[href]:first-child:hover))) {
+  border-color: var(--row-hover-border);
+}
+
+.discussion-comment:not(.discussion-collapsed) {
+  border-color: var(--accent-border);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.discussion-comment:not(.discussion-collapsed) > .discussion-comment-header {
+  background: var(--accent-tint);
+}
+
+.discussion-comment:not(.discussion-collapsed) > .discussion-comment-header .discussion-comment-toggle {
+  color: var(--accent);
 }
 
 .discussion-comment-linked {
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-tint);
+  box-shadow: inset 3px 0 0 var(--accent), 0 0 0 2px var(--accent-tint);
 }
 
 .discussion-comment-header {
@@ -3024,7 +3065,12 @@ body:not(.exploring) .caption-divider {
 
 .discussion-comment-header:hover:not(:has(> a[href]:first-child:hover)),
 .discussion-comment-header:has(.discussion-comment-toggle:focus-visible) {
-  background: #EDE7D9;
+  background: var(--row-hover);
+}
+
+.discussion-comment:not(.discussion-collapsed) > .discussion-comment-header:hover:not(:has(> a[href]:first-child:hover)),
+.discussion-comment:not(.discussion-collapsed) > .discussion-comment-header:has(.discussion-comment-toggle:focus-visible) {
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
 }
 
 .discussion-collapsed .discussion-comment-header {
@@ -3103,7 +3149,7 @@ body:not(.exploring) .caption-divider {
 
 .discussion-comment-header:hover:not(:has(> a[href]:first-child:hover)) .discussion-comment-toggle,
 .discussion-comment-header:has(.discussion-comment-toggle:focus-visible) .discussion-comment-toggle {
-  color: var(--ink);
+  color: var(--accent);
 }
 
 .discussion-comment-toggle svg {
@@ -3481,6 +3527,7 @@ body:not(.exploring) .caption-divider {
 .leaderboard-panel {
   background: var(--card);
   border: 1px solid var(--rule);
+  border-top: 2px solid var(--rule-strong);
   margin-bottom: 24px;
   overflow: hidden;
 }
@@ -3527,8 +3574,30 @@ body:not(.exploring) .caption-divider {
   border-bottom: 1px solid var(--rule-subtle);
 }
 
+.leaderboard-table tbody tr {
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.leaderboard-table tbody tr:hover {
+  background: var(--row-hover);
+}
+
+.leaderboard-table tbody tr:hover .github-account strong,
+.leaderboard-table tbody tr:hover .account-arrow {
+  color: var(--accent);
+}
+
 .leaderboard-table tr.contributor-highlight {
   background: var(--accent-tint);
+}
+
+.leaderboard-table tr.contributor-highlight:hover {
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+
+.leaderboard-table tr.contributor-highlight td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .leaderboard-rank {
@@ -3665,8 +3734,14 @@ body:not(.exploring) .caption-divider {
   align-items: center;
   gap: 12px;
   border: 1px solid var(--rule);
-  background: var(--well);
+  background: var(--surface-subtle);
   min-width: 0;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.contribution-row:hover {
+  background: var(--row-hover);
+  border-color: var(--row-hover-border);
 }
 
 .contribution-solution {
@@ -3685,8 +3760,8 @@ body:not(.exploring) .caption-divider {
   flex: 1 1 160px;
 }
 
-.contribution-solution:hover {
-  background: var(--solved-tint);
+.contribution-solution:hover strong {
+  color: var(--accent);
 }
 
 .contribution-check {
@@ -3699,7 +3774,9 @@ body:not(.exploring) .caption-divider {
 .contribution-solution strong {
   display: block;
   font-size: 13.5px;
+  color: var(--ink);
   overflow-wrap: anywhere;
+  transition: color 0.14s ease;
 }
 
 .contribution-solution small {
@@ -3720,24 +3797,17 @@ body:not(.exploring) .caption-divider {
   color: var(--accent);
 }
 
-.contribution-row > a:last-child {
-  padding: 10px 14px;
-  border-left: 1px solid var(--rule);
-  font-family: var(--mono);
-  font-size: 11px;
-  text-decoration: none;
-  color: var(--ink-secondary);
-}
-
-.contribution-row > a:last-child:hover {
-  background: var(--surface-muted);
-  color: var(--ink);
-}
-
 .comment-contribution {
+  position: relative;
   padding: 12px 14px;
   border: 1px solid var(--rule);
-  background: var(--well);
+  background: var(--surface-subtle);
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.comment-contribution:hover {
+  background: var(--row-hover);
+  border-color: var(--row-hover-border);
 }
 
 .comment-contribution > a {
@@ -3746,9 +3816,21 @@ body:not(.exploring) .caption-divider {
   margin-bottom: 8px;
 }
 
+.comment-contribution > a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
 .comment-contribution > a strong {
   display: block;
   font-size: 13.5px;
+  color: var(--ink);
+  transition: color 0.14s ease;
+}
+
+.comment-contribution:hover > a strong {
   color: var(--accent);
 }
 
@@ -3756,6 +3838,11 @@ body:not(.exploring) .caption-divider {
   font-family: var(--mono);
   font-size: 10.5px;
   color: var(--muted);
+}
+
+.comment-contribution .comment-preview a {
+  position: relative;
+  z-index: 2;
 }
 
 /* Not Found */
@@ -3822,15 +3909,18 @@ dialog#infoDialog::backdrop {
   margin: 12px 12px 0 0;
   width: 32px;
   height: 32px;
+  padding: 0;
   display: grid;
   place-items: center;
-  font-size: 20px;
-  line-height: 1;
   color: var(--ink-secondary);
   background: var(--surface-muted);
   border: 1px solid var(--rule);
   border-radius: var(--radius);
   z-index: 4;
+}
+
+.dialog-close svg {
+  display: block;
 }
 
 .dialog-close:hover {
@@ -4104,24 +4194,26 @@ dialog#infoDialog::backdrop {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
+  gap: 8px 6px;
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 10.5px;
 }
 
 .solution-footer p {
-  margin: 0;
+  flex: 1 0 100%;
+  margin: 0 0 2px;
   color: var(--solved);
+  font-size: 11.5px;
   font-weight: 600;
-  margin-right: 6px;
 }
 
 .solution-footer a {
-  padding: 4px 9px;
+  padding: 4px 7px;
   background: var(--surface-muted);
   border: 1px solid var(--rule);
   border-radius: var(--radius);
   text-decoration: none;
+  white-space: nowrap;
   color: var(--ink);
 }
 
@@ -4381,25 +4473,8 @@ dialog#infoDialog::backdrop {
     width: min(calc(var(--main-pane-width, 94vw) - 24px), 640px);
   }
 
-  #chapterDirectory,
-  .case-pagination {
+  #chapterDirectory {
     grid-template-columns: 1fr;
-  }
-
-  .case-pagination-entry.next {
-    grid-column: 1;
-    text-align: left;
-  }
-
-  .contribution-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-  }
-
-  .contribution-row > a:last-child {
-    border-left: 0;
-    border-top: 1px solid var(--rule);
   }
 }
 
@@ -4496,21 +4571,7 @@ html[data-theme='dark'] .theme-option[aria-pressed='true'] {
 }
 
 html[data-theme='dark'] .discussion-comment {
-  background: var(--surface-subtle);
-}
-
-html[data-theme='dark'] .discussion-comment-header {
-  background: #101829;
-}
-
-html[data-theme='dark'] .discussion-comment-header:hover:not(:has(> a[href]:first-child:hover)),
-html[data-theme='dark'] .discussion-comment-header:has(.discussion-comment-toggle:focus-visible) {
-  background: #16233A;
-}
-
-html[data-theme='dark'] .discussion-comment-header:hover:not(:has(> a[href]:first-child:hover)) .discussion-comment-toggle,
-html[data-theme='dark'] .discussion-comment-header:has(.discussion-comment-toggle:focus-visible) .discussion-comment-toggle {
-  color: var(--accent);
+  background: var(--surface);
 }
 
 html[data-theme='dark'] .polynomial-row::before {
