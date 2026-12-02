@@ -1,6 +1,6 @@
-import Proposal.GeometricExistence
+import Proposal.AffineChartResiduePrimitive
 import Proposal.GeometricMarkedGysinNumerator
-import Proposal.GeometricPrincipalRestriction
+import Proposal.SupportedFrame
 import Proposal.GeometricWeightedPoleThree
 
 /-!
@@ -14,33 +14,11 @@ supported class on the marked parameter curve times the generic threefold.
 noncomputable section
 namespace CycleQ2Nonconstructive
 
-/-- The actual remaining geometric obligation in the chart X0 = 1.
-The field is Frac(C[x0,...,x4]/(F(1,x))). Its four tangent derivations and
-normal-source coefficient are concrete definitions, not assumed operators
-or identities. A nonconstructive existence proof suffices. -/
-def AffineResiduePrimitiveExists : Prop :=
-  ∃ w : Fin 4 → CycleQ2AffineHypersurface.AffineFunctionField,
-    CycleQ2AffineResidueClosure.affineResidueExpression
-      CycleQ2AffineClearing.affineA w = 0
-
-/-- The equivalent remaining assertion in genuine mathlib exterior powers
-of the actual relative Kaehler module over the complex numbers. -/
+/-- Exactness of the protected residue on the affine chart. -/
 def AffineResidueFormExact : Prop :=
   ∃ η : CycleQ2AffineExterior.Form 3,
     CycleQ2AffineExterior.exteriorD3 η =
       CycleQ2AffineExactness.residueSourceForm CycleQ2AffineClearing.affineA
-
-theorem exact_form_iff_primitive :
-    AffineResidueFormExact ↔ AffineResiduePrimitiveExists :=
-  CycleQ2AffineExactness.exact_residueSourceForm_iff CycleQ2AffineClearing.affineA
-
-/-- Restriction and clearing finitely many denominators identify rational
-exactness with vanishing on some nonempty principal open. -/
-theorem exact_form_iff_regular_zero :
-    AffineResidueFormExact ↔
-      ∃ s : CycleQ2GeometricRegularDeRham.OpenRing, s ≠ 0 ∧
-        CycleQ2GeometricRegularDeRham.residueClass s = 0 :=
-  CycleQ2GeometricRationalSpread.protected_exact_iff_exists_regular_zero
 
 end CycleQ2Nonconstructive
 
