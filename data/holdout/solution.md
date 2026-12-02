@@ -462,7 +462,7 @@ Finally, \(H_p=h^p\) is nonzero and homogeneous of degree \(pe\), each \(M_i\) i
 
 ## 11. Correspondence with the Lean proof
 
-The construction is maintained in the shared [HoldoutCover library](../../formal/lean/HodgeComputer/Constructions/HoldoutCover/README.md), imported by this instance’s `Solution.lean`. The two large determinant calculations remain separate to control compilation memory. The tables below link the mathematical steps to their shared modules; declaration names and attribution are retained.
+The construction is maintained in the shared [`HoldoutCover`](../../formal/lean/HodgeComputer/Constructions/HoldoutCover/README.md) library, imported by this instance’s [`Solution.lean`](Solution.lean). The two large determinant calculations remain separate to control compilation memory. The tables below link the mathematical steps to their shared modules; declaration names and attribution are retained.
 
 ### The quotient primitive
 

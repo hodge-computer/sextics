@@ -128,7 +128,7 @@ There is an exact nonsingular point over \(\mathbb F_5\):
 \qquad\det\Delta=3.
 \]
 
-`BundleConicSeed.lean` checks all coefficients, all 144 Jacobian
+[`BundleConicSeed.lean`](BundleConicSeed.lean) checks all coefficients, all 144 Jacobian
 entries, and an explicit inverse matrix. The modular calculation is
 only an input to the characteristic-zero construction:
 
@@ -145,7 +145,7 @@ only an input to the characteristic-zero construction:
    gives a finite separable extension \(E/H\), its twelve
    coefficients, \(K(\Phi)=0\), and invertible \(\Delta\).
 
-This is formalized in `BundleConicLift.lean` and `BundleIncidence.lean`.
+This is formalized in [`BundleConicLift.lean`](BundleConicLift.lean) and [`BundleIncidence.lean`](BundleIncidence.lean).
 Neither \(a\) nor \(\lambda^2+1\) is inverted at the seed.
 
 ## 3. Polynomial normal, determinant, and finite correspondence
@@ -201,7 +201,7 @@ injectivity on the four remaining coordinates. Monicity and
 irreducibility of \(K\) give the hypersurface-field embedding. Both
 fields have transcendence degree four over \(k\), and the source is
 finitely generated, so this extension is finite. These are proved
-in `BundleConicEmbedding.lean`; dominance is not assumed.
+in [`BundleConicEmbedding.lean`](BundleConicEmbedding.lean); dominance is not assumed.
 
 ## 4. An effective primitive
 
@@ -249,7 +249,7 @@ Here, for \(j\in\{X_1,X_2,p,v\}\), the tangent derivation is
 \]
 
 The normalized finite field trace from \(E(t)\) to \(L\) preserves
-this equation. `BundleQuotientPrimitive.lean` proves the resulting
+this equation. [`BundleQuotientPrimitive.lean`](BundleQuotientPrimitive.lean) proves the resulting
 existence in the actual quotient field. Its theorem works for any
 polynomial density over \(\mathbb C(\lambda)\); the final application
 is exactly \(\rho=-X_0^3p/(6\lambda)\).
@@ -271,7 +271,7 @@ five parameters are algebraically independent. This proves injectivity
 before localizing rational-function denominators. The monic quotient
 model then gives the actual embedding of \(L\) into the sextic field.
 
-`BundlePhysicalTransport.lean` checks the full five-tail Jacobian and
+[`BundlePhysicalTransport.lean`](BundlePhysicalTransport.lean) checks the full five-tail Jacobian and
 its inverse, including the \(\lambda\) coordinate, all derivative
 compatibilities, its determinant \(-6\lambda Y_1\), and the
 normal-source identity. The quotient vector has zero \(\lambda\)
@@ -336,7 +336,7 @@ Q=D_*^2Q_0+D_0^2Q_*.
 \]
 
 Homogeneity, nonvanishing, complex denominator legality, and the full
-identity are proved in `BundleAssembly.lean`. `BundleTarget.lean`
+identity are proved in [`BundleAssembly.lean`](BundleAssembly.lean). [`BundleTarget.lean`](BundleTarget.lean)
 identifies both polynomials and the pole parameter with the generated
 protected target. The exported theorem is
 
@@ -345,8 +345,8 @@ Submission.certificate :
   HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A
 ```
 
-`BundleCertificate.lean` assembles the new quotient primitive and the
-actual physical field map; `Solution.lean` binds the result to that
+[`BundleCertificate.lean`](BundleCertificate.lean) assembles the new quotient primitive and the
+actual physical field map; [`Solution.lean`](Solution.lean) binds the result to that
 protected statement.
 
 ## 7. Classical motivation vs. formal algebraic construction

@@ -7,8 +7,8 @@ integration, normalized trace, and homogeneous clearing. It does not output
 explicit denominator or numerator polynomials.
 
 The proof uses the
-maintained `TransitiveCubic`, `PolynomialCurves`, `ResidueTransport`, and
-`HoldoutCover` libraries. Their attribution to `fqlx`,
+maintained [`TransitiveCubic`](../../formal/lean/HodgeComputer/Constructions/TransitiveCubic/README.md), [`PolynomialCurves`](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/README.md), [`ResidueTransport`](../../formal/lean/HodgeComputer/Constructions/ResidueTransport/README.md), and
+[`HoldoutCover`](../../formal/lean/HodgeComputer/Constructions/HoldoutCover/README.md) libraries. Their attribution to `fqlx`,
 `hodgepodgeconjecture`, `HeadOfNaps`, and the Lean/mathlib contributors is
 retained. The accepted mixed-biweight and cycle-three constructions supply
 the polynomial-family and residue-transport architecture. The new inputs
@@ -111,7 +111,7 @@ E=Y_J^2-X_J^3-A_4X_J-B_6=0,
 $$
 
 where \(A_4=R^4s_4\) and \(B_6=-R^6s_6/4\) are polynomials of
-degrees four and six in \((R,T)\). `JacobianModel.lean` gives the integral
+degrees four and six in \((R,T)\). [`JacobianModel.lean`](JacobianModel.lean) gives the integral
 equation \(432E\). For \(A_0=R+T\), \(B_0=R+c_1^6T\), \(C_0=R+c_2^6T\), the
 polynomial numerator to integrate is
 
@@ -165,8 +165,8 @@ reduces its monic presentation to
 \(X^6+((T+1)^6-1)\), and Eisenstein applies. Shared residue clearing therefore
 gives a denominator coprime to \(F\). Shared homogeneous clearing uses the
 proved degrees \(\deg F=\deg A=6\) to produce the required homogeneous
-\(D,N_i,Q\). The quotient \(Q\) is unrestricted. `TargetBinding.lean` binds
-these physical polynomials to the fixed target, and `Solution.lean`
+\(D,N_i,Q\). The quotient \(Q\) is unrestricted. [`TargetBinding.lean`](TargetBinding.lean) binds
+these physical polynomials to the fixed target, and [`Solution.lean`](Solution.lean)
 exports the protected theorem `Submission.certificate`.
 
 ## Classical motivation vs. formal algebraic construction
@@ -175,8 +175,8 @@ This sextic and balanced target \(A = X_0 X_1 X_2 Y_0 Y_1 Y_2\) preserve the pai
 
 | Stage | Classical Hodge-theoretic / geometric route | Formal algebraic construction in Lean | Formalization location |
 | --- | --- | --- | --- |
-| **1. Cubic to Jacobian** | Analytic Abel–Jacobi / \(\operatorname{Pic}^0\) map of a genus-one curve without a rational origin | Quadratic shear \(x = X + k y\) (\(3 a k^2 + 2 d k + f = 0\)) into the transitive cubic family, resultant-based nonvanishing at \((2, 2i, 1-i, 1+i, 0, 0)\), and integral Hessian covariants \((H, \Theta, J)\) | [`QuadraticShear.lean`](QuadraticShear.lean), [`ResultantSpecialization.lean`](ResultantSpecialization.lean), [TransitiveCubic](../../formal/lean/HodgeComputer/Constructions/TransitiveCubic/README.md) |
+| **1. Cubic to Jacobian** | Analytic Abel–Jacobi / \(\operatorname{Pic}^0\) map of a genus-one curve without a rational origin | Quadratic shear \(x = X + k y\) (\(3 a k^2 + 2 d k + f = 0\)) into the transitive cubic family, resultant-based nonvanishing at \((2, 2i, 1-i, 1+i, 0, 0)\), and integral Hessian covariants \((H, \Theta, J)\) | [`QuadraticShear.lean`](QuadraticShear.lean), [`ResultantSpecialization.lean`](ResultantSpecialization.lean), [`TransitiveCubic`](../../formal/lean/HodgeComputer/Constructions/TransitiveCubic/README.md) |
 | **2. Family variation** | Gauss–Manin / period differentiation along a coefficient family | Dual-number calculus over \(K[\varepsilon]/(\varepsilon^2)\) paired with an infinitesimal determinant-one shear \(X \mapsto X - \lambda z / (2 d')\) reducing the balanced source \(xyz\) to the moving-map identity and polynomial source \(P_J\) | [`CubicJetCalculus.lean`](CubicJetCalculus.lean), [`CubicSourceJets.lean`](CubicSourceJets.lean), [`BalancedShear.lean`](BalancedShear.lean) |
-| **3. Surface-fibration cohomology** | Lefschetz \((1,1)\) algebraicity on \(p_g = q = 0\) fibers, Hodge-index finite monodromy, Brauer splitting, and Leray–Hirsch | Mod-\(5\) degree-\((2, 4, 6)\) polynomial curve on \(432 E = 0\) with kernel-checked \(13 \times 13\) inverse Jacobian, lifted generically over independent endpoints by étale flatness (`ArithmeticLifting`) | [`JacobianSeed.lean`](JacobianSeed.lean), [`JacobianSeedBinding.lean`](JacobianSeedBinding.lean), [`JacobianLifting.lean`](JacobianLifting.lean) |
+| **3. Surface-fibration cohomology** | Lefschetz \((1,1)\) algebraicity on \(p_g = q = 0\) fibers, Hodge-index finite monodromy, Brauer splitting, and Leray–Hirsch | Mod-\(5\) degree-\((2, 4, 6)\) polynomial curve on \(432 E = 0\) with kernel-checked \(13 \times 13\) inverse Jacobian, lifted generically over independent endpoints by étale flatness ([`ArithmeticLifting.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/ArithmeticLifting.lean)) | [`JacobianSeed.lean`](JacobianSeed.lean), [`JacobianSeedBinding.lean`](JacobianSeedBinding.lean), [`JacobianLifting.lean`](JacobianLifting.lean) |
 | **4. Support to primitive** | Affine de Rham vanishing, étale trace, and Griffiths's support-to-certificate theorem | Explicit polynomial normal vector with nonzero evaluation determinant, coefficientwise polynomial integration in \(s\), and normalized finite trace on the Jacobian field | [`JacobianNormal.lean`](JacobianNormal.lean), [`JacobianResidue.lean`](JacobianResidue.lean) |
 | **5. Quotient transfer & clearing** | Equivariant resolution and cohomological pushforward ([Chapter 3, §3.1](../../docs/03-geometric-support.md#31-divisor-support-and-its-source)) | Coordinate-Jacobian Piola transport (tracking passive derivatives of the quadratic shear), moving-map and normal-chart corrections, quadratic trace descent, Eisenstein irreducibility, and homogeneous clearing | [`PhysicalJacobianMap.lean`](PhysicalJacobianMap.lean), [`PhysicalPrimitive.lean`](PhysicalPrimitive.lean), [`PhysicalField.lean`](PhysicalField.lean) |

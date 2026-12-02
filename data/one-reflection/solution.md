@@ -449,7 +449,7 @@ The following named sections organize its definitions and proof obligations.
 The physical witness declarations are in the `OneReflectionPhysical` namespace;
 the scalar identity and general certificate operations retain their own namespaces.
 
-| Section heading in `Solution.lean` | Named declarations and proof obligations |
+| Section heading in [`Solution.lean`](Solution.lean) | Named declarations and proof obligations |
 |---|---|
 | `OneReflectionPhysical` | Defines the half-target polynomials in (3), with `P`, `G`, and `tau` representing \(p\), \(G_0\), and \(\lambda\). Proves `tau_sq` and `F_decomposition`. |
 | `OneReflectionFirstIdentity` | Proves the first scalar identity in (7), groups the six derivatives of the fixed \(F\), and proves `first_identity`, namely \(N_+(F)=A_+D_+\). |

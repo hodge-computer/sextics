@@ -54,7 +54,7 @@ $$
 
 It is obtained by constructing primitives on an elliptic companion for each block and contracting their elliptic factors through rational residues. Multiplication by \(u^4v^2\) and normalized trace then give a weighted divergence equation over the original rational function field \(\mathbb C(x,a,r,z)\). An explicit change of coordinates turns that equation into a rational vector field for the physical sextic. A separate hypersurface evaluation proves that clearing its denominators preserves legality.
 
-The Lean proof imports the shared [elliptic companion library](../../formal/lean/HodgeComputer/Constructions/EllipticCompanions/README.md). The companion equations, incidence seeds, scalar sources and physical certificate closure remain in this instance’s helper modules; comments identify their mathematical components.
+The Lean proof imports the shared elliptic companion library [`EllipticCompanions`](../../formal/lean/HodgeComputer/Constructions/EllipticCompanions/README.md). The companion equations, incidence seeds, scalar sources and physical certificate closure remain in this instance’s helper modules; comments identify their mathematical components.
 
 ## A polynomial family on the companion cone
 
