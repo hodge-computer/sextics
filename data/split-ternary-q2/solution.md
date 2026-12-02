@@ -2,7 +2,7 @@
 
 ## Exact target
 
-The construction treats exactly the polynomial and numerator in [instance.rec](instance.rec). Put \(c=5/7\), and write
+The construction treats exactly the polynomial and numerator in [`instance.rec`](instance.rec). Put \(c=5/7\), and write
 \[
 \begin{aligned}
 f(x,a,y)&=x^6+a^6+y^6+c(x^5a+x^2a^3y+3xy^5+2a^5y),\\

@@ -2,7 +2,7 @@
 
 This solution constructs a certificate for the fixed instance **reflection-coupled-fano**. Its central ingredient is an explicit weighted quartic on the characteristic-five reduction of the reflection quotient, together with an invertible \(24\times24\) deformation matrix. An étale lifting argument supplies a polynomial family through the generic complex endpoint. Polynomial integration and finite trace then produce the rational vector field required by the certificate contract.
 
-The construction proves existence. It does not export expanded denominator and numerator polynomials or a numerical denominator degree. Every occurrence of the coupling coefficient in characteristic zero is the exact number \(5/7\); the sextic, numerator, and pole parameter remain those of [instance.rec](instance.rec).
+The construction proves existence. It does not export expanded denominator and numerator polynomials or a numerical denominator degree. Every occurrence of the coupling coefficient in characteristic zero is the exact number \(5/7\); the sextic, numerator, and pole parameter remain those of [`instance.rec`](instance.rec).
 
 ## 1. The fixed target and the reflection quotient
 
@@ -41,7 +41,7 @@ B(x,u)=x_0^3u.
 
 With \(\phi(p)=p(x,z^2)\), the source identity is \(z\phi(B)=A\). The factor \(1/2\) arising from differentiation of \(z^2\) will occur in the last numerator component, not in \(B\).
 
-The [motivation](why.md) and [provenance](provenance.json) already explain why the reflection quotient gives a nonconstructive existence argument. In weighted projective coordinates, the five \(x_i\) have weight one, \(u\) has weight two, and \(H_c\) has weighted degree six. The present construction supplies concrete curve and deformation data and derives the finite certificate algebraically.
+The [motivation](why.md) and [`provenance.json`](provenance.json) already explain why the reflection quotient gives a nonconstructive existence argument. In weighted projective coordinates, the five \(x_i\) have weight one, \(u\) has weight two, and \(H_c\) has weighted degree six. The present construction supplies concrete curve and deformation data and derives the finite certificate algebraically.
 
 [`CoupledDomain.lean`](CoupledDomain.lean) defines the quotient and physical equations. [`SourceBinding.lean`](SourceBinding.lean) identifies the physical equation, source, and pole parameter with the definitions generated from the protected record. [`Solution.lean`](Solution.lean) is the final binding to
 
@@ -532,7 +532,7 @@ In the [reflection theorem](../../docs/03-geometric-support.md#33-reflection-quo
 
 ## 11. Mathematical context and attribution
 
-The [existing instance discussion](https://github.com/hodge-computer/sextics/discussions/111), [motivation](why.md), and [provenance](provenance.json) were read before the construction. At that time the discussion contained the maintainer's opening and no comments; the new partial results were subsequently shared in [the progress comment](https://github.com/hodge-computer/sextics/discussions/111#discussioncomment-19059042). The existing context distinguishes the known geometric existence result from the challenge of producing a checked finite certificate.
+The [existing instance discussion](https://github.com/hodge-computer/sextics/discussions/111), [motivation](why.md), and [`provenance.json`](provenance.json) were read before the construction. At that time the discussion contained the maintainer's opening and no comments; the new partial results were subsequently shared in [the progress comment](https://github.com/hodge-computer/sextics/discussions/111#discussioncomment-19059042). The existing context distinguishes the known geometric existence result from the challenge of producing a checked finite certificate.
 
 - **Benjamin E. Diamond and the repository authors** supplied the fixed problem, the certificate formalism, and the reflection/Fano and residue-support framework in [Chapter 1](../../docs/01-certificates.md), [Chapter 2](../../docs/02-explicit-constructions.md), and [Chapter 3](../../docs/03-geometric-support.md). **Phillip Griffiths's residue theory** underlies the geometric interpretation. Diamond's [Hodge Structures in Sextic Fourfolds Equipped with an Involution](https://arxiv.org/html/2603.29157#S2) explains the rational-vector-field certificate correspondence in this setting.
 - The Fano-covering-curve context in the repository uses the classical rational-curve results of **Shigefumi Mori** and **Yoichi Miyaoka–Shigefumi Mori**, as expounded in **Olivier Debarre's notes**, together with the free-curve results cited there: [Theorems 7.5 and 7.7, Proposition 9.12, and Corollary 9.13](https://perso.imj-prg.fr/wp-content/uploads/debarre-pub/M22.pdf). The present Lean argument supplies its own explicit modular curve, deformation minor, and algebraic family; these geometric existence theorems serve as motivation rather than added formal axioms.

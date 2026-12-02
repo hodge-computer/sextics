@@ -46,7 +46,7 @@ for \(A_+\), together with its transported field under \(\sigma\), suffices.
 
 This decomposition is compatible with the hidden reflections described by
 fringewidth in the [existing instance discussion][hidden-reflections] and
-recorded in [why.md](why.md). The existence argument from those reflections
+recorded in [`why.md`](why.md). The existence argument from those reflections
 was already known. The contribution here is the explicit polynomial
 certificate for the fixed target.
 
@@ -482,7 +482,7 @@ polynomial witness.
   quotient coordinates \(p=Y_0Y_1\), \(s=Y_0^3-\varepsilon Y_1^3\) in
   the [existing discussion][hidden-reflections]; that comment discloses
   assistance from **Claude Opus 5.5**. The accompanying geometric
-  existence argument is recorded in [why.md](why.md).
+  existence argument is recorded in [`why.md`](why.md).
   This quotient and the earlier unsuccessful bounded searches motivated
   the search for an explicit construction.
 - The **repository authors**, including **Benjamin E. Diamond**, developed

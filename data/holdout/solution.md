@@ -4,7 +4,7 @@ This solution proves the existential `HodgeComputer.HasCertificate` statement fo
 
 ## 1. The fixed statement and the form of the answer
 
-We use the variable order of [the protected instance](instance.rec):
+We use the variable order of the protected instance in [`instance.rec`](instance.rec):
 \((X_0,X_1,X_2,Y_0,Y_1,Y_2)\). The equation, source, and pole parameter are exactly
 
 \[
@@ -598,7 +598,7 @@ The [character-separating bundle](../holdout-bundle/why.md), formalized by `fqlx
 
 ## 12. Context and attribution
 
-The [motivation](why.md), [provenance](provenance.json), and full [existing holdout discussion][discussion] were read before developing this construction. They explain the oriented-chain difficulty and record substantial earlier work on supports and rational fields. The present route uses an auxiliary cover and a moving conic on its quotient. It neither infers nonexistence from a failed bounded search nor assumes that an algebraic primitive descends without checking trace and derivation compatibility.
+The [motivation](why.md), provenance record ([`provenance.json`](provenance.json)), and full [existing holdout discussion][discussion] were read before developing this construction. They explain the oriented-chain difficulty and record substantial earlier work on supports and rational fields. The present route uses an auxiliary cover and a moving conic on its quotient. It neither infers nonexistence from a failed bounded search nor assumes that an algebraic primitive descends without checking trace and derivation compatibility.
 
 Earlier holdout work by `fringewidth`, `rbajaj5`, and `fqlx` in the [discussion][discussion] clarified the residual symmetry sector and established bounded-support obstructions. That work supplies context for the auxiliary-cover construction. The Jacobian and deck trace in Sections 2 and 7 recover the original \(q=1\) source explicitly.
 

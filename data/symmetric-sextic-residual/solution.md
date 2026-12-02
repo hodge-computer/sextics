@@ -14,7 +14,7 @@ Rather than exhibiting a giant cleared polynomial tuple directly, the proof desc
 
 ## 1. Quotient reduction and ambient Piola pullback
 
-Set the elementary symmetric polynomials \(e_{1,X} = \sum X_i\), \(Q_X = \sum_{i<j} X_i X_j\), \(e_{3,X} = X_0 X_1 X_2\) (and analogously \(e_{1,Y}, Q_Y, e_{3,Y}\)), together with the Vandermonde discriminants \(\Delta_X = \prod_{i<j}(X_i - X_j)\) and \(\Delta_Y = \prod_{i<j}(Y_i - Y_j)\). As explained in [why.md](why.md), transpositions in either block fix \(A\) while negating the residue volume, so the invariant ansatz carries the sign-character weight \(W^{-1}\), where \(W\) is proportional to \(\Delta_X \Delta_Y\).
+Set the elementary symmetric polynomials \(e_{1,X} = \sum X_i\), \(Q_X = \sum_{i<j} X_i X_j\), \(e_{3,X} = X_0 X_1 X_2\) (and analogously \(e_{1,Y}, Q_Y, e_{3,Y}\)), together with the Vandermonde discriminants \(\Delta_X = \prod_{i<j}(X_i - X_j)\) and \(\Delta_Y = \prod_{i<j}(Y_i - Y_j)\). As explained in [`why.md`](why.md), transpositions in either block fix \(A\) while negating the residue volume, so the invariant ansatz carries the sign-character weight \(W^{-1}\), where \(W\) is proportional to \(\Delta_X \Delta_Y\).
 
 De-homogenizing by \(Q_Y\), introduce the six ambient rational coordinates \((Q_Y, S, Q, T, x, y)\) defined by
 \[
@@ -152,7 +152,7 @@ satisfies \(\operatorname{src}_X + \operatorname{resDiv}_W(w_{\mathrm{final}}) =
 
 ## 7. Classical Hodge-theoretic route versus formal algebraic construction
 
-As noted in [why.md](why.md), independent transpositions in the two \(S_3\) blocks act as coordinate reflections in adapted variables, placing this target in the residual sector of the [two-reflection support theorem](../../docs/03b-weighted-threefolds.md#3b7-the-two-reflection-support-theorem). Classically, divisor support follows from genus-four norm-contact curve correspondences on a weighted Calabi–Yau threefold, Griffiths residues, Poincaré duality, complex-conjugation strict growth in a variation of Hodge structure, proper relative flag Hilbert schemes, and the [support-to-certificate theorem](../../docs/01-certificates.md#prescribed-support-and-pole-multiplicity). The Lean proof bypasses cohomology, correspondences, and Hodge-locus specialization by constructing the rational residue primitive directly on the \(S_3 \times S_3\) quotient:
+As noted in [`why.md`](why.md), independent transpositions in the two \(S_3\) blocks act as coordinate reflections in adapted variables, placing this target in the residual sector of the [two-reflection support theorem](../../docs/03b-weighted-threefolds.md#3b7-the-two-reflection-support-theorem). Classically, divisor support follows from genus-four norm-contact curve correspondences on a weighted Calabi–Yau threefold, Griffiths residues, Poincaré duality, complex-conjugation strict growth in a variation of Hodge structure, proper relative flag Hilbert schemes, and the [support-to-certificate theorem](../../docs/01-certificates.md#prescribed-support-and-pole-multiplicity). The Lean proof bypasses cohomology, correspondences, and Hodge-locus specialization by constructing the rational residue primitive directly on the \(S_3 \times S_3\) quotient:
 
 | Stage | Classical Hodge-theoretic route | Formal algebraic construction in Lean | Formalization location |
 | --- | --- | --- | --- |
