@@ -1,17 +1,30 @@
-/* Page-side controls and watchdog. Never create a WebGL context on this thread. */
+/* Page-side controls, ResizeObserver sizing, and watchdog. Never create a WebGL context on this thread. */
 (() => {
   'use strict';
-  const workerURL = new URL('surface-worker.js', document.currentScript.src);
+  const scriptURL = new URL(document.currentScript.src);
+  const workerURL = new URL('surface-worker.js' + scriptURL.search, scriptURL);
   const TIMEOUT = 5000,
     BOOT_TIMEOUT = 30000;
-  function create(canvas, { onStatus = () => {}, onModeChange = () => {} } = {}) {
+
+  function create(
+    canvas,
+    { onStatus = () => {}, onModeChange = () => {}, onControls = () => {} } = {}
+  ) {
     let worker = null,
       failed = false,
       destroyed = false,
-      mode = 'parallax',
+      mode = 'stage',
       meta = null,
       camera = null,
-      record = null;
+      record = null,
+      paused = false,
+      theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+    let controls = {
+      shaderMode: 'observable',
+      divisorEnabled: true,
+      autoRotate: !motionPreference.matches
+    };
     let lastPulse = performance.now(),
       lastTick = lastPulse,
       watchdog;
@@ -19,11 +32,12 @@
       recoveryAllowed = false,
       recoveryPending = false,
       resumeUntil = 0;
-    const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
-    let tiltCenter = null,
-      tiltAngle = null,
-      lastTilt = -Infinity,
-      usingTilt = false;
+    let lastSize = null,
+      lastSizeConfirmed = false,
+      resizeObserver = null,
+      sizeSeq = 0,
+      resizing = false,
+      resizeTimer = 0;
     const listeners = [],
       canvasListeners = [];
     const listen = (target, name, callback, options, removers = listeners) => {
@@ -33,18 +47,33 @@
     const send = (message) => {
       if (!destroyed && worker) worker.postMessage(message);
     };
-    function resetTilt() {
-      tiltCenter = null;
-      lastTilt = -Infinity;
-      if (usingTilt)
-        send({ type: 'input', target: 'view', name: 'parallax', properties: { x: 0, y: 0 } });
+
+    function finishResizeTransition() {
+      if (resizeTimer) {
+        clearTimeout(resizeTimer);
+        resizeTimer = 0;
+      }
+      resizing = false;
+      canvas.classList.remove('is-resizing');
     }
-    // The page owns the drawing-buffer size; the worker draws at exactly this size.
-    const size = () => {
-      const width = Math.max(1, canvas.clientWidth),
-        height = Math.max(1, canvas.clientHeight),
-        budget = innerWidth < 760 ? 1_500_000 : 3_000_000,
-        dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(budget / (width * height)));
+
+    function beginResizeTransition() {
+      if (failed || destroyed) return;
+      resizing = true;
+      canvas.classList.add('is-resizing');
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(finishResizeTransition, 420);
+    }
+
+    // Measure the stage canvas container cleanly; ignore collapsed 0x0 states while hidden.
+    function measureSize() {
+      const host = canvas.parentElement || canvas;
+      const rect = host.getBoundingClientRect();
+      const width = Math.round(rect.width || canvas.clientWidth);
+      const height = Math.round(rect.height || canvas.clientHeight);
+      if (width < 2 || height < 2) return null;
+      const budget = innerWidth < 760 ? 1_500_000 : 2_800_000;
+      const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(budget / (width * height)));
       return {
         width,
         height,
@@ -54,22 +83,75 @@
         innerHeight,
         devicePixelRatio: devicePixelRatio || 1
       };
-    };
+    }
+
+    function initialSize() {
+      const measured = measureSize();
+      if (measured) {
+        lastSizeConfirmed = true;
+        return measured;
+      }
+      lastSizeConfirmed = false;
+      return {
+        width: Math.max(320, Math.round(innerWidth * 0.45)),
+        height: Math.max(320, Math.round(innerHeight * 0.7)),
+        pixelWidth: 640,
+        pixelHeight: 640,
+        innerWidth,
+        innerHeight,
+        devicePixelRatio: devicePixelRatio || 1
+      };
+    }
+
+    function syncSize(force = false) {
+      const next = measureSize();
+      if (!next) {
+        if (resizing) finishResizeTransition();
+        return;
+      }
+      const unchanged =
+        lastSizeConfirmed &&
+        lastSize &&
+        lastSize.width === next.width &&
+        lastSize.height === next.height &&
+        lastSize.pixelWidth === next.pixelWidth &&
+        lastSize.pixelHeight === next.pixelHeight;
+      if (!force && unchanged) {
+        if (resizing) finishResizeTransition();
+        return;
+      }
+      if (lastSize && !resizing) {
+        const prevAspect = lastSize.width / Math.max(1, lastSize.height);
+        const nextAspect = next.width / Math.max(1, next.height);
+        if (Math.abs(prevAspect - nextAspect) > 0.06) beginResizeTransition();
+      }
+      lastSize = next;
+      lastSizeConfirmed = true;
+      const seq = ++sizeSeq;
+      send({ type: 'size', size: next, seq });
+    }
+
     function release() {
       clearInterval(watchdog);
+      if (resizeTimer) {
+        clearTimeout(resizeTimer);
+        resizeTimer = 0;
+      }
+      resizing = false;
       worker?.terminate();
       worker = null;
       canvasListeners.splice(0).forEach((remove) => remove());
       // A new worker receives a new drawing surface. Never reuse GPU handles
       // from a lost context, even if the browser later restores that context.
       const blank = canvas.cloneNode(false);
-      blank.classList.remove('free-camera');
-      blank.style.touchAction = 'auto';
+      blank.classList.remove('free-camera', 'is-resizing');
+      blank.style.touchAction = 'none';
       canvas.replaceWith(blank);
       canvas = blank;
       meta = null;
       camera = null;
     }
+
     function stop(message, recoverable = true) {
       if (failed || destroyed) return;
       const recovering =
@@ -89,25 +171,62 @@
       console.warn('Surface paused:', message);
       onStatus({ state: 'error', message });
     }
+
+    function applyCanvasMode() {
+      canvas.classList.toggle('free-camera', mode === 'free');
+      canvas.style.touchAction = 'none';
+    }
+
     function setMode(value) {
-      mode = value === 'free' ? 'free' : 'parallax';
-      resetTilt();
+      mode = value === 'free' ? 'free' : 'stage';
       if (!failed && !destroyed && worker) {
-        canvas.classList.toggle('free-camera', mode === 'free');
-        canvas.style.touchAction = mode === 'free' ? 'none' : 'auto';
+        applyCanvasMode();
         send({ type: 'mode', mode });
       }
       onModeChange(mode);
     }
+
+    function setShaderMode(shaderMode) {
+      controls = { ...controls, shaderMode };
+      send({ type: 'shader', shaderMode });
+      onControls(controls);
+    }
+
+    function setDivisorVisible(visible) {
+      controls = { ...controls, divisorEnabled: !!visible };
+      send({ type: 'divisor', visible: controls.divisorEnabled });
+      onControls(controls);
+    }
+
+    function setAutoRotate(enabled) {
+      controls = { ...controls, autoRotate: !!enabled };
+      send({ type: 'autoRotate', enabled: controls.autoRotate });
+      onControls(controls);
+    }
+
+    function setTheme(value) {
+      const next = value === 'dark' ? 'dark' : 'light';
+      if (theme === next) return;
+      theme = next;
+      send({ type: 'theme', theme });
+    }
+
+    function setPaused(value) {
+      const next = !!value;
+      if (paused === next) return;
+      paused = next;
+      send({ type: 'paused', paused });
+      if (!paused) requestAnimationFrame(() => syncSize(false));
+    }
+
     const api = {
       async setCase(selected) {
         if (failed || destroyed) return;
-        resetTilt();
         // Only presentation data crosses the worker boundary, not the proof/text.
         record = {
           id: selected.id,
           title: selected.title,
-          F: selected.F.terms,
+          F: selected.F?.terms || null,
           render: selected.render,
           formalStatus: selected.formalStatus
         };
@@ -117,17 +236,28 @@
         send({ type: 'case', record });
       },
       setMode,
-      resetCamera: () => send({ type: 'reset' }),
+      setShaderMode,
+      setDivisorVisible,
+      setAutoRotate,
+      setTheme,
+      setPaused,
+      beginResizeTransition,
+      refreshSize: () => syncSize(false),
+      resetCamera: (animate = true) => send({ type: 'reset', animate }),
       getMode: () => mode,
       getMeta: () => meta,
       getCamera: () => camera,
+      getControls: () => ({ ...controls }),
       destroy() {
         if (destroyed) return;
         destroyed = true;
+        resizeObserver?.disconnect();
+        resizeObserver = null;
         release();
         listeners.splice(0).forEach((remove) => remove());
       }
     };
+
     // Older browsers keep the atlas usable instead of falling back to blocking GL.
     if (
       typeof Worker === 'undefined' ||
@@ -138,6 +268,7 @@
       stop('This browser cannot run the 3D view separately from the page.', false);
       return api;
     }
+
     const keys = [
       'pointerId',
       'pointerType',
@@ -152,18 +283,24 @@
       'metaKey'
     ];
     function input(target, name, event) {
-      // Scrolling must not replace the sensor's parallax with a finger position.
-      if (usingTilt && target === 'view' && event.pointerType === 'touch') return;
       const properties = {};
       for (const key of keys) if (event[key] !== undefined) properties[key] = event[key];
       if (name === 'keydown') {
-        if (event.metaKey || event.ctrlKey || event.altKey || event.target?.closest?.(
-          'input,textarea,select,[contenteditable="true"]'
-        )) return;
-        if (mode === 'free' && event.key.startsWith('Arrow')) event.preventDefault();
+        if (
+          event.metaKey ||
+          event.ctrlKey ||
+          event.altKey ||
+          event.target?.closest?.('input,textarea,select,[contenteditable="true"]')
+        )
+          return;
+        const canvasFocused = document.activeElement === canvas;
+        if (mode !== 'free' && !canvasFocused) return;
+        properties.canvasFocused = canvasFocused;
+        if (event.key.startsWith('Arrow')) event.preventDefault();
       }
       send({ type: 'input', target, name, properties });
     }
+
     function start() {
       if (destroyed || failed || worker) return;
       recoveryPending = false;
@@ -185,11 +322,28 @@
           booted = true;
           if (data.type === 'frame') {
             const frame = data.value;
+            if (resizing) {
+              const staleSeq = typeof data.sizeSeq === 'number' && data.sizeSeq < sizeSeq;
+              const wrongDims =
+                lastSize &&
+                (Math.abs(frame.width - lastSize.pixelWidth) > 2 ||
+                  Math.abs(frame.height - lastSize.pixelHeight) > 2);
+              if (staleSeq || wrongDims) {
+                frame.close();
+                return;
+              }
+            }
             if (canvas.width !== frame.width || canvas.height !== frame.height) {
               canvas.width = frame.width;
               canvas.height = frame.height;
             }
             display.transferFromImageBitmap(frame);
+            if (resizing) {
+              const targetSeq = sizeSeq;
+              requestAnimationFrame(() => {
+                if (!destroyed && resizing && sizeSeq === targetSeq) finishResizeTransition();
+              });
+            }
             return;
           }
           if (data.type === 'fatal') {
@@ -201,10 +355,11 @@
             onStatus(data.value);
           } else if (data.type === 'mode' && mode !== data.value) {
             mode = data.value;
-            resetTilt();
-            canvas.classList.toggle('free-camera', mode === 'free');
-            canvas.style.touchAction = mode === 'free' ? 'none' : 'auto';
+            applyCanvasMode();
             onModeChange(mode);
+          } else if (data.type === 'controls' && data.value) {
+            controls = { ...controls, ...data.value };
+            onControls(controls);
           } else if (data.type === 'label') canvas.setAttribute('aria-label', data.value);
           else if (data.type === 'pulse' && data.value) camera = data.value;
         };
@@ -215,15 +370,23 @@
         current.onmessageerror = () => {
           if (worker === current) stop('The 3D view could not communicate with the page.');
         };
+        const initSize = initialSize();
+        lastSize = initSize;
+        const initSeq = ++sizeSeq;
         current.postMessage({
           type: 'init',
-          size: size(),
+          size: initSize,
+          seq: initSeq,
           hidden: document.hidden,
-          reducedMotion: motionPreference.matches
+          paused,
+          reducedMotion: motionPreference.matches,
+          shaderMode: controls.shaderMode,
+          divisorEnabled: controls.divisorEnabled,
+          autoRotate: controls.autoRotate,
+          theme
         });
         if (record) send({ type: 'case', record });
-        canvas.classList.toggle('free-camera', mode === 'free');
-        canvas.style.touchAction = mode === 'free' ? 'none' : 'auto';
+        applyCanvasMode();
         send({ type: 'mode', mode });
         watchdog = setInterval(() => {
           const now = performance.now(),
@@ -258,11 +421,19 @@
             canvas,
             name,
             (event) => {
-              if (mode !== 'free') return;
+              if (paused) return;
               if (event.cancelable) event.preventDefault();
-              if (name === 'pointerdown') canvas.setPointerCapture?.(event.pointerId);
+              if (name === 'pointerdown') {
+                canvas.classList.add('is-dragging');
+                canvas.setPointerCapture?.(event.pointerId);
+              }
               input('canvas', name, event);
-              if (name === 'pointerup' || name === 'pointercancel') {
+              if (
+                name === 'pointerup' ||
+                name === 'pointercancel' ||
+                name === 'lostpointercapture'
+              ) {
+                canvas.classList.remove('is-dragging');
                 try {
                   canvas.releasePointerCapture?.(event.pointerId);
                 } catch (_) {}
@@ -275,9 +446,22 @@
         stop(error.message || 'The 3D view could not start.', false);
       }
     }
-    listen(window, 'resize', () => send({ type: 'size', size: size() }), { passive: true });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => {
+        if (!paused) syncSize();
+      });
+      resizeObserver.observe(canvas.parentElement || canvas);
+    }
+    listen(window, 'resize', () => {
+      if (!paused) syncSize();
+    }, { passive: true });
+    if (window.visualViewport) {
+      listen(window.visualViewport, 'resize', () => {
+        if (!paused) syncSize();
+      }, { passive: true });
+    }
     listen(document, 'visibilitychange', () => {
-      resetTilt();
       const hidden = document.hidden,
         returning = wasHidden && !hidden;
       if (hidden && !wasHidden && !failed) recoveryAllowed = true;
@@ -288,100 +472,9 @@
       if (returning && recoveryPending) start();
       else send({ type: 'visibility', hidden });
     });
-    for (const name of ['pointermove', 'pointerleave', 'blur', 'keydown', 'keyup'])
+    for (const name of ['blur', 'keydown', 'keyup'])
       listen(window, name, (event) => input('view', name, event), { passive: name !== 'keydown' });
-    // Never request sensor permission. Browsers requiring it silently retain
-    // the ordinary background view; already-granted access is usable as-is.
-    const orientation = window.DeviceOrientationEvent;
-    function startTilt() {
-      if (destroyed || failed || motionPreference.matches) return;
-      listen(
-        window,
-        'deviceorientation',
-        (event) => {
-          if (
-            destroyed ||
-            failed ||
-            !worker ||
-            document.hidden ||
-            mode !== 'parallax' ||
-            motionPreference.matches
-          )
-            return;
-          if (![event.alpha, event.beta, event.gamma].every(Number.isFinite)) return;
-          const now = performance.now();
-          if (now - lastTilt < 32) return;
-          lastTilt = now;
-          const angle = window.screen.orientation.angle;
-          if (angle !== tiltAngle) {
-            tiltCenter = null;
-            tiltAngle = angle;
-          }
-          // Relative quaternions avoid beta/gamma's angle jumps when a phone is
-          // held upright. No compass heading or geographic position is needed.
-          const half = Math.PI / 360,
-            a = event.alpha * half;
-          const b = event.beta * half,
-            g = event.gamma * half;
-          const ca = Math.cos(a),
-            sa = Math.sin(a),
-            cb = Math.cos(b),
-            sb = Math.sin(b),
-            cg = Math.cos(g),
-            sg = Math.sin(g);
-          const q = [
-            ca * sb * cg - sa * cb * sg,
-            ca * cb * sg + sa * sb * cg,
-            sa * cb * cg + ca * sb * sg,
-            ca * cb * cg - sa * sb * sg
-          ];
-          if (!tiltCenter) tiltCenter = q;
-          const [x, y, z, w] = tiltCenter,
-            [u, v, t, s] = q;
-          const rw = w * s + x * u + y * v + z * t,
-            direction = rw < 0 ? -1 : 1;
-          const tiltX = 2 * Math.atan2(direction * (w * u - x * s - y * t + z * v), Math.abs(rw));
-          const tiltY = 2 * Math.atan2(direction * (w * v + x * t - y * s - z * u), Math.abs(rw));
-          const rotation = (angle * Math.PI) / 180,
-            c = Math.cos(rotation),
-            sn = Math.sin(rotation);
-          const limit = (18 * Math.PI) / 180;
-          const bounded = (v) => (Math.abs(v) < 0.015 ? 0 : Math.max(-1, Math.min(1, v)));
-          usingTilt = true;
-          send({
-            type: 'input',
-            target: 'view',
-            name: 'parallax',
-            properties: {
-              x: bounded((tiltY * c + tiltX * sn) / limit),
-              y: bounded((tiltX * c - tiltY * sn) / limit)
-            }
-          });
-        },
-        { passive: true }
-      );
-      listen(window, 'orientationchange', resetTilt, { passive: true });
-      listen(window, 'blur', resetTilt, { passive: true });
-    }
-    if (
-      window.isSecureContext &&
-      matchMedia('(pointer: coarse)').matches &&
-      !motionPreference.matches &&
-      orientation
-    ) {
-      if (typeof orientation.requestPermission !== 'function') startTilt();
-      else if (window.navigator?.permissions) {
-        Promise.all(
-          ['accelerometer', 'gyroscope'].map(async (name) =>
-            window.navigator.permissions.query({ name })
-          )
-        )
-          .then((states) => {
-            if (states.every((s) => s.state === 'granted')) startTilt();
-          })
-          .catch(() => {}); // Unavailable permission information leaves tilt disabled.
-      }
-    }
+
     // An initially backgrounded tab need not allocate GPU resources yet.
     if (document.hidden) recoveryPending = true;
     else start();

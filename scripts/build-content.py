@@ -72,6 +72,8 @@ for rid in catalogue['instanceIds']:
         record[name] = {**polynomial(record[name], degree), 'latex': display[name]}
     record['category'] = display['category']
     record['displayDefinitions'] = display['definitions']
+    if display.get('existenceKnown') is True:
+        record['existenceKnown'] = True
     record['render'] = json.loads((ROOT / 'slices' / f'{rid}.json').read_text())
     record['evidenceKind'] = 'none'
     record['formalStatus'] = 'unproved'
@@ -110,6 +112,8 @@ for rid in catalogue['instanceIds']:
     dump(ATLAS / rid / 'record.json', record)
     summary = {k: record[k] for k in ['id', 'title', 'formalStatus', 'evidenceKind', 'category', 'q']}
     summary['path'] = f'assets/atlas/{rid}/record.json'
+    if record.get('existenceKnown') is True:
+        summary['existenceKnown'] = True
     if 'credit' in record:
         summary['credit'] = record['credit']
     summaries.append(summary)

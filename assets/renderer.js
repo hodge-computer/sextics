@@ -65,7 +65,9 @@ uniform vec3 uOriginalCenter;
 uniform float uDisplayScale;
 uniform float uComplexScale;
 uniform float uDivisorStrength;
+uniform float uThemeDark;
 uniform float uProjectionBox;
+uniform int uShaderMode; // 0: observable, 1: iso-contours, 2: sculpted clay, 3: wireframe
 uniform bool uHomeScene;
 uniform bool uDepthOnly;
 uniform vec4 uDivisorPlane[6];
@@ -200,6 +202,14 @@ vec3 pbrLight(vec3 N, vec3 V, vec3 L, vec3 lightColor, vec3 albedo, float roughn
 vec3 aces(vec3 x) {
   return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0);
 }
+float isoLine(float value, float stepSize, float valueWidth, float widthPx) {
+  float coord = value / stepSize;
+  float fw = max(valueWidth / stepSize, 1e-5);
+  float dist = abs(fract(coord - 0.5) - 0.5) / fw;
+  // Fade lines cleanly before they compress below ~2px spacing to avoid moire.
+  float aliasFade = 1.0 - smoothstep(0.32, 0.72, fw);
+  return (1.0 - smoothstep(widthPx - 0.45, widthPx + 0.55, dist)) * aliasFade;
+}
 
 // This opacity profile depends ONLY on point-to-camera distance (and the
 // user's global settings), not front/back-facing state, normals, or divisors.
@@ -240,39 +250,126 @@ void main() {
     outColor=vec4(0.0);return;
   }
   // Derivatives need neighbouring fragments, including those this pass drops,
-  // so the divisor is evaluated before any fragment is discarded.
+  // so the divisor and screen-space contour derivatives are evaluated before discard.
   vec2 complexValue;
-  // The distance to the divisor, already in pixels.
-  float divisor = 1.0-smoothstep(0.55,1.45,pixelDivisor(complexValue));
+  float divisorDist = pixelDivisor(complexValue);
+  vec3 stereo = vPosition * uDisplayScale + uOriginalCenter;
+  float stereoR2 = dot(stereo, stereo);
+  float sphereW = (stereoR2 - 1.0) / (1.0 + stereoR2);
+  float phase = fract(atan(complexValue.y, complexValue.x) / TAU + 1.0);
+  float magnitude = length(complexValue);
+  float logMag = log2(max(magnitude, 1e-4));
+  // Branch-cut-free analytical screen-space derivative of arg(z) / TAU.
+  float zR2 = max(dot(complexValue, complexValue), 1e-10);
+  vec2 dzx = dFdx(complexValue);
+  vec2 dzy = dFdy(complexValue);
+  float dPhase = (abs(complexValue.x * dzx.y - complexValue.y * dzx.x) +
+                  abs(complexValue.x * dzy.y - complexValue.y * dzy.x)) / (zR2 * TAU);
+  float dLogMag = fwidth(logMag);
+  vec3 dPos = fwidth(vPosition);
+  float dSphereW = fwidth(sphereW);
   if(dropped(alpha)) discard;
+
   vec3 N = normalize(vNormal);
   if (!gl_FrontFacing) N = -N;
-  vec3 V = normalize(uCamera-vPosition);
+  vec3 V = normalize(uCamera - vPosition);
+  float NdotV = max(dot(N, V), 0.0);
+  float rim = pow(1.0 - NdotV, 2.4);
 
-  float phase = fract(atan(complexValue.y,complexValue.x)/TAU + 1.0);
-  float magnitude = length(complexValue);
-  vec3 albedo = phasePalette(phase);
-  // A gentle modulus response without the old striping artefact.
-  albedo *= mix(0.76,1.18,smoothstep(0.015,0.55,magnitude));
-  albedo = mix(albedo, vec3(0.96), 0.055);
+  // High-contrast cased ribbon for the D = 0 divisor locus: crisp core + 1px dark casing + dark-mode halo.
+  float divisorCore = (1.0 - smoothstep(0.55, 1.45, divisorDist)) * uDivisorStrength;
+  float divisorCasing = (1.0 - smoothstep(1.30, 2.45, divisorDist)) * (1.0 - divisorCore) * uDivisorStrength;
+  float divisorHalo = (1.0 - smoothstep(1.15, 4.6, divisorDist)) * (1.0 - divisorCore) * uDivisorStrength * uThemeDark;
 
-  float roughness = 0.19;
-  float metallic = 0.22;
-  vec3 color = albedo*0.075;
-  color += pbrLight(N,V,normalize(vec3(0.75,0.62,1.10)),vec3(5.3,4.6,6.4),albedo,roughness,metallic);
-  color += pbrLight(N,V,normalize(vec3(-0.82,0.20,0.54)),vec3(1.6,2.9,4.9),albedo,0.27,metallic);
-  color += pbrLight(N,V,normalize(vec3(0.02,-0.92,0.35)),vec3(3.4,1.25,2.5),albedo,0.24,metallic);
+  vec3 color;
+  if (uShaderMode == 1) {
+    // Iso-Contours: Swiss mathematical engraving with elevation + complex observable contours.
+    vec3 baseMat = mix(vec3(0.77, 0.80, 0.85), phasePalette(phase), 0.18);
+    color = baseMat * 0.13;
+    color += pbrLight(N, V, normalize(vec3(0.70, 0.78, 1.05)), vec3(3.9, 3.95, 4.15), baseMat, 0.34, 0.06);
+    color += pbrLight(N, V, normalize(vec3(-0.85, 0.18, 0.52)), vec3(1.15, 1.45, 2.05), baseMat, 0.42, 0.04);
+    color += pbrLight(N, V, normalize(vec3(0.05, -0.90, 0.35)), vec3(0.75, 0.82, 1.05), baseMat, 0.45, 0.04);
+    color += vec3(0.45, 0.58, 0.85) * rim * 0.28;
 
-  float rim = pow(1.0-max(dot(N,V),0.0),2.4);
-  color += albedo*rim*0.52 + vec3(0.32,0.42,0.68)*rim*0.17;
+    float yContour = isoLine(vPosition.y, 0.18, dPos.y, 0.76);
+    float latContour = isoLine(sphereW, 0.16, dSphereW, 0.56);
+    float magMask = smoothstep(0.012, 0.06, magnitude);
+    float phaseLine = isoLine(phase, 1.0 / 12.0, dPhase, 0.66) * magMask;
+    float modLine = isoLine(logMag, 0.75, dLogMag, 0.60) * smoothstep(0.008, 0.04, magnitude);
 
-  // A crisp, antialiased two-pixel curve, without a surrounding glow.
-  vec3 divisorColor = mix(vec3(1.0,0.72,0.92),vec3(0.68,0.90,1.0),0.5+0.5*sin(TAU*phase));
-  color += divisorColor*(0.96*divisor)*uDivisorStrength;
+    float inkContour = max(yContour * 0.88, latContour * 0.52);
+    float obsContour = max(phaseLine * 0.82, modLine * 0.56);
+    color = mix(color, vec3(0.014, 0.020, 0.036), inkContour);
+    color = mix(color, vec3(0.18, 0.52, 1.38), obsContour * (1.0 - 0.5 * inkContour));
+
+    color *= (1.0 - 0.82 * divisorCasing);
+    color += vec3(1.15, 0.24, 0.14) * divisorHalo * 0.34;
+    color = mix(color, vec3(2.9, 0.52, 0.22) * mix(1.0, 1.18, uThemeDark), divisorCore);
+  } else if (uShaderMode == 2) {
+    // Sculpted Clay: architectural plaster mathematical model (Gottingen / ETH studio lighting).
+    vec3 clay = vec3(0.84, 0.825, 0.79);
+    float hemi = 0.5 + 0.5 * N.y;
+    color = mix(vec3(0.08, 0.10, 0.14), vec3(0.20, 0.21, 0.23), hemi) * clay;
+    color += pbrLight(N, V, normalize(vec3(0.68, 0.82, 0.95)), vec3(4.2, 4.05, 3.85), clay, 0.46, 0.02);
+    color += pbrLight(N, V, normalize(vec3(-0.88, 0.25, 0.45)), vec3(1.15, 1.38, 1.85), clay, 0.56, 0.02);
+    color += pbrLight(N, V, normalize(vec3(0.12, -0.88, 0.42)), vec3(0.65, 0.70, 0.82), clay, 0.62, 0.02);
+    color += vec3(0.72, 0.78, 0.90) * pow(1.0 - NdotV, 3.0) * 0.34;
+
+    color *= (1.0 - 0.78 * divisorCasing);
+    color += vec3(0.16, 0.58, 1.45) * divisorHalo * 0.32;
+    color = mix(color, vec3(0.22, 0.62, 2.55) * mix(1.0, 1.18, uThemeDark), divisorCore);
+  } else if (uShaderMode == 3) {
+    // Wireframe: architectural triplanar geodesic lattice + S3 latitude rings.
+    float form = 0.32 + 0.68 * max(dot(N, normalize(vec3(0.6, 0.75, 1.0))), 0.0);
+    color = vec3(0.022, 0.032, 0.055) * form;
+    float silhouette = smoothstep(0.42, 0.92, 1.0 - NdotV);
+    color += vec3(0.22, 0.44, 0.88) * silhouette * 0.85;
+
+    vec3 an = abs(N);
+    float wx = 1.0 - an.x * 0.75;
+    float wy = 1.0 - an.y * 0.75;
+    float wz = 1.0 - an.z * 0.75;
+    float majorGrid = max(
+      max(isoLine(vPosition.x, 0.30, dPos.x, 0.78) * wx, isoLine(vPosition.y, 0.30, dPos.y, 0.78) * wy),
+      isoLine(vPosition.z, 0.30, dPos.z, 0.78) * wz
+    );
+    float minorGrid = max(
+      max(isoLine(vPosition.x, 0.15, dPos.x, 0.45) * wx, isoLine(vPosition.y, 0.15, dPos.y, 0.45) * wy),
+      isoLine(vPosition.z, 0.15, dPos.z, 0.45) * wz
+    );
+    float s3Ring = isoLine(sphereW, 0.20, dSphereW, 0.64);
+    color += vec3(0.14, 0.30, 0.62) * minorGrid * 0.44;
+    color += vec3(0.32, 0.68, 1.38) * majorGrid * 0.95;
+    color += vec3(0.75, 0.88, 1.15) * s3Ring * 0.52;
+
+    color *= (1.0 - 0.76 * divisorCasing);
+    color += vec3(0.24, 1.35, 1.05) * divisorHalo * 0.36;
+    color = mix(color, vec3(0.45, 2.45, 1.55) * mix(1.0, 1.18, uThemeDark), divisorCore);
+  } else {
+    // Observable (default): high-clarity domain coloring with subtle modulus topography.
+    vec3 albedo = phasePalette(phase);
+    albedo *= mix(0.76, 1.18, smoothstep(0.015, 0.55, magnitude));
+    albedo = mix(albedo, vec3(0.96), 0.055);
+    float subtleIso = isoLine(logMag, 1.0, dLogMag, 0.55) * smoothstep(0.008, 0.04, magnitude);
+    albedo *= (1.0 - 0.12 * subtleIso);
+
+    float roughness = 0.19;
+    float metallic = 0.22;
+    color = albedo * 0.075;
+    color += pbrLight(N, V, normalize(vec3(0.75, 0.62, 1.10)), vec3(5.3, 4.6, 6.4), albedo, roughness, metallic);
+    color += pbrLight(N, V, normalize(vec3(-0.82, 0.20, 0.54)), vec3(1.6, 2.9, 4.9), albedo, 0.27, metallic);
+    color += pbrLight(N, V, normalize(vec3(0.02, -0.92, 0.35)), vec3(3.4, 1.25, 2.5), albedo, 0.24, metallic);
+    color += albedo * rim * 0.52 + vec3(0.32, 0.42, 0.68) * rim * 0.17;
+
+    color *= (1.0 - 0.74 * divisorCasing);
+    vec3 divisorColor = mix(vec3(1.0, 0.84, 0.62), vec3(0.72, 0.96, 1.0), 0.5 + 0.5 * sin(TAU * phase));
+    color += mix(vec3(0.26, 0.92, 1.18), divisorColor, 0.45) * divisorHalo * 0.40;
+    color = mix(color, divisorColor * mix(2.15, 2.55, uThemeDark), divisorCore);
+  }
 
   color = aces(color);
-  color = pow(color,vec3(1.0/2.2));
-  color += (pixelNoise(ivec2(gl_FragCoord.xy))-0.5)/420.0;
+  color = pow(color, vec3(1.0 / 2.2));
+  color += (pixelNoise(ivec2(gl_FragCoord.xy)) - 0.5) / 420.0;
 
   // Only the peeled layer uses alpha. Normal/zero-reach rendering is exactly
   // the original depth-writing, unblended path; no edge-alpha multiplier.
@@ -317,6 +414,9 @@ void main() {
       throw new Error('The 3D view requires floating-point render targets.');
     const copyProgram = program(gl, PEEL_FULLSCREEN_VS, PEEL_COPY_FS);
     const resolveProgram = program(gl, PEEL_FULLSCREEN_VS, PEEL_RESOLVE_FS);
+    const copyLayerLoc = gl.getUniformLocation(copyProgram, 'uLayer');
+    const resolveFrontLoc = gl.getUniformLocation(resolveProgram, 'uFront');
+    const resolveBackLoc = gl.getUniformLocation(resolveProgram, 'uBackground');
     const fullscreenVao = gl.createVertexArray();
     const passLoc = gl.getUniformLocation(surfaceProgram, 'uRenderPass');
     const prevLoc = gl.getUniformLocation(surfaceProgram, 'uHasPreviousDepth');
@@ -469,7 +569,7 @@ void main() {
         bindTexture(0, t.layerColor);
         bindTexture(1, null);
         bindTexture(2, null);
-        gl.uniform1i(gl.getUniformLocation(copyProgram, 'uLayer'), 0);
+        gl.uniform1i(copyLayerLoc, 0);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -483,8 +583,8 @@ void main() {
       bindTexture(0, t.accumulation);
       bindTexture(1, t.opaqueColor);
       bindTexture(2, null);
-      gl.uniform1i(gl.getUniformLocation(resolveProgram, 'uFront'), 0);
-      gl.uniform1i(gl.getUniformLocation(resolveProgram, 'uBackground'), 1);
+      gl.uniform1i(resolveFrontLoc, 0);
+      gl.uniform1i(resolveBackLoc, 1);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       for (let i = 0; i < 3; i++) bindTexture(i, null);
       gl.useProgram(surfaceProgram);
@@ -641,8 +741,10 @@ void main() {
     const onStatus = typeof options.onStatus === 'function' ? options.onStatus : () => {};
     const onModeChange =
       typeof options.onModeChange === 'function' ? options.onModeChange : () => {};
+    const onControls = typeof options.onControls === 'function' ? options.onControls : () => {};
     // Called after each completed frame, so the host can present it.
     const onFrame = typeof options.onFrame === 'function' ? options.onFrame : () => {};
+    const SHADER_MODES = Object.freeze({ observable: 0, contours: 1, clay: 2, wireframe: 3 });
     const gl = canvas.getContext('webgl2', {
       alpha: true,
       antialias: true,
@@ -679,7 +781,9 @@ void main() {
           'DisplayScale',
           'ComplexScale',
           'DivisorStrength',
+          'ThemeDark',
           'ProjectionBox',
+          'ShaderMode',
           'HomeScene',
           'TransNear',
           'TransFar',
@@ -710,22 +814,26 @@ void main() {
       awaitingFirstFrame = false,
       lastFrameTick = performance.now();
     const listeners = [];
-    const FOV = (42 * Math.PI) / 180,
+    const FOV = (36.5 * Math.PI) / 180,
       minDistance = 0.035,
       maxDistance = 12;
     let baseDistance = 1,
       baseCenter = [0, 0, 0];
     let homeOrientation = [0, 0, 0, 1];
-    let cameraMode = 'parallax',
+    let cameraMode = 'stage',
       cameraOrientation = homeOrientation.slice(),
       orbitOrientation = homeOrientation.slice();
     let cameraDistance = baseDistance,
       orbitDistance = baseDistance,
       cameraCenter = [0, 0, 0],
       orbitCenter = [0, 0, 0];
-    let targetX = 0,
-      targetY = 0,
-      drag = null,
+    let shaderModeName = 'observable',
+      shaderMode = 0,
+      divisorEnabled = true,
+      themeDark = 0,
+      autoRotate = !reduced,
+      paused = false;
+    let drag = null,
       touchGesture = null,
       last = performance.now(),
       lastDraw = 0;
@@ -733,6 +841,14 @@ void main() {
       heldKeys = new Set(),
       clamp = (x, a, b) => Math.max(a, Math.min(b, x)),
       clone3 = (v) => v.slice();
+    function emitControls() {
+      onControls({ shaderMode: shaderModeName, divisorEnabled, autoRotate });
+    }
+    function pauseAutoRotate() {
+      if (!autoRotate) return;
+      autoRotate = false;
+      emitControls();
+    }
     function listen(target, name, fn, opts) {
       target.addEventListener(name, fn, opts);
       listeners.push(() => target.removeEventListener(name, fn, opts));
@@ -833,13 +949,18 @@ void main() {
           hasD ? r.divisorProgram || r.divisorTerms : null,
           meta.phaseSigns
         );
-      pixel.source += '\n' + HodgeDivisor.surface(selected.F, meta.phaseSigns).source;
+      pixel.source +=
+        '\n' +
+        (selected.F
+          ? HodgeDivisor.surface(selected.F, meta.phaseSigns).source
+          : 'DivJet4 surfaceField(vec3 a,vec3 b){return DivJet4(0.0,vec4(0.0),0.0);}');
       useDivisorShader(pixel);
       gl.uniform3fv(U.OriginalCenter, new Float32Array(meta.centerOriginal));
       gl.uniform1f(U.DisplayScale, meta.displayScale);
       gl.uniform1f(U.ComplexScale, Math.max(1e-20, meta.complexScale || 1));
       gl.uniform1f(U.ProjectionBox, projectionBox);
-      gl.uniform1f(U.DivisorStrength, hasD ? 1 : 0);
+      gl.uniform1f(U.DivisorStrength, hasD && divisorEnabled ? 1 : 0);
+      gl.uniform1i(U.ShaderMode, shaderMode);
       gl.uniform1i(U.HomeScene, selected.id === 'home' ? 1 : 0);
       gl.uniform4fv(U.DivisorPlane, new Float32Array(meta.planeMatrix.flat()));
       activeMeta.divisorEvaluation = 'per-pixel polynomial';
@@ -908,7 +1029,7 @@ void main() {
         )
           throw new Error('Invalid saved camera orientation.');
         homeOrientation = ScreenTrackball.normalize(saved.orientation);
-        resetCamera();
+        resetCamera(false);
         // The homepage ships a curated mesh; atlas slices are generated here.
         const mesh = r.mesh ? await meshes.load(r.mesh) : await generate(selected, id);
         if (id !== job || !usable()) return;
@@ -924,15 +1045,16 @@ void main() {
       orbitDistance = cameraDistance;
       orbitCenter = clone3(cameraCenter);
     }
-    function resetCamera() {
+    function resetCamera(animate = true) {
       heldKeys.clear();
       orbitOrientation = homeOrientation.slice();
       orbitDistance = baseDistance;
       orbitCenter = baseCenter.slice();
-      cameraOrientation = homeOrientation.slice();
-      cameraDistance = baseDistance;
-      cameraCenter = baseCenter.slice();
-      targetX = targetY = 0;
+      if (!animate) {
+        cameraOrientation = homeOrientation.slice();
+        cameraDistance = baseDistance;
+        cameraCenter = baseCenter.slice();
+      }
       drag = null;
       touches.clear();
       touchGesture = null;
@@ -940,17 +1062,52 @@ void main() {
     }
     function setMode(mode) {
       heldKeys.clear();
-      cameraMode = mode === 'free' ? 'free' : 'parallax';
+      cameraMode = mode === 'free' ? 'free' : 'stage';
       drag = null;
       touches.clear();
       touchGesture = null;
-      targetX = targetY = 0;
-      if (cameraMode === 'free') freezeVisibleCamera();
-      // Keep the visible pose on return; the frame loop eases rotation, zoom and pan back to parallax.
+      freezeVisibleCamera();
       needsDraw = true;
       onModeChange(cameraMode);
     }
+    function setShaderMode(mode) {
+      if (!Object.prototype.hasOwnProperty.call(SHADER_MODES, mode)) return;
+      shaderModeName = mode;
+      shaderMode = SHADER_MODES[mode];
+      needsDraw = true;
+      emitControls();
+    }
+    function setDivisorVisible(visible) {
+      divisorEnabled = !!visible;
+      needsDraw = true;
+      emitControls();
+    }
+    function setAutoRotate(enabled) {
+      autoRotate = !!enabled;
+      needsDraw = true;
+      emitControls();
+    }
+    function setTheme(theme) {
+      const next = theme === 'dark' ? 1 : 0;
+      if (themeDark === next) return;
+      themeDark = next;
+      needsDraw = true;
+    }
+    function setPaused(value) {
+      const next = !!value;
+      if (paused === next) return;
+      paused = next;
+      heldKeys.clear();
+      drag = null;
+      touches.clear();
+      touchGesture = null;
+      if (!paused) {
+        last = lastFrameTick = fenceStarted = performance.now();
+        needsDraw = true;
+      }
+    }
     function beginDrag(pointerId, action, x, y) {
+      pauseAutoRotate();
       freezeVisibleCamera();
       return {
         pointerId,
@@ -962,8 +1119,22 @@ void main() {
         distance: orbitDistance
       };
     }
+    function effectiveFov() {
+      const aspect = canvas.width / Math.max(1, canvas.height);
+      return aspect < 1.22
+        ? 2 * Math.atan(Math.tan(FOV / 2) * (1.22 / Math.max(0.48, aspect)))
+        : FOV;
+    }
     function pannedCenter(center, dx, dy, orientation, distance) {
-      return ScreenTrackball.pan(center, dx, dy, orientation, distance, FOV, canvas.clientHeight);
+      return ScreenTrackball.pan(
+        center,
+        dx,
+        dy,
+        orientation,
+        distance,
+        effectiveFov(),
+        canvas.clientHeight
+      );
     }
     function rotateCamera(dx, dy) {
       // Move the visible surface in screen directions, even when rolled.
@@ -976,41 +1147,9 @@ void main() {
     }
     listen(
       window,
-      'pointermove',
-      (e) => {
-        if (cameraMode === 'parallax' && !reduced) {
-          targetX = (2 * e.clientX) / window.innerWidth - 1;
-          targetY = (2 * e.clientY) / window.innerHeight - 1;
-        }
-      },
-      { passive: true }
-    );
-    listen(
-      window,
-      'parallax',
-      (e) => {
-        if (cameraMode === 'parallax' && !reduced && Number.isFinite(e.x) && Number.isFinite(e.y)) {
-          targetX = clamp(e.x, -1, 1);
-          targetY = clamp(e.y, -1, 1);
-          needsDraw = true;
-        }
-      },
-      { passive: true }
-    );
-    listen(
-      window,
-      'pointerleave',
-      () => {
-        targetX = targetY = 0;
-      },
-      { passive: true }
-    );
-    listen(
-      window,
       'blur',
       () => {
         heldKeys.clear();
-        targetX = targetY = 0;
         drag = null;
         touches.clear();
         touchGesture = null;
@@ -1018,16 +1157,14 @@ void main() {
       { passive: true }
     );
     listen(canvas, 'contextmenu', (e) => {
-      if (cameraMode === 'free') e.preventDefault();
+      e.preventDefault();
     });
     listen(
       canvas,
       'dblclick',
       (e) => {
-        if (cameraMode === 'free') {
-          e.preventDefault();
-          resetCamera();
-        }
+        e.preventDefault();
+        resetCamera(true);
       },
       { passive: false }
     );
@@ -1035,8 +1172,8 @@ void main() {
       canvas,
       'wheel',
       (e) => {
-        if (cameraMode !== 'free') return;
         e.preventDefault();
+        pauseAutoRotate();
         zoomCamera(e.deltaY * 0.00135);
       },
       { passive: false }
@@ -1045,7 +1182,6 @@ void main() {
       canvas,
       'pointerdown',
       (e) => {
-        if (cameraMode !== 'free') return;
         e.preventDefault();
         canvas.setPointerCapture?.(e.pointerId);
         if (e.pointerType === 'touch') {
@@ -1054,6 +1190,7 @@ void main() {
             drag = beginDrag(e.pointerId, 'orbit', e.clientX, e.clientY);
             touchGesture = null;
           } else if (touches.size === 2) {
+            pauseAutoRotate();
             freezeVisibleCamera();
             const pts = [...touches.values()];
             touchGesture = {
@@ -1083,7 +1220,6 @@ void main() {
       canvas,
       'pointermove',
       (e) => {
-        if (cameraMode !== 'free') return;
         if (e.pointerType === 'touch' && touches.has(e.pointerId)) {
           touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
           if (touches.size >= 2 && touchGesture) {
@@ -1104,8 +1240,6 @@ void main() {
               touchGesture.orientation,
               touchGesture.distance
             );
-            cameraCenter = clone3(orbitCenter);
-            cameraDistance = orbitDistance;
             needsDraw = true;
             return;
           }
@@ -1116,12 +1250,10 @@ void main() {
           dy = e.clientY - drag.y;
         if (drag.action === 'orbit') {
           rotateCamera(dx, dy);
-          cameraOrientation = orbitOrientation.slice();
           drag.x = e.clientX;
           drag.y = e.clientY;
         } else {
           orbitCenter = pannedCenter(drag.center, dx, dy, drag.orientation, drag.distance);
-          cameraCenter = clone3(orbitCenter);
           needsDraw = true;
         }
       },
@@ -1145,20 +1277,15 @@ void main() {
     }
     listen(canvas, 'pointerup', endPointer, { passive: true });
     listen(canvas, 'pointercancel', endPointer, { passive: true });
-    listen(
-      canvas,
-      'lostpointercapture',
-      (e) => {
-        if (drag?.pointerId === e.pointerId) drag = null;
-      },
-      { passive: true }
-    );
+    listen(canvas, 'lostpointercapture', endPointer, { passive: true });
     listen(window, 'keydown', (e) => {
-      if (cameraMode !== 'free') return;
+      if (cameraMode !== 'free' && !e.canvasFocused) return;
       const key = e.key.toLowerCase();
-      if (/^(arrow(up|down|left|right)|[wasdzx])$/.test(key)) heldKeys.add(key);
-      else if (e.key === 'Escape') setMode('parallax');
-      else if (e.key === 'r' || e.key === 'R') resetCamera();
+      if (/^(arrow(up|down|left|right)|[wasdzx])$/.test(key)) {
+        pauseAutoRotate();
+        heldKeys.add(key);
+      } else if (e.key === 'Escape' && cameraMode === 'free') setMode('stage');
+      else if (key === 'r') resetCamera(true);
     });
     listen(window, 'keyup', (e) => heldKeys.delete(e.key.toLowerCase()));
     listen(canvas, 'webglcontextlost', () => {
@@ -1183,15 +1310,8 @@ void main() {
       lastFrameTick = fenceStarted = performance.now();
     });
     resize();
-    function frame(now) {
-      const delayed = now - lastFrameTick > 5000;
-      lastFrameTick = now;
-      if (!usable()) return;
-      frameId = requestAnimationFrame(frame);
-      if (document.hidden) return;
-      // Animation callbacks can resume before the forwarded visibility event.
-      // Sleep/background time must not consume the GPU's response deadline.
-      if (delayed) fenceStarted = now;
+    function stepDraw(now, force = false) {
+      if (document.hidden || paused) return;
       if (frameFence) {
         const state = gl.clientWaitSync(frameFence, 0, 0);
         if (!usable()) return;
@@ -1210,13 +1330,13 @@ void main() {
           status('ready', 'Surface ready', activeMeta);
         }
       }
-      if (now - lastDraw < 16 && !needsDraw) return;
+      if (!force && now - lastDraw < 15 && !needsDraw) return;
       // Follow elapsed time during slow frames; cap only long suspension gaps.
-      const dt = Math.min(0.25, (now - last) / 1000);
+      const dt = Math.min(0.25, Math.max(0, (now - last) / 1000));
       last = now;
       resize();
       if (!activeCount || !activeVao) {
-        if (needsDraw) {
+        if (needsDraw || force) {
           gl.bindFramebuffer(gl.FRAMEBUFFER, null);
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           needsDraw = false;
@@ -1232,41 +1352,25 @@ void main() {
         if (dx || dy) rotateCamera(dx * 200 * dt, dy * 200 * dt);
         if (dz) zoomCamera(dz * 1.2 * dt);
       }
-      // Camera easing also ramps held-key motion up and down without key-repeat steps.
-      const idle = reduced ? 0 : 0.01 * Math.sin(now * 0.00023),
-        idle2 = reduced ? 0 : 0.007 * Math.sin(now * 0.00017 + 1.7);
-      const desiredOrientation =
-        cameraMode === 'free'
-          ? orbitOrientation
-          : ScreenTrackball.rotate(
-              homeOrientation,
-              0.115 * targetX + idle,
-              -0.082 * targetY + idle2
-            );
-      const homeBasis = ScreenTrackball.basis(homeOrientation);
-      const desiredDistance = cameraMode === 'free' ? orbitDistance : baseDistance,
-        desiredCenter =
-          cameraMode === 'free'
-            ? orbitCenter
-            : baseCenter.map(
-                (value, i) =>
-                  value +
-                  0.038 * targetX * homeBasis.right[i] -
-                  0.026 * targetY * homeBasis.up[i] +
-                  (reduced ? 0 : 0.008 * Math.sin(now * 0.00016)) * homeBasis.back[i]
-              ),
-        cameraEase = 1 - Math.exp(-dt * (cameraMode === 'free' ? 12 : 7));
+      const rotating = autoRotate && !drag && !touchGesture && !heldKeys.size && !reduced;
+      if (rotating && dt > 0) {
+        orbitOrientation = ScreenTrackball.rotate(orbitOrientation, 0.135 * dt, 0);
+      }
+      const desiredOrientation = orbitOrientation,
+        desiredDistance = orbitDistance,
+        desiredCenter = orbitCenter,
+        cameraEase = 1 - Math.exp(-dt * (drag || touchGesture ? 22 : 12));
       const turning =
         1 -
           Math.abs(
             cameraOrientation.reduce((sum, value, i) => sum + value * desiredOrientation[i], 0)
           ) >
-        1e-12;
+        1e-11;
       const moving =
         turning ||
-        Math.abs(desiredDistance - cameraDistance) > 1e-7 ||
-        desiredCenter.some((value, i) => Math.abs(value - cameraCenter[i]) > 1e-7);
-      if (!needsDraw && !moving && (reduced || cameraMode === 'free')) return;
+        Math.abs(desiredDistance - cameraDistance) > 1e-6 ||
+        desiredCenter.some((value, i) => Math.abs(value - cameraCenter[i]) > 1e-6);
+      if (!force && !needsDraw && !moving && !rotating) return;
       lastDraw = now;
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -1276,6 +1380,7 @@ void main() {
         cameraCenter[i] += (desiredCenter[i] - cameraCenter[i]) * cameraEase;
       const basis = ScreenTrackball.basis(cameraOrientation),
         eye = cameraCenter.map((c, i) => c + cameraDistance * basis.back[i]);
+      const showDivisor = !!(activeMeta.divisorVisible && divisorEnabled);
       gl.useProgram(p);
       gl.bindVertexArray(activeVao);
       gl.uniformMatrix4fv(U.View, false, lookAt(eye, cameraCenter, basis.up));
@@ -1283,13 +1388,16 @@ void main() {
         U.Projection,
         false,
         perspective(
-          FOV,
-          canvas.width / canvas.height,
+          effectiveFov(),
+          canvas.width / Math.max(1, canvas.height),
           Math.max(0.0005, Math.min(0.035, cameraDistance * 0.025)),
           40
         )
       );
       gl.uniform3fv(U.Camera, new Float32Array(eye));
+      gl.uniform1i(U.ShaderMode, shaderMode);
+      gl.uniform1f(U.DivisorStrength, showDivisor ? 1 : 0);
+      gl.uniform1f(U.ThemeDark, themeDark);
       gl.uniform1f(U.TransNear, 0);
       gl.uniform1f(U.TransFar, 2);
       gl.uniform1f(U.TransMinAlpha, 0.18);
@@ -1297,7 +1405,7 @@ void main() {
       // then shade only where the depth matches: hidden fragments, and those a pass drops,
       // never reach the divisor. Other scenes shade cheaply and are drawn once.
       const triangles = () => gl.drawElements(gl.TRIANGLES, activeCount, gl.UNSIGNED_INT, 0),
-        draw = !activeMeta.divisorVisible
+        draw = !showDivisor
           ? triangles
           : () => {
               gl.uniform1i(U.DepthOnly, 1);
@@ -1355,13 +1463,36 @@ void main() {
       needsDraw = false;
       onFrame();
     }
+    function renderNow() {
+      if (!usable()) return;
+      needsDraw = true;
+      stepDraw(performance.now(), true);
+    }
+    function frame(now) {
+      const delayed = now - lastFrameTick > 5000;
+      lastFrameTick = now;
+      if (!usable()) return;
+      frameId = requestAnimationFrame(frame);
+      if (document.hidden || paused) return;
+      // Animation callbacks can resume before the forwarded visibility event.
+      // Sleep/background time must not consume the GPU's response deadline.
+      if (delayed) fenceStarted = now;
+      stepDraw(now, false);
+    }
     frameId = requestAnimationFrame(frame);
     return {
       setCase,
       setMode,
+      setShaderMode,
+      setDivisorVisible,
+      setAutoRotate,
+      setTheme,
+      setPaused,
       resetCamera,
+      renderNow,
       getMeta: () => activeMeta,
       getMode: () => cameraMode,
+      getControls: () => ({ shaderMode: shaderModeName, divisorEnabled, autoRotate }),
       getCamera: () => ({
         orientation: cameraOrientation.slice(),
         distance: cameraDistance,

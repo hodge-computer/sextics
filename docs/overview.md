@@ -19,7 +19,7 @@ As [Voisin](https://www.ms.u-tokyo.ac.jp/journal/abstract_e/jms220116_e.html) ob
 [Diamond](https://arxiv.org/abs/2603.29157) proves that this divisor-support prediction for \(H \subset H^4(X, \mathbb{Q})\) is equivalent to an elementary algebraic existence problem: for every smooth even sextic \(F\), pole parameter \(q = 2\), and odd monomial \(A\) of degree \(6q\), there should exist a homogeneous rational vector field \(v = (v_0, \ldots, v_5)\) of degree \(6q - 5\), with common denominator \(D\) not divisible by \(F\), such that
 
 \[
-F^{q+1} \;\bigm|\; A - q\,\mathrm{d}F(v) + F\operatorname{div}(v)
+F^{q+1} \;\bigm|\; A - q \cdot \mathrm{d}F(v) + F \cdot \operatorname{div}(v)
 \]
 
 in the local ring \(\mathbb{C}[X_0, X_1, X_2, Y_0, Y_1, Y_2]_{(F)}\).
