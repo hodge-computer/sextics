@@ -43,7 +43,7 @@ With \(\phi(p)=p(x,z^2)\), the source identity is \(z\phi(B)=A\). The factor \(1
 
 The [motivation](why.md) and [provenance](provenance.json) already explain why the reflection quotient gives a nonconstructive existence argument. In weighted projective coordinates, the five \(x_i\) have weight one, \(u\) has weight two, and \(H_c\) has weighted degree six. The present construction supplies concrete curve and deformation data and derives the finite certificate algebraically.
 
-[CoupledDomain.lean](CoupledDomain.lean) defines the quotient and physical equations. [SourceBinding.lean](SourceBinding.lean) identifies the physical equation, source, and pole parameter with the definitions generated from the protected record. [Solution.lean](Solution.lean) is the final binding to
+[`CoupledDomain.lean`](CoupledDomain.lean) defines the quotient and physical equations. [`SourceBinding.lean`](SourceBinding.lean) identifies the physical equation, source, and pole parameter with the definitions generated from the protected record. [`Solution.lean`](Solution.lean) is the final binding to
 
     Submission.certificate :
       HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A
@@ -110,7 +110,7 @@ The endpoint equation is also irreducible. Setting \(r_2=r_3=0\), \(r_4=1\), and
 
 which is Eisenstein at \(T\) in characteristic zero. Monicity also makes extension of the coefficient domain injective. In particular, the endpoint ring over \(R_0\) embeds in the corresponding ring over \(\mathbb C\), and then in its fraction field \(K_{\mathrm{end}}\).
 
-These facts are proved in [EndpointDomain.lean](EndpointDomain.lean), [CoupledDomain.lean](CoupledDomain.lean), and [ArithmeticEndpoint.lean](ArithmeticEndpoint.lean). The monic presentations give
+These facts are proved in [`EndpointDomain.lean`](EndpointDomain.lean), [`CoupledDomain.lean`](CoupledDomain.lean), and [`ArithmeticEndpoint.lean`](ArithmeticEndpoint.lean). The monic presentations give
 
 \[
 \operatorname{trdeg}_{\mathbb C}K_{\mathrm{end}}=4,
@@ -166,7 +166,7 @@ The equation can be checked directly. Since \(j^5=-j\), the sum of the five sixt
 
 This is the negative of \((1+t^4+t^8)^3\) in characteristic five. Thus (5) lies on \(H_0=0\).
 
-[QuarticSeed.lean](QuarticSeed.lean) proves the polynomial identity over any field of characteristic five containing such a \(j\). [ArithmeticSeed.lean](ArithmeticSeed.lean) obtains a suitable root in an algebraic closure of \(\mathbb F_5\), so the formal proof needs no external finite-field oracle.
+[`QuarticSeed.lean`](QuarticSeed.lean) proves the polynomial identity over any field of characteristic five containing such a \(j\). [`ArithmeticSeed.lean`](ArithmeticSeed.lean) obtains a suitable root in an algebraic closure of \(\mathbb F_5\), so the formal proof needs no external finite-field oracle.
 
 ### The exact deformation matrix
 
@@ -217,7 +217,7 @@ and those at \(t^{5+r},t^{15+r}\) give
 The equation at \(t^{10+r}\) is \(-ja_{2,r}=0\).
 The scalars \(2\), \(j\), and \(2-j\) are nonzero in characteristic five, so every \(a_{i,r}\) vanishes. The kernel is zero, hence the square Jacobian is invertible.
 
-[QuarticMatrix.lean](QuarticMatrix.lean) formalizes this sparse elimination. [QuarticGradient.lean](QuarticGradient.lean) and [QuarticGradientCoefficients.lean](QuarticGradientCoefficients.lean) establish (7) and its coefficients. [QuarticSeedIncidence.lean](QuarticSeedIncidence.lean) and [QuarticSeedJacobian.lean](QuarticSeedJacobian.lean) identify this matrix with the actual derivatives of the 24 incidence equations. The proof of nonsingularity uses these exact identities.
+[`QuarticMatrix.lean`](QuarticMatrix.lean) formalizes this sparse elimination. [`QuarticGradient.lean`](QuarticGradient.lean) and [`QuarticGradientCoefficients.lean`](QuarticGradientCoefficients.lean) establish (7) and its coefficients. [`QuarticSeedIncidence.lean`](QuarticSeedIncidence.lean) and [`QuarticSeedJacobian.lean`](QuarticSeedJacobian.lean) identify this matrix with the actual derivatives of the 24 incidence equations. The proof of nonsingularity uses these exact identities.
 
 ## 4. Lifting while keeping the coefficient \(5/7\) fixed
 
@@ -265,7 +265,7 @@ The equations and units survive in the chosen field factor. This argument uses t
 
 The algebra behind this step is the square-Jacobian and étale construction in the maintained Holdout library, together with mathlib's étale and flatness results. For background, see the Stacks Project sections on [smooth ring maps](https://stacks.math.columbia.edu/tag/00T1) and [étale ring maps](https://stacks.math.columbia.edu/tag/00U0).
 
-The target-specific implementation is [ArithmeticBase.lean](ArithmeticBase.lean), [ArithmeticEndpoint.lean](ArithmeticEndpoint.lean), [OpenIncidence.lean](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/OpenIncidence.lean), [ArithmeticLifting.lean](ArithmeticLifting.lean), [ArithmeticSeed.lean](ArithmeticSeed.lean), and [ArithmeticFamily.lean](ArithmeticFamily.lean). [QuarticIncidence.lean](QuarticIncidence.lean) proves the degree, substitution, and differentiation identities for (8). [QuarticFamily.lean](QuarticFamily.lean) packages the exact equations, invertible Jacobian, and nonzero transverse coefficient.
+The target-specific implementation is [`ArithmeticBase.lean`](ArithmeticBase.lean), [`ArithmeticEndpoint.lean`](ArithmeticEndpoint.lean), [`OpenIncidence.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/OpenIncidence.lean), [`ArithmeticLifting.lean`](ArithmeticLifting.lean), [`ArithmeticSeed.lean`](ArithmeticSeed.lean), and [`ArithmeticFamily.lean`](ArithmeticFamily.lean). [`QuarticIncidence.lean`](QuarticIncidence.lean) proves the degree, substitution, and differentiation identities for (8). [`QuarticFamily.lean`](QuarticFamily.lean) packages the exact equations, invertible Jacobian, and nonzero transverse coefficient.
 
 ## 5. Dominance and a finite extension of the target field
 
@@ -286,7 +286,7 @@ Thus substitution is injective on \(\mathbb C[x_1,x_2,x_3,x_4,u]\). The monic ir
 
 By (4), \(K\) has transcendence degree five. Since \(E/K_{\mathrm{end}}\) is finite, \(E\) has transcendence degree four, and \(E(t)\) has transcendence degree five. The extension \(L/K\) is therefore algebraic. The argument also supplies the necessary essential-finite-type property over \(\mathbb C\); this makes the algebraic extension finite. Equality of transcendence degrees alone is not used to assert finiteness.
 
-[ArithmeticLifting.lean](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/ArithmeticLifting.lean) contains the anchored-substitution lemma. [TargetEmbedding.lean](TargetEmbedding.lean) defines the target coordinate ring and field, proves the embedding, checks its coordinate evaluation identities, and proves finiteness using the shared transcendence-degree results.
+[`ArithmeticLifting.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/ArithmeticLifting.lean) contains the anchored-substitution lemma. [`TargetEmbedding.lean`](TargetEmbedding.lean) defines the target coordinate ring and field, proves the embedding, checks its coordinate evaluation identities, and proves finiteness using the shared transcendence-degree results.
 
 ## 6. A polynomial normal and five commuting derivations
 
@@ -311,7 +311,7 @@ g^{-1}&i=0,\\
 \qquad\text{(10)}
 \]
 
-One can see the construction directly. Begin with the constant vector \((g^{-1},0,\ldots,0)\). The error \(1-G_0(t)/g\) has zero constant term. The Jacobian identifies positive coefficient variations of degrees one through four with polynomials of degrees one through 24. Its inverse supplies corrections with zero constant terms whose gradient pairing is exactly this error. The degree bound makes equality of all these coefficients a polynomial identity. This is [QuarticNormal.lean](QuarticNormal.lean).
+One can see the construction directly. Begin with the constant vector \((g^{-1},0,\ldots,0)\). The error \(1-G_0(t)/g\) has zero constant term. The Jacobian identifies positive coefficient variations of degrees one through four with polynomials of degrees one through 24. Its inverse supplies corrections with zero constant terms whose gradient pairing is exactly this error. The degree bound makes equality of all these coefficients a polynomial identity. This is [`QuarticNormal.lean`](QuarticNormal.lean).
 
 There are four canonical derivations of \(K_{\mathrm{end}}\), obtained by differentiating the independent endpoint coordinates and differentiating the monic root implicitly. Each extends uniquely through the finite separable extension \(E/K_{\mathrm{end}}\); the extensions commute. Extend them coefficientwise to \(E[t]\) and to \(E(t)\). Add the time derivation \(\partial_t\), which kills \(E\). Denote the five commuting derivations by
 
@@ -336,7 +336,7 @@ At \(t=0\), the normal column is supported only in row \(x_0\). In row \(x_1\), 
 \qquad\text{(12)}
 \]
 
-Thus \(M\) is invertible over \(L\). [QuarticSource.lean](QuarticSource.lean) proves the derivation and determinant statements. [QuotientGradient.lean](QuotientGradient.lean) identifies the gradient used by the incidence with the formal multivariate derivative of \(H_c\).
+Thus \(M\) is invertible over \(L\). [`QuarticSource.lean`](QuarticSource.lean) proves the derivation and determinant statements. [`QuotientGradient.lean`](QuotientGradient.lean) identifies the gradient used by the incidence with the formal multivariate derivative of \(H_c\).
 
 ## 7. Polynomial integration, finite trace, and denominator clearing
 
@@ -427,7 +427,7 @@ vanishes modulo \(H_c\). Therefore it equals \(H_cQ_H\) for some polynomial \(Q_
 
 The denominator is legal: its image in \(K\) is the product of the two nonzero elements \(\partial_0H_c\) and \(d\). Since \(H_c\) is irreducible over \(\mathbb C\), this proves \(D_H\ne0\) and \(\gcd(H_c,D_H)=1\).
 
-[NormalizedCertificate.lean](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/NormalizedCertificate.lean) combines the shared polynomial integration, finite trace, and clearing results. [FamilyClosure.lean](FamilyClosure.lean), in `quotient_normalized_of_quartic_family`, supplies all their hypotheses from the constructed quartic family. This produces unrestricted normalized polynomial data on the quotient; homogeneous extraction is performed after returning to the physical variables.
+[`NormalizedCertificate.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/NormalizedCertificate.lean) combines the shared polynomial integration, finite trace, and clearing results. [`FamilyClosure.lean`](FamilyClosure.lean), in `quotient_normalized_of_quartic_family`, supplies all their hypotheses from the constructed quartic family. This produces unrestricted normalized polynomial data on the quotient; homogeneous extraction is performed after returning to the physical variables.
 
 ## 8. Exact reflection transport and homogeneous extraction
 
@@ -468,9 +468,9 @@ D_F\sum_i\partial_iN_{F,i}
 
 Relative primality is checked separately. Treat \(H_c\) and \(F_c\) as monic polynomials in \(x_0\). The coefficient-ring substitution \(u\mapsto z^2\) is injective. Monic division therefore reflects divisibility: if \(F_c\mid\phi(D_H)\), then \(H_c\mid D_H\). This contradicts legality of \(D_H\). Together with complex irreducibility of \(F_c\), it proves \(\gcd(F_c,D_F)=1\).
 
-[ReflectionLift.lean](ReflectionLift.lean) proves the substitution, derivative, divergence, and coprimality statements, and packages (18)–(19) as `reflection_normalized_data`.
+[`ReflectionLift.lean`](ReflectionLift.lean) proves the substitution, derivative, divergence, and coprimality statements, and packages (18)–(19) as `reflection_normalized_data`.
 
-The data in (17) need not yet be homogeneous. The shared [homogeneous certificate construction](../../formal/lean/HodgeComputer/Constructions/HoldoutCover/HomogeneousCertificate.lean) applies because \(F\) and \(A\) are homogeneous of degree six, \(F\) is prime, and the normal chart (2) is legal.
+The data in (17) need not yet be homogeneous. The shared homogeneous certificate construction ([`HomogeneousCertificate.lean`](../../formal/lean/HodgeComputer/Constructions/HoldoutCover/HomogeneousCertificate.lean)) applies because \(F\) and \(A\) are homogeneous of degree six, \(F\) is prime, and the normal chart (2) is legal.
 
 This construction first chooses a denominator representative modulo \(F\) whose initial homogeneous component is legal. An exact numerator correction and multiplication by the normal derivative preserve the normalized identities. Finite homogeneous extraction then produces a nonzero homogeneous denominator \(\widetilde D\), six homogeneous numerators \(\widetilde N_i\) of degree \(\deg(\widetilde D)+1\), and a polynomial \(\widetilde Q\), with
 
@@ -488,7 +488,7 @@ This construction first chooses a denominator representative modulo \(F\) whose 
 
 Substituting (20) into the left side of (1) gives \(F^2\widetilde Q\). Together with nonvanishing and degree-six homogeneity of \(F\), and degree-six homogeneity of \(A\), these are the conditions required by `HodgeComputer.Verify` at \(n=5,d=6,q=1\).
 
-The theorem `physical_certificate_of_quartic_family` in [FamilyClosure.lean](FamilyClosure.lean) performs this assembly. The closed arithmetic family and the exact source binding then give the protected theorem in [Solution.lean](Solution.lean).
+The theorem `physical_certificate_of_quartic_family` in [`FamilyClosure.lean`](FamilyClosure.lean) performs this assembly. The closed arithmetic family and the exact source binding then give the protected theorem in [`Solution.lean`](Solution.lean).
 
 ## 9. Scope, search observations, and witness information
 
@@ -506,13 +506,13 @@ The main correspondences are:
 
 | Mathematical step | Principal Lean modules |
 | --- | --- |
-| Exact quotient, complex irreducibility, physical homogeneity | [CoupledDomain.lean](CoupledDomain.lean) |
-| Modular quartic and its exact incidence Jacobian | [QuarticSeed.lean](QuarticSeed.lean), [QuarticMatrix.lean](QuarticMatrix.lean), [QuarticSeedJacobian.lean](QuarticSeedJacobian.lean) |
-| Integral endpoint and characteristic-zero lifting | [EndpointDomain.lean](EndpointDomain.lean), [ArithmeticLifting.lean](ArithmeticLifting.lean), [ArithmeticSeed.lean](ArithmeticSeed.lean), [ArithmeticFamily.lean](ArithmeticFamily.lean) |
-| Polynomial normal, source derivations, nonzero evaluation determinant | [QuarticNormal.lean](QuarticNormal.lean), [QuarticFamily.lean](QuarticFamily.lean), [QuarticSource.lean](QuarticSource.lean) |
-| Dominant evaluation and finite target-field extension | [ArithmeticLifting.lean](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/ArithmeticLifting.lean), [TargetEmbedding.lean](TargetEmbedding.lean) |
-| Polynomial integration, trace, and legal clearing | [NormalizedCertificate.lean](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/NormalizedCertificate.lean), [FamilyClosure.lean](FamilyClosure.lean) |
-| Reflection transport and exact protected target | [ReflectionLift.lean](ReflectionLift.lean), [SourceBinding.lean](SourceBinding.lean), [Solution.lean](Solution.lean) |
+| Exact quotient, complex irreducibility, physical homogeneity | [`CoupledDomain.lean`](CoupledDomain.lean) |
+| Modular quartic and its exact incidence Jacobian | [`QuarticSeed.lean`](QuarticSeed.lean), [`QuarticMatrix.lean`](QuarticMatrix.lean), [`QuarticSeedJacobian.lean`](QuarticSeedJacobian.lean) |
+| Integral endpoint and characteristic-zero lifting | [`EndpointDomain.lean`](EndpointDomain.lean), [`ArithmeticLifting.lean`](ArithmeticLifting.lean), [`ArithmeticSeed.lean`](ArithmeticSeed.lean), [`ArithmeticFamily.lean`](ArithmeticFamily.lean) |
+| Polynomial normal, source derivations, nonzero evaluation determinant | [`QuarticNormal.lean`](QuarticNormal.lean), [`QuarticFamily.lean`](QuarticFamily.lean), [`QuarticSource.lean`](QuarticSource.lean) |
+| Dominant evaluation and finite target-field extension | [`ArithmeticLifting.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/ArithmeticLifting.lean), [`TargetEmbedding.lean`](TargetEmbedding.lean) |
+| Polynomial integration, trace, and legal clearing | [`NormalizedCertificate.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/NormalizedCertificate.lean), [`FamilyClosure.lean`](FamilyClosure.lean) |
+| Reflection transport and exact protected target | [`ReflectionLift.lean`](ReflectionLift.lean), [`SourceBinding.lean`](SourceBinding.lean), [`Solution.lean`](Solution.lean) |
 
 The submission imports the maintained shared constructions rather than duplicating an accepted proof package. All target-specific definitions and identities are in the permitted flat helper files.
 
@@ -524,11 +524,11 @@ In the [reflection theorem](../../docs/03-geometric-support.md#33-reflection-quo
 
 | Stage | Classical Hodge-theoretic / geometric route | Formal algebraic construction in Lean | Formalization location |
 | --- | --- | --- | --- |
-| **1. Smooth Fano reflection quotient** | Hurwitz / weighted adjunction \(-K_W = \mathcal{O}_W(1)\) on \(W \subset \mathbb{P}(2,1,1,1,1,1)\) ([Chapter 3, §3.3](../../docs/03-geometric-support.md#33-reflection-quotients)) | Monic affine-cone equation \(H_c(x, u) = 0\) under \(u = z^2\), complex irreducibility via Eisenstein specialization, and legal normal chart \(H_c \nmid \partial_0 H_c\) | [CoupledDomain.lean](CoupledDomain.lean), [EndpointDomain.lean](EndpointDomain.lean) |
-| **2. Covering rational curves on \(W\)** | Mori / Miyaoka–Mori bend-and-break existence of free rational curves on Fano fourfolds (§11) | Explicit weighted quartic over \(\mathbb{F}_{25} \subset \overline{\mathbb{F}}_5\) with sparse kernel-checked invertibility of its \(24 \times 24\) deformation matrix | [QuarticSeed.lean](QuarticSeed.lean), [QuarticMatrix.lean](QuarticMatrix.lean), [QuarticSeedJacobian.lean](QuarticSeedJacobian.lean) |
-| **3. Spreading & dominance over \(W\)** | Hilbert-scheme deformation, analytic implicit function theorem, and slicing to a generically finite morphism \(\mathbb{P}^1 \times S \to W\) | Étale-flatness lifting over the \(\mathbb{Z}[1/7]\)-endpoint ring with \(c = 5/7\) fixed, anchored-substitution injectivity (\(v_{1,1} \ne 0\)), and transcendence-degree finiteness of \(L / K\) | [ArithmeticLifting.lean](ArithmeticLifting.lean), [ArithmeticFamily.lean](ArithmeticFamily.lean), [TargetEmbedding.lean](TargetEmbedding.lean) |
-| **4. Covering-curve support to primitive** | Affine de Rham vanishing \(H^4_{\mathrm{dR}}(\mathbb{A}^1 \times S) = 0\), étale trace ([Chapter 3, §3.2](../../docs/03-geometric-support.md#covering-rational-curves)), and Griffiths's support-to-certificate theorem | Explicit polynomial normal vector \(\psi(t)\) with anchored determinant \(g^{-1} v_{1,1}\), five commuting derivations, coefficientwise polynomial integration, normalized finite trace, and legal clearing on \(H_c = 0\) | [QuarticNormal.lean](QuarticNormal.lean), [QuarticSource.lean](QuarticSource.lean), [NormalizedCertificate.lean](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/NormalizedCertificate.lean), [FamilyClosure.lean](FamilyClosure.lean) |
-| **5. Quotient transfer & homogeneous certificate** | Equivariant quotient transfer along \(X \to W\) ([Chapter 3, §3.1](../../docs/03-geometric-support.md#31-divisor-support-and-its-source)) and enlarging the supporting divisor | Direct chain-rule reflection lift \(u = z^2\) with monicity-based coprimality and finite homogeneous extraction | [ReflectionLift.lean](ReflectionLift.lean), [HomogeneousCertificate.lean](../../formal/lean/HodgeComputer/Constructions/HoldoutCover/HomogeneousCertificate.lean) |
+| **1. Smooth Fano reflection quotient** | Hurwitz / weighted adjunction \(-K_W = \mathcal{O}_W(1)\) on \(W \subset \mathbb{P}(2,1,1,1,1,1)\) ([Chapter 3, §3.3](../../docs/03-geometric-support.md#33-reflection-quotients)) | Monic affine-cone equation \(H_c(x, u) = 0\) under \(u = z^2\), complex irreducibility via Eisenstein specialization, and legal normal chart \(H_c \nmid \partial_0 H_c\) | [`CoupledDomain.lean`](CoupledDomain.lean), [`EndpointDomain.lean`](EndpointDomain.lean) |
+| **2. Covering rational curves on \(W\)** | Mori / Miyaoka–Mori bend-and-break existence of free rational curves on Fano fourfolds (§11) | Explicit weighted quartic over \(\mathbb{F}_{25} \subset \overline{\mathbb{F}}_5\) with sparse kernel-checked invertibility of its \(24 \times 24\) deformation matrix | [`QuarticSeed.lean`](QuarticSeed.lean), [`QuarticMatrix.lean`](QuarticMatrix.lean), [`QuarticSeedJacobian.lean`](QuarticSeedJacobian.lean) |
+| **3. Spreading & dominance over \(W\)** | Hilbert-scheme deformation, analytic implicit function theorem, and slicing to a generically finite morphism \(\mathbb{P}^1 \times S \to W\) | Étale-flatness lifting over the \(\mathbb{Z}[1/7]\)-endpoint ring with \(c = 5/7\) fixed, anchored-substitution injectivity (\(v_{1,1} \ne 0\)), and transcendence-degree finiteness of \(L / K\) | [`ArithmeticLifting.lean`](ArithmeticLifting.lean), [`ArithmeticFamily.lean`](ArithmeticFamily.lean), [`TargetEmbedding.lean`](TargetEmbedding.lean) |
+| **4. Covering-curve support to primitive** | Affine de Rham vanishing \(H^4_{\mathrm{dR}}(\mathbb{A}^1 \times S) = 0\), étale trace ([Chapter 3, §3.2](../../docs/03-geometric-support.md#covering-rational-curves)), and Griffiths's support-to-certificate theorem | Explicit polynomial normal vector \(\psi(t)\) with anchored determinant \(g^{-1} v_{1,1}\), five commuting derivations, coefficientwise polynomial integration, normalized finite trace, and legal clearing on \(H_c = 0\) | [`QuarticNormal.lean`](QuarticNormal.lean), [`QuarticSource.lean`](QuarticSource.lean), [`NormalizedCertificate.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/NormalizedCertificate.lean), [`FamilyClosure.lean`](FamilyClosure.lean) |
+| **5. Quotient transfer & homogeneous certificate** | Equivariant quotient transfer along \(X \to W\) ([Chapter 3, §3.1](../../docs/03-geometric-support.md#31-divisor-support-and-its-source)) and enlarging the supporting divisor | Direct chain-rule reflection lift \(u = z^2\) with monicity-based coprimality and finite homogeneous extraction | [`ReflectionLift.lean`](ReflectionLift.lean), [`HomogeneousCertificate.lean`](../../formal/lean/HodgeComputer/Constructions/HoldoutCover/HomogeneousCertificate.lean) |
 
 ## 11. Mathematical context and attribution
 
@@ -537,7 +537,7 @@ The [existing instance discussion](https://github.com/hodge-computer/sextics/dis
 - **Benjamin E. Diamond and the repository authors** supplied the fixed problem, the certificate formalism, and the reflection/Fano and residue-support framework in [Chapter 1](../../docs/01-certificates.md), [Chapter 2](../../docs/02-explicit-constructions.md), and [Chapter 3](../../docs/03-geometric-support.md). **Phillip Griffiths's residue theory** underlies the geometric interpretation. Diamond's [Hodge Structures in Sextic Fourfolds Equipped with an Involution](https://arxiv.org/html/2603.29157#S2) explains the rational-vector-field certificate correspondence in this setting.
 - The Fano-covering-curve context in the repository uses the classical rational-curve results of **Shigefumi Mori** and **Yoichi Miyaoka–Shigefumi Mori**, as expounded in **Olivier Debarre's notes**, together with the free-curve results cited there: [Theorems 7.5 and 7.7, Proposition 9.12, and Corollary 9.13](https://perso.imj-prg.fr/wp-content/uploads/debarre-pub/M22.pdf). The present Lean argument supplies its own explicit modular curve, deformation minor, and algebraic family; these geometric existence theorems serve as motivation rather than added formal axioms.
 - **`fqlx`'s accepted [Holdout proposal](../holdout/solution.md)** supplied the moving-family, polynomial-normal, integration, finite-differential-trace, legal-clearing, and homogeneous-extraction machinery reused here. The [maintained HoldoutCover library](../../formal/lean/HodgeComputer/Constructions/HoldoutCover/README.md) retains that work's declarations and attribution, including the collaborators and AI assistance recorded in the [original explanation](../holdout/solution.md). Its later maintenance and target-parameterized assembly were prepared for `benediamond` with OpenAI Codex assistance. This proposal contributes the explicit modular quartic for the fixed coupled quotient, the modular deformation certificate, the arithmetic lift, and the target-specific assembly.
-- **`HeadOfNaps`'s accepted [quadric-contact-broken proposal](../quadric-contact-broken/solution.md)** contributed the [fraction-derivation construction](../../formal/lean/HodgeComputer/Constructions/FiniteAlgebra/FractionDerivation.lean) adapted by the shared Holdout machinery. Its disclosed collaborators and AI assistance retain their credit.
+- **`HeadOfNaps`'s accepted [quadric-contact-broken proposal](../quadric-contact-broken/solution.md)** contributed the fraction-derivation construction ([`FractionDerivation.lean`](../../formal/lean/HodgeComputer/Constructions/FiniteAlgebra/FractionDerivation.lean)) adapted by the shared Holdout machinery. Its disclosed collaborators and AI assistance retain their credit.
 - **The Lean and mathlib contributors** supplied the polynomial, algebraic-extension, localization, étale-algebra, flatness, derivation, determinant, and transcendence-degree foundations. The proof uses the repository's pinned toolchain and mathlib revision. The [mathlib étale-algebra documentation](https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/Etale/Basic.html) and the Stacks Project references above describe relevant algebraic foundations.
 - **OpenAI ChatGPT, working through collaborating agents for GitHub contributor `fqlx`**, assisted the curve search, exact calculations, mathematical construction, Lean formalization, debugging, source review, and exposition. This is an AI-assisted contribution. The mathematical dependencies and formal verification, rather than agreement among agents, support the claims.
 

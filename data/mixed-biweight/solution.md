@@ -15,10 +15,10 @@ Thus \(F=R^3U(X_0^2/R,X_1^2/R,1)\), with source \(A=v^3R^3x^3\).
 The Hessian covariants give a map to the cubic's Weierstrass Jacobian.
 Lean uses integral covariants scaled by \((3,9,27)\); the map coordinates
 \(\xi=\Theta/H^2\), \(\eta=-J/(2H^3)\) retain their classical values.
-[CubicSyzygy](../../formal/lean/HodgeComputer/Constructions/TransitiveCubic/Syzygy.lean) checks the defining identity, and
-[CubicFieldDifferential](CubicFieldDifferential.lean) checks its differential.
+[`TransitiveCubic/Syzygy.lean`](../../formal/lean/HodgeComputer/Constructions/TransitiveCubic/Syzygy.lean) checks the defining identity, and
+[`CubicFieldDifferential.lean`](CubicFieldDifferential.lean) checks its differential.
 With \(T=Rv^6\), the Jacobian coefficients are polynomials in \(R,T\).
-The degree \((2,4,6)\) section in [JacobianSeed](JacobianSeed.lean) has an
+The degree \((2,4,6)\) section in [`JacobianSeed.lean`](JacobianSeed.lean) has an
 invertible thirteen-variable incidence Jacobian modulo five.
 Lifting this seed supplies a generically finite parameterization.
 Polynomial integration and trace along a finite field extension produce the
@@ -26,10 +26,10 @@ required rational residue primitive.
 
 ## Certificate
 
-[PhysicalPrimitive](PhysicalPrimitive.lean) transports that primitive back to
+[`PhysicalPrimitive.lean`](PhysicalPrimitive.lean) transports that primitive back to
 the exact sextic, including the moving-map and normal-chart corrections.
 The irreducibility and nonvanishing conditions are established in
-[PhysicalField](PhysicalField.lean) and the coordinate helpers.
+[`PhysicalField.lean`](PhysicalField.lean) and the coordinate helpers.
 Shared residue clearing and homogenization then give a nonzero homogeneous
 denominator \(D\), six numerators \(N_i\) of degree \(\deg D+1\), and a
 polynomial \(Q\), with \(\gcd(D,F)=1\), satisfying
@@ -37,7 +37,7 @@ polynomial \(Q\), with \(\gcd(D,F)=1\), satisfying
 AD^2-D\sum_iN_iF_i+
  F\left(D\sum_i\partial_iN_i-\sum_iN_i\partial_iD\right)=F^2Q.
 \]
-[Solution](Solution.lean) binds this existential certificate to the protected
+[`Solution.lean`](Solution.lean) binds this existential certificate to the protected
 target. No explicit expanded witness is exported.
 
 The construction adapts `hodgepodgeconjecture`'s
@@ -53,7 +53,7 @@ This sextic and target \(A = X_0^3 Y_0^3\) lie in the paired-sign and order-six 
 
 | Stage | Classical Hodge-theoretic / geometric route | Formal algebraic construction in Lean | Formalization location |
 | --- | --- | --- | --- |
-| **1. Jacobian map & variation** | Analytic Abel–Jacobi map on plane cubics and Gauss–Manin parameter differentiation | Exact integral Hessian covariants \((H, \Theta, J)\) via [TransitiveCubic](../../formal/lean/HodgeComputer/Constructions/TransitiveCubic/README.md) and dual-number \(K[\varepsilon]/(\varepsilon^2)\) first variation | [CubicFieldDifferential.lean](CubicFieldDifferential.lean), [CubicJetCalculus.lean](CubicJetCalculus.lean) |
-| **2. Surface-fibration cohomology** | Lefschetz \((1,1)\) algebraicity, Hodge-index finite monodromy, Brauer splitting, and Leray–Hirsch | Mod-\(5\) degree-\((2, 4, 6)\) polynomial curve with kernel-checked \(13 \times 13\) inverse Jacobian lifted generically over independent endpoints by étale flatness | [JacobianSeed.lean](JacobianSeed.lean), [JacobianSeedBinding.lean](JacobianSeedBinding.lean), [JacobianLifting.lean](JacobianLifting.lean) |
-| **3. Support to primitive** | Affine de Rham vanishing and Griffiths's support-to-certificate theorem | Explicit polynomial normal vector, coefficientwise polynomial integration in \(T\), and normalized finite trace over the Jacobian field | [JacobianNormal.lean](JacobianNormal.lean), [JacobianResidue.lean](JacobianResidue.lean) |
-| **4. Quotient transfer & clearing** | Equivariant resolution and cohomological descent ([Chapter 3, §3.1](../../docs/03-geometric-support.md#31-divisor-support-and-its-source)) | Piola pullback with moving-map and normal-chart corrections, Eisenstein irreducibility, legal denominator clearing, and homogeneous extraction | [PhysicalJacobianMap.lean](PhysicalJacobianMap.lean), [PhysicalPrimitive.lean](PhysicalPrimitive.lean), [PhysicalField.lean](PhysicalField.lean), [PhysicalClearing.lean](PhysicalClearing.lean) |
+| **1. Jacobian map & variation** | Analytic Abel–Jacobi map on plane cubics and Gauss–Manin parameter differentiation | Exact integral Hessian covariants \((H, \Theta, J)\) via [TransitiveCubic](../../formal/lean/HodgeComputer/Constructions/TransitiveCubic/README.md) and dual-number \(K[\varepsilon]/(\varepsilon^2)\) first variation | [`CubicFieldDifferential.lean`](CubicFieldDifferential.lean), [`CubicJetCalculus.lean`](CubicJetCalculus.lean) |
+| **2. Surface-fibration cohomology** | Lefschetz \((1,1)\) algebraicity, Hodge-index finite monodromy, Brauer splitting, and Leray–Hirsch | Mod-\(5\) degree-\((2, 4, 6)\) polynomial curve with kernel-checked \(13 \times 13\) inverse Jacobian lifted generically over independent endpoints by étale flatness | [`JacobianSeed.lean`](JacobianSeed.lean), [`JacobianSeedBinding.lean`](JacobianSeedBinding.lean), [`JacobianLifting.lean`](JacobianLifting.lean) |
+| **3. Support to primitive** | Affine de Rham vanishing and Griffiths's support-to-certificate theorem | Explicit polynomial normal vector, coefficientwise polynomial integration in \(T\), and normalized finite trace over the Jacobian field | [`JacobianNormal.lean`](JacobianNormal.lean), [`JacobianResidue.lean`](JacobianResidue.lean) |
+| **4. Quotient transfer & clearing** | Equivariant resolution and cohomological descent ([Chapter 3, §3.1](../../docs/03-geometric-support.md#31-divisor-support-and-its-source)) | Piola pullback with moving-map and normal-chart corrections, Eisenstein irreducibility, legal denominator clearing, and homogeneous extraction | [`PhysicalJacobianMap.lean`](PhysicalJacobianMap.lean), [`PhysicalPrimitive.lean`](PhysicalPrimitive.lean), [`PhysicalField.lean`](PhysicalField.lean), [`PhysicalClearing.lean`](PhysicalClearing.lean) |

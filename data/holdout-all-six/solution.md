@@ -46,7 +46,7 @@ Substituting the coordinates gives the exact identity
 J B=A-C T^{-2}.
 \]
 
-The same identity holds after differentiating \(A,B,C\) in \(X_0\). These two identities, checked directly in [Solution.lean](Solution.lean), are the target-specific inputs to the shared construction. The cover coordinate \(T\) and \(\alpha\) are nonzero in the generic function field, as established in the shared library.
+The same identity holds after differentiating \(A,B,C\) in \(X_0\). These two identities, checked directly in [`Solution.lean`](Solution.lean), are the target-specific inputs to the shared construction. The cover coordinate \(T\) and \(\alpha\) are nonzero in the generic function field, as established in the shared library.
 
 ## Integration, trace, and homogeneous clearing
 
@@ -65,6 +65,6 @@ The homogeneous-extraction theorem preserves these identities and denominator ad
 
 ## Formal correspondence and attribution
 
-[Solution.lean](Solution.lean) defines `target`, `reflected`, and `quotientSource`, proves `source_binding` and `partial_binding`, and applies `HoldoutGeneralization.certificate_of_source_pair` to close `Submission.certificate` against the protected target. The reusable implementation is in [the shared holdout library](../../formal/lean/HodgeComputer/Constructions/HoldoutCover/README.md).
+[`Solution.lean`](Solution.lean) defines `target`, `reflected`, and `quotientSource`, proves `source_binding` and `partial_binding`, and applies `HoldoutGeneralization.certificate_of_source_pair` to close `Submission.certificate` against the protected target. The reusable implementation is in [the shared holdout library](../../formal/lean/HodgeComputer/Constructions/HoldoutCover/README.md).
 
 The essential Fermat-cover and moving-conic construction is `fqlx`'s work, with the prior mathematical results, collaborators, and AI assistance credited in [the accepted explanation](../holdout/solution.md#12-context-and-attribution). Those acknowledgments include Benjamin E. Diamond's certificate framework, `fringewidth`'s reflection observations, `HeadOfNaps`'s fraction-derivation construction, and the Lean/mathlib contributors. The specialization to this target, its source identities, and the shared target-parameterized assembly were prepared with OpenAI Codex assistance for `benediamond`. This application makes no claim to a new conic construction or to an optimized explicit witness.

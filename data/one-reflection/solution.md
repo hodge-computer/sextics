@@ -444,7 +444,7 @@ and \(A\) are homogeneous of degree six, and that the witness satisfies
 cleared identity with right-hand side \(F^{q+1}Q=0\).
 Equations (3)–(6) isolate those algebraic and side-condition obligations.
 
-The complete submitted Lean proof is contained in [Solution.lean](Solution.lean).
+The complete submitted Lean proof is contained in [`Solution.lean`](Solution.lean).
 The following named sections organize its definitions and proof obligations.
 The physical witness declarations are in the `OneReflectionPhysical` namespace;
 the scalar identity and general certificate operations retain their own namespaces.
@@ -457,7 +457,7 @@ the scalar identity and general certificate operations retain their own namespac
 | `OneReflectionDifferentiation` and `OneReflectionSecondIdentity` | Prove `normal_derivative_grouped` and `divergence_grouped`, connect the physical derivatives to the scalar identity, and obtain `second_identity`, namely \(D_+\operatorname{div}N_+-N_+(D_+)=0\). |
 | `OneReflectionHomogeneity` | Proves `D_homogeneous` and `N_homogeneous`, with half-target degrees 30 and 31. |
 | `OneReflectionLegality` and `OneReflectionDenominator` | Set up the univariate specialization through `OneReflectionLegality.legal_of_fiber`, prove (6), and establish `D_legal` and `D_ne_zero`. |
-| Shared [coordinate changes](../../formal/lean/HodgeComputer/CoordinateChanges.lean) and [certificate operations](../../formal/lean/HodgeComputer/CertificateOperations.lean) | `HodgeComputer.Verify.sign_change` and `HodgeComputer.Verify.add` supply the symmetry and addition operations, including the homogeneous degrees and denominator conditions used in (5). |
+| Shared coordinate changes ([`CoordinateChanges.lean`](../../formal/lean/HodgeComputer/CoordinateChanges.lean)) and certificate operations ([`CertificateOperations.lean`](../../formal/lean/HodgeComputer/CertificateOperations.lean)) | `HodgeComputer.Verify.sign_change` and `HodgeComputer.Verify.add` supply the symmetry and addition operations, including the homogeneous degrees and denominator conditions used in (5). |
 | `OneReflectionCertificate` | Defines `fullD` and `fullN`, proves `full_verify`, and assembles the exact existential target with `certificate_from_second_identity`. |
 | `Final certificate` | Supplies the proven `second_identity` to that assembly theorem and exports `Submission.certificate`. |
 
