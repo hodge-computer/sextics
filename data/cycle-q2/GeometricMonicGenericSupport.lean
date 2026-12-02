@@ -1689,10 +1689,10 @@ instance (s : A) : IsOpenImmersion (patchInclusion s) := by
   change IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap A (Patch s))) ≫ inclusion)
   infer_instance
 
-private theorem patch_off {V : parameterScheme.Opens} {t : Fin 3 → ℂ}
-    {s : genericChartRing} (h : PrimeSpectrum.basicOpen s ≤ chart ⁻¹ᵁ complement V t)
+private theorem patch_off {O : genericAmbient.Opens}
+    {s : genericChartRing} (h : PrimeSpectrum.basicOpen s ≤ chart ⁻¹ᵁ O)
     (q : A) (x : Spec (CommRingCat.of (Patch (normalImage s * q)))) :
-    patchInclusion (normalImage s * q) x ∈ complement V t := by
+    patchInclusion (normalImage s * q) x ∈ O := by
   let g := normalImage s
   let B := Patch (g * q)
   let α : genericChartRing →+* B := (algebraMap A B).comp normalImage
@@ -1726,6 +1726,20 @@ open CycleQ2NativeFrameResidue (spatialNormal spatialNormal_ne_zero frameForm fr
 open CycleQ2UniversalPoleFrame (Label)
 open CycleQ2WeightedPoleJets (genericFrameRealization)
 open CycleQ2UniversalWeightedDeRham (exteriorDerivative)
+
+/-- Every neighborhood of the chart function point contains a nonempty native
+patch on which the whole weighted frame has regular representatives. -/
+theorem exists_frame_patch {O : genericAmbient.Opens}
+    (hO : Set.range CycleQ2GenericGraphFunctionStalk.functionPoint ⊆ (O : Set genericAmbient)) :
+    ∃ g : A, g ≠ 0 ∧ (patchInclusion (g * spatialNormal)).opensRange ≤ O := by
+  let x := (Spec.map (CommRingCat.ofHom (algebraMap genericChartRing chartField))) default
+  have hx : x ∈ chart ⁻¹ᵁ O := hO ⟨default, rfl⟩
+  obtain ⟨_, ⟨s, rfl⟩, hs, hsub⟩ := PrimeSpectrum.isTopologicalBasis_basic_opens.isOpen_iff.mp
+    (chart ⁻¹ᵁ O).isOpen x hx
+  have hne : s ≠ 0 := fun he => (PrimeSpectrum.mem_basicOpen s x).mp hs (he.symm ▸ x.asIdeal.zero_mem)
+  refine ⟨normalImage s, (map_ne_zero_iff _ normalImage_injective).mpr hne, ?_⟩
+  rintro _ ⟨y, rfl⟩
+  exact patch_off hsub spatialNormal y
 
 /-- All 66 generic residues have regular representatives on a single nonempty
 native affine open disjoint from the swept image of this proper surface. -/

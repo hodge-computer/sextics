@@ -1,6 +1,6 @@
 # A supported-correspondence approach to cycle-q2
 
-This draft reduces the pole-order-two certificate for the cyclic sextic to one geometric construction. That construction is still admitted in `Submission.genericFrameKernel_ne_bot`, so the protected theorem `Submission.certificate` is open. [Target](instance.rec) · [Entry point](Solution.lean)
+Chapter 3D.5 proves certificate existence for this target on paper. The Lean proof still has one admission in `Submission.genericFrameKernel_ne_bot`. [Target and symmetry calculation](why.md) · [Chapter 3D.5](../../docs/03d-hodge-loci.md#3d5-sextic-fourfolds-with-a-paired-sign-and-an-order-three-symmetry) · [Entry point](Solution.lean)
 
 ## From the weighted frame to the certificate
 
@@ -8,9 +8,11 @@ On the generic weighted threefold \(T\), the two-prime argument of `fqlx` shows 
 
 ## The geometric construction that remains
 
-The draft selects a smooth proper parameter curve \(C\) carrying the marked graph and a nonzero seed trace. On a native affine patch \(U\) outside the swept graph, the frame is represented by ordinary degree-three de Rham classes. The map from those patch classes to rational residue classes is already identified with the weighted realization. [Marked graph and seed trace](GeometricMarkedGysinNumerator.lean) · [Native frame comparison](GeometricMonicGenericSupport.lean)
+On the smooth proper parameter curve \(C\), `exists_full_product_class` gives a normalized degree-four class supported on the full graph closure in \(C\times T\). Its ordinary image vanishes over a neighborhood of the function point of \(T\). The same curve construction retains the seed data for the nonzero marked numerator trace. [Full product class](GeometricMarkedFundamentalClass.lean) · [Marked trace](GeometricMarkedGysinNumerator.lean)
 
-To finish, one must construct a degree-four class on \(C\times T\) supported away from \(C\times U\), identify a nonzero generic cup trace from the marked calculation, lift its \((1,3)\) component to the weighted frame, and compare restriction to \(U\) with the native patch classes. These are the inputs to `DetectedClass`. [Remaining Lean obligation](Solution.lean)
+Inside that neighborhood, `exists_frame_patch` finds a nonempty principal open \(U\) carrying all 66 residue forms. The equivalence `cechPatchEquiv` identifies its Čech de Rham cohomology in degree three with the native quotient of ordinary three-forms. The cotangent basis consists of three exact differentials, so every three-form is closed and the two definitions of the derivative agree on generators \(a\,db\wedge dc\). [Native patch](GeometricMonicGenericSupport.lean) · [Affine comparison](SupportedFrame.lean) · [Identification of derivatives](Solution.lean)
+
+The remaining obligation is to compare the ordinary image of the graph class and its zero restriction with the merged Čech complex, identify a nonzero generic cup trace using the marked trace calculation, and lift its \((1,3)\) component to a global frame whose restriction equals the prescribed residue classes under `cechPatchEquiv`. [Remaining Lean obligation](Solution.lean)
 
 Given these inputs, `DetectedClass.ker_ne_bot` detects the \((1,3)\) component using the cup trace. Support makes the class vanish on \(C\times U\), and Künneth naturality gives vanishing on that component separately. Applying a linear functional on \(H^1_{\mathrm{dR}}(C)\) then gives a nonzero frame vector with zero patch class. This step also applies when the invariant even cohomology of \(T\) is nonzero. [Frame extraction](SupportedFrame.lean) · [Shared Künneth machinery](../../formal/lean/HodgeComputer/Constructions/CechDeRham/KunnethPushforward.lean)
 
