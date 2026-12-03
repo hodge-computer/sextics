@@ -1,6 +1,7 @@
 import Proposal.GeometricUniversalWeightedDeRham
 import Proposal.GeometricUniversalJacobianFrames
-import Proposal.GeometricFermatPoleReduction
+import Proposal.GeometricAllPoleFrame
+import Proposal.GeometricNormalPolePrimitive
 import Proposal.GeometricHiggsAlgebraSpecialization
 import Proposal.GeometricExteriorSheaf
 import HodgeComputer.Constructions.HoldoutCover.FiniteDifferentials
@@ -39,13 +40,7 @@ def correction (D : Derivation R T T) (f φ : T) : T :=
 
 theorem reduce (D : Derivation R T T) (f φ : T) (hf : f ≠ 0) (hD : D f = 1) :
     φ / f^3 = D (correction D f φ) + (D (D φ) / 2) / f := by
-  have htwo : D 2 = 0 := D.map_natCast 2
-  simp only [correction, map_sub, map_neg, Derivation.leibniz_div,
-    Derivation.leibniz, htwo, Derivation.leibniz_pow, smul_eq_mul, hD,
-    mul_zero, add_zero]
-  norm_num
-  field_simp
-  ring
+  simpa only [correction] using CycleQ2NormalPolePrimitive.reduce_triple D f φ hf hD
 
 variable (D : Derivation R T T) (n : T)
 open SplitHigherResidue (normalSourceTwo)
@@ -1553,9 +1548,33 @@ theorem genericSymbolFrame_injective : Function.Injective genericSymbolFrame := 
   exact CycleQ2MonicFermatCoefficientOpen.generic_vectorRealize_injective
     (genericFrameEquationEquiv.injective h)
 
+/-- Every degree-compatible character-one pole has unique coordinates in
+the actual monic symbol frame, at arbitrary finite pole order. -/
+theorem genericSymbolFrame_existsUnique_homogeneous (k : ℕ) (p : MvPolynomial (Fin 5) K)
+    (hp : CycleQ2IncidenceEquations.HG p (6 * k, 1)) :
+    ∃! u : Label → K, genericSymbolFrame u = symbol K genericPoleEquation k p := by
+  obtain ⟨u, hu, _⟩ :=
+    CycleQ2MonicFermatCoefficientOpen.generic_existsUnique_all_pole_vector k p hp
+  have hframe : genericSymbolFrame u = symbol K genericPoleEquation k p := by
+    change genericFrameEquationEquiv (vectorRealize genericCoefficientMap u) = _
+    exact (congrArg genericFrameEquationEquiv hu).trans (genericFrameEquationEquiv_symbol k p)
+  exact ⟨u, hframe, fun v hv => genericSymbolFrame_injective (hv.trans hframe.symm)⟩
+
 /-- The rational de Rham realization of the actual 66-dimensional frame. -/
 def genericFrameRealization : (Label → K) →ₗ[K] FieldResidueClasses :=
   genericResidueRealization.comp genericSymbolFrame
+
+/-- All homogeneous character-one polynomial residues, with no bound on
+their pole order, lie in the range of the same rational residue frame.
+This concerns the function-field quotient, not global de Rham cohomology. -/
+theorem genericResidueRealization_mem_range_homogeneous (k : ℕ) (p : MvPolynomial (Fin 5) K)
+    (hp : CycleQ2IncidenceEquations.HG p (6 * k, 1)) :
+    genericResidueRealization (symbol K genericPoleEquation k p) ∈
+      LinearMap.range genericFrameRealization := by
+  obtain ⟨u, hu, _⟩ := genericSymbolFrame_existsUnique_homogeneous k p hp
+  refine ⟨u, ?_⟩
+  change genericResidueRealization (genericSymbolFrame u) = _
+  exact congrArg genericResidueRealization hu
 
 open CycleQ2HiggsJacobianFrames (exp)
 open CycleQ2GeometricHiggsGradedIndices (upperIndex lowerIndex)
@@ -1790,6 +1809,8 @@ end CycleQ2WeightedPoleJets
 #print axioms CycleQ2WeightedPoleJets.genericResidueRealization
 #print axioms CycleQ2WeightedPoleJets.genericResidueKernel_coefficient_stable
 #print axioms CycleQ2WeightedPoleJets.genericSymbolFrame_injective
+#print axioms CycleQ2WeightedPoleJets.genericSymbolFrame_existsUnique_homogeneous
+#print axioms CycleQ2WeightedPoleJets.genericResidueRealization_mem_range_homogeneous
 #print axioms CycleQ2WeightedPoleJets.genericFrameKernel_coefficient_stable
 #print axioms CycleQ2WeightedPoleJets.genericFrameConnection_eq_regular
 #print axioms CycleQ2WeightedPoleJets.exists_regularFrameKernel_generators

@@ -1,6 +1,7 @@
 import Proposal.AffineChartResiduePrimitive
 import Proposal.GeometricMarkedGysinNumerator
 import Proposal.SupportedFrame
+import Proposal.GeometricCechRegularOneForms
 import Proposal.GeometricWeightedPoleThree
 
 /-!
