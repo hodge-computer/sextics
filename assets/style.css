@@ -1578,7 +1578,7 @@ body.reading-page .workbench-body {
 }
 
 .recent-row:hover {
-  background: var(--solved-tint);
+  background: var(--row-hover);
 }
 
 .recent-num {
@@ -1609,6 +1609,7 @@ body.reading-page .workbench-body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: color 0.12s ease;
 }
 
 .recent-meta {
@@ -1660,10 +1661,12 @@ body.reading-page .workbench-body {
   font-size: 12px;
   color: var(--muted);
   flex-shrink: 0;
+  transition: color 0.12s ease;
 }
 
+.recent-row:hover .recent-title,
 .recent-row:hover .frontier-arrow {
-  color: var(--solved);
+  color: var(--accent);
 }
 
 .recent-foot {
