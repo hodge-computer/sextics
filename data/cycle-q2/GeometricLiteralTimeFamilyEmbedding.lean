@@ -81,7 +81,6 @@ private theorem chart_ext {D : Type} [CommRing D] {d : ℕ} {a : SexticRing y} (
   rw [map_sum, map_sum]
   exact Finset.sum_congr rfl (fun e _ => by rw [map_mul, map_mul, hc, he])
 
-
 private def ringAt {W : Scheme} {A : Type} [CommRing A] (v : W ⟶ Spec (CommRingCat.of A)) :
     CommRingCat.of A ⟶ Γ(W, ⊤) := (Scheme.ΓSpecIso _).inv ≫ v.appTop
 
@@ -187,7 +186,6 @@ theorem joint_mono (t : Fin 3 → ℂ) : Mono (joint t) := by
       e, toOriginal] using congrArg (· ≫ toIncidence) hcurve
   · simpa only [Category.assoc, toFixedThreefold_original, originalToAmbient, inclusion, toOriginal] using
       congrArg (· ≫ pullback.snd seedSextic universalAmbientToBase) hfixed
-
 
 /-- The original proper family agrees scheme-theoretically with its embedded
 correspondence in the product. -/

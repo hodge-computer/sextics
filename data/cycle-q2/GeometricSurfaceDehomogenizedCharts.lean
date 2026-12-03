@@ -462,7 +462,6 @@ def secondChartEquiv (r θ : ℂ) :
 #print axioms firstChartEquiv
 #print axioms secondChartEquiv
 
-
 open CategoryTheory AlgebraicGeometry CycleQ2CartierProjectiveCover
 
 /-- The dehomogenized equation ring is an actual affine chart of the projective surface. -/
@@ -511,7 +510,6 @@ def secondSectionsEquiv (r θ : ℂ) :
 #print axioms firstAffineChart
 #print axioms secondAffineChart
 #print axioms coordinateSectionsEquiv
-
 
 #print axioms coordinateChartEquiv
 

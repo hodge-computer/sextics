@@ -258,7 +258,6 @@ set_option maxHeartbeats 2000000
 set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
-
 #print axioms CycleQ2SeedCechLocalizedBasis.mem_range_localizedCoordinates
 
 #print axioms CycleQ2SeedCechLocalizedBasis.localized_nineSummand_kernel
@@ -295,7 +294,6 @@ theorem true_derivative_column_residue (r θ : ℂ) (j : Fin 9) :
   rw [true_jet_derivative_columns] at hh
   exact congrArg TrivSqZeroExt.snd hh
 
-
 theorem negative_trueJetVector_snd (r θ : ℂ) (j : Fin 9) :
     -(trueJetVector r θ j).snd = (3*r) * derivativeTraceCoefficients θ j := by
   fin_cases j <;>
@@ -331,8 +329,6 @@ theorem cechResidue_C_mul (r θ : ℂ) (c : ℂ) (p : Poly) (n m : ℕ) :
   simp only [cechResidue, fractionResidue_eq_endpointResidue, he, endpointResidue_scalar]
   ring
 
-
-
 theorem deformation_residue (r θ : ℂ) (v : Fin 9 → ℂ) :
     cechResidue r θ (derivativeNumerator (cubicDeformation v)) 2 4 =
       (3*r) * derivativeTrace θ v := by
@@ -348,8 +344,6 @@ theorem deformation_residue (r θ : ℂ) (v : Fin 9 → ℂ) :
   apply Finset.sum_congr rfl
   intro j hj
   ring
-
-
 
 theorem normalized_deformation_residue (r θ : ℂ) (hr : r ≠ 0) (v : Fin 9 → ℂ) :
     cechResidue r θ (derivativeNumerator (cubicDeformation v)) 2 4 / (3*r) =
@@ -948,8 +942,6 @@ set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2NormalConnecting
 
-
-
 section Seed
 
 open MvPolynomial CycleQ2SeedTrace
@@ -987,7 +979,6 @@ theorem smoothF_eq_thetaEquation (r : ℂ) (hr : r^3=2) :
     ambientCurveMap r θ (thetaEquation θ)=0 := by
   rw [thetaEquation_decomposition r θ hr]
   simp
-
 
 /-- This is the actual equation-normal map on the curve quotient. -/
 def seedEquationMap (r θ : ℂ) :
@@ -1033,7 +1024,6 @@ theorem conormal_relation (r θ : ℂ) (hr : r^3=2) :
     ring
   rw [hh, map_add, map_add, map_smul, map_smul, map_smul]
   rfl
-
 
 end Seed
 

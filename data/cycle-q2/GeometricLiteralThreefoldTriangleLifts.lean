@@ -364,7 +364,6 @@ theorem long_source {V : Type} [CommRing V] (i : Fin 4) (k m n : Fin 3)
       (normalizedCoordinates_map i n z (sourceInverse i n) q a).symm
     _ = _ := congrArg (dualMap q) (source_X i n a).symm
 
-
 /-- After matching the two endpoint chart restrictions, all three terms
 are the original pairwise relative tangent coefficients in the last chart. -/
 theorem native_face {V : Type} [CommRing V] (i : Fin 4) (k m n : Fin 3)

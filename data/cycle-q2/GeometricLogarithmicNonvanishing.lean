@@ -373,7 +373,6 @@ theorem native_log_nonboundary [IsNoetherianRing Γ(X,W.1)] [SmoothOfRelativeDim
     change (∃ α : Form k U q, ∃ β : Form k V q, exteriorPullback (restrict p a) q α - exteriorPullback (restrict p c) q β = s) ↔ _
     rw [h₁,h₂]
     exact exists_congr (fun _ => exists_congr fun _ => eq_comm)
-
   let I : Ideal A := (IsLocalRing.maximalIdeal _).comap (X.presheaf.germ W.1 x hx).hom
   have hI : I ≠ ⊤ := Ideal.IsPrime.ne_top inferInstance
   have hmem (e : A) (he : e ∈ ({f,g} : Set A)) : e ∈ I := by

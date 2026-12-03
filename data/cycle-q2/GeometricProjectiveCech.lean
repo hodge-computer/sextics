@@ -352,6 +352,5 @@ theorem degreeOneToProjectiveH1_injective (r θ : ℂ) (hr : r ≠ 0) :
   (QuotientAddGroup.injective_lift_iff _ _ _).2
     (degreeOneConnecting_ker r θ hr).symm
 
-
 end CycleQ2GeometricProjectiveCurve
 end

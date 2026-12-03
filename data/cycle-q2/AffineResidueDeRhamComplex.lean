@@ -292,7 +292,6 @@ end CycleQ2AffineWeightedTransfer
 end
 end
 
-
 /- Uncompiled continuation: PoleReduction.lean (2026-11-12). -/
 section Q2UncompiledPoleReduction
 
@@ -517,7 +516,6 @@ end
 
 end Q2UncompiledPoleReduction
 
-
 /- Uncompiled continuation: TopDeRham.lean (2026-11-12). -/
 section Q2UncompiledTopDeRham
 
@@ -664,7 +662,6 @@ end CycleQ2AffineTopCohomology
 end
 
 end Q2UncompiledTopDeRham
-
 
 /- Component: continuation_20261112/AffineDeRhamComplex.lean -/
 section Q2UncompiledAffineDeRhamComplex

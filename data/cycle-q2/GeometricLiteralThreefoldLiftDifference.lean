@@ -237,7 +237,6 @@ def tangentPoint (hτ : ∀ p, (τ p).fst = targetBase F d p)
       · exact (locMap_base d z F).symm.trans (locMap_F F B d z hz)
       · exact difference_equation F B d z hz τ hτ hτF) hp
 
-
 theorem difference_C (F B d : Poly K) (z : Poly K →ₐ[K] Jet S)
     (hz : z F = TrivSqZeroExt.inr 1 * z B) (τ : Poly K →ₐ[K] Jet (Target F d)) (c : K) :
     difference F B d z hz τ (C c) = 0 := by
@@ -502,7 +501,6 @@ private theorem specialize_reduction (i : Fin 4) (k : Fin 3) (g : FixedOverlap i
     seedMap ((g.comp (fixedTargetMap i k)).comp (q (targetIndex i k))) (specialize_scalar i k g) ?_ p
   intro a
   exact (congrArg TrivSqZeroExt.fst (MarkedOverlap.coordinates_seed i k g a)).trans (normalizedLift_fst i k g a)
-
 
 private theorem markedDenominator_unit (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[ℂ] U) :
     IsUnit (MarkedOverlap.specialize i k g

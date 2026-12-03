@@ -326,7 +326,6 @@ theorem closedFiber_equivariant (z : ℂ) (hz : z^3 = 1) :
     (surfaceGradedAction z hz) (surfaceAction_cube z hz) reductionGraded reduction_irrelevant_le
     (fun x => (DFunLike.congr_fun (reduction_equivariant z hz) x).symm)
 
-
 open CycleQ2GeometricSurfaceCoefficients CycleQ2LiteralProjectiveComplexSplittings
   CycleQ2LiteralProjectiveDualFamily
 open scoped DualNumber

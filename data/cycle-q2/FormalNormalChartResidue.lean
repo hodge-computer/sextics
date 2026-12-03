@@ -119,7 +119,6 @@ end CycleQ2FormalSpecialization
 end
 end
 
-
 /- Component: continuation_2/LaurentCoefficientDerivations.lean -/
 section
 /-!
@@ -242,7 +241,6 @@ end CycleQ2LaurentDerivation
 #print axioms CycleQ2LaurentDerivation.exists_divergence_constant_iff
 end
 end
-
 
 /- Component: continuation_2/AffineNormalExpansion.lean -/
 section
@@ -428,7 +426,6 @@ end CycleQ2NormalExpansion
 end
 end
 
-
 /- Component: continuation_2/AffineFormalResidue.lean -/
 section
 /-!
@@ -584,7 +581,6 @@ end CycleQ2FormalResidue
 #print axioms CycleQ2FormalResidue.residueSourceForm_eq_formalResidue
 end
 end
-
 
 /- Component: continuation_2/NormalChartDerivations.lean -/
 section

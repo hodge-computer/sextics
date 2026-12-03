@@ -606,7 +606,6 @@ theorem no_common_root_of_resultant {K : Type*} [Field K] [CharZero K]
   simp only [map_add, map_mul, h.1, h.2, zero_mul, zero_add, aeval_C] at e
   exact hres (Int.cast_eq_zero.mp (show (↑(f.resultant g) : K) = 0 from e.symm))
 
-
 /-- Coefficients are stored in ascending degree order. -/
 noncomputable def coeffPoly {R : Type*} [CommRing R] : List R → R[X]
   | [] => 0
@@ -666,7 +665,6 @@ theorem coeffPoly_map {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S) (
   induction as with
   | nil => simp [coeffPoly]
   | cons a as ih => simp [coeffPoly, ih]
-
 
 private theorem coeffPoly_end {R : Type*} [CommRing R] [IsDomain R] (as : List R)
     {b : R} (hb : b ≠ 0) :
@@ -822,7 +820,6 @@ theorem gradient_zero {K : Type*} [Field K] [CharZero K] (a b c d : K)
   gradient_zero_of_chart (by norm_num) (by norm_num) gradient_chart_no_zero a b c d hg
 
 end CycleQ2LiteralAmbientEquation
-
 
 noncomputable section
 namespace CycleQ2LiteralAmbientEquation

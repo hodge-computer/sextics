@@ -178,7 +178,6 @@ end
 
 end
 
-
 section
 
 /-! The same original normal classes and cubic maps in ordinary derived
@@ -281,7 +280,6 @@ end CycleQ2SurfaceNormalOrdinary
 end
 
 end
-
 
 section
 

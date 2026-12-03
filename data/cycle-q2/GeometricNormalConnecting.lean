@@ -119,7 +119,6 @@ def firstOpenUnit (r θ : ℂ) : (FirstOpen r θ)ˣ :=
 def secondOpenUnit (r θ : ℂ) : (SecondOpen r θ)ˣ :=
   (IsLocalization.Away.algebraMap_isUnit (S := SecondOpen r θ) (curveG2 r θ)).unit
 
-
 def firstOverlapUnit (r θ : ℂ) : (Overlap r θ)ˣ :=
   Units.map (firstRestriction r θ).toMonoidHom (firstOpenUnit r θ)
 def secondOverlapUnit (r θ : ℂ) : (Overlap r θ)ˣ :=

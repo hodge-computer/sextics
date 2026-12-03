@@ -1029,11 +1029,11 @@ def layerValue (c : Layers) : P := evalLayers coeffHom X (X 1) c
 
 theorem value_add (p q : Towers) : value (addTowers p q) = value p + value q :=
   eval_addTowers coeffHom X (X 4) (X 0) (X 1) p q
- theorem value_mul (p q : Towers) : value (mulTowers p q) = value p * value q :=
+theorem value_mul (p q : Towers) : value (mulTowers p q) = value p * value q :=
   eval_mulTowers coeffHom X (X 4) (X 0) (X 1) p q
- theorem value_neg (p : Towers) : value (negTowers p) = -value p :=
+theorem value_neg (p : Towers) : value (negTowers p) = -value p :=
   eval_negTowers coeffHom X (X 4) (X 0) (X 1) p
- theorem value_scale (c : Layers) (p : Towers) :
+theorem value_scale (c : Layers) (p : Towers) :
     value (scaleTower c p) = layerValue c * value p :=
   eval_scaleTower coeffHom X (X 4) (X 0) (X 1) c p
 
@@ -1135,7 +1135,7 @@ theorem value_g : value CycleQ2SegreGaussianTangentData.g = seedG (57 : F109) :=
   norm_num only [map_ofNat, map_zero, map_one, map_add, map_mul, map_neg, map_sub]
   ring
 
- theorem polynomial_z_relation : (X 0 : P)^3 =
+theorem polynomial_z_relation : (X 0 : P)^3 =
     layerValue CycleQ2SegreGaussianTangentData.a0 + layerValue CycleQ2SegreGaussianTangentData.a1 * X 0 + smoothH (33:F109) := by
   simp only [
     layerValue, CycleQ2SegreGaussianTangentData.a0, CycleQ2SegreGaussianTangentData.a1, value,
@@ -1176,15 +1176,15 @@ def quotientValue (p : Towers) : PointQuotient :=
     (quotientVariables 0) (quotientVariables 1) p
 def quotientLayerValue (p : Layers) : PointQuotient :=
   evalLayers quotientCoeffHom quotientVariables (quotientVariables 1) p
- theorem map_value (p : Towers) : quotientMap (value p) = quotientValue p :=
+theorem map_value (p : Towers) : quotientMap (value p) = quotientValue p :=
   map_evalTowers coeffHom quotientMap X (X 4) (X 0) (X 1) p
- theorem map_layerValue (p : Layers) : quotientMap (layerValue p) = quotientLayerValue p :=
+theorem map_layerValue (p : Layers) : quotientMap (layerValue p) = quotientLayerValue p :=
   map_evalLayers coeffHom quotientMap X (X 1) p
- theorem quotient_h_zero : quotientMap (smoothH (33:F109)) = 0 := by
+theorem quotient_h_zero : quotientMap (smoothH (33:F109)) = 0 := by
   apply Ideal.Quotient.eq_zero_iff_mem.mpr
   apply Ideal.subset_span
   simp
- theorem quotient_g_zero : quotientMap (seedG (57 : F109)) = 0 := by
+theorem quotient_g_zero : quotientMap (seedG (57 : F109)) = 0 := by
   apply Ideal.Quotient.eq_zero_iff_mem.mpr
   apply Ideal.subset_span
   simp
@@ -1193,12 +1193,11 @@ theorem quotient_z_relation : (quotientVariables 0)^3 =
   have hh := congrArg quotientMap polynomial_z_relation
   simpa only [map_pow, map_add, map_mul, map_layerValue, quotient_h_zero, add_zero,
     quotientVariables] using hh
- theorem quotient_w_relation : (quotientVariables 4)^3 =
+theorem quotient_w_relation : (quotientVariables 4)^3 =
     quotientLayerValue CycleQ2SegreGaussianTangentData.b0 - (quotientVariables 0)^6 := by
   have hh := congrArg quotientMap polynomial_w_relation
   simpa only [map_pow, map_add, map_sub, map_layerValue, quotient_g_zero, add_zero,
     quotientVariables] using hh
-
 
 theorem pointIdeal_eq_equationsIdeal :
     pointIdeal = equationsIdeal (smoothH (33:F109)) (smoothF (57:F109) 33) := by
@@ -1274,7 +1273,7 @@ theorem cast_dot (W : WeightData) (i j : Fin 3) (s : Exponent) (p : Sparse) :
     · rw [ZMod.natCast_mod,Nat.cast_add,Nat.cast_mul,cast_gmod,ih]
       simp only [shift,List.map_cons,eval_cons,map_add,termValue_variables,functional_monomial]
 
- theorem cast_dot_product (W : WeightData) (i j : Fin 3) (s : Exponent) (p : Sparse) :
+theorem cast_dot_product (W : WeightData) (i j : Fin 3) (s : Exponent) (p : Sparse) :
     (dot W i j s p : F) = functional W i j
       (MvPolynomial.monomial (tupleExponent s) 1 *
         eval (MvPolynomial.C.comp CycleQ2IncidenceGaussianArithmetic.reduction)
@@ -1934,7 +1933,7 @@ theorem cast_entryDot (i j : Fin 3) (W : WeightData) (a b u v : ℕ) :
   · exact cast_entryDot21 W a b u v
   · exact cast_entryDot22 W a b u v
 
- theorem entryDot_zero_of_block_check (W : WeightData) (i j : Fin 3) (a b : ℕ)
+theorem entryDot_zero_of_block_check (W : WeightData) (i j : Fin 3) (a b : ℕ)
     (hc : checkEntryBlock W i j a b=true) (u v : ℕ) (hu : u<15) (hv : v<15)
     (ha : a+u+v+2*b≤14 ∧ (2*a+2*u+v)%3=0) : entryDot i j W a b u v=0 := by
   have h := List.all_eq_true.mp hc u (List.mem_range.mpr hu)
@@ -1942,7 +1941,7 @@ theorem cast_entryDot (i j : Fin 3) (W : WeightData) (a b u v : ℕ) :
   have ht : allowed14 a b u v=true := by exact decide_eq_true ha
   simpa only [ht,ite_true,beq_iff_eq] using h
 
- theorem entryDot_zero_of_check (W : WeightData) (i j : Fin 3)
+theorem entryDot_zero_of_check (W : WeightData) (i j : Fin 3)
     (hc : checkEntry W i j=true) (a b u v : ℕ) (ha : a<3) (hb : b<3)
     (hu : u<15) (hv : v<15)
     (hvld : a+u+v+2*b≤14 ∧ (2*a+2*u+v)%3=0) : entryDot i j W a b u v=0 := by

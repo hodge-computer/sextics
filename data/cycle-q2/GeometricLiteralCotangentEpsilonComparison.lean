@@ -164,7 +164,6 @@ theorem thickDifferential_epsilon (s : Finset Vertex) (hs : s.Nonempty) :
   affineChart_differential (B := ThickRing s) (Y := projectiveDeformation) (thickAffineMap s hs) totalGlobalCoefficient
     (thickAffine_coefficient s hs) totalEpsilon (nativeEpsilon s) (totalEpsilon_native s hs)
 
-
 /-- The native comparison carries the pulled-back global section to the
 original tensor-module inclusion evaluated at one. -/
 theorem nativeCotangentIso_epsilon (s : Finset Vertex) (hs : s.Nonempty) :

@@ -292,7 +292,6 @@ theorem untwistedOrbit_eq_zero (ζ : R) (hζ : ζ ^ 2 + ζ + 1 = 0)
 
 end LinearOrbit
 
-
 section ActualLocalization
 
 open MvPolynomial CycleQ2IncidenceNormalForm CycleQ2IncidenceEquations
@@ -337,7 +336,6 @@ theorem baseFactor_univ (ζ : R) (hζ : ζ ^ 3 = 1) :
       simp [baseFactor, baseScalars, Fin.prod_univ_succ]
     _ = ζ ^ 3 := by ring
     _ = 1 := hζ
-
 
 end ActualLocalization
 

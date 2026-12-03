@@ -29,7 +29,6 @@ namespace CycleQ2IncidenceMonomials
 
 open MvPolynomial
 
-
 abbrev RawIndex (d xBound wBound : ℕ) :=
   (Fin xBound × Fin wBound) × (Fin (d + 1) × Fin (d + 1))
 
@@ -238,7 +237,6 @@ namespace CycleQ2IncidenceUniversalChart
 
 open MvPolynomial CycleQ2IncidenceNormalForm CycleQ2IncidenceMonomials CycleQ2IncidenceEquations
 
-
 abbrev MatrixParameter := (Fin 3 × Fin 3) × StandardIndex 14
 abbrev ParameterIndex := FullInvariantIndex 3 ⊕ (FullInvariantIndex 6 ⊕ MatrixParameter)
 abbrev ParameterPolynomial (R : Type*) [CommRing R] := MvPolynomial ParameterIndex R
@@ -273,7 +271,6 @@ end CycleQ2IncidencePolynomialJacobianBinding
 namespace CycleQ2IncidenceBasepointOpen
 
 open MvPolynomial CycleQ2IncidenceNormalForm CycleQ2IncidenceMonomials CycleQ2IncidenceEquations CycleQ2IncidenceUniversalChart
-
 
 abbrev Coeff := ParameterPolynomial ℂ
 

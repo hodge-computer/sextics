@@ -76,7 +76,6 @@ def surfaceToAmbient (r θ : ℂ) : surface r θ ⟶ ambient :=
     surfaceToAmbient r θ ⁻¹ᵁ Proj.basicOpen AmbientGrade p =
       Proj.basicOpen (surfaceGrade r θ) (quotient r θ p) := rfl
 
-
 /-- Evaluation into a graded algebra preserves the declared variable weights. -/
 theorem eval₂_mem_grade {σ A : Type*} [DecidableEq σ] [CommRing A] [Algebra ℂ A]
     (𝒜 : ℕ → Submodule ℂ A) [GradedRing 𝒜] (w : σ → ℕ)
@@ -332,7 +331,6 @@ theorem curveRestriction_ker (r θ : ℂ) :
     intro p hp
     change ambientCurveMap r θ p=0
     exact CycleQ2ActualNormalCech.ambientCurveMap_kills r θ p hp
-
 
 section ChartKernel
 variable {A B : Type} [CommRing A] [CommRing B] [Algebra ℂ A] [Algebra ℂ B]

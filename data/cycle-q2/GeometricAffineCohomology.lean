@@ -1044,4 +1044,3 @@ theorem canonicalResidueCoordinate_eq_zero_iff (r : ℂ) (hr : r ^ 3 = 2)
 
 end CycleQ2GeometricProjectiveHOne
 end
-

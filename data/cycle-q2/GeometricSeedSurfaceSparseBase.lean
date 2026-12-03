@@ -223,5 +223,4 @@ theorem eval_combine {R : Type*} [CommRing R] (φ : GaussianInt →+* R)
 end CycleQ2SeedSurfaceBranchSparse
 end
 
-
 /- End of source-preserving extraction. -/

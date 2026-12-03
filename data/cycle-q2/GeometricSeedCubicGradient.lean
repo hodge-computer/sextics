@@ -116,7 +116,6 @@ theorem coordinate_power_identity (j : Fin 4) :
   · exact identity2 _ _ _ _ _ hi
   · exact identity3 _ _ _ _ _ hi
 
-
 theorem denominator_ne_zero (j : Fin 4) : (denominator j : ℂ) ≠ 0 := by
   fin_cases j <;> norm_num [denominator]
 

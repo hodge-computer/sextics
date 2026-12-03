@@ -82,7 +82,6 @@ theorem familyRing_finiteType_zero (r : ℂ) :
   letI := familyRing_finiteType_parameters r
   exact finiteType_over_zero (R := ParameterRing) (A := FamilyRing r) (familyGrade r)
 
-
 theorem family_toSpecZero_proper (r : ℂ) :
     IsProper (Proj.toSpecZero (familyGrade r)) := by
   letI := familyRing_finiteType_zero r

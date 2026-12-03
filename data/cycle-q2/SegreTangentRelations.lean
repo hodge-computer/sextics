@@ -58,7 +58,6 @@ theorem linearized_minors_of_cofactorDifferential_zero (M N : Matrix (Fin 3) (Fi
   simpa only [dual_snd_mul, dualMatrix, TrivSqZeroExt.fst_mk,
     TrivSqZeroExt.snd_mk] using hh
 
-
 theorem cofactorDifferential_factor_variation (a b v w : Fin 3 → A) :
     cofactorDifferential (fun i j ↦ a i * b j)
       (fun i j ↦ v i * b j + a i * w j) = 0 := by
@@ -144,7 +143,6 @@ section ActualSeed
 open MvPolynomial CycleQ2IncidenceNormalForm CycleQ2IncidenceEquations
 
 variable {R : Type*} [CommRing R]
-
 
 def seedQuotientMatrix (r ι : R) : Matrix (Fin 3) (Fin 3) (SeedRing r ι) :=
   (Ideal.Quotient.mk _).mapMatrix (rawSeedMatrix r)

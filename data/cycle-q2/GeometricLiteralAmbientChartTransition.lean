@@ -100,7 +100,6 @@ private theorem chartValue_toFamily (i : Fin 4) :
   rw [chartInclusion_toFamily, normalizedChartToFamily_away, ← Category.assoc, ← Spec.map_comp]
   rfl
 
-
 open CycleQ2LiteralAmbientFamilyOverlap
 
 private def pairValue (i : Fin 4) (k : Fin 3) :

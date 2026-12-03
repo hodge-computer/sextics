@@ -68,7 +68,6 @@ cardinality calculations use the ordinary kernel decision procedure.
 
 namespace CycleQ2IncidenceMonomials
 
-
 def coordinates {d xBound wBound : ℕ} (q : Index d xBound wBound) : Fin 5 → ℕ :=
   ![q.val.1.1.val, q.val.2.1.val, q.val.2.2.val,
     d - (q.val.1.1.val + q.val.2.1.val + q.val.2.2.val + 2 * q.val.1.2.val),
@@ -172,7 +171,6 @@ open scoped MonomialOrder
 namespace CycleQ2IncidenceNormalForm
 
 variable {σ R : Type*} [CommRing R]
-
 
 /-- Reduction preserves every grading for which the two defining equations
 are homogeneous.  Taking the grading monoid to be `ℕ × ZMod 3` preserves the
@@ -460,7 +458,6 @@ noncomputable def invariantIncidenceBasis [Nontrivial R]
 
 /-! ## Full-variable weighted order and invariant polynomial family -/
 
-
 def fullAuxiliaryWeight : FullExponent →+ ℕ where
   toFun e := 3 * e 0 + e 1 + e 2 + e 3 + 7 * e 4
   map_zero' := by simp
@@ -470,11 +467,6 @@ def fullAuxiliaryWeight : FullExponent →+ ℕ where
 
 noncomputable def fullAuxiliaryOrder : MonomialOrder (Fin 5) :=
   weightedOrder MonomialOrder.lex fullAuxiliaryWeight
-
-
-
-
-
 
 theorem normalizedFullCubic_leading_data [Nontrivial R] (c : FullCubicTailIndex → R) :
     fullAuxiliaryOrder.degree (normalizedFullCubic c) = Finsupp.single 0 3 ∧
@@ -541,7 +533,6 @@ theorem existsUnique_full_standard_representative [Nontrivial R]
       (normalizedFullCubic_leading_data hcoeff).2 (normalizedFullSextic_leading_data Fcoeff).2
       (full_coprime hcoeff Fcoeff)
 
-
 theorem normalizedFullCubic_homogeneous (c : FullCubicTailIndex → R) :
     (normalizedFullCubic c).IsWeightedHomogeneous fullGrading (3, 0) := by
   apply (weightedHomogeneousSubmodule R fullGrading (3, 0)).add_mem
@@ -561,20 +552,6 @@ theorem normalizedFullSextic_homogeneous (c : FullSexticTailIndex → R) :
   · apply (weightedHomogeneousSubmodule R fullGrading (6, 0)).sum_mem
     intro e _
     exact isWeightedHomogeneous_monomial fullGrading _ _ (fullGrading_of_invariant e.val)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /-- This applies directly over the localized universal coefficient ring: the
 inverted leading coefficients are units, and no inverse equations are asserted

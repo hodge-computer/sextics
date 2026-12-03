@@ -135,7 +135,6 @@ theorem chernDerivedClass_connecting_native :
   rw [← hc]
   exact hd
 
-
 theorem chernDerivedClass_connecting_eq_cup :
     chernDerivedClass.comp cotangentAdditiveShortExact.extClass rfl = sheafCupDerivedClass :=
   chernDerivedClass_connecting_native.trans sheafCupDerivedClass_eq_native.symm

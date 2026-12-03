@@ -50,7 +50,6 @@ private theorem linearValues_changed {R : Type*} [CommRing R] [Algebra ℂ R]
 
 variable {S U : Type*} [CommRing S] [Algebra ℂ S] [CommRing U] [Algebra ℂ U]
 
-
 /-- Apply the same coefficient homomorphism to both terms of a first-order value. -/
 def jetMap (h : S →ₐ[ℂ] U) : Jet S →ₐ[ℂ] Jet U where
   __ := dualMap h.toRingHom
@@ -446,7 +445,6 @@ theorem normalizedLift_map (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[
       rfl
   rw [hInv]
   rfl
-
 
 theorem mapLift_normalized (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[ℂ] S)
     (h : S →ₐ[ℂ] U) : mapLift h (normalizedLift i k g) = normalizedLift i k (h.comp g) :=

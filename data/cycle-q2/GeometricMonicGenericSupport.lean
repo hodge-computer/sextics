@@ -151,7 +151,6 @@ The induced open immersion lies in the scheme-theoretic pullback.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md. -/
 
-
 noncomputable section
 namespace CycleQ2MonicGenericAmbientChartBaseChange
 
@@ -257,7 +256,6 @@ contains a three-dimensional affine coordinate open.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md. -/
 
-
 noncomputable section
 namespace CycleQ2MonicGenericAmbientChart
 
@@ -357,7 +355,6 @@ nonzero coefficient polynomials, which preserves its function field.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 namespace CycleQ2MonicGenericAmbientDomain
@@ -493,7 +490,6 @@ so every point of the new base is in the closure of the pullback image.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 namespace CycleQ2DominantFlatBaseChange
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Set TopologicalSpace
@@ -549,7 +545,6 @@ graph because the coefficient function field is a flat localization.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -679,7 +674,6 @@ projection, so the closed image misses an open of that actual chart.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -896,7 +890,6 @@ on that closed image has zero derived stalk at this point.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2GenericGraphFunctionStalk
@@ -1075,8 +1068,6 @@ an exact Kähler basis on this actual nonempty affine open.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
-
 namespace CycleQ2NormalWeightedCotangent
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Polynomial
@@ -1168,8 +1159,6 @@ and then on fractions of coefficients.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 namespace CycleQ2NativeWeightedFieldAlgebra
 
@@ -1273,8 +1262,6 @@ monic coefficient field and identifies the latter with its fraction field.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
-
 namespace CycleQ2NativeNormalFunctionField
 
 open CycleQ2NormalWeightedCotangent CycleQ2NativeWeightedFieldAlgebra
@@ -1350,8 +1337,6 @@ principal open and allows any prescribed nonzero principal constraint.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 namespace CycleQ2NativeNormalResidue
 
@@ -1624,7 +1609,6 @@ end CycleQ2NativeFrameResidue
 #print axioms CycleQ2NativeFrameResidue.frameForm_realization
 #print axioms CycleQ2NativeFrameResidue.restrictClass_comp_frameClass
 
-
 end
 
 section
@@ -1641,8 +1625,6 @@ restricts to the original weighted residue at its function point.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 namespace CycleQ2NativeResidueOffGraph
 
@@ -1791,8 +1773,6 @@ field of the generic point on an integral chart.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
-
 namespace CycleQ2EtaleFrameDerivations
 
 open CycleQ2WeightedCoordinateExterior
@@ -1847,8 +1827,6 @@ extension.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 namespace CycleQ2AffineGenericEvaluation
 
@@ -1960,8 +1938,6 @@ relative coordinate derivations on the fraction field.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 namespace CycleQ2AffineRelativeTopSheaf
 
@@ -2088,8 +2064,6 @@ uses the exterior derivative in the actual universal field.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 namespace CycleQ2WeightedStalkExactness
 
@@ -2229,8 +2203,6 @@ rational primitive.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
-
 namespace CycleQ2WeightedDerivedStalkBridge
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
@@ -2344,7 +2316,6 @@ The same generators suffice over the original affine domain.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 namespace CycleQ2FiniteTypeNormalization
 
@@ -2559,7 +2530,6 @@ total ring of fractions, also when the affine scheme is reducible.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 namespace CycleQ2DenseOpenTotalFractions
 
 open AlgebraicGeometry CategoryTheory Opposite PrimeSpectrum TopologicalSpace
@@ -2685,7 +2655,6 @@ respects the original coordinate algebra.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 namespace CycleQ2DenseOpenAffineSections
 open CategoryTheory AlgebraicGeometry
 
@@ -2766,7 +2735,6 @@ The resulting model stays proper over the original normalized coefficient base.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 namespace CycleQ2LiteralIncidenceRelativeNormalization
 
@@ -2937,7 +2905,6 @@ the model surjects onto that base.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 namespace CycleQ2IncidenceIntegralComponent
 
 open CategoryTheory AlgebraicGeometry TopologicalSpace
@@ -3086,7 +3053,6 @@ native section ring used by scheme normalization is the affine fraction field.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 namespace CycleQ2GenericPointAffineSections
 
 open AlgebraicGeometry CategoryTheory TopologicalSpace
@@ -3183,8 +3149,6 @@ affine line. Smoothness then follows at every generalization of the point.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 open IsLocalRing Polynomial
 open scoped Polynomial
@@ -3342,7 +3306,6 @@ base field, and it is proper whenever the original curve is proper.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 namespace CycleQ2IntegralCurveNormalization
 
@@ -3504,7 +3467,6 @@ Pullback by this section recovers the original family on that open.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 namespace CycleQ2IntegralCurveNormalization
 
 open CategoryTheory AlgebraicGeometry TopologicalSpace CycleQ2GenericPointAffineSections
@@ -3586,7 +3548,6 @@ number of polynomial variables by the dimension of the smooth source.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 namespace CycleQ2CurveChartDimension
 
@@ -3725,7 +3686,6 @@ at most one. The generic fiber is nonempty for the marked time neighborhood.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 namespace CycleQ2LiteralIncidenceGenericModel
 
@@ -3872,7 +3832,6 @@ original time and fiber maps.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 namespace CycleQ2LiteralIncidenceGenericSmoothCurve
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace
@@ -3978,8 +3937,6 @@ the original embedded curves by a cartesian square.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 namespace CycleQ2GenericSmoothCurveGraph
 
@@ -4227,7 +4184,6 @@ partial since the corresponding radial coordinate is one.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 namespace CycleQ2GeometricHodgeThreefold
 
@@ -4291,7 +4247,6 @@ normalization agrees whenever two partial derivatives are units.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 namespace CycleQ2HodgeEulerContractionCharts
@@ -4485,7 +4440,6 @@ coefficients whose degree-zero classes lie in the homogeneous prime.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2ProjCoefficientPoint
@@ -4546,7 +4500,6 @@ hence remains invertible over the generic monic coefficient field.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -4649,7 +4602,6 @@ are standard smooth of relative dimension three.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -5164,7 +5116,6 @@ of an exact frame.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2FiniteExactAffineAtlas
@@ -5252,7 +5203,6 @@ original affine open and can be used as a distinguished vertex.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2AffineFrameBinding
@@ -5321,7 +5271,6 @@ Every nonempty finite intersection remains affine with an exact frame.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -5420,7 +5369,6 @@ with restrictions without a separate overlap hypothesis.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -5558,7 +5506,6 @@ of a form thus restrict as ordinary functions on the same opens.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2FramedAffineCoordinates
@@ -5662,7 +5609,6 @@ depend on the target open.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2SheafForLocalCoordinates
@@ -5726,7 +5672,6 @@ equivalence gives actual sheaves on the original scheme.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -5887,7 +5832,6 @@ to the function field recovers precisely the original weighted form.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2NativeWeightedDeRham
@@ -5983,7 +5927,6 @@ is the given ring map from the chart's coordinate ring.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -6095,7 +6038,6 @@ original weighted chart.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2ActualTopGerm
@@ -6199,7 +6141,6 @@ Evaluating at the original function field gives the protected exactness.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -6364,7 +6305,6 @@ has zero stalks on the open.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2OpenRestrictionSupport
@@ -6474,7 +6414,6 @@ class killed by the restriction map to the support complex.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -6601,7 +6540,6 @@ statement in the derived category, at each actual point of the open.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2DerivedSupportStalk
@@ -6690,7 +6628,6 @@ admits an injective replacement starting at the same lower degree.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2BoundedInjectiveSupport
@@ -6732,7 +6669,6 @@ of the original weighted vertex, it gives the protected primitive.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -6896,7 +6832,6 @@ lift uniquely to every framed affine subopen.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2NativeAffineCoefficientLifts
@@ -6983,7 +6918,6 @@ ordinary pullback from a threefold commutes with all differentials.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -7085,7 +7019,6 @@ forms back to the generic surface.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2RelativeSectionPullback
@@ -7157,7 +7090,6 @@ extends this complex to the actual surface.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -7514,7 +7446,6 @@ used in the actual relative de Rham complexes.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2RawRelativeForms
@@ -7616,7 +7547,6 @@ then to extend the result across the ambient scheme.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -7961,7 +7891,6 @@ applies to the original relative complexes.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -8860,7 +8789,6 @@ instance (U : X.Opens) : (inc f U).IsCoverDense (J.over U) := by
   rw [Sieve.overEquiv_iff]
   exact Presieve.in_coverByImage (inc f U) (Y := P) i
 
-
 end CycleQ2RankOneDenseOver
 
 end
@@ -9446,7 +9374,6 @@ finite trace at every closed point of the original chart.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2AffineFiniteCurveTrace
@@ -9579,7 +9506,6 @@ unramified hypothesis is imposed on the affine finite map.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2TraceRegularFiniteExtension
@@ -9635,7 +9561,6 @@ These comparison identities are independent of affine presentations.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -12373,7 +12298,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2GenericAffineKahlerLocalization
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -12606,7 +12530,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2GenericAffineKahlerSheaf
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -12721,7 +12644,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2RelativeOpenKahler
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite Module
@@ -12833,7 +12755,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2RankOneOpenRestriction
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -12929,7 +12850,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2RankOneRawComparison
 
@@ -13039,7 +12959,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2GenericAffineKahlerSections
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite TopCat
@@ -13135,7 +13054,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2RankOneAffineForms
 
@@ -13277,7 +13195,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2CurveTranscendentalCoordinate
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -13369,7 +13286,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2CurveTopologicalDimension
 
@@ -13463,7 +13379,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2NormalizedCurveValuations
 
@@ -13569,7 +13484,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2SmoothIntegralCurveDimension
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Algebra Module
@@ -13654,7 +13568,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2NormalizedCurveProjection
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace
@@ -13710,7 +13623,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2GenericGraphFiniteProjection
 
@@ -13838,7 +13750,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2CurveHypercohomologyClass
 
@@ -14005,7 +13916,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2GenericGraphTrace
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -14067,7 +13977,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2NativeTraceLinearity
 
@@ -14153,7 +14062,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2FreeOpenStalk
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite TopCat
@@ -14229,7 +14137,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2FreeOpenAtPoint
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite TopCat
@@ -14289,7 +14196,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2CechPointDiagram
 
@@ -14400,7 +14306,6 @@ set_option maxRecDepth 512
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option synthInstance.maxHeartbeats 2000
-
 
 namespace CycleQ2CechStalkEvaluation
 
@@ -14575,7 +14480,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2StalkwiseQuasiIso
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite TopCat
@@ -14637,7 +14541,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2CechFreeOpenResolution
 
@@ -14736,7 +14639,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2CechDerivedRoof
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace TopCat
@@ -14815,7 +14717,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2CurveOverlapLinearTrace
 
@@ -14913,7 +14814,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2TwoChartTraceComplex
 
@@ -15031,7 +14931,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2NativeCurveTraceComplex
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -15136,7 +15035,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2CurveTensorTrace
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
@@ -15191,7 +15089,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2CurveTensorDegree
 
@@ -15264,7 +15161,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2ProductCotangent
 
@@ -15429,8 +15325,6 @@ used by the logarithmic class.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
-
 namespace CycleQ2GysinGeneratorCovers
 
 open TopologicalSpace PrimeSpectrum
@@ -15531,7 +15425,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2DerivedOverlapClass
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian TopologicalSpace
@@ -15625,7 +15518,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2DerivedDoubleSupport
 
@@ -15722,7 +15614,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2DerivedSupportNaturality
 
@@ -15832,7 +15723,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2DerivedSupportAdditivity
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -15902,7 +15792,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2SupportedChartBoundary
 
@@ -15995,7 +15884,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2SupportedOpenRefinement
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
@@ -16079,7 +15967,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2EqualSupportRefinement
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -16124,7 +16011,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2NativeLogSupportClass
 
@@ -16266,7 +16152,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2PrincipalLogSupportClass
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -16387,7 +16272,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2PrincipalLogRestriction
 
 open CategoryTheory AlgebraicGeometry Opposite
@@ -16445,7 +16329,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2NativeShearCorrection
 
@@ -16560,7 +16443,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2PrincipalShearInvariant
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -16664,7 +16546,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2ProductAffineOpen
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -16674,7 +16555,6 @@ open CycleQ2SmoothRelativeFrames (sectionCoefficients)
 variable {k : Type} [Field k] {C X : Scheme.{0}}
   (p : C ⟶ Spec (CommRingCat.of k)) (q : X ⟶ Spec (CommRingCat.of k))
   {U : C.Opens} {V : X.Opens}
-
 
 abbrev productOpen (U : C.Opens) (V : X.Opens) : (pullback p q).Opens :=
   (pullback.fst p q) ⁻¹ᵁ U ⊓ (pullback.snd p q) ⁻¹ᵁ V
@@ -16789,7 +16669,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2ProductOpenRestrictions
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -16873,7 +16752,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2ProductSectionRings
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -16925,7 +16803,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2ProductCoefficients
 
@@ -17001,8 +16878,6 @@ generator as the first argument.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 namespace CycleQ2RankOneExteriorSplit
 
@@ -17089,8 +16964,6 @@ same free rank-one axis.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 namespace CycleQ2RankOneExteriorEquiv
 
@@ -17241,7 +17114,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2ProductExteriorComponents
 
 open Algebra KaehlerDifferential Module
@@ -17330,7 +17202,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2ProductOpenForms
 
@@ -17454,8 +17325,6 @@ in every degree. It gives the scalar Leibniz rule on all forms.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
-
 namespace CycleQ2ArbitraryFrameDifferential
 
 open Module KaehlerDifferential
@@ -17540,8 +17409,6 @@ has zero derivative even when the coordinates are listed out of order.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 namespace CycleQ2FrameExteriorIdentities
 
@@ -17649,8 +17516,6 @@ full square on the actual exterior powers of the cotangent module.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
-
 namespace CycleQ2ExactFrameComplex
 
 open Module KaehlerDifferential
@@ -17734,8 +17599,6 @@ of the chosen exact cotangent frame.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
-
 namespace CycleQ2FrameCanonicalDifferential
 
 open Module KaehlerDifferential
@@ -17808,7 +17671,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option backward.isDefEq.respectTransparency false
-
 
 namespace CycleQ2FrameDifferentialNaturality
 
@@ -17899,7 +17761,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2ProductExactFrame
 
 open Algebra KaehlerDifferential Module
@@ -17988,7 +17849,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2IntrinsicFramedAffineSite
 
@@ -18115,7 +17975,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2IntrinsicFramedAffineCoordinates
 
 open CategoryTheory AlgebraicGeometry TopologicalSpace Opposite Module
@@ -18199,7 +18058,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2IntrinsicDeRhamSheaves
 
@@ -18313,7 +18171,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2ProductFramedOpen
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -18390,7 +18247,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2ProductAffineComplex
 
@@ -18498,7 +18354,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2DerivedSupportSwap
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
@@ -18603,7 +18458,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2PrincipalSwapInvariant
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -18693,7 +18547,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2IntrinsicLogSupportClass
 
@@ -18861,7 +18714,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2SupportedForget
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -18917,7 +18769,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2IntrinsicPrincipalScale
 
@@ -19070,7 +18921,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 
-
 namespace CycleQ2IntrinsicClosedGeneratorCorrection
 
 open KaehlerDifferential Module
@@ -19202,7 +19052,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2IntrinsicNativeShearCorrection
 
 open CategoryTheory AlgebraicGeometry TopologicalSpace Opposite
@@ -19316,7 +19165,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2IntrinsicPrincipalShearInvariant
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -19420,7 +19268,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2IntrinsicPrincipalSwapInvariant
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -19511,7 +19358,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2RelativeOpenSupport
 
@@ -19605,7 +19451,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2RelativeSupportRefinement
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian TopologicalSpace
@@ -19694,7 +19539,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2LocalPrincipalGysin
 
@@ -19786,7 +19630,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 
-
 namespace CycleQ2ProductCechCover
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace
@@ -19853,7 +19696,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2ProductDifferentialSigns
 
@@ -19964,7 +19806,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2ExteriorBaseChange
 
 open TensorProduct Module
@@ -20022,7 +19863,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2TensorModuleBaseChange
 
@@ -20085,7 +19925,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2HorizontalTensorForms
 
@@ -20212,7 +20051,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2TensorComponentPullback
 
 open Algebra KaehlerDifferential Module
@@ -20313,8 +20151,6 @@ the mixed inclusion.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
-
 namespace CycleQ2ExteriorFrontNaturality
 
 open CycleQ2ArbitraryFrameDifferential (front front_wedge)
@@ -20372,7 +20208,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2AffineKunnethComponents
 
@@ -20475,7 +20310,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2ProductDegreeZero
 
 open Algebra KaehlerDifferential Module TensorProduct
@@ -20556,9 +20390,7 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2AffineKunnethDifferential
-
 
 open Algebra KaehlerDifferential Module TensorProduct
 open scoped TensorProduct KaehlerDifferential
@@ -20710,7 +20542,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2AffineKunnethComplex
 
 open CategoryTheory Algebra KaehlerDifferential Module
@@ -20807,7 +20638,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-
 namespace CycleQ2IntrinsicChartSections
 
 open CategoryTheory AlgebraicGeometry TopologicalSpace Opposite
@@ -20855,7 +20685,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-
 
 namespace CycleQ2LiteralProductTensorChart
 

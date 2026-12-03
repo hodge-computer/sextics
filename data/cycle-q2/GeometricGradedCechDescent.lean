@@ -35,7 +35,6 @@ it yet prove the weight support of its actual rank-nine Laurent coordinates.
 Those are separate comparisons, not premises of the results proved here.
 -/
 
-
 set_option autoImplicit false
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
@@ -255,7 +254,6 @@ theorem degreeZeroEnd_naturality (hf : f ∈ 𝒜 d) (hg : g ∈ 𝒜 e)
 
 end CycleQ2GradedLocalizationProjection
 
-
 set_option autoImplicit false
 set_option Elab.async false
 noncomputable section
@@ -343,7 +341,6 @@ theorem scalarEquiv_natural {a b a' b' : A}
 end CycleQ2MixedScalarLocalization
 
 #print axioms CycleQ2MixedScalarLocalization.scalarEquiv_natural
-
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -585,7 +582,6 @@ end CycleQ2GradedCechProjection
 #print axioms CycleQ2GradedLocalizationProjection.degreeZeroEnd_naturality
 #print axioms CycleQ2GradedCechProjection.literalCartier_projection_fixed
 
-
 set_option autoImplicit false
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
@@ -676,7 +672,6 @@ theorem moduleProjection_natural
 end ScalarModules
 
 end CycleQ2GradedCechProjection
-
 
 namespace CycleQ2GradedCechProjection
 
@@ -787,7 +782,6 @@ theorem scalarTensorMorphism_projection (s : Finset (Fin 4)) (z : ModuleAt A a s
 
 end CycleQ2GradedCechProjection
 
-
 namespace CycleQ2GradedCechProjection
 
 open scoped TensorProduct
@@ -896,7 +890,6 @@ theorem removeRightEmpty_projection {b : A} {db : ℕ} (hb : b ∈ 𝒜 db)
 
 end CycleQ2GradedCechProjection
 
-
 namespace CycleQ2GradedCechProjection
 
 open scoped TensorProduct
@@ -988,7 +981,6 @@ theorem principalSecondDescent_project
     exact φ.map_secondDescent hmiddle
 
 end CycleQ2GradedCechProjection
-
 
 namespace CycleQ2GradedCechProjection
 
@@ -1360,7 +1352,6 @@ structure-map component. Passing this algebra to the global intrinsic
 Hom sheaves and identifying its derived connecting map are further steps.
 -/
 
-
 section DegreeZeroIdealCore
 
 set_option autoImplicit false
@@ -1556,10 +1547,8 @@ end CycleQ2ProjectiveCartierIdeal
 #print axioms CycleQ2GradedLocalizationProjection.normalizedElement_regular
 #print axioms CycleQ2ProjectiveCartierIdeal.curveChartKernel_eq_comap
 
-
 end
 end DegreeZeroIdealCore
-
 
 section ActualProjectiveIdealCharts
 
@@ -2750,7 +2739,6 @@ end CycleQ2GeometricIntrinsicCartierSequence
 
 end -- component noncomputable section
 end LiteralCartierShortExactness
-
 
 section CheckedProjectiveInverseIdealV5
 

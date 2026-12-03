@@ -57,7 +57,6 @@ theorem regular_injective_on_pivot {W : Surface.Opens} (t : Fin 3 → ℂ)
   apply curveEquation_regular_on_pivot t ht f.chart W f.within f.pivot f.pivotUnit f.pivot_eq
   exact (e.map_smul u x).symm.trans ((congrArg e hh).trans (e.map_smul u y))
 
-
 open CycleQ2LiteralMovingResiduePole (PoleForms)
 open CycleQ2GeometricModuleLocalIso (addSheaf)
 open CycleQ2SeedSectionInvertible (pivotOpen pivotFrameData exists_pivotOpen_at)

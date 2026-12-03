@@ -311,7 +311,6 @@ def surfaceConormalBasisOnSecondOpen (r θ : ℂ)
 
 end SecondChart
 
-
 end CycleQ2GenuineNormalConnecting
 
 #print axioms CycleQ2GenuineNormalConnecting.surfaceConormalBasisOnSecondOpen
@@ -384,7 +383,6 @@ theorem boundary_of_unrestricted_witness (r θ : ℂ) (p : Poly)
   apply Ideal.mem_span_pair.mpr
   exact ⟨homogeneousComponent (D - 2) u, homogeneousComponent (D - 3) v, hh⟩
 
-
 /-- The actual nonzero trace excludes arbitrary polynomial boundary
 coefficients once denominators have been cleared. -/
 theorem no_unrestricted_boundary (r θ : ℂ) (hr : r ≠ 0)
@@ -421,8 +419,6 @@ set_option autoImplicit false
 set_option maxHeartbeats 500000
 set_option backward.isDefEq.respectTransparency false
 
-
-
 #print axioms CycleQ2SeedTwoOpenCover.relevant_prime_cover
 #print axioms CycleQ2SeedTwoOpenCover.weighted_relevant_prime_cover
 end
@@ -439,8 +435,6 @@ open MvPolynomial
 open scoped BigOperators TensorProduct MonomialOrder
 set_option maxHeartbeats 1500000
 set_option backward.isDefEq.respectTransparency false
-
-
 
 #print axioms CycleQ2MonicRegular.pair_relation_coefficients
 #print axioms CycleQ2MonicRegular.triple_relation_coefficients
@@ -677,8 +671,6 @@ open scoped TensorProduct
 set_option autoImplicit false
 set_option maxHeartbeats 700000
 set_option backward.isDefEq.respectTransparency false
-
-
 
 #print axioms CycleQ2NormalRestriction.naturalNormalMap_restriction
 #print axioms CycleQ2NormalRestriction.firstKernelEquiv

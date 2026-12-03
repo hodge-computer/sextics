@@ -212,7 +212,6 @@ end CycleQ2AffineChart
 end
 end
 
-
 /- Component: euler_lift/AffineHomogeneousClearing.lean -/
 section
 /-!
@@ -375,7 +374,6 @@ end CycleQ2AffineClearing
 end
 end
 
-
 /- Component: euler_lift/AffineHypersurfaceGeometry.lean -/
 section
 /-! Exact algebraic geometry of the protected X0=1 chart. -/
@@ -482,7 +480,6 @@ end CycleQ2AffineGeometry
 #print axioms CycleQ2AffineGeometry.affine_normal_legal
 end
 end
-
 
 /- Component: euler_lift/AffineCertificate.lean -/
 section
@@ -678,7 +675,6 @@ end CycleQ2AffineCertificate
 end
 end
 
-
 /- Component: pole_reduction/AffineHypersurfaceDerivations.lean -/
 section
 /-!
@@ -812,7 +808,6 @@ end CycleQ2AffineHypersurface
 #print axioms CycleQ2AffineHypersurface.affineTangents_commute
 end
 end
-
 
 /- Component: pole_reduction/AffineRegularResidue.lean -/
 section
@@ -997,7 +992,6 @@ theorem residue_eq_zero_iff_regular_div_F (z : RegularAtF) :
       ((z : RatFun) / polynomialMap 4 affineF)
     field_simp
 
-
 open CycleQ2ActualResidueClosure
 
 local instance rationalFunctionIntAlgebra : Algebra ℤ RatFun := Ring.toIntAlgebra _
@@ -1074,7 +1068,6 @@ theorem residue_regularTangent (j : Fin 4) (z : RegularAtF) :
   apply mul_left_cancel₀ (legal_affineMap_ne_zero T hFT)
   linear_combination h₁ - h₂
 
-
 /-- Every element of the actual affine chart function field lifts to an actual
 ambient fraction regular along affineF. The chart construction supplies
 the projective interpretation independently of any grading of this lift. -/
@@ -1117,7 +1110,6 @@ end CycleQ2AffineResidue
 #print axioms CycleQ2AffineResidue.residue_liftResidue
 end
 end
-
 
 /- Component: pole_reduction/AffineResidueClosure.lean -/
 section
@@ -1316,7 +1308,6 @@ end CycleQ2AffineResidueClosure
 #print axioms CycleQ2AffineResidueClosure.protected_certificate_of_affine_residue_primitive
 end
 end
-
 
 /- Component: continuation_2/AffineKaehler.lean -/
 section
@@ -1518,7 +1509,6 @@ end CycleQ2AffineDifferentials
 #print axioms CycleQ2AffineDifferentials.coordinateBasis_repr_d
 end
 end
-
 
 /- Component: continuation_2/AffineExterior.lean -/
 section
@@ -1765,7 +1755,6 @@ end CycleQ2AffineExterior
 #print axioms CycleQ2AffineExterior.exteriorD3_unique
 end
 end
-
 
 /- Component: continuation_2/AffineExactnessCriterion.lean -/
 section

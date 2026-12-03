@@ -92,5 +92,4 @@ end CycleQ2SeedCoordinateCover
 end
 end
 
-
 /- End of source-preserving extraction. -/

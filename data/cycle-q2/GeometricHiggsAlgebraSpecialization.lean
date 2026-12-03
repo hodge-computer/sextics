@@ -26,7 +26,6 @@ closed field.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2HiggsMatrixAlgebra
@@ -80,7 +79,6 @@ coordinate columns cuts out a principal open where generation persists.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 namespace CycleQ2HiggsAlgebraOpen
@@ -179,7 +177,6 @@ resulting endomorphisms.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 namespace CycleQ2HiggsNormalizedPair

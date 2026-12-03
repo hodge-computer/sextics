@@ -36,7 +36,6 @@ variable {R U C : Type} [CommRing R] [CommRing U] [CommRing C]
 private abbrev inclusion (R U : Type) [CommRing R] [CommRing U] [Algebra ℂ R] [Algebra ℂ U]
     [Algebra R U] [IsScalarTower ℂ R U] := IsScalarTower.toAlgHom ℂ R U
 
-
 open CycleQ2ThreefoldMixedWedge CycleQ2EtaleExteriorMapBinding
 
 /-- Both tangent slots may be restricted along the same source map before contraction. -/

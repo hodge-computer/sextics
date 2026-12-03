@@ -164,7 +164,6 @@ theorem numeratorToResidue_injective : Function.Injective (numeratorToResidue t 
   rw [Submodule.Quotient.mk_eq_zero, ← he]
   exact Submodule.smul_mem_smul (Ideal.subset_span (Set.mem_singleton _)) Submodule.mem_top
 
-
 end MovingCokernel
 section Surface
 

@@ -300,7 +300,6 @@ end
 
 end
 
-
 section
 
 /-!
@@ -792,7 +791,6 @@ end
 
 end
 
-
 section
 
 /-!
@@ -1127,7 +1125,6 @@ end
 
 end
 
-
 section
 
 /-!
@@ -1293,7 +1290,6 @@ end
 
 end
 
-
 section
 
 set_option autoImplicit false
@@ -1398,7 +1394,6 @@ end CycleQ2ProjectiveCartierIntersections
 end
 
 end
-
 
 section
 
@@ -1599,7 +1594,6 @@ end
 
 end
 
-
 section
 
 /-! The canonical quotient comparison carries the actual literal projective
@@ -1657,7 +1651,6 @@ end
 
 end
 
-
 section
 
 /-!
@@ -1711,7 +1704,6 @@ end CycleQ2CartierCechClass
 end
 
 end
-
 
 section
 
@@ -1888,7 +1880,6 @@ end
 
 end
 
-
 section
 
 set_option autoImplicit false
@@ -1997,7 +1988,6 @@ end CycleQ2ProjectiveClosedImmersion
 end
 
 end
-
 
 section
 

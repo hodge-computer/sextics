@@ -172,4 +172,3 @@ end
 #print axioms CycleQ2IncidenceChartMinor.surfaceMinor_homogeneous
 #print axioms CycleQ2IncidenceChartMinor.dehomogenizedRetraction_section
 #print axioms CycleQ2IncidenceChartMinor.dehomogenizedSection_normalizedMinor
-

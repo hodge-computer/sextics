@@ -2359,7 +2359,6 @@ def cubic2_3 : Towers :=
 end CycleQ2SegreModularCubicData
 end
 
-
 /- End of continuation partition. -/
 
 /- Component: continuation_3/SegreModularCubicData2.lean -/
@@ -5039,6 +5038,5 @@ def cubic2_8 : Towers :=
 
 end CycleQ2SegreModularCubicData
 end
-
 
 /- End of continuation partition. -/

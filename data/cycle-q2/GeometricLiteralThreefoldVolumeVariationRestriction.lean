@@ -286,7 +286,6 @@ theorem jetDifference_equation {K A : Type} [CommRing K] [CommRing A] [Algebra K
   rw [Finset.sum_sub_distrib, chain l hl, chain r hr, h₁, h₂]
   abel
 
-
 private theorem normalizedCoordinates_reduction {A : Type} [CommRing A] (i : Fin 4) (k : Fin 3)
     (v : Option (Fin 3) → DualNumber A) (t : A) (a : Option (Fin 3)) :
     (normalizedCoordinates i k v t a).fst =

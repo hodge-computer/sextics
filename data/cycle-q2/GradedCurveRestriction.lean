@@ -972,7 +972,7 @@ theorem localComponent_one_eq (s : Side) (r ι : ℂ) (t : Finset (Fin 3)) :
   simpa only [localComponent,map_one (localScalar r ι t),
     map_one (algebraMap (SeedRing r ι) (SeedLocal ℂ r ι t))] using h.symm
 
- theorem homogeneous_mem_linkage_iff_restriction_zero (s : Side) (r ι : ℂ)
+theorem homogeneous_mem_linkage_iff_restriction_zero (s : Side) (r ι : ℂ)
     (hr : r≠0) (hι : ι≠0) (hι1 : ι≠1) (t : Finset (Fin 3)) (ht : t.Nonempty)
     (q : SeedLocal ℂ r ι t) (g : LaurentGrade)
     (hq : ∀ ab, HasGrade ab g (localizedCoordinates ℂ r ι t q ab)) :

@@ -264,7 +264,6 @@ Jacobian ideal removes the latter columns.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 namespace CycleQ2HiggsJacobianFrames
 
@@ -375,7 +374,6 @@ Jacobian frames. The lower label retains its complementary socle exponent.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 namespace CycleQ2GeometricHiggsGradedIndices

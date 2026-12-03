@@ -206,7 +206,6 @@ theorem tangentFinrank_of_smoothNeighborhood (T : Type u) [CommRing T] [Algebra 
   apply fiberKaehlerFinrank
   exact (HasRingHomProperty.Spec_iff (P := @SmoothOfRelativeDimension 1)).mp h
 
-
 private theorem exists_minor_of_tangentFinrank {ι : Type*} [Fintype ι]
     (P : Algebra.Presentation R S ι (Fin 3)) (hι : Fintype.card ι = 4)
     (h : Module.finrank K (Derivation R S K) = 1) :

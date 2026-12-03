@@ -221,7 +221,6 @@ theorem pole_residue_eq_cubic :
     (poleMultiplication σ ≫ canonicalResidue).val g f).symm.trans ?_
   refine Eq.trans ?_ (PresheafOfModules.naturality_apply
     (inverseIdealReduction immersion ≫ normalContraction p).val g f)
-
   cases a with
   | none =>
       haveI := target_empty_of_le

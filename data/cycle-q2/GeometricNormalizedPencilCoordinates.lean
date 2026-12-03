@@ -293,7 +293,6 @@ theorem deriv_coefficientField (d : Direction) (j : Fin 3) (a : coefficientField
     relativeDerivation d j (a : RF) = 0 :=
   CycleQ2GenericWeightedChainRule.adjoin_parameters_constant _ _ _ (relative_tau d j) (relative_lambda d j) a
 
-
 @[simp] theorem deriv_leading (d : Direction) (j : Fin 3) (c : ParameterIndex → ℂ) :
     relativeDerivation d j (coefficientPoint d c fullSexticLeadingIndex) = 0 :=
   deriv_coefficientField d j (leading d c)

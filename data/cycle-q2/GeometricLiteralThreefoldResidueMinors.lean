@@ -171,7 +171,6 @@ theorem residue_natural (i : Fin 4) (f : T i →ₐ[ℂ] S) (g : S →ₐ[ℂ] S
 def patchResidue (i j : Fin 4) := residue i (IsScalarTower.toAlgHom ℂ (T i) (Patch i j)) j
   (IsLocalization.Away.algebraMap_isUnit (S := Patch i j) (gradient i j))
 
-
 /-- The normalized choice is independent of the chosen invertible partial. -/
 theorem residue_eq (i : Fin 4) (f : T i →ₐ[ℂ] S) (j k : Fin 4)
     (hj : IsUnit (f (gradient i j))) (hk : IsUnit (f (gradient i k))) :

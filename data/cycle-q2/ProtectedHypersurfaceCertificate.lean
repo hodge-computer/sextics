@@ -151,7 +151,6 @@ end CycleQ2ExactNonsingular
 end
 end
 
-
 /- Component: geometry/ExactTargetIrreducible.lean -/
 section
 /-!
@@ -259,7 +258,6 @@ theorem protected_F_quotient_isDomain :
 end CycleQ2ExactIrreducible
 end
 end
-
 
 /- Component: algebra/FiniteAveraging.lean -/
 section
@@ -515,7 +513,6 @@ end HodgeComputer
 #print axioms HodgeComputer.Verify.uniformAverage
 end
 end
-
 
 /- Component: bridge/LocalizedCertificate.lean -/
 section
@@ -847,7 +844,6 @@ end CycleQ2Bridge
 end
 end
 
-
 /- Component: support_choice/ProjectiveSupportEquation.lean -/
 section
 /-!
@@ -1043,7 +1039,6 @@ theorem protected_relative_support_has_legal_square
   intro x hx
   exact hcover ⟨x, hx, rfl⟩
 
-
 /-- The homogeneous prime ideal `(F)` is an actual generic point of the
 projective hypersurface. The degree assumption excludes the irrelevant ideal.
 Its singleton closure gives irreducibility of the actual projective zero set. -/
@@ -1133,7 +1128,6 @@ end CycleQ2SupportEquation
 #print axioms CycleQ2SupportEquation.protected_finite_supports_have_legal_square
 end
 end
-
 
 namespace CycleQ2FormalInputs
 

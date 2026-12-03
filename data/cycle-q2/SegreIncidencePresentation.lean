@@ -25,7 +25,6 @@ open MvPolynomial CycleQ2IncidenceNormalForm CycleQ2IncidenceMonomials
 
 variable {R : Type*} [CommRing R]
 
-
 private lemma regrade {p : Poly R} {a b : Grade} (hp : HG p a) (h : a = b) : HG p b := h ▸ hp
 
 def standardExponent {d : ℕ} (q : StandardIndex d) : FullExponent :=
@@ -311,8 +310,6 @@ incidence chart contains the additional term `x0^3`; the raw matrix itself is
 exactly the published raw matrix.
 -/
 
-
-
 private def wOnly : Fin 5 → ℕ := fun i ↦ if i = 4 then 1 else 0
 
 private theorem wOnly_X (i : Fin 5) (hi : i ≠ 4) :
@@ -335,10 +332,6 @@ private theorem smoothA_no_w :
 private theorem wOnly_leading_ne :
     Finsupp.weight wOnly (Finsupp.single 4 3) ≠ 0 := by
   simp [Finsupp.weight_single, wOnly]
-
-
-
-
 
 /-- The literal cofactor factorization supplies the actual seed incidence,
 without a numerical rank hypothesis or an assumed minor value. -/
@@ -585,16 +578,7 @@ namespace CycleQ2IncidenceUniversalChart
 open MvPolynomial CycleQ2IncidenceNormalForm CycleQ2IncidenceMonomials
   CycleQ2IncidenceEquations
 
-
-
-
-
-
 variable (R : Type*) [CommRing R] [IsDomain R]
-
-
-
-
 
 def equations (r : R) : EquationIndex → ParameterRing R :=
   incidenceEquations (cubicCoefficient R) (sexticCoefficient R)
@@ -604,13 +588,6 @@ def equations (r : R) : EquationIndex → ParameterRing R :=
 section Specialization
 
 variable {R} {S : Type*} [CommRing S] [Algebra R S]
-
-
-
-
-
-
-
 
 theorem specialization_equations [Nontrivial S]
     (hcoeff : FullInvariantIndex 3 → S) (Fcoeff : FullInvariantIndex 6 → S)
@@ -641,7 +618,6 @@ theorem specialization_equations [Nontrivial S]
   simpa only [hh, hF, hδ, hr] using hm
 
 end Specialization
-
 
 theorem seedSpecialization_equations (r ι : R) (q : EquationIndex) :
     seedSpecialization R r ι (equations R r q) = 0 := by

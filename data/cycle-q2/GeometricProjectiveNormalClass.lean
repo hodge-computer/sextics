@@ -245,7 +245,6 @@ theorem cubicMorphism_overlap (r θ : ℂ) (hr : r ≠ 0) (σ : Poly)
       normalOverlapFrame r θ s • z)
     (firstDegreeOneSectionsEquiv_restriction r θ (firstCubicImage r θ σ hσ)))
 
-
 /-- The first coordinate of a degree-minus-two overlap normal section.
 The numerator has degree eight and the denominator has degree eight. -/
 def normalOverlapCoordinate (r θ : ℂ) (p : Poly) (hp : p.IsHomogeneous 6) :
@@ -383,7 +382,6 @@ theorem literalNormalClass_ne_zero : literalNormalClass ≠ 0 := by
 #print axioms cubicH1Map_normalClass
 #print axioms selectedCubicPairing_literalNormalClass
 #print axioms literalNormalClass_ne_zero
-
 
 /-! ## Intrinsic relative-normal frames -/
 
@@ -602,7 +600,6 @@ theorem literal_overlapRelativeNormal :
 #print axioms normalOverlapSection_relative
 #print axioms literal_overlapRelativeNormal
 
-
 /-- Canonical tensor-Hom restrictions, transported through the proved
 relative-conormal comparisons. -/
 def firstRelativeRestriction (r θ : ℂ) (ν : RelativeNormal r θ (FirstOpen r θ)) :
@@ -741,7 +738,6 @@ theorem secondRelativeFrame_restriction (r θ : ℂ) (a : SecondProjectiveRing r
 #print axioms secondRelativeRestriction_equation
 #print axioms firstRelativeFrame_restriction
 #print axioms secondRelativeFrame_restriction
-
 
 /-! ## The same seven cubic tests on a genuine normal-frame H¹ class -/
 

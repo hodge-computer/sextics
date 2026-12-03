@@ -256,4 +256,3 @@ end
 #print axioms CycleQ2IncidenceChartSeedFiber.chartIdeal_seed
 #print axioms CycleQ2IncidenceChartSeedFiber.seedChartFiberEquiv
 #print axioms CycleQ2IncidenceChartSeedFiber.seedChartFiberEquiv_normal
-

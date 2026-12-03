@@ -271,7 +271,6 @@ theorem signed_pullback_subopen (s : Finset Vertex) (hs : s.Nonempty) (u w : Ver
 end CycleQ2LiteralThreefoldCubicPullback
 end
 
-
 #print axioms CycleQ2LiteralThreefoldCubicPullback.pull_contractedValue
 
 #print axioms CycleQ2LiteralThreefoldCubicPullback.signed_pullback

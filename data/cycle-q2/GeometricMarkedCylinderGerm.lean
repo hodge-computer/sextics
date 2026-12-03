@@ -96,7 +96,6 @@ private theorem seed_chart_smooth (hi : AlgebraicIndependent ℚ t) :
   rw [Category.assoc, CycleQ2SpecializedCurveCoordinateChart.specializedCoordinateAffineChart_overBase] at hc
   exact hc
 
-
 private theorem thick_chart_nonempty (hi : AlgebraicIndependent ℚ t)
     (hne : seedChartMap t i (tangentL i) ≠ 0) :
     Nonempty (PrimeSpectrum (Localization.Away (toFamily t i (detector i)))) := by

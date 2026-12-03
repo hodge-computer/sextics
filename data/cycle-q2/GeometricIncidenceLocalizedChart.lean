@@ -220,4 +220,3 @@ end
 #print axioms CycleQ2IncidenceLocalizedChart.chartToDouble_minor_isUnit
 #print axioms CycleQ2IncidenceLocalizedChart.localizedRetraction_comp_section
 #print axioms CycleQ2IncidenceLocalizedChart.localizedRetraction_section
-

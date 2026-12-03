@@ -136,7 +136,6 @@ theorem simplePoleRepresentative_eq_fraction (r θ : ℂ) (p : Poly) :
       ScalarCech r θ) = _
   rw [simplePoleClass_apply, simplePoleRepresentative_eq_fraction]
 
-
 theorem pairedDegreeOneClass_toScalar (r θ : ℂ) (v : Fin 9 → ℂ) :
     degreeOneCechToScalar r θ (pairedDegreeOneClass r θ v) =
       (Submodule.Quotient.mk (pairedNormalOverlap r θ (cubicDeformation v)) :

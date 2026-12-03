@@ -223,6 +223,5 @@ def overlapProjectiveSectionsIso (r θ : ℂ) :
   Proj.basicOpenIsoAway (curveGrade r θ) (curveG1 r θ * curveG2 r θ)
     (curveG12_mem_grade r θ) (by decide)
 
-
 end CycleQ2GeometricProjectiveCurve
 end

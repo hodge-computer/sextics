@@ -600,10 +600,8 @@ set_option maxHeartbeats 2000000
 set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
-
 #print axioms CycleQ2SeedCechThreeOpen.nineSummand_kernel
 end
 end
-
 
 /- Source component moved verbatim to Proposal.GeometricSeedCoordinateCover. -/

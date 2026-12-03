@@ -45,7 +45,6 @@ attribute [local instance] CycleQ2LiteralProjectiveIntersectionKernel.nativeRedu
   CycleQ2LiteralProjectiveIntersectionComplex.closedComplexModule
   CycleQ2LiteralProjectiveIntersectionComplex.complexReductionTower
 
-
 /-- On every native form, the change of the two chart lifts is the epsilon inclusion
 of the actual surface tangent evaluation. -/
 theorem nativeSection_change (s : Finset Vertex) (hs : s.Nonempty) (u v : Vertex)
@@ -57,7 +56,6 @@ theorem nativeSection_change (s : Finset Vertex) (hs : s.Nonempty) (u v : Vertex
   have h := congrArg (nativeTensorToSheaf s hs) (nativeCotangentSplitting_change s u v hu hv ω)
   rw [map_sub, nativeTensorToSheaf_epsilon] at h
   exact h.trans (congrArg (epsilonInclusion.val.app _) (nativeTangent_on_form s hs _ ω).symm)
-
 
 variable (s : Finset Vertex) (hs : s.Nonempty) (a : Fin 4) (ha : Admissible s a)
 private abbrev LiftHom := LocalLinearHom Surface.sheaf originalDifferentialSheaf restrictedCotangentSheaf
@@ -80,7 +78,6 @@ private theorem tensorToSheaf_smul (c : ClosedRing s) (x : NativeCotangent s) :
       have ht := TensorProduct.smul_tmul' (R := ThickRing s) c b e
       exact (congrArg (nativeTensorToSheaf s hs) ht).trans <| by
         rw [nativeTensorToSheaf_tmul_D, nativeTensorToSheaf_tmul_D, smul_eq_mul, map_mul, smul_smul]
-
 
 private abbrev Form (s : Finset Vertex) := KaehlerDifferential ℂ (ClosedRing s)
 private abbrev Target (s : Finset Vertex) := restrictedCotangentSheaf.val.obj (op (closedOpen s))

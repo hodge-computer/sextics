@@ -102,7 +102,6 @@ theorem structure_face_evaluation (S : Finset Vertex) (hi : i ∈ S) (k : ℤ)
       ((localizedBasis φ i h (powers (R := R) B)).equivFun x)) j
   rw [hj]
 
-
 end CycleQ2HodgeTwistAnchor
 
 namespace CycleQ2HodgeTwistCubicFaces

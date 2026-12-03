@@ -440,7 +440,6 @@ theorem firstExact_of_common_refinement (U : ι → Opens X) (V : κ → Opens X
 
 end CartierCechCoverTransfer
 
-
 namespace CartierCechModuleComparison
 
 open AlgebraicGeometry CategoryTheory Opposite TopologicalSpace
@@ -702,7 +701,6 @@ private theorem base_smul_injective (b : Base k) (U : Opens (PrimeSpectrum.Top A
 
 end CartierCechCoordinates
 
-
 namespace CartierCechCoordinates
 
 open AlgebraicGeometry CategoryTheory Opposite TopologicalSpace
@@ -809,7 +807,6 @@ theorem coordinate_firstExact {η : Type} [Fintype η] [DecidableEq η]
 
 end CartierCechCoordinates
 
-
 namespace CartierCechCoordinates
 
 open AlgebraicGeometry CategoryTheory Opposite TopologicalSpace
@@ -841,7 +838,6 @@ end CartierCechCoordinates
 
 end
 end
-
 
 section
 
@@ -959,7 +955,6 @@ end CycleQ2InverseIdealBaseLocalization
 end
 
 end
-
 
 section
 
@@ -1267,7 +1262,6 @@ end
 
 end
 
-
 section
 
 /-!
@@ -1521,7 +1515,6 @@ end
 
 end
 
-
 section
 
 set_option autoImplicit false
@@ -1632,7 +1625,6 @@ end
 
 end
 
-
 section
 
 set_option autoImplicit false
@@ -1669,7 +1661,6 @@ end CycleQ2InverseIdealSheaf
 end
 
 end
-
 
 section
 
@@ -1945,7 +1936,6 @@ end CartierCechFour
 end
 end
 
-
 section
 
 set_option autoImplicit false
@@ -2041,7 +2031,6 @@ end CycleQ2ActualCartierFirstExact
 
 end
 end
-
 
 section
 
@@ -2157,7 +2146,6 @@ end CycleQ2CartierSurfaceGrading
 end
 
 end
-
 
 section
 
@@ -2388,7 +2376,6 @@ end
 
 end
 
-
 section
 
 set_option autoImplicit false
@@ -2519,7 +2506,6 @@ end
 
 end
 
-
 section
 
 set_option autoImplicit false
@@ -2632,7 +2618,6 @@ end CycleQ2ProjectiveCartierCochain
 end
 
 end
-
 
 section
 

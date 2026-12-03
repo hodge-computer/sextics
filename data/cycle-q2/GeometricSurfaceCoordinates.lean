@@ -617,7 +617,6 @@ def splitIndex : Fin 5 ≃ Fin 2 ⊕ Fin 3 where
     | inl i => fin_cases i <;> rfl
     | inr i => fin_cases i <;> rfl
 
-
 def regroup : Poly R ≃ₐ[R] Nested R :=
   (renameEquiv R splitIndex).trans (sumAlgEquiv R (Fin 2) (Fin 3))
 
@@ -1067,7 +1066,6 @@ def openExponent (s : Finset (Fin 3)) : LaurentExponent := fun i ↦ if i ∈ s 
 @[simp] theorem openExponent_empty : openExponent ∅ = 0 := by
   ext i
   simp [openExponent]
-
 
 @[simp] theorem castExponent_single (i : Fin 3) :
     castExponent (Finsupp.single i 1) = openExponent {i} := by

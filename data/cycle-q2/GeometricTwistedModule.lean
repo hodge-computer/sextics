@@ -28,7 +28,6 @@ namespace CycleQ2GeometricProjectiveCurve
 
 open CategoryTheory Opposite TopologicalSpace AlgebraicGeometry
 
-
 /-- The actual degree-one sheaf on the actual projective curve, now with
 its structure-sheaf module structure. -/
 def degreeOneModuleSheaf (r θ : ℂ) :

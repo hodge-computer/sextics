@@ -494,7 +494,6 @@ private theorem baseRow0_homogeneous (r : R) (j : Fin 3) :
     (regrade (hQ.mul (rightCoeff2_homogeneous j)) (by decide))).add
     (regrade (hT.mul (rightCoeff3_homogeneous j)) (by decide))
 
-
 def polynomialLeft (r : R) (i : Fin 3) : Poly R :=
   CycleQ2SegreSeed.leftSection (C r) (X 0) (X 1) (X 2) (X 3) (X 4) i
 
@@ -1676,7 +1675,6 @@ theorem localized_homogeneous_iff_fraction [Nontrivial R] (side : Side) (r ι : 
     rw [hrep]
     have hz := hasDegree_mul_T R ab _ (-(n • openExponent s)) _ hnum
     simpa only [map_neg, add_neg_cancel_right] using hz
-
 
 end CycleQ2CurveQuotientGrading
 

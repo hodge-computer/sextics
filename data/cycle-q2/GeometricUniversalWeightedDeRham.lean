@@ -541,8 +541,6 @@ Kähler evaluation on every pair of exact frames is a cochain map.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
-
 namespace CycleQ2ExactFrameThreeDeRham
 
 open CategoryTheory CategoryTheory.Limits Module
@@ -731,8 +729,6 @@ module. Its cardinality is the specified relative dimension.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
-
 namespace CycleQ2SmoothRelativeFrames
 
 open Algebra Module AlgebraicGeometry CategoryTheory
@@ -823,8 +819,6 @@ exterior differential.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 namespace CycleQ2RelativeAffineOverlap
 
@@ -932,8 +926,6 @@ This lift commutes with all three spatial derivations.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 namespace CycleQ2RelativeDerivationLift
 
@@ -1073,8 +1065,6 @@ local coefficient operator before the overlap homotopies are introduced.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 namespace CycleQ2RelativeChartConnection
 
@@ -1251,8 +1241,6 @@ two exact affine frames induces the ordinary pullback as a cochain map.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
-
 namespace CycleQ2AffineDeRhamComplex
 
 open CategoryTheory CategoryTheory.Limits Module KaehlerDifferential
@@ -1348,8 +1336,6 @@ adds a regular logarithmic differential and gives the same class.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 namespace CycleQ2PrincipalGysinFunctions
 
@@ -1453,8 +1439,6 @@ required by the degree-one shift.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 namespace CycleQ2PrincipalGysinOneForms
 
@@ -1635,8 +1619,6 @@ in the local logarithmic class is its universal derivation.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
-
 namespace CycleQ2PrincipalConormalQuotient
 
 open CycleQ2PrincipalGysinOneForms KaehlerDifferential
@@ -1760,8 +1742,6 @@ the class unchanged. Swapping the equations changes its sign.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 namespace CycleQ2DoubleLogarithmicClass
 
@@ -1899,8 +1879,6 @@ give the checked equation-change identities in this quotient.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
-
 namespace CycleQ2NativeDoubleLocalization
 
 open CycleQ2DoubleLogarithmicClass CycleQ2RelativeAffineOverlap
@@ -2009,7 +1987,6 @@ ordinary boundary.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2RelativeTopCartan
@@ -2098,7 +2075,6 @@ between two presentations by exact coordinates of the same ring.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -2231,7 +2207,6 @@ Thus the change is a boundary in the localization quotient.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2LogarithmicGeneratorChange
@@ -2350,7 +2325,6 @@ uses the ordinary Čech localization maps.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2NativeGeneratorChange
@@ -2454,7 +2428,6 @@ with restriction and do not require any choice of coordinates.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -2573,7 +2546,6 @@ coefficient lifts on affine intersections.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2CartanHomotopy
@@ -2663,7 +2635,6 @@ successive changes of a coefficient lift.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -2795,7 +2766,6 @@ coefficient Leibniz rule, as do the lower Cartan operators.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2CartanTopComparison
@@ -2874,7 +2844,6 @@ the exact coordinates and the ground-field coefficients.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2EtaleCoefficientTransport
@@ -2941,7 +2910,6 @@ exact-symbol formulas and the correct change-of-lift homotopies.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -3085,7 +3053,6 @@ contractions add on triple overlaps and commute with restriction.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2CoefficientOverlapHomotopy
@@ -3172,7 +3139,6 @@ its two charts use different exact coordinate frames.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -3295,7 +3261,6 @@ and triple equations are preserved by the resulting signed terms.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -3439,7 +3404,6 @@ theorem quintuple (i j k : I)
       abel
     _ = 0 := by rw [hζ, map_zero]
 
-
 abbrev correctedEdgeTwo (i j : I) (αj : Form K A 2) (βij : Ω[A⁄K]) :=
   L₁[i] βij - two v[i,j] αj
 
@@ -3518,7 +3482,6 @@ for every lift on the actual double localization.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2LogarithmicLieNaturality
@@ -3580,7 +3543,6 @@ a correction in the Čech–de Rham total differential itself.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -3664,7 +3626,6 @@ the difference of the two logarithmic cochains.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -3770,7 +3731,6 @@ polynomial remainder and leaves a coefficient in that subring.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2MonogenicTrace
@@ -3866,7 +3826,6 @@ ramified points of a monogenic chart as well as its étale locus.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -3966,7 +3925,6 @@ with the coefficient derivative of the equation.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -4083,7 +4041,6 @@ forms to the derivative of the regular function trace.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -4216,7 +4173,6 @@ and this one-form trace commute with the exterior differential.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2MonogenicCurveTrace
@@ -4280,7 +4236,6 @@ relative dimensions.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -4418,7 +4373,6 @@ coefficient that survives exterior differentiation.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -4578,7 +4532,6 @@ boundaries.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2LaurentCurveResidue
@@ -4693,7 +4646,6 @@ have the exact coefficients used by the two-chart residue quotient.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2LaurentKahlerResidue
@@ -4778,7 +4730,6 @@ holomorphic differentials of a proper curve.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -4870,7 +4821,6 @@ at ramified places.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2RamifiedCurveRegularity
@@ -4959,7 +4909,6 @@ integer pole order of the base coefficient.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2TameCoefficientDescent
@@ -5019,7 +4968,6 @@ or of a cotangent coordinate.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2FiniteFieldOneFormTrace
@@ -5049,7 +4997,6 @@ theorem traceOne_smul (a : L) (ω : Ω[K⁄k]) :
     (TensorProduct.map (Algebra.trace K L) (LinearMap.id : Ω[K⁄k] →ₗ[K] Ω[K⁄k])
       ((cotangent (k := k) (K := K) (L := L)).symm (a • KaehlerDifferential.map k k K L ω))) = _
   rw [h, TensorProduct.map_tmul, LinearMap.id_apply, TensorProduct.lid_tmul]
-
 
 variable (dK : Derivation k K K) (dL : Derivation k L L)
   (h : ∀ x : K, dL (algebraMap K L x) = algebraMap K L (dK x))
@@ -5106,7 +5053,6 @@ independently of the monic generator and of the chart coordinate.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -5197,7 +5143,6 @@ regularity of the trace by descent through ramification.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2GaloisDifferentialTrace
@@ -5269,7 +5214,6 @@ slots, and the positive sign for cyclic permutation.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -5364,7 +5308,6 @@ generator for their ideal.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -5826,7 +5769,6 @@ the two invertible denominators vanish by alternation.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2DoubleLogDerivative
@@ -5990,7 +5932,6 @@ The same argument fixes the normalization of the local derivation.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2CurveUniformizerFrame
@@ -6083,7 +6024,6 @@ faithfully flat descent of Kähler differentials.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -6190,7 +6130,6 @@ This lets one use a normal closure without discarding ramified places.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2DifferentialTraceTower
@@ -6257,7 +6196,6 @@ as the coefficients in the original ring.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -6339,7 +6277,6 @@ monogenic presentation.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -6446,7 +6383,6 @@ fraction field. There are no coordinate choices in the comparison.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2CotangentLocalizationTower
@@ -6506,7 +6442,6 @@ closed localizations recovers the actual affine regular form.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -6639,7 +6574,6 @@ of the localizations of the original affine rings.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 
 namespace CycleQ2ClosedValuationSquare
@@ -6703,7 +6637,6 @@ of the conjugate differentials, including at ramification.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -6778,7 +6711,6 @@ dividing by the degree of the extra extension.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -6861,7 +6793,6 @@ denominators, where module finiteness localizes.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 

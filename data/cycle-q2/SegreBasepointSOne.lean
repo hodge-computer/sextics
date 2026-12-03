@@ -3081,7 +3081,6 @@ def witness1_21 : Blocks :=
 
 def witness1_22 : Blocks :=
   [
-
   ]
 
 end CycleQ2SegreModularBasepointData

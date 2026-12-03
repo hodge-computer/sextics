@@ -55,7 +55,6 @@ end
 
 end
 
-
 section
 
 /-! The conormal-first four-fold wedge factors through the actual rank-two
@@ -129,7 +128,6 @@ end CycleQ2ResidueQuotientWedge
 end
 
 end
-
 
 section
 
@@ -230,7 +228,6 @@ end
 
 end
 
-
 section
 
 /-! The genuine tensor/exterior scalar-extension equivalence in top rank.
@@ -287,7 +284,6 @@ end
 
 end
 
-
 section
 
 /-! Canonical scalar extension of an equivalence between top exterior
@@ -338,7 +334,6 @@ end CycleQ2ExteriorTopTransport
 end
 
 end
-
 
 section
 
@@ -546,7 +541,6 @@ end
 
 end
 
-
 section
 
 /-! Naturality of the genuine conormal-first exterior map. The statements
@@ -661,7 +655,6 @@ end CycleQ2ResidueWedgeNaturality
 end
 
 end
-
 
 section
 
@@ -837,7 +830,6 @@ end
 
 end
 
-
 section
 
 /-! The scalar-extended adjunction formula for every ambient lift, not
@@ -940,7 +932,6 @@ end
 
 end
 
-
 section
 
 /-! Exact agreement with the previously constructed surface restriction.
@@ -1041,7 +1032,6 @@ end
 
 end
 
-
 section
 
 /-! The conormal wedge formula on the genuine Kähler module of a further
@@ -1125,7 +1115,6 @@ end
 
 end
 
-
 section
 
 /-! The genuine cotangent quotient commutes with canonical cancellation
@@ -1207,7 +1196,6 @@ end
 
 end
 
-
 section
 
 /-! A transition criterion for the actual local residues. Only the ambient
@@ -1277,7 +1265,6 @@ end CycleQ2SurfaceResidueTransitionCriterion
 end
 
 end
-
 
 section
 
@@ -1363,7 +1350,6 @@ end CycleQ2SurfaceResidueComparisonCriterion
 end
 
 end
-
 
 section
 
@@ -1468,7 +1454,6 @@ section ActualNormalChart
 
 variable (q h : CycleQ2GeometricAffineCurveCharts.AffinePoly)
   (g₁ g₂ k : SurfacePoly) (i : Fin 2) (j : Fin 3)
-
 
 variable (S : Type) [CommRing S] [Algebra (NormalCurvePatch q h g₁ g₂ k i j) S]
 
@@ -1595,7 +1580,6 @@ end CycleQ2NormalAdjunctionBaseChange
 end
 
 end
-
 
 section
 
@@ -1805,7 +1789,6 @@ end CycleQ2NormalAdjunctionNaturality
 end
 
 end
-
 
 section
 
@@ -2076,7 +2059,6 @@ end
 
 end
 
-
 section
 
 /-! Genuine local module morphisms on an affine scheme are determined by
@@ -2182,7 +2164,6 @@ end CycleQ2AffineLocalHom
 end
 
 end
-
 
 section
 
@@ -2332,7 +2313,6 @@ end
 
 end
 
-
 section
 
 /-! The actual target-space Mayer--Vietoris boundary for a closed
@@ -2467,7 +2447,6 @@ end CycleQ2ClosedSupportBoundary
 end
 
 end
-
 
 section
 
@@ -2969,7 +2948,6 @@ end
 
 end
 
-
 section
 
 /-! Compatible genuine local frames glue over an arbitrary indexed open
@@ -3190,7 +3168,6 @@ end
 
 end
 
-
 section
 
 /-! The original normal-frame classes as genuine surface cohomology
@@ -3308,7 +3285,6 @@ end CycleQ2SurfaceNormalCohomology
 end
 
 end
-
 
 section
 

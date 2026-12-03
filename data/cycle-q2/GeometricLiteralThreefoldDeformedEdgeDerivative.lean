@@ -172,7 +172,6 @@ theorem triple_restrictions_injective (i : Fin 4) (k : Fin 3) {x y : Forms (Fixe
       (exteriorDifferentialMap (κ i k a b) 3) (overlapVolume i k)
       (patch_detects_scalars i k a b) c d (h a b)
 
-
 -- The native differential on the whole overlap.
 open CycleQ2LiteralThreefoldDeformedCocycle
 

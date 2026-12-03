@@ -33,7 +33,6 @@ variable {A : Type} [CommRing A] [Algebra ℂ A] {Y : Scheme.{0}}
   (hc : ∀ (U : Y.Opens) (c : ℂ), j.app U (coefficientOn Y.sheaf cY U c) =
     coefficientOn (Spec.structureSheaf A) (affineCoefficient A) (j ⁻¹ᵁ U) c)
 
-
 def chartRingEquiv : letI : Algebra ℂ Γ(Y,j ''ᵁ ⊤) := sectionAlgebra Y.sheaf cY (j ''ᵁ ⊤)
     A ≃ₐ[ℂ] Γ(Y,(j ''ᵁ ⊤)) := by
   letI : Algebra ℂ Γ(Y,j ''ᵁ ⊤) := sectionAlgebra Y.sheaf cY (j ''ᵁ ⊤)

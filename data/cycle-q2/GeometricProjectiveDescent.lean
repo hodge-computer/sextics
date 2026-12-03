@@ -231,7 +231,6 @@ theorem mixedOpen_triple_eq (u v w : Fin 4 × Fin 4) :
   simp only [mixedOpen_eq_inf, Finset.inf_insert, Finset.inf_singleton, commonFamily]
   ac_rfl
 
-
 /-- The original mixed staircase edge as an actual section on each
 pairwise intersection of the sixteen-open common refinement. -/
 def diagonalSection
@@ -280,7 +279,6 @@ theorem diagonalSection_boundary
   simpa only [CycleQ2FiniteInjectiveCech.boundaryValue,
     CycleQ2FiniteInjectiveCech.edgeValue, diagonalSection, res_mixedSectionAt,
     map_add, map_sub] using h
-
 
 theorem mixedOpen_le_left {s t : Finset (Fin 4)} {i : Fin 4} (hi : i ∈ s) :
     mixedOpen 𝒜 a b s t ≤ family 𝒜 a i := by
@@ -1074,7 +1072,6 @@ end CycleQ2ThreeOpenInjectiveComparison
 
 #print axioms CycleQ2ThreeOpenInjectiveComparison.NormalizedData.mv_eq
 
-
 namespace CycleQ2ThreeOpenInjectiveComparison
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian Opposite TopologicalSpace
@@ -1216,7 +1213,6 @@ end CycleQ2ThreeOpenInjectiveComparison
 
 #print axioms CycleQ2ThreeOpenInjectiveComparison.normalizedData_of_descent
 #print axioms CycleQ2ThreeOpenInjectiveComparison.mv_eq_descent_section
-
 
 namespace CycleQ2ThreeOpenInjectiveComparison
 
@@ -1399,7 +1395,6 @@ theorem finite_coordinate_global_eq (r : ℂ)
   change _ = unionGlobalEquiv r 1 one_ne_zero (coordinateConnecting r 1 q)
   rw [h, unionGlobalEquiv_restriction]
 
-
 open CycleQ2GeometricSeedNormalIdeals CycleQ2GeometricCartierNormalLift
   CycleQ2GeometricFourOpenCech CycleQ2GeometricHomogeneousPrincipal
   CycleQ2ProjectiveMixedSections
@@ -1512,7 +1507,6 @@ theorem rightFiniteClass_neg_global_eq (r : ℂ)
   have he : -(f d) = -dH :=
     congrArg (fun z : TwoCocycles (homogeneousCoordinateSystem r) => -z) hR
   exact hf.trans he
-
 
 end CycleQ2CoordinateMVBinding
 

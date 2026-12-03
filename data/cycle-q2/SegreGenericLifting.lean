@@ -142,7 +142,6 @@ end CycleQ2VeryGeneral
 end
 end
 
-
 /- Component: continuation_2/OpenSquareLifting.lean -/
 section
 /-!
@@ -154,7 +153,6 @@ It creates no particular incidence seed or rank certificate.
 -/
 
 noncomputable section
-
 
 namespace CycleQ2OpenSquareLifting
 
@@ -254,7 +252,6 @@ theorem solution_on_open (equations : ι → MvPolynomial ι R)
 
 section GenericPoint
 
-
 variable {K : Type*} [Field K] [Algebra R K] [Nontrivial T]
 
 /-- A genuine finite separable generic solution inside the specified open
@@ -305,7 +302,6 @@ end CycleQ2OpenSquareLifting
 end
 end
 
-
 /- Component: continuation_2/SquareAdicLifting.lean -/
 section
 /-!
@@ -316,7 +312,6 @@ preserved.  No existence of a formal solution is assumed.
 -/
 
 noncomputable section
-
 
 namespace CycleQ2SquareAdicLifting
 
@@ -436,7 +431,6 @@ end CycleQ2SquareAdicLifting
 #print axioms CycleQ2SquareAdicLifting.square_system_powerSeries_lift
 end
 end
-
 
 /- Component: continuation_2/SegreFormalLifting.lean -/
 section

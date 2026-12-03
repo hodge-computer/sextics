@@ -163,7 +163,6 @@ end
 
 end
 
-
 section
 
 /-! The canonical pushforward comparison from the source-side internal Hom
@@ -304,7 +303,6 @@ end
 
 end
 
-
 section
 
 /-! Restriction followed by its genuine right adjoint commutes with scheme
@@ -421,7 +419,6 @@ end CycleQ2ModuleOverPushforward
 end
 
 end
-
 
 section
 
@@ -553,7 +550,6 @@ end
 
 end
 
-
 section
 
 /-! The original incidence seed and the Cartier surface are the same
@@ -616,7 +612,6 @@ end CycleQ2OriginalSurfaceIdentification
 end
 
 end
-
 
 section
 
@@ -710,7 +705,6 @@ end
 
 end
 
-
 section
 
 /-!
@@ -778,7 +772,6 @@ theorem localization_overComplex [Algebra ℂ A] {X : Scheme}
   exact (IsScalarTower.algebraMap_apply ℂ A (Localization.Away d) z).symm
 
 end Localization
-
 
 /-- The parallel dehomogenized curve presentation has the original
 projective complex coefficient map. -/
@@ -892,7 +885,6 @@ abbrev firstNormalDen (r θ : ℂ) (i : Fin 2) (j : Fin 3) :=
 abbrev secondNormalDen (r θ : ℂ) (i : Fin 2) (j : Fin 3) :=
   augmentedJacobian (secondEquations r θ) (normalPolynomial (secondQuadric r) i)
     (includeCurve (X j))
-
 
 /-- The canonical localization algebra, with its concrete chart base made explicit. -/
 instance firstNormalSurfaceAlgebra (r θ : ℂ) (i : Fin 2) (j : Fin 3) :
@@ -1030,7 +1022,6 @@ theorem secondNormalSurfaceEmbedding_overComplex (r θ : ℂ) (i : Fin 2) (j : F
       CycleQ2GeometricSurfaceCoefficients.secondAffineChart_overComplex r θ)
     (secondNormalDen r θ i j)
 
-
 /-- The actual image open of the specified augmented-Jacobian chart. -/
 def firstNormalSurfaceOpen (r θ : ℂ) (i : Fin 2) (j : Fin 3) :
     (surface r θ).Opens := (firstNormalSurfaceEmbedding r θ i j).opensRange
@@ -1133,7 +1124,6 @@ theorem secondNormal_preimage (r θ : ℂ) (i : Fin 2) (j : Fin 3) :
     (secondNormalCurveEmbedding r θ i j).opensRange
   simpa only [Scheme.Hom.preimage_top, Scheme.Hom.image_top_eq_opensRange] using h.symm
 
-
 /-- The actual intrinsic immersion ideal restricts to the ideal of the
 literal localized quotient used by normal adjunction. -/
 theorem firstNormal_intrinsicIdeal (r θ : ℂ) (i : Fin 2) (j : Fin 3)
@@ -1163,7 +1153,6 @@ theorem secondNormal_intrinsicIdeal (r θ : ℂ) (i : Fin 2) (j : Fin 3)
     (Spec.map (CommRingCat.ofHom (secondNormalMap r θ i j).toRingHom))
     (secondNormalCurveEmbedding r θ i j) (secondNormalSurfaceEmbedding r θ i j)
     (secondNormal_isPullback r θ i j) W
-
 
 theorem firstNormalCurveEmbedding_overComplex (r θ : ℂ) (i : Fin 2) (j : Fin 3) :
     firstNormalCurveEmbedding r θ i j ≫
@@ -1205,7 +1194,6 @@ end CycleQ2SurfaceNormalCharts
 end
 
 end
-
 
 section
 
@@ -1377,7 +1365,6 @@ end
 
 end
 
-
 section
 
 /-! Canonical internal-Hom functoriality and congruence for genuine
@@ -1499,7 +1486,6 @@ end
 
 end
 
-
 section
 
 /-! Source-side conormal and normal under actual Cartesian open restriction.
@@ -1591,7 +1577,6 @@ end CycleQ2SourceNormalRestriction
 end
 
 end
-
 
 section
 
@@ -1700,7 +1685,6 @@ end CycleQ2NormalAffineRestriction
 end
 
 end
-
 
 section
 
@@ -2053,7 +2037,6 @@ end
 
 end
 
-
 section
 
 /-! Exact equation evaluation for the actual normal restriction isomorphism
@@ -2097,7 +2080,6 @@ end CycleQ2NormalSectionEvaluation
 end
 
 end
-
 
 section
 
@@ -2434,7 +2416,6 @@ end
 
 end
 
-
 section
 
 /-!
@@ -2676,7 +2657,6 @@ end
 
 end
 
-
 section
 
 /-!
@@ -2829,7 +2809,6 @@ end
 
 end
 
-
 section
 
 /-!
@@ -2969,7 +2948,6 @@ end CycleQ2NormalChartGeneratorExt
 end
 
 end
-
 
 section
 
@@ -3176,7 +3154,6 @@ end
 
 end
 
-
 section
 
 /-! The fixed normal vectors retain their original equation values on
@@ -3304,7 +3281,6 @@ end CycleQ2NormalVectorEvaluation
 end
 
 end
-
 
 section
 
@@ -3524,7 +3500,6 @@ end CycleQ2NormalTransitionBinding
 end
 
 end
-
 
 section
 
@@ -4034,7 +4009,6 @@ end
 
 end
 
-
 section
 
 /-! Actual source-normal sections on arbitrary affine subopens, with the
@@ -4310,7 +4284,6 @@ end
 
 end
 
-
 section
 
 /-! Restriction of the genuine intrinsic normal functional on every
@@ -4405,7 +4378,6 @@ end CycleQ2AffineNormalSectionNaturality
 end
 
 end
-
 
 section
 
@@ -4537,7 +4509,6 @@ end
 
 end
 
-
 section
 
 /-! The fixed conormal-dual frame after any actual scalar extension.
@@ -4664,7 +4635,6 @@ end CycleQ2NormalVectorBaseChange
 end
 
 end
-
 
 section
 
@@ -4928,7 +4898,6 @@ end
 
 end
 
-
 section
 
 /-! The fixed normal vectors on arbitrary curve subopens. These identities
@@ -5053,9 +5022,7 @@ theorem vectorAt_transition (i₁ i₂ : Fin 2) (a₁ a₂ : Fin 3)
 end CycleQ2NormalVectorOnCurve
 end
 
-
 end
-
 
 section
 
@@ -5164,7 +5131,6 @@ end CycleQ2SurfaceNormalTransport
 end
 
 end
-
 
 section
 
@@ -5350,7 +5316,6 @@ end
 
 end
 
-
 section
 
 /-!
@@ -5522,7 +5487,6 @@ end
 
 end
 
-
 section
 
 /-! The genuine affine normal frame, transported through the original
@@ -5675,7 +5639,6 @@ end
 
 end
 
-
 section
 
 /-! Actual intrinsic normal frames on the projective augmented-Jacobian
@@ -5798,9 +5761,7 @@ end Actual
 end CycleQ2ProjectiveNormalFrames
 end
 
-
 end
-
 
 section
 
@@ -6015,6 +5976,5 @@ theorem intrinsicNormalIso_second_vector (p : NormalIndex) (W : C.Opens)
 
 end CycleQ2IntrinsicNormalModel
 end
-
 
 end

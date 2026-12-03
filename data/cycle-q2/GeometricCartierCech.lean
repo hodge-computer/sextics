@@ -1850,8 +1850,6 @@ theorem withEmptyFourth_span (a : Fin 3 → R) :
 
 end CycleQ2GeometricLocalizedCech
 
-
-
 /-! ## Actual inverse-ideal primitives and literal Cartier nonvanishing -/
 
 section

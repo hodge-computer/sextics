@@ -1813,7 +1813,6 @@ theorem chart_globalKaehlerMap (j : Spec (CommRingCat.of A) ⟶ Y) [IsOpenImmers
           rw [differentialMap_smul]
           exact ((toSheaf Y.sheaf c V).map_smul (φ a) (differentialMap φ x)).symm
 
-
 end DifferentialComparison
 
 /-- Pulling an actual chart section back through the immersion recovers
@@ -2093,7 +2092,6 @@ def incidenceCanonicalSheafMap :
     CycleQ2GeometricIncidenceJacobianCover.first_chart_jacobianIdeal_eq_top
     CycleQ2GeometricIncidenceJacobianCover.second_chart_jacobianIdeal_eq_top
 
-
 open CycleQ2GeometricProjectiveChartModules CycleQ2GeometricChartCoefficient
   CycleQ2GeometricChartModules CycleQ2GeometricChartDerivation
   CycleQ2GeometricProjectiveSectionForms CycleQ2GeometricProjectiveAffine
@@ -2324,7 +2322,6 @@ theorem secondCoefficientMap_frame (O : (projectiveCurve r θ).Opens)
   exact hres
 
 end SmoothFrames
-
 
 local instance (r θ : ℂ) (O : (projectiveCurve r θ).Opens) :
     Module Γ(projectiveCurve r θ, O)

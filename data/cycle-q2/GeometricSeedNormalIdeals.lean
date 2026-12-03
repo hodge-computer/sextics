@@ -40,7 +40,6 @@ def thetaK (θ : ℂ) : WeightedPoly := originalK+C θ*X 0^3
 theorem substitute_thetaH (θ : ℂ) : substitute (thetaH θ) = curveH θ := by
   simp [thetaH, curveH, originalH, originalB, h, b, substitute]
 
-
 @[simp] theorem ambientCurveMap_f1 (r θ : ℂ) : ambientCurveMap r θ (originalF1 r)=0 := by
   change curveMap r θ (substitute (originalF1 r))=0
   have hh : substitute (originalF1 r)=relation r 0 := by

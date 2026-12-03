@@ -72,7 +72,6 @@ theorem freeYonedaSections_precomp (F : Cᵒᵖ ⥤ AddCommGrpCat.{v})
     Functor.comp_map, AddCommGrpCat.free_map, AddCommGrpCat.hom_comp,
     AddCommGrpCat.hom_ofHom, yoneda_obj_map, yoneda_map_app] using h
 
-
 variable {J : GrothendieckTopology C}
   [HasSheafify J AddCommGrpCat.{v}]
   [HasExt.{w} (Sheaf J AddCommGrpCat.{v})]
@@ -111,7 +110,6 @@ theorem sectionsEquiv_naturality (F : Sheaf J AddCommGrpCat.{v})
   rw [Ext.mk₀_comp_mk₀, sectionsEquiv_mk₀, sectionsEquiv_mk₀,
     (sheafificationAdjunction J AddCommGrpCat).homEquiv_naturality_left]
   exact freeYonedaSections_precomp F.obj g _
-
 
 end HZero
 

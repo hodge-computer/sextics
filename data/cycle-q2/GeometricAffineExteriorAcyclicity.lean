@@ -123,7 +123,6 @@ private def frameImage (a : Site k A r) : FramedOpen f r := by
   obtain ⟨u,b,hb⟩ := a.2
   exact ⟨fun i => e (u i),baseChangeFrame b,baseChangeFrame_apply b u hb⟩
 
-
 private def extAlgEquiv {L H : Type} [CommRing L] [CommRing H] [Algebra k L] [Algebra k H]
     (e : L ≃ₐ[k] H) (n : ℕ) : Form k L n ≃+ Form k H n where
   toFun := exteriorPullback e.toAlgHom n
@@ -246,7 +245,6 @@ private def chartRestriction (D : AbSheaf (show TopCat from X)) :
       F.obj.map (((j hU).opensFunctor.map ((chartOpensEquiv hU.isoSpec).functor.map a.unop)).op)
   rw [← Functor.map_comp, ← Functor.map_comp]
   exact congrArg F.obj.map (Subsingleton.elim _ _)
-
 
 include hU in
 /-- On an arbitrary affine open the intrinsic degree-a de Rham sheaf is acyclic

@@ -223,7 +223,6 @@ def projectiveSplitting (s : Finset Vertex) (a : Fin 4) (ha : Admissible s a) :
 theorem projectiveSplitting_reduction (s : Finset Vertex) (a : Fin 4) (ha : Admissible s a) (x : CycleQ2LiteralProjectiveIntersections.ClosedRing s) :
     nativeReduction s (projectiveSplitting s a ha x) = x := projectedSplitting_reduction s a ha x
 
-
 open CycleQ2LiteralProjectiveIntersectionRestrictions
 
 /-- The same original singleton map survives every further actual

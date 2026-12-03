@@ -225,7 +225,6 @@ private theorem pullback_smoothOfRelativeDimension_of_range
   rw [h]
   exact MorphismProperty.pullback_fst _ _ hs
 
-
 /-- The actual scheme fiber of the family defined by the full invariant cubic. -/
 abbrev IncidenceFiber (r : ℂ) := pullback incidenceParameter (familyToParameters r)
 

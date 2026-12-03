@@ -515,4 +515,3 @@ end
 #print axioms CycleQ2IncidenceDehomogenizedChart.familyCoordinateChartEquiv
 #print axioms CycleQ2IncidenceDehomogenizedChart.familyCoordinateChartEquiv_normal
 #print axioms CycleQ2IncidenceDehomogenizedChart.familyCoordinateAffineChart_overBase
-

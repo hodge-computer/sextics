@@ -123,7 +123,6 @@ theorem smooth_germ_domain {R S : Type*} [CommRing R] [IsDomain R] [UniqueFactor
   let j := Localization.localRingEquiv p (q.comap (algebraMap S T)) (RingEquiv.refl S) (by change p = Ideal.comap (RingHom.id _) _; rw [Ideal.comap_id, hq])
   exact (j.trans i.toRingEquiv).injective.isDomain (j.trans i.toRingEquiv)
 
-
 open CategoryTheory AlgebraicGeometry
 
 private theorem finite_kernel_denominator {A B : Type} [CommRing A] [CommRing B]

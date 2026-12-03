@@ -674,7 +674,6 @@ end CycleQ2GeometricSurfaceFirstOrder
 end
 end SourceFirstOrderCartierCocycle
 
-
 section LiteralOriginalCartierTransitionBinding
 
 set_option autoImplicit false
@@ -689,7 +688,6 @@ namespace CycleQ2LiteralCartierTransitionBinding
 open MvPolynomial CycleQ2SeedTrace CycleQ2NormalConnecting
   CycleQ2GeometricSeedNormalIdeals CycleQ2GeometricCartierNormalLift
   CycleQ2GeometricSurfaceFirstOrder CycleQ2GeometricKernelLocalization
-
 
 abbrev CubicRing := CycleQ2GeometricUniversalSurfaceFirstOrder.CubicQuotient ℂ (CycleQ2GeometricSeedNormalizedCoordinates.cubicCoefficients 57)
 
@@ -1026,7 +1024,6 @@ end CycleQ2LiteralCartierTransitionBinding
 end
 end LiteralOriginalCartierTransitionBinding
 
-
 section LiteralOriginalCyclicDeformation
 
 set_option autoImplicit false
@@ -1245,7 +1242,6 @@ end CycleQ2LiteralCyclicDeformation
 end
 end LiteralOriginalCyclicDeformation
 
-
 section CheckedCartierConnectingV5Part1
 
 set_option autoImplicit false
@@ -1312,7 +1308,6 @@ end CycleQ2GeometricTransitionTensorProduct
 end
 
 end CheckedCartierConnectingV5Part1
-
 
 section CheckedCartierConnectingV5Part2
 
@@ -1396,7 +1391,6 @@ theorem openConnecting_restrict {S : ShortComplex (AbSheaf X)}
     (Ext.mk₀ (freeOpenMap h)).comp (x.comp hS.extClass rfl) (zero_add (n + 1))
   exact Ext.comp_assoc _ _ _ (zero_add n) rfl (zero_add (n + 1))
 
-
 end CycleQ2GeometricIntrinsicCartierCohomology
 
 #print axioms CycleQ2GeometricIntrinsicCartierCohomology.ordinaryConnecting_naturality
@@ -1448,7 +1442,6 @@ theorem moduleConnecting_scalar (hS : (moduleAdditiveComplex R S).ShortExact)
     ordinaryConnecting hS n (ordinaryScalar R c S.X₃ n z x) =
       ordinaryScalar R c S.X₁ (n + 1) z (ordinaryConnecting hS n x) :=
   ordinaryConnecting_naturality hS hS (moduleScalarComplexEnd R c S z) n x
-
 
 end CycleQ2GeometricIntrinsicCartierCohomology
 #print axioms CycleQ2GeometricIntrinsicCartierCohomology.moduleConnecting_scalar
@@ -1799,9 +1792,7 @@ end
 
 end CheckedFourOpenConnectingBoundary
 
-
 end CheckedCartierConnectingV5Part2
-
 
 section CheckedCartierConnectingV5Part3
 
@@ -1905,7 +1896,6 @@ end
 
 end CheckedCartierConnectingV5Part3
 
-
 section CheckedCartierConnectingV5Part4
 
 /-! The original inverse-ideal lift defines an actual intrinsic-normal class.
@@ -1953,7 +1943,6 @@ def literalNormalClassAtTop : literalSequence.X₃.H' 1 ⊤ :=
   cechOneClass (coverFamily 57 1) literal_cover literalNormalCocycle
     literalNormalCocycle_closed
 
-
 end CycleQ2GeometricIntrinsicCartierCohomology
 
 #print axioms CycleQ2GeometricIntrinsicCartierCohomology.literalNormalCocycle_closed
@@ -2000,7 +1989,6 @@ theorem literalNormalClassAtTop_ne_zero : literalNormalClassAtTop ≠ 0 := by
   intro hz
   apply literalDerivedClassAtTop_ne_zero
   rw [← literalOpenConnecting_normalClass, hz, map_zero]
-
 
 end CycleQ2GeometricIntrinsicCartierCohomology
 
@@ -2060,7 +2048,6 @@ theorem literalConnecting_ne_zero : literalConnecting ≠ 0 := by
   apply literalDerivedClass_ne_zero
   rw [← literalConnecting_normalClass, hz]
   rfl
-
 
 end CycleQ2GeometricIntrinsicCartierCohomology
 

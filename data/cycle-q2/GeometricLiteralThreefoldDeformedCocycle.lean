@@ -37,7 +37,6 @@ variable {S : Type} [CommRing S] [Algebra ℂ S]
 /-- The coefficient of ε in the split oriented volume on a weight-one chart. -/
 def chartThreeForm (i : Fin 4) := chartCoefficient i • orientedVolume i
 
-
 section Marked
 open CycleQ2LiteralThreefoldVolumeVariation CycleQ2LiteralThreefoldChartVolume
   CycleQ2LiteralAbelJacobiEquations MarkedSpread
@@ -853,7 +852,6 @@ theorem basis_apply (j : Fin 4) (k : Fin 3) :
   rw [basis, Algebra.SubmersivePresentation.basisKaehlerOfIsCompl_apply]
   rfl
 
-
 section Transfer
 
 variable {K R P S : Type} [CommRing K] [CommRing R] [CommRing P] [CommRing S]
@@ -1239,7 +1237,6 @@ theorem source_basis (i : Fin 4) (k : Fin 3) (a j : Fin 4) :
     (familyEquation i) (MarkedSpread.denominator i) (JacobianFrame.threeRestrictions (K := ParameterAlgebra) p q (pivot i k a j))
     (JacobianFrame.threeRestrictions_etale (K := ParameterAlgebra) p q (pivot i k a j)) a
   exact source_unit i k a j
-
 
 /-- On each actual source/target pivot patch the retained *target* coordinates
 give an exact relative Kähler frame. -/

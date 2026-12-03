@@ -564,7 +564,6 @@ end OppositePrimes
 
 end CycleQ2FermatPrimeCoefficient
 
-
 noncomputable section
 namespace CycleQ2FermatPrimePencil
 open MvPolynomial
@@ -666,7 +665,6 @@ theorem spatial_strip (i : Fin 5) (a : Tuple) (ha : a i = 0) (n k : ℕ) :
   · simp
   · exact partial_fermat i
 
-
 /-- Rational densities modulo linear combinations of divergences whose
 primitives have poles only on the actual Fermat hypersurface. -/
 def divergences : Submodule ℚ K :=
@@ -736,7 +734,6 @@ theorem full_coordinate_strip (i : Fin 5) (a : Tuple) (ha : a i = 0) (b k q : �
     simp only [div_eq_mul_inv,mul_inv_rev]
     ring
 
-
 def density (v : Tuple) (k : ℕ) : Classes := toClass (kc (mon v)*(kc fermat)⁻¹^k)
 
 private theorem mon_update (v : Tuple) (i : Fin 5) (hv : v i = 0) (n : ℕ) :
@@ -800,7 +797,6 @@ theorem all_coordinate_strip (b q : Tuple) (k : ℕ) :
     push_cast
     simp only [div_eq_mul_inv,mul_inv_rev]
     ring
-
 
 private theorem mon_add (u v : Tuple) :
     mon (fun i => u i+v i) = mon u * mon v := by
@@ -875,7 +871,6 @@ theorem derivative_and_specialization (s : Sector) (m : Fin 35) (n : ℕ) :
     ring
   · rw [reg_value,atZero_C,atZero_pencil]
 
-
 open CycleQ2FermatPrimeCoefficient (count terminal reducedPole degree reducedPole_eq)
 
 /-- Scalar on the terminal monomial of the characteristic-zero Fermat
@@ -934,7 +929,6 @@ theorem terminal_reduction_of_positive (s : Sector) (m : Fin 35) (n : ℕ)
         ∏ i,rowQ i (b i) (q i) := by ring
     _ = _ := by rw [hfac]; ring
 
-
 /-- Integral numerator and denominator of the reduced scalar. All prime
 factors of the denominator are 2 or 3. -/
 def numerator (s : Sector) (m : Fin 35) (n : ℕ) : ℤ :=
@@ -988,7 +982,6 @@ theorem matrix_fraction {p : ℕ} [Fact p.Prime] (s u : Sector) (m : Fin 35) :
       mul_inv_rev,Finset.prod_mul_distrib]
     ring
   · simp [CycleQ2FermatPrimeCoefficient.primeEntry,CycleQ2FermatPrimeCoefficient.reducedEntry,h]
-
 
 private theorem forbidden_density (v : Tuple) (i : Fin 5) (hv : v i = degree i-1)
     (l : ℕ) (hl : 2 ≤ l) : density v l = 0 := by
@@ -1234,7 +1227,6 @@ theorem frame_linearIndependent : LinearIndependent K (frame K) := by
   have e := congrArg (normalForm K s) h
   simp only [map_sum,map_smul,normalForm_frame,map_zero,smul_eq_mul,mul_ite,mul_one,mul_zero] at e
   simpa only [Finset.sum_ite_eq', Finset.mem_univ,if_true] using e
-
 
 /-- The unnormalized standard form at its ordinary pole order. -/
 def ordinaryFrame (s : Sector) : Symbols K (fermatPolynomial K) :=

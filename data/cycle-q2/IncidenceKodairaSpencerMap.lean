@@ -234,7 +234,6 @@ end CycleQ2LocalizationDerivation
 end
 end
 
-
 /- Source component moved verbatim to Proposal.GeometricSeedCubicGradient. -/
 
 /- Component: continuation_20261111/SegreKodairaSpencer.lean -/
@@ -628,7 +627,6 @@ namespace CycleQ2ConormalJacobian
 section LiteralSeed
 open MvPolynomial CycleQ2SeedTrace CycleQ2NormalConnecting
 
-
 def firstPivot (r : ℂ) : P := -C r * X 3
 def secondPivot : P := 3*X 2^2+X 1*X 3+X 0*X 3
 def crossPartial : P := X 2*X 3+2*X 0*X 1-3*C Complex.I*X 1^2
@@ -1016,7 +1014,6 @@ theorem field_minor_cover {K : Type*} [Field K] (φ : Poly ℂ →+* K)
     ∃ j : Fin 6, φ (minor (minorPairs j).1 (minorPairs j).2) ≠ 0 := by
   letI : (RingHom.ker φ).IsPrime := RingHom.ker_isPrime φ
   exact prime_minor_cover (RingHom.ker φ) hf hh hx
-
 
 /-- Restore the eliminated weight-two coordinate. -/
 def weightedEquation : Poly ℂ := X 4 + X 2^2
@@ -1597,8 +1594,6 @@ open scoped BigOperators TensorProduct
 set_option maxHeartbeats 1000000
 set_option backward.isDefEq.respectTransparency false
 
-
-
 #print axioms CycleQ2ConormalRegular.conormalBasis
 #print axioms CycleQ2ConormalRegular.triple_relation_coefficients
 end
@@ -1624,8 +1619,6 @@ set_option autoImplicit false
 set_option maxHeartbeats 2000000
 set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
-
-
 
 #print axioms CycleQ2SeedRegularLeading.f1_leading_data
 #print axioms CycleQ2SeedRegularLeading.f2_leading_data

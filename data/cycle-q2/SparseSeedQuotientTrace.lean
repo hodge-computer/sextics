@@ -44,7 +44,6 @@ def truncationIdeal : Ideal Poly := Ideal.span (Set.range fun i : Fin 4 => X i ^
 
 def k : Poly := b + C Complex.I * (X 1 ^ 3 + X 3 ^ 3)
 
-
 def traceNumerator (r : ℂ) : Poly :=
     C ((1 : ℂ)) * mon 3 9 3 0 +
     C ((1 : ℂ) * r ^ 2 * Complex.I + (-1 : ℂ) * r ^ 2) * mon 3 9 2 1 +
@@ -341,7 +340,6 @@ end CycleQ2SeedTrace
 end
 end
 
-
 /- Component: seed_trace/SparseSeedTrace.lean -/
 section
 /-!
@@ -485,7 +483,6 @@ end CycleQ2SeedTrace
 end
 end
 
-
 /- Component: seed_trace/SparseSeedOriginal.lean -/
 section
 /-!
@@ -503,7 +500,6 @@ set_option maxRecDepth 100000
 noncomputable section
 namespace CycleQ2SeedTrace
 open MvPolynomial
-
 
 def seedEquation : WeightedPoly :=
   X 0 ^ 6 + X 1 ^ 6 + X 2 ^ 6 + X 3 ^ 6 + X 4 ^ 3 + originalB ^ 2
@@ -524,7 +520,6 @@ def originalRelations (r : ℂ) : Fin 5 → WeightedPoly :=
   ![originalF1 r, originalG1 r, originalF2, originalG2, originalH]
 
 def originalIdeal (r : ℂ) : Ideal WeightedPoly := Ideal.span (Set.range (originalRelations r))
-
 
 theorem substitute_relations (r : ℂ) (i : Fin 5) :
     substitute (originalRelations r i) =
@@ -596,7 +591,6 @@ end CycleQ2SeedTrace
 #print axioms CycleQ2SeedTrace.seedTrace_normalized
 end
 end
-
 
 /- Component: seed_trace/SparseSeedEvaluation.lean -/
 section
@@ -720,7 +714,6 @@ end CycleQ2SeedTrace
 end
 end
 
-
 /- Component: seed_trace/SparseSeedMatrix.lean -/
 section
 /-!
@@ -784,7 +777,6 @@ end CycleQ2SeedTrace
 #print axioms CycleQ2SeedTrace.polynomialTraceMatrix_eq_seedMatrix
 end
 end
-
 
 /- Component: seed_trace/SparseSeedBinding.lean -/
 section
@@ -883,7 +875,6 @@ end CycleQ2SeedTrace
 #print axioms CycleQ2SeedTrace.actualSeedTraceMatrix_tangent
 end
 end
-
 
 /- Component: seed_trace/SparseSeedGrading.lean -/
 section

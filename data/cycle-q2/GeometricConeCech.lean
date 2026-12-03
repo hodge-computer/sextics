@@ -493,7 +493,6 @@ theorem selectedAmbientSectionClass_ne_zero (r : ℂ) (hr : r ≠ 0) :
 
 /-! ## From actual sections to derived sheaf cohomology -/
 
-
 /-- The actual structure sheaf, with only its additive group retained. -/
 def additiveStructureSheaf (r θ : ℂ) :
     Sheaf (Opens.grothendieckTopology (cone r θ)) AddCommGrpCat :=

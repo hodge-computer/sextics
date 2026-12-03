@@ -98,7 +98,6 @@ end CycleQ2SeedTrace
 end
 end
 
-
 /- Component: seed_trace/SparseSeedDegreeNineData.lean -/
 section
 /-!
@@ -1812,7 +1811,6 @@ end CycleQ2SeedTrace
 end
 end
 
-
 /- Component: seed_trace/SparseSeedDegreeNineCertificates.lean -/
 section
 set_option autoImplicit false
@@ -2055,7 +2053,6 @@ end CycleQ2SeedTrace
 #print axioms CycleQ2SeedTrace.degreeNineMonomial_mem_line
 end
 end
-
 
 /- Component: seed_trace/SparseSeedDegreeNine.lean -/
 section

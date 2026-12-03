@@ -762,7 +762,7 @@ def gradedFactorMap : Domain →ₗ[ℂ] MatrixPiece where
     apply Subtype.ext
     exact congrArg (fun N : Matrix (Fin 3) (Fin 3) A => N i j) (map_smul factorMap c v)
 
- theorem factorMap_cofactor_zero (v : Domain) :
+theorem factorMap_cofactor_zero (v : Domain) :
     cofactorDifferential CycleQ2SegreComplexBasepoint.matrix (factorMap v)=0 := by
   let s : Finset (Fin 3) := {0}
   have hs : s.Nonempty := by simp [s]
@@ -1162,7 +1162,7 @@ open MvPolynomial Matrix CycleQ2IncidenceNormalForm CycleQ2IncidenceEquations
   CycleQ2SeedCechRestrictions CycleQ2SeedCechGlobalGluing
   CycleQ2SeedLocalizedProjection CycleQ2SegreFactorExact CycleQ2SeedGlobalFactorMap
 
- theorem homogeneous_zero_constant {R : Type*} [CommRing R] (p : Poly R)
+theorem homogeneous_zero_constant {R : Type*} [CommRing R] (p : Poly R)
     (hp : SignedHomogeneous R p (0,0)) : p=C (p.coeff 0) := by
   apply MvPolynomial.ext
   intro e

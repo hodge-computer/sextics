@@ -268,7 +268,6 @@ open MvPolynomial CycleQ2IncidenceNormalForm CycleQ2IncidenceMonomials
 
 variable {S : Type*} [CommRing S]
 
-
 def pointMatrix (y : ParameterIndex → S) : Fin 3 → Fin 3 → StandardIndex 14 → S :=
   fun i j q => y (Sum.inr (Sum.inr ((i,j),q)))
 
@@ -532,7 +531,6 @@ open MvPolynomial Matrix CycleQ2IncidenceNormalForm CycleQ2IncidenceMonomials
   CycleQ2IncidenceBasepointOpen CycleQ2IncidenceGenericPointSemantics
 
 variable {S : Type} [CommRing S] [Algebra ℂ S]
-
 
 theorem pointMap_familyMatrix (y : ParameterIndex → S) :
     familyMatrix.map (MvPolynomial.map (pointMap y))=
@@ -1940,7 +1938,6 @@ theorem tracePoint_derivative_isUnit {L : Type*} [Field L] [Algebra TraceField L
         (pointValue (algebraMap TraceRing L) centre (directions B) z k))) :=
   actual_derivative_trace_isUnit timeDerivation timeDerivation_traceParameter
     timeDerivation_sexticParameter P B z hz.1 hz.2.1
-
 
 /-- The canonical external derivation changes the cubic modulo its scalar
 rescaling direction.  This is an algebraic motion statement; it does not

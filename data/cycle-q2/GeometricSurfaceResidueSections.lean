@@ -47,7 +47,6 @@ theorem chartKaehlerSection_D (V : Over U) (a : A) :
     (universalDifferential X.sheaf (schemeCoefficient f)) V.left
     (chartSection e V) (chartSection_complex e f h V) a
 
-
 private theorem linearEquiv_smul_normalized {R M : Type} [CommRing R]
     [AddCommGroup M] [Module R M] (e : M ≃ₗ[R] R) (m : M) (hm : e m = 1) (a : R) :
     e (a • m) = a := by
@@ -139,7 +138,6 @@ theorem chartJacobian_smul_residue_common (V : Over U) :
         polynomialDifferentialSection_common f v n t eR V t] :=
   chartJacobian_smul_residue f v n t eR hR V
 
-
 end Residue
 
 section SamePresentation
@@ -201,7 +199,6 @@ theorem residueSection_eq_of_base_sections (V : X.Opens) (hV₁ : V ≤ U₁) (h
       (chartResidueSection_common f v n₂ t₂ e₂ h₂ V₂) _
 
 end SamePresentation
-
 
 #print axioms residueSection_eq_of_base_sections
 end CycleQ2GeometricSurfaceResidueSections

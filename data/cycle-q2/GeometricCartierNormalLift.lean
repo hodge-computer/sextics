@@ -169,7 +169,6 @@ theorem second_generator_regular (r θ : ℂ) :
   regular_after_localizing (surfaceQuotient r θ (originalF1 r))
     (surfaceQuotient r θ originalG2) (second_generator_torsion r θ)
 
-
 section PrincipalIdeal
 
 variable {S : Type*} [CommRing S]
@@ -349,7 +348,6 @@ def secondInverseIdealHom (r θ : ℂ) :
     secondCurveIdeal r θ →ₗ[SecondSurfaceOpen r θ] SecondSurfaceOpen r θ :=
   -cofactorHom (secondCurveIdeal r θ) (secondPolyMap r θ (originalF1 r))
     (secondPolyMap r θ originalG2) (second_generator_regular r θ) (secondCurveIdeal_principal r θ)
-
 
 section InverseIdealReduction
 
@@ -861,7 +859,6 @@ theorem literal_ambient_boundary013 :
         (↑((coverUnit 57 1 {0,1,3} 3 (by simp))⁻¹) : CoverLocal 57 1 {0,1,3}) := by
   rw [boundary013_formula]
   simp only [mul_zero,zero_sub,map_neg,neg_neg]
-
 
 private theorem weighted_mem_of_C_mul (Q : Ideal P) (c : ℂ) (hc : c ≠ 0) (p : P)
     (hp : C c*p ∈ Q) : p ∈ Q := by

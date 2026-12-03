@@ -334,7 +334,6 @@ end
 
 end
 
-
 section
 
 /-!
@@ -735,7 +734,6 @@ end
 
 end
 
-
 section
 
 /-!
@@ -862,7 +860,6 @@ end CycleQ2SurfaceOverlapConormal
 end
 
 end
-
 
 section
 
@@ -999,7 +996,6 @@ end CycleQ2SurfaceAmbientComparison
 end
 
 end
-
 
 section
 
@@ -1299,7 +1295,6 @@ end
 
 end
 
-
 section
 
 /-!
@@ -1598,7 +1593,6 @@ end CycleQ2SurfaceCommonLocalization
 end
 
 end
-
 
 section
 
@@ -1929,7 +1923,6 @@ end
 
 end
 
-
 section
 
 /-! Exact unit and weighted-section coefficients on the actual common
@@ -2015,7 +2008,6 @@ end CycleQ2SurfaceCommonCoefficients
 end
 
 end
-
 
 section
 
@@ -2154,7 +2146,6 @@ def concreteResidueComparison :=
     (-(inverseCoordinate r θ n₁ t₁ n₂ t₂ ^ 6))
     (commonCoordinate r θ n₁ t₁ n₂ t₂ ^ 9)
 
-
 theorem rawResidue_factor :
     secondResidue r θ n₁ t₁ n₂ t₂ =
       (commonCoordinate r θ n₁ t₁ n₂ t₂ ^ 9 *
@@ -2205,7 +2196,6 @@ end CycleQ2SurfaceCommonResidue
 end
 
 end
-
 
 section
 
@@ -2323,7 +2313,6 @@ end CycleQ2SurfaceResidueRefinement
 end
 
 end
-
 
 section
 
@@ -2813,7 +2802,6 @@ end
 
 end
 
-
 section
 
 /-!
@@ -3183,7 +3171,6 @@ end
 
 end
 
-
 section
 
 /-! Canonical affine exterior forms as sections of the genuine exterior
@@ -3314,7 +3301,6 @@ end
 
 end
 
-
 section
 
 /-! The genuine formally étale exterior pullback is the canonical
@@ -3423,7 +3409,6 @@ end CycleQ2EtaleExteriorMapBinding
 end
 
 end
-
 
 section
 
@@ -3609,7 +3594,6 @@ end
 
 end
 
-
 section
 
 /-! A genuine formally étale affine refinement transports the normalized
@@ -3672,7 +3656,6 @@ end CycleQ2ChartResidueTransport
 end
 
 end
-
 
 section
 
@@ -3821,7 +3804,6 @@ end CycleQ2SurfaceResidueSheafOverlap
 end
 
 end
-
 
 section
 
@@ -3992,7 +3974,6 @@ end CycleQ2SurfaceSameChartResidueSections
 end
 
 end
-
 
 section
 
@@ -4285,7 +4266,6 @@ end
 
 end
 
-
 section
 
 /-! The glued cubic form respects complex scalars through the actual
@@ -4415,7 +4395,6 @@ end
 
 end
 
-
 section
 
 /-! Weighted polynomial transition in actual structure-sheaf sections on
@@ -4490,12 +4469,10 @@ theorem weighted_polynomial_sections (n : ℕ) (p : MvPolynomial (Fin 5) ℂ)
   exact hsecond.symm.trans (hs.trans
     (congrArg (fun z : Γ(projectiveSurface r θ, V) => inverseSection r θ V hV ^ n * z) hfirst))
 
-
 end CycleQ2SurfaceOverlapSections
 end
 
 end
-
 
 section
 
@@ -4638,7 +4615,6 @@ end
 
 end
 
-
 section
 
 /-! The genuine glued surface section restricts to the exact polynomial
@@ -4758,7 +4734,6 @@ end CycleQ2GluedCubicAdjunction
 end
 
 end
-
 
 section
 
@@ -4933,7 +4908,6 @@ end
 
 end
 
-
 section
 
 /-! The glued cubic construction is complex linear for the canonical
@@ -5005,7 +4979,6 @@ end CycleQ2CubicLinearMap
 end
 
 end
-
 
 section
 

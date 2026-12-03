@@ -15,7 +15,6 @@ import Mathlib.RingTheory.Ideal.Quotient.Noetherian
 import Mathlib.Algebra.Module.FinitePresentation
 import Mathlib.RingTheory.Localization.Algebra
 
-
 /-!
 A basis for the actual ideal (f, x) in a cubic algebra with constant
 coefficient divisible by f. This is a preparatory algebraic lemma for the
@@ -142,8 +141,6 @@ def idealBasis (f g a e : R)
 
 end CycleQ2GeometricCubicIdealBasis
 end
-
-
 
 /-!
 The coefficient pairing of a monic cubic is perfect even at ramification.
@@ -411,8 +408,6 @@ def inverseIdealBasis
 
 end CycleQ2GeometricCubicInverseIdeal
 end
-
-
 
 /-!
 # Actual theta=1 surface and inverse-ideal coordinates
@@ -1033,8 +1028,6 @@ end ActualInverseIdealCech
 #print axioms actualInverseIdeal_firstCech_exact
 
 end CycleQ2ActualSurfaceTower
-
-
 
 /-!
 Localization of the actual inverse-ideal Hom module, with its canonical

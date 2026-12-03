@@ -306,6 +306,5 @@ theorem degreeOneCoboundary_in_frames (r θ : ℂ)
   rw [firstDegreeOneEquiv_restriction, secondDegreeOneEquiv_restriction,
     map_sub, overlapTransition_frame]
 
-
 end CycleQ2GeometricProjectiveCurve
 end

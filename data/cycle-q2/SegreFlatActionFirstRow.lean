@@ -5733,7 +5733,6 @@ end CycleQ2SegreModularDetectorExpressions
 #print axioms CycleQ2SegreModularDetectorExpressions.flat01_22_eq
 end
 
-
 /- End of continuation partition. -/
 
 /- Preserved original module body. -/

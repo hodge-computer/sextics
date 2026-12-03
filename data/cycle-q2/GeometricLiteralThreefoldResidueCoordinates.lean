@@ -84,7 +84,6 @@ theorem jacobianColumns_det (i : Fin 4) (k : Fin 3) (x : Option (Fin 3) → R) (
       add_zero, zero_add, one_mul] <;>
     simp (disch := decide) only [Fin.succAbove, if_pos, if_neg, Fin.val_castSucc, Fin.val_succ] <;> ring
 
-
 variable [Algebra ℂ R]
 
 /-- The target chart values expressed in the source chart. -/
@@ -186,7 +185,6 @@ theorem conormal_change {S : Type*} [CommRing S] [Algebra R S]
       (algebraMap R S t)^n • ((1 : S) ⊗ₜ[R] KaehlerDifferential.D ℂ R (aeval x (dehomogenize i p))) := by
   rw [homogeneous_change i j x t ht p hp, Derivation.leibniz, TensorProduct.tmul_add,
     tensor_scale, tensor_scale, hz, zero_smul, add_zero, map_pow]
-
 
 /-- The exterior product in the incidence chart order (dz, dxₐ, dxᵦ, dx𝒸). -/
 def coordinateVolume (x : Option (Fin 3) → R) : ⋀[R]^4 (KaehlerDifferential ℂ R) :=
@@ -299,7 +297,6 @@ theorem restrictedVolume_change (i : Fin 4) (k : Fin 3) (S : Type) [CommRing S]
   simpa only [coordinateVolume, restrictedVolume, CycleQ2ExteriorTopBaseChange.topBaseChange_wedge,
     map_smulₛₗ, map_mul, map_pow, map_neg, map_one] using he
 
-
 /-- The projective orientation removes the permutation sign, leaving precisely
 the degree-six factor of the fixed hypersurface equation. -/
 theorem orientedRestrictedVolume_change (i : Fin 4) (k : Fin 3) (S : Type) [CommRing S]
@@ -318,7 +315,6 @@ theorem orientedRestrictedVolume_change (i : Fin 4) (k : Fin 3) (S : Type) [Comm
     _ = ((-1 : S)^(i.succAbove k).val * (-1 : S)^(i.succAbove k).val) *
         ((algebraMap (AmbientOverlap k) S (overlapInverse k))^6 * (-1 : S)^i.val) := by ring
     _ = _ := by rw [h, one_mul]
-
 
 open CycleQ2GeometricIncidenceProj CycleQ2IncidencePolynomialJacobianBinding
 

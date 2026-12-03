@@ -86,8 +86,6 @@ theorem overlapDegreeOneSectionsEquiv_scalar (r θ z : ℂ)
       (overlapCoefficient r θ z * (overlapFirstDegreeOneEquiv r θ).symm s) = _
   rw [map_mul, overlapCoefficient_sections]
 
-
-
 end ScalarSections
 
 open CycleQ2GeometricSheafCohomologyScalar
@@ -209,4 +207,3 @@ theorem normalizedCanonicalLinear_injective (r : ℂ) (hr : r ^ 3 = 2) :
 
 end CycleQ2GeometricProjectiveCohomologyLinear
 end
-

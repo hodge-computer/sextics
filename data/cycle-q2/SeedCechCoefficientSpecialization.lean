@@ -527,7 +527,6 @@ def dualSextic (r ι : R) (j : ParameterIndex) : FullInvariantIndex 6 → Dual R
 def dualMatrix (j : ParameterIndex) : Fin 3 → Fin 3 → StandardIndex 14 → Dual R :=
   fun i k e => epsilon R*matrixDirection (Dual R) j i k e
 
-
 theorem dualCoefficientPoint (r ι : R) (j : ParameterIndex) :
     coefficientPoint (dualCubic r ι j) (dualSextic r ι j) (dualMatrix (R := R) j)=
       CycleQ2PolynomialDualEvaluation.point (seedPoint r ι) j := by
@@ -676,7 +675,6 @@ set_option maxHeartbeats 2000000
 set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
-
 #print axioms CycleQ2SeedCechLocalization.mem_range_localizationToLaurent
 end
 end
@@ -805,8 +803,6 @@ namespace CycleQ2SeedCechTheta
 open CycleQ2CechLinearCubic
 open CycleQ2SeedCech (PS Jet firstJet endpointX endpointY unit_pow_cancel)
 open MvPolynomial CycleQ2SeedTrace
-
-
 
 def derivativeIntegral (r θ : ℂ) (e : Bool) (p : Poly) : PowerChart r θ e :=
   -powerBase r θ e (endpointY e)^3 * powerEval r θ e p *

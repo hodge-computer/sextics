@@ -494,7 +494,6 @@ private theorem i_sq : i ^ 2 + 1 = 0 := by
   rw [← map_pow, ← map_pow, Complex.I_sq, map_neg, map_one, map_neg, map_one]
   exact neg_add_cancel 1
 
-
 private theorem q_relation : x 0 ^ 2 - 57 * x 1 * x 3 = 0 := by
   have h := quotient_generator 0
   simpa [generators, relation, x, map_sub, map_mul, map_pow, map_ofNat] using h
@@ -520,7 +519,6 @@ private theorem h_relation : x 2 ^ 3 + (x 0 + x 1) * x 3 * x 2 +
       1 * quotient (X 0) ^ 3 = 0 at h
   exact reorder_h (quotient (C Complex.I)) (quotient (X 0))
     (quotient (X 1)) (quotient (X 2)) (quotient (X 3)) h
-
 
 theorem normalization_mem_line : normalization ∈ degreeNineLine :=
   Submodule.subset_span (Set.mem_singleton _)
@@ -553,7 +551,6 @@ theorem degreeNineMonomial_mem_line (k : Fin 32) :
   simpa only [degreeNineMonomial, degreeNineLine, normalization,
     CycleQ2GeometricIncidenceTraceLinear.value, CycleQ2GeometricIncidenceTraceLinear.line,
     mon, map_mul, map_pow, pow_zero, pow_one, one_mul, mul_one] using h
-
 
 theorem quotient_eq_smul_of_relation (z : ℂ) (p q : Poly)
     (hp : p - C z * q ∈ incidenceIdeal) :
@@ -593,7 +590,6 @@ theorem quotient_mon_bd_add_two_zero (a b c d : ℕ) :
   rw [hpoly]
   exact Ideal.mul_mem_right _ _ (Ideal.subset_span ⟨1, rfl⟩)
 
-
 theorem degreeNine_mon_class_mem_line     (a b c d : ℕ) (hdegree : a + b + c + d = 9) :
     quotient (mon a b c d) ∈ degreeNineLine := by
   induction a using Nat.strong_induction_on generalizing b c d with
@@ -632,12 +628,10 @@ theorem homogeneous_degreeNine_class_mem_line     {p : Poly} (hp : p.IsHomogeneo
       norm_num [Fin.sum_univ_succ] at hdegree
       omega
 
-
 theorem degreeNine_class_eq_smul {p : Poly} (hp : p.IsHomogeneous 9) :
     ∃ c : ℂ, quotient p = c • normalization := by
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (homogeneous_degreeNine_class_mem_line hp)
   exact ⟨c, hc.symm⟩
-
 
 theorem x0_normal_zero : quotient (mon 1 0 0 8) = 0 := by
   have h : (4 : ℂ) • quotient (mon 1 0 0 8) = 0 := by
@@ -684,8 +678,6 @@ theorem x2_normal_relation :
   simpa only [mon, map_mul, map_pow,
     map_add, map_sub, map_neg, map_ofNat, map_one, map_zero, quotient_C,
     pow_zero, pow_one, one_mul, mul_one, zero_mul, i, x] using h
-
-
 
 /-- The only first nonzero cubic-column coefficient, certified in the
 literal numerator quotient. -/
@@ -1422,7 +1414,6 @@ theorem trace_kernel_independent {V : Type*} [AddCommGroup V] [Module ℂ V]
     have hfv : f v = 0 := nonzero_trace_injective σ hσ (hv.trans (map_zero σ).symm)
     rw [hfv, map_zero]
 
-
 /-- The already computed two-entry derivative row as a linear functional. -/
 def derivativeTraceLinear : (Fin 9 → ℂ) →ₗ[ℂ] ℂ where
   toFun := derivativeTrace 1
@@ -1434,7 +1425,6 @@ def derivativeTraceLinear : (Fin 9 → ℂ) →ₗ[ℂ] ℂ where
     apply Finset.sum_congr rfl
     intro j hj
     ring
-
 
 private theorem pairedColumn_polynomial (j : Fin 9) :
     -derivativeNumerator (cubicColumn j) =

@@ -349,5 +349,4 @@ end CycleQ2SeedSurfaceBranchSparse
 #print axioms CycleQ2SeedSurfaceBranchSparse.identity3
 end
 
-
 /- End of source-preserving extraction. -/

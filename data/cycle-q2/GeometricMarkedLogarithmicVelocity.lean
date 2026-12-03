@@ -19,7 +19,6 @@ set_option autoImplicit false
 noncomputable section
 namespace CycleQ2MarkedLogarithmicVelocity
 
-
 open CycleQ2DoubleLogarithmicClass (twoLog)
 open CycleQ2LiteralAbelJacobiContraction (contractRestrict contractRestrict_wedge)
 open KaehlerDifferential

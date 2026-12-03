@@ -656,7 +656,6 @@ end SparseSpecializations
 end CycleQ2GeometricCurveRegularPair
 end
 
-
 /-!
 # Concrete denominator regularity for the parameterized incidence curve
 

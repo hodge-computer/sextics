@@ -231,7 +231,5 @@ theorem mayerVietoris_scalar
 #print axioms sectionsEquiv_scalar
 #print axioms mayerVietoris_scalar
 
-
 end CycleQ2GeometricSheafCohomologyScalar
 end
-

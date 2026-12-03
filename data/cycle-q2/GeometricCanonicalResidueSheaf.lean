@@ -366,7 +366,6 @@ theorem canonicalResidue_regular_section (O : Surface.Opens)
     (PresheafOfModules.naturality_apply
       (idealRegularInclusion immersion CanonicalForms).val
       (homOfLE (show O ⊓ residueCover a ≤ O from inf_le_left)).op s).symm).trans ?_
-
   cases a with
   | none =>
       haveI := target_empty_of_le (show O ⊓ residueCover none ≤ offCurve from inf_le_right)

@@ -151,7 +151,6 @@ end CycleQ2CartierResolution
 #print axioms CycleQ2CartierResolution.cubicColumn_homotopy0
 end
 
-
 /- Component: continuation_2/CartierMatrixFactorizationExactness.lean -/
 section
 /-!
@@ -252,7 +251,6 @@ end CycleQ2CartierResolution
 #print axioms CycleQ2CartierResolution.odd_exact_mod_cubic
 end
 end
-
 
 /- Component: continuation_2/SegreSyzygyElimination.lean -/
 section
@@ -379,7 +377,6 @@ end CycleQ2SegreRelations
 #print axioms CycleQ2SegreRelations.residual_eq_zero_of_relation_block
 #print axioms CycleQ2SegreRelations.evaluated_residual_eq_zero
 end
-
 
 /- Component: continuation_2/SegreLocalFactorization.lean -/
 section
@@ -527,7 +524,6 @@ end CycleQ2SegreLocal
 end
 end
 
-
 /- Component: continuation_2/SegreImageLine.lean -/
 section
 /-!
@@ -622,7 +618,6 @@ end CycleQ2SegreImage
 #print axioms CycleQ2SegreImage.exists_unit_entry_of_coordinate_powers
 end
 end
-
 
 /- Component: continuation_2/SegreCechDlog.lean -/
 section
@@ -917,7 +912,6 @@ end CycleQ2SegreCech
 #print axioms CycleQ2SegreCech.unitDlog_apply
 end
 end
-
 
 /- Component: continuation_2/SegreSeedPolynomials.lean -/
 section

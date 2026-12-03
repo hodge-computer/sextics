@@ -172,7 +172,6 @@ private theorem checkEntry_of_blocks {W : WeightData} {i j : Fin 3}
   exact checkEntryBlock_of_correlation W i j
     ⟨a, List.mem_range.mp ha⟩ ⟨b, List.mem_range.mp hb⟩ (h _ _)
 
-
 /-! The six nontrivial entries for detector 0. -/
 
 theorem numeric0_10 : ∀a b : Fin 3,checkBlock weights0 1 0 a b=true := by
@@ -399,7 +398,6 @@ theorem entry6_22 : checkEntry weights6 2 2=true :=
 
 end CycleQ2SegreModularCorrelationChecks
 
-
 #print axioms CycleQ2SegreModularCorrelationChecks.entry0_10
 #print axioms CycleQ2SegreModularCorrelationChecks.entry0_11
 #print axioms CycleQ2SegreModularCorrelationChecks.entry0_12
@@ -459,7 +457,7 @@ open MvPolynomial CycleQ2SparseModularFunctional CycleQ2SparseGaussianPolynomial
   CycleQ2IncidenceMonomials CycleQ2IncidenceEquations CycleQ2IncidenceFirstOrder
   CycleQ2IncidenceUniversalChart CycleQ2GenericEntryCoefficientBinding
 
- theorem dotAction_eq_nf (W : WeightData) (r s i j a b : Fin 3) (u v : ℕ) :
+theorem dotAction_eq_nf (W : WeightData) (r s i j a b : Fin 3) (u v : ℕ) :
     (dotAction W r s i j a b u v : F)=functional W r s
       (nf (57:F) 33 (rawSeedMatrix (57:F) i j*MvPolynomial.monomial
         (tupleExponent (a.val,u,v,14-(a.val+u+v+2*b.val),b.val)) 1)) := by
@@ -467,14 +465,14 @@ open MvPolynomial CycleQ2SparseModularFunctional CycleQ2SparseGaussianPolynomial
   rw [flatActionTable_eq]
   exact CycleQ2SegreModularActionSemantics.dot_flat_action_eq_nf W r s i j a b u v
 
- theorem standardIndex_exponent (e : StandardIndex 14) :
+theorem standardIndex_exponent (e : StandardIndex 14) :
     tupleExponent (e.val.1.1.val,e.val.2.1.val,e.val.2.2.val,
       14-(e.val.1.1.val+e.val.2.1.val+e.val.2.2.val+2*e.val.1.2.val),e.val.1.2.val)=
       standardExponent e := by
   ext l
   fin_cases l <;> rfl
 
- theorem basisMatrix_eq (i j : Fin 3) (e : StandardIndex 14) :
+theorem basisMatrix_eq (i j : Fin 3) (e : StandardIndex 14) :
     CycleQ2SegreModularDetectorMatrixBinding.basisMatrix ((i,j),e)=
       CycleQ2SegreModularDetectorExpressions.basisMatrix i j
         (MvPolynomial.monomial (standardExponent e) (1:F)) := by
@@ -482,7 +480,7 @@ open MvPolynomial CycleQ2SparseModularFunctional CycleQ2SparseGaussianPolynomial
   rw [CycleQ2SegreModularDetectorMatrixBinding.basisMatrix_apply]
   simp only [CycleQ2SegreModularDetectorExpressions.basisMatrix,Prod.mk.injEq]
 
- theorem entry_column_eq_dot (k : Fin 7) (c : MatrixParameter) :
+theorem entry_column_eq_dot (k : Fin 7) (c : MatrixParameter) :
     (CycleQ2SegreModularDetectorMatrixBinding.detectorMatrix*entryJacobianBlock (57:F) 33) k c=
       (entryDot c.1.1 c.1.2 (weights k) c.2.val.1.1.val c.2.val.1.2.val
         c.2.val.2.1.val c.2.val.2.2.val : F) := by
@@ -499,7 +497,7 @@ open MvPolynomial CycleQ2SparseModularFunctional CycleQ2SparseGaussianPolynomial
   funext s r t
   rw [dotAction_eq_nf,standardIndex_exponent]
 
- theorem annihilates_entry_of_checks
+theorem annihilates_entry_of_checks
     (hc : ∀k : Fin 7,∀i j : Fin 3,checkEntry (weights k) i j=true) :
     CycleQ2SegreModularDetectorMatrixBinding.detectorMatrix*entryJacobianBlock (57:F) 33=0 := by
   ext k c

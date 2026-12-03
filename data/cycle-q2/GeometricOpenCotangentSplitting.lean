@@ -51,7 +51,6 @@ def sectionMap (W : Y.Opens) (h : W ≤ j.opensRange) : (M.val.obj (op W)) →�
     map_add' := (H.val.app (op (Over.mk (homOfLE h)))).hom.map_add
     map_smul' := H.property (Over.mk (homOfLE h)) }
 
-
 /-- Evaluation after restricting to the top subopen agrees with the
 original local Hom component at that subopen. -/
 theorem sectionMap_eq_top (W : Y.Opens) (h : W ≤ j.opensRange) (x : M.val.obj (op W)) :

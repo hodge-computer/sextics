@@ -49,7 +49,6 @@ cohomology, so vanishing for the structure sheaf gives the result.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 namespace CycleQ2AffineProjectiveHOne
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian AlgebraicGeometry TopologicalSpace
@@ -157,8 +156,6 @@ and the projective-module acyclicity proof give vanishing on this cover.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 namespace CycleQ2LiteralAffineFormAcyclic
 
@@ -280,8 +277,6 @@ the cocycle descends to the kernel sheaf of the exterior differential.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 namespace CycleQ2ClosedOneFormClasses
 
@@ -420,8 +415,6 @@ the augmentation as the cokernel of the pair difference map.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 namespace CycleQ2CechRoof
 
@@ -572,8 +565,6 @@ cone of this square and restricts to the stated vertex sections.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 namespace CycleQ2CechUpperClass
 
@@ -887,8 +878,6 @@ one-form sheaf admit lifts through the sheaf of closed forms.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
-
 namespace CycleQ2LiteralDerivedTest
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian TopologicalSpace
@@ -980,8 +969,6 @@ the successive inclusions of the upper terms of a bounded complex.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 namespace CycleQ2ShiftedCone
 
@@ -1167,8 +1154,6 @@ nonvanishing by the vanishing of their second coherent cohomology.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
-
 namespace CycleQ2LiteralDerivedUnfiltered
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian TopologicalSpace
@@ -1343,8 +1328,6 @@ the actual cokernel.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 namespace CycleQ2DerivedVertexExactness
 

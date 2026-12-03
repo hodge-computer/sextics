@@ -109,7 +109,6 @@ theorem pull_edge {ι : Type} (U : ι → Y.Opens)
   rw [CycleQ2GeometricSheafLocalIso.res_self] at h
   exact h
 
-
 def ringEquiv (U : Y.Opens) : Γ(Y,U) ≃+* Γ(X,e.hom ⁻¹ᵁ U) :=
   (asIso (e.hom.app U)).commRingCatIsoToRingEquiv
 

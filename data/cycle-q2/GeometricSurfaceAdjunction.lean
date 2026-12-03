@@ -480,7 +480,6 @@ def localSurfaceKaehlerBasis (v : Fin 2 → SurfacePoly) (n t : SurfacePoly) :
   quotientBasis (compactAugmentedBasis v n t) (localToKaehler v n t)
     (localToKaehler_surjective v n t) (localToKaehler_kernel_compact v n t)
 
-
 @[simp] theorem localToKaehler_polynomial (v : Fin 2 → SurfacePoly)
     (n t p : SurfacePoly) :
     localToKaehler v n t ((1 : AdjunctionPatch v n t) ⊗ₜ[SurfaceChartRing v]
@@ -519,7 +518,6 @@ def localSurfaceResidueForm (v : Fin 2 → SurfacePoly) (n t : SurfacePoly) :
     (n t : SurfacePoly) :
     localSurfaceDeterminantEquiv v n t (localSurfaceResidueForm v n t) = 1 :=
   (localSurfaceDeterminantEquiv v n t).apply_symm_apply 1
-
 
 /-! ## Restriction of the actual augmented determinant to the curve -/
 
@@ -679,7 +677,6 @@ theorem augmentedJacobian_normal_restriction (q h : AffinePoly)
   fin_cases j <;>
     simp [chartMinor, minorPolynomial, jacobianMinors, chartMap, map_sub, map_mul]
 
-
 /-- On the f₁ chart, the actual surface determinant restricts to −g₂J.
 Here J is the existing signed curve minor in the fixed (a,b,c) order. -/
 theorem augmentedJacobian_quadric_restriction (q h : AffinePoly)
@@ -715,7 +712,6 @@ theorem augmentedJacobian_quadric_restriction (q h : AffinePoly)
   congr 1
   fin_cases j <;>
     simp [chartMinor, minorPolynomial, jacobianMinors, chartMap, map_sub, map_mul]
-
 
 /-! ## The actual closed immersion and its kernel -/
 
@@ -858,8 +854,6 @@ theorem adjunctionToCurve_kernel (q h : AffinePoly) (g₁ g₂ k n t : SurfacePo
   simp only [Set.image_pair]
   rfl
 
-
-
 /-! ## Generation of the actual base-changed conormal module -/
 
 section ConormalGeneration
@@ -931,7 +925,6 @@ theorem generatorCoordinateEquiv_symm_one (n : Q) (c : Q →ₗ[R] R)
   rw [LinearEquiv.apply_symm_apply, generatorCoordinateEquiv_generator]
 
 end CoordinateEquivalence
-
 
 /-! ## The universal rank-two adjunction map -/
 

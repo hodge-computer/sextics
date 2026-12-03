@@ -275,7 +275,6 @@ private theorem firstOrderMaps_snd_mul {R : Type*} [CommRing R] (x y : Dual R) :
 
 end CycleQ2GeometricSurfaceFirstOrder
 
-
 namespace CycleQ2GeometricSurfaceFirstOrder
 
 variable {R S : Type*} [CommRing R] [CommRing S]
@@ -1793,7 +1792,6 @@ end CycleQ2GeometricUniversalSurfaceFirstOrder
 #print axioms CycleQ2GeometricUniversalSurfaceFirstOrder.localSurfaceCoefficients
 #print axioms CycleQ2GeometricUniversalSurfaceFirstOrder.localSurfaceCoefficients_epsilon_base
 #print axioms CycleQ2GeometricUniversalSurfaceFirstOrder.exists_localSurface_image_projector
-
 
 namespace CycleQ2GeometricKernelLocalization
 

@@ -82,7 +82,6 @@ theorem original_chern_wedge (u v w : Vertex) (W : Surface.Opens) (hu : W ≤ co
   rw [edgeValue_kodairaSpencerOne, edgeValue_chernOne]
   exact wedge_interior W _ _ _
 
-
 end CycleQ2LiteralAbelJacobiRefinedCup
 end
 

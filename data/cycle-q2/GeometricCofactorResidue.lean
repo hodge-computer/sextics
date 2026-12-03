@@ -284,7 +284,6 @@ theorem relations_row_change (a b : Coordinates R) (α β γ δ : R)
         (↑(v⁻¹) : R) h
       simpa only [hv, smul_smul, v.inv_mul, one_smul, SetLike.mem_coe] using h'
 
-
 /-- The cofactor construction commutes with every ring restriction map. -/
 theorem cofactor_map {S : Type*} [CommRing S] (φ : R →+* S)
     (a b : Coordinates R) :

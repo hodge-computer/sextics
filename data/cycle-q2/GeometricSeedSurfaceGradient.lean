@@ -33,8 +33,6 @@ end CycleQ2SeedSurfaceBranchSparse
 #print axioms CycleQ2SeedSurfaceBranchSparse.identity
 end
 
-
-
 /- Component: continuation_20261112/SeedSurfaceBranchGradient.lean -/
 section
 /-! # The actual r=57 branch Jacobian cover
@@ -169,8 +167,6 @@ end CycleQ2SeedSurfaceBranchGradient
 #print axioms CycleQ2SeedSurfaceBranchGradient.prime_minor_cover
 end
 end
-
-
 
 /- Component: continuation_20261112/SeedSurfaceGradient.lean -/
 section
@@ -342,6 +338,5 @@ end CycleQ2SeedSurfaceGradient
 #print axioms CycleQ2SeedSurfaceGradient.actual_field_normal_cover
 end
 end
-
 
 /- End of source-preserving extraction. -/

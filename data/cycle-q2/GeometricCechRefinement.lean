@@ -1,7 +1,6 @@
 import Proposal.GeometricCartierDerivedClass
 import Proposal.GeometricCartierCoordinateDescent
 
-
 set_option autoImplicit false
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
@@ -168,7 +167,6 @@ end CycleQ2CechTwoRefinement
 #print axioms CycleQ2CechTwoRefinement.cechTwoClass_refinement
 #print axioms CycleQ2CechTwoRefinement.comparison_refinement
 #print axioms CycleQ2CechTwoRefinement.quotientRestriction_injective
-
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -1044,7 +1042,6 @@ theorem fourCases_three {P : Fin 4 → Sort _}
     (h0 : P 0) (h1 : P 1) (h2 : P 2) (h3 : P 3) (h : 3 < 4) :
     fourCases h0 h1 h2 h3 ⟨3,h⟩ = h3 := rfl
 
-
 /-- The original six ordered edges, restricted to a common open and extended
 with their alternating signs. Repeated vertices give the zero section. -/
 def edgeAt (b : CycleQ2CechTwoToDerived.One F U) (i j : Fin 4) (W : Opens X)
@@ -1242,7 +1239,6 @@ def extendDescent {c : CycleQ2CechTwoToDerived.Two F U}
   globalSection := d.globalSection
   global_restriction := d.global_restriction
 
-
 /-- Closedness follows from the original actual injective descent and its
 presentation monomorphism, without a separate acyclicity assumption. -/
 theorem extendTwo_closed (hcover : (⨆ i, U i) = ⊤)
@@ -1332,7 +1328,6 @@ end CycleQ2LiteralCechRefinement
 
 #print axioms CycleQ2LiteralCechRefinement.literalCommonRefinementClass_ne_zero
 
-
 set_option autoImplicit false
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
@@ -1376,7 +1371,6 @@ theorem fourCases_two {P : Fin 4 → Sort _}
 theorem fourCases_three {P : Fin 4 → Sort _}
     (h0 : P 0) (h1 : P 1) (h2 : P 2) (h3 : P 3) (h : 3 < 4) :
     fourCases h0 h1 h2 h3 ⟨3,h⟩ = h3 := rfl
-
 
 /-- Restrict a vertex component to an actual larger intersection. -/
 def evalZero (D : RestrictionSystem R V) (s : Finset (Fin 4))

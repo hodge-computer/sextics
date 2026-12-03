@@ -84,7 +84,6 @@ theorem exists_multiplier {i : Fin 4} {V : Index → P} (hV : Represents i V) :
 def residueCoefficient (i : Fin 4) (V : Index → P) (H : P) : T i :=
   q i (divergence V - H)
 
-
 private theorem mixed_partials (j l : Index) (p : P) :
     pderiv j (pderiv l p) = pderiv l (pderiv j p) := by
   classical
@@ -283,7 +282,6 @@ theorem exists_seed_multiplier (N : I → Pol R) (B : Pol C)
         ring
       _ = mk f (B * l) := by
         rw [hN, map_mul, show mk f (map σ h) = 1 from hh, mul_one, map_mul]
-
 
 section Relative
 open CycleQ2LiteralThreefoldChartLift
@@ -555,7 +553,6 @@ theorem corrected_normalized_trace (i : Fin 4) (k : Fin 3) (x : Option (Fin 3) �
       _ = _ := by rw [hs, one_mul]
   rw [ha, scale_inverse_six _ _ ht, inl_add_velocity]
   simp
-
 
 private theorem inverse_six (z : DualNumber R) (t : R) (ht : t * z.fst = 1) :
     inverseJet z t ^ 6 = TrivSqZeroExt.inl (t^6) *

@@ -240,7 +240,6 @@ end CycleQ2FermatHiggs
 #print axioms CycleQ2FermatHiggs.basis_complete
 end
 
-
 /- Component: higgs/FermatHiggs.lean -/
 section
 /-!
@@ -294,7 +293,6 @@ theorem scalar_of_entryConstraints {K : Type*} [Zero K]
   · obtain ⟨m, hi, hj⟩ := separates_entries i j hij
     obtain ⟨k, hk⟩ := Option.isSome_iff_exists.mp hi
     simpa only [(complement_symm m i k).mp hk, hj] using h m j k
-
 
 theorem transpose_mul_higgs_apply {K : Type*} [Semiring K]
     (P : Matrix (Fin 33) (Fin 33) K) (m : Fin 35) (i j : Fin 33) :
@@ -352,7 +350,6 @@ end CycleQ2FermatHiggs
 #print axioms CycleQ2FermatHiggs.scalar_of_higgs_equations
 #print axioms CycleQ2FermatHiggs.compatible_projector_trivial
 end
-
 
 /- Component: jacobian/FermatJacobian.lean -/
 section
@@ -515,7 +512,6 @@ end CycleQ2FermatJacobian
 end
 end
 
-
 /- Component: jacobian/FermatJacobianBasis.lean -/
 section
 /-!
@@ -652,7 +648,6 @@ end CycleQ2FermatJacobian
 #print axioms CycleQ2FermatJacobian.tangentMonomialClass_linearIndependent
 end
 end
-
 
 /- Component: jacobian/FermatJacobianGraded.lean -/
 section

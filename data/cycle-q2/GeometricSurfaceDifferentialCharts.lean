@@ -441,7 +441,6 @@ theorem chartCoefficientMap_sectionLift (ω : KaehlerDifferential ℂ A) :
       rw [l.map_smul]
       exact (map_mul (chartSection e (chartTop U)) a (l x)).symm
 
-
 omit l in
 def chartBasisSection (b : Module.Basis (Fin 2) A (KaehlerDifferential ℂ A)) (i : Fin 2) :
     (differentialSheaf X.sheaf (schemeCoefficient f)).val.obj (op U) :=
@@ -655,7 +654,6 @@ def chartRankTwoIso (b : Module.Basis (Fin 2) A (KaehlerDifferential ℂ A)) :
 #print axioms chartRankTwoIso
 #print axioms chartSectionBasis_apply
 #print axioms chartSectionBasis_repr_D
-
 
 end Chart
 

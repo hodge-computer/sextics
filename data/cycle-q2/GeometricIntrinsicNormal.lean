@@ -659,7 +659,6 @@ def literalNormalDirectImageSheaf (r θ : ℂ) :
 end CycleQ2GeometricIntrinsicNormal
 end
 
-
 set_option autoImplicit false
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
@@ -745,7 +744,6 @@ end NormalFunctional
 #print axioms normalFunctionalEquiv_coefficientMap
 end CycleQ2GeometricIntrinsicNormal
 end
-
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -1124,7 +1122,6 @@ end Normal
 end CycleQ2GeometricIntrinsicNormal
 end
 
-
 set_option autoImplicit false
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
@@ -1219,7 +1216,6 @@ end AffineConormal
 
 end CycleQ2GeometricIntrinsicNormal
 end
-
 
 /-!
 # Intrinsic normal sections on actual affine charts
@@ -1603,7 +1599,6 @@ theorem localLinearHomOpenImmersionEquiv_app
 end CycleQ2GeometricIntrinsicNormal
 end
 
-
 set_option autoImplicit false
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
@@ -1686,7 +1681,6 @@ def normalOpenIdealPullback (V : Y'.Opens)
 #print axioms normalOpenIdealPullback_coe
 end CycleQ2GeometricIntrinsicNormal
 end
-
 
 set_option autoImplicit false
 set_option Elab.async false

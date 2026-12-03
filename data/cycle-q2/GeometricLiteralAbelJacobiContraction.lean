@@ -147,7 +147,6 @@ attribute [local instance] CycleQ2IncidenceSeedFiber.seedAlgebra
   CycleQ2FirstOrderTensorReduction.parameterFirstOrderSMul
   CycleQ2FirstOrderTensorReduction.parameterFirstOrderTower
 
-
 variable (t : Fin 3 → ℂ) (i : Fin 4)
 
 /-- The affine chart of the fixed weighted sextic threefold. -/

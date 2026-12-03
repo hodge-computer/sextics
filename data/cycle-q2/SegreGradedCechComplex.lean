@@ -675,7 +675,6 @@ def kernelCoboundary (r ι : R) (M : GlobalMatrix R r ι) (g : MatrixGrades) :
     exact congrArg (fun q : pairGraded R r ι g => q.val)
       (map_smul (overlapLinear R r ι g) c N.val)
 
-
 end CycleQ2SegreCechConnecting
 
 #print axioms CycleQ2SegreCechConnecting.cechDifferential_overlap
@@ -1045,7 +1044,6 @@ open Matrix CycleQ2IncidenceNormalForm CycleQ2IncidenceEquations
 
 variable (R : Type*) [CommRing R] [Nontrivial R]
 
-
 theorem localization_R_smul (r ι : R) (s : Finset (Fin 3)) (c : R) (p : SeedRing r ι) :
     algebraMap (SeedRing r ι) (SeedLocal R r ι s) (c • p)=
       c • algebraMap (SeedRing r ι) (SeedLocal R r ι s) p := by
@@ -1110,7 +1108,6 @@ def liftCocycle (r ι : R) (M : GlobalMatrix R r ι) (g : MatrixGrades) :
     exact congrArg (fun q : pairGraded R r ι g => q.val)
       (map_smul (overlapLinear R r ι g) c p.val.2)
 
-
 end CycleQ2SegreCechConnecting
 
 #print axioms CycleQ2SegreCechConnecting.liftCocycle
@@ -1145,7 +1142,6 @@ open Matrix CycleQ2IncidenceNormalForm CycleQ2IncidenceEquations
   CycleQ2SeedQuotientGrading
 
 variable (R : Type*) [CommRing R] [Nontrivial R]
-
 
 def liftClass (r ι : R) (M : GlobalMatrix R r ι) (g : MatrixGrades) :
     liftPairs R r ι M g →ₗ[R] KernelCechH1 R r ι M g :=

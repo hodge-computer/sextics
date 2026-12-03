@@ -1008,7 +1008,6 @@ theorem secondNormalVectorSection_actualEquation (r θ : ℂ) (i : Fin 2) (j : F
       (![secondSurfaceDehomogenize originalG2, -secondSurfaceDehomogenize (originalG1 r)] a))
     (secondNormalVectorSection r θ i j) rfl a
 
-
 #print axioms CycleQ2GeometricIntrinsicNormal.normalSectionEvaluate_eq_of_preimage_cover
 #print axioms secondNormalVectorSection_actualEquation
 end CycleQ2GeometricNormalCharts
@@ -2165,7 +2164,6 @@ end
 
 end NormalSectionsNormalCoordinateTransitionPart
 
-
 section OriginalIntrinsicNormalChartFrame
 
 set_option autoImplicit false
@@ -2306,7 +2304,6 @@ end CycleQ2GeometricNormalCharts
 end
 
 end OriginalIntrinsicNormalChartFrame
-
 
 section OriginalIntrinsicNormalCurveScalars
 
@@ -2461,7 +2458,6 @@ end
 
 end OriginalIntrinsicNormalCurveScalars
 
-
 section CheckedNormalSheafFramesV5Part1
 
 set_option autoImplicit false
@@ -2541,7 +2537,6 @@ end CycleQ2GeometricIntrinsicNormal
 end
 
 end CheckedNormalSheafFramesV5Part1
-
 
 section CheckedNormalSheafFramesV5Part2
 
@@ -2704,7 +2699,6 @@ theorem normalChartActualVector_selected_isUnit :
   rw [hn, map_neg, map_neg, map_neg]
   exact (normalChartActualMultiplier_isUnit q h g₁ g₂ k n t j iS iC H e hi).neg
 
-
 private theorem map_pair {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) (a b : R) (n : Fin 2) :
     f (![a,b] n) = ![f a, f b] n := by
@@ -2780,7 +2774,6 @@ end CycleQ2GeometricNormalCharts
 end
 
 end CheckedNormalSheafFramesV5Part2
-
 
 section CheckedNormalSheafFramesV5Part3
 
@@ -2892,7 +2885,6 @@ end
 
 end CheckedNormalSheafFramesV5Part3
 
-
 section CheckedNormalSheafFramesV5Part4
 
 set_option autoImplicit false
@@ -2988,7 +2980,6 @@ end CycleQ2GeometricNormalCharts
 end
 
 end CheckedNormalSheafFramesV5Part4
-
 
 section CheckedNormalSheafFramesV5Part5
 
@@ -3101,7 +3092,6 @@ end CycleQ2GeometricIntrinsicNormal
 #print axioms CycleQ2GeometricIntrinsicNormal.normalImageFrame_bijective_of_preimage_cover
 
 end
-
 
 set_option autoImplicit false
 set_option Elab.async false

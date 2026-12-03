@@ -75,7 +75,6 @@ theorem laurentEval_zero_of_curveIdeal (r : ℂ) (e : Bool) {p : Poly}
   change chartEmbedding r e (powerEval r e p) = 0
   rw [powerEval_zero_of_curveIdeal r e hp, map_zero]
 
-
 theorem uniformizer_ne_zero : seriesMap (PowerSeries.X : PS) ≠ 0 := by
   intro hh
   have hc := congrArg (fun f : LS => f.coeff 1) hh
@@ -557,7 +556,6 @@ theorem boundary_of_mem_reducedIdeal (r : ℂ) {p : Poly}
   norm_num at hh
   linear_combination hh
 
-
 end CycleQ2SeedCech
 
 #print axioms CycleQ2SeedCech.boundary_of_mem_reducedIdeal
@@ -826,7 +824,6 @@ def powerEval (r θ : ℂ) (e : Bool) : Poly →+* PowerChart r θ e :=
     powerEval r θ e (X 2) = powerX2 r θ e := by simp [powerEval, powerCoordinates]
 @[simp] theorem powerEval_X_three (r θ : ℂ) (e : Bool) :
     powerEval r θ e (X 3) = powerBase r θ e (endpointY e) := by simp [powerEval, powerCoordinates]
-
 
 theorem powerEval_curveF1 (r θ : ℂ) (e : Bool) : powerEval r θ e (relation r 0) = 0 := by
   simp only [relation, Matrix.cons_val_zero, map_sub, map_mul, map_pow,

@@ -514,7 +514,6 @@ def regularSectionDerivation (e : KaehlerDifferential ℂ A ≃ₗ[A] A) :
     rw [sectionDerivative_algebraMap, (KaehlerDifferential.D ℂ A).map_algebraMap,
       map_zero, map_zero]
 
-
 /-- The actual structure-sheaf derivation obtained from the affine Kähler
 frame. Its existence is proved by differentiation of locally regular fractions. -/
 def affineFrameDerivation (e : KaehlerDifferential ℂ A ≃ₗ[A] A) :
@@ -634,7 +633,6 @@ theorem affineDifferentialIso_inv_one (e : KaehlerDifferential ℂ A ≃ₗ[A] A
   change (unitMapFromGlobal (affineDifferentialSheaf A) (globalFrame e)).val.app (op ⊤)
     (1 : AffineSections A ⊤) = _
   rw [unitMapFromGlobal_top, one_smul]
-
 
 #print axioms regularSectionDerivation_eq_affineFrameDerivation
 #print axioms affineDerivation_ext

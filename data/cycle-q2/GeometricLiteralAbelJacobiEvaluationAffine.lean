@@ -157,7 +157,6 @@ def evaluation (v : Derivation ℂ B A) :
       (Scheme.Modules.pushforward (reduction B A)).obj (affineDifferentialSheaf A) :=
   alongSheaf (reduction B A) (tangentMap v) (pulledOne (B := B) (A := A))
 
-
 /-- An algebraic one-form as a global section of the intrinsic affine differential sheaf. -/
 abbrev globalForm (R : Type) [CommRing R] [Algebra ℂ R] :=
   globalKaehlerMap (affineDifferentialSheaf R) (affineUniversalDifferential R)

@@ -935,7 +935,6 @@ theorem row_one (t : Basis (Fin n) T Ω[T⁄k]) (v : Fin n → T) (ht : ∀ i, t
 end Local
 end CycleQ2NormalCechFormBoundary
 
-
 namespace CycleQ2NormalChartForms
 open Module KaehlerDifferential CycleQ2WeightedCoordinateExterior
 open CycleQ2ArbitraryFrameDifferential CycleQ2NormalCechFormBoundary

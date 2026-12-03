@@ -7124,7 +7124,6 @@ def flat22_22 : Sparse := [
   ((2,12,0,2,2),⟨(-7),0⟩)]
 theorem flat22_22_eq : flat22_22=flattenTowersData action22_2_2 := by rfl
 
-
 end CycleQ2SegreModularDetectorExpressions
 #print axioms CycleQ2SegreModularDetectorExpressions.flat22_22_eq
 end

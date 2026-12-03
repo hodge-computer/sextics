@@ -79,4 +79,3 @@ end
 #print axioms CycleQ2IncidenceChartSmooth.doubleCone_smooth
 #print axioms CycleQ2IncidenceChartSmooth.normalizedMinor_smooth
 #print axioms CycleQ2IncidenceChartSmooth.normalizedMinor_flat
-

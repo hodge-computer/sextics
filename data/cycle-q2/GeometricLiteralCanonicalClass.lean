@@ -411,7 +411,6 @@ def testCubic (j : Fin 7) : Poly := reducedTest (X 0) (X 1) (X 2) (X 3) j
 
 def testNumerator (j : Fin 7) : Poly := obstructionCubic * selectedCubic * testCubic j
 
-
 /-- The identical weighted cubic before substituting the curve equation. -/
 def weightedSelectedCubic : WeightedPoly := chosenCubic (C Complex.I) (X 0) (X 1)
 
@@ -535,7 +534,6 @@ theorem substitute_weightedTestNumerator (j : Fin 7) :
 theorem substitute_weightedAmbientNumerator :
     substitute (-ambientTest * weightedSelectedCubic) = ambientNumerator := by
   simp only [map_mul, map_neg, substitute_weightedSelectedCubic, ambientNumerator]
-
 
 section Cohomology
 open CategoryTheory CycleQ2GeometricLiteralCanonicalClass
@@ -730,7 +728,6 @@ theorem literal_test_relative_equation (j : Fin 7) (i : Fin 3) :
 #print axioms literal_test_relative_coefficient
 #print axioms literal_ambient_relative_equation
 #print axioms literal_test_relative_equation
-
 
 /-- The ungraded scalar boundaries have the same elements under the
 polynomial and curve-ring scalar structures: their restriction maps agree. -/

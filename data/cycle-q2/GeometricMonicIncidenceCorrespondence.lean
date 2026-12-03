@@ -41,7 +41,6 @@ sextic therefore gives a smooth relative surface with dense open image.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 namespace CycleQ2LiteralIncidenceRelativeSpread
 
@@ -146,7 +145,6 @@ coefficient space. The marked complex point factors through this slice.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 
@@ -289,7 +287,6 @@ compactifies the entire time open over that base.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 namespace CycleQ2LiteralIncidenceRelativeCompletion
@@ -445,7 +442,6 @@ its map to the fixed threefold and its nonconstant dual-number tangent.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 namespace CycleQ2LiteralIncidenceRelativeCylinder
@@ -723,7 +719,6 @@ relative family with a closed subscheme of the product over the coefficient base
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 namespace CycleQ2LiteralIncidenceRelativeEmbedding
 
@@ -843,7 +838,6 @@ original family by base change to the time open, with both projections.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 noncomputable section
 namespace CycleQ2RelativeGraphClosure
 
@@ -944,7 +938,6 @@ its dual-number deformation are recovered by scheme-theoretic pullback.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 noncomputable section
 namespace CycleQ2LiteralIncidenceRelativeCorrespondence
@@ -1146,7 +1139,6 @@ time open recovers the generic fibre of the original relative surface.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 
 namespace CycleQ2CoefficientBaseChange
@@ -1187,7 +1179,6 @@ theorem isPullback_changeMap {S T A B C D : Scheme.{0}} (η : T ⟶ S)
 end
 
 end CycleQ2CoefficientBaseChange
-
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
   CycleQ2CoefficientBaseChange CycleQ2LiteralIncidenceRelativeCorrespondence

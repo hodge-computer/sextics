@@ -1609,7 +1609,6 @@ theorem exists_curveOverlapOpen :
 
 end CurveOpen
 
-
 private theorem curvePolynomial_time (w : CycleQ2IncidenceSymbolFiber.P) :
     thickEvaluation t i k (markedTime i k (overlapPolynomial i k w)) =
       algebraMap (B t i) (BPair t i k) (relativeEval t i w) := by
@@ -1658,7 +1657,6 @@ theorem curveOverlapEdgeAtSeed_ne_zero (ht : AlgebraicIndependent ℚ t)
     (curveOverlapEdge_thick t i k).symm.trans hz
   apply h
   rw [← thickTest_coefficient t i k ht, he, map_zero]
-
 
 section GenericChart
 open CategoryTheory AlgebraicGeometry

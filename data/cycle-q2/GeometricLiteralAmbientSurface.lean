@@ -99,7 +99,6 @@ def surfaceToFiber : projectiveSurface 57 1 ⟶ IncidenceFiber 57 :=
 
 section ClosedGradedMap
 
-
 variable {A B σ τ : Type} [CommRing A] [CommRing B]
   [SetLike σ A] [SetLike τ B] [AddSubgroupClass σ A] [AddSubgroupClass τ B]
 variable (𝒜 : ℕ → σ) (ℬ : ℕ → τ)

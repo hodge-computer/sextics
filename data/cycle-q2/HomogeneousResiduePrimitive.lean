@@ -120,7 +120,6 @@ end CycleQ2EulerLift
 end
 end
 
-
 /- Component: euler_lift/RationalCartan.lean -/
 section
 /-!
@@ -269,7 +268,6 @@ end CycleQ2Cartan
 end
 end
 
-
 /- Component: euler_lift/ComplexCoordinateDerivations.lean -/
 section
 /-!
@@ -344,7 +342,6 @@ end CycleQ2ComplexDerivations
 #print axioms CycleQ2ComplexDerivations.complexRationalPartial_restrictScalars
 end
 end
-
 
 /- Component: pole_reduction/RationalDerivationRegularity.lean -/
 section
@@ -508,7 +505,6 @@ end CycleQ2Regularity
 end
 end
 
-
 /- Component: euler_lift/HorizontalPrimitiveCertificate.lean -/
 section
 /-!
@@ -619,7 +615,6 @@ end CycleQ2HorizontalPrimitive
 #print axioms CycleQ2HorizontalPrimitive.protected_certificate_of_horizontal_primitive
 end
 end
-
 
 /- Component: pole_reduction/VectorPoleReduction.lean -/
 section
@@ -842,7 +837,6 @@ end CycleQ2PoleReduction
 end
 end
 
-
 /- Component: pole_reduction/PoleNormalization.lean -/
 section
 /-!
@@ -1024,7 +1018,6 @@ end CycleQ2PoleNormalization
 end
 end
 
-
 /- Component: pole_reduction/ResiduePrimitiveClosure.lean -/
 section
 /-!
@@ -1201,7 +1194,6 @@ theorem closure_defect_of_commute (D₀ : Derivation ℤ K K)
 end CycleQ2ResidueClosure
 end
 end
-
 
 /- Component: pole_reduction/ActualResidueClosure.lean -/
 section
@@ -1411,7 +1403,6 @@ end CycleQ2ActualResidueClosure
 end
 end
 
-
 /- Component: pole_reduction/HypersurfaceDerivations.lean -/
 section
 /-!
@@ -1573,7 +1564,6 @@ end CycleQ2Hypersurface
 #print axioms CycleQ2Hypersurface.coneTangents_commute
 end
 end
-
 
 /- Component: pole_reduction/RegularResidue.lean -/
 section
@@ -1756,7 +1746,6 @@ theorem residue_eq_zero_iff_regular_div_F (z : RegularAtF) :
       ((z : RatFun) / polynomialMap 5 HodgeSubmission.F)
     field_simp
 
-
 open CycleQ2ActualResidueClosure
 
 local instance rationalFunctionIntAlgebra : Algebra ℤ RatFun := Ring.toIntAlgebra _
@@ -1833,7 +1822,6 @@ theorem residue_regularTangent (j : Fin 5) (z : RegularAtF) :
   apply mul_left_cancel₀ (legal_coneMap_ne_zero T hFT)
   linear_combination h₁ - h₂
 
-
 /-- Every element of the actual cone function field lifts to an actual
 ambient fraction regular along F. This does not assert any homogeneity of
 that lift. -/
@@ -1876,7 +1864,6 @@ end CycleQ2Residue
 #print axioms CycleQ2Residue.residue_liftResidue
 end
 end
-
 
 /- Component: pole_reduction/ProtectedResidueClosure.lean -/
 section
