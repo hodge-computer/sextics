@@ -50,17 +50,17 @@
   ],
   "triangleCount": 147298,
   "camera": {
-    "distance": 1.532096540936717,
+    "distance": 1.532097,
     "center": [
       0,
       0,
       0
     ],
     "orientation": [
-      -0.3457515492356953,
-      -0.648849719104112,
-      0.041786456405925244,
-      -0.6765380996519467
+      0.1572620798376535,
+      0.8334994231448433,
+      0.35020717779059857,
+      0.3973692017334673
     ]
   },
   "note": "Whole compact slice for home, technical information, and leaderboard; atlas Contact cone retains its boxed view.",
