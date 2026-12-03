@@ -1,10 +1,10 @@
 # Maintaining the repository
 
-Contributor instructions are in [CONTRIBUTING.md](CONTRIBUTING.md); this document covers the repository, acceptance pipeline, and website maintenance.
+Contributor instructions are in [`CONTRIBUTING.md`](CONTRIBUTING.md); this document covers the repository, acceptance pipeline, and website maintenance.
 
 ## Repository architecture
 
-The project uses direct GitHub PRs with protected Lean verification, GitHub merge permissions, and a trusted publication step. GitHub provides contributor identities, PRs, and discussions; the website backend handles GitHub sign-in and discussion access. Contribution format and checks are documented in [CONTRIBUTING.md](CONTRIBUTING.md); the verification and publication procedure is described below.
+The project uses direct GitHub PRs with protected Lean verification, GitHub merge permissions, and a trusted publication step. GitHub provides contributor identities, PRs, and discussions; the website backend handles GitHub sign-in and discussion access. Contribution format and checks are documented in [`CONTRIBUTING.md`](CONTRIBUTING.md); the verification and publication procedure is described below.
 
 Each instance lives permanently in `data/<id>/`. Its protected target and prospective context exist before a solve. A solve PR adds proof sources, an explanation, and optional witness data to that same folder. After a checked merge, the publisher adds an acceptance record. The atlas, explanations, PR links, and leaderboard are generated from the accepted sources and records. `/data` contains mathematical statements, context, proofs, and acceptance records. It contains no rendering settings or derived coefficient lists. The content builder expands exact expressions into coefficients and writes browser records and rendered explanations to `assets/atlas/`, which is untracked build output. Do not commit this directory.
 
