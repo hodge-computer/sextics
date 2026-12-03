@@ -50,7 +50,7 @@ theorem appIso_coefficient (U : X.Opens) (c : ℂ) :
   congr 2
 
 def restrictedUniversal :
-    (RestrictedDifferential j cY).val.Derivation' (coefficientMap X.sheaf cX) where
+    PresheafOfModulesOfCommRing.Derivation' (RestrictedDifferential j cY).val (coefficientMap X.sheaf cX) where
   d {U} := ((universalDifferential Y.sheaf cY).d (X := op (j ''ᵁ U.unop))).comp
     (j.appIso U.unop).inv.hom.toAddMonoidHom
   d_mul {U} a b := by
@@ -73,8 +73,8 @@ def restrictedUniversal :
     exact (universalDifferential Y.sheaf cY).d_app c
 
 def pushDerivation (M : X.Modules)
-    (d : M.val.Derivation' (coefficientMap X.sheaf cX)) :
-    ((Scheme.Modules.pushforward j).obj M).val.Derivation' (coefficientMap Y.sheaf cY) where
+    (d : PresheafOfModulesOfCommRing.Derivation' M.val (coefficientMap X.sheaf cX)) :
+    PresheafOfModulesOfCommRing.Derivation' ((Scheme.Modules.pushforward j).obj M).val (coefficientMap Y.sheaf cY) where
   d {U} := (d.d (X := op (j ⁻¹ᵁ U.unop))).comp (j.app U.unop).hom.toAddMonoidHom
   d_mul {U} a b := by
     change d.d (j.app U.unop (a * b)) = _
@@ -94,14 +94,14 @@ def pushDerivation (M : X.Modules)
     exact d.d_app c
 
 def restrictedLift (M : X.Modules)
-    (d : M.val.Derivation' (coefficientMap X.sheaf cX)) :
+    (d : PresheafOfModulesOfCommRing.Derivation' M.val (coefficientMap X.sheaf cX)) :
     RestrictedDifferential j cY ⟶ M :=
   ((Scheme.Modules.restrictAdjunction j).homEquiv
     (differentialSheaf Y.sheaf cY) M).symm
       (differentialLift Y.sheaf cY _ (pushDerivation j cX cY hc M d))
 
 theorem restrictedLift_fac (M : X.Modules)
-    (d : M.val.Derivation' (coefficientMap X.sheaf cX)) :
+    (d : PresheafOfModulesOfCommRing.Derivation' M.val (coefficientMap X.sheaf cX)) :
     (restrictedUniversal j cX cY hc).postcomp (restrictedLift j cX cY hc M d).val = d := by
   ext U a
   rw [restrictedLift, Adjunction.homEquiv_symm_apply]
@@ -109,7 +109,7 @@ theorem restrictedLift_fac (M : X.Modules)
     ((differentialLift Y.sheaf cY _ (pushDerivation j cX cY hc M d)).val.app
       (op (j ''ᵁ U.unop)) ((universalDifferential Y.sheaf cY).d ((j.appIso U.unop).inv a))) =
     d.d a
-  have hfac := PresheafOfModules.Derivation.congr_d
+  have hfac := PresheafOfModulesOfCommRing.Derivation.congr_d
     (differentialLift_fac Y.sheaf cY _ (pushDerivation j cX cY hc M d))
       ((j.appIso U.unop).inv a)
   change (differentialLift Y.sheaf cY _ (pushDerivation j cX cY hc M d)).val.app
@@ -136,7 +136,7 @@ theorem restrictedLift_unique (M : X.Modules) (f g : RestrictedDifferential j cY
     g.val.app (op (j ⁻¹ᵁ U.unop))
       ((differentialSheaf Y.sheaf cY).val.map (homOfLE (j.image_preimage_le U.unop)).op
         ((universalDifferential Y.sheaf cY).d a))
-  have hh := PresheafOfModules.Derivation.congr_d
+  have hh := PresheafOfModulesOfCommRing.Derivation.congr_d
     (X := op (j ⁻¹ᵁ U.unop)) h (j.app U.unop a)
   change f.val.app (op (j ⁻¹ᵁ U.unop))
       ((universalDifferential Y.sheaf cY).d ((j.appIso (j ⁻¹ᵁ U.unop)).inv (j.app U.unop a))) =
@@ -160,13 +160,13 @@ def openDifferentialIso : RestrictedDifferential j cY ≅ differentialSheaf X.sh
     change (differentialLift X.sheaf cX _ (restrictedUniversal j cX cY hc)).val.app U
       ((restrictedLift j cX cY hc _ (universalDifferential X.sheaf cX)).val.app U
         ((restrictedUniversal j cX cY hc).d a)) = (restrictedUniversal j cX cY hc).d a
-    have h₁ := PresheafOfModules.Derivation.congr_d
+    have h₁ := PresheafOfModulesOfCommRing.Derivation.congr_d
       (restrictedLift_fac j cX cY hc _ (universalDifferential X.sheaf cX)) a
     change (restrictedLift j cX cY hc _ (universalDifferential X.sheaf cX)).val.app U
       ((restrictedUniversal j cX cY hc).d a) = (universalDifferential X.sheaf cX).d a at h₁
     exact (congrArg
       ((differentialLift X.sheaf cX _ (restrictedUniversal j cX cY hc)).val.app U) h₁).trans
-        (PresheafOfModules.Derivation.congr_d
+        (PresheafOfModulesOfCommRing.Derivation.congr_d
           (differentialLift_fac X.sheaf cX _ (restrictedUniversal j cX cY hc)) a)
   inv_hom_id := by
     apply differentialLift_unique X.sheaf cX
@@ -174,27 +174,27 @@ def openDifferentialIso : RestrictedDifferential j cY ≅ differentialSheaf X.sh
     change (restrictedLift j cX cY hc _ (universalDifferential X.sheaf cX)).val.app U
       ((differentialLift X.sheaf cX _ (restrictedUniversal j cX cY hc)).val.app U
         ((universalDifferential X.sheaf cX).d a)) = (universalDifferential X.sheaf cX).d a
-    have h₁ := PresheafOfModules.Derivation.congr_d
+    have h₁ := PresheafOfModulesOfCommRing.Derivation.congr_d
       (differentialLift_fac X.sheaf cX _ (restrictedUniversal j cX cY hc)) a
     change (differentialLift X.sheaf cX _ (restrictedUniversal j cX cY hc)).val.app U
       ((universalDifferential X.sheaf cX).d a) = (restrictedUniversal j cX cY hc).d a at h₁
     exact (congrArg
       ((restrictedLift j cX cY hc _ (universalDifferential X.sheaf cX)).val.app U) h₁).trans
-        (PresheafOfModules.Derivation.congr_d
+        (PresheafOfModulesOfCommRing.Derivation.congr_d
           (restrictedLift_fac j cX cY hc _ (universalDifferential X.sheaf cX)) a)
 
 theorem openDifferentialIso_hom_D (U : X.Opens) (a : Γ(X, U)) :
     (openDifferentialIso j cX cY hc).hom.val.app (op U)
       ((universalDifferential Y.sheaf cY).d ((j.appIso U).inv a)) =
         (universalDifferential X.sheaf cX).d a :=
-  PresheafOfModules.Derivation.congr_d
+  PresheafOfModulesOfCommRing.Derivation.congr_d
     (restrictedLift_fac j cX cY hc _ (universalDifferential X.sheaf cX)) a
 
 theorem openDifferentialIso_inv_D (U : X.Opens) (a : Γ(X, U)) :
     (openDifferentialIso j cX cY hc).inv.val.app (op U)
       ((universalDifferential X.sheaf cX).d a) =
         (universalDifferential Y.sheaf cY).d ((j.appIso U).inv a) :=
-  PresheafOfModules.Derivation.congr_d
+  PresheafOfModulesOfCommRing.Derivation.congr_d
     (differentialLift_fac X.sheaf cX _ (restrictedUniversal j cX cY hc)) a
 
 def pullbackOpenDifferentialIso :

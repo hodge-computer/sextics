@@ -872,7 +872,7 @@ local instance projectiveSectionAlgebra (r θ : ℂ) (O : (projectiveCurve r θ)
 private theorem sectionLift_congr {X : TopCat.{0}}
     {R : X.Sheaf CommRingCat.{0}} {c : ℂ →+* R.obj.obj (op ⊤)}
     {M : SheafOfModules.{0} (ringSheaf R)}
-    {d : M.val.Derivation' (coefficientMap R c)} {O : Opens X}
+    {d : PresheafOfModulesOfCommRing.Derivation' M.val (coefficientMap R c)} {O : Opens X}
     {A : Type} [CommRing A] [Algebra ℂ A]
     {f g : A →+* R.obj.obj (op O)}
     {hf : ∀ z : ℂ, f (algebraMap ℂ A z) = coefficientOn R c O z}
