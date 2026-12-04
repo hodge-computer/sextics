@@ -1045,7 +1045,7 @@ This holds for every member in \(\mathcal U\). Since \(e_\chi\) is a relative al
 
 Although the rational Hodge class \(\gamma\) is produced directly at \(F_0\) without a density argument, moving it along \(N_\gamma\) still uses the Hodge conjecture on the nearby smooth fourfolds \(X'\) and Baire's theorem on relative Hilbert schemes. The moving cycles are not constructed, and neither is the divisor \(D\).
 
-**Remark: an explicit cycle at the Fermat member.** Both the direct Fermat seed above and the explicit algebraic realization of \(\gamma\) below are due to Kazuki Tsuoka (`king-p3nguin`). Let \(r=2^{1/3}\) and let \(w=e^{\pi i/6}\) be a primitive twelfth root of unity (so \(w^6=-1\), \(w^3=i\), and \(w^4-w^2+1=0\)). On \(X_0=V(F_0)\), consider the Aoki–Shioda surface ([Braun–Fortin–Lopez Garcia–Villaflor Loyola, §2.2](https://arxiv.org/abs/2401.00470)) and two Fermat planes
+**Remark: an explicit cycle at the Fermat member.** Let \(r=2^{1/3}\) and let \(w=e^{\pi i/6}\) be a primitive twelfth root of unity (so \(w^6=-1\), \(w^3=i\), and \(w^4-w^2+1=0\)). On \(X_0=V(F_0)\), consider the Aoki–Shioda surface ([Braun–Fortin–Lopez Garcia–Villaflor Loyola, §2.2](https://arxiv.org/abs/2401.00470)) and two Fermat planes
 
 \[
 \begin{aligned}
