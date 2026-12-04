@@ -940,7 +940,7 @@ For the second, \(\delta_1q^-=\delta_0\delta_1-s\,\delta_1^2\). If \(\lambda\in 
 2. The same fourfolds and threefolds are described by \((\delta_1,\delta_0,-s^2R,s^{-1})\) in place of \((\delta_0,\delta_1,R,s)\). This leaves \(\kappa\) unchanged and replaces \(\delta_1q^-\) by \(-s^{-1}\delta_0q^-\). The right side is unchanged, because \(\kappa\,G\,q^-(\delta_0+s\,\delta_1)\) lies in \(J(F')\).
 3. The exchange \(\sigma_0\) carries \(Y_s\) to \(Y_{-s}\) and fixes an invariant class on \(X'\), and it multiplies \(\alpha\in H^{3,1}(X)[\chi]\) by \(-1\). Correspondingly, replacing \(s\) by \(-s\) changes the sign of \(\kappa\) and of the second formula.
 
-The verifier below confirms the first check on its seed.
+At the Fermat seed below, where \(R=0\) and \(F=F'=F_0\), this check holds automatically because \(\ell(F_0)\in J(F_0)\); the verifier also confirms it over \(\mathbb Z\) for the nontrivial pair \((F_0+5(X_0^2+Y_0^2)q_2q_{-2},\,5(X_0^2+Y_0^2),\,2)\), which has the same \(F'=F_0\) and kernel.
 
 **Remark: degree of the split section and Jacobian annihilators.** The same residue argument applies to a split-section family \(F'=F-R\,q_sq_{-s}\) with \(q_{\pm s}=\delta_0\pm s\,\delta_1\in S_d\) and \(R\in S_{6-2d}\) for \(d\in\{1,2,3\}\), whenever the base locus \(\{\delta_0=\delta_1=0\}\) is resolved: the pairing is proportional to \(\operatorname{soc}_{R(F')}(\lambda A\kappa\,\delta_0\delta_1)\) with \(\kappa=\dot R_1\dot s_2-\dot R_2\dot s_1\in S_{6-2d}\) (or, when \(d=3\) and \(R\) is constant while \(q_{\pm}=a\pm b\) vary, \(\operatorname{soc}_{R(F')}(\lambda A(\dot a_1\dot b_2-\dot a_2\dot b_1))\)). However, outside \(d=2\), symmetries of \(X'\) create automatic Jacobian annihilators that absorb kernel directions of \(\mu_\lambda\) without producing a nonzero two-form:
 
@@ -949,47 +949,68 @@ The verifier below confirms the first check on its seed.
 
 At \(d=2\) the partial derivatives of \(F'\) have degree five and create no such annihilators in \(S_2\), allowing the two-dimensional kernel of \(\mu_\lambda\) below to produce a nonzero pairing.
 
-**Finite results.** Consider the \(H\)-invariant pencil \(F_\varepsilon=F_0+\varepsilon(X_0^2+Y_0^2)X_1Y_1X_2Y_2\), and at \(\varepsilon=5\) take
-
-\[
-\begin{gathered}
-F_*=F_0+5(X_0^2+Y_0^2)X_1Y_1X_2Y_2,
-\qquad
-R=5\bigl(X_0^2+Y_0^2+X_1^2+Y_1^2+X_2^2+2Y_2^2\bigr),
-\qquad s=2,\\
-\lambda=(X_0^9Y_0-X_0Y_0^9)(X_1^2-Y_1^2)+(X_0^8-Y_0^8)(X_1^3Y_1-X_1Y_1^3)\in S_{12}^{[\det]}.
-\end{gathered}
-\]
-
-Both \(F_*\) and \(F'=F_*-R\,q_2q_{-2}\) reduce modulo \(5\) to the smooth Fermat sextic \(F_0\), so both are smooth over \(\mathbb Q\). A class with numerator \(\lambda\) stays of type \((2,2)\) to first order along a tangent vector \((\dot R,\dot s)\) of \(\mathcal K\) exactly when that vector lies in the kernel of
+**Finite results.** Let \(\mathcal I^\circ\subset\mathcal I\) be the open set of triples \((F,R,s)\) with \(\operatorname{Sing}(Y_s)=\Sigma\). A class with numerator \(\lambda\in R(F')_{12}^{[\det]}\) stays of type \((2,2)\) to first order along a tangent vector \((\dot R,\dot s)\) of \(\mathcal K\) exactly when that vector lies in the kernel of
 
 \[
 \mu_\lambda:(\dot R,\dot s)\longmapsto\bigl[(-\dot R\,q_sq_{-s}+2s\,\dot s\,R\,\delta_1^2)\,\lambda\bigr]\in R(F')_{18}^{[\det]} .
 \]
 
-The verifier [`scripts/verify-hodge-locus-span.py`](../scripts/verify-hodge-locus-span.py) checks the following finite statements modulo \(109\):
+At the Fermat member \(F_0\), the verifier [`scripts/verify-hodge-locus-span.py`](../scripts/verify-hodge-locus-span.py) checks the following finite statements modulo \(109\):
 
 | Calculation | Result |
 | --- | --- |
 | \(\dim S_6^H\) and the four \(P\)-invariant sectors at \(F_0\) | \(40\), and the table above |
 | Rank of the multiplication \(R(F_0)_6^H\otimes R(F_0)_6^{[\chi\det]}\to R(F_0)_{12}^{[\chi\det]}\) | \(102\), the dimension of the target |
 | Matrices \(\Xi\) on \(R(F_0)_6^{[\chi\det]}\) with \(\Xi^{\mathsf T}\theta=\theta\,\Xi\) for three combinations \(\theta\) of the forms \(\theta_{g,h}\) | the scalars: rank \(1088\) of \(1089\) |
-| \(\dim R(F')_{18}^{[\det]}\) and \(\dim R(F')_{24}^H\) modulo \(109\) | \(3\) and \(1\) |
-| Rank of \(\mu_\lambda\) on the five-dimensional tangent space of \(\mathcal K\) | \(3\), with a kernel of dimension \(2\) |
-| \(\operatorname{soc}_{R(F')}\bigl(\lambda\cdot X_0^3Y_0^3\cdot\kappa\cdot\delta_0\delta_1\bigr)\) for a basis \(v_1,v_2\) of \(\ker\mu_\lambda\) | nonzero modulo \(109\) |
-| \(\operatorname{soc}_{R(F')}\bigl(\lambda\cdot\ell(F_*)\cdot\kappa\cdot\delta_1q_{-2}\bigr)\) for the \(36\) coordinate vector fields \(\ell=Z_i\partial_j\) | zero modulo \(109\) |
 
-The first three lines verify the hypotheses of the weight-four Higgs lemma at \(F_0\). A rank modulo \(109\) is a lower bound for the rank in characteristic zero, and the scalars always commute with the forms.
+These three lines verify the hypotheses of the weight-four Higgs lemma at \(F_0\). A rank modulo \(109\) is a lower bound for the rank in characteristic zero, and the scalars always commute with the forms.
 
-For the next three lines, smoothness of \(F'\) gives \(\dim_{\mathbb Q}R(F')_{18}^{[\det]}=3\) and \(\dim_{\mathbb Q}R(F')_{24}^H=1\). The corresponding modules over the discrete valuation ring \(\mathbb Z_{(109)}\) are finitely generated, and their reductions modulo \(109\) have the same dimensions, so they are free. Surjectivity of \(\mu_\lambda\) modulo \(109\) therefore lifts to \(\mathbb Z_{(109)}\), its kernel is free of rank two and reduces onto the kernel modulo \(109\), and the pairing is nonzero over \(\mathbb Q\). The last line is the first check of the remark above, on this seed and modulo \(109\); the proof does not use it.
+For the seed point, take \(p_0=(F_0,0,2)\), where \(R=0\) and \(F=F'=F_0\). By Fermat nodality above, \(p_0\in\mathcal I^\circ\). In the Fermat Jacobian ring \(R(F_0)=\mathbb Q[Z_0,\ldots,Z_5]/(Z_0^5,\ldots,Z_5^5)\), the space \(R(F_0)_{18}^{[\det]}\) is three-dimensional with basis
 
-The polynomial \((X_0^2+Y_0^2)X_1Y_1X_2Y_2\) vanishes to order four along \(L\). So every member of the pencil meets \(L\) in the same six points \(\Sigma\), and the threefolds \(\widehat Q_2\cap\rho^{-1}V(F_\varepsilon)\) form a flat proper family over the line of \(\varepsilon\). Its fiber at \(\varepsilon=0\) is smooth, by the Fermat nodality above and the nodal resolution lemma. So the condition \(\operatorname{Sing}(Y_2)=\Sigma\) holds for \(\varepsilon\) in a Zariski-open set that contains \(0\). Smoothness of \(F_\varepsilon\) and of \(F'_\varepsilon=F_\varepsilon-R\,q_2q_{-2}\), surjectivity of \(\mu_\lambda\) and nonvanishing of the pairing hold in a Zariski-open set that contains \(5\). Choose \(\varepsilon_0\) in both. Let \(\mathcal I^\circ\subset\mathcal I\) be the open set of the triples with \(\operatorname{Sing}(Y_s)=\Sigma\). Then \(p_0=(F_{\varepsilon_0},R,2)\) is a point of \(\mathcal I^\circ\) at which \(\mu_\lambda\) is surjective and the pairing on \(A=X_0^3Y_0^3\) is nonzero.
+\[
+\begin{aligned}
+e_1&=(X_0^3Y_0-X_0Y_0^3)(X_1^4Y_1^2-X_1^2Y_1^4)X_2^4Y_2^4,\\
+e_2&=(X_0^4Y_0^2-X_0^2Y_0^4)(X_1^3Y_1-X_1Y_1^3)X_2^4Y_2^4,\\
+e_3&=(X_0^4Y_0^2-X_0^2Y_0^4)(X_1^4Y_1^2-X_1^2Y_1^4)X_2^3Y_2^3,
+\end{aligned}
+\]
 
-**Proof of the paired-exchange support theorem.** By the table of sectors, it remains to prove the assertion for \(e_\chi\) and \(H^4(X,\mathbb Q)[\chi]\). Throughout, \(A=X_0^3Y_0^3\), with class \(\alpha_A\in H^{3,1}(X)[\chi]\) on each member \(X\), and "the pairing" at a point of \(\mathcal I^\circ\) and a class with numerator \(\lambda\) and surjective \(\mu_\lambda\) is the number \(\operatorname{soc}_{R(F')}(\lambda A\kappa\,\delta_0\delta_1)\) for a basis of \(\ker\mu_\lambda\).
+and the socle \(R(F_0)_{24}^H\) is spanned by \(X_0^4X_1^4X_2^4Y_0^4Y_1^4Y_2^4\). Take
 
-*A rational class.* At \(p_0\), surjectivity of \(\mu_\lambda\) and nonvanishing of the pairing are Zariski-open conditions on \(\lambda\in R(F')_{12}^{[\det]}=H^{2,2}(X',\mathbb C)^H_{\mathrm{prim}}\), and they hold for one \(\lambda\). So they hold on a nonempty open subset of the real form \(H^{2,2}(X',\mathbb R)^H_{\mathrm{prim}}\). Choose \(\gamma_{\mathbb R}\) in it. Keep \(F_{\varepsilon_0}\) fixed and let \((R,s)\) vary near \(p_0\). The invariant primitive cohomology of the fourfolds \(X'\) is a variation of Hodge structure of type \((3,26,3)\), and \(\mu_{\gamma_{\mathbb R}}\) is the derivative of the \((1,3)\)-part of the flat transport of \(\gamma_{\mathbb R}\). Since it is surjective, the map from the real classes of type \((2,2)\) on the nearby fourfolds to the fixed real vector space \(H^4(X',\mathbb R)^H_{\mathrm{prim}}\), by flat transport, is submersive at \(\gamma_{\mathbb R}\). This is Green's density criterion, as in [Voisin, §2.17](https://www.numdam.org/item/ASNSP_1992_4_19_4_473_0.pdf). Its image contains rational classes arbitrarily close to that of \(\gamma_{\mathbb R}\). So there are a point \(p_1=(F_{\varepsilon_0},R_1,s_1)\in\mathcal I^\circ\) and a rational class \(\gamma\in H^{2,2}(X'_1,\mathbb Q)^H_{\mathrm{prim}}\) on its fourfold \(X'_1\), for which \(\mu_\gamma\) is still surjective and the pairing is still nonzero.
+\[
+\begin{aligned}
+\lambda_0&=(X_0^2-Y_0^2)(X_1^4-Y_1^4)X_2^3Y_2^3+(X_0^2-Y_0^2)(X_1^3Y_1-X_1Y_1^3)X_2^2Y_2^4+(X_0^3Y_0-X_0Y_0^3)(X_1^2-Y_1^2)X_2^4Y_2^2\in R(F_0)_{12}^{[\det]},\\
+A'&=(X_0^2+Y_0^2)X_1Y_1X_2^2\in S_6^{[\chi\det]}.
+\end{aligned}
+\]
 
-*Algebraic representatives.* Put \(F'_1=\pi_2(p_1)\), and let \(\mathbb B\subset\widetilde{\mathcal B}_H\) be a small ball around \(F'_1\). Let \(N_\gamma\subset\mathbb B\) be the locus on which the flat transport of \(\gamma\) stays of type \((2,2)\). As in the integration lemma of §3D.1, it is the zero set of a section of the bundle of the spaces \(H^{1,3}(X')^H\), of rank three, with derivative \(\mu_\gamma\). This derivative is surjective already on the tangent space of \(\mathcal K\). So, for \(\mathbb B\) small, \(N_\gamma\) is a connected submanifold of codimension three, and \(\pi_2^{-1}(N_\gamma)\) is a submanifold of \(\mathcal I\) that \(\pi_2\) maps submersively to \(N_\gamma\). The points of \(\pi_2^{-1}(N_\gamma)\cap\mathcal I^\circ\) at which \(\mu_\gamma\) is surjective on the tangent space of \(\mathcal K\) and the pairing is nonzero form an open subset that contains \(p_1\). Shrink \(\mathbb B\) until every point of \(N_\gamma\) lies under such a point.
+On the basis \((X_0^2+Y_0^2,\,X_1^2+Y_1^2,\,X_2^2,\,Y_2^2;\,\partial_s)\) of \(T_{(0,2)}\mathcal K\), the derivative \(\partial F'=-\dot R\,q_2q_{-2}\) gives \(\mu_{\lambda_0}(X_0^2+Y_0^2,0)=0\), \(\mu_{\lambda_0}(0,1)=0\), and
+
+\[
+\mu_{\lambda_0}(X_1^2+Y_1^2,0)=3e_3,\qquad
+\mu_{\lambda_0}(X_2^2,0)=3e_2,\qquad
+\mu_{\lambda_0}(Y_2^2,0)=-12e_1
+\]
+
+in \(R(F_0)_{18}^{[\det]}\). Thus \(\mu_{\lambda_0}\) is surjective of rank three, with kernel spanned by \(v_1=(X_0^2+Y_0^2,0)\) and \(v_2=(0,1)\). Then \(\kappa=X_0^2+Y_0^2\), and in \(R(F_0)_{24}\)
+
+\[
+\lambda_0\,A'\,\kappa\,\delta_0\delta_1=4\,X_0^4X_1^4X_2^4Y_0^4Y_1^4Y_2^4\ne0.
+\]
+
+The verifier checks these exact identities over \(\mathbb Z\), together with the first check of the remark above on \((F_0+5(X_0^2+Y_0^2)q_2q_{-2},\,5(X_0^2+Y_0^2),\,2)\) (where \(4R\,\delta_1^2\lambda_0\in J(F_0)\), so \(\mu_{\lambda_0}\) and \(\kappa\) are unchanged) and the explicit cycle calculation below.
+
+**Proof of the paired-exchange support theorem.** By the table of sectors, it remains to prove the assertion for \(e_\chi\) and \(H^4(X,\mathbb Q)[\chi]\). Throughout, \(A'=(X_0^2+Y_0^2)X_1Y_1X_2^2\in S_6^{[\chi\det]}\), with class \(\alpha_{A'}\in H^{3,1}(X)[\chi]\) on each member \(X\), and "the pairing" at a point of \(\mathcal I^\circ\) and a class with numerator \(\lambda\) and surjective \(\mu_\lambda\) is the number \(\operatorname{soc}_{R(F')}(\lambda A'\kappa\,\delta_0\delta_1)\) for a basis of \(\ker\mu_\lambda\).
+
+*A rational class.* Let \(X_0=V(F_0)\). The finite diagonal group \(G_6=\mu_6^6/\Delta(\mu_6)\) acts by automorphisms of \(X_0\) fixing the hyperplane class, hence \(\mathbb Q\)-linearly on \(H^4(X_0,\mathbb Q)_{\mathrm{prim}}\). Under Griffiths's residue isomorphism, each reduced monomial \(Z_0^{a_0}\cdots Z_5^{a_5}\) (\(0\le a_j\le4\)) of degree \(6q\) spans a one-dimensional \(G_6\)-eigenspace \(V_\alpha\subset H^{4-q,q}(X_0,\mathbb C)_{\mathrm{prim}}\) with character \(\chi_\alpha(g)=\prod_{j=0}^5\zeta_j^{\alpha_j}\), where \(\alpha_j=a_j+1\in\{1,\ldots,5\}\) and \(\sum_{j=0}^5\alpha_j=6(q+1)\). These characters are pairwise distinct on \(G_6\), and \(H^{2,2}(X_0,\mathbb C)_{\mathrm{prim}}=\bigoplus_{\alpha\in I_{2,2}}V_\alpha\) for \(I_{2,2}=\{\alpha\in\{1,\ldots,5\}^6:\sum_j\alpha_j=18\}\). Complex conjugation \(\zeta_6\mapsto\zeta_6^{-1}\) generates \(\operatorname{Gal}(\mathbb Q(\zeta_6)/\mathbb Q)\) and sends \(\chi_\alpha\) to \(\chi_{\bar\alpha}\) with \(\bar\alpha_j=6-\alpha_j\), preserving \(I_{2,2}\). The sums \(\sum_{\alpha\in I_{2,2}}\chi_\alpha(g)^{-1}\) therefore lie in \(\mathbb Z\) for all \(g\in G_6\), and the projector
+
+\[
+\Pi_{2,2}=\frac1{|G_6|}\sum_{g\in G_6}\biggl(\sum_{\alpha\in I_{2,2}}\chi_\alpha(g)^{-1}\biggr)g^*\in\mathbb Q[G_6]
+\]
+
+maps \(H^4(X_0,\mathbb Q)_{\mathrm{prim}}\) onto \(H^{2,2}(X_0,\mathbb Q)_{\mathrm{prim}}\) and induces the projection \(H^4(X_0,\mathbb C)_{\mathrm{prim}}\to H^{2,2}(X_0,\mathbb C)_{\mathrm{prim}}\) after extending scalars. Taking \(H\)-invariants gives \(H^{2,2}(X_0,\mathbb Q)^H_{\mathrm{prim}}\otimes_{\mathbb Q}\mathbb C=H^{2,2}(X_0,\mathbb C)^H_{\mathrm{prim}}\simeq R(F_0)_{12}^{[\det]}\). Because surjectivity of \(\mu_\lambda\) and nonvanishing of the pairing are Zariski-open conditions on \(R(F_0)_{12}^{[\det]}\) witnessed by \(\lambda_0\), they hold for a rational class \(\gamma\in H^{2,2}(X_0,\mathbb Q)^H_{\mathrm{prim}}\) at \(p_0=(F_0,0,2)\).
+
+*Algebraic representatives.* Let \(\mathbb B\subset\widetilde{\mathcal B}_H\) be a small ball around \(F_0=\pi_2(p_0)\). Let \(N_\gamma\subset\mathbb B\) be the locus on which the flat transport of \(\gamma\) stays of type \((2,2)\). As in the integration lemma of §3D.1, it is the zero set of a section of the bundle of the spaces \(H^{1,3}(X')^H\), of rank three, with derivative \(\mu_\gamma\). This derivative is surjective already on the tangent space of \(\mathcal K\). So, for \(\mathbb B\) small, \(N_\gamma\) is a connected submanifold of codimension three, and \(\pi_2^{-1}(N_\gamma)\) is a submanifold of \(\mathcal I\) that \(\pi_2\) maps submersively to \(N_\gamma\). The points of \(\pi_2^{-1}(N_\gamma)\cap\mathcal I^\circ\) at which \(\mu_\gamma\) is surjective on the tangent space of \(\mathcal K\) and the pairing is nonzero form an open subset that contains \(p_0\). Shrink \(\mathbb B\) until every point of \(N_\gamma\) lies under such a point.
 
 At every point of \(N_\gamma\) the class \(\gamma\) is an \(H\)-invariant rational Hodge class on a smooth \(H\)-invariant sextic. It is algebraic, so a positive multiple of it is the difference of the classes of two effective cycles of dimension two. As in the proof of the specialization lemma of §3.6, such pairs of cycles, with their integral multiplicities, are parametrized by countably many products of relative Hilbert schemes, projective over \(\widetilde{\mathcal B}_H\), each with finitely many irreducible components. Over \(\mathbb B\), the difference of the two classes is locally constant on each of them. Consider the connected components of their parts over \(\mathbb B\) on which this difference is a multiple of the transport of \(\gamma\), and intersect them with the irreducible components. This gives countably many analytic spaces, proper over \(\mathbb B\), whose images are closed analytic subsets of \(\mathbb B\) that lie in \(N_\gamma\) and cover it. By Baire's theorem one image contains a nonempty open subset of \(N_\gamma\). It is then all of \(N_\gamma\), a connected manifold.
 
@@ -998,13 +1019,13 @@ So there are an integer \(m>0\), an irreducible component \(\mathcal M\) of one 
 *A family of surfaces.* Let \(p_2\in\mathcal I^\circ\) be a point over \(F'_2\) at which \(\mu_\gamma\) is surjective on the tangent space of \(\mathcal K\) and the pairing is nonzero. Let \(\mathcal T=\mathcal I^\circ\times_{\widetilde{\mathcal B}_H}\mathcal M\), formed with \(\pi_2\), and let \(\psi:\mathcal T\to\widetilde{\mathcal B}_H\) be induced by \(\pi_1\). Near \(t_2=(p_2,m_2)\) the variety \(\mathcal T\) is \(\pi_2^{-1}(N_\gamma)\), a submanifold of \(\mathcal I^\circ\) of codimension three. The map \(\psi\) is submersive at \(t_2\), because \(\mu_\gamma\) is surjective on the tangent space of \(\mathcal K\). Near \(t_2\) its fiber \(Z\) through \(t_2\) is a smooth algebraic surface, and its map to \(\mathcal K^\circ\) is unramified, with tangent plane \(\ker\mu_\gamma\). The universal pairs of cycles, with the coefficients \(\pm1/m\), give a cycle \(\mathcal W\) over \(\mathcal T\) near \(t_2\) whose fibers have class \(\gamma\). By the two-form formula, for a basis \(v_1,v_2\) of \(\ker\mu_\gamma\) and the correspondence \(\Gamma\) of that formula,
 
 \[
-(\Gamma^*\alpha_A)(v_1,v_2)=c_0\,\operatorname{soc}_{R(F')}\bigl(\lambda\,A\,\kappa\,\delta_0\delta_1\bigr)\ne0
+(\Gamma^*\alpha_{A'})(v_1,v_2)=c_0\,\operatorname{soc}_{R(F')}\bigl(\lambda\,A'\,\kappa\,\delta_0\delta_1\bigr)\ne0
 \qquad\text{at }t_2 ,
 \]
 
 where \(\lambda\) is the numerator of \(\gamma\).
 
-Let \(\mathcal T_0\) be the irreducible component of \(\mathcal T\) through \(t_2\). It dominates \(\widetilde{\mathcal B}_H\) with fibers of dimension two, and it carries the universal cycles and their intersections with the threefolds \(Y_s\). Complete \(\psi:\mathcal T_0\to\widetilde{\mathcal B}_H\) to a projective morphism, resolve its singularities, and restrict to a nonempty Zariski-open \(\mathcal U\subset\widetilde{\mathcal B}_H\) over which the result is smooth. After a finite étale cover \(B'\to\mathcal U\), this gives a smooth projective family of surfaces \(\overline{\mathcal Z}\to B'\), whose fibers may be disconnected, with a section through each component of each fiber and a relatively ample class \(\ell\). It also gives a relative correspondence \(\Gamma\in\operatorname{CH}^3(\overline{\mathcal Z}\times_{B'}\mathcal X_{B'})_{\mathbb Q}\), the closure of the one above. The classes \(\Gamma_{b'}^*\alpha_A\) form a holomorphic section of the bundle of the spaces \(H^{2,0}(\overline Z_{b'})\). At the points \(b'\) over sextics near \(\psi(t_2)\), it restricts to a nonzero two-form on an open subset of \(\overline Z_{b'}\), by the display and the openness of nonvanishing. So \(\Gamma_{b'}^*\alpha_A\ne0\) for general \(b'\).
+Let \(\mathcal T_0\) be the irreducible component of \(\mathcal T\) through \(t_2\). It dominates \(\widetilde{\mathcal B}_H\) with fibers of dimension two, and it carries the universal cycles and their intersections with the threefolds \(Y_s\). Complete \(\psi:\mathcal T_0\to\widetilde{\mathcal B}_H\) to a projective morphism, resolve its singularities, and restrict to a nonempty Zariski-open \(\mathcal U\subset\widetilde{\mathcal B}_H\) over which the result is smooth. After a finite étale cover \(B'\to\mathcal U\), this gives a smooth projective family of surfaces \(\overline{\mathcal Z}\to B'\), whose fibers may be disconnected, with a section through each component of each fiber and a relatively ample class \(\ell\). It also gives a relative correspondence \(\Gamma\in\operatorname{CH}^3(\overline{\mathcal Z}\times_{B'}\mathcal X_{B'})_{\mathbb Q}\), the closure of the one above. The classes \(\Gamma_{b'}^*\alpha_{A'}\) form a holomorphic section of the bundle of the spaces \(H^{2,0}(\overline Z_{b'})\). At the points \(b'\) over sextics near \(\psi(t_2)\), it restricts to a nonzero two-form on an open subset of \(\overline Z_{b'}\), by the display and the openness of nonvanishing. So \(\Gamma_{b'}^*\alpha_{A'}\ne0\) for general \(b'\).
 
 *The sector.* On each component of \(\overline Z_{b'}\), with its point \(p\), let
 
@@ -1012,7 +1033,7 @@ Let \(\mathcal T_0\) be the irreducible component of \(\mathcal T\) through \(t_
 \pi_{\mathrm{prim}}=\Delta-[p]\times\overline Z_{b'}-\overline Z_{b'}\times[p]-\frac1{\ell^2}\,\ell\times\ell ,
 \]
 
-a symmetric correspondence that kills \(H^0\), \(H^4\) and \(\ell\), and fixes the rest of the cohomology. Put \(\Gamma'=e_\chi\circ\Gamma\circ\pi_{\mathrm{prim}}\). The odd cohomology of \(X_{b'}\) vanishes, and \(e_\chi\) kills \(h^2\) and \(H^{2k}(X_{b'})\) for \(k\ne2\). So \(\Gamma'_*\) vanishes outside \(H^2(\overline Z_{b'})_{\mathrm{prim}}\), the orthogonal complement of \(\ell\), and maps it into \(H^4(X_{b'})[\chi]\). The projector \(e_\chi\) is self-adjoint for the intersection form and fixes \(\alpha_A\), and holomorphic two-forms are primitive. So \(\Gamma'^*\alpha_A=\Gamma^*\alpha_A\ne0\) for general \(b'\), and the spaces \(\Gamma'_*H^2(\overline Z_{b'},\mathbb Q)_{\mathrm{prim}}\) form a nonzero rational sub-variation of the pullback of \(H^4(\mathcal X/\mathcal B_H,\mathbb Q)[\chi]\) to \(B'\). The first three finite results verify the hypotheses of the weight-four Higgs lemma at \(F_0\), and \(B'\) dominates \(\mathcal B_H\). The sub-variation is therefore everything: for every \(b'\),
+a symmetric correspondence that kills \(H^0\), \(H^4\) and \(\ell\), and fixes the rest of the cohomology. Put \(\Gamma'=e_\chi\circ\Gamma\circ\pi_{\mathrm{prim}}\). The odd cohomology of \(X_{b'}\) vanishes, and \(e_\chi\) kills \(h^2\) and \(H^{2k}(X_{b'})\) for \(k\ne2\). So \(\Gamma'_*\) vanishes outside \(H^2(\overline Z_{b'})_{\mathrm{prim}}\), the orthogonal complement of \(\ell\), and maps it into \(H^4(X_{b'})[\chi]\). The projector \(e_\chi\) is self-adjoint for the intersection form and fixes \(\alpha_{A'}\), and holomorphic two-forms are primitive. So \(\Gamma'^*\alpha_{A'}=\Gamma^*\alpha_{A'}\ne0\) for general \(b'\), and the spaces \(\Gamma'_*H^2(\overline Z_{b'},\mathbb Q)_{\mathrm{prim}}\) form a nonzero rational sub-variation of the pullback of \(H^4(\mathcal X/\mathcal B_H,\mathbb Q)[\chi]\) to \(B'\). The three finite results at \(F_0\) verify the hypotheses of the weight-four Higgs lemma, and \(B'\) dominates \(\mathcal B_H\). The sub-variation is therefore everything: for every \(b'\),
 
 \[
 \Gamma'_*H^2(\overline Z_{b'},\mathbb Q)_{\mathrm{prim}}=H^4(X_{b'},\mathbb Q)[\chi].
@@ -1022,7 +1043,29 @@ a symmetric correspondence that kills \(H^0\), \(H^4\) and \(\ell\), and fixes t
 
 This holds for every member in \(\mathcal U\). Since \(e_\chi\) is a relative algebraic correspondence over the connected family \(\mathcal B_H\), the [supported-projector specialization of §3.6](03-geometric-support.md#36-supported-projectors-in-families) extends the supported representative to every smooth member. ∎
 
-The route needs the Hodge conjecture on the second fourfold and the density argument, as in the remark of §3D.4. The cycles are not constructed, and neither is the divisor \(D\).
+Although the rational Hodge class \(\gamma\) is produced directly at \(F_0\) without a density argument, moving it along \(N_\gamma\) still uses the Hodge conjecture on the nearby smooth fourfolds \(X'\) and Baire's theorem on relative Hilbert schemes. The moving cycles are not constructed, and neither is the divisor \(D\).
+
+**Remark: an explicit cycle at the Fermat member.** Both the direct Fermat seed above and the explicit algebraic realization of \(\gamma\) below are due to Kazuki Tsuoka (`king-p3nguin`). Let \(r=2^{1/3}\) and let \(w=e^{\pi i/6}\) be a primitive twelfth root of unity (so \(w^6=-1\), \(w^3=i\), and \(w^4-w^2+1=0\)). On \(X_0=V(F_0)\), consider the Aoki–Shioda surface ([Braun–Fortin–Lopez Garcia–Villaflor Loyola, §2.2](https://arxiv.org/abs/2401.00470)) and two Fermat planes
+
+\[
+\begin{aligned}
+S_{\mathrm{AS}}&=V\bigl(X_2^2-rX_0Y_2,\;Y_0^3-i(X_0^3+Y_2^3),\;X_1-wY_1\bigr),\\
+\Pi_1&=V\bigl(X_0-wX_2,\;X_1-wY_1,\;Y_0-wY_2\bigr),\\
+\Pi_2&=V\bigl(X_0-wY_0,\;X_1-wY_2,\;X_2-wY_1\bigr),
+\end{aligned}
+\]
+
+each cut out as a complete intersection \(f_1=f_2=f_3=0\) in a decomposition \(F_0=f_1g_1+f_2g_2+f_3g_3\). Set \(\gamma=[S_{\mathrm{AS}}]^H_{\mathrm{prim}}+[\Pi_1]^H_{\mathrm{prim}}+[\Pi_2]^H_{\mathrm{prim}}\in H^{2,2}(X_0,\mathbb Q)^H_{\mathrm{prim}}\). By [Villaflor Loyola, Theorem 1](https://arxiv.org/abs/1812.03964), the \(H\)-invariant primitive class of each surface is represented in \(R(F_0)_{12}^{[\det]}\) by a nonzero scalar multiple (\(c_{\mathrm{AS}},c_{\Pi_1},c_{\Pi_2}\in\mathbb C^\times\)) of the \(\det\)-projection \(e_{\det}=\frac1{|H|}\sum_{g\in H}\det(g)\,g^*\) applied to \(\det(\partial(f_1,g_1,f_2,g_2,f_3,g_3)/\partial(Z_0,\ldots,Z_5))\). In the basis \((e_1,e_2,e_3)\) of \(R(F_0)_{18}^{[\det]}\) and \((X_0^2+Y_0^2,\,X_1^2+Y_1^2,\,X_2^2,\,Y_2^2;\,\partial_s)\) of \(T_{(0,2)}\mathcal K\), the three surfaces decouple across the three rows of \(\mu_\gamma\)—\(\Pi_2\) in \(e_1\), \(\Pi_1\) in \(e_2\), and \(S_{\mathrm{AS}}\) in \(e_3\)—with matrix
+
+\[
+\begin{pmatrix}
+0 & 0 & -648\,c_{\Pi_2}w^2 & -648\,c_{\Pi_2}(w^2-1) & 0\\
+0 & 0 & -162\,c_{\Pi_1}w^2 & 162\,c_{\Pi_1}w^2 & 0\\
+0 & 486\,c_{\mathrm{AS}}\,r(2w^2-1) & 0 & 0 & 0
+\end{pmatrix}.
+\]
+
+Since \((2w^2-1)^2=-3\), the map \(\mu_\gamma\) has rank three and kernel \(\langle(X_0^2+Y_0^2,0),(0,1)\rangle\) for any nonzero \(c_{\mathrm{AS}},c_{\Pi_1},c_{\Pi_2}\). Taking \(\kappa=X_0^2+Y_0^2\), only \(\Pi_1\) contributes to the pairing on \(A'=(X_0^2+Y_0^2)X_1Y_1X_2^2\), giving \(\operatorname{soc}_{R(F_0)}(\lambda_\gamma A'\kappa\,\delta_0\delta_1)=-216\,c_{\Pi_1}w^2\ne0\) (and \(-216\,c_{\Pi_1}\ne0\) on \(X_1Y_1X_2^4\)), independently of the relative proportionality constants. This realizes the seed class \(\gamma\) explicitly by algebraic cycles at \(F_0\); the Hodge conjecture is still needed to lift its flat transport to algebraic cycles across \(N_\gamma\).
 
 **Example: a quadric-contact sextic.** Consider
 

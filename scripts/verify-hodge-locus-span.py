@@ -96,23 +96,29 @@ characters (2, 2, 1, 0; 0) modulo three.
 
        d0 = X0^2 - Y0^2,   d1 = X1^2 - Y1^2,   q_s = d0 + s*d1.
 
-   For the mod-5-smooth seed
+   At the direct Fermat seed p_0 = (F0, 0, 2) (so F = F' = F0 and s = 2), the
+   script checks over exact integers that dim R(F0)_18^[det] = 3 with basis
+   (e1, e2, e3) and dim R(F0)_24^H = 1, that the explicit three-term polynomial
 
-       F* = F0 + 5*(X0^2 + Y0^2)*X1*Y1*X2*Y2,
-       R  = 5*(X0^2 + Y0^2 + X1^2 + Y1^2 + X2^2 + 2*Y2^2),   s = 2,
-       F' = F* - R*q_2*q_{-2},
+       lambda_0 = (X0^2 - Y0^2)*(X1^4 - Y1^4)*X2^3*Y2^3
+                + (X0^2 - Y0^2)*(X1^3*Y1 - X1*Y1^3)*X2^2*Y2^4
+                + (X0^3*Y0 - X0*Y0^3)*(X1^2 - Y1^2)*X2^4*Y2^2
 
-   and the explicit polynomial
-   lambda = (X0^9*Y0 - X0*Y0^9)*(X1^2 - Y1^2) + (X0^8 - Y0^8)*(X1^3*Y1 - X1*Y1^3),
-   it checks modulo 109 that dim R(F')_18^[det] = 3 and dim R(F')_24^H = 1
-   (establishing Z_(109)-freeness from smoothness modulo 5), that mu_lambda on
-   the five-dimensional tangent space of the pairs (R, s) has rank 3, and that
-   for a basis (dR_1, ds_1), (dR_2, ds_2) of its kernel, with
-   kappa = dR_1*ds_2 - dR_2*ds_1, the socle pairing
-   soc(lambda * X0^3*Y0^3 * kappa * d0*d1) is nonzero.  It also checks that
-   soc(lambda * l(F*) * kappa * d1*q_{-2}) vanishes for the 36 vector fields
-   l = Z_i * d/dZ_j: the residue of l(F*) has no (3, 1)-part, so the two-form
-   formula of the chapter must vanish on it.
+   in R(F0)_12^[det] gives an exact rank-3 matrix mu_{lambda_0} on the
+   five-dimensional tangent space of (R, s) with kernel spanned by
+   (X0^2 + Y0^2, 0) and (0, 1) (so kappa = X0^2 + Y0^2), and that for
+   A' = (X0^2 + Y0^2)*X1*Y1*X2^2 in S_6^[chi*det] the exact socle pairing
+   soc(lambda_0 * A' * kappa * d0*d1) equals 4 != 0 in R(F0)_24.  It also
+   checks over Z that soc(lambda_0 * l(F1) * kappa * d1*q_{-2}) vanishes for
+   all 36 vector fields l = Z_i * d/dZ_j on the nontrivial pair
+   (F1, R1, 2) = (F0 + 5*(X0^2 + Y0^2)*q_2*q_{-2}, 5*(X0^2 + Y0^2), 2), which
+   has the same F' = F0 and kernel.  Finally, working over exact
+   Z[r, w]/(r^3 - 2, w^4 - w^2 + 1) (r = 2^(1/3), w = exp(i*pi/6), i = w^3),
+   it verifies the explicit Aoki-Shioda surface plus two Fermat planes remark:
+   the three surfaces decouple across the three rows (e1, e2, e3) of mu_gamma,
+   forcing rank 3 and kappa = X0^2 + Y0^2 for arbitrary nonzero Villaflor
+   Loyola proportionality constants, while only the first plane contributes to
+   the nonzero pairing on A' (and on X1*Y1*X2^4).
 
 7. The coefficient family of the paired-exchange sextics (Chapter 4, section
    4.1).  At the Fermat member, the span of S_6^H and of the 18 orbit
@@ -125,6 +131,7 @@ characters (2, 2, 1, 0; 0) modulo three.
    the contractions of bidegrees (4, 2) and (2, 4) both have rank six.
 """
 import argparse
+from itertools import permutations
 import json
 import time
 import numpy as np
@@ -782,7 +789,7 @@ def paired_exchange_family():
 
 
 def paired_exchange_seed():
-    """Verify the mod-5-smooth paired-exchange seed modulo 109 without Groebner software."""
+    """Verify the exact Fermat paired-exchange seed and explicit cycle remark in char 0."""
     def int_add(a, b, scale=1):
         r = dict(a)
         for e, c in b.items():
@@ -793,15 +800,24 @@ def paired_exchange_seed():
                 del r[e]
         return r
 
-    def int_mul(a, b):
+    def int_mul(a, b, reduced=False):
         r = {}
         for e1, c1 in a.items():
             for e2, c2 in b.items():
                 e = tuple(x + y for x, y in zip(e1, e2))
+                if reduced and max(e) > 4:
+                    continue
                 r[e] = r.get(e, 0) + c1 * c2
         return {e: c for e, c in r.items() if c}
 
-    def is_h_invariant(f, s0=1, s1=1, y_parity=0):
+    def int_diff(a, i):
+        out = {}
+        for e, c in a.items():
+            if e[i]:
+                out[e[:i] + (e[i] - 1,) + e[i + 1:]] = c * e[i]
+        return out
+
+    def is_h_char(f, s0=1, s1=1, y_parity=0):
         for e, c in f.items():
             if (e[0] + e[3]) % 2 or (e[1] + e[4]) % 2 or (e[2] + e[5]) % 2:
                 return False
@@ -812,251 +828,280 @@ def paired_exchange_seed():
                 return False
         return True
 
-    F0 = {(6, 0, 0, 0, 0, 0): 1, (0, 6, 0, 0, 0, 0): 1, (0, 0, 6, 0, 0, 0): 1,
-          (0, 0, 0, 6, 0, 0): 1, (0, 0, 0, 0, 6, 0): 1, (0, 0, 0, 0, 0, 6): 1}
-    F_star_Z = int_add(F0, {(2, 1, 1, 0, 1, 1): 5, (0, 1, 1, 2, 1, 1): 5})
-    # d0 = X0^2 - Y0^2 and d1 = X1^2 - Y1^2; q_s = d0 + s*d1, and qq = q_s*q_{-s} = d0^2 - s^2*d1^2.
-    D0_Z = {(2, 0, 0, 0, 0, 0): 1, (0, 0, 0, 2, 0, 0): -1}
-    D1_Z = {(0, 2, 0, 0, 0, 0): 1, (0, 0, 0, 0, 2, 0): -1}
-    R2_Z = {(2, 0, 0, 0, 0, 0): 5, (0, 0, 0, 2, 0, 0): 5,
-            (0, 2, 0, 0, 0, 0): 5, (0, 0, 0, 0, 2, 0): 5,
-            (0, 0, 2, 0, 0, 0): 5, (0, 0, 0, 0, 0, 2): 10}
+    def mon(*pairs):
+        e = [0] * 6
+        for idx, exp in pairs:
+            e[idx] += exp
+        return tuple(e)
+
+    # Basis of R(F0)_18^[det] (dimension 3) and R(F0)_24^H (dimension 1).
+    assert len(_h64_orbits(18, -1, -1, 1, reduced=True)) == 3
+    assert len(_h64_orbits(24, 1, 1, 0, reduced=True)) == 1
+    e1 = int_mul(int_mul({mon((0, 3), (3, 1)): 1, mon((0, 1), (3, 3)): -1},
+                         {mon((1, 4), (4, 2)): 1, mon((1, 2), (4, 4)): -1}),
+                 {mon((2, 4), (5, 4)): 1})
+    e2 = int_mul(int_mul({mon((0, 4), (3, 2)): 1, mon((0, 2), (3, 4)): -1},
+                         {mon((1, 3), (4, 1)): 1, mon((1, 1), (4, 3)): -1}),
+                 {mon((2, 4), (5, 4)): 1})
+    e3 = int_mul(int_mul({mon((0, 4), (3, 2)): 1, mon((0, 2), (3, 4)): -1},
+                         {mon((1, 4), (4, 2)): 1, mon((1, 2), (4, 4)): -1}),
+                 {mon((2, 3), (5, 3)): 1})
+    for basis_vec in (e1, e2, e3):
+        assert is_h_char(basis_vec, s0=-1, s1=-1, y_parity=1)
+        assert all(max(e) <= 4 for e in basis_vec)
+
+    F0 = {mon((k, 6)): 1 for k in range(6)}
+    D0 = {mon((0, 2)): 1, mon((3, 2)): -1}
+    D1 = {mon((1, 2)): 1, mon((4, 2)): -1}
     s = 2
-    qq_Z = int_add(int_mul(D0_Z, D0_Z), int_mul(D1_Z, D1_Z), -s * s)
-    F_prime_Z = int_add(F_star_Z, int_mul(R2_Z, qq_Z), -1)
-    assert is_h_invariant(F_star_Z) and is_h_invariant(F_prime_Z)
-    # Smoothness over Q: both F* and F' reduce to the Fermat sextic modulo 5.
-    assert all(c % 5 == 0 for c in int_add(F_star_Z, F0, -1).values())
-    assert all(c % 5 == 0 for c in int_add(F_prime_Z, F0, -1).values())
+    q_minus = int_add(D0, D1, -s)
+    qq = int_add(int_mul(D0, D0), int_mul(D1, D1), -s * s)
+    R_basis = [
+        {mon((0, 2)): 1, mon((3, 2)): 1},
+        {mon((1, 2)): 1, mon((4, 2)): 1},
+        {mon((2, 2)): 1},
+        {mon((5, 2)): 1},
+    ]
 
-    # Reduce modulo P = 109.
-    F_prime = poly(F_prime_Z)
-    D0, D1, R2 = poly(D0_Z), poly(D1_Z), poly(R2_Z)
-    qq = poly(qq_Z)
-    q_minus = poly(int_add(D0_Z, D1_Z, -s))
-    F_star = poly(F_star_Z)
-    dF = [diff(F_prime, i) for i in range(6)]
+    # Direct Fermat seed lambda_0 in R(F0)_12^[det] and test numerator A' in S_6^[chi*det].
+    lam0 = int_add(
+        int_add(
+            int_mul(int_mul(D0, {mon((1, 4)): 1, mon((4, 4)): -1}), {mon((2, 3), (5, 3)): 1}),
+            int_mul(int_mul(D0, {mon((1, 3), (4, 1)): 1, mon((1, 1), (4, 3)): -1}),
+                    {mon((2, 2), (5, 4)): 1}),
+        ),
+        int_mul(int_mul({mon((0, 3), (3, 1)): 1, mon((0, 1), (3, 3)): -1}, D1),
+                {mon((2, 4), (5, 2)): 1}),
+    )
+    A_prime = {mon((0, 2), (1, 1), (4, 1), (2, 2)): 1, mon((3, 2), (1, 1), (4, 1), (2, 2)): 1}
+    assert is_h_char(lam0, s0=-1, s1=-1, y_parity=1) and all(max(e) <= 4 for e in lam0)
+    assert is_h_char(A_prime, s0=1, s1=1, y_parity=1)
 
-    # Buchberger first criterion: dF/dX2 = 6*X2^5 + (deg_{X2,Y2} <= 1) and likewise for Y2.
-    inv6 = pow(6, P - 2, P)
-    assert dF[2][(0, 0, 5, 0, 0, 0)] == 6 and dF[5][(0, 0, 0, 0, 0, 5)] == 6
-    rem_x2 = {e: (-v * inv6) % P for e, v in dF[2].items() if e != (0, 0, 5, 0, 0, 0)}
-    rem_y2 = {e: (-v * inv6) % P for e, v in dF[5].items() if e != (0, 0, 0, 0, 0, 5)}
-    assert all(e[2] + e[5] <= 1 for e in rem_x2) and all(e[2] + e[5] <= 1 for e in rem_y2)
+    # Exact mu_{lambda_0} on (X0^2+Y0^2, X1^2+Y1^2, X2^2, Y2^2; d_s) at p_0 = (F0, 0, 2).
+    neg_qq = {e: -c for e, c in qq.items()}
+    assert int_mul(int_mul(R_basis[0], neg_qq), lam0, reduced=True) == {}
+    assert int_mul(int_mul(R_basis[1], neg_qq), lam0, reduced=True) == {e: 3 * c for e, c in e3.items()}
+    assert int_mul(int_mul(R_basis[2], neg_qq), lam0, reduced=True) == {e: 3 * c for e, c in e2.items()}
+    assert int_mul(int_mul(R_basis[3], neg_qq), lam0, reduced=True) == {e: -12 * c for e, c in e1.items()}
 
-    nf_cache = {}
+    # Kernel is spanned by (X0^2 + Y0^2, 0) and (0, 1), giving kappa = X0^2 + Y0^2.
+    kappa = R_basis[0]
+    socle_mon = (4, 4, 4, 4, 4, 4)
+    W24 = int_mul(int_mul(lam0, A_prime, reduced=True),
+                  int_mul(kappa, int_mul(D0, D1)), reduced=True)
+    assert is_h_char(W24)
+    assert W24 == {socle_mon: 4}
+    # The unsymmetrized formula uses d1*q_{-2} in place of d0*d1; the d1^2 term is sigma_0-odd.
+    general = int_mul(lam0, int_mul(kappa, int_mul(D1, q_minus)), reduced=True)
+    assert int_mul(general, A_prime, reduced=True).get(socle_mon, 0) == 4
 
-    def nf_monom(e):
-        if e[2] <= 4 and e[5] <= 4:
-            return {e: 1}
-        if e in nf_cache:
-            return nf_cache[e]
-        if e[2] >= 5:
-            base, rem = (e[0], e[1], e[2] - 5, e[3], e[4], e[5]), rem_x2
+    # Remark 1 check on the nontrivial pair (F1, R1, 2) with F1 = F0 + R1*q_2*q_{-2} and F' = F0.
+    R1 = {e: 5 * c for e, c in R_basis[0].items()}
+    F1 = int_add(F0, int_mul(R1, qq))
+    assert is_h_char(F1) and all(c % 5 == 0 for c in int_add(F1, F0, -1).values())
+    assert int_mul(int_mul(R1, int_mul(D1, D1)), lam0, reduced=True) == {}
+    fields = 0
+    for j in range(6):
+        dF1 = int_diff(F1, j)
+        for i in range(6):
+            lF1 = {e[:i] + (e[i] + 1,) + e[i + 1:]: c for e, c in dF1.items()}
+            assert int_mul(general, lF1, reduced=True).get(socle_mon, 0) == 0
+            fields += 1
+
+    # Explicit cycle remark over exact Z[r, w]/(r^3 - 2, w^4 - w^2 + 1), r = 2^(1/3), w = exp(i*pi/6).
+    k_zero = (0,) * 12
+
+    def k_int(n):
+        return (n,) + (0,) * 11
+
+    def k_mon(a, b, c=1):
+        if c == 0:
+            return k_zero
+        fac = c * (2 ** (a // 3))
+        a %= 3
+        b %= 12
+        if b >= 6:
+            fac = -fac
+            b -= 6
+        out = [0] * 12
+        if b < 4:
+            out[4 * a + b] += fac
+        elif b == 4:
+            out[4 * a + 2] += fac
+            out[4 * a] -= fac
         else:
-            base, rem = (e[0], e[1], e[2], e[3], e[4], e[5] - 5), rem_y2
-        out = {}
-        for re, rv in rem.items():
-            ne = tuple(x + y for x, y in zip(base, re))
-            for ke, kv in nf_monom(ne).items():
-                out[ke] = (out.get(ke, 0) + rv * kv) % P
-        out = {ke: kv for ke, kv in out.items() if kv}
-        nf_cache[e] = out
+            out[4 * a + 3] += fac
+            out[4 * a + 1] -= fac
+        return tuple(out)
+
+    def k_add(x, y, scale=1):
+        return tuple(u + scale * v for u, v in zip(x, y))
+
+    mul_tab = [[k_mon((i // 4) + (j // 4), (i % 4) + (j % 4)) for j in range(12)] for i in range(12)]
+
+    def k_mul(x, y):
+        out = [0] * 12
+        for i, u in enumerate(x):
+            if not u:
+                continue
+            row = mul_tab[i]
+            for j, v in enumerate(y):
+                if not v:
+                    continue
+                uv = u * v
+                t = row[j]
+                for idx in range(12):
+                    if t[idx]:
+                        out[idx] += uv * t[idx]
+        return tuple(out)
+
+    def kp_add(p, q, scale=1):
+        out = dict(p)
+        for m, v in q.items():
+            nv = k_add(out.get(m, k_zero), v, scale)
+            if any(nv):
+                out[m] = nv
+            elif m in out:
+                del out[m]
         return out
 
-    def nf_poly(a):
+    def kp_mul(p, q, reduced=True):
         out = {}
-        for e, v in a.items():
-            for ke, kv in nf_monom(e).items():
-                out[ke] = (out.get(ke, 0) + v * kv) % P
-        return {ke: kv for ke, kv in out.items() if kv}
+        for m1, v1 in p.items():
+            for m2, v2 in q.items():
+                m = tuple(a + b for a, b in zip(m1, m2))
+                if reduced and max(m) > 4:
+                    continue
+                nv = k_add(out.get(m, k_zero), k_mul(v1, v2))
+                if any(nv):
+                    out[m] = nv
+                elif m in out:
+                    del out[m]
+        return out
 
-    def orbit_map(degree, s0, s1, y_parity):
-        """Index orbits in S_degree^(s0, s1, y_parity) with e2, e5 <= 4."""
-        rep_list, seen, m2c = [], set(), {}
-        for e in _compositions6(degree):
-            if e[2] > 4 or e[5] > 4:
+    def det_jac_red(fg):
+        jac = []
+        for f in fg:
+            row = []
+            for i in range(6):
+                d = {}
+                for m, v in f.items():
+                    if m[i]:
+                        nm = m[:i] + (m[i] - 1,) + m[i + 1:]
+                        if max(nm) <= 4:
+                            d[nm] = tuple(m[i] * c for c in v)
+                row.append(d)
+            jac.append(row)
+        det = {}
+        for perm in permutations(range(6)):
+            if any(not jac[i][perm[i]] for i in range(6)):
                 continue
-            if (e[0] + e[3]) % 2 or (e[1] + e[4]) % 2 or (e[2] + e[5]) % 2:
-                continue
-            if (e[3] + e[4] + e[5]) % 2 != y_parity:
-                continue
-            rep = min(_h64_orbit(e))
-            if rep in seen:
-                continue
-            seen.add(rep)
-            r, r0, r1, r01 = _h64_orbit(rep)
-            d = {}
-            for m, sg in ((r, 1), (r0, s0), (r1, s1), (r01, s0 * s1)):
-                d[m] = d.get(m, 0) + sg
-            if d.get(rep, 0) == 0:
-                continue
-            col = len(rep_list)
-            rep_list.append(rep)
-            for m, sg in ((r, 1), (r0, s0), (r1, s1), (r01, s0 * s1)):
-                m2c[m] = (col, sg)
-        return rep_list, m2c
+            inv_c = sum(1 for a in range(6) for b in range(a + 1, 6) if perm[a] > perm[b])
+            prod = {(0,) * 6: k_int(1 if inv_c % 2 == 0 else -1)}
+            for i in range(6):
+                prod = kp_mul(prod, jac[i][perm[i]], reduced=True)
+                if not prod:
+                    break
+            if prod:
+                det = kp_add(det, prod)
+        return det
 
-    # Degree 18, det character: prove dim R(F')_18^[det] = 3 and rank(mu_lambda) = 3.
-    reps18, m2c18 = orbit_map(18, -1, -1, 1)
-    ncol18 = len(reps18)
-    assert ncol18 == 385
-    rows18 = []
-    for idx_v, pp in ((0, (1, 0, 0)), (1, (0, 1, 0))):
-        dfv = dF[idx_v]
-        for m in _compositions6(13):
-            if m[2] > 4 or m[5] > 4:
-                continue
-            if ((m[0] + m[3]) % 2, (m[1] + m[4]) % 2, (m[2] + m[5]) % 2) != pp:
+    def proj_det(poly_k):
+        out = {}
+        for m, v in poly_k.items():
+            if (m[0] + m[3]) % 2 or (m[1] + m[4]) % 2 or (m[2] + m[5]) % 2:
                 continue
             if (m[3] + m[4] + m[5]) % 2 != 1:
                 continue
-            prod = nf_poly({tuple(x + y for x, y in zip(m, e)): v for e, v in dfv.items()})
-            row = {}
-            for e, v in prod.items():
-                if e in m2c18:
-                    col, sg = m2c18[e]
-                    row[col] = (row.get(col, 0) + sg * v) % P
-            if any(row.values()):
-                rows18.append(row)
-    M18 = np.zeros((len(rows18), ncol18), dtype=np.int32)
-    for i, row in enumerate(rows18):
-        for c, v in row.items():
-            M18[i, c] = v % P
-    rank18, piv18 = _echelon(M18)
-    dim_R18 = ncol18 - rank18
-    assert dim_R18 == 3
-    free18 = [c for c in range(ncol18) if c not in set(piv18)]
+            m0, m1, m2, m3 = _h64_orbit(m)
+            for t, sgn in ((m0, 1), (m1, -1), (m2, -1), (m3, 1)):
+                nv = k_add(out.get(t, k_zero), v, sgn)
+                if any(nv):
+                    out[t] = nv
+                elif t in out:
+                    del out[t]
+        assert all(all(c % 4 == 0 for c in v) for v in out.values())
+        return {m: tuple(c // 4 for c in v) for m, v in out.items()}
 
-    lam_Z = {(9, 2, 0, 1, 0, 0): 1, (9, 0, 0, 1, 2, 0): -1,
-             (1, 2, 0, 9, 0, 0): -1, (1, 0, 0, 9, 2, 0): 1,
-             (8, 3, 0, 0, 1, 0): 1, (8, 1, 0, 0, 3, 0): -1,
-             (0, 3, 0, 8, 1, 0): -1, (0, 1, 0, 8, 3, 0): 1}
-    assert is_h_invariant(lam_Z, s0=-1, s1=-1, y_parity=1)
-    lam = poly(lam_Z)
-    R_basis = [{(2, 0, 0, 0, 0, 0): 1, (0, 0, 0, 2, 0, 0): 1},
-               {(0, 2, 0, 0, 0, 0): 1, (0, 0, 0, 0, 2, 0): 1},
-               {(0, 0, 2, 0, 0, 0): 1},
-               {(0, 0, 0, 0, 0, 2): 1}]
-    dFp_dirs = [mul({e: (-v) % P for e, v in r.items()}, qq) for r in R_basis]
-    dFp_dirs.append(mul(mul({(0, 0, 0, 0, 0, 0): (2 * s) % P}, R2), mul(D1, D1)))
+    def mk_plane(pairs):
+        out = []
+        for u, v in pairs:
+            out.append({mon((u, 1)): k_int(1), mon((v, 1)): k_mon(0, 1, -1)})
+            out.append({mon((u, 5 - j), (v, j)): k_mon(0, j) for j in range(6)})
+        return out
 
-    mu_mat = np.zeros((3, 5), dtype=np.int32)
-    for j, ddir in enumerate(dFp_dirs):
-        pr = nf_poly(mul(ddir, lam))
-        vec = np.zeros(ncol18, dtype=np.int32)
-        for e, v in pr.items():
-            if e in m2c18:
-                col, sg = m2c18[e]
-                vec[col] = (vec[col] + sg * v) % P
-        for i, c in enumerate(piv18):
-            if vec[c]:
-                vec[c:] = (vec[c:] - vec[c] * M18[i, c:]) % P
-        mu_mat[:, j] = vec[free18]
-    rank_mu, _ = eliminate(mu_mat.copy())
-    ker_mu = nullspace(mu_mat)
-    assert (rank_mu, len(ker_mu)) == (3, 2)
+    fg_as = [
+        {mon((2, 2)): k_int(1), mon((0, 1), (5, 1)): k_mon(1, 0, -1)},
+        {mon((2, 4)): k_int(1), mon((2, 2), (0, 1), (5, 1)): k_mon(1, 0),
+         mon((0, 2), (5, 2)): k_mon(2, 0)},
+        {mon((3, 3)): k_int(1), mon((0, 3)): k_mon(0, 3, -1), mon((5, 3)): k_mon(0, 3, -1)},
+        {mon((3, 3)): k_int(1), mon((0, 3)): k_mon(0, 3, 1), mon((5, 3)): k_mon(0, 3, 1)},
+        {mon((1, 1)): k_int(1), mon((4, 1)): k_mon(0, 1, -1)},
+        {mon((1, 5 - j), (4, j)): k_mon(0, j) for j in range(6)},
+    ]
+    fg_p1 = mk_plane(((0, 2), (1, 4), (3, 5)))
+    fg_p2 = mk_plane(((0, 3), (1, 5), (2, 4)))
 
-    # Degree 24, H-invariant: prove dim R(F')_24^H = 1 and W24 not in J(F')_24^H.
-    reps24, m2c24 = orbit_map(24, 1, 1, 0)
-    ncol24 = len(reps24)
-    assert ncol24 == 1910
+    F0_k = {e: k_int(c) for e, c in F0.items()}
+    for fg in (fg_as, fg_p1, fg_p2):
+        total = {}
+        for k_idx in range(3):
+            total = kp_add(total, kp_mul(fg[2 * k_idx], fg[2 * k_idx + 1], reduced=False))
+        assert total == F0_k
 
-    def generator_vec24(idx_v, m19):
-        prod = nf_poly({tuple(x + y for x, y in zip(m19, e)): v for e, v in dF[idx_v].items()})
-        vec = np.zeros(ncol24, dtype=np.int32)
-        for e, v in prod.items():
-            if e in m2c24:
-                col, _ = m2c24[e]
-                vec[col] = (vec[col] + v) % P
-        return vec
+    lam_as = proj_det(det_jac_red(fg_as))
+    lam_p1 = proj_det(det_jac_red(fg_p1))
+    lam_p2 = proj_det(det_jac_red(fg_p2))
 
-    M24 = np.zeros((ncol24 - 1, ncol24), dtype=np.int32)
-    row_i = 0
-    for rep in reps24:
-        if rep == (4, 4, 4, 4, 4, 4):
-            continue
-        chosen = None
-        for m in _h64_orbit(rep):
-            if m[0] >= 5:
-                chosen = (0, (m[0] - 5, m[1], m[2], m[3], m[4], m[5]))
-                break
-            if m[1] >= 5:
-                chosen = (1, (m[0], m[1] - 5, m[2], m[3], m[4], m[5]))
-                break
-        assert chosen is not None
-        M24[row_i] = generator_vec24(*chosen)
-        row_i += 1
-    rank24, piv24 = _echelon(M24)
-    piv_map = {c: M24[i].copy() for i, c in enumerate(piv24)}
-    piv_cols = sorted(piv_map)
+    neg_qq_k = {e: k_int(c) for e, c in neg_qq.items()}
+    R_k = [{e: k_int(c) for e, c in r.items()} for r in R_basis]
+    B18_reps = [(3, 4, 4, 1, 2, 4), (4, 3, 4, 2, 1, 4), (4, 4, 3, 2, 2, 3)]
 
-    if len(piv_map) < ncol24 - 1:
-        for idx_v, pp in ((0, (1, 0, 0)), (1, (0, 1, 0))):
-            if len(piv_map) == ncol24 - 1:
-                break
-            for m in _compositions6(19):
-                if m[2] > 4 or m[5] > 4:
-                    continue
-                if ((m[0] + m[3]) % 2, (m[1] + m[4]) % 2, (m[2] + m[5]) % 2) != pp:
-                    continue
-                if (m[3] + m[4] + m[5]) % 2 != 0:
-                    continue
-                vec = generator_vec24(idx_v, m)
-                for c in piv_cols:
-                    if vec[c]:
-                        vec[c:] = (vec[c:] - vec[c] * piv_map[c][c:]) % P
-                nz = np.nonzero(vec)[0]
-                if len(nz):
-                    c0 = int(nz[0])
-                    inv = pow(int(vec[c0]), P - 2, P)
-                    piv_map[c0] = (vec * inv) % P
-                    piv_cols = sorted(piv_map)
-                    if len(piv_map) == ncol24 - 1:
-                        break
-    assert len(piv_map) == ncol24 - 1
-    free24 = [c for c in range(ncol24) if c not in piv_map]
-    assert len(free24) == 1
+    def mu_rows(lam_k):
+        dirs = [kp_mul(kp_mul(r_k, neg_qq_k, reduced=False), lam_k, reduced=True) for r_k in R_k]
+        return [[d.get(rep, k_zero) for d in dirs] for rep in B18_reps]
 
-    def socle_coordinate(w):
-        """Coordinate of the invariant part of a polynomial of degree 24 on the socle of R(F')."""
-        vec = np.zeros(ncol24, dtype=np.int32)
-        for e, v in nf_poly(w).items():
-            if e in m2c24:
-                col, _ = m2c24[e]
-                vec[col] = (vec[col] + v) % P
-        for c in piv_cols:
-            if vec[c]:
-                vec[c:] = (vec[c:] - vec[c] * piv_map[c][c:]) % P
-        return int(vec[free24[0]])
+    # Exact decoupled rows of mu_gamma for Pi_2 (e1), Pi_1 (e2), and S_AS (e3).
+    assert mu_rows(lam_p2) == [
+        [k_zero, k_zero, k_mon(0, 2, -648), k_add(k_mon(0, 2, -648), k_int(648))],
+        [k_zero, k_zero, k_zero, k_zero],
+        [k_zero, k_zero, k_zero, k_zero],
+    ]
+    assert mu_rows(lam_p1) == [
+        [k_zero, k_zero, k_zero, k_zero],
+        [k_zero, k_zero, k_mon(0, 2, -162), k_mon(0, 2, 162)],
+        [k_zero, k_zero, k_zero, k_zero],
+    ]
+    assert mu_rows(lam_as) == [
+        [k_zero, k_zero, k_zero, k_zero],
+        [k_zero, k_zero, k_zero, k_zero],
+        [k_zero, k_add(k_mon(1, 2, 972), k_mon(1, 0, -486)), k_zero, k_zero],
+    ]
+    # Nonvanishing of the 3x3 determinant on columns (1, 2, 3), hence rank 3 and kappa = X0^2 + Y0^2.
+    m12 = k_mon(0, 2, -648)
+    m13 = k_add(k_mon(0, 2, -648), k_int(648))
+    m22 = k_mon(0, 2, -162)
+    m23 = k_mon(0, 2, 162)
+    m31 = k_add(k_mon(1, 2, 972), k_mon(1, 0, -486))
+    det_2x2 = k_add(k_mul(m12, m23), k_mul(m13, m22), -1)
+    det_3x3 = k_mul(m31, det_2x2)
+    assert any(det_3x3)
 
-    # The two-form numerator lambda * X0^3*Y0^3 * kappa * d0*d1, with kappa = dR1*ds2 - dR2*ds1.
-    v1, v2 = ker_mu
-    kappa = {}
-    for k in range(4):
-        coeff = (v1[k] * v2[4] - v2[k] * v1[4]) % P
-        if coeff:
-            kappa = add(kappa, {e: coeff * c % P for e, c in R_basis[k].items()})
-    A0 = {(3, 0, 0, 3, 0, 0): 1}
-    W24_raw = mul(mul(mul(lam, A0), kappa), mul(D0, D1))
-    assert is_h_invariant(W24_raw)
-    pairing_residue = socle_coordinate(W24_raw)
-    assert pairing_residue != 0
-    # The formula before symmetrization has d1*q_{-s} in place of d0*d1; the term with d1^2 is odd.
-    general = mul(mul(lam, kappa), mul(D1, q_minus))
-    assert socle_coordinate(mul(general, A0)) == pairing_residue
-    # It vanishes on A = l(F*) for the vector fields l = Z_i * d/dZ_j.
-    fields = 0
-    for j in range(6):
-        dF_star = diff(F_star, j)
-        for i in range(6):
-            shift = tuple(1 if k == i else 0 for k in range(6))
-            lF = {tuple(x + y for x, y in zip(e, shift)): c for e, c in dF_star.items()}
-            assert socle_coordinate(mul(general, lF)) == 0
-            fields += 1
-    return {'prime': P, 's': s, 'dimR18Det': dim_R18, 'rankMu': rank_mu, 'kernel': len(ker_mu),
-            'dimR24H': ncol24 - len(piv_map), 'pairingResidueModP': pairing_residue,
-            'vectorFieldsChecked': fields}
+    # Pairings with kappa = X0^2 + Y0^2 on A' and on A'' = X1*Y1*X2^4: only Pi_1 contributes.
+    kappa_d0d1_k = {e: k_int(c) for e, c in int_mul(kappa, int_mul(D0, D1)).items()}
+    A_prime_k = {e: k_int(c) for e, c in A_prime.items()}
+    A_alt_k = {mon((1, 1), (4, 1), (2, 4)): k_int(1)}
+    pair_prime_w = kp_mul(kp_mul(lam_p1, A_prime_k), kappa_d0d1_k).get(socle_mon, k_zero)
+    pair_alt_w = kp_mul(kp_mul(lam_p1, A_alt_k), kappa_d0d1_k).get(socle_mon, k_zero)
+    assert pair_prime_w == k_mon(0, 2, -216)
+    assert pair_alt_w == k_int(-216)
+    for lam_other in (lam_as, lam_p2):
+        assert kp_mul(kp_mul(lam_other, A_prime_k), kappa_d0d1_k).get(socle_mon, k_zero) == k_zero
+        assert kp_mul(kp_mul(lam_other, A_alt_k), kappa_d0d1_k).get(socle_mon, k_zero) == k_zero
+
+    return {'s': s, 'dimR18Det': 3, 'rankMu': 3, 'kernel': 2, 'dimR24H': 1,
+            'pairingExact': 4, 'vectorFieldsChecked': fields,
+            'explicitCycleRemarkVerified': True}
 
 
 def main():
@@ -1099,12 +1144,13 @@ def main():
           f"{pe_higgs['h31Dimension']}-dimensional space, the matrices P with P^T H_{{g,h}} = "
           f"H_{{g,h}} P are the scalars.", flush=True)
     pe_seed = paired_exchange_seed()
-    print(f"Paired-exchange seed modulo {pe_seed['prime']}: dim R(F')_18^[det] = "
-          f"{pe_seed['dimR18Det']}, mu_lambda has rank {pe_seed['rankMu']} with kernel of "
-          f"dimension {pe_seed['kernel']}, dim R(F')_24^H = {pe_seed['dimR24H']}, and the "
-          f"two-form pairing on X0^3*Y0^3 is nonzero ({pe_seed['pairingResidueModP']} mod "
-          f"{pe_seed['prime']}); the pairing vanishes on l(F*) for the "
-          f"{pe_seed['vectorFieldsChecked']} vector fields l = Z_i d/dZ_j.", flush=True)
+    print(f"Paired-exchange Fermat seed (exact Z): dim R(F0)_18^[det] = "
+          f"{pe_seed['dimR18Det']}, mu_{{lambda_0}} has rank {pe_seed['rankMu']} with kernel of "
+          f"dimension {pe_seed['kernel']}, dim R(F0)_24^H = {pe_seed['dimR24H']}, and the "
+          f"two-form pairing on (X0^2+Y0^2)*X1*Y1*X2^2 is {pe_seed['pairingExact']} != 0; the "
+          f"pairing vanishes on l(F1) for the {pe_seed['vectorFieldsChecked']} vector fields "
+          f"l = Z_i d/dZ_j, and the explicit Aoki-Shioda + two-plane cycle remark holds over "
+          f"Z[2^(1/3), exp(i*pi/6)].", flush=True)
     pe_family = paired_exchange_family()
     print(f"Paired-exchange coefficient family modulo {pe_family['prime']}: S_6^H and the "
           f"{pe_family['orbitRank']} Fermat orbit derivatives span dimension "
