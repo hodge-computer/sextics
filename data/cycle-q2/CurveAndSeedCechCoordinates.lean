@@ -1295,9 +1295,11 @@ theorem smoothF_conormal_relation (r : ℂ) :
         ⟨CycleQ2IncidenceEquations.smoothF r Complex.I,smoothF_mem_curveIdeal r⟩ =
       originalG1 r • conormalGenerator r 1 0+
       originalG2 • conormalGenerator r 1 1+thetaK 1 • conormalGenerator r 1 2 := by
-  convert actual_conormal_relation r 1 using 1
-  congr 1
-  exact Subtype.ext (actualSeedEquation_eq_smoothF r).symm
+  have h : (⟨CycleQ2IncidenceEquations.smoothF r Complex.I, smoothF_mem_curveIdeal r⟩ :
+      ambientCurveIdeal r 1) = ⟨actualSeedEquation r 1, actualSeedEquation_mem r 1⟩ :=
+    Subtype.ext (actualSeedEquation_eq_smoothF r).symm
+  exact (congrArg (fun a : ambientCurveIdeal r 1 => (ambientCurveIdeal r 1).toCotangent a) h).trans
+    (actual_conormal_relation r 1)
 
 end CycleQ2NormalConnecting
 

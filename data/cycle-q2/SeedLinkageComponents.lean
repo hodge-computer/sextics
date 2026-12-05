@@ -749,7 +749,7 @@ theorem fullValue_coefficient [CharP R 109] (e : SourceTuple) (p : Sparse) :
   induction p with
   | nil => simp [fullCoefficient]
   | cons a p ih =>
-    rw [fullValue_cons,coeff_add,termValue_variables,coeff_monomial,ih]
+    rw [fullValue_cons,AddMonoidAlgebra.coeff_add,Finsupp.add_apply,termValue_variables,coeff_monomial,ih]
     by_cases he : a.1=e
     · simp [fullCoefficient,he,←CharP.cast_eq_mod R 109,Nat.cast_add]
     · have he' : sourceTupleExponent a.1≠sourceTupleExponent e :=
@@ -915,7 +915,7 @@ theorem idealSections_independent_of_minor (s : Side) (r ι : K) (d ch n : ℕ)
       apply Finset.sum_congr rfl
       intro k hk
       exact mul_comm _ _
-    rw [hsum,coeff_zero] at hcoeff
+    rw [hsum] at hcoeff
     exact hcoeff
   have hv0 : v=0 := hA (by simpa using hAv)
   exact congrFun hv0 j
@@ -972,7 +972,7 @@ lemma regroup_coeff_coeff (p : Poly R) (e : Fin 2 →₀ ℕ) (d : Fin 3 →₀ 
       (mergeExponent e d).mapDomain splitIndex := by
     ext z
     obtain ⟨j, rfl⟩ := splitIndex.surjective z
-    rw [Finsupp.mapDomain_apply splitIndex.injective]
+    rw [Finsupp.mapDomain_apply_of_injective splitIndex.injective]
     fin_cases j <;> rfl
   rw [heq]
   exact coeff_rename_mapDomain splitIndex splitIndex.injective p (mergeExponent e d)
@@ -1046,7 +1046,7 @@ theorem mergeExponent_grade (ab : ShiftIndex) (d : Fin 3 →₀ ℕ) :
 
 @[simp] theorem baseToLaurent_coeff_cast (p : Base R) (d : Fin 3 →₀ ℕ) :
     (baseToLaurent R p).coeff (castExponent d) = p.coeff d :=
-  Finsupp.mapDomain_apply castExponent_injective _ _
+  Finsupp.mapDomain_apply_of_injective castExponent_injective _ _
 
 lemma standard_seedCoordinates_homogeneous [Nontrivial R] (r ι : R)
     (p : Poly R) (g : Grade) (hs : FullStandard p) (hp : HG p g) (ab : ShiftIndex) :
@@ -1451,7 +1451,7 @@ lemma regroup_coeff_coeff (p : CurvePoly R) (e d : Fin 2 →₀ ℕ) :
       (mergeExponent e d).mapDomain splitIndex := by
     ext z
     obtain ⟨j,rfl⟩ := splitIndex.surjective z
-    rw [Finsupp.mapDomain_apply splitIndex.injective]
+    rw [Finsupp.mapDomain_apply_of_injective splitIndex.injective]
     fin_cases j <;> rfl
   rw [he]
   exact coeff_rename_mapDomain splitIndex splitIndex.injective p (mergeExponent e d)
@@ -1507,7 +1507,7 @@ theorem mergeExponent_degree {s : Side} (ab : ShiftIndex s) (d : Fin 2 →₀ �
 
 @[simp] theorem baseToLaurent_coeff_cast (p : Base R) (d : Fin 2 →₀ ℕ) :
     (baseToLaurent R p).coeff (castExponent d)=p.coeff d :=
-  Finsupp.mapDomain_apply castExponent_injective _ _
+  Finsupp.mapDomain_apply_of_injective castExponent_injective _ _
 
 def SignedHomogeneous (p : CurvePoly R) (d : ℤ) : Prop :=
   ∀ e, p.coeff e≠0 → (ordinaryDegree e:ℤ)=d

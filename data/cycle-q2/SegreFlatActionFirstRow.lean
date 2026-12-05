@@ -5781,7 +5781,7 @@ lemma euler_monomial (m : Fin 6 →₀ ℕ) (c : ℂ) :
   exact euler_of_homogeneous (isHomogeneous_monomial c rfl)
 
 lemma coeff_euler (P : Poly) (m : Fin 6 →₀ ℕ) :
-    coeff m (euler P) = (m.degree : ℂ) * coeff m P := by
+    (euler P).coeff m = (m.degree : ℂ) * P.coeff m := by
   classical
   induction P using MvPolynomial.induction_on' with
   | monomial d c =>
@@ -5791,14 +5791,13 @@ lemma coeff_euler (P : Poly) (m : Fin 6 →₀ ℕ) :
         rfl
       · simp [coeff_monomial, hd]
   | add P Q hP hQ =>
-      rw [euler_add, coeff_add, hP, hQ, coeff_add]
-      ring
+      simp only [euler_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hP, hQ, mul_add]
 
 lemma homogeneous_of_euler {P : Poly} {n : ℕ}
     (h : euler P = C (n : ℂ) * P) : P.IsHomogeneous n := by
   classical
   intro m hm
-  have hc := congrArg (coeff m) h
+  have hc := congrArg (fun Q : Poly => Q.coeff m) h
   rw [coeff_euler, coeff_C_mul] at hc
   have hn : (m.degree : ℂ) = (n : ℂ) := (mul_right_cancel₀ hm) hc
   have hd : m.degree = n := Nat.cast_injective hn

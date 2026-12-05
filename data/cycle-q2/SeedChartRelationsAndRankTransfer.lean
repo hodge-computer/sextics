@@ -500,7 +500,7 @@ theorem curve_standard_zero_of_coefficients {s : Side} {d : ℕ} {p : CurvePoly 
     (hs : Standard s p) (hp : p.IsHomogeneous d)
     (hc : ∀ q : TargetIndex s d, p.coeff (targetExponent q)=0) : p=0 := by
   ext e
-  simp only [coeff_zero]
+  change p.coeff e = 0
   by_contra he
   have hb := hs e (mem_support_iff.mpr he)
   have hd : e.degree=d := by
