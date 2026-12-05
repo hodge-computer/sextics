@@ -474,10 +474,8 @@ theorem factor_image_finrank_lower_bound :
   letI : Module.Finite ℂ (Fin 3 → RightPiece) :=
     Module.Finite.pi (R:=ℂ) (M:=fun _ : Fin 3 => RightPiece)
   letI : Module.Finite ℂ Domain := Module.Finite.prod
-  have h := @LinearMap.finrank_range_add_finrank_ker ℂ Domain
-    (inferInstance : DivisionRing ℂ) (inferInstance : AddCommGroup Domain)
-    (inferInstance : Module ℂ Domain) MatrixPiece (inferInstance : AddCommGroup MatrixPiece)
-    (inferInstance : Module ℂ MatrixPiece) (inferInstance : FiniteDimensional ℂ Domain) gradedFactorMap
+  have h := LinearMap.finrank_range_add_finrank_ker (K := ℂ) (V := Domain) (V₂ := MatrixPiece)
+    gradedFactorMap
   rw [domain_finrank] at h
   have hk := gradedFactorMap_kernel_finrank_le_one
   omega
@@ -800,7 +798,7 @@ theorem coefficient_zero_iff (v : ColumnIndex → ℂ) :
     have hk := congrFun h ke.1
     rw [relationMap_decode] at hk
     have hz := (nf_zero_iff _).mpr hk
-    rw [hz,coeff_zero]
+    rw [hz]
     rfl
 
 theorem coefficient_kernel :
@@ -1248,10 +1246,8 @@ theorem factor_image_finrank : Module.finrank ℂ (LinearMap.range gradedFactorM
   letI : Module.Finite ℂ (Fin 3 → RightPiece) :=
     Module.Finite.pi (R:=ℂ) (M:=fun _ : Fin 3 => RightPiece)
   letI : Module.Finite ℂ Domain := Module.Finite.prod
-  have h := @LinearMap.finrank_range_add_finrank_ker ℂ Domain
-    (inferInstance : DivisionRing ℂ) (inferInstance : AddCommGroup Domain)
-    (inferInstance : Module ℂ Domain) MatrixPiece (inferInstance : AddCommGroup MatrixPiece)
-    (inferInstance : Module ℂ MatrixPiece) (inferInstance : FiniteDimensional ℂ Domain) gradedFactorMap
+  have h := LinearMap.finrank_range_add_finrank_ker (K := ℂ) (V := Domain) (V₂ := MatrixPiece)
+    gradedFactorMap
   rw [domain_finrank,gradedFactorMap_kernel_finrank] at h
   omega
 
@@ -1362,35 +1358,11 @@ theorem rawInput_eq_perturbation (v : MatrixParameter → ℂ) :
   simp only [rawInput,LinearMap.coe_mk,AddHom.coe_mk,expansion,perturbation,
     smul_monomial,smul_eq_mul,mul_one]
 
-def decodeInput : (MatrixParameter → ℂ) →ₗ[ℂ] Input14 where
-  toFun v i j := ⟨Ideal.Quotient.mk
-      (equationsIdeal (smoothH Complex.I) (smoothF (57:ℂ) Complex.I)) (rawInput v i j),
-    Submodule.mem_map.mpr ⟨_,expansion_grade _ _,rfl⟩⟩
-  map_add' v w := by
-    funext i j
-    apply Subtype.ext
-    change Ideal.Quotient.mk _ (rawInput (v+w) i j)=_
-    rw [map_add]
-    exact map_add _ _ _
-  map_smul' c v := by
-    funext i j
-    apply Subtype.ext
-    change Ideal.Quotient.mk _ (rawInput (c • v) i j)=_
-    rw [map_smul]
-    exact map_smul (Ideal.Quotient.mkₐ ℂ (equationsIdeal (smoothH Complex.I)
-      (smoothF (57:ℂ) Complex.I))).toLinearMap c _
+def decodeInput : (MatrixParameter → ℂ) →ₗ[ℂ] Input14 :=
+  CycleQ2GenericEntryCoefficientBinding.decodeInput (57 : ℂ) Complex.I
 
-theorem decodeInput_surjective : Function.Surjective decodeInput := by
-  intro N
-  choose P hP hPN using fun i j => Submodule.mem_map.mp (N i j).property
-  let v : MatrixParameter → ℂ := fun ie => (nf (P ie.1.1 ie.1.2)).coeff (standardExponent ie.2)
-  refine ⟨v,?_⟩
-  funext i j
-  apply Subtype.ext
-  change Ideal.Quotient.mk _ (expansion 14
-    (fun e => (nf (P i j)).coeff (standardExponent e)))=(N i j).val
-  rw [expansion_coefficients 14 _ (nf_standard _) (nf_grade _ _ (hP i j)),nf_quotient]
-  exact hPN i j
+theorem decodeInput_surjective : Function.Surjective decodeInput :=
+  CycleQ2GenericEntryCoefficientBinding.decodeInput_surjective (57 : ℂ) Complex.I
 
 def rawDifferential : (MatrixParameter → ℂ) →ₗ[ℂ] PolynomialMatrices :=
   ((cofactorDifferentialLinear (rawSeedMatrix (57:ℂ))).restrictScalars ℂ).comp rawInput
@@ -1399,7 +1371,7 @@ def extractCoefficients : PolynomialMatrices →ₗ[ℂ] (EquationIndex → ℂ)
   toFun P q := (nf (P q.1.1 q.1.2)).coeff (standardExponent q.2)
   map_add' P Q := by
     funext q
-    simp only [Matrix.add_apply,map_add,coeff_add,Pi.add_apply]
+    simp only [Matrix.add_apply,map_add,AddMonoidAlgebra.coeff_add,Finsupp.add_apply,Pi.add_apply]
   map_smul' c P := by
     funext q
     simp only [Matrix.smul_apply,map_smul,coeff_smul,Pi.smul_apply,RingHom.id_apply]
@@ -1469,7 +1441,8 @@ theorem entryCoefficients_zero_iff (v : MatrixParameter → ℂ) :
       rw [←entryDifferential_decode,h]
       rfl
     change (nf (rawDifferential v q.1.1 q.1.2)).coeff (standardExponent q.2)=0
-    rw [hz,coeff_zero]
+    rw [hz]
+    rfl
 
 theorem entryCoefficients_kernel : LinearMap.ker entryCoefficients=
     LinearMap.ker (entryDifferential.comp decodeInput) := by

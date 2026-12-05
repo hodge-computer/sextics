@@ -1235,7 +1235,8 @@ theorem seed_cubic_coefficient_one (ι : ℂ) :
       simp [CycleQ2SparseGaussianPolynomial.tupleExponent,
         CycleQ2SparseGaussianPolynomial.tupleFun,CycleQ2SegreModularDetectorData.cubicExponents,
         Finsupp.single_apply,Fin.reduceFinMk]
-  simp only [seedCubicCoefficients,he,smoothH,smoothB,smoothA,coeff_sub,coeff_add,
+  simp only [seedCubicCoefficients,he,smoothH,smoothB,smoothA,AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply,
+    AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
     coeff_C_mul,X_pow_eq_monomial]
   simp only [X,monomial_mul,coeff_monomial]
   have hne (e : FullExponent) (he : e 3 ≠ 3) :
