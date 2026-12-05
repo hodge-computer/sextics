@@ -632,7 +632,7 @@ theorem pencil_derivative (s : Sector) (m : Fin 35) (n : ℕ) :
 coefficient family, with its own invariant coefficients. -/
 theorem pencil_specializes (m : Fin 35) (s : ℂ) :
     let f := (pencil m).eval (C s)
-    fullInvariantPolynomial 6 (fun e => coeff (fullExponentOf e.val) f) = f := by
+    fullInvariantPolynomial 6 (fun e => f.coeff (fullExponentOf e.val)) = f := by
   apply fullInvariantPolynomial_of_homogeneous
   simp only [pencil,Polynomial.eval_add,Polynomial.eval_C,Polynomial.eval_mul,
     Polynomial.eval_X,mon,C_mul_monomial,mul_one]
@@ -1519,6 +1519,7 @@ def fermatEquationEquiv :
   · simp only [basisSymbol, CycleQ2UniversalPoleFrame.pole, exp_lowerIndex,
       fermatEquationEquiv_symbol, frame, source, pole]
 
+include hF in
 /-- The universal frame is linearly independent whenever its equation is
 the Fermat equation, as witnessed by the explicit detector coordinates. -/
 theorem basisSymbol_linearIndependent [NeZero (6 : K)] :
@@ -1532,8 +1533,9 @@ theorem basisSymbol_linearIndependent [NeZero (6 : K)] :
 
 /-- The actual frame evaluated at the Fermat coefficient point is independent. -/
 theorem seed_basisSymbol_linearIndependent :
-    LinearIndependent ℂ (basisSymbol seedEvaluation) :=
-  basisSymbol_linearIndependent seedEvaluation universalF_seed
+    LinearIndependent ℂ (basisSymbol seedEvaluation) := by
+  let : NeZero (6 : ℂ) := ⟨by norm_num⟩
+  exact basisSymbol_linearIndependent seedEvaluation universalF_seed
 
 /-- Coefficient specialization of the universal frame is independent whenever
 the specialized equation is Fermat. This is the form needed by the regular
@@ -1621,8 +1623,8 @@ def fermatEvaluation : OpenCoefficients →+* ℂ :=
   IsLocalization.Away.lift_eq denominator _ p
 
 theorem fermatEvaluation_comp : fermatEvaluation.comp coefficientMap = seedEvaluation := by
-  ext p
-  exact fermatEvaluation_coefficientMap p
+  apply RingHom.ext
+  exact fermatEvaluation_coefficientMap
 
 theorem equation_atFermat :
     MvPolynomial.map fermatEvaluation (equation coefficientMap) =
@@ -1630,6 +1632,7 @@ theorem equation_atFermat :
   rw [equation, MvPolynomial.map_map, fermatEvaluation_comp]
   exact universalF_seed
 
+attribute [local instance high] Ring.toIntAlgebra in
 /-- All 45 coefficient partials, extended to the actual localization. -/
 def coefficientPartial (i : FullInvariantIndex 6) :
     Derivation ℤ OpenCoefficients OpenCoefficients :=
@@ -1651,6 +1654,7 @@ theorem differential_ideal_eq_top (I : Ideal OpenCoefficients) (hI : I ≠ ⊥)
 coefficient open; regular connection matrices and Fermat detection supply
 the proof without assuming generic frame independence. -/
 theorem vectorRealize_injective : Function.Injective (vectorRealize coefficientMap) := by
+  let : NeZero (6 : ℂ) := ⟨by norm_num⟩
   obtain ⟨h6, h12, h18⟩ := frame_units
   exact CycleQ2UniversalPoleFrame.vectorRealize_injective_of_specialized_independent
     coefficientMap h6 h12 h18 coefficientPartial differential_ideal_eq_top fermatEvaluation
@@ -1730,6 +1734,7 @@ theorem frame_units :
   simp only [CycleQ2FermatCoefficientOpen.denominator, map_mul, IsUnit.mul_iff] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
+attribute [local instance high] Ring.toIntAlgebra in
 def coefficientPartial (i : σ) : Derivation ℤ (OpenCoefficients ψ) (OpenCoefficients ψ) :=
   (localizedDerivation (Submonoid.powers (denominator ψ)) (OpenCoefficients ψ)
     (pderiv i : Derivation ℂ (Parameters σ) (Parameters σ))).restrictScalars ℤ
@@ -1747,6 +1752,8 @@ theorem differential_ideal_eq_top (I : Ideal (OpenCoefficients ψ)) (hI : I ≠ 
 
 variable (ρ₀ : Parameters σ →+* ℂ) (point : ρ₀.comp ψ = seedEvaluation)
 
+include point
+
 theorem point_denominator : ρ₀ (denominator ψ) = 1 := by
   change (ρ₀.comp ψ) CycleQ2FermatCoefficientOpen.denominator = 1
   rw [point, CycleQ2FermatCoefficientOpen.seed_denominator]
@@ -1763,7 +1770,8 @@ def fermatEvaluation : OpenCoefficients ψ →+* ℂ :=
 
 theorem fermatEvaluation_comp :
     (fermatEvaluation ψ ρ₀ point).comp (coefficientMap ψ) = seedEvaluation := by
-  ext p
+  apply RingHom.ext
+  intro p
   change fermatEvaluation ψ ρ₀ point (toOpen ψ (ψ p)) = seedEvaluation p
   rw [fermatEvaluation_toOpen]
   exact congrArg (fun f : CoeffRing →+* ℂ => f p) point
@@ -1775,6 +1783,7 @@ theorem equation_atFermat :
   exact universalF_seed
 
 theorem vectorRealize_injective : Function.Injective (vectorRealize (coefficientMap ψ)) := by
+  let : NeZero (6 : ℂ) := ⟨by norm_num⟩
   obtain ⟨h6, h12, h18⟩ := frame_units ψ
   exact CycleQ2UniversalPoleFrame.vectorRealize_injective_of_specialized_independent
     (coefficientMap ψ) h6 h12 h18 (coefficientPartial ψ) (differential_ideal_eq_top ψ)
@@ -1931,7 +1940,8 @@ def polesMap : Poles R →ₗ[R] Poles K :=
 @[simp] theorem polesMap_single (n : ℕ) (P : MvPolynomial (Fin 5) R) :
     polesMap K (Finsupp.single n P) =
       Finsupp.single n (MvPolynomial.map (algebraMap R K) P) := by
-  simp [polesMap, Finsupp.mapRange.linearMap, polynomialMap_apply]
+  change Finsupp.mapRange (polynomialMap K) (map_zero _) (Finsupp.single n P) = _
+  rw [Finsupp.mapRange_single, polynomialMap_apply]
 
 private def relationVector (T : Type*) [CommRing T] (F : MvPolynomial (Fin 5) T)
     (n : ℕ) (i : Fin 5) (P : MvPolynomial (Fin 5) T) : Poles T :=
@@ -1941,7 +1951,7 @@ private theorem relationVector_smul (T : Type*) [CommRing T]
     (F : MvPolynomial (Fin 5) T) (n : ℕ) (i : Fin 5)
     (a : T) (P : MvPolynomial (Fin 5) T) :
     relationVector T F n i (a • P) = a • relationVector T F n i P := by
-  simp only [relationVector, smul_mul_assoc, map_smul, smul_sub, Finsupp.smul_single]
+  simp only [relationVector, smul_mul_assoc, (pderiv i).map_smul, smul_sub, Finsupp.smul_single]
 
 private theorem polesMap_relationVector (F : MvPolynomial (Fin 5) R)
     (n : ℕ) (i : Fin 5) (P : MvPolynomial (Fin 5) R) :
@@ -2036,12 +2046,13 @@ theorem specialize_eq_zero_iff (x : Symbols R F) :
   rw [← localize_eq_specialize K S F x]
   simpa only [Submonoid.smul_def] using IsLocalizedModule.eq_zero_iff S (localize K S F)
 
+include S in
 /-- Independence survives coefficient localization, including passage to
 the generic coefficient field. -/
 theorem linearIndependent {ι : Type*} {v : ι → Symbols R F}
     (hv : LinearIndependent R v) :
     LinearIndependent K (fun i => specialize (algebraMap R K) F (v i)) := by
-  simpa only [Function.comp_apply, localize_eq_specialize] using
+  simpa only [Function.comp_def, localize_eq_specialize] using
     (LinearIndependent.of_isLocalizedModule K S (localize K S F) hv)
 
 end CycleQ2PoleSymbolLocalization
@@ -2058,15 +2069,16 @@ open MvPolynomial CycleQ2PolynomialPoleSymbols
 open CycleQ2GenericSexticGradient (CoeffRing)
 open CycleQ2UniversalPoleFrame (equation basisSymbol Label)
 
-variable {R K : Type*} [CommRing R] [CommRing K]
-
-theorem exists_nonzero_denominator [IsDomain R] [Algebra R K] [IsFractionRing R K]
+theorem exists_nonzero_denominator {R K : Type*} [CommRing R] [CommRing K]
+    [IsDomain R] [Algebra R K] [IsFractionRing R K]
     (F : MvPolynomial (Fin 5) R)
     (x : Symbols K (MvPolynomial.map (algebraMap R K) F)) :
     ∃ a : R, a ≠ 0 ∧ ∃ y : Symbols R F,
       specialize (algebraMap R K) F y = (algebraMap R K a) • x := by
   obtain ⟨a, y, h⟩ := exists_denominator K (nonZeroDivisors R) F x
   exact ⟨a, mem_nonZeroDivisors_iff_ne_zero.mp a.property, y, h⟩
+
+variable {R K : Type} [CommRing R] [CommRing K]
 
 /-- Identifies the equation obtained by two successive coefficient maps
 with the equation obtained from their composite. -/
@@ -2105,7 +2117,7 @@ theorem basisSymbol_linearIndependent_of_map (θ : R →+* K) (φ : CoeffRing �
 
 /-- The literal universal basis, with its composite coefficient map,
 remains independent after localization. -/
-theorem basisSymbol_linearIndependent_localization (K : Type*) [CommRing K] [Algebra R K]
+theorem basisSymbol_linearIndependent_localization (K : Type) [CommRing K] [Algebra R K]
     (S : Submonoid R) [IsLocalization S K] (φ : CoeffRing →+* R)
     (h : LinearIndependent R (basisSymbol φ)) :
     LinearIndependent K (basisSymbol ((algebraMap R K).comp φ)) := by
@@ -2126,6 +2138,8 @@ open MvPolynomial CycleQ2GenericSexticGradient
 variable {σ : Type} [Fintype σ] [DecidableEq σ]
     (ψ : CoeffRing →+* Parameters σ) (ρ₀ : Parameters σ →+* ℂ)
     (point : ρ₀.comp ψ = seedEvaluation)
+
+include point
 
 theorem denominator_ne_zero : denominator ψ ≠ 0 := by
   intro h
@@ -2260,9 +2274,10 @@ theorem toGeneric_injective : Function.Injective toGeneric := by
     toGeneric (coefficientMap a) = genericCoefficientMap a :=
   toGeneric.commutes (rawToMonic a)
 
-theorem toGeneric_comp : toGeneric.toRingHom.comp coefficientMap = genericCoefficientMap := by
-  ext a
-  exact toGeneric_coefficientMap a
+theorem toGeneric_comp : toGeneric.toRingHom.comp coefficientMap = genericCoefficientMap :=
+  RingHom.ext toGeneric_coefficientMap
+
+attribute [local instance high] Ring.toIntAlgebra
 
 def genericCoefficientPartial (e : FullSexticTailIndex) :
     Derivation ℤ GenericCoefficients GenericCoefficients :=
@@ -2323,13 +2338,16 @@ def toGenericSymbols : Symbols OpenCoefficients (equation coefficientMap) →ₛ
   change toGenericSymbols (∑ i, v i • basisSymbol coefficientMap i) =
     ∑ i, toGeneric (v i) • basisSymbol genericCoefficientMap i
   simp only [map_sum, map_smulₛₗ, toGenericSymbols_basisSymbol]
+  rfl
 
 private theorem coefficientDerivation_toGeneric (e : FullSexticTailIndex)
     (P : MvPolynomial (Fin 5) OpenCoefficients) :
     coefficientDerivation (genericCoefficientPartial e) (MvPolynomial.map toGeneric.toRingHom P) =
       MvPolynomial.map toGeneric.toRingHom (coefficientDerivation (coefficientPartial e) P) := by
   induction P using MvPolynomial.induction_on' with
-  | monomial m c => simp only [map_monomial, coefficientDerivation_monomial, partial_toGeneric]
+  | monomial m c =>
+    simp only [map_monomial, coefficientDerivation_monomial]
+    exact congrArg (monomial m) (partial_toGeneric e c)
   | add P Q hP hQ => simp only [map_add, hP, hQ]
 
 theorem toGenericSymbols_connection (e : FullSexticTailIndex)
@@ -2337,8 +2355,10 @@ theorem toGenericSymbols_connection (e : FullSexticTailIndex)
     toGenericSymbols (connection (coefficientPartial e) (equation coefficientMap) x) =
       connection (genericCoefficientPartial e) (equation genericCoefficientMap) (toGenericSymbols x) := by
   refine Submodule.Quotient.induction_on _ x (fun P => ?_)
+  change toGenericSymbols (connection _ _ ((relations _ _).mkQ P)) =
+    connection _ _ (toGenericSymbols ((relations _ _).mkQ P))
   induction P using Finsupp.induction_linear with
-  | zero => simp
+  | zero => simp only [map_zero]
   | add P Q hP hQ => simp only [map_add, hP, hQ]
   | single n P =>
     change toGenericSymbols (connection (coefficientPartial e) (equation coefficientMap)
@@ -2389,8 +2409,8 @@ theorem generic_connection_eq_map (e : FullSexticTailIndex)
     rw [map_add, ← partial_toGeneric] at hi
     exact add_left_cancel hi
   ext i j
-  have hw : (fun k => toGeneric (Pi.single j (1 : OpenCoefficients) k)) =
-      Pi.single j (1 : GenericCoefficients) := by
+  have hw : (fun k => toGeneric ((Pi.single j 1 : Label → OpenCoefficients) k)) =
+      (Pi.single j 1 : Label → GenericCoefficients) := by
     funext k
     by_cases h : k = j <;> simp [Pi.single_apply, h, eq_comm]
   have hi := hmul (Pi.single j 1) i
@@ -2594,7 +2614,8 @@ end
 noncomputable section
 namespace CycleQ2MonicFermatCoefficientOpen
 
-open MvPolynomial CycleQ2IncidenceNormalForm (FullSexticTailIndex fullExponentOf)
+open MvPolynomial
+open CycleQ2IncidenceNormalForm (FullSexticTailIndex fullExponentOf)
 
 /-- An integral polynomial defining the same Fermat point over every
 constant ring. Its coefficients determine the integral tail assignment. -/
@@ -2686,8 +2707,8 @@ def matrix (ι : ZMod p →+* K) (m : Fin 35) : Matrix Sector Sector K :=
 
 theorem entry_ne_zero_iff (ι : ZMod p →+* K) (m : Fin 35) (s u : Sector) :
     matrix ι m u s ≠ 0 ↔ primeEntry p s m u ≠ 0 := by
-  simp only [matrix,mul_ne_zero_iff,div_ne_zero_iff,pole_factor_ne_zero,
-    true_and,map_ne_zero]
+  simp only [matrix, mul_ne_zero_iff, div_ne_zero_iff, map_ne_zero]
+  exact and_iff_right ⟨pole_factor_ne_zero K s, pole_factor_ne_zero K u⟩
 
 def splitBlock (ι : ZMod p →+* K) (m : Fin 35) : Matrix (Fin 33) (Fin 33) K :=
   fun j i => matrix ι m (.inr j.rev) (.inl i)
@@ -2751,7 +2772,7 @@ theorem inert_action (ι : ZMod p →+* K) (hp : 6 < p) (hi : p ≡ 5 [MOD 6])
   apply Prod.ext
   · funext i
     change (∑ s, matrix ι m (.inl i) s * v s) =
-      ∑ j, matrix ι m (.inl i) (.inr j.rev) * v (.inr j.rev)
+      ∑ j : Fin 33, matrix ι m (.inl i) (.inr j.rev) * v (.inr j.rev)
     rw [Fintype.sum_sum_type]
     simp only [hu,zero_mul,Finset.sum_const_zero,zero_add]
     simpa only [Fin.revPerm_apply] using

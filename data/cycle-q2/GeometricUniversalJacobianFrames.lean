@@ -103,13 +103,13 @@ theorem seed_column {n : ℕ} {χ : ZMod 3} (e : Index n χ) :
       tsub_add_cancel_of_le (pivot_le h)]
 
 def frameMatrix (n : ℕ) (χ : ZMod 3) : Matrix (Index n χ) (Index n χ) CoeffRing :=
-  fun i j => coeff (exp i) (column j)
+  fun i j => (column j).coeff (exp i)
 
 theorem seed_frameMatrix (n : ℕ) (χ : ZMod 3) :
     (frameMatrix n χ).map seedEvaluation = 1 := by
   classical
   ext i j
-  change seedEvaluation (coeff (exp i) (column j)) = (1 : Matrix (Index n χ) _ ℂ) i j
+  change seedEvaluation ((column j).coeff (exp i)) = (1 : Matrix (Index n χ) _ ℂ) i j
   rw [← coeff_map, seed_column, coeff_monomial, Matrix.one_apply]
   simp [exp_injective.eq_iff, eq_comm]
 
@@ -317,7 +317,7 @@ theorem exists_column_expansion {n : ℕ} {χ : ZMod 3} (hd : IsUnit (φ (frameD
   · obtain ⟨e, rfl⟩ := exists_index v hv
     simpa only [A, Matrix.mulVec, dotProduct, frameMatrix, Matrix.map_apply, coeff_sum,
       coeff_smul, smul_eq_mul, coeff_map, mul_comm] using congrFun hc e
-  · have zero {t : MvPolynomial (Fin 5) R} (ht : HG t (n,χ)) : coeff v t = 0 := by
+  · have zero {t : MvPolynomial (Fin 5) R} (ht : HG t (n,χ)) : t.coeff v = 0 := by
       by_contra h
       exact hv (ht h)
     exact (zero hr).trans (zero hp).symm
@@ -849,7 +849,7 @@ private theorem no_degree_zero (s : ℕ) : homogeneousPoles φ s 0 ≤ ⊥ := by
   rintro _ ⟨P,hP,rfl⟩
   have hP' : P = 0 := by
     ext a
-    rw [coeff_zero]
+    change P.coeff a = 0
     by_contra h
     exact empty_degree_zero (exists_index a (hP h)).choose
   simp [hP']
@@ -974,9 +974,9 @@ theorem polynomial_eq_top (I : Ideal (MvPolynomial σ k)) (hI : I ≠ ⊥)
   have hz : ∀ p : MvPolynomial σ k, p ∈ I → p = 0 := by
     intro p
     induction hn : p.totalDegree using Nat.strong_induction_on generalizing p with
-    | h n ih =>
+    | ind n ih =>
       intro hp
-      have hconst : p = C (coeff 0 p) := by
+      have hconst : p = C (p.coeff 0) := by
         by_cases hn0 : n = 0
         · exact totalDegree_eq_zero_iff_eq_C.mp (hn.trans hn0)
         · apply ResidueCoordinateIndependence.constant_of_partials_zero
@@ -986,12 +986,12 @@ theorem polynomial_eq_top (I : Ideal (MvPolynomial σ k)) (hI : I ≠ ⊥)
             exact ResidueCoordinateIndependence.pderiv_degree_lt p i (by omega)
           · rfl
           · exact stable i p hp
-      have hc : coeff 0 p = 0 := by
+      have hc : p.coeff 0 = 0 := by
         by_contra hc
         apply htop
         apply (Ideal.eq_top_iff_one I).mpr
-        have hcp : C (coeff 0 p) ∈ I := hconst ▸ hp
-        have hunit := I.mul_mem_left (C ((coeff 0 p)⁻¹)) hcp
+        have hcp : C (p.coeff 0) ∈ I := hconst ▸ hp
+        have hunit := I.mul_mem_left (C ((p.coeff 0)⁻¹)) hcp
         simpa only [← map_mul, inv_mul_cancel₀ hc, map_one] using hunit
       rw [hconst, hc, map_zero]
   obtain ⟨p, hp, hp0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hI
@@ -1096,10 +1096,11 @@ theorem eq_bot_of_specializes_zero
     exact one_ne_zero (by simpa only [map_one] using hbad)
   apply le_antisymm _ bot_le
   intro v hv
-  apply Submodule.mem_bot.mpr
+  change v = 0
   funext j
   have hj := coordinate_mem N hv j
-  simpa only [hzero, Submodule.mem_bot] using hj
+  rw [hzero] at hj
+  exact hj
 
 end Coordinates
 end CycleQ2DifferentialCoefficientIdeals
@@ -1128,12 +1129,11 @@ def vectorRealize : (Label → R) →ₗ[R] Symbols R (equation φ) where
   map_add' v w := by
     simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib]
   map_smul' a v := by
-    simp only [Pi.smul_apply, RingHom.id_apply, Finset.smul_sum, smul_smul]
+    simp only [Pi.smul_apply, RingHom.id_apply, Finset.smul_sum, smul_smul, smul_eq_mul]
 
 theorem realize_eq_vectorRealize (v : Label →₀ R) :
     realize φ v = vectorRealize φ v := by
-  simp only [realize, Finsupp.linearCombination_apply, Finsupp.sum_fintype,
-    zero_smul, vectorRealize, LinearMap.coe_mk, AddHom.coe_mk]
+  exact Finsupp.sum_fintype v (fun i a => a • basisSymbol φ i) (fun _ => zero_smul _ _)
 
 theorem coefficient_velocity_homogeneous (D : Derivation ℤ R R) :
     HG (coefficientDerivation D (equation φ)) (6, 0) := by
@@ -1204,8 +1204,8 @@ theorem vectorRealize_injective_of_specialized_independent
   classical
   choose B hB using fun i => exists_vector_connection φ h6 h12 h18 (D i)
   apply LinearMap.ker_eq_bot.mp
-  apply CycleQ2DifferentialCoefficientIdeals.eq_bot_of_specializes_zero D simple B
-    (LinearMap.ker (vectorRealize φ)) _ ρ
+  refine CycleQ2DifferentialCoefficientIdeals.eq_bot_of_specializes_zero D simple B
+    (LinearMap.ker (vectorRealize φ)) ?_ ρ ?_
   · intro i v hv
     change vectorRealize φ (fun j => D i (v j) + (B i).mulVec v j) = 0
     rw [hB]
@@ -1295,7 +1295,7 @@ theorem iterate_prime_smul (D : R →+ R) (T : M →+ M)
     (h : ∀ a x, T (a • x) = a • T x + D a • x)
     (p : ℕ) (hp : p.Prime) [CharP R p] (a : R) (x : M) :
     T^[p] (a • x) = a • T^[p] x + D^[p] a • x := by
-  rw [iterate_smul D T h, prime_antidiagonal_sum (R := R) p hp]
+  rw [iterate_smul D T h, prime_antidiagonal_sum (R := R) p hp (fun i j => (D^[i] a) • (T^[j] x))]
   rfl
 
 theorem iterate_add (T : M →+ M) (n : ℕ) (x y : M) :
@@ -1341,7 +1341,8 @@ def primeIterate {k R : Type*} [CommRing k] [CommRing R] [Algebra k R]
     simp only [Module.End.pow_apply]
     have h (a b : R) : D (a • b) = a • D b + D a • b := by
       simpa only [smul_eq_mul, mul_comm] using D.leibniz a b
-    simpa only [smul_eq_mul, mul_comm] using
+    have hfun : (⇑D.toAddMonoidHom : R → R) = D.toLinearMap := rfl
+    simpa only [smul_eq_mul, mul_comm, hfun] using
       iterate_prime_smul D.toAddMonoidHom D.toAddMonoidHom h p hp a b)
 
 @[simp]
@@ -1392,7 +1393,7 @@ theorem localizedPartial_prime_zero {k σ S : Type*} [CommRing k] [CommRing S]
   have he : E z = 0 := by
     obtain ⟨⟨a,s⟩,hs⟩ := IsLocalization.surj M z
     have hz := congrArg E hs
-    simp only [Derivation.leibniz, hbase, smul_zero, zero_add, smul_eq_mul] at hz
+    simp only [Derivation.leibniz, hbase, smul_eq_mul, mul_zero, zero_add] at hz
     exact (IsLocalization.map_units S s).mul_left_cancel
       (by simpa only [mul_zero] using hz)
   simpa only [E, primeIterate_apply] using he
