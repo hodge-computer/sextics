@@ -222,6 +222,55 @@ private theorem to_chart_over {T : Scheme} (s : T ⟶ Spec (CommRingCat.of K))
     i.isoOpensRange.hom ≫ i.opensRange.ι ≫ s = specBase K A := by
   rw [Scheme.Hom.isoOpensRange_hom_ι_assoc, hi]
 
+/-- An affine degree-three representative computes the chart quotient of the restriction
+to its open image. The global section map is the inverse of the scheme's Γ–Spec isomorphism. -/
+theorem compareOpen_of_affine_class {T : Scheme} [T.IsSeparated]
+    (s : T ⟶ Spec (CommRingCat.of K)) (i : Spec (CommRingCat.of A) ⟶ T)
+    [IsOpenImmersion i] (hi : i ≫ s = specBase K A)
+    (hT : Nonempty (FinAffineCover T))
+    (hU : Nonempty (FinAffineCover i.opensRange.toScheme)) [i.opensRange.toScheme.IsSeparated]
+    (B : Module.Basis (Fin 3) A Ω[A⁄K]) (z : H_dR s hT 3)
+    (ω : deRhamModule K A 3) (hω : deRhamDiff K A 3 ω = 0)
+    (j : A →ₐ[K] Sec (specBase K A) ⊤)
+    (hj : ∀ a, j a = (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom a)
+    (hz : H_dR_pullback hi (cov A) hT 3 z =
+      H_dR_equiv (specBase K A) (cov A) (oneCover A) 3
+        ((cechDeRhamAug (specBase K A) (oneCover A)).mapH 3
+          ((deRhamComplexMap j).mapH 3 ((deRhamComplex K A).mkH 3 ω hω)))) :
+    compareOpen s i hi hU B
+      (H_dR_pullback (f := i.opensRange.ι) rfl hU hT 3 z) =
+        (LinearMap.range (deRhamDiff K A 2)).mkQ ω := by
+  let hchart := to_chart_over s i hi
+  let pull := H_dR_pullback hchart (cov A) hU 3
+  let inc := H_dR_pullback (f := i.opensRange.ι) (sY := s) rfl hU hT 3
+  have hcomp : pull (inc z) = H_dR_pullback hi (cov A) hT 3 z := by
+    have h := H_dR_pullback_comp hchart
+      (show i.opensRange.ι ≫ s = i.opensRange.ι ≫ s from rfl) (cov A) hU hT 3
+    rw [← LinearMap.comp_apply, ← h]
+    have eqPull {g : Spec (CommRingCat.of A) ⟶ T} (hg : g ≫ s = specBase K A) (he : g = i) :
+        H_dR_pullback hg (cov A) hT 3 z = H_dR_pullback hi (cov A) hT 3 z := by
+      subst g
+      rfl
+    exact eqPull _ (Scheme.Hom.isoOpensRange_hom_ι i)
+  let e := H_dR_equiv (specBase K A) (cov A) (oneCover A) 3
+  let aug := LinearEquiv.ofBijective ((cechDeRhamAug (specBase K A) (oneCover A)).mapH 3)
+    (cechDeRhamAug_isQuasiIso (specBase K A) (oneCover A) 3)
+  let read := specSections (K := K) (A := A)
+  let a := (deRhamComplex K A).mkH 3 ω hω
+  have hz' : pull (inc z) = e (aug ((deRhamComplexMap j).mapH 3 a)) := hcomp.trans hz
+  change quotientTop ((deRhamComplexMap read).mapH 3 (aug.symm (e.symm (pull (inc z))))) = _
+  rw [hz', LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply]
+  have hinv : read.comp j = AlgHom.id K A := by
+    apply AlgHom.ext
+    intro b
+    change (Scheme.ΓSpecIso (CommRingCat.of A)).hom.hom (j b) = b
+    rw [hj]
+    exact congrArg (fun f : CommRingCat.of A ⟶ CommRingCat.of A => f.hom b)
+      (Scheme.ΓSpecIso (CommRingCat.of A)).inv_hom_id
+  have hid : ((deRhamComplexMap read).mapH 3).comp ((deRhamComplexMap j).mapH 3) = LinearMap.id := by
+    rw [← KChainMap.mapH_comp, ← deRhamComplexMap_comp, hinv, deRhamComplexMap_id, KChainMap.mapH_id]
+  exact congrArg quotientTop (DFunLike.congr_fun hid a)
+
 private theorem chart_zero (φ : A →ₐ[K] B) {T : Scheme} (s : T ⟶ Spec (CommRingCat.of K))
     (i : Spec (CommRingCat.of A) ⟶ T) [IsOpenImmersion i] (hi : i ≫ s = specBase K A)
     (hU : Nonempty (FinAffineCover i.opensRange.toScheme)) [i.opensRange.toScheme.IsSeparated]
@@ -461,6 +510,7 @@ theorem DetectedClass.ker_ne_bot (G : DetectedClass c s U hC hT hU E) :
   obtain ⟨w, hn, hw⟩ := exists_ker_ne_zero_of_tensor_vanish (res ∘ₗ G.frame) v hv_ne h13
   exact (Submodule.ne_bot_iff _).mpr ⟨w, hw, hn⟩
 
+#print axioms CycleQ2AffinePatchComparison.compareOpen_of_affine_class
 #print axioms CycleQ2AffinePatchComparison.exact_of_supported_chart_class
 #print axioms CycleQ2AffinePatchComparison.deRhamMap_eq_of_exact_triples
 #print axioms CycleQ2AffinePatchComparison.compareOpen

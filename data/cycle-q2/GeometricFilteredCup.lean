@@ -6,10 +6,8 @@ import Proposal.GeometricDoublePoleCech
 
 /-! The (2,2) × (2,1) component of the Alexander–Whitney product on a fourfold. -/
 noncomputable section
-set_option maxHeartbeats 1000000
 open AlgebraicGeometry CategoryTheory HodgeComputer.CechDeRham
 namespace CycleQ2FilteredCup
-set_option backward.isDefEq.respectTransparency false
 universe u
 variable {K : Type u} [CommRing K] {X : Scheme.{u}}
   (s : X ⟶ Spec (CommRingCat.of K)) (U : FinAffineCover X)
@@ -87,8 +85,10 @@ theorem cup_four_three
     split_ifs with hi
     · have he : i.val ≠ 2 := fun e => hne (Fin.ext e)
       by_cases h : i.val < 2
-      · rw [hz _ _ _ h, piece_zero_left]
-      · rw [hy _ _ _ (by omega), piece_zero_right]
+      · rw [hz _ _ _ h]
+        exact piece_zero_left s U (a := i.val) (b := 4-i.val) _ _ _ _
+      · rw [hy _ _ _ (by omega)]
+        exact piece_zero_right s U (c := 4-i.val) (d := 3-(4-i.val)) _ _ _ _
     · rfl
   · simp
 
@@ -122,7 +122,8 @@ theorem cup_eq_single
     subst q
     change cechCup s U 4 3 z y 4 3 ⟨rfl⟩ = _
     exact cup_four_three s U z y hz hy
-  · rw [KBicomplex.totSingle_ne_p _ _ _ _ he]
+  · refine Eq.trans ?_ ((cechDeRhamBicomplex s U).totSingle_ne_p
+      (rfl : 4+3=7) _ hpq he).symm
     by_cases hbig : 4 < p
     · exact (hdim p q hbig).elim _ _
     · funext α
@@ -131,8 +132,10 @@ theorem cup_eq_single
       intro i _
       split_ifs with hi
       · by_cases h : i.val < 2
-        · rw [hz _ _ _ h, piece_zero_left]
-        · rw [hy _ _ _ (by omega), piece_zero_right]
+        · rw [hz _ _ _ h]
+          exact piece_zero_left s U (a := i.val) (b := 4-i.val) _ _ _ _
+        · rw [hy _ _ _ (by omega)]
+          exact piece_zero_right s U (c := p-i.val) (d := q-(4-i.val)) _ _ _ _
       · rfl
 
 section SmoothDimension
@@ -205,8 +208,10 @@ private theorem doublePole_filtered
   intro p k h hp
   change (cechDeRhamBicomplex t V).totSingle _ r p k h +
     (cechDeRhamBicomplex t V).totSingle _ q p k h = 0
-  rw [KBicomplex.totSingle_ne_p _ _ _ _ (show p ≠ 3 by omega),
-    KBicomplex.totSingle_ne_p _ _ _ _ (show p ≠ 2 by omega), zero_add]
+  exact (congrArg₂ (· + ·)
+    ((cechDeRhamBicomplex t V).totSingle_ne_p (rfl : 3+0=3) r h (by omega))
+    ((cechDeRhamBicomplex t V).totSingle_ne_p (rfl : 2+1=3) q h (by omega))).trans
+    (zero_add _)
 
 /-- On a fourfold, cupping the actual vertex/edge double-pole cochain with
 a filtered degree-four cochain keeps just the unsigned (2,2) × (2,1) cup. -/
