@@ -1,3 +1,4 @@
+import Mathlib.LinearAlgebra.Dual.Lemmas
 import HodgeComputer.Constructions.CechDeRham.KunnethPushforward
 
 /-!
@@ -117,6 +118,212 @@ def compareOpen {T : Scheme} (s : T ⟶ Spec (CommRingCat.of K))
   let affine := (H_dR_equiv (specBase K A) hv V 3).symm.trans aug.symm
   exact ((chart.trans affine).trans (algEquivH e)).trans (quotientTopEquiv B)
 
+/-- Coefficient change on three-forms modulo differentials of two-forms. -/
+def mapTopQuotient {B : Type} [CommRing B] [Algebra K B] (φ : A →ₐ[K] B) :
+    (deRhamModule K A 3 ⧸ LinearMap.range (deRhamDiff K A 2)) →ₗ[K]
+      deRhamModule K B 3 ⧸ LinearMap.range (deRhamDiff K B 2) :=
+  (LinearMap.range (deRhamDiff K A 2)).mapQ _ (deRhamMap φ 3) (by
+    rintro x ⟨v, rfl⟩
+    exact ⟨deRhamMap φ 2 v, (deRhamMap_diff φ 2 v).symm⟩)
+
+theorem mapTopQuotient_mk {B : Type} [CommRing B] [Algebra K B] (φ : A →ₐ[K] B)
+    (x : deRhamModule K A 3) :
+    mapTopQuotient φ ((LinearMap.range (deRhamDiff K A 2)).mkQ x) =
+      (LinearMap.range (deRhamDiff K B 2)).mkQ (deRhamMap φ 3 x) := rfl
+
+private theorem quotientTop_natural {B : Type} [CommRing B] [Algebra K B]
+    (φ : A →ₐ[K] B) (x : (deRhamComplex K A).H 3) :
+    quotientTop ((deRhamComplexMap φ).mapH 3 x) = mapTopQuotient φ (quotientTop x) := by
+  induction x using Submodule.Quotient.induction_on with
+  | H v => rfl
+
+variable {B : Type} [CommRing B] [Algebra K B]
+
+private abbrev specOfAlg (φ : A →ₐ[K] B) := Spec.map (CommRingCat.ofHom φ.toRingHom)
+
+private theorem specOfAlg_over (φ : A →ₐ[K] B) :
+    specOfAlg φ ≫ specBase K A = specBase K B := by
+  rw [← Spec.map_comp]
+  exact congrArg Spec.map (CommRingCat.hom_ext (RingHom.ext φ.commutes))
+
+private def specSectionsEquiv :
+    Sec (specBase K A) ⊤ ≃ₐ[K] A := AlgEquiv.ofBijective specSections
+      (show Function.Bijective (Scheme.ΓSpecIso (CommRingCat.of A)).hom.hom from
+        (Scheme.ΓSpecIso (CommRingCat.of A)).commRingCatIsoToRingEquiv.bijective)
+
+private theorem specSections_natural (φ : A →ₐ[K] B) :
+    (specSections (K := K) (A := B)).comp
+      (secPullback (specOfAlg_over φ) (le_preimage_top (specOfAlg φ) ⊤)) =
+      φ.comp (specSections (K := K) (A := A)) := by
+  apply AlgHom.ext
+  intro x
+  let f := CommRingCat.ofHom φ.toRingHom
+  have h : (Spec.map f).appLE ⊤ ⊤ (le_preimage_top _ ⊤) = (Spec.map f).appTop :=
+    Scheme.Hom.appLE_eq_app _
+  have h' := Scheme.ΓSpecIso_naturality f
+  rw [← h] at h'
+  exact DFunLike.congr_fun (congrArg CommRingCat.Hom.hom h') x
+
+private abbrev oneCover (A : Type) [CommRing A] := FinAffineCover.ofAffine (Spec (CommRingCat.of A))
+private abbrev cov (A : Type) [CommRing A] : Nonempty (FinAffineCover (Spec (CommRingCat.of A))) := ⟨oneCover A⟩
+
+private def affineSections :
+    H_dR (specBase K A) (cov A) 3 ≃ₗ[K] (deRhamComplex K (Sec (specBase K A) ⊤)).H 3 :=
+  (H_dR_equiv (specBase K A) (cov A) (oneCover A) 3).symm.trans
+    (LinearEquiv.ofBijective ((cechDeRhamAug (specBase K A) (oneCover A)).mapH 3)
+      (cechDeRhamAug_isQuasiIso (specBase K A) (oneCover A) 3)).symm
+
+private theorem affineSections_natural (φ : A →ₐ[K] B)
+    (x : H_dR (specBase K A) (cov A) 3) :
+    affineSections (H_dR_pullback (specOfAlg_over φ) (cov B) (cov A) 3 x) =
+      (deRhamComplexMap (secPullback (specOfAlg_over φ) (le_preimage_top (specOfAlg φ) ⊤))).mapH 3
+        (affineSections x) := by
+  let Va := oneCover A
+  let Vb := oneCover B
+  let ρ : Fin Vb.m → Fin Va.m := fun _ => ⟨0, Nat.zero_lt_one⟩
+  have hρ (i : Fin Vb.m) : Vb.open_ i ≤ (specOfAlg φ) ⁻¹ᵁ Va.open_ (ρ i) := le_preimage_top _ _
+  have h := congrArg (fun f => KChainMap.mapH f 3)
+    (cechDeRhamAug_pullback (specOfAlg_over φ) Vb Va ρ hρ)
+  rw [KChainMap.mapH_comp, KChainMap.mapH_comp] at h
+  let ea := LinearEquiv.ofBijective ((cechDeRhamAug (specBase K A) Va).mapH 3)
+    (cechDeRhamAug_isQuasiIso (specBase K A) Va 3)
+  let eb := LinearEquiv.ofBijective ((cechDeRhamAug (specBase K B) Vb).mapH 3)
+    (cechDeRhamAug_isQuasiIso (specBase K B) Vb 3)
+  let a := (H_dR_equiv (specBase K A) (cov A) Va 3).symm x
+  let f := (deRhamComplexMap (secPullback (specOfAlg_over φ) (le_preimage_top (specOfAlg φ) ⊤))).mapH 3
+  rw [H_dR_pullback_eq_pullbackChainMap (specOfAlg_over φ) _ _ Vb Va ρ hρ]
+  let pb := (pullbackChainMap (specOfAlg_over φ) Vb Va ρ hρ).mapH 3
+  let ebH := H_dR_equiv (specBase K B) (cov B) Vb 3
+  change eb.symm (ebH.symm (ebH (pb a))) = f (ea.symm a)
+  rw [LinearEquiv.symm_apply_apply]
+  apply eb.injective
+  rw [LinearEquiv.apply_symm_apply]
+  have hn := DFunLike.congr_fun h (ea.symm a)
+  change pb (ea (ea.symm a)) = eb (f (ea.symm a)) at hn
+  rwa [LinearEquiv.apply_symm_apply] at hn
+
+private def affineCoordinates :
+    H_dR (specBase K A) (cov A) 3 ≃ₗ[K] (deRhamComplex K A).H 3 :=
+  affineSections.trans (algEquivH specSectionsEquiv)
+
+private theorem affineCoordinates_natural (φ : A →ₐ[K] B)
+    (x : H_dR (specBase K A) (cov A) 3) :
+    affineCoordinates (H_dR_pullback (specOfAlg_over φ) (cov B) (cov A) 3 x) =
+      (deRhamComplexMap φ).mapH 3 (affineCoordinates x) := by
+  change (deRhamComplexMap (specSections (K := K) (A := B))).mapH 3 (affineSections _) =
+    (deRhamComplexMap φ).mapH 3 ((deRhamComplexMap (specSections (K := K) (A := A))).mapH 3 (affineSections x))
+  rw [affineSections_natural]
+  have h := congrArg (fun a => (deRhamComplexMap a).mapH 3) (specSections_natural φ)
+  simp only [deRhamComplexMap_comp, KChainMap.mapH_comp] at h
+  exact DFunLike.congr_fun h (affineSections x)
+
+private theorem to_chart_over {T : Scheme} (s : T ⟶ Spec (CommRingCat.of K))
+    (i : Spec (CommRingCat.of A) ⟶ T) [IsOpenImmersion i] (hi : i ≫ s = specBase K A) :
+    i.isoOpensRange.hom ≫ i.opensRange.ι ≫ s = specBase K A := by
+  rw [Scheme.Hom.isoOpensRange_hom_ι_assoc, hi]
+
+private theorem chart_zero (φ : A →ₐ[K] B) {T : Scheme} (s : T ⟶ Spec (CommRingCat.of K))
+    (i : Spec (CommRingCat.of A) ⟶ T) [IsOpenImmersion i] (hi : i ≫ s = specBase K A)
+    (hU : Nonempty (FinAffineCover i.opensRange.toScheme)) [i.opensRange.toScheme.IsSeparated]
+    (z : H_dR (i.opensRange.ι ≫ s) hU 3)
+    (hz : H_dR_pullback (f := specOfAlg φ ≫ i.isoOpensRange.hom)
+      (sY := i.opensRange.ι ≫ s) (sX := specBase K B)
+      (by rw [Category.assoc, to_chart_over s i hi, specOfAlg_over]) (cov B) hU 3 z = 0) :
+    (deRhamComplexMap φ).mapH 3
+       (affineCoordinates (H_dR_pullback (to_chart_over s i hi) (cov A) hU 3 z)) = 0 := by
+  rw [H_dR_pullback_comp (specOfAlg_over φ) (to_chart_over s i hi) (cov B) (cov A) hU 3] at hz
+  rw [← affineCoordinates_natural, ← map_zero (affineCoordinates (K := K) (A := B))]
+  exact congrArg _ hz
+
+/-- A class represented on the affine normal chart by a top form becomes an exact
+form after any coefficient map whose geometric pullback kills the class. -/
+theorem exact_of_chart_pullback_zero (φ : A →ₐ[K] B) {T : Scheme}
+    (s : T ⟶ Spec (CommRingCat.of K))
+    (i : Spec (CommRingCat.of A) ⟶ T) [IsOpenImmersion i] (hi : i ≫ s = specBase K A)
+    (hU : Nonempty (FinAffineCover i.opensRange.toScheme)) [i.opensRange.toScheme.IsSeparated]
+    (BA : Module.Basis (Fin 3) A Ω[A⁄K]) (z : H_dR (i.opensRange.ι ≫ s) hU 3)
+    (ω : deRhamModule K A 3)
+    (hω : compareOpen s i hi hU BA z = (LinearMap.range (deRhamDiff K A 2)).mkQ ω)
+    (hz : H_dR_pullback (f := Spec.map (CommRingCat.ofHom φ.toRingHom) ≫ i.isoOpensRange.hom)
+      (sY := i.opensRange.ι ≫ s) (sX := Spec.map (CommRingCat.ofHom (algebraMap K B)))
+      (by rw [Category.assoc, to_chart_over s i hi]; exact specOfAlg_over φ) (cov B) hU 3 z = 0) :
+    deRhamMap φ 3 ω ∈ LinearMap.range (deRhamDiff K B 2) := by
+  let x := affineCoordinates (H_dR_pullback (to_chart_over s i hi) (cov A) hU 3 z)
+  have hcmp : quotientTop x = (LinearMap.range (deRhamDiff K A 2)).mkQ ω := hω
+  have hfield := chart_zero φ s i hi hU z hz
+  apply (Submodule.Quotient.mk_eq_zero _).mp
+  change (LinearMap.range (deRhamDiff K B 2)).mkQ (deRhamMap φ 3 ω) = 0
+  rw [← mapTopQuotient_mk, ← hcmp, ← quotientTop_natural, hfield, map_zero]
+
+/-- Vanishing at a point follows by functoriality when that point factors through
+an open on which the class vanishes. -/
+private theorem pullback_zero_of_factor {X U T : Scheme} [X.IsSeparated] [U.IsSeparated]
+    [T.IsSeparated] (s : T ⟶ Spec (CommRingCat.of K))
+    (u : U ⟶ T) (a : X ⟶ U) (f : X ⟶ T) (h : a ≫ u = f)
+    (p : X ⟶ Spec (CommRingCat.of K)) (hp : f ≫ s = p)
+    (hX : Nonempty (FinAffineCover X)) (hU : Nonempty (FinAffineCover U))
+    (hT : Nonempty (FinAffineCover T)) (z : H_dR s hT 3)
+    (hz : H_dR_pullback (f := u) rfl hU hT 3 z = 0) :
+    H_dR_pullback hp hX hT 3 z = 0 := by
+  subst f
+  have ha : a ≫ u ≫ s = p := by rw [← Category.assoc, hp]
+  rw [H_dR_pullback_comp ha (show u ≫ s = u ≫ s from rfl) hX hU hT 3,
+    LinearMap.comp_apply, hz, map_zero]
+
+/-- A global class vanishing on a support complement, with a top-form representative
+on one affine chart, gives a boundary after any algebra map whose point lies in the
+complement. The chart need not be contained in that complement. -/
+theorem exact_of_supported_chart_class (φ : A →ₐ[K] B) {T U : Scheme} [T.IsSeparated] [U.IsSeparated]
+    (s : T ⟶ Spec (CommRingCat.of K)) (u : U ⟶ T) (p : Spec (CommRingCat.of B) ⟶ U)
+    (i : Spec (CommRingCat.of A) ⟶ T) [IsOpenImmersion i] (hi : i ≫ s = specBase K A)
+    (hp : p ≫ u = specOfAlg φ ≫ i)
+    (hT : Nonempty (FinAffineCover T)) (hU : Nonempty (FinAffineCover U))
+    (hI : Nonempty (FinAffineCover i.opensRange.toScheme))
+    (BA : Module.Basis (Fin 3) A Ω[A⁄K]) (z : H_dR s hT 3)
+    (ω : deRhamModule K A 3)
+    (hω : compareOpen s i hi hI BA (H_dR_pullback (f := i.opensRange.ι) rfl hI hT 3 z) =
+      (LinearMap.range (deRhamDiff K A 2)).mkQ ω)
+    (hz : H_dR_pullback (f := u) rfl hU hT 3 z = 0) :
+    deRhamMap φ 3 ω ∈ LinearMap.range (deRhamDiff K B 2) := by
+  apply exact_of_chart_pullback_zero φ s i hi hI BA _ ω hω
+  rw [← LinearMap.comp_apply, ← H_dR_pullback_comp]
+  apply pullback_zero_of_factor s u p _ _ _ _ _ _ _ z hz
+  rw [hp, Category.assoc, Scheme.Hom.isoOpensRange_hom_ι]
+
+/-- Evaluation of the PR's normal-patch form on any triple of exact coordinates. -/
+theorem deRhamMap_exact_triple {B : Type} [CommRing B] [Algebra K B]
+    (φ : A →ₐ[K] B) (a : Fin 3 → A) :
+    deRhamMap φ 3 (exteriorPower.ιMulti A 3 (KaehlerDifferential.D K A ∘ a)) =
+      exteriorPower.ιMulti B 3 (KaehlerDifferential.D K B ∘ (φ ∘ a)) := by
+  apply Subtype.ext
+  change deRhamAlgMap φ (ExteriorAlgebra.ιMulti A 3 (KaehlerDifferential.D K A ∘ a)) =
+    ExteriorAlgebra.ιMulti B 3 (KaehlerDifferential.D K B ∘ (φ ∘ a))
+  simp [ExteriorAlgebra.ιMulti_apply, Function.comp_def, Matrix.vecTail, kaehlerMap_D]
+
+/-- A semilinear evaluation agreeing on exact triples is the ordinary algebraic
+de Rham pullback on all three-forms. -/
+theorem deRhamMap_eq_of_exact_triples {B : Type} [CommRing B] [Algebra K B]
+    (φ : A →ₐ[K] B)
+    (e : deRhamModule K A 3 →ₛₗ[φ.toRingHom] deRhamModule K B 3)
+    (he : ∀ a : Fin 3 → A, e (exteriorPower.ιMulti A 3 (KaehlerDifferential.D K A ∘ a)) =
+      exteriorPower.ιMulti B 3 (KaehlerDifferential.D K B ∘ (φ ∘ a)))
+    (ω : deRhamModule K A 3) : deRhamMap φ 3 ω = e ω := by
+  let S := exteriorPower.ιMulti A 3 '' {v : Fin 3 → Ω[A⁄K] |
+    Set.range v ⊆ Set.range (KaehlerDifferential.D K A)}
+  have hS : Submodule.span A S = ⊤ :=
+    exteriorPower.ιMulti_span_of_span A 3 Ω[A⁄K] (KaehlerDifferential.span_range_derivation K A)
+  have hω : ω ∈ Submodule.span A S := hS.symm ▸ Submodule.mem_top
+  induction hω using Submodule.span_induction with
+  | mem x hx =>
+    obtain ⟨v, hv, rfl⟩ := hx
+    have ha (i : Fin 3) := hv (Set.mem_range_self i)
+    choose a h using ha
+    have h' : v = KaehlerDifferential.D K A ∘ a := funext (fun i => (h i).symm)
+    rw [h', he, deRhamMap_exact_triple]
+  | zero => exact (deRhamMap φ 3).map_zero.trans e.map_zero.symm
+  | add x y _ _ hx hy => simp only [map_add, hx, hy]
+  | smul a x _ hx => rw [deRhamMap_smul, map_smulₛₗ, hx]; rfl
+
 end CycleQ2AffinePatchComparison
 
 namespace CycleQ2SupportedFrame
@@ -169,6 +376,68 @@ structure DetectedClass (E : Type) [AddCommGroup E] [Module K E] where
 
 variable {c s U hC hT hU} {E : Type} [AddCommGroup E] [Module K E]
 
+/-- The mixed component of a global product class vanishes wherever that class
+vanishes, independently of the choice of a weighted residue frame. -/
+theorem mixed_restrict_zero (z : H_dR sP covP 4)
+    (hz : H_dR_pullback (j).hP covPU covP 4 z = 0) :
+    TensorProduct.map LinearMap.id res (HdRTensor.proj c hC s hT 1 3 rfl
+      ((H_dR_kunnethEquiv D hC hT covP 4).symm z)) = 0 := by
+  let t := (H_dR_kunnethEquiv D hC hT covP 4).symm z
+  have hz' : H_dR_kunnethMap D hC hT covP 4 t = z :=
+    (H_dR_kunnethEquiv D hC hT covP 4).apply_symm_apply z
+  have hnat := H_dR_kunnethMap_natural_apply j hC covU covPU hC hT covP 4 t
+  rw [hz'] at hnat
+  let restricted : HdRTensor c hC (U.ι ≫ s) covU 4 := fun p q h =>
+    TensorProduct.map (H_dR_pullback (j).hX hC hC (Int.ofNat p))
+      (H_dR_pullback (j).hY covU hT (Int.ofNat q)) (t p q h)
+  have hzero : restricted = 0 := by
+    apply (H_dR_kunnethMap_bijective ((D).restrictRight U) hC covU covPU 4).1
+    rw [map_zero]
+    exact hnat.symm.trans hz
+  have h13 := congrArg (HdRTensor.proj c hC (U.ι ≫ s) covU 1 3 rfl) hzero
+  change TensorProduct.map (H_dR_pullback (Category.id_comp c) hC hC 1) res
+    (HdRTensor.proj c hC s hT 1 3 rfl t) = 0 at h13
+  rwa [H_dR_pullback_id] at h13
+
+/-- A nonzero curve-valued cup trace detects a threefold class in the kernel
+of restriction to the chosen open, with nonzero pairing against the same test. -/
+theorem exists_supported_pairing (z : H_dR sP covP 4)
+    (hz : H_dR_pullback (j).hP covPU covP 4 z = 0)
+    (test : H_dR s hT 3) (trace : H_dR s hT 6 →ₗ[K] K)
+    (hdet : kunnethPushforward D hC hT covP 1 6 trace
+      (H_dR_cup sP covP 4 3 z (H_dR_pullback (D).h₂ covP hT 3 test)) ≠ 0) :
+    ∃ x : H_dR s hT 3, res x = 0 ∧ trace (H_dR_cup s hT 3 3 x test) ≠ 0 := by
+  let t := HdRTensor.proj c hC s hT 1 3 rfl
+    ((H_dR_kunnethEquiv D hC hT covP 4).symm z)
+  let pair := trace ∘ₗ LinearMap.flip (H_dR_cup s hT 3 3) test
+  have hpair : (TensorProduct.rid K _) (pair.lTensor _ t) ≠ 0 := by
+    intro h
+    apply hdet
+    have eq := kunnethPushforward_cup_pullback_eq D hC hT covP 1 3 3 6 rfl trace z test
+    simp only [H_dR_cast_refl, LinearEquiv.refl_apply, LinearEquiv.refl_toLinearMap,
+      LinearMap.id_comp] at eq
+    exact eq.trans h
+  obtain ⟨l, hl⟩ := Module.Projective.exists_dual_ne_zero K hpair
+  let x := (TensorProduct.lid K _) (l.rTensor _ t)
+  refine ⟨x, ?_, ?_⟩
+  · have hres (u : H_dR c hC 1 ⊗[K] H_dR s hT 3) :
+        res ((TensorProduct.lid K _) (l.rTensor _ u)) =
+        (TensorProduct.lid K _) (l.rTensor _ (TensorProduct.map LinearMap.id res u)) := by
+      induction u using TensorProduct.inductionOn with
+      | tmul a b => simp
+      | add a b ha hb => simp only [map_add, ha, hb]
+    refine (hres t).trans ?_
+    have ht : TensorProduct.map LinearMap.id res t = 0 :=
+      mixed_restrict_zero (hC := hC) (hT := hT) (hU := hU) z hz
+    rw [ht, map_zero, map_zero]
+  · have hp (u : H_dR c hC 1 ⊗[K] H_dR s hT 3) :
+        pair ((TensorProduct.lid K _) (l.rTensor _ u)) =
+        l ((TensorProduct.rid K _) (pair.lTensor _ u)) := by
+      induction u using TensorProduct.inductionOn with
+      | tmul a b => simp [mul_comm]
+      | add a b ha hb => simp only [map_add, ha, hb]
+    exact (hp t).symm ▸ hl
+
 /-- Restriction of the global frame to the open where the supported class vanishes. -/
 def DetectedClass.restrictedFrame (G : DetectedClass c s U hC hT hU E) :
     E →ₗ[K] H_dR (U.ι ≫ s) covU 3 := res ∘ₗ G.frame
@@ -180,32 +449,22 @@ theorem DetectedClass.ker_ne_bot (G : DetectedClass c s U hC hT hU E) :
     LinearMap.ker G.restrictedFrame ≠ ⊥ := by
   let z := G.globalClass
   let t := (H_dR_kunnethEquiv D hC hT covP 4).symm z
-  have hz : H_dR_kunnethMap D hC hT covP 4 t = z :=
-    (H_dR_kunnethEquiv D hC hT covP 4).apply_symm_apply z
   have hne := HdRTensor_proj_ne_zero_of_kunnethPushforward_cup_pullback_ne_zero
     D hC hT covP 1 3 3 6 rfl G.trace z G.test G.detected
   obtain ⟨v, hv⟩ := G.component_mem
   have hv_ne : v ≠ 0 := by
     rintro rfl
     exact hne (hv.symm.trans (map_zero _))
-  have hnat := H_dR_kunnethMap_natural_apply j hC covU covPU hC hT covP 4 t
-  rw [hz] at hnat
-  let restricted : HdRTensor c hC (U.ι ≫ s) covU 4 := fun p q h =>
-    TensorProduct.map (H_dR_pullback (j).hX hC hC (Int.ofNat p))
-      (H_dR_pullback (j).hY covU hT (Int.ofNat q)) (t p q h)
-  have hzero : restricted = 0 := by
-    apply (H_dR_kunnethMap_bijective ((D).restrictRight U) hC covU covPU 4).1
-    rw [map_zero]
-    exact hnat.symm.trans G.vanishes
-  have h13 := congrArg (HdRTensor.proj c hC (U.ι ≫ s) covU 1 3 rfl) hzero
-  change TensorProduct.map (H_dR_pullback (Category.id_comp c) hC hC 1) res
-    (HdRTensor.proj c hC s hT 1 3 rfl t) = 0 at h13
+  have h13 := mixed_restrict_zero (hC := hC) (hT := hT) (hU := hU) z G.vanishes
   change TensorProduct.map LinearMap.id G.frame v = HdRTensor.proj c hC s hT 1 3 rfl t at hv
-  rw [H_dR_pullback_id, ← hv, TensorProduct.map_map, LinearMap.id_comp] at h13
+  rw [← hv, TensorProduct.map_map, LinearMap.id_comp] at h13
   obtain ⟨w, hn, hw⟩ := exists_ker_ne_zero_of_tensor_vanish (res ∘ₗ G.frame) v hv_ne h13
   exact (Submodule.ne_bot_iff _).mpr ⟨w, hw, hn⟩
 
+#print axioms CycleQ2AffinePatchComparison.exact_of_supported_chart_class
+#print axioms CycleQ2AffinePatchComparison.deRhamMap_eq_of_exact_triples
 #print axioms CycleQ2AffinePatchComparison.compareOpen
+#print axioms exists_supported_pairing
 #print axioms DetectedClass.ker_ne_bot
 
 end CycleQ2SupportedFrame
