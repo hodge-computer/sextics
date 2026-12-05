@@ -380,9 +380,12 @@ theorem sections_quasiIso (P : C) {K I : CochainComplex C ℤ} (f : K ⟶ I)
     [Mono f] [QuasiIso f] (b : ℤ) [I.IsStrictlyGE b]
     (hK : ∀ i, AcyclicFor P (K.X i)) (hI : ∀ i, AcyclicFor P (I.X i)) :
     QuasiIso ((sectionComplex P).map f) := by
-  let S := ShortComplex.mk f (cokernel.π f) (cokernel.condition f)
-  have hs : S.ShortExact := { exact := ShortComplex.exact_cokernel f }
-  have hn (i : ℤ) := (hs.map (eval C (.up ℤ) i))
+  let S := ShortComplex.cokernelSequence f
+  have hs : S.ShortExact := {
+    exact := ShortComplex.cokernelSequence_exact f
+    mono_f := inferInstanceAs (Mono f)
+    epi_g := inferInstanceAs (Epi (cokernel.π f)) }
+  have hn (i : ℤ) := (hs.map_of_exact (eval C (.up ℤ) i))
   let T := S.map (sectionComplex P)
   have ht : T.ShortExact := shortExact_of_degreewise_shortExact _ (fun i =>
     sections_shortExact P (hn i) (hK i))
@@ -390,7 +393,7 @@ theorem sections_quasiIso (P : C) {K I : CochainComplex C ℤ} (f : K ⟶ I)
     have := (hn i).epi_g
     exact IsZero.of_epi_eq_zero (S.g.f i) ((I.isZero_of_isStrictlyGE b i hi).eq_of_src _ _)
   let : S.X₃.IsStrictlyGE b := (S.X₃.isStrictlyGE_iff b).2 hz
-  have hc : T.X₃.Acyclic := map_bounded_acyclic P S.X₃ b (hs.acyclic_X₃ inferInstance)
+  have hc : T.X₃.Acyclic := map_bounded_acyclic P S.X₃ b (hs.acyclic_X₃ (inferInstance : QuasiIso f))
     (fun i => acyclic_coker P (hn i) (hK i) (hI i))
   rw [quasiIso_iff]
   intro j
@@ -513,9 +516,10 @@ universe w v u
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasExt.{w} C]
   (P : C) {S : ShortComplex (CochainComplex C ℤ)} (hS : S.ShortExact)
 
+include hS in
 /-- If the degree-one Ext row of the first term vanishes, represented
 degree-zero Ext gives an actual short exact sequence of complexes. -/
-def sectionsShortExact (h₁ : ∀ j, Subsingleton (Ext P (S.X₁.X j) 1)) :
+theorem sectionsShortExact (h₁ : ∀ j, Subsingleton (Ext P (S.X₁.X j) 1)) :
     (S.map (EFunctor P 0)).ShortExact := by
   refine { exact := ?_, mono_f := ?_, epi_g := ?_ }
   · apply exact_of_degreewise_exact
@@ -524,7 +528,7 @@ def sectionsShortExact (h₁ : ∀ j, Subsingleton (Ext P (S.X₁.X j) 1)) :
   · apply HomologicalComplex.mono_of_mono_f
     intro j
     let h := hS.map_of_exact (HomologicalComplex.eval C (ComplexShape.up ℤ) j)
-    letI : Mono (S.f.f j) := h.mono_f
+    let : Mono (S.f.f j) := h.mono_f
     exact Ext.mono_postcomp_mk₀_of_mono P (S.f.f j)
   · apply HomologicalComplex.epi_of_epi_f
     intro j
@@ -579,8 +583,9 @@ theorem exists_resolution_with_shift
   have hBR : R.IsStrictlyGE (b-1) := bounded_quotient f (b-1)
   have hR₁ (j : ℤ) : Subsingleton (Ext P (R.X j) 1) := by
     let e := (HomologicalComplex.eval _ _ j).mapIso (deltaIso P hS 0 hI)
-    letI := h₂ j
-    exact e.addCommGroupIsoToAddEquiv.injective.subsingleton
+    let a : Ext P (R.X j) 1 ≃+ Ext P (K.X j) 2 := e.addCommGroupIsoToAddEquiv
+    let := h₂ j
+    exact a.injective.subsingleton
   obtain ⟨J, g, gm, gq, hJ, hBJ⟩ :=
     CochainComplex.Plus.modelCategoryQuillen.exists_mono_quasiIso_injective R (b-2) (b-1)
   let T := ShortComplex.cokernelSequence g
@@ -606,13 +611,14 @@ theorem exists_resolution_with_shift
     let e := (deltaIso P hV n hL) ≪≫ (deltaIso P hT (n+1) hJ) ≪≫
       (deltaIso P hS (n+2) hI)
     let d := (HomologicalComplex.eval _ _ j).mapIso e
-    letI : Subsingleton (Ext P (K.X j) (n+4)) := hhi j n
-    exact d.addCommGroupIsoToAddEquiv.injective.subsingleton
+    let a : Ext P (V.X₃.X j) (n+1) ≃+ Ext P (K.X j) (n+4) := d.addCommGroupIsoToAddEquiv
+    let := hhi j n
+    exact a.injective.subsingleton
   have hEJ := sections_acyclic J (b-2) hBJ hJac (fun j n => by
-    letI := hJ j
+    let := hJ j
     exact Ext.subsingleton_of_injective P (J.X j) n)
   have hEL := sections_acyclic L (b-3) hBL hLac (fun j n => by
-    letI := hL j
+    let := hL j
     exact Ext.subsingleton_of_injective P (L.X j) n)
   have hEV := sections_acyclic V.X₃ (b-3) hBV hVac hVE
   refine ⟨I, f, hq, hI, hBI, fun n => ⟨?_⟩⟩
@@ -646,7 +652,7 @@ theorem vanishing_three (b : ℤ) [K.IsStrictlyGE b]
   obtain ⟨I, f, hq, hI, hBI, c⟩ :=
     CycleQ2SupportedThreeResolutions.exists_resolution_with_shift P K b h₀ h₁ h₂ hhi
       (fun M k hM hAc ht j => by
-        letI := hM
+        let := hM
         exact (E0_exactAt_iff P M j).mpr
           (CycleQ2AffineHypercohomologyComparison.map_bounded_acyclic P M k hAc ht j))
   obtain ⟨e⟩ := c n
