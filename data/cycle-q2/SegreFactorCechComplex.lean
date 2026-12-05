@@ -618,15 +618,17 @@ instance matrixPiece_finite : Module.Finite ℂ MatrixPiece := by
     Module.Finite.of_basis (seedPieceBasis (57:ℂ) Complex.I 14 0 (by decide))
   infer_instance
 
+private theorem three_factor_finrank (L M : Type) [AddCommGroup L] [AddCommGroup M]
+    [Module ℂ L] [Module ℂ M] [Module.Finite ℂ L] [Module.Finite ℂ M] :
+    Module.finrank ℂ ((Fin 3 → L) × (Fin 3 → M)) =
+      3 * Module.finrank ℂ L + 3 * Module.finrank ℂ M := by
+  rw [Module.finrank_prod,
+    Module.finrank_pi_fintype ℂ (M := fun _ : Fin 3 => L),
+    Module.finrank_pi_fintype ℂ (M := fun _ : Fin 3 => M)]
+  simp
+
 theorem domain_finrank : Module.finrank ℂ Domain=237 := by
-  letI : Module.Free ℂ LeftPiece := Module.Free.of_divisionRing ℂ LeftPiece
-  letI : Module.Free ℂ RightPiece := Module.Free.of_divisionRing ℂ RightPiece
-  letI : Module.Free ℂ (Fin 3 → LeftPiece) := Module.Free.of_divisionRing ℂ (Fin 3 → LeftPiece)
-  letI : Module.Free ℂ (Fin 3 → RightPiece) := Module.Free.of_divisionRing ℂ (Fin 3 → RightPiece)
-  rw [Module.finrank_prod,Module.finrank_pi_fintype,Module.finrank_pi_fintype]
-  simp only [left_linkagePiece_rank,right_linkagePiece_rank,Finset.sum_const,
-    Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
-  norm_num
+  rw [three_factor_finrank LeftPiece RightPiece, left_linkagePiece_rank, right_linkagePiece_rank]
 
 def leftValue (v : Domain) (i : Fin 3) : A := (v.1 i).val.val
 def rightValue (v : Domain) (j : Fin 3) : A := (v.2 j).val.val
