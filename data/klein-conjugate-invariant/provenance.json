@@ -18,5 +18,6 @@
     "docs/03c-quadratic-nets.md",
     "docs/04-known-locus-and-frontier.md"
   ],
-  "existenceStatus": "No certificate or existence conclusion for this target is supplied by the screened constructions."
+  "existenceStatus": "No certificate or existence conclusion for this target is supplied by the screened constructions.",
+  "discussionUrl": "https://github.com/hodge-computer/sextics/discussions/299"
 }
