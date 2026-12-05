@@ -60,7 +60,6 @@ theorem seedG_ne_zero [Nontrivial R] (r : R) : seedG r ≠ 0 := by
   intro hz
   have h := congrArg (eval (fun j : Fin 5 => if j = 4 then (1 : R) else 0)) hz
   norm_num [seedG, CycleQ2SegreSeed.seedG_expanded] at h
-  norm_num [Fin.ext_iff] at h
 
 theorem map_rawCofactorQuotient [IsDomain S] (φ : R →+* S) (r : R) (i j : Fin 3) :
     map φ (rawCofactorQuotient r i j) = rawCofactorQuotient (φ r) i j := by

@@ -245,7 +245,7 @@ def extractCoefficients : (PolynomialMatrices (K:=K)) →ₗ[K] (EquationIndex �
   toFun P q := ((nf r ι) (P q.1.1 q.1.2)).coeff (standardExponent q.2)
   map_add' P Q := by
     funext q
-    simp only [Matrix.add_apply,map_add,coeff_add,Pi.add_apply]
+    simp only [Matrix.add_apply,map_add,AddMonoidAlgebra.coeff_add,Finsupp.add_apply,Pi.add_apply]
   map_smul' c P := by
     funext q
     simp only [Matrix.smul_apply,map_smul,coeff_smul,Pi.smul_apply,RingHom.id_apply]
@@ -315,7 +315,7 @@ theorem entryCoefficients_zero_iff (v : MatrixParameter → K) :
       rw [←(entryDifferential_decode r ι),h]
       rfl
     change ((nf r ι) ((rawDifferential r) v q.1.1 q.1.2)).coeff (standardExponent q.2)=0
-    rw [hz,coeff_zero]
+    rw [hz,AddMonoidAlgebra.coeff_zero,Finsupp.zero_apply]
 
 theorem entryCoefficients_kernel : LinearMap.ker (entryCoefficients r ι)=
     LinearMap.ker ((entryDifferential r ι).comp (decodeInput r ι)) := by

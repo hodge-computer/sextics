@@ -714,8 +714,9 @@ private theorem variation_left (P : Matrix n s R) (B : Matrix n n R)
   intro i _
   have hrow : (fun j : Fin r => (B * P) (I i) (J j)) =
       ∑ k : n, B (I i) k • (fun j : Fin r => P k (J j)) := by
-    ext j
-    simp only [mul_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+    funext j
+    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+    exact Matrix.mul_apply
   rw [← cramer_transpose_apply]
   change (P.submatrix I J).transpose.cramer (fun j => (B * P) (I i) (J j)) i = _
   rw [hrow, map_sum]

@@ -54,7 +54,7 @@ theorem exists_monic_endpoint (f : MvPolynomial FullSexticTailIndex ℂ) (hf : f
   rw [map_mul, mul_ne_zero_iff] at hy
   refine ⟨y, hy.1, ?_⟩
   intro hzero
-  have h := congrArg (coeff (fullExponentOf separatingIndex.val))
+  have h := congrArg (fun p : MvPolynomial (Fin 5) ℂ => p.coeff (fullExponentOf separatingIndex.val))
     (show fullInvariantPolynomial 6 (monicPoint y) = weightedPencil 0 from sub_eq_zero.mp hzero)
   have hv : y separatingTail = baseCoefficient := by
     rw [fullInvariantPolynomial_coeff] at h
@@ -120,7 +120,7 @@ private theorem universalPencil_leading :
     dsimp only [universalPencil, k, l]
     ring
   rw [fac]
-  simp only [coeff_add, coeff_X_mul', coeff_C_mul, coeff_X_pow,
+  simp only [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_X_mul', coeff_C_mul, coeff_X_pow,
     Finsupp.support_single _ (by decide : (3 : ℕ) ≠ 0), Finset.mem_singleton,
     (by decide : (0 : Fin 5) ≠ 4), (by decide : (1 : Fin 5) ≠ 4),
     (by decide : (2 : Fin 5) ≠ 4), (by decide : (3 : Fin 5) ≠ 4),
@@ -137,7 +137,7 @@ theorem universalCoefficient_leading (c : ParameterIndex → ℂ) (hm : c fullSe
     rw [endpointDifference, coeff_sub, hb, ← fullSexticLeadingIndex_exponent,
       fullInvariantPolynomial_coeff, hm, sub_self]
   simp only [universalCoefficient, fullSexticLeadingIndex_exponent, universalDeformation,
-    coeff_add, universalPencil_leading, coeff_C_mul, coeff_map, h0, map_zero, mul_zero, add_zero]
+    AddMonoidAlgebra.coeff_add, Finsupp.add_apply, universalPencil_leading, coeff_C_mul, coeff_map, h0, map_zero, mul_zero, add_zero]
 
 private theorem parameter_ext {p q : TwoParameterRing}
     (h : ∀ t l : ℂ, specialize t l p = specialize t l q) : p = q := by

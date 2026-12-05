@@ -504,10 +504,10 @@ theorem wordPolynomial_coeff (f n k : ℕ) :
     · by_cases hk : k<f
       · have hk' : k<f+1 := by omega
         have he : f+1-1-k=(f-1-k)+1 := by omega
-        simp only [if_neg h,if_pos hk,if_pos hk',zero_add]
+        simp only [Finsupp.single_eq_of_ne' h,if_pos hk,if_pos hk',zero_add]
         rw [he,Nat.div_div_eq_div_mul,pow_succ']
       · have hk' : ¬k<f+1 := by omega
-        simp only [if_neg h,if_neg hk,if_neg hk',add_zero]
+        simp only [Finsupp.single_eq_of_ne' h,if_neg hk,if_neg hk',add_zero]
 
 theorem wordPolynomial_bound (f n k : ℕ) : (wordPolynomial f n).coeff k<256 := by
   rw [wordPolynomial_coeff]
@@ -656,7 +656,7 @@ theorem packed_pair_coefficient (B K α s : ℕ) (hB : 0<B)
   let e : ℕ[X] := C α*dotPolynomial K W i j p+dotPolynomial K W r t q
   have hc (k : ℕ) : e.coeff k<B := by
     apply lt_of_le_of_lt _ hb
-    dsimp [e]
+    change (C α*dotPolynomial K W i j p+dotPolynomial K W r t q).coeff k ≤ _
     rw [coeff_add,coeff_C_mul]
     calc
       _≤α*(255*totalCoefficients p)+255*totalCoefficients q :=

@@ -93,7 +93,7 @@ theorem universalCoefficient_specialize (c : ParameterIndex → ℂ)
     (e : ParameterIndex) (t l : ℂ) :
     specialize t l (universalCoefficient c e) =
       (quotientDeformation t l (endpointDifference c)).coeff (fullExponentOf e.val) := by
-  have h := congrArg (fun p => MvPolynomial.coeff (fullExponentOf e.val) p)
+  have h := congrArg (fun p : MvPolynomial (Fin 5) ℂ => p.coeff (fullExponentOf e.val))
     (universalDeformation_specialize c t l)
   simpa only [MvPolynomial.coeff_map, universalCoefficient] using h
 
