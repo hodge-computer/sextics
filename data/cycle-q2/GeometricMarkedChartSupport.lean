@@ -1,5 +1,5 @@
 import Proposal.SupportedFrame
-import Mathlib.Algebra.MvPolynomial.PDeriv
+import Proposal.GeometricMarkedDoublePole
 
 /-! # Field restriction of the marked double-pole chart representative -/
 
@@ -9,22 +9,27 @@ namespace CycleQ2MarkedChartSupport
 open AlgebraicGeometry CategoryTheory HodgeComputer.CechDeRham MvPolynomial
 open CycleQ2AffinePatchComparison (compareOpen exact_of_supported_chart_class deRhamMap_exact_triple)
 
-variable {K A W : Type} [Field K] [CommRing A] [Field W] [Algebra K A] [Algebra K W]
+variable {K R A W : Type} [Field K] [CommRing R] [CommRing A] [Field W] [Algebra K A] [Algebra K W]
 
-private abbrev Pol (K : Type) [Field K] := MvPolynomial (Fin 4) K
+private abbrev Pol (R : Type) [CommRing R] := MvPolynomial (Fin 4) R
 
 /-- The first upper numerator after dehomogenizing at the first coordinate. -/
-abbrev chartTest : Pol K := X 1 * X 2 ^ 3 * X 3
+def chartTest : Pol R :=
+  aeval (Fin.cases 1 X) (weightedHomogeneousComponent ![1, 1, 1, 1, 2] 6
+    (monomial (CycleQ2FermatJacobian.exponent (CycleQ2FermatHiggs.basisMonomial 0)) (1 : R)))
+
+theorem chartTest_eq : chartTest (R := R) = X 1 * X 2 ^ 3 * X 3 :=
+  CycleQ2MarkedDoublePole.first_chart
 
 /-- The first-column representative on an affine chart where \(f_{x_1}\) has inverse \(b\). -/
-def regularForm (ψ : Pol K →ₐ[K] A) (f : Pol K) (b : A) : deRhamModule K A 3 :=
+def regularForm (ψ : Pol R →+* A) (f : Pol R) (b : A) : deRhamModule K A 3 :=
   (-(ψ chartTest * ψ (pderiv 0 (pderiv 0 f))) * b ^ 3) •
     exteriorPower.ιMulti A 3 (KaehlerDifferential.D K A ∘ fun j : Fin 3 => ψ (X j.succ))
 
 /-- A supported global class matching the marked double-pole chart form forces the
 specified Hessian density to be exact at its function-field point. -/
 theorem exact_of_supported_marked_class
-    (φ : A →ₐ[K] W) (ψ : Pol K →ₐ[K] A) (f : Pol K) (b : A)
+    (φ : A →ₐ[K] W) (ψ : Pol R →+* A) (f : Pol R) (b : A)
     (hb : b * ψ (pderiv 0 f) = 1)
     {T U : Scheme} [T.IsSeparated] [U.IsSeparated]
     (s : T ⟶ Spec (CommRingCat.of K)) (u : U ⟶ T) (p : Spec (CommRingCat.of W) ⟶ U)
@@ -35,7 +40,7 @@ theorem exact_of_supported_marked_class
     (hI : Nonempty (FinAffineCover i.opensRange.toScheme))
     (BA : Module.Basis (Fin 3) A Ω[A⁄K]) (z : H_dR s hT 3)
     (hω : compareOpen s i hi hI BA (H_dR_pullback (f := i.opensRange.ι) rfl hI hT 3 z) =
-      (LinearMap.range (deRhamDiff K A 2)).mkQ (regularForm ψ f b))
+      (LinearMap.range (deRhamDiff K A 2)).mkQ (regularForm (K := K) ψ f b))
     (hz : H_dR_pullback (f := u) rfl hU hT 3 z = 0) :
     ∃ a : deRhamModule K W 2, deRhamDiff K W 2 a =
       (-(φ (ψ chartTest) * φ (ψ (pderiv 0 (pderiv 0 f)))) / (φ (ψ (pderiv 0 f))) ^ 3) •
