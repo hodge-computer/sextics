@@ -1,0 +1,22 @@
+{
+  "instanceId": "klein-conjugate-invariant",
+  "variables": [
+    "X0",
+    "X1",
+    "X2",
+    "Y0",
+    "Y1",
+    "Y2"
+  ],
+  "statementSource": "instance.rec",
+  "contextSource": "why.md",
+  "sameVarietyInstances": [],
+  "references": [
+    "docs/03-geometric-support.md",
+    "docs/03a-split-and-k3.md",
+    "docs/03b-weighted-threefolds.md",
+    "docs/03c-quadratic-nets.md",
+    "docs/04-known-locus-and-frontier.md"
+  ],
+  "existenceStatus": "No certificate or existence conclusion for this target is supplied by the screened constructions."
+}

@@ -1,0 +1,8 @@
+# Exact mathematical target; acceptance is derived from a checked, merged proposal.
+id: klein-conjugate-invariant
+title: Conjugate Klein · invariant sector
+q: 1
+F: X0**5*X2 + 5*X0**4*Y2**2 + 20*X0**3*X2*Y0*Y1 - 5*X0**2*X1**2*X2**2 - 10*X0**2*X1**2*Y0*Y2 - 20*X0**2*X1*X2*Y1**2 - 10*X0**2*X2**2*Y1*Y2 - 20*X0**2*Y0*Y1*Y2**2 + 5*X0**2*Y1**4 + X0*X1**5 + 20*X0*X1**3*Y1*Y2 - 20*X0*X1**2*X2*Y2**2 - 20*X0*X1*X2**2*Y0**2 + 20*X0*X1*Y0**3*Y2 - 10*X0*X1*Y1**2*Y2**2 - 10*X0*X2*Y0**2*Y1**2 + 20*X0*X2*Y1*Y2**3 + 5*X1**4*Y0**2 - 10*X1**2*X2**2*Y0*Y1 - 20*X1**2*Y0**2*Y1*Y2 + 5*X1**2*Y2**4 + X1*X2**5 + 20*X1*X2**3*Y0*Y2 - 10*X1*X2*Y0**2*Y2**2 + 20*X1*X2*Y0*Y1**3 + 5*X2**4*Y1**2 + 5*X2**2*Y0**4 - 20*X2**2*Y0*Y1**2*Y2 + Y0**5*Y2 - 5*Y0**2*Y1**2*Y2**2 + Y0*Y1**5 + Y1*Y2**5
+A: X0**3*Y0**3 + 3*X0**2*X1*Y0**2*Y1 + 3*X0**2*X2*Y0**2*Y2 + 3*X0*X1**2*Y0*Y1**2 + 6*X0*X1*X2*Y0*Y1*Y2 + 3*X0*X2**2*Y0*Y2**2 + X1**3*Y1**3 + 3*X1**2*X2*Y1**2*Y2 + 3*X1*X2**2*Y1*Y2**2 + X2**3*Y2**3
+rationale: why.md
+provenanceFile: provenance.json
