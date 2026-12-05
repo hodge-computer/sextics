@@ -48,7 +48,7 @@ private theorem homogeneousPoles_zero_le_bot (s : ℕ) :
   rintro _ ⟨P, hP, rfl⟩
   have hP' : P = 0 := by
     ext a
-    rw [coeff_zero]
+    change P.coeff a = 0
     by_contra h
     exact character_one_degree_zero_empty (exists_index a (hP h)).choose
   simp [hP']
@@ -127,8 +127,10 @@ theorem allHomogeneousPoles_eq_frame
   · change boundedPoles φ 1 6 ⊔ boundedPoles φ 2 12 ≤
       ⨆ k : ℕ, homogeneousPoles φ k (6 * k)
     apply sup_le
-    · exact (boundedPoles_le_homogeneousPoles φ 1 6).trans (le_iSup _ 1)
-    · exact (boundedPoles_le_homogeneousPoles φ 2 12).trans (le_iSup _ 2)
+    · exact (boundedPoles_le_homogeneousPoles φ 1 6).trans
+        (le_iSup (fun k : ℕ => homogeneousPoles φ k (6 * k)) 1)
+    · exact (boundedPoles_le_homogeneousPoles φ 2 12).trans
+        (le_iSup (fun k : ℕ => homogeneousPoles φ k (6 * k)) 2)
 
 /-- Every homogeneous polynomial pole has coordinates in the existing
 frame, as an equality in the original normalized symbol quotient. -/
