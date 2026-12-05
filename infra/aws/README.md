@@ -105,12 +105,17 @@ workflow announces newly published atlas entries and accepted solves automatical
 Solve messages credit the PR author and link to the accepted PR and instance.
 There is no separate bot process, Discord bot account, or polling service.
 
-`discussion-alerts.yml` also handles GitHub's `discussion_comment: created` event,
-including replies and comments posted through the website. Each alert identifies
-the commenter and links directly to the comment on hodge.computer; discussions
-outside the atlas link to GitHub. Comment bodies are not copied into the feed.
-Edits and deletions do not send alerts, and enabling this workflow does not replay
-old comments. The webhook's configured name and avatar are used for all messages.
+`discussion-alerts.yml` also handles GitHub's `discussion_comment` `created` and
+`deleted` events, including replies and comments posted through the website. Each
+alert identifies the commenter and links directly to the comment on hodge.computer;
+discussions outside the atlas link to GitHub. Comment bodies are not copied into the
+feed. Edits do not send alerts, and enabling this workflow does not replay old
+comments. Deleting a comment removes its corresponding Discord webhook message
+(treating an already-deleted message as a clean no-op) and deletes its S3 receipt
+under `notifications/discussion-comments/`. Running `discussion-alerts.yml` via
+`workflow_dispatch` reconciles all recorded comment receipts against live GitHub
+discussions, removing any orphaned Discord messages and S3 receipts without leaving
+tombstones. The webhook's configured name and avatar are used for all messages.
 This workflow does not rebuild the website.
 
 Comment delivery records live separately at
