@@ -328,6 +328,10 @@
     "diagonal-permutation": {
       "number": 177,
       "nodeId": "D_kwDOVLOOJc4AqVCY"
+    },
+    "klein-conjugate-invariant": {
+      "number": 299,
+      "nodeId": "D_kwDOVLOOJc4Arx9I"
     }
   }
 }
