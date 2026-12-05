@@ -13,8 +13,10 @@ import urllib.parse
 import urllib.request
 
 STATE_KEY = 'notifications/discord-state.json'
+DISCUSSION_PREFIX = 'notifications/discussion-comments/'
 SITE = 'https://hodge.computer'
 REPO = 'https://github.com/hodge-computer/sextics'
+USER_AGENT = 'hodge.computer solve announcements'
 
 
 def snapshot(index):
@@ -95,16 +97,42 @@ def s3_write(bucket, state, *, key=STATE_KEY):
                        check=True, stdout=subprocess.DEVNULL)
 
 
-def send(webhook, message):
+def s3_delete(bucket, key):
+    if not re.fullmatch(r'notifications/discussion-comments/[0-9]+\.json', key):
+        raise ValueError('Refusing to delete unexpected S3 notification key')
+    subprocess.run(['aws', 's3api', 'delete-object', '--bucket', bucket, '--key', key],
+                   check=True, stdout=subprocess.DEVNULL)
+
+
+def s3_list(bucket, prefix=DISCUSSION_PREFIX):
+    keys = []
+    token = None
+    while True:
+        cmd = ['aws', 's3api', 'list-objects-v2', '--bucket', bucket, '--prefix', prefix]
+        if token is not None:
+            cmd.extend(['--continuation-token', token])
+        output = subprocess.check_output(cmd, text=True)
+        page = json.loads(output) if output.strip() else {}
+        keys.extend(item['Key'] for item in page.get('Contents', []))
+        if not page.get('IsTruncated'):
+            return keys
+        token = page['NextContinuationToken']
+
+
+def webhook_endpoint(webhook, *, suffix='', query=''):
     url = urllib.parse.urlsplit(webhook)
     if (url.scheme != 'https' or url.netloc != 'discord.com' or
             not re.fullmatch(r'/api(?:/v\d+)?/webhooks/\d+/[A-Za-z0-9._-]+', url.path)):
         raise ValueError('Expected a Discord incoming webhook URL')
+    return urllib.parse.urlunsplit((url.scheme, url.netloc, url.path.rstrip('/') + suffix, query, ''))
+
+
+def send(webhook, message):
     # wait=true confirms Discord saved the message; never print the secret URL.
-    endpoint = urllib.parse.urlunsplit((url.scheme, url.netloc, url.path, 'wait=true', ''))
+    endpoint = webhook_endpoint(webhook, query='wait=true')
     request = urllib.request.Request(endpoint, json.dumps(message).encode(),
                                      {'Content-Type': 'application/json',
-                                      'User-Agent': 'hodge.computer solve announcements'})
+                                      'User-Agent': USER_AGENT})
     for attempt in range(4):
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
@@ -122,6 +150,29 @@ def send(webhook, message):
         except (urllib.error.URLError, TimeoutError):
             # Delivery may already have occurred. Do not blindly duplicate it.
             raise RuntimeError('Discord delivery could not be confirmed; inspect the channel before retrying') from None
+
+
+def delete_message(webhook, message_id):
+    if not isinstance(message_id, str) or not re.fullmatch(r'[0-9]+', message_id):
+        raise ValueError('Invalid Discord message ID')
+    # Never print the secret webhook URL.
+    endpoint = webhook_endpoint(webhook, suffix=f'/messages/{message_id}')
+    request = urllib.request.Request(endpoint, method='DELETE',
+                                     headers={'User-Agent': USER_AGENT})
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(request, timeout=30):
+                return 'deleted'
+        except urllib.error.HTTPError as error:
+            if error.code == 404:
+                return 'already-deleted'
+            if error.code == 429 and attempt < 3:
+                delay = min(60, max(1, float(json.loads(error.read()).get('retry_after', 5))))
+                time.sleep(delay)
+                continue
+            raise RuntimeError(f'Discord rejected message deletion (HTTP {error.code})') from None
+        except (urllib.error.URLError, TimeoutError):
+            raise RuntimeError('Discord message deletion could not be confirmed; retry safely') from None
 
 
 def wait_for_site(site):
@@ -192,6 +243,15 @@ def discussion_payload(event, site):
     }
 
 
+def validate_discussion_record(record, comment_id):
+    if (not isinstance(record, dict) or record.get('schemaVersion') != 1 or
+            record.get('commentId') != comment_id or
+            not isinstance(record.get('discordMessageId'), str) or
+            not re.fullmatch(r'[0-9]+', record['discordMessageId'])):
+        raise ValueError('Invalid discussion notification state')
+    return record['discordMessageId']
+
+
 def announce_discussion(event, site, deliver, read, save):
     item = discussion_payload(event, site)
     if item is None:
@@ -199,12 +259,10 @@ def announce_discussion(event, site, deliver, read, save):
         return
     comment_id, message = item
     # Separate keys let unrelated comments arrive concurrently without losing state.
-    key = f'notifications/discussion-comments/{comment_id}.json'
+    key = f'{DISCUSSION_PREFIX}{comment_id}.json'
     prior = read(key)
     if prior is not None:
-        if (prior.get('schemaVersion') != 1 or prior.get('commentId') != comment_id or
-                not re.fullmatch(r'[0-9]+', str(prior.get('discordMessageId', '')))):
-            raise ValueError('Invalid discussion notification state')
+        validate_discussion_record(prior, comment_id)
         print(f'Discussion comment already announced: {comment_id}')
         return
     message_id = deliver(message)
@@ -212,9 +270,157 @@ def announce_discussion(event, site, deliver, read, save):
     print(f'Announced discussion comment: {comment_id}', flush=True)
 
 
+def delete_discussion(event, remove_message, read, remove_key):
+    if event.get('action') != 'deleted':
+        return
+    if event.get('repository', {}).get('full_name') != 'hodge-computer/sextics':
+        raise ValueError('Unexpected discussion repository')
+    comment_id = event['comment']['id']
+    if type(comment_id) is not int or comment_id <= 0:
+        raise ValueError('Invalid discussion comment ID')
+    key = f'{DISCUSSION_PREFIX}{comment_id}.json'
+    prior = read(key)
+    if prior is None:
+        print(f'No recorded Discord alert for deleted comment: {comment_id}')
+        return
+    message_id = validate_discussion_record(prior, comment_id)
+    status = remove_message(message_id)
+    remove_key(key)
+    print(f'Removed Discord alert for deleted comment {comment_id} ({status})', flush=True)
+
+
+def handle_discussion_event(event, site, deliver, remove_message, read, save, remove_key):
+    action = event.get('action')
+    if action == 'created':
+        announce_discussion(event, site, deliver, read, save)
+    elif action == 'deleted':
+        delete_discussion(event, remove_message, read, remove_key)
+    else:
+        print(f'Ignoring discussion comment action: {action}')
+
+
+def gh_graphql(query, variables):
+    cmd = ['gh', 'api', 'graphql', '-f', f'query={query}']
+    for name, value in variables.items():
+        if value is not None:
+            cmd.extend(['-f', f'{name}={value}'])
+    data = json.loads(subprocess.check_output(cmd, text=True))
+    if data.get('errors'):
+        raise RuntimeError(f'GitHub GraphQL query failed: {data["errors"]}')
+    return data['data']
+
+
+def live_discussion_comment_ids():
+    """Return every live discussion comment and reply databaseId in hodge-computer/sextics."""
+    discussions_query = '''
+    query($after: String) {
+      repository(owner: "hodge-computer", name: "sextics") {
+        discussions(first: 20, after: $after) {
+          pageInfo { hasNextPage endCursor }
+          nodes {
+            id
+            comments(first: 50) {
+              pageInfo { hasNextPage endCursor }
+              nodes {
+                id
+                databaseId
+                replies(first: 30) {
+                  pageInfo { hasNextPage endCursor }
+                  nodes { databaseId }
+                }
+              }
+            }
+          }
+        }
+      }
+    }'''
+    comments_query = '''
+    query($id: ID!, $after: String) {
+      node(id: $id) {
+        ... on Discussion {
+          comments(first: 50, after: $after) {
+            pageInfo { hasNextPage endCursor }
+            nodes {
+              id
+              databaseId
+              replies(first: 30) {
+                pageInfo { hasNextPage endCursor }
+                nodes { databaseId }
+              }
+            }
+          }
+        }
+      }
+    }'''
+    replies_query = '''
+    query($id: ID!, $after: String) {
+      node(id: $id) {
+        ... on DiscussionComment {
+          replies(first: 50, after: $after) {
+            pageInfo { hasNextPage endCursor }
+            nodes { databaseId }
+          }
+        }
+      }
+    }'''
+    live_ids = set()
+
+    def collect_replies(comment_node):
+        conn = comment_node['replies']
+        while True:
+            for reply in conn['nodes']:
+                live_ids.add(int(reply['databaseId']))
+            if not conn['pageInfo']['hasNextPage']:
+                break
+            conn = gh_graphql(replies_query, {'id': comment_node['id'],
+                                              'after': conn['pageInfo']['endCursor']})['node']['replies']
+
+    cursor = None
+    while True:
+        conn = gh_graphql(discussions_query, {'after': cursor})['repository']['discussions']
+        for disc in conn['nodes']:
+            c_conn = disc['comments']
+            while True:
+                for comment in c_conn['nodes']:
+                    live_ids.add(int(comment['databaseId']))
+                    collect_replies(comment)
+                if not c_conn['pageInfo']['hasNextPage']:
+                    break
+                c_conn = gh_graphql(comments_query, {'id': disc['id'],
+                                                     'after': c_conn['pageInfo']['endCursor']})['node']['comments']
+        if not conn['pageInfo']['hasNextPage']:
+            break
+        cursor = conn['pageInfo']['endCursor']
+    return live_ids
+
+
+def reconcile_discussions(live_ids, list_keys, read, remove_message, remove_key):
+    if not live_ids:
+        raise RuntimeError('Refusing to reconcile against an empty live discussion comment set')
+    keys = sorted(list_keys())
+    removed = 0
+    for key in keys:
+        match = re.fullmatch(r'notifications/discussion-comments/([0-9]+)\.json', key)
+        if not match:
+            continue
+        comment_id = int(match.group(1))
+        if comment_id in live_ids:
+            continue
+        prior = read(key)
+        if prior is None:
+            continue
+        message_id = validate_discussion_record(prior, comment_id)
+        status = remove_message(message_id)
+        remove_key(key)
+        removed += 1
+        print(f'Reconciled deleted comment {comment_id} (message {message_id}: {status})', flush=True)
+    print(f'Reconciled {removed} orphaned discussion alerts out of {len(keys)} receipts.', flush=True)
+    return removed
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('phase', choices=('prepare', 'send', 'discussion'))
+    parser.add_argument('phase', choices=('prepare', 'send', 'discussion', 'reconcile'))
     parser.add_argument('--bucket', required=True)
     parser.add_argument('--site', type=Path, required=True)
     args = parser.parse_args()
@@ -226,9 +432,21 @@ def main():
         if os.environ.get('GITHUB_EVENT_NAME') != 'discussion_comment':
             raise ValueError('Expected a GitHub discussion_comment event')
         event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
-        announce_discussion(event, args.site, lambda message: send(webhook, message),
-                            lambda key: s3_read(args.bucket, key, optional=True),
-                            lambda key, value: s3_write(args.bucket, value, key=key))
+        handle_discussion_event(
+            event, args.site,
+            lambda message: send(webhook, message),
+            lambda message_id: delete_message(webhook, message_id),
+            lambda key: s3_read(args.bucket, key, optional=True),
+            lambda key, value: s3_write(args.bucket, value, key=key),
+            lambda key: s3_delete(args.bucket, key))
+        return
+    if args.phase == 'reconcile':
+        reconcile_discussions(
+            live_discussion_comment_ids(),
+            lambda: s3_list(args.bucket, DISCUSSION_PREFIX),
+            lambda key: s3_read(args.bucket, key, optional=True),
+            lambda message_id: delete_message(webhook, message_id),
+            lambda key: s3_delete(args.bucket, key))
         return
     state = s3_read(args.bucket, STATE_KEY, optional=True)
     if args.phase == 'prepare':

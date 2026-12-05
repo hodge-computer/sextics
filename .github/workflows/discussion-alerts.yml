@@ -2,15 +2,18 @@ name: Announce discussion comments
 
 on:
   discussion_comment:
-    types: [created]
+    types: [created, deleted]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 # Different comments must not displace each other in a shared pending queue.
-# Repeated deliveries of the same comment share a lock and a durable sent marker.
+# Create and delete deliveries for the same comment share a lock so delete runs after create.
 concurrency:
-  group: discord-comment-${{ github.event.comment.id }}
+  group: >-
+    ${{ github.event_name == 'workflow_dispatch' && 'discord-comment-reconcile' ||
+        format('discord-comment-{0}', github.event.comment.id) }}
   cancel-in-progress: false
 
 jobs:
@@ -22,6 +25,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+      discussions: read
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -41,10 +45,19 @@ jobs:
           aws-region: us-east-1
           role-duration-seconds: 900
           allowed-account-ids: '977936242184'
-      - name: Announce the new comment
+      - name: Sync discussion comment alert
+        if: github.event_name == 'discussion_comment'
         env:
           DISCORD_SOLVE_WEBHOOK_URL: ${{ secrets.DISCORD_SOLVE_WEBHOOK_URL }}
         # The event is read from GITHUB_EVENT_PATH, never interpolated into shell code.
         run: >-
           python3 scripts/discord-alerts.py discussion
+          --bucket hodge-sextics-site-977936242184-us-east-1 --site .
+      - name: Reconcile deleted discussion comment alerts
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          DISCORD_SOLVE_WEBHOOK_URL: ${{ secrets.DISCORD_SOLVE_WEBHOOK_URL }}
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 scripts/discord-alerts.py reconcile
           --bucket hodge-sextics-site-977936242184-us-east-1 --site .
