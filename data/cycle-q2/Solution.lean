@@ -1,10 +1,11 @@
 import Proposal.AffineChartResiduePrimitive
 import Proposal.GeometricMarkedGysinNumerator
+import Proposal.GeometricMarkedUpperInvariance
 import Proposal.GeometricIntrinsicOrdinaryComparison
 import Proposal.GeometricNativeLowerFrame
-import Proposal.GeometricSupportedUpperRank
+import Proposal.GeometricSupportedMixedComponent
 import Proposal.GeometricGenericOrbitPoint
-import Proposal.GeometricCechRegularOneForms
+import Proposal.GeometricMarkedCurveEvaluation
 import Proposal.GeometricWeightedPoleThree
 
 /-!
@@ -141,6 +142,62 @@ theorem cechPatchEquiv_frame (g : A) :
 
 end CycleQ2NativeFrameResidue
 
+namespace CycleQ2NativeFrameResidue
+
+open AlgebraicGeometry CategoryTheory CategoryTheory.Limits HodgeComputer.CechDeRham
+open CycleQ2GenericOrbitAction (generator_over)
+open CycleQ2LiteralIncidenceGenericCorrespondence (genericAmbient)
+open CycleQ2MonicGenericAmbientChart (K)
+open CycleQ2NativeGenericDoublePoleResidue (hasCover)
+open CycleQ2NativeUpperFrame (upperClass)
+open CycleQ2NativeWeightedCover (ambientToField)
+open CycleQ2SupportedFrame (curveCoefficient mixedComponent orderThreeAverage)
+
+local instance : genericAmbient.IsSeparated := CycleQ2NativeWeightedCover.ambient_separated
+
+variable {C : Scheme} [C.IsSeparated] (c : C ⟶ Spec (CommRingCat.of K))
+    (covC : Nonempty (FinAffineCover C))
+local notation "D" => KProdData.ofPullback c ambientToField
+local notation "q" => pullback.fst c ambientToField ≫ c
+local notation "covP" => Nonempty.intro (KProdData.cover D (Classical.choice covC) (Classical.choice hasCover))
+
+/-- The cup with the marked matrix column computes the pairing of one averaged
+spatial coefficient on the original generic threefold. -/
+theorem marked_cup_coefficient (z : H_dR q covP 4) (tr : H_dR ambientToField hasCover 6 →ₗ[K] K)
+    (l : H_dR c covC 1 →ₗ[K] K) :
+    l (kunnethPushforward D covC hasCover covP 1 6
+      (tr.comp (orderThreeAverage (H_dR_pullback generator_over hasCover hasCover 6)))
+      (H_dR_cup q covP 4 3 z (H_dR_pullback (D).h₂ covP hasCover 3 (upperClass 0)))) =
+    tr (H_dR_cup ambientToField hasCover 3 3
+      (orderThreeAverage (H_dR_pullback generator_over hasCover hasCover 3)
+        (curveCoefficient l (mixedComponent c ambientToField covC hasCover z))) (upperClass 0)) :=
+  CycleQ2SupportedFrame.coefficient_of_averaged_cup c ambientToField covC hasCover
+    CycleQ2GenericOrbitAction.generator.hom generator_over z (upperClass 0)
+    CycleQ2MarkedUpperInvariance.marked_upper_fixed tr l
+
+/-- A regular representative of the graph cup with a nonzero marked evaluation
+selects a nonzero spatial coefficient of that very graph. -/
+theorem exists_marked_coefficient [IsIntegral C] [IsProper c]
+    (z : H_dR q covP 4) (tr : H_dR ambientToField hasCover 6 →ₗ[K] K)
+    (U : FinAffineCover C) (ω : CycleQ2CechRegularOneForms.closedRegularForms c U)
+    (ev : CycleQ2CechRegularOneForms.closedRegularForms c U →ₗ[K] K) (hn : ev ω ≠ 0)
+    (hcup : kunnethPushforward D covC hasCover covP 1 6
+      (tr.comp (orderThreeAverage (H_dR_pullback generator_over hasCover hasCover 6)))
+      (H_dR_cup q covP 4 3 z (H_dR_pullback (D).h₂ covP hasCover 3 (upperClass 0))) =
+        CycleQ2CechRegularOneForms.regularClassMap c covC U ω) :
+    ∃ l : H_dR c covC 1 →ₗ[K] K,
+      (∀ η, l (CycleQ2CechRegularOneForms.regularClassMap c covC U η) = ev η) ∧
+      orderThreeAverage (H_dR_pullback generator_over hasCover hasCover 3)
+        (curveCoefficient l (mixedComponent c ambientToField covC hasCover z)) ≠ 0 := by
+  obtain ⟨l, hl⟩ := CycleQ2CechRegularOneForms.exists_extension_to_deRham c covC U ev
+  refine ⟨l, hl, ?_⟩
+  intro hz
+  have he := marked_cup_coefficient c covC z tr l
+  rw [hcup, hl, hz, map_zero, LinearMap.zero_apply, map_zero] at he
+  exact hn he
+
+end CycleQ2NativeFrameResidue
+
 namespace Submission
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits HodgeComputer.CechDeRham
@@ -154,7 +211,7 @@ open CycleQ2MonicGenericAmbientChart (K)
 open CycleQ2NativeResidueOffGraph (patchInclusion)
 
 /-- The 66 global residue classes restrict to the native frame on the common orbit patch.
-Invariant spanning and detection by the marked cup give a relation in that frame. -/
+One nonzero averaged spatial coefficient of the graph in this frame gives a relation after restriction. -/
 theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
   obtain ⟨t, ht, V, hV, C, c, r, hc, chart, j, a, ha, hseed, hC, hp, hs, _, _, _, _,
     _, _, _, _, hm, hb, h₄, w, _, _, Γ, hΓ, hnorm, O, hpoint, hoff, hvanish⟩ :=
@@ -200,27 +257,21 @@ theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
   let f := restrictClass (k * spatialNormal) (mul_ne_zero hk spatialNormal_ne_zero)
   let eval := f.comp (cechPatchEquiv (k * spatialNormal)).toLinearMap
   let a₃ := H_dR_pullback hτ coverT coverT 3
-  let a₆ := H_dR_pullback hτ coverT coverT 6
+  let project := CycleQ2SupportedFrame.orderThreeAverage a₃
   let frame := CycleQ2SupportedFrame.frameFromColumns (K := K)
     CycleQ2NativeUpperFrame.upperClass CycleQ2NativeLowerFrame.lowerClass
   have hframe : (eval.comp onW).comp frame = f.comp (frameClass k) :=
     congrArg (fun cols => f.comp cols) (cechPatchEquiv_frame k)
-  have hgeometry :
-      ∃ (test : H_dR ambientToField coverT 3) (tr : H_dR ambientToField coverT 6 →ₗ[K] K),
-        (∀ x, a₃ x = x → x ∈ LinearMap.range frame) ∧
-        a₃ test = test ∧ tr.comp a₆ = tr ∧
-        kunnethPushforward D coverC coverT covP 1 6 tr
-          (H_dR_cup q covP 4 3 ξ (H_dR_pullback D.h₂ covP coverT 3 test)) ≠ 0 := by
+  let mixed := CycleQ2SupportedFrame.mixedComponent c ambientToField coverC coverT ξ
+  have hgeometry : ∃ l : H_dR c coverC 1 →ₗ[K] K,
+      let x := project (CycleQ2SupportedFrame.curveCoefficient l mixed)
+      x ≠ 0 ∧ x ∈ LinearMap.range frame := by
     sorry
-  obtain ⟨test, tr, hspan, htest, htr, hdet⟩ := hgeometry
-  let B := CycleQ2SupportedFrame.RationalFrameComparison.ofOpenOrbit
-    (c := c) (s := ambientToField) (U := i.opensRange) (hT := coverT) (hU := hU)
-    τ hτ CycleQ2GenericOrbitAction.generator_cube W
-    ((hsub.trans inf_le_left).trans inf_le_left) ((hsub.trans inf_le_left).trans inf_le_right)
-    (hsub.trans inf_le_right) covW eval (f.comp (frameClass k)) frame hspan hframe
   rw [genericFrameKernel, ← restrictClass_comp_frameClass k hk]
-  exact B.ker_ne_bot c ambientToField i.opensRange coverC coverT hU ξ hξzero test tr hdet
-    (CycleQ2SupportedFrame.averagedPullback_pair ambientToField coverT τ hτ test tr htest htr)
+  exact CycleQ2SupportedFrame.ker_ne_bot_of_mixed_coefficient c ambientToField coverC coverT
+    i.opensRange W hU covW τ hτ ((hsub.trans inf_le_left).trans inf_le_left)
+    ((hsub.trans inf_le_left).trans inf_le_right) (hsub.trans inf_le_right) eval frame
+    (f.comp (frameClass k)) ξ hξzero hframe hgeometry
 
 theorem missing_geometric_existence :
     CycleQ2Nonconstructive.AffineResidueFormExact :=
@@ -234,6 +285,8 @@ theorem certificate :
 
 end Submission
 
+#print axioms CycleQ2NativeFrameResidue.exists_marked_coefficient
+#print axioms CycleQ2NativeFrameResidue.marked_cup_coefficient
 #print axioms CycleQ2NativeFrameResidue.cechPatchEquiv
 #print axioms CycleQ2NativeFrameResidue.cechPatchEquiv_lowerClass
 #print axioms CycleQ2NativeFrameResidue.cechPatchEquiv_upperClass
