@@ -89,6 +89,37 @@ private theorem signed_add {M : Type*} [AddCommGroup M] (b : Bool) (s t : M) :
     signed b (s + t) = signed b s + signed b t := by
   cases b <;> simp [signed, add_comm]
 
+/-- Scalar coefficients on the two normal charts and their common two-form
+give the oriented coboundary as soon as the differential holds in homogeneous
+coordinates ordered with these two normals first. -/
+theorem pair_of_ordered_coefficients (w : I → ℕ) (x : I → A) (Q Vᵢ Vⱼ : A) (i j : I)
+    (hdiag : i = j → Vᵢ = Vⱼ)
+    (hpair : ∀ (e : Fin 5 ≃ I), e 0 = i → e 1 = j →
+      deRhamDiff k A 2 (Q • chartForm k w x (e 2) [e 3,e 4]) =
+        Vⱼ • chartForm k w x i [e 2,e 3,e 4] + Vᵢ • chartForm k w x j [e 2,e 3,e 4]) :
+    deRhamDiff k A 2 (Q • edge (bracket k w x) i j) =
+      Vⱼ • signed (vertexOdd j) (chartForm k w x (j.succAbove 0) [j.succAbove 1,j.succAbove 2,j.succAbove 3]) -
+      Vᵢ • signed (vertexOdd i) (chartForm k w x (i.succAbove 0) [i.succAbove 1,i.succAbove 2,i.succAbove 3]) := by
+  by_cases hij : i = j
+  · subst j
+    simp [hdiag rfl]
+  let e := Equiv.ofBijective (order i j) (table i j hij).1
+  let H : I → I → I → I → deRhamModule k A 3 := fun a b l m => chartForm k w x a [b,l,m]
+  have h := hpair e rfl rfl
+  change deRhamDiff k A 2 (Q • bracket k w x (e 2) (e 3) (e 4)) =
+    Vⱼ • H i (e 2) (e 3) (e 4) + Vᵢ • H j (e 2) (e 3) (e 4) at h
+  obtain ⟨h₀,h₁⟩ := oriented_four (M := deRhamModule k A 3) H (CycleQ2WeightedFormSwaps.swap₁ k w x)
+    (CycleQ2WeightedFormSwaps.swap₂ k w x) (CycleQ2WeightedFormSwaps.swap₃ k w x) i j hij
+  have hs := congrArg (signed (edgeOdd i j)) h
+  rw [signed_add] at hs
+  erw [signed_smul (edgeOdd i j) Vⱼ (H i (e 2) (e 3) (e 4)),
+    signed_smul (edgeOdd i j) Vᵢ (H j (e 2) (e 3) (e 4)), h₀, h₁, smul_neg] at hs
+  change deRhamDiff k A 2 (Q • edge (bracket k w x) i j) =
+    Vⱼ • signed (vertexOdd j) (applyFour H j.succAbove) - Vᵢ • signed (vertexOdd i) (applyFour H i.succAbove)
+  unfold edge
+  rw [ite_eq_right hij, sub_eq_add_neg, ← hs]
+  cases edgeOdd i j <;> simp [signed] <;> rfl
+
 /-- The differential of the oriented edge is the difference of the two canonical
 vertex representatives on an overlap of normal patches. -/
 theorem pair (w : I → ℕ) (x u : I → A) (f p : MvPolynomial I k) {d : ℕ}
@@ -185,3 +216,5 @@ end CycleQ2WeightedVertexOrientation
 
 #print axioms CycleQ2WeightedVertexOrientation.vertexForm_map
 #print axioms CycleQ2WeightedVertexOrientation.vertexForm_rescale
+
+#print axioms CycleQ2WeightedVertexOrientation.pair_of_ordered_coefficients

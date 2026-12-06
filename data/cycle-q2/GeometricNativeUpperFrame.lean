@@ -59,7 +59,7 @@ theorem upperFrame_single (i : Fin 33) : upperFrame (Pi.single i 1) = upperClass
 
 /-- On a rank-three affine chart, an ordinary residue representative gives
 the corresponding value in the quotient by derivatives of two-forms. -/
-private theorem compare_affine_residue {k R : Type} [Field k] [CommRing R] [Algebra k R]
+theorem compare_affine_residue {k R : Type} [Field k] [CommRing R] [Algebra k R]
     {T : Scheme} [T.IsSeparated] (s : T ⟶ Spec (CommRingCat.of k))
     (j : Spec (CommRingCat.of R) ⟶ T) [IsOpenImmersion j]
     (hj : j ≫ s = CycleQ2AffineResidueEvaluation.specBase k R)
@@ -87,22 +87,22 @@ theorem pullback_upperClass (i : Fin 33) (U : FinAffineCover (Spec (CommRingCat.
         (frame_closed g (upperPolynomial i))) :=
   pullback_native_spatial g (upperPolynomial i) (upperPolynomial_homogeneous i) U
 
-private theorem frameForm_single (i : Fin 33) :
-    frameForm g (Pi.single (.inl i) 1) =
-      coefficient g (labelOrder (.inl i)) (labelPolynomial (.inl i)) • freeVolume g := by
-  classical
-  unfold frameForm
-  rw [Finset.sum_eq_single (.inl i)]
-  · rw [Pi.single_eq_same,map_one]
-    apply Subtype.ext
-    change (1 : S) • (_ : ExteriorAlgebra S Ω[S⁄K]) = _
-    exact one_smul S (_ : ExteriorAlgebra S Ω[S⁄K])
+private theorem sum_single_smul {ι k R M : Type} [Fintype ι] [DecidableEq ι]
+    [CommRing k] [CommRing R] [AddCommMonoid M] [Module R M]
+    (φ : k →+* R) (v : ι → M) (i : ι) :
+    (∑ l, φ ((Pi.single i (1 : k) : ι → k) l) • v l) = v i := by
+  rw [Finset.sum_eq_single i]
+  · rw [Pi.single_eq_same, map_one, one_smul]
   · intro l _ hl
-    rw [Pi.single_eq_of_ne hl,map_zero]
-    apply Subtype.ext
-    change (0 : S) • (_ : ExteriorAlgebra S Ω[S⁄K]) = 0
-    exact zero_smul S (_ : ExteriorAlgebra S Ω[S⁄K])
+    rw [Pi.single_eq_of_ne hl, map_zero, zero_smul]
   · simp
+
+/-- Each coordinate vector selects its native affine residue representative. -/
+theorem frameForm_single (i : Fin 33 ⊕ Fin 33) :
+    frameForm g (Pi.single i 1) =
+      coefficient g (labelOrder i) (labelPolynomial i) • freeVolume g := by
+  exact sum_single_smul (algebraMap K S) (fun l =>
+    coefficient g (labelOrder l) (labelPolynomial l) • freeVolume g) i
 
 /-- The affine comparison in the certificate proof sends the restriction
 of this global column to the prescribed frame vector, modulo exact forms. -/

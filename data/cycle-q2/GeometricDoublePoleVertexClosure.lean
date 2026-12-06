@@ -82,6 +82,20 @@ private theorem d_smul (a : A) (v : DeRhamAlg k A) :
       ExteriorAlgebra.ι A (D k A a) * v + a • deRhamTotalDiff k A v := by
   simp only [Algebra.smul_def, deRhamTotalDiff_mul, deRhamTotalDiff_algebraMap, AlgHom.commutes]
 
+private theorem closed_of_wedgeVol_zero (w : J → ℕ) (hframe : φ (X (ord 1)) = 1)
+    (z : A) (hρ : wedgeVol ord φ (D k A z) = 0) :
+    deRhamDiff k A 3 (z • chartForm k (w ∘ ord) (x ord φ) 1 [2,3,4]) = 0 := by
+  have hred : horizontal (fun j => ((w ∘ ord) j : A) * x ord φ j)
+      (fun j => D k A (x ord φ j)) [1,2,3,4] = (w (ord 1) : A) • vol ord φ := by
+    rw [horizontal, show x ord φ 1 = 1 from hframe, mul_one, Derivation.map_one_eq_zero,
+      map_zero, zero_mul, sub_zero]
+    rfl
+  apply Subtype.ext
+  change deRhamTotalDiff k A (z • horizontal _ _ _) = 0
+  rw [hred, d_smul, mul_smul_comm, d_smul, Derivation.map_natCast]
+  simp only [map_zero, zero_mul, vol_closed, smul_zero, add_zero]
+  exact (congrArg ((w (ord 1) : A) • ·) hρ).trans (smul_zero _)
+
 /-- In the frame with normalized coordinate `ord 1` and normal `ord 0`,
 the ordered Euler-contracted three-form has closed double-pole residue.
 No smoothness or dimension assumption is needed on the target algebra. -/
@@ -95,16 +109,7 @@ theorem vertex_closed_front (w : J → ℕ) (p f : MvPolynomial J k)
     simp only [vertex, hφ, map_sub, Derivation.leibniz, Derivation.leibniz_pow,
       (D k A).leibniz_of_mul_eq_one ha, map_add, map_smul, map_nsmul,
       wedge_poly_zero ord φ hframe f hf a ha, smul_zero, sub_zero, add_zero]
-  have hred : horizontal (fun j => ((w ∘ ord) j : A) * x ord φ j)
-      (fun j => D k A (x ord φ j)) [1,2,3,4] = (w (ord 1) : A) • vol ord φ := by
-    rw [horizontal, show x ord φ 1 = 1 from hframe, mul_one, Derivation.map_one_eq_zero,
-      map_zero, zero_mul, sub_zero]
-    rfl
-  apply Subtype.ext
-  change deRhamTotalDiff k A (vertex (fun j => φ (X j)) f p (ord 0) a • horizontal _ _ _) = 0
-  rw [hred, d_smul, mul_smul_comm, d_smul, Derivation.map_natCast]
-  simp only [map_zero, zero_mul, vol_closed, smul_zero, add_zero]
-  exact (congrArg ((w (ord 1) : A) • ·) hρ).trans (smul_zero _)
+  exact closed_of_wedgeVol_zero ord φ w hframe _ hρ
 
 private def enumerate (i : Fin 5) (b : Fin 4) : Fin 5 → Fin 5 :=
   ![i, i.succAbove b, i.succAbove (b.succAbove 0), i.succAbove (b.succAbove 1),
@@ -148,6 +153,29 @@ theorem sorted_vertex_closed (w : Fin 5 → ℕ) (ψ : MvPolynomial (Fin 5) k �
   obtain ⟨h0,h1,_,_,_⟩ := sortedOrder_table i b
   have hc := vertex_closed_front (sortedOrder i b) ψ w p f hf (h1 ▸ hframe) a (h0 ▸ ha)
   rw [h0] at hc
+  rw [normalized_reorder (k := k) w (fun j => ψ (X j)) i b hframe]
+  split
+  · exact hc
+  · rw [smul_neg, map_neg]
+    exact neg_eq_zero.mpr hc
+
+/-- A polynomial times any power of an inverse gradient gives a closed
+three-form on the normalized projective chart. -/
+theorem sorted_fraction_closed (w : Fin 5 → ℕ) (ψ : MvPolynomial (Fin 5) k →ₐ[k] A)
+    (p f : MvPolynomial (Fin 5) k) (i frame : Fin 5) (hne : frame ≠ i)
+    (hframe : ψ (X frame) = 1) (hf : ψ f = 0) (a : A) (ha : a * ψ (pderiv i f) = 1) (n : ℕ) :
+    deRhamDiff k A 3 ((a ^ n * ψ p) • chartForm k w (fun j => ψ (X j))
+      (i.succAbove 0) [i.succAbove 1,i.succAbove 2,i.succAbove 3]) = 0 := by
+  obtain ⟨b,rfl⟩ := Fin.exists_succAbove_eq hne
+  let e := sortedOrder i b
+  obtain ⟨h0,h1,_,_,_⟩ := sortedOrder_table i b
+  have ha' : a * ψ (pderiv (e 0) f) = 1 := by simpa only [e,h0] using ha
+  have h1' : x e ψ 1 = 1 := by simpa only [x,e,h1] using hframe
+  have hz (q : MvPolynomial (Fin 5) k) := wedge_poly_zero e ψ h1' f hf a ha' q
+  have hρ : wedgeVol e ψ (D k A (a ^ n * ψ p)) = 0 := by
+    simp only [Derivation.leibniz, Derivation.leibniz_pow, (D k A).leibniz_of_mul_eq_one ha',
+      map_add, map_smul, map_nsmul, hz, smul_zero, add_zero]
+  have hc := closed_of_wedgeVol_zero e ψ w h1' _ hρ
   rw [normalized_reorder (k := k) w (fun j => ψ (X j)) i b hframe]
   split
   · exact hc

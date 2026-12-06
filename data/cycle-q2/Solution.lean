@@ -1,7 +1,7 @@
 import Proposal.AffineChartResiduePrimitive
 import Proposal.GeometricMarkedGysinNumerator
 import Proposal.GeometricIntrinsicOrdinaryComparison
-import Proposal.GeometricNativeUpperFrame
+import Proposal.GeometricNativeLowerFrame
 import Proposal.GeometricSupportedUpperRank
 import Proposal.GeometricGenericOrbitPoint
 import Proposal.GeometricCechRegularOneForms
@@ -78,6 +78,18 @@ theorem cechPatchEquiv_upperClass (g : A) (i : Fin 33) :
   rw [LinearEquiv.trans_apply, CycleQ2NativeUpperFrame.compare_upperClass]
   rfl
 
+/-- Each lower global class restricts to its prescribed native affine frame column. -/
+theorem cechPatchEquiv_lowerClass (g : A) (i : Fin 33) :
+    let j := patchInclusion (g * spatialNormal)
+    let hU := Nonempty.intro (FinAffineCover.ofIsAffineOpen (isAffineOpen_opensRange j))
+    cechPatchEquiv (g * spatialNormal)
+      (H_dR_pullback (f := j.opensRange.ι) rfl hU CycleQ2NativeGenericDoublePoleResidue.hasCover 3
+        (CycleQ2NativeLowerFrame.lowerClass i)) = frameClass g (Pi.single (.inr i) 1) := by
+  dsimp only
+  unfold cechPatchEquiv
+  rw [LinearEquiv.trans_apply, CycleQ2NativeLowerFrame.compare_lowerClass]
+  rfl
+
 end CycleQ2NativeFrameResidue
 
 namespace CycleQ2SupportedFrame
@@ -85,7 +97,7 @@ namespace CycleQ2SupportedFrame
 variable {K V R : Type*} [Field K] [AddCommGroup V] [Module K V]
   [AddCommGroup R] [Module K R]
 
-/-- Extend the prescribed upper classes and the chosen lower classes on the two sets of labels. -/
+/-- Extend the prescribed upper and lower classes on the two sets of labels. -/
 def frameFromColumns (upper lower : Fin 33 → V) : ((Fin 33 ⊕ Fin 33) → K) →ₗ[K] V :=
   (Pi.basisFun K (Fin 33 ⊕ Fin 33)).constr K (Sum.elim upper lower)
 
@@ -104,6 +116,31 @@ theorem comp_frameFromColumns (upper lower : Fin 33 → V) (restrict : V →ₗ[
 
 end CycleQ2SupportedFrame
 
+namespace CycleQ2NativeFrameResidue
+
+open AlgebraicGeometry CategoryTheory HodgeComputer.CechDeRham
+open CycleQ2LiteralIncidenceGenericCorrespondence (genericAmbient)
+open CycleQ2NativeWeightedCover (ambientToField)
+open CycleQ2MonicGenericAmbientChart (K)
+open CycleQ2NormalWeightedCotangent (A)
+open CycleQ2NativeResidueOffGraph (patchInclusion)
+open CycleQ2NativeGenericDoublePoleResidue (hasCover)
+
+local instance : genericAmbient.IsSeparated := CycleQ2NativeWeightedCover.ambient_separated
+
+/-- All 66 global columns restrict to the native frame on the same spatial patch. -/
+theorem cechPatchEquiv_frame (g : A) :
+    let j := patchInclusion (g * spatialNormal)
+    let hU := Nonempty.intro (FinAffineCover.ofIsAffineOpen (isAffineOpen_opensRange j))
+    let onU := H_dR_pullback (f := j.opensRange.ι) (sY := ambientToField) rfl hU hasCover 3
+    ((cechPatchEquiv (g * spatialNormal)).toLinearMap.comp onU).comp
+        (CycleQ2SupportedFrame.frameFromColumns CycleQ2NativeUpperFrame.upperClass
+          CycleQ2NativeLowerFrame.lowerClass) = frameClass g :=
+  CycleQ2SupportedFrame.comp_frameFromColumns _ _ _ _
+    (cechPatchEquiv_upperClass g) (cechPatchEquiv_lowerClass g)
+
+end CycleQ2NativeFrameResidue
+
 namespace Submission
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits HodgeComputer.CechDeRham
@@ -111,14 +148,13 @@ open CycleQ2LiteralIncidenceGenericCorrespondence (genericAmbient)
 open CycleQ2NativeWeightedCover (ambientToField)
 open CycleQ2GenericSmoothCurveGraph (fromTest embeddingGeneric)
 open CycleQ2WeightedPoleJets (genericFrameKernel)
-open CycleQ2NativeFrameResidue (cechPatchEquiv cechPatchEquiv_upperClass frameClass spatialNormal spatialNormal_ne_zero
+open CycleQ2NativeFrameResidue (cechPatchEquiv cechPatchEquiv_frame frameClass spatialNormal spatialNormal_ne_zero
   restrictClass restrictClass_comp_frameClass)
 open CycleQ2MonicGenericAmbientChart (K)
 open CycleQ2NativeResidueOffGraph (patchInclusion)
 
-/-- The 33 double-pole classes realize the upper frame on the common orbit patch.
-Lower lifts completing the invariant span and a nonzero marked cup pairing
-would give a relation in the prescribed function-field frame. -/
+/-- The 66 global residue classes restrict to the native frame on the common orbit patch.
+Invariant spanning and detection by the marked cup give a relation in that frame. -/
 theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
   obtain ⟨t, ht, V, hV, C, c, r, hc, chart, j, a, ha, hseed, hC, hp, hs, _, _, _, _,
     _, _, _, _, hm, hb, h₄, w, _, _, Γ, hΓ, hnorm, O, hpoint, hoff, hvanish⟩ :=
@@ -165,30 +201,23 @@ theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
   let eval := f.comp (cechPatchEquiv (k * spatialNormal)).toLinearMap
   let a₃ := H_dR_pullback hτ coverT coverT 3
   let a₆ := H_dR_pullback hτ coverT coverT 6
-  let frame (lower : Fin 33 → H_dR ambientToField coverT 3) :=
-    CycleQ2SupportedFrame.frameFromColumns (K := K) CycleQ2NativeUpperFrame.upperClass lower
-  have hupper (i : Fin 33) :
-      (eval.comp onW) (CycleQ2NativeUpperFrame.upperClass i) =
-        (f.comp (frameClass k)) (Pi.single (.inl i) 1) :=
-    congrArg f (cechPatchEquiv_upperClass k i)
+  let frame := CycleQ2SupportedFrame.frameFromColumns (K := K)
+    CycleQ2NativeUpperFrame.upperClass CycleQ2NativeLowerFrame.lowerClass
+  have hframe : (eval.comp onW).comp frame = f.comp (frameClass k) :=
+    congrArg (fun cols => f.comp cols) (cechPatchEquiv_frame k)
   have hgeometry :
-      ∃ (lower : Fin 33 → H_dR ambientToField coverT 3)
-        (test : H_dR ambientToField coverT 3) (tr : H_dR ambientToField coverT 6 →ₗ[K] K),
-        (∀ x, a₃ x = x → x ∈ LinearMap.range (frame lower)) ∧
-        (∀ i : Fin 33, (eval.comp onW) (lower i) =
-          (f.comp (frameClass k)) (Pi.single (.inr i) 1)) ∧
+      ∃ (test : H_dR ambientToField coverT 3) (tr : H_dR ambientToField coverT 6 →ₗ[K] K),
+        (∀ x, a₃ x = x → x ∈ LinearMap.range frame) ∧
         a₃ test = test ∧ tr.comp a₆ = tr ∧
         kunnethPushforward D coverC coverT covP 1 6 tr
           (H_dR_cup q covP 4 3 ξ (H_dR_pullback D.h₂ covP coverT 3 test)) ≠ 0 := by
     sorry
-  obtain ⟨lower, test, tr, hspan, hlower, htest, htr, hdet⟩ := hgeometry
-  have hframe := CycleQ2SupportedFrame.comp_frameFromColumns CycleQ2NativeUpperFrame.upperClass
-    lower (eval.comp onW) (f.comp (frameClass k)) hupper hlower
+  obtain ⟨test, tr, hspan, htest, htr, hdet⟩ := hgeometry
   let B := CycleQ2SupportedFrame.RationalFrameComparison.ofOpenOrbit
     (c := c) (s := ambientToField) (U := i.opensRange) (hT := coverT) (hU := hU)
     τ hτ CycleQ2GenericOrbitAction.generator_cube W
     ((hsub.trans inf_le_left).trans inf_le_left) ((hsub.trans inf_le_left).trans inf_le_right)
-    (hsub.trans inf_le_right) covW eval (f.comp (frameClass k)) (frame lower) hspan hframe
+    (hsub.trans inf_le_right) covW eval (f.comp (frameClass k)) frame hspan hframe
   rw [genericFrameKernel, ← restrictClass_comp_frameClass k hk]
   exact B.ker_ne_bot c ambientToField i.opensRange coverC coverT hU ξ hξzero test tr hdet
     (CycleQ2SupportedFrame.averagedPullback_pair ambientToField coverT τ hτ test tr htest htr)
@@ -206,7 +235,9 @@ theorem certificate :
 end Submission
 
 #print axioms CycleQ2NativeFrameResidue.cechPatchEquiv
+#print axioms CycleQ2NativeFrameResidue.cechPatchEquiv_lowerClass
 #print axioms CycleQ2NativeFrameResidue.cechPatchEquiv_upperClass
+#print axioms CycleQ2NativeFrameResidue.cechPatchEquiv_frame
 #print axioms CycleQ2SupportedFrame.comp_frameFromColumns
 #print axioms Submission.genericFrameKernel_ne_bot
 #print axioms Submission.certificate

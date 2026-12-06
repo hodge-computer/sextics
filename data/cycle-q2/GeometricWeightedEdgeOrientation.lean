@@ -101,17 +101,32 @@ private theorem table : ∀ i j k : I, i ≠ j → i ≠ k → j ≠ k →
     edgeData i k = (!(a ^^ y.1), y.2) ∧
     edgeData i j = (a ^^ z.1, z.2) := by decide
 
-/-- All three oriented edges of a triangle use the same overall sign after ordering
-the five coordinates as the three given normals followed by their complement. -/
-theorem triangle {M : Type*} [AddCommGroup M] (H : I → I → I → M)
+/-- The three displayed gradient indices followed by their increasing complement. -/
+def tripleOrder (i j k : I) : Fin 5 → I := order i j k
+
+/-- The common parity of the three oriented edges in the ordered gradient coordinates. -/
+def tripleOdd (i j k : I) : Bool :=
+  let inversions := (if j < i then 1 else 0) + (if k < i then 1 else 0) + (if k < j then 1 else 0)
+  (i.val + j.val + k.val + inversions) % 2 == 0
+
+private theorem tripleOdd_spec : ∀ i j k : I, i ≠ j → i ≠ k → j ≠ k →
+    tripleOdd i j k = triangleOdd i j k := by decide
+
+/-- In the same order and parity used by the coordinate triple one-form, the
+three oriented edges are Euler contractions with their respective remaining normals. -/
+theorem triangle_on_order {M : Type*} [AddCommGroup M] (H : I → I → I → M)
     (s₁ : ∀ a b c, H a b c = -H b a c) (s₂ : ∀ a b c, H a b c = -H a c b)
     (i j k : I) (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
-    ∃ (e : Fin 5 ≃ I) (a : Bool), e 0 = i ∧ e 1 = j ∧ e 2 = k ∧
-      edge H j k = signed a (H i (e 3) (e 4)) ∧
-      -edge H i k = signed a (H j (e 3) (e 4)) ∧
-      edge H i j = signed a (H k (e 3) (e 4)) := by
+    let e := tripleOrder i j k
+    let a := tripleOdd i j k
+    Function.Bijective e ∧
+    edge H j k = signed a (H i (e 3) (e 4)) ∧
+    -edge H i k = signed a (H j (e 3) (e 4)) ∧
+    edge H i j = signed a (H k (e 3) (e 4)) := by
+  dsimp only [tripleOrder]
+  rw [tripleOdd_spec i j k hij hik hjk]
   obtain ⟨he,h₀,h₁,h₂⟩ := table i j k hij hik hjk
-  refine ⟨Equiv.ofBijective _ he, triangleOdd i j k, rfl, rfl, rfl, ?_, ?_, ?_⟩
+  refine ⟨he, ?_, ?_, ?_⟩
   all_goals unfold edge
   · simp only [ite_eq_right hjk]
     simp only [edgeData, Prod.mk.injEq] at h₀
@@ -126,6 +141,20 @@ theorem triangle {M : Type*} [AddCommGroup M] (H : I → I → I → M)
     rw [h₂.1, h₂.2, signed_xor]
     exact congrArg (signed _) (sortTriple_spec H s₁ s₂ k _ _).symm
 
+/-- All three oriented edges of a triangle use the same overall sign after ordering
+the five coordinates as the three given normals followed by their complement. -/
+theorem triangle {M : Type*} [AddCommGroup M] (H : I → I → I → M)
+    (s₁ : ∀ a b c, H a b c = -H b a c) (s₂ : ∀ a b c, H a b c = -H a c b)
+    (i j k : I) (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
+    ∃ (e : Fin 5 ≃ I) (a : Bool), e 0 = i ∧ e 1 = j ∧ e 2 = k ∧
+      edge H j k = signed a (H i (e 3) (e 4)) ∧
+      -edge H i k = signed a (H j (e 3) (e 4)) ∧
+      edge H i j = signed a (H k (e 3) (e 4)) := by
+  obtain ⟨he,h₀,h₁,h₂⟩ := triangle_on_order H s₁ s₂ i j k hij hik hjk
+  exact ⟨Equiv.ofBijective _ he, tripleOdd i j k, rfl, rfl, rfl, h₀, h₁, h₂⟩
+
 end CycleQ2WeightedEdgeOrientation
 
 #print axioms CycleQ2WeightedEdgeOrientation.triangle
+
+#print axioms CycleQ2WeightedEdgeOrientation.triangle_on_order

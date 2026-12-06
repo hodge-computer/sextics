@@ -79,6 +79,28 @@ residue of the numerator p. Indices may repeat in the full Čech nerve. -/
 def triangleForm (w : I → ℕ) (x u : I → A) (p : A) (i j k : I) : deRhamModule K A 1 :=
   (p * u i * u j * u k) • readFace (H K w x) (face i j k)
 
+/-- Degenerate ordered triples carry the zero triangle one-form. -/
+theorem triangleForm_repeat (w : I → ℕ) (x u : I → A) (p : A) (a b : I) :
+    triangleForm K w x u p a a b = 0 ∧ triangleForm K w x u p a b a = 0 ∧
+      triangleForm K w x u p b a a = 0 := by
+  simp [triangleForm,face,readFace]
+
+/-- The three contractions through the Euler vector give the negative of the
+common orientation on the ordered pairs of gradient charts. -/
+theorem triangleForm_on_order (w : I → ℕ) (x u : I → A) (p : A)
+    (i j k : I) (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
+    let e := CycleQ2WeightedEdgeOrientation.tripleOrder i j k
+    triangleForm K w x u p i j k =
+      (p * u i * u j * u k) • signed (CycleQ2WeightedEdgeOrientation.tripleOdd i j k)
+        (-chartForm K w x (e 3) [e 4]) := by
+  have table : ∀ a b c : I, a ≠ b → a ≠ c → b ≠ c →
+      face a b c = some (!(CycleQ2WeightedEdgeOrientation.tripleOdd a b c),
+        CycleQ2WeightedEdgeOrientation.tripleOrder a b c 3,
+        CycleQ2WeightedEdgeOrientation.tripleOrder a b c 4) := by decide
+  dsimp only
+  rw [triangleForm,table i j k hij hik hjk]
+  cases hs : CycleQ2WeightedEdgeOrientation.tripleOdd i j k <;> simp [readFace,H,signed]
+
 private theorem swaps (w : I → ℕ) (x u : I → A) (p : A) (i j k : I) :
     triangleForm K w x u p j i k = -triangleForm K w x u p i j k ∧
     triangleForm K w x u p i k j = -triangleForm K w x u p i j k := by
@@ -252,3 +274,5 @@ end CycleQ2TriplePoleTriangles
 #print axioms CycleQ2TriplePoleTriangles.coboundary
 
 #print axioms CycleQ2TriplePoleTriangles.triangleForm_changeFrame
+
+#print axioms CycleQ2TriplePoleTriangles.triangleForm_on_order
