@@ -313,7 +313,7 @@ class has weight four. If the next removal kills it, strictness of the
 Gysin map supplies a preimage in \(W_2H^2(Y\cap U)\). This lowest-weight
 space is the image of \(H^2(Y)\). Naturality identifies its Gysin image
 with the restriction of a multiple of \(h^2\) on \(X\). Subtract that
-multiple and apply induction to the previous divisors. [Deligne, Théorie de Hodge II, §3.2](https://www.numdam.org/item/PMIHES_1971__40__5_0/)
+multiple and apply induction to the previous divisors. [Deligne, Théorie de Hodge II, Theorem 2.3.5(iii) and Corollary 3.2.17](https://www.numdam.org/item/PMIHES_1971__40__5_0/) · [Théorie de Hodge III, Corollary 8.2.8](https://www.numdam.org/item/PMIHES_1974__44__5_0/)
 
 The same explicit-search packet includes a uniform obstruction to a
 single rational scalar times a constant diagonal vector field. That

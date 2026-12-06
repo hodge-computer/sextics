@@ -138,9 +138,97 @@ theorem frame_ker_ne_bot_of_projected_pairing
   intro h
   exact hp ((hpair x).symm.trans (h ▸ map_zero _))
 
+/-- A projection to the part spanned by the global residue columns.
+A class vanishing on the chosen open need only vanish at the function field
+after projection. Thus the chosen open need not be stable under the symmetry. -/
+structure RationalFrameComparison {V L E R : Type*}
+    [AddCommGroup V] [Module K V] [AddCommGroup L] [Module K L]
+    [AddCommGroup E] [Module K E] [AddCommGroup R] [Module K R]
+    (onOpen : V →ₗ[K] L) (toField : L →ₗ[K] R) (native : E →ₗ[K] R) where
+  project : V →ₗ[K] V
+  frame : E →ₗ[K] V
+  projected_mem : LinearMap.range project ≤ LinearMap.range frame
+  vanishes_at_field : LinearMap.ker onOpen ≤ LinearMap.ker (toField.comp (onOpen.comp project))
+  frame_at_field : (toField.comp onOpen).comp frame = native
+
+section Orbit
+
+variable {V L E R : Type*} [AddCommGroup V] [Module K V] [AddCommGroup L] [Module K L]
+  [AddCommGroup E] [Module K E] [AddCommGroup R] [Module K R]
+
+/-- The normalized sum of the three spatial translates. -/
+def orderThreeAverage (g : V →ₗ[K] V) : V →ₗ[K] V :=
+  (3 : K)⁻¹ • (LinearMap.id + g + g.comp g)
+
+theorem orderThreeAverage_pair [CharZero K] (g : V →ₗ[K] V) (pair : V →ₗ[K] K)
+    (hf : pair.comp g = pair) (x : V) : pair (orderThreeAverage g x) = pair x := by
+  have hi (v : V) : pair (g v) = pair v := LinearMap.congr_fun hf v
+  change pair ((3 : K)⁻¹ • (x + g x + g (g x))) = pair x
+  rw [map_smul, map_add, map_add, hi, hi, hi, smul_eq_mul,
+    show pair x + pair x + pair x = 3 * pair x by ring, ← mul_assoc,
+    inv_mul_cancel₀ (by norm_num : (3 : K) ≠ 0), one_mul]
+
+/-- Equivariance at the function field and spanning of the invariant spatial
+classes give the required comparison on any chosen normal patch. -/
+def RationalFrameComparison.ofOrderThree
+    (onOpen : V →ₗ[K] L) (toField : L →ₗ[K] R) (native : E →ₗ[K] R)
+    (g : V →ₗ[K] V) (fieldAction : R →ₗ[K] R) (hcube : ∀ x, g (g (g x)) = x)
+    (hnat : (toField.comp onOpen).comp g = fieldAction.comp (toField.comp onOpen))
+    (frame : E →ₗ[K] V) (hspan : ∀ x, g x = x → x ∈ LinearMap.range frame)
+    (hframe : (toField.comp onOpen).comp frame = native) :
+    RationalFrameComparison onOpen toField native where
+  project := orderThreeAverage g
+  frame := frame
+  projected_mem := by
+    rintro _ ⟨x, rfl⟩
+    apply hspan
+    change g ((3 : K)⁻¹ • (x + g x + g (g x))) = (3 : K)⁻¹ • (x + g x + g (g x))
+    rw [map_smul, map_add, map_add, hcube]
+    congr 1
+    abel
+  vanishes_at_field := by
+    intro x hx
+    let r := toField.comp onOpen
+    have hzero : r x = 0 := (congrArg toField (show onOpen x = 0 from hx)).trans (map_zero _)
+    have hact (v : V) : r (g v) = fieldAction (r v) := LinearMap.congr_fun hnat v
+    change r ((3 : K)⁻¹ • (x + g x + g (g x))) = 0
+    simp only [map_smul, map_add, hact, hzero, map_zero, add_zero, smul_zero]
+  frame_at_field := hframe
+
+end Orbit
+
+/-- A nonzero pairing of the actual graph class detects one supported spatial
+class. If the test pairing survives projection, lifting this single projected
+class supplies a nonzero vector of the native function-field kernel. -/
+theorem RationalFrameComparison.ker_ne_bot
+    {E R : Type*} [AddCommGroup E] [Module K E] [AddCommGroup R] [Module K R]
+    {toField : H_dR (U.ι ≫ s) covU 3 →ₗ[K] R} {native : E →ₗ[K] R}
+    (B : RationalFrameComparison res toField native)
+    (z : H_dR sP covP 4) (hz : H_dR_pullback (j).hP covPU covP 4 z = 0)
+    (test : H_dR s hT 3) (tr : H_dR s hT 6 →ₗ[K] K)
+    (hdet : kunnethPushforward D hC hT covP 1 6 tr
+      (H_dR_cup sP covP 4 3 z (H_dR_pullback (D).h₂ covP hT 3 test)) ≠ 0)
+    (hpair : ∀ x, tr (H_dR_cup s hT 3 3 (B.project x) test) =
+      tr (H_dR_cup s hT 3 3 x test)) : LinearMap.ker native ≠ ⊥ := by
+  obtain ⟨x, hx, hp⟩ := exists_supported_pairing (hC := hC) (hT := hT) (hU := hU)
+    z hz test tr hdet
+  obtain ⟨v, hv⟩ := B.projected_mem (LinearMap.mem_range_self B.project x)
+  refine (Submodule.ne_bot_iff _).mpr ⟨v, ?_, ?_⟩
+  · change native v = 0
+    rw [← B.frame_at_field, LinearMap.comp_apply, hv]
+    exact B.vanishes_at_field hx
+  · intro h
+    apply hp
+    rw [← hpair x, ← hv, h, map_zero, map_zero, LinearMap.zero_apply, map_zero]
+
 end Projected
 
 end CycleQ2SupportedFrame
 
 #print axioms CycleQ2SupportedFrame.upper_relation_of_supported_filtered_class
 #print axioms CycleQ2SupportedFrame.frame_ker_ne_bot_of_projected_pairing
+
+#print axioms CycleQ2SupportedFrame.RationalFrameComparison.ker_ne_bot
+
+#print axioms CycleQ2SupportedFrame.orderThreeAverage_pair
+#print axioms CycleQ2SupportedFrame.RationalFrameComparison.ofOrderThree
