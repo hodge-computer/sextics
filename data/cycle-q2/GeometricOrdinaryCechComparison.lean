@@ -164,6 +164,92 @@ open CycleQ2CechModel (represented)
 namespace CycleQ2MarkedOrdinaryComparison
 attribute [local instance] HasExt.standard HasDerivedCategory.standard
 
+/-- An injective resolution with the affine section quasi-isomorphisms used by
+the Čech comparison. Its resolution map fixes the comparison used to evaluate
+a specified derived morphism on the finite cover and its affine refinements. -/
+structure SectionResolution {X : Scheme.{0}} (J : CochainComplex (AbSheaf (show TopCat from X)) ℤ) where
+  complex : CochainComplex (AbSheaf (show TopCat from X)) ℤ
+  map : J ⟶ complex
+  quasiIso : QuasiIso map
+  terms : ∀ n, Injective (complex.X n)
+  bounded : complex.IsStrictlyGE 0
+  sections : ∀ P : AbSheaf (show TopCat from X),
+    (∀ i, CycleQ2AcyclicComplexSections.AcyclicFor P (J.X i)) →
+    QuasiIso ((CycleQ2AffineHypercohomologyComparison.sectionComplex P).map map)
+
+noncomputable def sectionResolution {X : Scheme.{0}}
+    (J : CochainComplex (AbSheaf (show TopCat from X)) ℤ) [J.IsStrictlyGE 0] :
+    SectionResolution (X := X) J := Classical.choice (show Nonempty (SectionResolution (X := X) J) from by
+  obtain ⟨I, f, hq, hi, hb, hs⟩ :=
+    CycleQ2AffineHypercohomologyComparison.exists_common_injective_sections_resolution J 0
+  exact ⟨⟨I, f, hq, hi, hb, hs⟩⟩)
+
+section
+variable {K : Type} [Field K] {X : Scheme.{0}} [X.IsSeparated]
+  (s : X ⟶ Spec (CommRingCat.of K))
+  {J : CochainComplex (AbSheaf (show TopCat from X)) ℤ} [J.IsStrictlyGE 0]
+  (R : SectionResolution (X := X) J)
+  (φ : Morphism (differentialFormsInt s) (ofSheafComplex J))
+  (hφ : ∀ (U : X.Opens), IsAffineOpen U → (φ.app U).IsQuasiIso)
+  (hacyc : ∀ (U : X.Opens), IsAffineOpen U → ∀ i, CycleQ2AcyclicComplexSections.AcyclicFor (freeOpen U) (J.X i))
+  (cov : Nonempty (FinAffineCover X)) (n : ℤ)
+
+local instance : QuasiIso R.map := R.quasiIso
+local instance : R.complex.IsStrictlyGE 0 := R.bounded
+local instance (n : ℤ) : Injective (R.complex.X n) := R.terms n
+
+local instance : R.complex.IsKInjective := CochainComplex.isKInjective_of_injective R.complex 0
+
+/-- The actual affine section map, resolved and evaluated on the chosen finite cover. -/
+def resolvedEquiv : H_dR s cov n ≃+
+    ((DerivedCategory.singleFunctor (AbSheaf (show TopCat from X)) 0).obj (freeOpen ⊤) ⟶
+      (DerivedCategory.Q.obj J)⟦n⟧) :=
+  let A := Classical.choice cov
+  (H_dR_equiv s cov A n).symm.toAddEquiv.trans
+    (comparison s R.map φ hφ (fun U hU => R.sections (freeOpen U) (hacyc U hU))
+      A.open_ ⊤ (fun _ => le_top) A.covers.ge (fun _ α => A.inter_isAffine α) n)
+
+/-- Intersect the chosen finite cover with an affine chart and restrict its representative. -/
+def restrictToAffine (W : X.affineOpens) (x : H_dR s cov n) :
+    ((differentialForms s).bicomplex (fun a => (Classical.choice cov).open_ a ⊓ W.1)).tot.H n :=
+  let A := Classical.choice cov
+  (refinement (differentialForms s) A.open_ (fun a => A.open_ a ⊓ W.1) id
+    (fun _ => inf_le_left)).totMap.mapH n ((H_dR_equiv s cov A n).symm x)
+
+/-- Evaluate a class on the refinement of the chosen cover by the affine chart. -/
+def affineEquiv (W : X.affineOpens) :
+    ((differentialForms s).bicomplex (fun a => (Classical.choice cov).open_ a ⊓ W.1)).tot.H n ≃+
+      ((DerivedCategory.singleFunctor (AbSheaf (show TopCat from X)) 0).obj (freeOpen W.1) ⟶
+        (DerivedCategory.Q.obj J)⟦n⟧) :=
+  let A := Classical.choice cov
+  comparison s R.map φ hφ (fun U hU => R.sections (freeOpen U) (hacyc U hU))
+    (fun a => A.open_ a ⊓ W.1) W.1 (fun _ => inf_le_right)
+    (by rw [← iSup_inf_eq, A.covers, top_inf_eq])
+    (fun _ α => IsAffineOpen.iInf (fun a => (A.isAffine (α a)).inf W.2)) n
+
+theorem affineEquiv_restrictToAffine (W : X.affineOpens) (x : H_dR s cov n) :
+    affineEquiv s R φ hφ hacyc cov n W (restrictToAffine s cov n W x) =
+      (DerivedCategory.singleFunctor (AbSheaf (show TopCat from X)) 0).map
+        (freeOpenMap (show W.1 ≤ ⊤ from le_top)) ≫ resolvedEquiv s R φ hφ hacyc cov n x :=
+  let A := Classical.choice cov
+  comparison_natural s R.map φ hφ (fun U hU => R.sections (freeOpen U) (hacyc U hU))
+    A.open_ ⊤ (fun _ => le_top) A.covers.ge (fun _ α => A.inter_isAffine α)
+    (fun a => A.open_ a ⊓ W.1) id (fun _ => inf_le_left) W.1 (fun _ => inf_le_right)
+    (by rw [← iSup_inf_eq, A.covers, top_inf_eq])
+    (fun _ α => IsAffineOpen.iInf (fun a => (A.isAffine (α a)).inf W.2)) le_top n _
+
+theorem resolvedEquiv_restrict_zero {Y : Scheme.{0}} [Y.IsSeparated] (j : Y ⟶ X)
+    [IsOpenImmersion j] (covY : Nonempty (FinAffineCover Y))
+    (γ : (DerivedCategory.singleFunctor (AbSheaf (show TopCat from X)) 0).obj (freeOpen ⊤) ⟶
+      (DerivedCategory.Q.obj J)⟦n⟧)
+    (hzero : (DerivedCategory.singleFunctor (AbSheaf (show TopCat from X)) 0).map
+      (freeOpenMap (show j.opensRange ≤ ⊤ from le_top)) ≫ γ = 0) :
+    H_dR_pullback (f := j) (sY := s) rfl covY cov n
+      ((resolvedEquiv s R φ hφ hacyc cov n).symm γ) = 0 :=
+  ordinaryClass_restrict_zero s R.map φ hφ (fun U hU => R.sections (freeOpen U) (hacyc U hU))
+    j cov covY (Classical.choice cov) n γ hzero
+end
+
 /-- Transport a derived class and its vanishing on every open along a single ordinary
 comparison for the whole scheme. All acyclicity hypotheses are termwise on affine opens. -/
 theorem exists_comparison_restrict_zero {K : Type} [Field K] {X : Scheme.{0}} [X.IsSeparated]
@@ -181,23 +267,13 @@ theorem exists_comparison_restrict_zero {K : Type} [Field K] {X : Scheme.{0}} [X
         (DerivedCategory.singleFunctor (AbSheaf (show TopCat from X)) 0).map
           (freeOpenMap (show j.opensRange ≤ ⊤ from le_top)) ≫ γ = 0 →
         H_dR_pullback (f := j) (sY := s) rfl covY cov n (e.symm γ) = 0 := by
-  obtain ⟨I, f, hq, hinj, hbound, hf⟩ :=
-    CycleQ2AffineHypercohomologyComparison.exists_common_injective_sections_resolution J 0
-  let := hq
-  let := hbound
-  let (i : ℤ) := hinj i
-  let : I.IsKInjective := CochainComplex.isKInjective_of_injective I 0
-  let A := Classical.choice cov
-  have hres (U : X.Opens) (hU : IsAffineOpen U) : QuasiIso ((represented U).map f) :=
-    hf (freeOpen U) (hacyc U hU)
-  refine ⟨(H_dR_equiv s cov A n).symm.toAddEquiv.trans
-    (comparison s f φ hφ hres A.open_ ⊤ (fun _ => le_top) A.covers.ge
-      (fun _ α => A.inter_isAffine α) n), ?_⟩
-  intro Y Ysep j jo covY γ hzero
-  exact ordinaryClass_restrict_zero s f φ hφ hres j cov covY A n γ hzero
+  let R := sectionResolution J
+  exact ⟨resolvedEquiv s R φ hφ hacyc cov n, fun _ _ j _ covY γ hzero =>
+    resolvedEquiv_restrict_zero s R φ hφ hacyc cov n j covY γ hzero⟩
 
 end CycleQ2MarkedOrdinaryComparison
 end
 end
 
+#print axioms CycleQ2MarkedOrdinaryComparison.affineEquiv_restrictToAffine
 #print axioms CycleQ2MarkedOrdinaryComparison.exists_comparison_restrict_zero
