@@ -82,10 +82,15 @@ def epsilonSections : restrictedCotangentSheaf.sections :=
 def epsilonInclusion : SheafOfModules.unit (ringSheaf ClosedSurface.sheaf) ⟶
     restrictedCotangentSheaf := restrictedCotangentSheaf.unitHomEquiv.symm epsilonSections
 
+local instance cotangentModule (U : ClosedSurface.Opens) :
+    Module Γ(ClosedSurface,U) (restrictedCotangentSheaf.val.obj (op U)) :=
+  (restrictedCotangentSheaf.val.obj (op U)).isModule
+
 theorem epsilonInclusion_apply (U : ClosedSurface.Opens) (a : Γ(ClosedSurface, U)) :
     epsilonInclusion.val.app (op U) a =
-      a • restrictedCotangentSheaf.val.map (homOfLE (show U ≤ ⊤ from le_top)).op
-        restrictedEpsilonDifferential := rfl
+      a • (show restrictedCotangentSheaf.val.obj (op U) from
+        restrictedCotangentSheaf.val.map (homOfLE (show U ≤ ⊤ from le_top)).op
+          restrictedEpsilonDifferential) := rfl
 
 theorem epsilonInclusion_global_one :
     epsilonInclusion.val.app (op ⊤) (1 : Γ(ClosedSurface, ⊤)) =

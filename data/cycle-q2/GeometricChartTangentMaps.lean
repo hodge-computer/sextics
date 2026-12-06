@@ -63,7 +63,7 @@ theorem chartLinearMap_D (δ : Derivation ℂ A A) (V : Over U) (a : Γ(X,V.left
     (chartLinearMap e f h δ).val.app (op V)
       ((universalDifferential X.sheaf (schemeCoefficient f)).d (X := op V.left) a) =
         (chartDerivation e f h δ).d (X := op V) a :=
-  PresheafOfModules.Derivation.congr_d
+  PresheafOfModulesOfCommRing.Derivation.congr_d
     (restrictedLift_fac X.sheaf (schemeCoefficient f) U
       (ChartStructureModule (X := X) (U := U)) (chartDerivation e f h δ)) a
 

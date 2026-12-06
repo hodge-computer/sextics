@@ -50,21 +50,6 @@ theorem basePivot_eq_quotient (p : CycleQ2SegreCech.Chart) :
   rw [pointMatrixPolynomial_eq]
   rfl
 
-theorem basePivot_homogeneous (p : CycleQ2SegreCech.Chart) :
-    basePivot y p ∈ surfaceGrade y 14 := by
-  rw [basePivot_eq_quotient]
-  exact ⟨_, pointMatrixPolynomial_homogeneous y p.1 p.2, rfl⟩
-
-/-- The original row of `M*T` after a constant complex specialization. -/
-def constantEquation (t : Fin 3 → ℂ) (i : Fin 3) : PointSurface y :=
-  ∑ j, t j • basePivot y (i, j)
-
-theorem constantEquation_homogeneous (t : Fin 3 → ℂ) (i : Fin 3) :
-    constantEquation y t i ∈ surfaceGrade y 14 := by
-  apply (surfaceGrade y 14).sum_mem
-  intro j _
-  exact (surfaceGrade y 14).smul_mem (t j) (basePivot_homogeneous y (i, j))
-
 theorem pointMatrixPolynomial_specialize (t : Fin 3 → ℂ) (i j : Fin 3) :
     MvPolynomial.map (MvPolynomial.eval t)
       (pointMatrixPolynomial (sectionPoint y) i j) =

@@ -920,27 +920,15 @@ theorem high_degree_curve_relation
     {n : ℕ} (hn : 9 < n) (p : Poly) (hp : p.IsHomogeneous n) :
     ∃ c d : Poly, c.IsHomogeneous (n - 4) ∧ d.IsHomogeneous (n - 4) ∧
       curveMap 57 1 p = curveMap 57 1 c * curveG1 57 1 + curveMap 57 1 d * curveG2 57 1 := by
-  let v : Fin 4 → Poly := ![relation 57 0, curveH 1, firstQuartic 57, secondQuartic]
-  let deg : Fin 4 → ℕ := ![2, 3, 4, 4]
-  have hv : ∀ i, (v i).IsHomogeneous (deg i) := by
-    intro i
-    fin_cases i
-    · exact relation_zero_homogeneous 57
-    · exact sparse_curveH_homogeneous 1
-    · exact firstQuartic_homogeneous 57
-    · exact secondQuartic_homogeneous
-  have hmem : p ∈ Ideal.span (Set.range v) := by
-    have hmem := homogeneous_mem_fourGeneratorIdeal_of_degree_gt_nine hn hp
-    simpa only [fourGeneratorIdeal, v, Matrix.range_cons, Matrix.range_empty, Set.union_empty,
-      Set.singleton_union] using hmem
-  obtain ⟨q, hq, _, heq⟩ :=
-    CycleQ2GeometricGradedWitness.exists_homogeneous_coefficients deg v hv n p hp hmem
-  refine ⟨q 2, q 3, hq 2, hq 3, ?_⟩
-  rw [← heq]
-  simp only [map_add, map_mul, Fin.sum_univ_succ, v, Matrix.cons_val_zero,
-    Matrix.cons_val_succ, Fin.sum_univ_zero, add_zero, curveMap_f1, curveMap_h,
-    mul_zero, zero_add, curveMap_firstQuartic, curveMap_secondQuartic]
-  rfl
+  have hmem := homogeneous_mem_fourGeneratorIdeal_of_degree_gt_nine hn hp
+  obtain ⟨a, b, c, d, _, _, hc, hd, he⟩ :=
+    CycleQ2GeometricGradedWitness.degree_witness _ _ _ _ p
+      (relation_zero_homogeneous 57) (sparse_curveH_homogeneous 1)
+      (firstQuartic_homogeneous 57) secondQuartic_homogeneous hp hmem
+  refine ⟨c, d, hc, hd, ?_⟩
+  simpa only [map_add, map_mul, curveMap_f1, curveMap_h, mul_zero, zero_add,
+    curveMap_firstQuartic, curveMap_secondQuartic] using
+    (congrArg (curveMap 57 1) he).symm
 
 /-- An actual overlap fraction with independent pole orders at the two
 quartics. The balanced denominator only presents the same localization. -/

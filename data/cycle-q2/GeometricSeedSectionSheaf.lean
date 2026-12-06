@@ -222,13 +222,14 @@ def chartProjection (i : Fin 3) : twistedIdeal ⟶ idealPatch i :=
 theorem chartProjection_compatibility (i j : Fin 3) :
     chartProjection i ≫ leftIdealToPair i j =
       chartProjection j ≫ rightIdealToPair i j ≫ pairTwist i j := by
+  have component : twistedDifference ≫
+      Pi.π (fun p : Fin 3 × Fin 3 => patchStructure (PairPatch p.1 p.2)) (i,j) =
+      Pi.π idealPatch i ≫ leftIdealToPair i j -
+      Pi.π idealPatch j ≫ rightIdealToPair i j ≫ pairTwist i j := Pi.lift_comp_π _ _
   apply sub_eq_zero.mp
-  have h := congrArg
-    (fun f : twistedIdeal ⟶ overlapProduct =>
-      f ≫ Pi.π (fun p : Fin 3 × Fin 3 => patchStructure (PairPatch p.1 p.2)) (i, j))
-    (kernel.condition twistedDifference)
-  simpa only [twistedDifference, chartProjection, Category.assoc,
-    Pi.lift_π, Preadditive.comp_sub, Limits.zero_comp] using h
+  dsimp only [chartProjection]
+  rw [Category.assoc, Category.assoc, ← Preadditive.comp_sub, ← component,
+    ← Category.assoc,kernel.condition,Limits.zero_comp]
 
 /-! ## Evaluation by the unchanged original vector -/
 

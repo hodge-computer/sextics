@@ -1,3 +1,4 @@
+import Proposal.GeometricMarkedMovingTest
 import Proposal.GeometricLiteralAbelJacobiEquations
 import Proposal.GeometricCartierDeformation
 import Proposal.GeometricLiteralCanonicalClass
@@ -27,8 +28,6 @@ open MvPolynomial CycleQ2IncidenceDehomogenizedChart CycleQ2LiteralAbelJacobiEqu
 
 abbrev P := ChartPolynomial ℂ
 abbrev Index := Option (Fin 3)
-
-def test (i : Fin 4) : P := dehomogenize i ambientTest
 
 def pivot (i : Fin 4) (j : Index) : P := pderiv j (seedF i)
 

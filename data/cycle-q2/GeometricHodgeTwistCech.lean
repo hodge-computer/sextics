@@ -241,7 +241,7 @@ private theorem negative_face_coefficient (i : Vertex)
     (he : AllNegative e) : p.val j e = 0 := by
   apply p.property j e
   intro h
-  exact Finset.not_mem_erase i Finset.univ (h.2 i (he i))
+  exact Finset.notMem_erase i Finset.univ (h.2 i (he i))
 
 /-- Every top boundary has zero coefficient at every strictly negative monomial. -/
 theorem negativePart_topBoundary (c : TopFaces A t) :
@@ -307,12 +307,15 @@ theorem negative_weight_zero (j : Fin 3) (e : Exp) (he : AllNegative e)
   have h3 := he 3
   have hj := j.isLt
   have hs : e 0 + e 1 + e 2 + e 3 + 2 * (j.val : ℤ) = 0 := by
-    simpa only [Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Fin.sum_univ_zero, add_zero, add_assoc] using hw
+    simpa only [Fin.sum_univ_four, add_assoc] using hw
   have hj2 : j.val = 2 := by omega
   refine ⟨Fin.ext hj2, ?_⟩
   funext i
-  fin_cases i <;> change e _ = -1 <;> omega
+  fin_cases i
+  · change e 0 = -1; omega
+  · change e 1 = -1; omega
+  · change e 2 = -1; omega
+  · change e 3 = -1; omega
 
 /-- Positive twists have no all-negative Laurent monomials. -/
 theorem not_negative_of_positive {t : ℤ} (ht : 0 < t) (j : Fin 3) (e : Exp)
@@ -324,8 +327,7 @@ theorem not_negative_of_positive {t : ℤ} (ht : 0 < t) (j : Fin 3) (e : Exp)
   have h3 := he 3
   have hj := j.isLt
   have hs : e 0 + e 1 + e 2 + e 3 + 2 * (j.val : ℤ) = t := by
-    simpa only [Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ,
-      Fin.sum_univ_zero, add_zero, add_assoc] using hw
+    simpa only [Fin.sum_univ_four, add_assoc] using hw
   omega
 
 /-- The top coefficient is that of `w²/(x₀x₁x₂x₃)`. -/
@@ -340,8 +342,8 @@ theorem negativePart_eq_zero_iff (p : Top A 0) :
   constructor
   · intro hp
     have h := congrArg (fun z : Top A 0 => z.val 2 negativeExponent) hp
-    simpa [negativePart, Finsupp.filter_apply, AllNegative, negativeExponent,
-      topCoefficient] using h
+    change p.val 2 negativeExponent = 0
+    simpa [negativePart, Finsupp.filter_apply, AllNegative, negativeExponent] using h
   · intro hp
     apply Subtype.ext
     funext j
@@ -392,7 +394,8 @@ def topGenerator (a : A) : Top A 0 := by
 @[simp] theorem topCoefficient_topGenerator (a : A) :
     topCoefficient (topGenerator a) = a := by
   classical
-  simp [topCoefficient, topGenerator]
+  change (topGenerator a).val 2 negativeExponent = a
+  simp [topGenerator]
 
 theorem topTrace_surjective : Function.Surjective (topTrace : TopQuotient A 0 →+ A) := by
   intro a

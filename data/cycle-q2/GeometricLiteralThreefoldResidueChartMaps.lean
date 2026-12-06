@@ -1,5 +1,5 @@
 import Proposal.GeometricLiteralThreefoldResidueMinors
-import Proposal.GeometricLiteralThreefoldResidueCoordinates
+import Proposal.GeometricFixedOverlapCharts
 
 /-!
 # The two hypersurface chart maps on a fixed-sextic overlap
@@ -29,34 +29,10 @@ open scoped TensorProduct
 variable {R : Type} [CommRing R] [Algebra ℂ R]
 variable (S : Type) [CommRing S] [Algebra R S]
 
-/-- Polynomial evaluation modulo the original sextic equation, followed by
-restriction of coefficients to the overlap algebra. -/
-def chartMap (i : Fin 4) (x : Option (Fin 3) → R)
-    (hx : algebraMap R S (aeval x (seedF i)) = 0) : T i →+* S :=
-  Ideal.Quotient.lift (fixedIdeal i) ((algebraMap R S).comp (aeval x).toRingHom)
-    (fun _ hp => ((Ideal.span_singleton_le_iff_mem (RingHom.ker ((algebraMap R S).comp (aeval x).toRingHom))).mpr hx) hp)
-
-@[simp] theorem chartMap_mk (i : Fin 4) (x : Option (Fin 3) → R)
-    (hx : algebraMap R S (aeval x (seedF i)) = 0) (p : P) :
-    chartMap S i x hx (Ideal.Quotient.mk _ p) = algebraMap R S (aeval x p) := rfl
-
-@[simp] theorem chartMap_coordinate (i : Fin 4) (x : Option (Fin 3) → R)
-    (hx : algebraMap R S (aeval x (seedF i)) = 0) (a : Option (Fin 3)) :
-    chartMap S i x hx (Ideal.Quotient.mk _ (X a)) = algebraMap R S (x a) := by
-  rw [chartMap_mk, aeval_X]
-
 @[simp] theorem chartMap_gradient (i : Fin 4) (x : Option (Fin 3) → R)
     (hx : algebraMap R S (aeval x (seedF i)) = 0) (l : Fin 4) :
     chartMap S i x hx (gradient i l) =
       algebraMap R S (aeval x (pderiv ((_root_.finSuccEquiv 3) l) (seedF i))) := rfl
-
-/-- The same map with its compatibility with the complex coefficients. -/
-def chartMapAlgHom [Algebra ℂ S] [IsScalarTower ℂ R S] (i : Fin 4) (x : Option (Fin 3) → R)
-    (hx : algebraMap R S (aeval x (seedF i)) = 0) : T i →ₐ[ℂ] S where
-  __ := chartMap S i x hx
-  commutes' c := by
-    change algebraMap R S ((aeval x) (algebraMap ℂ P c)) = algebraMap ℂ S c
-    rw [AlgHom.commutes, ← IsScalarTower.algebraMap_apply]
 
 /-- The four ambient differentials restricted to the fixed hypersurface.
 These live in the scalar extension of the ambient module. -/
@@ -88,19 +64,6 @@ theorem chartConormal_gradient (i : Fin 4) (x : Option (Fin 3) → R)
 
 variable (i : Fin 4) (k : Fin 3) (B : Type) [CommRing B] [Algebra (AmbientOverlap k) B]
 
-/-- Vanishing of the source equation gives vanishing of the target equation
-in the very same algebra. -/
-theorem targetEquation_zero (hf : algebraMap (AmbientOverlap k) B
-    (aeval (overlapCoordinates k) (seedF i)) = 0) :
-    algebraMap (AmbientOverlap k) B (aeval
-      (changedCoordinate i (i.succAbove k) (overlapCoordinates k) (overlapInverse k))
-      (seedF (i.succAbove k))) = 0 := by
-  have he := seedF_change i (i.succAbove k) (overlapCoordinates k) (overlapInverse k)
-    (by simpa only [Fin.insertNth_apply_succAbove] using overlapInverse_mul k)
-  change aeval (changedCoordinate i (i.succAbove k) (overlapCoordinates k) (overlapInverse k))
-      (seedF (i.succAbove k)) = (overlapInverse k)^6 * aeval (overlapCoordinates k) (seedF i) at he
-  rw [he, map_mul, hf, mul_zero]
-
 /-- The gradient rows in the coordinate orders of the two original affine
 charts represent ambient conormals differing by the chart factor. -/
 theorem overlap_gradient_change (hf : algebraMap (AmbientOverlap k) B
@@ -118,51 +81,6 @@ theorem overlap_gradient_change (hf : algebraMap (AmbientOverlap k) B
   exact conormal_change i (i.succAbove k) (overlapCoordinates k) (overlapInverse k)
     (by simpa only [Fin.insertNth_apply_succAbove] using overlapInverse_mul k)
     _ (CycleQ2GeometricIncidenceProj.pointEquationF_homogeneous _) hf
-
-section FixedOverlap
-attribute [local instance] CycleQ2LiteralThreefoldResidueCoordinates.fixedAmbientAlgebra
-
-/-- The localized ambient map respects the original complex scalar actions
-on both the projective-coordinate overlap and the hypersurface chart. -/
-local instance fixedAmbientTower (i : Fin 4) (k : Fin 3) :
-    IsScalarTower ℂ (AmbientOverlap k) (FixedOverlap i k) :=
-  IsScalarTower.of_algebraMap_eq fun c => by
-    change algebraMap ℂ (FixedOverlap i k) c = ambientToFixed i k (algebraMap ℂ (AmbientOverlap k) c)
-    rw [IsScalarTower.algebraMap_apply ℂ P (AmbientOverlap k), ambientToFixed, IsLocalization.Away.lift_eq]
-    rfl
-
-local instance sourceFixedAlgebra (i : Fin 4) (k : Fin 3) : Algebra (T i) (FixedOverlap i k) :=
-  inferInstanceAs (Algebra (P ⧸ Ideal.span {literalEquation i}) (FixedOverlap i k))
-
-local instance sourceFixedTower (i : Fin 4) (k : Fin 3) : IsScalarTower ℂ (T i) (FixedOverlap i k) :=
-  inferInstanceAs (IsScalarTower ℂ (P ⧸ Ideal.span {literalEquation i}) (FixedOverlap i k))
-
-/-- Map from the target hypersurface chart to the original fixed overlap,
-using the weighted change of affine coordinates. -/
-def fixedTargetMap (i : Fin 4) (k : Fin 3) : T (i.succAbove k) →ₐ[ℂ] FixedOverlap i k :=
-  chartMapAlgHom _ (i.succAbove k)
-    (changedCoordinate i (i.succAbove k) (overlapCoordinates k) (overlapInverse k))
-    (targetEquation_zero i k _ (equation_zero i k))
-
-/-- The source evaluation is exactly the canonical localization map. -/
-theorem fixedSourceMap_eq (i : Fin 4) (k : Fin 3) :
-    chartMapAlgHom (FixedOverlap i k) i (overlapCoordinates k) (equation_zero i k) =
-      IsScalarTower.toAlgHom ℂ (T i) (FixedOverlap i k) := by
-  ext z
-  obtain ⟨p,rfl⟩ := Ideal.Quotient.mk_surjective z
-  have he : aeval (overlapCoordinates k) = IsScalarTower.toAlgHom ℂ P (AmbientOverlap k) := by
-    apply MvPolynomial.algHom_ext
-    intro l
-    rw [aeval_X]
-    rfl
-  change ambientToFixed i k (aeval (overlapCoordinates k) p) =
-    algebraMap (T i) (FixedOverlap i k) (Ideal.Quotient.mk _ p)
-  rw [he]
-  change ambientToFixed i k (algebraMap P (AmbientOverlap k) p) = _
-  rw [ambientToFixed, IsLocalization.Away.lift_eq]
-  rfl
-
-end FixedOverlap
 
 end CycleQ2LiteralThreefoldResidueChartMaps
 end

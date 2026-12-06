@@ -1,3 +1,4 @@
+import Mathlib.Algebra.DualNumber
 import Proposal.IncidenceTraceGenericPoint
 import Mathlib.RingTheory.Etale.Kaehler
 import Mathlib.AlgebraicGeometry.Morphisms.Etale
@@ -377,4 +378,80 @@ end CycleQ2IncidenceEtaleParameter
 #print axioms CycleQ2IncidenceEtaleParameter.parameterToBase_etale
 #print axioms CycleQ2IncidenceEtaleParameter.seedPointMorphism_overBase
 
+end
+
+noncomputable section
+namespace CycleQ2IncidenceSeedFiber
+open CycleQ2IncidenceTraceFamily CycleQ2IncidenceEtaleParameter
+@[simp] theorem seedMap_complex (a : ℂ) :
+    seedMap (algebraMap ℂ ParameterAlgebra a) = a := by
+  rw [IsScalarTower.algebraMap_apply ℂ TraceRing ParameterAlgebra,
+    seedMap_algebraMap]
+  simp [seedEvaluation]
+
+/-- The original seed specialization, with its complex-algebra structure
+made explicit. -/
+def seedAlgHom : ParameterAlgebra →ₐ[ℂ] ℂ where
+  toRingHom := seedMap
+  commutes' := seedMap_complex
+
+end CycleQ2IncidenceSeedFiber
+
+end
+
+noncomputable section
+namespace CycleQ2IncidenceFirstOrder
+open CycleQ2IncidenceEtaleParameter CycleQ2IncidenceSeedFiber
+
+/-- The coefficient map uses the original seed and original time vector
+field, with no new tangent vector or coefficient specialization. -/
+def firstOrderMap : ParameterAlgebra →ₐ[ℂ] DualNumber ℂ where
+  toFun a := (seedMap a, seedMap (timeDerivation a))
+  map_one' := by
+    apply TrivSqZeroExt.ext
+    · change seedMap 1 = 1
+      exact map_one seedMap
+    · change seedMap (timeDerivation 1) = 0
+      rw [Derivation.map_one_eq_zero, map_zero]
+  map_mul' a b := by
+    apply TrivSqZeroExt.ext
+    · change seedMap (a * b) = seedMap a * seedMap b
+      exact map_mul seedMap a b
+    · change seedMap (timeDerivation (a * b)) =
+        seedMap a * seedMap (timeDerivation b) +
+          seedMap (timeDerivation a) * seedMap b
+      simp only [Derivation.leibniz, smul_eq_mul, map_add, map_mul]
+      ring
+  map_zero' := by
+    apply TrivSqZeroExt.ext
+    · change seedMap 0 = 0
+      exact map_zero seedMap
+    · change seedMap (timeDerivation 0) = 0
+      rw [map_zero, map_zero]
+  map_add' a b := by
+    apply TrivSqZeroExt.ext
+    · change seedMap (a + b) = seedMap a + seedMap b
+      exact map_add seedMap a b
+    · change seedMap (timeDerivation (a + b)) =
+        seedMap (timeDerivation a) + seedMap (timeDerivation b)
+      rw [map_add, map_add]
+  commutes' c := by
+    apply TrivSqZeroExt.ext
+    · change seedMap (algebraMap ℂ ParameterAlgebra c) = c
+      exact seedMap_complex c
+    · change seedMap (timeDerivation (algebraMap ℂ ParameterAlgebra c)) = 0
+      rw [Derivation.map_algebraMap, map_zero]
+
+@[simp] theorem firstOrderMap_fst (a : ParameterAlgebra) :
+    (firstOrderMap a).fst = seedMap a := rfl
+
+@[simp] theorem firstOrderMap_snd (a : ParameterAlgebra) :
+    (firstOrderMap a).snd = seedMap (timeDerivation a) := rfl
+
+/-- Kept explicit so different coefficient specializations are never
+installed as competing global algebra instances. -/
+def firstOrderAlgebra : Algebra ParameterAlgebra (DualNumber ℂ) :=
+  firstOrderMap.toRingHom.toAlgebra
+
+end CycleQ2IncidenceFirstOrder
 end

@@ -1,3 +1,4 @@
+import Proposal.GeometricCylinderPairVelocity
 import Proposal.GeometricLiteralAbelJacobiQChart
 import Proposal.GeometricLiteralAbelJacobiQPullbackSections
 import Proposal.GeometricLiteralThreefoldLiftTransition
@@ -33,19 +34,6 @@ attribute [local instance] sourceFixedAlgebra sourceFixedTower
 
 section Pair
 variable (i : Fin 4) (k : Fin 3) {S : Type} [CommRing S] [Algebra ℂ S] (f : T i →ₐ[ℂ] S)
-
-abbrev ratio := CycleQ2LiteralThreefoldChartLift.q i (X (some k))
-abbrev PairRing := Localization.Away (f (ratio i k))
-
-private abbrev localMap : T i →ₐ[ℂ] PairRing i k f := (IsScalarTower.toAlgHom ℂ S _).comp f
-
-/-- The affine map from the native pair ring, with the exact original denominator. -/
-def pairMap : FixedOverlap i k →ₐ[ℂ] PairRing i k f :=
-  overlapLift i k (localMap i k f) (IsLocalization.Away.algebraMap_isUnit (f (ratio i k)))
-
-@[simp] theorem pairMap_source (a : T i) :
-    pairMap i k f (sourceMap i k a) = algebraMap S (PairRing i k f) (f a) :=
-  overlapLift_source i k (localMap i k f) _ a
 
 abbrev pairToChart := Spec.map (CommRingCat.ofHom (algebraMap S (PairRing i k f)))
 abbrev pairOpen := fixedOpen i ⊓ fixedOpen (i.succAbove k)
@@ -84,10 +72,6 @@ attribute [local instance] CycleQ2IncidenceSeedFiber.seedAlgebra
   familyAlgebra familyComplexTower fixedAlgebra fixedTower reductionAlgebra fixedCurveTower
 
 variable (V : parameterScheme.Opens) (t : Fin 3 → ℂ) (hV : seedBasePoint ∈ V) (i : Fin 4) (k : Fin 3)
-
-abbrev movingMap : T i →ₐ[ℂ] B t i := IsScalarTower.toAlgHom ℂ _ _
-abbrev BPair := PairRing i k (movingMap t i)
-abbrev APair := PairRing i k (toCurve t i)
 
 /-- The inverse image of the second threefold chart on the original first-order curve chart. -/
 theorem thick_preimage_other : (thickChart V t hV i ≫ toThreefold V t) ⁻¹ᵁ fixedOpen (i.succAbove k) =

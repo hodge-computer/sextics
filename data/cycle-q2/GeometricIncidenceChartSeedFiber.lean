@@ -1,3 +1,4 @@
+import Proposal.GeometricMarkedTestWeights
 import Proposal.GeometricIncidenceDehomogenizedChart
 import Proposal.GeometricIncidenceSeedFiber
 import Mathlib.RingTheory.TensorProduct.Quotient
@@ -38,53 +39,6 @@ open CycleQ2IncidenceNormalForm CycleQ2IncidenceEquations CycleQ2IncidenceUniver
 /- Retain the same local seed action used by the full coordinate-ring
 fiber. No new global specialization instance is installed. -/
 attribute [local instance] CycleQ2IncidenceSeedFiber.seedAlgebra
-
-@[simp] theorem map_linearCoordinate {R T : Type} [CommRing R] [CommRing T]
-    (f : R →+* T) (i j : Fin 4) :
-    MvPolynomial.map f (linearCoordinate (S := R) i j) =
-      linearCoordinate (S := T) i j := by
-  rcases Fin.eq_self_or_eq_succAbove i j with rfl | ⟨k, rfl⟩
-  · simp [linearCoordinate]
-  · simp [linearCoordinate]
-
-/-- Coefficient maps commute with the exact shifted coordinate
-substitution, including X4 ↦ X none - linearCoordinate i 2 ^ 2. -/
-theorem map_dehomogenize {R T : Type} [CommRing R] [CommRing T]
-    (f : R →+* T) (i : Fin 4) (p : MvPolynomial (Fin 5) R) :
-    MvPolynomial.map f (dehomogenize (S := R) i p) =
-      dehomogenize (S := T) i (MvPolynomial.map f p) := by
-  have h :
-      (MvPolynomial.map f).comp (dehomogenize (S := R) i).toRingHom =
-        (dehomogenize (S := T) i).toRingHom.comp (MvPolynomial.map f) := by
-    apply MvPolynomial.ringHom_ext
-    · intro c
-      simp [dehomogenize]
-    · intro j
-      induction j using Fin.lastCases with
-      | last =>
-        change MvPolynomial.map f (dehomogenize (S := R) i (X (Fin.last 4))) =
-          dehomogenize (S := T) i (MvPolynomial.map f (X (Fin.last 4)))
-        have hx {A : Type} [CommRing A] :
-            dehomogenize (S := A) i (X (Fin.last 4)) = X none - linearCoordinate i 2 ^ 2 := by
-          rw [dehomogenize, aeval_X, Fin.lastCases_last]
-        rw [MvPolynomial.map_X f (Fin.last 4), hx (A := R), hx (A := T)]
-        let g : ChartPolynomial R →+* ChartPolynomial T := MvPolynomial.map f
-        exact (g.map_sub _ _).trans (congrArg₂ (· - ·) (MvPolynomial.map_X f none)
-          ((g.map_pow _ 2).trans (congrArg (· ^ 2) (map_linearCoordinate f i 2))))
-      | cast j =>
-        change MvPolynomial.map f (dehomogenize (S := R) i (X j.castSucc)) =
-          dehomogenize (S := T) i (MvPolynomial.map f (X j.castSucc))
-        have hx {A : Type} [CommRing A] :
-            dehomogenize (S := A) i (X j.castSucc) = linearCoordinate i j := by
-          rw [dehomogenize, aeval_X, Fin.lastCases_castSucc]
-        rw [MvPolynomial.map_X f j.castSucc, hx (A := R), hx (A := T), map_linearCoordinate]
-  exact RingHom.congr_fun h p
-
-theorem literal_pointEquationF :
-    pointEquationF (seedPoint (57 : ℂ) Complex.I) = smoothF (57 : ℂ) Complex.I := by
-  rw [pointEquationF, pointMap_familyF]
-  change fullInvariantPolynomial 6 (seedSexticCoefficients (57 : ℂ) Complex.I) = _
-  exact seedSexticCoefficients_polynomial (57 : ℂ) Complex.I
 
 theorem literal_pointEquationH :
     pointEquationH (seedPoint (57 : ℂ) Complex.I) = smoothH Complex.I := by

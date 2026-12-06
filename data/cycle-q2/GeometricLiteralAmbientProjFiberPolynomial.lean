@@ -30,9 +30,10 @@ private theorem ker_map (φ : R →+* S) : RingHom.ker (map (σ := Fin 5) φ) =
     rw [p.as_sum]
     apply Ideal.sum_mem
     intro d _
-    have hc : coeff d p ∈ RingHom.ker φ := by
-      change φ (coeff d p) = 0
-      rw [← coeff_map, hz, coeff_zero]
+    have hc : p.coeff d ∈ RingHom.ker φ := by
+      change φ (p.coeff d) = 0
+      rw [← coeff_map, hz]
+      rfl
     have hm := ((RingHom.ker φ).map (C : R →+* MvPolynomial (Fin 5) R)).mul_mem_right
       (monomial d 1) (Ideal.mem_map_of_mem C hc)
     simpa only [C_mul_monomial, mul_one] using hm

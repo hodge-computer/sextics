@@ -1,3 +1,4 @@
+import Proposal.GeometricFirstOrderWeightedCubic
 import Proposal.GeometricIncidenceFirstOrderNormalPairing
 import Proposal.GeometricCanonicalCurveImage
 
@@ -43,14 +44,6 @@ local instance surfaceHasExt :
     HasExt.{1} (Sheaf
       (Opens.grothendieckTopology CycleQ2CanonicalResidueSheaf.Surface)
       AddCommGrpCat.{0}) := HasExt.standard _
-
-/-- The unchanged cubic component of the actual retained incidence tangent.
-Its degree is proved from its existing full invariant grading. -/
-def firstOrderWeightedCubic : CycleQ2SurfaceCubicGluing.WeightedCubic :=
-  ⟨fullInvariantPolynomial 3 (fun j => firstOrderDirection (Sum.inl j)),
-    homogeneous_of_character
-      (fullInvariantPolynomial_homogeneous 3
-        (fun j => firstOrderDirection (Sum.inl j)))⟩
 
 /-- Restriction uses the original checked cubic-column order and exactly
 the same firstOrderDirection, with no scalar renormalization. -/

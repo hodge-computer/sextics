@@ -1,7 +1,17 @@
+import Mathlib.Tactic.DefEqTransformations
 import Proposal.GaussianPolynomialTowers
 import Proposal.ModularPolynomialBlocks
 
 /-! # Gaussian and modular polynomial coefficients of the Segre tangent matrix -/
+
+namespace CycleQ2SparseGaussianPolynomial
+
+/-- Store the reduced coefficient list so subsequent kernel checks can read it directly.
+The equality is checked by definitional reduction when the table is declared. -/
+def precomputeCoefficients {α : Type} (formula : α) {coefficients : α}
+    (_ : coefficients = formula := by reduce; rfl) : α := coefficients
+
+end CycleQ2SparseGaussianPolynomial
 
 set_option Elab.async false
 
@@ -2904,6 +2914,17 @@ def b0 : Layers :=
     [],
     [],
     [((0,0,0,3,0),⟨185193,0⟩)]]
+
+private def trimEmptyPowers {α : Type} (powers : List (List α)) : List (List α) :=
+  (powers.reverse.dropWhile List.isEmpty).reverse
+
+/-- Canonical sparse coefficients after reducing at the marked cubic and sextic.
+Interior empty powers carry the exponent and must be retained. -/
+def normalizedProduct (p q : Towers) : Towers :=
+  let tower := normalizeTower a0 a1 b0 32 (mulTowers p q)
+  trimEmptyPowers (tower.map fun block =>
+    trimEmptyPowers (block.map fun layer =>
+      trimEmptyPowers (layer.map fun terms => terms.filter (fun term => term.2 != 0))))
 
 end CycleQ2SegreGaussianTangentData
 end

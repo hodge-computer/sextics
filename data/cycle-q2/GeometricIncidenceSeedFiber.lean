@@ -1,3 +1,4 @@
+import Proposal.GeometricIncidenceEtaleParameter
 import Proposal.GeometricEtaleIncidenceCurve
 import Mathlib.RingTheory.TensorProduct.Quotient
 import Mathlib.RingTheory.TensorProduct.MvPolynomial
@@ -36,18 +37,6 @@ open CycleQ2IncidenceNormalForm CycleQ2IncidenceEquations
   CycleQ2IncidenceEtaleParameter CycleQ2IncidenceTraceFamily
 open CycleQ2SeedTrace CycleQ2NormalConnecting CycleQ2GeometricSeedNormalIdeals
   CycleQ2ConormalJacobian
-
-@[simp] theorem seedMap_complex (a : ℂ) :
-    seedMap (algebraMap ℂ ParameterAlgebra a) = a := by
-  rw [IsScalarTower.algebraMap_apply ℂ TraceRing ParameterAlgebra,
-    seedMap_algebraMap]
-  simp [seedEvaluation]
-
-/-- The original seed specialization, with its complex-algebra structure
-made explicit. -/
-def seedAlgHom : ParameterAlgebra →ₐ[ℂ] ℂ where
-  toRingHom := seedMap
-  commutes' := seedMap_complex
 
 /-- This specialization is installed only locally in this module. It
 does not change global coefficient-algebra inference in other modules. -/

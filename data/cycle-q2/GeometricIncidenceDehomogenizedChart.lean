@@ -1,3 +1,4 @@
+import Proposal.GeometricIncidenceAffineCurveAlgebra
 import Proposal.GeometricProjectiveCurve
 import Mathlib.RingTheory.GradedAlgebra.HomogeneousLocalization
 import Mathlib.RingTheory.MvPolynomial.WeightedHomogeneous
@@ -39,15 +40,6 @@ open CycleQ2IncidenceNormalForm CycleQ2IncidenceUniversalChart CycleQ2IncidenceI
 
 variable {S : Type} [CommRing S] [Algebra ℂ S]
 
-abbrev ChartPolynomial (S : Type) [CommRing S] :=
-  MvPolynomial (Option (Fin 3)) S
-
-def chartIdeal (v : Fin 2 → ChartPolynomial S) : Ideal (ChartPolynomial S) :=
-  Ideal.span (Set.range v)
-
-abbrev ChartRing (v : Fin 2 → ChartPolynomial S) :=
-  ChartPolynomial S ⧸ chartIdeal v
-
 def equations (y : ParameterIndex → S) : Fin 2 → MvPolynomial (Fin 5) S :=
   ![pointEquationF y, pointEquationH y]
 
@@ -60,64 +52,11 @@ theorem surfaceQuotient_mem_grade (y : ParameterIndex → S) {n : ℕ}
     surfaceQuotient y p ∈ surfaceGrade y n :=
   ⟨p, hp, rfl⟩
 
-@[simp] theorem weight_castSucc (i : Fin 4) : geometricWeight i.castSucc = 1 := by
-  fin_cases i <;> rfl
-
-@[simp] theorem weight_last : geometricWeight (Fin.last 4) = 2 := rfl
-
-/-- The weight-one coordinates after setting Xi = 1. -/
-def linearCoordinate (i : Fin 4) : Fin 4 → ChartPolynomial S :=
-  Fin.insertNth i 1 (fun j : Fin 3 => X (some j))
-
-@[simp] theorem linearCoordinate_self (i : Fin 4) : linearCoordinate (S := S) i i = 1 := by
-  simp [linearCoordinate]
-
-@[simp] theorem linearCoordinate_succAbove (i : Fin 4) (j : Fin 3) :
-    linearCoordinate (S := S) i (i.succAbove j) = X (some j) := by
-  simp [linearCoordinate]
-
-/-- The fourth affine variable is the genuine normal equation z = f₂/Xi². -/
-def dehomogenize (i : Fin 4) : MvPolynomial (Fin 5) S →ₐ[S] ChartPolynomial S :=
-  aeval (Fin.lastCases (X none - linearCoordinate i 2 ^ 2) (linearCoordinate i))
-
-@[simp] theorem dehomogenize_castSucc (i j : Fin 4) :
-    dehomogenize (S := S) i (X j.castSucc) = linearCoordinate i j := by
-  simp [dehomogenize]
-
-@[simp] theorem dehomogenize_last (i : Fin 4) :
-    dehomogenize (S := S) i (X (Fin.last 4)) = X none - linearCoordinate i 2 ^ 2 := by
-  simp only [dehomogenize, aeval_X, Fin.lastCases_last]
-
-@[simp] theorem dehomogenize_self (i : Fin 4) : dehomogenize (S := S) i (X i.castSucc) = 1 := by
-  simp
-
-@[simp] theorem dehomogenize_succAbove (i : Fin 4) (j : Fin 3) :
-    dehomogenize (S := S) i (X (i.succAbove j).castSucc) = X (some j) := by
-  simp
-
-@[simp] theorem dehomogenize_normal (i : Fin 4) :
-    dehomogenize (S := S) i (X (Fin.last 4) + X (2 : Fin 4).castSucc ^ 2) = X none := by
-  rw [map_add, map_pow, dehomogenize_last, dehomogenize_castSucc, sub_add_cancel]
-
-def dehomogenizedEquations (y : ParameterIndex → S) (i : Fin 4) : Fin 2 → ChartPolynomial S :=
-  ![dehomogenize i (pointEquationF y), dehomogenize i (pointEquationH y)]
-
-abbrev DehomogenizedRing (y : ParameterIndex → S) (i : Fin 4) :=
-  ChartRing (dehomogenizedEquations y i)
-
 abbrev CoordinateRing (y : ParameterIndex → S) (i : Fin 4) :=
   HomogeneousLocalization.Away (surfaceGrade y) (surfaceQuotient y (X i.castSucc))
 
 abbrev CoordinateLocalization (y : ParameterIndex → S) (i : Fin 4) :=
   Localization.Away (surfaceQuotient y (X i.castSucc))
-
-def dehomogenizedMap (y : ParameterIndex → S) (i : Fin 4) :
-    ChartPolynomial S →+* DehomogenizedRing y i :=
-  Ideal.Quotient.mk (chartIdeal (dehomogenizedEquations y i))
-
-theorem dehomogenizedMap_equation (y : ParameterIndex → S) (i : Fin 4) (j : Fin 2) :
-    dehomogenizedMap y i (dehomogenizedEquations y i j) = 0 :=
-  Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span ⟨j, rfl⟩)
 
 theorem surfaceIdeal_le_dehomogenization_kernel (y : ParameterIndex → S) (i : Fin 4) :
     pointEquations y ≤
@@ -226,20 +165,6 @@ def coordinateRatio (y : ParameterIndex → S) (i : Fin 4) (j : Fin 5) : Coordin
   apply HomogeneousLocalization.val_injective
   rw [coordinateRatio_val, weight_castSucc, pow_one,
     IsLocalization.Away.mul_invSelf, HomogeneousLocalization.val_one]
-
-theorem weighted_homogeneous_eval_scale {T : Type*} [CommRing T] (f : S →+* T)
-    (x : Fin 5 → T) (c : T) (p : MvPolynomial (Fin 5) S) (n : ℕ)
-    (hp : p.IsWeightedHomogeneous geometricWeight n) :
-    eval₂Hom f (fun j => c ^ geometricWeight j * x j) p = c ^ n * eval₂Hom f x p := by
-  induction hp using IsWeightedHomogeneous.induction_on with
-  | zero => simp
-  | add p q hp hq ihp ihq => simp only [map_add, ihp, ihq, mul_add]
-  | monomial d a hd =>
-      have hdegree : (∑ j ∈ d.support, geometricWeight j * d j) = n := by
-        simpa [Finsupp.weight_apply, Finsupp.sum, smul_eq_mul, Nat.mul_comm] using hd
-      simp only [eval₂Hom_monomial, Finsupp.prod, mul_pow, ← pow_mul,
-        Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdegree]
-      ring
 
 @[simp] theorem toDehomogenized_constants (y : ParameterIndex → S) (i : Fin 4) (c : S) :
     toDehomogenized y i (constants y i c) = dehomogenizedMap y i (C c) := by

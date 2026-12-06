@@ -86,17 +86,15 @@ theorem exists_homogeneous_coefficients (d : ι → ℕ) (v : ι → MvPolynomia
   exists_graded_coefficients (MvPolynomial.homogeneousSubmodule σ K)
     d v hv N p hp hmem
 
-/-- The exact degrees needed for the seed Koszul boundary: after dividing
-the two quartic terms by their product, their quintic coefficients give
-degree-one single-chart sections. -/
-theorem degreeNine_witness (f₁ h g₁ g₂ p : MvPolynomial σ K)
+/-- Homogeneous coefficients of the four curve equations in every degree. -/
+theorem degree_witness {n : ℕ} (f₁ h g₁ g₂ p : MvPolynomial σ K)
     (hf₁ : f₁.IsHomogeneous 2) (hh : h.IsHomogeneous 3)
     (hg₁ : g₁.IsHomogeneous 4) (hg₂ : g₂.IsHomogeneous 4)
-    (hp : p.IsHomogeneous 9)
+    (hp : p.IsHomogeneous n)
     (hmem : p ∈ Ideal.span ({f₁, h, g₁, g₂} : Set (MvPolynomial σ K))) :
     ∃ a b c d : MvPolynomial σ K,
-      a.IsHomogeneous 7 ∧ b.IsHomogeneous 6 ∧
-      c.IsHomogeneous 5 ∧ d.IsHomogeneous 5 ∧
+      a.IsHomogeneous (n - 2) ∧ b.IsHomogeneous (n - 3) ∧
+      c.IsHomogeneous (n - 4) ∧ d.IsHomogeneous (n - 4) ∧
       a * f₁ + b * h + c * g₁ + d * g₂ = p := by
   let v : Fin 4 → MvPolynomial σ K := ![f₁, h, g₁, g₂]
   let deg : Fin 4 → ℕ := ![2, 3, 4, 4]
@@ -110,7 +108,7 @@ theorem degreeNine_witness (f₁ h g₁ g₂ p : MvPolynomial σ K)
   have hmem' : p ∈ Ideal.span (Set.range v) := by
     simpa only [v, Matrix.range_cons, Matrix.range_empty, Set.union_empty,
       Set.singleton_union] using hmem
-  obtain ⟨q, hq, _, hsum⟩ := exists_homogeneous_coefficients deg v hv 9 p hp hmem'
+  obtain ⟨q, hq, _, hsum⟩ := exists_homogeneous_coefficients deg v hv n p hp hmem'
   refine ⟨q 0, q 1, q 2, q 3, ?_, ?_, ?_, ?_, ?_⟩
   · exact hq 0
   · exact hq 1
@@ -121,6 +119,20 @@ theorem degreeNine_witness (f₁ h g₁ g₂ p : MvPolynomial σ K)
       add_zero] at hsum
     change q 0 * f₁ + (q 1 * h + (q 2 * g₁ + q 3 * g₂)) = p at hsum
     simpa only [add_assoc] using hsum
+
+/-- The exact degrees needed for the seed Koszul boundary: after dividing
+the two quartic terms by their product, their quintic coefficients give
+degree-one single-chart sections. -/
+theorem degreeNine_witness (f₁ h g₁ g₂ p : MvPolynomial σ K)
+    (hf₁ : f₁.IsHomogeneous 2) (hh : h.IsHomogeneous 3)
+    (hg₁ : g₁.IsHomogeneous 4) (hg₂ : g₂.IsHomogeneous 4)
+    (hp : p.IsHomogeneous 9)
+    (hmem : p ∈ Ideal.span ({f₁, h, g₁, g₂} : Set (MvPolynomial σ K))) :
+    ∃ a b c d : MvPolynomial σ K,
+      a.IsHomogeneous 7 ∧ b.IsHomogeneous 6 ∧
+      c.IsHomogeneous 5 ∧ d.IsHomogeneous 5 ∧
+      a * f₁ + b * h + c * g₁ + d * g₂ = p :=
+  degree_witness f₁ h g₁ g₂ p hf₁ hh hg₁ hg₂ hp hmem
 
 end Polynomials
 

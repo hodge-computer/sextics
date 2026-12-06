@@ -1,3 +1,4 @@
+import Proposal.GeometricIncidenceAffineCurveAlgebra
 import Proposal.GeometricSurfaceBindings
 import Proposal.GeometricIncidenceCechTrace
 import Proposal.GeometricProjectiveCech
@@ -407,15 +408,6 @@ def surfaceToAmbient (y : ParameterIndex → S) :
     exact Proj.map_preimage_basicOpen _ _ p
 
 /-! ## The literal matrix and the three generic section equations -/
-
-def pointMatrixPolynomial (y : ParameterIndex → S) (i j : Fin 3) :
-    MvPolynomial (Fin 5) S :=
-  incidenceMatrix (57 : S) (pointMatrix y) i j
-
-theorem pointMatrixPolynomial_eq (y : ParameterIndex → S) (i j : Fin 3) :
-    pointMatrixPolynomial y i j =
-      map (pointMap y) (CycleQ2IncidenceBasepointOpen.familyMatrix i j) :=
-  (congrArg (fun M => M i j) (pointMap_familyMatrix y)).symm
 
 theorem pointMatrixPolynomial_homogeneous (y : ParameterIndex → S) (i j : Fin 3) :
     pointMatrixPolynomial y i j ∈ PolynomialGrade S 14 :=

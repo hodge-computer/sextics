@@ -462,7 +462,7 @@ theorem normalizationSectionClass_ne_zero (r : ℂ) (hr : r ≠ 0)
   intro h
   apply normalizationCechClass_ne_zero r hr hcube
   apply (scalarCechSectionsEquiv r 0).injective
-  simpa only [normalizationSectionClass, map_zero] using h
+  exact h.trans (scalarCechSectionsEquiv r 0).map_zero.symm
 
 def ambientPairingSectionClass (r : ℂ) (hr : r ≠ 0) (v : Fin 9 → ℂ) :
     SectionCech r 0 :=
@@ -483,7 +483,7 @@ theorem ambientPairingSectionClass_ne_zero (r : ℂ) (hr : r ≠ 0)
   intro h
   apply pairedScalarClass_ne_zero r 0 hr v hv
   apply (scalarCechSectionsEquiv r 0).injective
-  simpa only [ambientPairingSectionClass, ambientPairing_coe, map_zero] using h
+  simpa only [ambientPairingSectionClass, ambientPairing_coe, (scalarCechSectionsEquiv r 0).map_zero] using h
 
 theorem selectedAmbientSectionClass_ne_zero (r : ℂ) (hr : r ≠ 0) :
     ambientPairingSectionClass r hr selectedTangent ≠ 0 := by

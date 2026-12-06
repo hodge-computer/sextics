@@ -65,9 +65,13 @@ private def homEval (V : Over U) (x : (ChartDifferentialModule f).val.obj (op V)
 
 private theorem reconstructTerm_eval (V : Over U) (x : (ChartDifferentialModule f).val.obj (op V)) (i : Fin n) :
     homEval f V x (reconstructTerm e f h b i) =
-      ((coordinate e f h b i).val.app (op V) x : Γ(X,V.left)) • lift e f h V (b i) := by
+      (show Γ(X,V.left) from (coordinate e f h b i).val.app (op V) x) •
+        (show (ChartDifferentialModule f).val.obj (op V) from lift e f h V (b i)) := by
   change (unitMapFromChart (ChartDifferentialModule f) (lift e f h (chartTop U) (b i))).val.app (op V) ((coordinate e f h b i).val.app (op V) x) = _
-  rw [unitMapFromChart_apply, lift_restrict]
+  rw [unitMapFromChart_apply]
+  exact congrArg (fun z : (ChartDifferentialModule f).val.obj (op V) =>
+    (show Γ(X,V.left) from (coordinate e f h b i).val.app (op V) x) • z)
+    (lift_restrict e f h (toChartTop V) (b i))
 
 private theorem reconstruction : ∑ i : Fin n, reconstructTerm e f h b i = 𝟙 (ChartDifferentialModule f) := by
   apply restrictedLift_unique X.sheaf (schemeCoefficient f) U

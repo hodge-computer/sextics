@@ -1,3 +1,4 @@
+import Proposal.GeometricCylinderPairVelocity
 import Proposal.GeometricLiteralAbelJacobiQPairReduction
 import Proposal.GeometricLiteralThreefoldMixedLiftChange
 import Proposal.GeometricLiteralThreefoldMovingVolume
@@ -73,43 +74,9 @@ private abbrev locB := IsScalarTower.toAlgHom ℂ (b t i) (bp t i k)
 private abbrev closedPoint := pairMap i k (toCurve t i)
 private abbrev thickPoint := pairMap i k (movingMap t i)
 
-local instance reductionPairAlgebra : Algebra (bp t i k) (ap t i k) := (reduce t i k).toRingHom.toAlgebra
-local instance reductionPairTower : IsScalarTower ℂ (bp t i k) (ap t i k) := IsScalarTower.of_algHom (reduce t i k)
-private abbrev baseReduction := (locA t i k).comp (IsScalarTower.toAlgHom ℂ (b t i) (a t i))
-local instance baseAlgebra : Algebra (b t i) (ap t i k) := (baseReduction t i k).toRingHom.toAlgebra
-local instance baseTower : IsScalarTower ℂ (b t i) (ap t i k) := IsScalarTower.of_algHom (baseReduction t i k)
-local instance baseATower : IsScalarTower (b t i) (a t i) (ap t i k) := IsScalarTower.of_algebraMap_eq' rfl
-local instance baseBTower : IsScalarTower (b t i) (bp t i k) (ap t i k) :=
-  IsScalarTower.of_algebraMap_eq fun r => (reduce_localize t i k r).symm
-
-local instance ambientThickAlgebra : Algebra (u i k) (bp t i k) := (thickPoint t i k).toRingHom.toAlgebra
-local instance ambientThickTower : IsScalarTower ℂ (u i k) (bp t i k) := IsScalarTower.of_algHom (thickPoint t i k)
-local instance ambientClosedAlgebra : Algebra (u i k) (ap t i k) := (closedPoint t i k).toRingHom.toAlgebra
-local instance ambientClosedTower : IsScalarTower ℂ (u i k) (ap t i k) := IsScalarTower.of_algHom (closedPoint t i k)
-local instance ambientPairTower : IsScalarTower (u i k) (bp t i k) (ap t i k) :=
-  IsScalarTower.of_algebraMap_eq fun r => (AlgHom.congr_fun (reduce_pairMap t i k) r).symm
-
-private def localizedValues (v : Derivation ℂ (b t i) (a t i)) : Derivation ℂ (b t i) (ap t i k) :=
-  ((Algebra.linearMap (a t i) (ap t i k)).restrictScalars (b t i)).compDer v
-
-/-- The affine velocity has a unique extension to the actual moving pair. -/
-theorem existsUnique_pair_velocity (v : Derivation ℂ (b t i) (a t i)) :
-    ∃! w : Derivation ℂ (bp t i k) (ap t i k), ∀ r : b t i, w (locB t i k r) = locA t i k (v r) := by
-  obtain ⟨w,hw,uniq⟩ := existsUnique_localized_vector (U := bp t i k)
-    (Submonoid.powers (movingMap t i (ratio i k))) (localizedValues t i k v)
-  refine ⟨w,fun r => congrArg (fun d : Derivation ℂ (b t i) (ap t i k) => d r) hw,fun z hz => uniq z ?_⟩
-  ext r
-  exact hz r
-
-/-- The induced ambient vector on the pair recovers the original normal on
-all functions of the source chart, including the transverse cubic. -/
-theorem pair_velocity_source (v : Derivation ℂ (b t i) (a t i))
-    (w : Derivation ℂ (bp t i k) (ap t i k))
-    (hw : ∀ r : b t i, w (locB t i k r) = locA t i k (v r)) (r : T i) :
-    (w.compAlgebraMap (u i k)) (sourceMap i k r) = locA t i k (v (toFamily t i r)) := by
-  change w (pairMap i k (movingMap t i) (sourceMap i k r)) = _
-  rw [pairMap_source]
-  exact hw _
+attribute [local instance] reductionPairAlgebra reductionPairTower baseAlgebra baseTower
+  baseATower baseBTower ambientThickAlgebra ambientThickTower ambientClosedAlgebra
+  ambientClosedTower ambientPairTower
 
 /-- Contracting the actual pullback on the moving pair is the mixed part
 with its true induced normal along the original ambient projective overlap. -/

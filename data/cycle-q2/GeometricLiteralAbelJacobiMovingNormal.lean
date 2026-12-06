@@ -124,13 +124,18 @@ def sexticEquation : curveIdeal t i := ⟨seedF i,
 
 theorem chartNormal_F [Module.Flat ℂ[ε] (B t i)] :
     chartNormal t i ((curveIdeal t i).toCotangent (sexticEquation t i)) = 0 := by
-  rw [chartNormal_lift t i (sexticEquation t i) 0 ((chartMap_F t i).trans (mul_zero _).symm), map_zero, map_zero]
+  rw [chartNormal_lift t i (sexticEquation t i) 0 ((chartMap_F t i).trans (mul_zero _).symm)]
+  exact (curveChartReductionEquiv t i).toRingHom.map_zero
 
 theorem chartNormal_H [Module.Flat ℂ[ε] (B t i)] :
     chartNormal t i ((curveIdeal t i).toCotangent (cubicEquation t i)) =
       -(seedChartMap t i (tangentL i)) := by
   rw [chartNormal_lift t i (cubicEquation t i) (-(chartMap t i (tangentL i)))
-    ((chartMap_H t i).trans (mul_neg _ _).symm), map_neg, map_neg, chartMap_reduction]
+    ((chartMap_H t i).trans (mul_neg _ _).symm)]
+  let ρ := (curveChartReductionEquiv t i).toRingHom.comp (Ideal.Quotient.mk _)
+  change ρ (-(chartMap t i (tangentL i))) = -(seedChartMap t i (tangentL i))
+  rw [ρ.map_neg (chartMap t i (tangentL i))]
+  exact congrArg (fun a : A t i => -a) (chartMap_reduction t i (tangentL i))
 
 open AlgebraicGeometry CycleQ2FirstOrderCurve CycleQ2FirstOrderCurveCharts
   CycleQ2SpecializedProjectiveCurve CycleQ2FirstOrderCurveSeedFiber

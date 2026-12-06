@@ -106,6 +106,7 @@ theorem chartVolume_on_patch (i j : Fin 4) :
 namespace Relative
 
 open MvPolynomial CycleQ2LiteralThreefoldChartLift
+open CycleQ2LiteralThreefoldChartLift.RelativeLift (Index)
 open CycleQ2LiteralThreefoldChartLift.RelativeTaylor
 
 variable {R : Type} [CommRing R] [Algebra ℂ R]
@@ -164,6 +165,7 @@ namespace Relative
 
 open MvPolynomial
 open CycleQ2LiteralThreefoldChartLift
+open CycleQ2LiteralThreefoldChartLift.RelativeLift (Index)
 open CycleQ2LiteralThreefoldChartLift.RelativeTaylor
 open CycleQ2LiteralThreefoldResidueMinors (coordIndex signedOmitted signedOmitted_cross)
 variable {R : Type} [CommRing R] [Algebra ℂ R]
@@ -212,6 +214,7 @@ end Relative
 namespace Relative
 
 open MvPolynomial CycleQ2LiteralThreefoldChartLift
+open CycleQ2LiteralThreefoldChartLift.RelativeLift (Index)
 open CycleQ2LiteralThreefoldChartLift.RelativeTaylor
 open CycleQ2LiteralThreefoldResidueMinors (coordIndex signedOmitted)
 variable {R : Type} [CommRing R] [Algebra ℂ R]

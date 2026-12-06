@@ -154,7 +154,9 @@ theorem firstOrderCurveToBase_flat_of_affineCharts
   change AlgebraicGeometry.Flat (firstOrderChartToCurve t j ≫ firstOrderCurveToBase t)
   rw [firstOrderChartToCurve_overBase]
   apply (HasRingHomProperty.Spec_iff (P := @AlgebraicGeometry.Flat)).mpr
-  exact RingHom.flat_algebraMap_iff.mpr (hflat j)
+  change (algebraMap (DualNumber ℂ) (FirstOrderCurveChart t j)).Flat
+  exact (RingHom.flat_algebraMap_iff (R := DualNumber ℂ)
+    (S := FirstOrderCurveChart t j)).mpr (hflat j)
 
 end CycleQ2FirstOrderCurveCharts
 

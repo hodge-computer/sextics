@@ -368,7 +368,7 @@ private theorem dualCoefficient_action (z : ℂ) (hz : z^3 = 1) :
   apply RingHom.ext
   intro b
   change φ (dualCoefficient b) = dualCoefficient (dualAction z b)
-  rw [dualCoefficient_apply, dualCoefficient_apply, map_add, map_mul, he, hc, hc]
+  rw [dualCoefficient_apply, dualCoefficient_apply, φ.map_add, φ.map_mul, he, hc, hc]
   change _ = algebraMap ℂ (deformationGrade 0) b.fst +
     zeroEpsilon * algebraMap ℂ (deformationGrade 0) (z^2 * b.snd)
   rw [map_mul]

@@ -41,19 +41,8 @@ variable (y : ParameterIndex → ℂ) (t : Fin 3 → ℂ)
 
 local instance nativePointSurfaceCommRing : CommRing (PointSurface y) := inferInstance
 
-abbrev SpecializedCurveRing := PointSurface y ⧸ specializedSectionIdeal y t
-
 local instance nativeSpecializedCurveCommRing : CommRing (SpecializedCurveRing y t) :=
   inferInstance
-
-abbrev specializedCurveGrade (d : ℕ) : Submodule ℂ (SpecializedCurveRing y t) :=
-  CycleQ2GeometricProjectiveCurve.HomogeneousQuotient.grade
-    (surfaceGrade y) (specializedSectionIdeal y t) d
-
-instance specializedCurveGradedRing : GradedRing (specializedCurveGrade y t) :=
-  CycleQ2GeometricProjectiveCurve.HomogeneousQuotient.gradedRing
-    (surfaceGrade y) (specializedSectionIdeal y t)
-    (specializedSectionIdeal_homogeneous y t)
 
 def specializedCurveRingMap : surfaceGrade y →+*ᵍ specializedCurveGrade y t :=
   CycleQ2GeometricProjectiveCurve.HomogeneousQuotient.quotientMap
@@ -74,9 +63,6 @@ theorem irrelevant_le_map_specializedCurveRingMap :
       (HomogeneousIdeal.irrelevant (surfaceGrade y)).map (specializedCurveRingMap y t) :=
   CycleQ2GeometricProjectiveCurve.HomogeneousQuotient.irrelevant_le_map_quotientMap
     (surfaceGrade y) (specializedSectionIdeal y t)
-
-/-- The actual projective zero locus in the original surface. -/
-def specializedCurve : Scheme := Proj (specializedCurveGrade y t)
 
 def specializedCurveToSurface : specializedCurve y t ⟶ surface y :=
   Proj.map (specializedCurveRingMap y t) (irrelevant_le_map_specializedCurveRingMap y t)

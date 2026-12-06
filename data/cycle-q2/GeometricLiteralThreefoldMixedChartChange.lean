@@ -1,3 +1,4 @@
+import Proposal.GeometricCylinderPairVelocity
 import Proposal.GeometricLiteralThreefoldNativeMixedEdge
 import Mathlib.RingTheory.Etale.Kaehler
 
@@ -37,32 +38,6 @@ variable {R U C : Type} [CommRing R] [CommRing U] [CommRing C]
 
 private abbrev inclusion (R U : Type) [CommRing R] [CommRing U] [Algebra ℂ R] [Algebra ℂ U]
     [Algebra R U] [IsScalarTower ℂ R U] := IsScalarTower.toAlgHom ℂ R U
-
-/-- Scalar-valued derivations with values on any further curve ring extend
-uniquely across a localization of the ambient coordinate ring. -/
-theorem existsUnique_localized_vector (m : Submonoid R) [IsLocalization m U] (v : Derivation ℂ R C) :
-    ∃! u : Derivation ℂ U C, u.compAlgebraMap R = v := by
-  let := Algebra.FormallyEtale.of_isLocalization (Rₘ := U) m
-  let l := (v.liftKaehlerDifferential.liftBaseChange U).comp
-    (KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale ℂ R U).symm.toLinearMap
-  let u := l.compDer (KaehlerDifferential.D ℂ U)
-  have hu : u.compAlgebraMap R = v := by
-    ext r
-    change v.liftKaehlerDifferential.liftBaseChange U
-      ((KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale ℂ R U).symm
-        (KaehlerDifferential.D ℂ U (algebraMap R U r))) = v r
-    rw [KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale_symm_D_algebraMap,
-      LinearMap.liftBaseChange_tmul, one_smul, Derivation.liftKaehlerDifferential_comp_D]
-  refine ⟨u, hu, fun u' hu' => ?_⟩
-  have he : u'.liftKaehlerDifferential = u.liftKaehlerDifferential := by
-    apply LinearMap.ext_on_range (KaehlerDifferential.span_range_map_derivation_of_isLocalization ℂ R U m)
-    intro r
-    change u'.liftKaehlerDifferential (KaehlerDifferential.map ℂ ℂ R U (KaehlerDifferential.D ℂ R r)) =
-      u.liftKaehlerDifferential (KaehlerDifferential.map ℂ ℂ R U (KaehlerDifferential.D ℂ R r))
-    rw [KaehlerDifferential.map_D, Derivation.liftKaehlerDifferential_comp_D,
-      Derivation.liftKaehlerDifferential_comp_D]
-    exact congrArg (fun d : Derivation ℂ R C => d r) (hu'.trans hu.symm)
-  exact (KaehlerDifferential.linearMapEquivDerivation ℂ U (M := C)).symm.injective he
 
 private theorem evaluate_pullback {n : ℕ} (d : Fin n → Derivation ℂ U C) (ω : Forms R n) :
     evaluate d (exteriorDifferentialMap (inclusion R U) n ω) =

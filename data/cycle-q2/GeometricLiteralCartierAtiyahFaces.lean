@@ -194,7 +194,9 @@ theorem sourceDefect013_binding :
   unfold sourceDefect
   rw [cartierUnitDefect_second, map_mul, map_mul, map_neg]
   rw [reduced_factor_inverse_binding _ _ _ _ 3 1 (by simp) rfl,
-    reduced_factor_inverse_binding _ _ _ _ 1 3 (by simp) rfl]
+    reduced_factor_inverse_binding _ _ _ _ 1 3 (by simp) (by
+      simp only [factorPolynomial, coverPolynomial, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons])]
   rw [perturbationSection_binding, boundary013_formula]
   simp only [mul_zero, zero_sub, map_neg]
   ring

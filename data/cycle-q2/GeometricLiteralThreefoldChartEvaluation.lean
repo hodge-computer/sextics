@@ -1,3 +1,4 @@
+import Proposal.GeometricFixedTestEdge
 import Proposal.GeometricLiteralThreefoldResidueGluing
 import Proposal.GeometricLiteralThreefoldLiftTransition
 import Proposal.GeometricTangentPointDifferential
@@ -31,11 +32,6 @@ attribute [local instance] fixedAmbientAlgebra fixedAmbientTower sourceFixedAlge
 
 variable {R S S' : Type} [CommRing R] [CommRing S] [CommRing S']
   [Algebra ℂ R] [Algebra ℂ S] [Algebra ℂ S']
-
-/-- The two-form obtained from the actual chart volume and the given tangent point. -/
-def evaluate (i : Fin 4) (f : T i →ₐ[ℂ] S) (v : T i →ₐ[ℂ] Jet S)
-    (hv : ∀ r, (v r).fst = f r) : Forms S 2 :=
-  along 2 f (covector f v hv) ((-1 : T i)^i.val • chartVolume i)
 
 theorem evaluate_precomp (i : Fin 4) (a : T i →ₐ[ℂ] R)
     (f : R →ₐ[ℂ] S) (v : R →ₐ[ℂ] Jet S) (hv : ∀ r, (v r).fst = f r) :

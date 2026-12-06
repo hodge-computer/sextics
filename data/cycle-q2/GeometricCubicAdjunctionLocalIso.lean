@@ -70,32 +70,34 @@ def secondDifferentialEquiv (W : Curve.Opens) (hW : W ≤ secondProjectivePatch 
 theorem firstDifferentialEquiv_apply (W : Curve.Opens)
     (hW : W ≤ firstProjectivePatch 57 1) (a : Γ(Curve, W)) :
     firstDifferentialEquiv W hW a =
-      a • Differentials.val.map (homOfLE hW).op
+      a • (show Differentials.val.obj (op W) from Differentials.val.map (homOfLE hW).op
         (firstDenominatorFrame 57 1 first_chart_jacobianIdeal_eq_top
-          second_chart_jacobianIdeal_eq_top) := by
+          second_chart_jacobianIdeal_eq_top)) := by
   change incidenceCanonicalSheafIso.hom.val.app (op W)
     ((firstModelFrame.app W hW).symm a) = _
   rw [show incidenceCanonicalSheafIso.hom =
       canonicalSheafMap 57 1 (by norm_num) first_chart_jacobianIdeal_eq_top
         second_chart_jacobianIdeal_eq_top from rfl,
     canonicalSheafMap_first_local]
-  change (firstModelFrame.app W hW ((firstModelFrame.app W hW).symm a)) • _ = _
+  change (show Γ(Curve,W) from firstModelFrame.app W hW ((firstModelFrame.app W hW).symm a)) • (show Differentials.val.obj (op W) from _) = _
   rw [LinearEquiv.apply_symm_apply]
+  rfl
 
 theorem secondDifferentialEquiv_apply (W : Curve.Opens)
     (hW : W ≤ secondProjectivePatch 57 1) (a : Γ(Curve, W)) :
     secondDifferentialEquiv W hW a =
-      a • Differentials.val.map (homOfLE hW).op
+      a • (show Differentials.val.obj (op W) from Differentials.val.map (homOfLE hW).op
         (secondDenominatorFrame 57 1 first_chart_jacobianIdeal_eq_top
-          second_chart_jacobianIdeal_eq_top) := by
+          second_chart_jacobianIdeal_eq_top)) := by
   change incidenceCanonicalSheafIso.hom.val.app (op W)
     ((secondModelFrame.app W hW).symm a) = _
   rw [show incidenceCanonicalSheafIso.hom =
       canonicalSheafMap 57 1 (by norm_num) first_chart_jacobianIdeal_eq_top
         second_chart_jacobianIdeal_eq_top from rfl,
     canonicalSheafMap_second_local]
-  change (secondModelFrame.app W hW ((secondModelFrame.app W hW).symm a)) • _ = _
+  change (show Γ(Curve,W) from secondModelFrame.app W hW ((secondModelFrame.app W hW).symm a)) • (show Differentials.val.obj (op W) from _) = _
   rw [LinearEquiv.apply_symm_apply]
+  rfl
 
 private def firstCanonicalGenerator :
     Differentials.val.obj (op (firstProjectivePatch 57 1)) :=

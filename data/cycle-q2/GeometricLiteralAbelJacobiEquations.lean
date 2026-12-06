@@ -1,5 +1,6 @@
+import Proposal.GeometricMarkedTestWeights
 import Proposal.GeometricFirstOrderChartReduction
-import Proposal.GeometricIncidenceFirstOrderCanonicalH2
+import Proposal.GeometricFirstOrderWeightedCubic
 
 /-!
 # The fixed sextic and the moving cubic on the infinitesimal curve
@@ -39,7 +40,6 @@ attribute [local instance] CycleQ2IncidenceSeedFiber.seedAlgebra
 
 private abbrev seed := seedPoint (57 : ℂ) Complex.I
 
-def seedF (i : Fin 4) := dehomogenize i (pointEquationF seed)
 def seedH (i : Fin 4) := dehomogenize i (pointEquationH seed)
 def tangentL (i : Fin 4) := dehomogenize i firstOrderWeightedCubic.val
 
@@ -132,6 +132,9 @@ theorem chartMap_F : chartMap t i (seedF i) = 0 := by
   rw [← dualEval_parameter, map_dehomogenize, sextic_coefficients, ← map_dehomogenize,
     dualEval_constant] at h
   exact h
+
+local instance chartRing : CommRing (FirstOrderCurveChart t i) := inferInstance
+local instance chartSemiring : Semiring (FirstOrderCurveChart t i) := (chartRing t i).toSemiring
 
 theorem chartMap_H : chartMap t i (seedH i) =
     -(algebraMap ℂ[ε] (FirstOrderCurveChart t i) ε * chartMap t i (tangentL i)) := by

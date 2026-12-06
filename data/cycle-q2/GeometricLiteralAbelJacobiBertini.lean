@@ -140,6 +140,7 @@ open Cardinal
 /-- A single vector of three coefficients can be chosen algebraically
 independent over the rationals. -/
 theorem exists_complex_three_independent : ∃ t : Fin 3 → ℂ, AlgebraicIndependent ℚ t := by
+  letI : FaithfulSMul ℚ ℂ := (faithfulSMul_iff_algebraMap_injective ℚ ℂ).2 (algebraMap ℚ ℂ).injective
   obtain ⟨s, hs⟩ := exists_isTranscendenceBasis ℚ ℂ
   have hℂ : ℵ₀ < #ℂ := by simpa only [Cardinal.mk_complex] using Cardinal.aleph0_lt_continuum
   have hcard := IsAlgClosed.cardinal_eq_cardinal_transcendence_basis_of_aleph0_lt'

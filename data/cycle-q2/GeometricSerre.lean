@@ -4,8 +4,7 @@ import Proposal.SeedNormalConnectingClass
 /-!
 # Graded normal pairing in the actual seed Cech quotient
 
-Source-only continuation of Part II.2--3 of the written proof. This file has
-not been elaborated or compiled.
+This is the normal pairing in Part II.2–3 of the written proof.
 
 The degree-nine Koszul boundary already lands in the quotient by all actual
 localization coboundaries. Here it is proved to be a linear equivalence onto
@@ -28,6 +27,7 @@ surjectivity, and duality; those geometric constructions remain outstanding.
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 -- These explicit dependent submodule maps need more elaboration steps.
 set_option maxHeartbeats 1000000
 
@@ -157,6 +157,17 @@ theorem cechTrace_unique (r : ℂ) (hr : r ≠ 0) (hcube : r ^ 3 = 2)
 abbrev Cubics := homogeneousSubmodule (Fin 4) ℂ 3
 abbrev Sextics := homogeneousSubmodule (Fin 4) ℂ 6
 
+local instance normalAdd (r : ℂ) : Add (NormalCech r 0) :=
+  (inferInstance : AddCommGroup (NormalCech r 0)).toAdd
+
+local instance normalComplexModule (r : ℂ) : Module ℂ (NormalCech r 0) :=
+  Module.compHom _ (algebraMap ℂ P)
+
+local instance normalComplexSMul (r : ℂ) : SMul ℂ (NormalCech r 0) := (normalComplexModule r).toSMul
+
+local instance normalComplexTower (r : ℂ) : IsScalarTower ℂ P (NormalCech r 0) :=
+  IsScalarTower.of_compHom ℂ P (NormalCech r 0)
+
 /-- The already constructed normal-kernel trivialization, with scalars
 restricted to the ground field. -/
 def normalCoordinates (r : ℂ) : NormalCech r 0 ≃ₗ[ℂ] ScalarCech r 0 :=
@@ -179,7 +190,7 @@ def normalSixBoundary (r : ℂ) : Sextics →ₗ[ℂ] NormalCech r 0 :=
 
 /-- This subspace uses equality of genuine normal Cech classes; it does not
 quotient by a chosen finite list of polynomial relations. -/
-def normalSixImage (r : ℂ) : Submodule ℂ (NormalCech r 0) :=
+abbrev normalSixImage (r : ℂ) : Submodule ℂ (NormalCech r 0) :=
   LinearMap.range (normalSixBoundary r)
 
 def normalNumeratorClass (r : ℂ) (p : Sextics) : normalSixImage r :=
@@ -194,10 +205,10 @@ theorem normalSixBoundary_eq_connecting (r : ℂ) (p : Sextics) :
 
 private theorem cubicNormalClass_mem (r : ℂ) (hr : r ≠ 0)
     (s : Cubics) (n : normalSixImage r) :
-    polynomialLift (s : Poly) • normalCoordinates r (n : NormalCech r 0) ∈
+    polynomialLift (s : Poly) • normalCoordinates r n.val ∈
       canonicalImage r hr := by
   obtain ⟨p, hp⟩ := n.property
-  change normalSixBoundary r p = (n : NormalCech r 0) at hp
+  change normalSixBoundary r p = n.val at hp
   rw [← hp, normalSixBoundary_coordinates]
   have hmul : polynomialLift (s : Poly) •
         simplePoleClass r 0 (polynomialLift (p : Poly)) =
@@ -216,19 +227,19 @@ def cubicNormalClass (r : ℂ) (hr : r ≠ 0) :
     Cubics →ₗ[ℂ] normalSixImage r →ₗ[ℂ] canonicalImage r hr where
   toFun s :=
     { toFun n := ⟨polynomialLift (s : Poly) •
-          normalCoordinates r (n : NormalCech r 0), cubicNormalClass_mem r hr s n⟩
+          normalCoordinates r n.val, cubicNormalClass_mem r hr s n⟩
       map_add' n m := by
         apply Subtype.ext
         change polynomialLift (s : Poly) •
-            normalCoordinates r ((n : NormalCech r 0) + (m : NormalCech r 0)) =
-          polynomialLift (s : Poly) • normalCoordinates r (n : NormalCech r 0) +
-            polynomialLift (s : Poly) • normalCoordinates r (m : NormalCech r 0)
+            normalCoordinates r (n.val + m.val) =
+          polynomialLift (s : Poly) • normalCoordinates r n.val +
+            polynomialLift (s : Poly) • normalCoordinates r m.val
         rw [(normalCoordinates r).map_add, smul_add]
       map_smul' c n := by
         apply Subtype.ext
         change polynomialLift (s : Poly) •
-            normalCoordinates r (c • (n : NormalCech r 0)) =
-          c • (polynomialLift (s : Poly) • normalCoordinates r (n : NormalCech r 0))
+            normalCoordinates r (c • n.val) =
+          c • (polynomialLift (s : Poly) • normalCoordinates r n.val)
         rw [(normalCoordinates r).map_smul]
         exact smul_comm _ _ _ }
   map_add' s t := by
@@ -236,9 +247,9 @@ def cubicNormalClass (r : ℂ) (hr : r ≠ 0) :
     intro n
     apply Subtype.ext
     change polynomialLift ((s : Poly) + (t : Poly)) •
-        normalCoordinates r (n : NormalCech r 0) =
-      polynomialLift (s : Poly) • normalCoordinates r (n : NormalCech r 0) +
-        polynomialLift (t : Poly) • normalCoordinates r (n : NormalCech r 0)
+        normalCoordinates r n.val =
+      polynomialLift (s : Poly) • normalCoordinates r n.val +
+        polynomialLift (t : Poly) • normalCoordinates r n.val
     have hadd : polynomialLift ((s : Poly) + (t : Poly)) =
         polynomialLift (s : Poly) + polynomialLift (t : Poly) :=
       map_add polynomialLift _ _
@@ -248,8 +259,8 @@ def cubicNormalClass (r : ℂ) (hr : r ≠ 0) :
     intro n
     apply Subtype.ext
     change polynomialLift (c • (s : Poly)) •
-        normalCoordinates r (n : NormalCech r 0) =
-      c • (polynomialLift (s : Poly) • normalCoordinates r (n : NormalCech r 0))
+        normalCoordinates r n.val =
+      c • (polynomialLift (s : Poly) • normalCoordinates r n.val)
     rw [map_smul, smul_assoc]
 
 @[simp] theorem cubicNormalClass_numerator_coe (r : ℂ) (hr : r ≠ 0)
@@ -303,7 +314,7 @@ def connectingInImage (r : ℂ) (A L : P)
 
 @[simp] theorem connectingInImage_coe (r : ℂ) (A L : P)
     (hdegree : (substitute (originalK * L - A)).IsHomogeneous 6) :
-    (connectingInImage r A L hdegree : NormalCech r 0) =
+    (connectingInImage r A L hdegree).val =
       connectingClass r 0 A L := by
   apply (normalCechEquivalence r 0).injective
   change normalCoordinates r
@@ -340,7 +351,7 @@ def ambientNormalClass (r : ℂ) : normalSixImage r :=
   connectingInImage r derivativeA 0 ambientNumerator_homogeneous
 
 @[simp] theorem ambientNormalClass_coe (r : ℂ) :
-    (ambientNormalClass r : NormalCech r 0) =
+    (ambientNormalClass r).val =
       connectingClass r 0 derivativeA 0 :=
   connectingInImage_coe r derivativeA 0 ambientNumerator_homogeneous
 

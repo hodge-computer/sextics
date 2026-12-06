@@ -45,7 +45,7 @@ theorem pderiv_homogeneous {p : MvPolynomial (Fin 5) S} {n : ℕ}
     (pderiv j p).IsWeightedHomogeneous geometricWeight (n - geometricWeight j) := by
   intro e he
   rw [MvPolynomial.coeff_pderiv] at he
-  have hc : coeff (e + Finsupp.single j 1) p ≠ 0 := by
+  have hc : p.coeff (e + Finsupp.single j 1) ≠ 0 := by
     intro hz
     exact he (by rw [hz, zero_mul])
   have hd := hp hc

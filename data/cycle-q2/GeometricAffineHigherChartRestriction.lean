@@ -233,7 +233,6 @@ theorem locally_zero (A : Type) [CommRing A] (F : AffSheaf A)
     erw [restrict_boundary (A := A) (presentation_shortExact F)
       (U := PrimeSpectrum.basicOpen a) le_top (n+1) y,
       hu a ha, Ext.zero_comp]
-    rfl
 
 end CycleQ2AffineCohomologyLocalVanishing
 end
@@ -302,7 +301,6 @@ private lemma restrict_toOpen {U V : Opens (PrimeSpectrum A)} (i : U ⟶ V) (x :
 private lemma downward {U V : Opens (PrimeSpectrum A)} (h : U ≤ V) (x : H A (n + 1) ⊤)
     (hv : toOpen A n V x = 0) : toOpen A n U x = 0 := by
   erw [← restrict_toOpen A n (homOfLE h), hv, map_zero]
-  rfl
 
 private lemma sup_vanish
     (prev : ∀ (B : Type) [CommRing B], Subsingleton ((additiveStructureSheaf B).H n))
@@ -332,7 +330,7 @@ private lemma sup_vanish
       (R := CommRingCat.of A) (f * g)).isoSpec
     exact frame_subsingleton (B := R) e F (Iso.refl _) n (prev R)
   have hb0 : b = 0 := hprev.elim _ _
-  exact hb.symm.trans (by rw [hb0, map_zero]; rfl)
+  exact hb.symm.trans (by rw [hb0, map_zero])
 
 private def vanishingIdeal
     (prev : ∀ (B : Type) [CommRing B], Subsingleton ((additiveStructureSheaf B).H n))

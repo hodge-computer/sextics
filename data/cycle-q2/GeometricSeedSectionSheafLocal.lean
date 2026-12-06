@@ -35,25 +35,6 @@ section Restrictions
 
 variable {X : Scheme.{0}}
 
-def moduleRes (M : X.Modules) {V W : X.Opens} (h : W ≤ V) :
-    Γ(M, V) →+ Γ(M, W) := (M.presheaf.map (homOfLE h).op).hom
-
-theorem moduleRes_comp (M : X.Modules) {U V W : X.Opens}
-    (hVU : V ≤ U) (hWV : W ≤ V) (s : Γ(M, U)) :
-    moduleRes M hWV (moduleRes M hVU s) = moduleRes M (hWV.trans hVU) s := by
-  change (M.presheaf.map (homOfLE hVU).op ≫ M.presheaf.map (homOfLE hWV).op) s = _
-  rw [← Functor.map_comp] <;> rfl
-
-@[simp] theorem moduleRes_refl (M : X.Modules) (V : X.Opens) (s : Γ(M, V)) :
-    moduleRes M (le_refl V) s = s := by
-  change M.presheaf.map (𝟙 (op V)) s = s
-  simp only [M.presheaf.map_id, ConcreteCategory.id_apply]
-
-theorem moduleRes_app {M N : X.Modules} (f : M ⟶ N)
-    {V W : X.Opens} (h : W ≤ V) (s : Γ(M, V)) :
-    moduleRes N h (f.app V s) = f.app W (moduleRes M h s) :=
-  (ConcreteCategory.congr_hom (f.mapPresheaf.naturality (homOfLE h).op) s).symm
-
 theorem open_preimage_inf_self (U V : X.Opens) :
     U.ι ⁻¹ᵁ (V ⊓ U) = U.ι ⁻¹ᵁ V := by
   ext x

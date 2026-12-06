@@ -110,7 +110,11 @@ theorem exists_chart_velocity [Module.Flat ℂ[ε] (Chart t i)]
     Algebra.FormallySmooth.of_equiv (chartFibreEquiv t i).symm
   refine ⟨velocity (k := ℂ) (Chart t i), velocity_epsilon _, ?_, ?_⟩
   · rw [chartMap_F, map_zero]
-  · rw [chartMap_H, map_neg, velocity_epsilon_mul, map_neg, chartMap_reduction]
+  · rw [chartMap_H, map_neg, velocity_epsilon_mul]
+    let e := (curveChartReductionEquiv t i).toRingHom
+    change e (-(Ideal.Quotient.mk _ (chartMap t i (tangentL i)))) = _
+    rw [e.map_neg _]
+    exact congrArg (fun a : Seed t i => -a) (chartMap_reduction t i (tangentL i))
 
 end Original
 

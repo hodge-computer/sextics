@@ -1,3 +1,4 @@
+import Proposal.GeometricIncidenceAffineCurveAlgebra
 import HodgeComputer.Constructions.HoldoutCover.FiniteDifferentials
 import Proposal.GeometricSeedCubicGradient
 import Proposal.IncidenceBasepointCharts
@@ -268,8 +269,6 @@ open MvPolynomial CycleQ2IncidenceNormalForm CycleQ2IncidenceMonomials
 
 variable {S : Type*} [CommRing S]
 
-def pointMatrix (y : ParameterIndex → S) : Fin 3 → Fin 3 → StandardIndex 14 → S :=
-  fun i j q => y (Sum.inr (Sum.inr ((i,j),q)))
 
 theorem coefficientPoint_components (y : ParameterIndex → S) :
     coefficientPoint (pointCubic y) (pointSextic y) (pointMatrix y)=y := by
@@ -532,16 +531,6 @@ open MvPolynomial Matrix CycleQ2IncidenceNormalForm CycleQ2IncidenceMonomials
 
 variable {S : Type} [CommRing S] [Algebra ℂ S]
 
-theorem pointMap_familyMatrix (y : ParameterIndex → S) :
-    familyMatrix.map (MvPolynomial.map (pointMap y))=
-      incidenceMatrix (57:S) (pointMatrix y) := by
-  rw [familyMatrix]
-  change (MvPolynomial.map (pointMap y)).mapMatrix
-    (incidenceMatrix 57 rawMatrixCoefficient)=_
-  rw [map_incidenceMatrix]
-  simp only [map_ofNat,pointMap,rawMatrixCoefficient,AlgHom.toRingHom_eq_coe,
-    RingHom.coe_coe,aeval_X]
-  rfl
 
 theorem point_leading_units (y : ParameterIndex → S)
     (hu : IsUnit (aeval y (leadingProduct ℂ))) :

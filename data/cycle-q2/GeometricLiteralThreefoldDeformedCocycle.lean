@@ -1,3 +1,4 @@
+import Proposal.GeometricMarkedMovingTest
 import Proposal.GeometricLiteralThreefoldDeformedFrame
 import Proposal.GeometricLiteralThreefoldDeformedTransition
 import Proposal.GeometricLiteralThreefoldCartanEdge
@@ -90,18 +91,6 @@ open CycleQ2IncidenceEtaleParameter CycleQ2IncidenceSeedFiber
 open CycleQ2LiteralThreefoldChartVolume.Relative (baseChangeWithD)
 open MvPolynomial
 
-/-- The moving edge two-form on the common chart of the two lifts, written
-in the target coordinates using the tangent difference on that overlap. -/
-def familyEdge (i : Fin 4) (k : Fin 3) :
-    ⋀[MarkedDifference.Ring i k]^2 (KaehlerDifferential ParameterAlgebra (MarkedDifference.Ring i k)) :=
-  let j := targetIndex i k
-  let ρ := targetRestriction i k
-  let e := fun a : Fin 4 => KaehlerDifferential.D ParameterAlgebra (MarkedDifference.Ring i k)
-    (ρ (familyBasePoint j (X (coordIndex a))))
-  let v := fun a : Fin 4 => MarkedDifference.coefficient i k (X (coordIndex a))
-  (-1 : MarkedDifference.Ring i k)^j.val •
-    ∑ a, ρ (familyWeight j (coordIndex a)) • contractedOmitted e v a
-
 variable {U : Type} [CommRing U] [Algebra ℂ U]
 
 abbrev overlapDifferential (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[ℂ] U) :=
@@ -168,22 +157,7 @@ theorem rawChartToFamily_jet (i : Fin 4) (a : RelativeLift.Index) :
     ((rawChartToFamily i x.fst, rawChartToFamily i x.snd) : Jet (FamilyChart i)) = familyTaylor i (X a) :=
   RelativeTaylor.coeffChartTo_jet _ _ _ _ _ _ _ _
 
-/-- The same coordinate expression over the sextic coefficients. On this
-base the incidence time can contribute an ordinary differential. -/
-abbrev sexticOverlapAlgebra (i : Fin 4) (k : Fin 3) : Algebra SexticRing (MarkedDifference.Ring i k) :=
-  ((algebraMap ParameterAlgebra (MarkedDifference.Ring i k)).comp sexticToParameter).toAlgebra
-
 attribute [local instance] sexticOverlapAlgebra
-
-def sexticEdge (i : Fin 4) (k : Fin 3) :
-    ⋀[MarkedDifference.Ring i k]^2 (KaehlerDifferential SexticRing (MarkedDifference.Ring i k)) :=
-  let j := targetIndex i k
-  let ρ := targetRestriction i k
-  let e := fun a : Fin 4 => KaehlerDifferential.D SexticRing (MarkedDifference.Ring i k)
-    (ρ (familyBasePoint j (X (coordIndex a))))
-  let v := fun a : Fin 4 => MarkedDifference.coefficient i k (X (coordIndex a))
-  (-1 : MarkedDifference.Ring i k)^j.val •
-    ∑ a, ρ (familyWeight j (coordIndex a)) • contractedOmitted e v a
 
 /-- Passing to differentials relative to the whole incidence base
 recovers the edge of the previously constructed relative cocycle. -/

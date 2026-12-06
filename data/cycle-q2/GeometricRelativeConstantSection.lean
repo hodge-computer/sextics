@@ -1,3 +1,4 @@
+import Proposal.GeometricIncidenceAffineCurveAlgebra
 import Proposal.GeometricRegularSeedSection
 import Proposal.GeometricIncidenceChartSeedFiber
 
@@ -37,12 +38,6 @@ open CycleQ2IncidenceNormalForm CycleQ2IncidenceEquations
 variable {S : Type} [CommRing S] [Algebra ℂ S]
 
 local instance pointCommRing (y : ParameterIndex → S) : CommRing (PointSurface y) := inferInstance
-
-/-- The section coefficients are fixed complex numbers, while the
-original incidence point is allowed to vary over its coefficient ring. -/
-def relativeSectionPolynomial (y : ParameterIndex → S)
-    (t : Fin 3 → ℂ) (i : Fin 3) : MvPolynomial (Fin 5) S :=
-  ∑ j, C (algebraMap ℂ S (t j)) * pointMatrixPolynomial y i j
 
 theorem relativeSectionPolynomial_homogeneous (y : ParameterIndex → S)
     (t : Fin 3 → ℂ) (i : Fin 3) :

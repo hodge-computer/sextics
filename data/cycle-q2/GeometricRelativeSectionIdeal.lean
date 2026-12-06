@@ -73,8 +73,8 @@ theorem ordinaryRelativeIdeal_principal [Nontrivial S]
     (hu : IsUnit (aeval y (leadingProduct ℂ))) (p : CycleQ2SegreCech.Chart) :
     (relativeSectionIdeal y t).map
         (algebraMap (PointSurface y) (CoefficientPivot y p)) =
-      Ideal.span {algebraMap (PointSurface y) (CoefficientPivot y p)
-        (relativeEquation y t p.1)} := by
+      Ideal.span {(algebraMap (PointSurface y) (CoefficientPivot y p)
+        (relativeEquation y t p.1))} := by
   rw [relativeSectionIdeal_localize]
   obtain ⟨u, hu'⟩ := localizedMatrix_pivot_isUnit y p
   have hc := @CycleQ2SegreCech.cofactors_map_zero
@@ -85,8 +85,8 @@ theorem ordinaryRelativeIdeal_principal [Nontrivial S]
     (curveMatrix_cofactors y he hu)
   rw [sectionIdeal_principal (localizedMatrix y p) hc p u hu',
     Ideal.map_span, Set.image_singleton]
-  change Ideal.span {relativePivotEvaluation y t p
-    (sectionVector (localizedMatrix y p) p.1)} = _
+  change Ideal.span {(relativePivotEvaluation y t p
+    (sectionVector (localizedMatrix y p) p.1))} = _
   rw [relativePivotEvaluation_sectionVector]
 
 theorem ordinaryRelativeIdeal_principal_fraction [Nontrivial S]

@@ -872,7 +872,7 @@ local instance projectiveSectionAlgebra (r θ : ℂ) (O : (projectiveCurve r θ)
 private theorem sectionLift_congr {X : TopCat.{0}}
     {R : X.Sheaf CommRingCat.{0}} {c : ℂ →+* R.obj.obj (op ⊤)}
     {M : SheafOfModules.{0} (ringSheaf R)}
-    {d : PresheafOfModulesOfCommRing.Derivation' M.val (coefficientMap R c)} {O : Opens X}
+    {d : PresheafOfModulesOfCommRing.Derivation' (R := R.obj) M.val (coefficientMap R c)} {O : Opens X}
     {A : Type} [CommRing A] [Algebra ℂ A]
     {f g : A →+* R.obj.obj (op O)}
     {hf : ∀ z : ℂ, f (algebraMap ℂ A z) = coefficientOn R c O z}
@@ -907,7 +907,7 @@ theorem firstSheafFrame_eq_chart (r θ : ℂ)
       ((sectionLift_eq_toSheaf (projectiveCurve r θ).sheaf (projectiveGlobalCoefficient r θ)
         (coordinateProjectivePatch r θ 1) (firstSectionAlgEquiv r θ).toAlgHom
         (-globalForm (firstEquations r θ) h1)).symm.trans
-          (sectionLift_congr ht (-globalForm (firstEquations r θ) h1)).symm)
+          (sectionLift_congr (M := projectiveDifferentialSheaf r θ) (d := projectiveUniversalDifferential r θ) ht (-globalForm (firstEquations r θ) h1)).symm)
 
 theorem secondSheafFrame_eq_chart (r θ : ℂ)
     (h1 : jacobianIdeal (firstEquations r θ) = ⊤)
@@ -934,7 +934,7 @@ theorem secondSheafFrame_eq_chart (r θ : ℂ)
       ((sectionLift_eq_toSheaf (projectiveCurve r θ).sheaf (projectiveGlobalCoefficient r θ)
         (coordinateProjectivePatch r θ 2) (secondSectionAlgEquiv r θ).toAlgHom
         (globalForm (secondEquations r θ) h2)).symm.trans
-          (sectionLift_congr ht (globalForm (secondEquations r θ) h2)).symm)
+          (sectionLift_congr (M := projectiveDifferentialSheaf r θ) (d := projectiveUniversalDifferential r θ) ht (globalForm (secondEquations r θ) h2)).symm)
 
 open CycleQ2GeometricProjectiveFrameRestriction
 
@@ -1054,7 +1054,7 @@ theorem firstNormalCurve_chartKaehlerSection (r θ : ℂ) (i : Fin 2) (j : Fin 3
     (CycleQ2GeometricAffineProjectiveCharts.firstAffineChart r θ)
     (projectiveToComplex r θ) hf (firstAffineCurveMap r θ (firstJacobian r θ i j))
     (firstNormalCurveChart_overComplex r θ i j) V ω
-  exact h.trans (sectionLift_congr
+  exact h.trans (sectionLift_congr (M := projectiveDifferentialSheaf r θ) (d := projectiveUniversalDifferential r θ)
     (congrArg (fun e => chartSection e
       (Over.mk (homOfLE (V.hom.le.trans (firstNormalCurve_le_coordinate r θ i j)))))
         (firstAffineChart_eq r θ)) ω)
@@ -1076,7 +1076,7 @@ theorem secondNormalCurve_chartKaehlerSection (r θ : ℂ) (i : Fin 2) (j : Fin 
     (CycleQ2GeometricAffineProjectiveCharts.secondAffineChart r θ)
     (projectiveToComplex r θ) hf (secondAffineCurveMap r θ (secondJacobian r θ i j))
     (secondNormalCurveChart_overComplex r θ i j) V ω
-  exact h.trans (sectionLift_congr
+  exact h.trans (sectionLift_congr (M := projectiveDifferentialSheaf r θ) (d := projectiveUniversalDifferential r θ)
     (congrArg (fun e => chartSection e
       (Over.mk (homOfLE (V.hom.le.trans (secondNormalCurve_le_coordinate r θ i j)))))
         (secondAffineChart_eq r θ)) ω)
@@ -1141,8 +1141,9 @@ theorem firstAdjunctionSection_eq (r θ : ℂ)
       (projectiveCurve r θ).presheaf.map
         (homOfLE (hV.trans (firstProjectivePatch_le_firstCoordinate r θ))).op
         (firstCoefficient r θ (substitute p)) •
-      (projectiveDifferentialSheaf r θ).val.map (homOfLE hV).op
-        (firstDenominatorFrame r θ h1 h2) := by
+      (show (projectiveDifferentialSheaf r θ).val.obj (op V.left) from
+        (projectiveDifferentialSheaf r θ).val.presheaf.map (homOfLE hV).op
+          (firstDenominatorFrame r θ h1 h2)) := by
   have hform := firstNormalAdjunction_formula r θ i j h1 p
   have hsm := sectionLift_smul (projectiveCurve r θ).sheaf (projectiveGlobalCoefficient r θ)
     (projectiveDifferentialSheaf r θ) (projectiveUniversalDifferential r θ) V.left
@@ -1173,7 +1174,7 @@ theorem firstAdjunctionSection_eq (r θ : ℂ)
   have hpair := congrArg₂
     (fun (a : Γ(projectiveCurve r θ, V.left))
       (z : (projectiveDifferentialSheaf r θ).val.obj (op V.left)) => a • z) hc hω
-  have hf : (projectiveDifferentialSheaf r θ).val.map (homOfLE hV).op
+  have hf : (projectiveDifferentialSheaf r θ).val.presheaf.map (homOfLE hV).op
       (firstDenominatorFrame r θ h1 h2) = -ω :=
     (firstDenominatorFrame_subopen r θ h1 h2 V.left hV).trans
       (map_neg (chartKaehlerSection (firstCoordinateChartIso r θ) (projectiveToComplex r θ)
@@ -1195,8 +1196,9 @@ theorem secondAdjunctionSection_eq (r θ : ℂ)
       (projectiveCurve r θ).presheaf.map
         (homOfLE (hV.trans (secondProjectivePatch_le_secondCoordinate r θ))).op
         (secondCoefficient r θ (substitute p)) •
-      (projectiveDifferentialSheaf r θ).val.map (homOfLE hV).op
-        (secondDenominatorFrame r θ h1 h2) := by
+      (show (projectiveDifferentialSheaf r θ).val.obj (op V.left) from
+        (projectiveDifferentialSheaf r θ).val.presheaf.map (homOfLE hV).op
+          (secondDenominatorFrame r θ h1 h2)) := by
   have hform := secondNormalAdjunction_oriented r θ i j h2 p
   have hsm := sectionLift_smul (projectiveCurve r θ).sheaf (projectiveGlobalCoefficient r θ)
     (projectiveDifferentialSheaf r θ) (projectiveUniversalDifferential r θ) V.left

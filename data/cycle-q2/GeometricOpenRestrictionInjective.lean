@@ -53,10 +53,13 @@ private theorem overLan_preservesMonomorphisms (U : C) :
 injective sheaves of abelian groups. -/
 theorem overPullback_preservesInjectiveObjects (J : GrothendieckTopology C) (U : C) :
     (restrictionFunctor J U).PreservesInjectiveObjects := by
-  let := overLan_preservesMonomorphisms U
+  let : ((Over.forget U).op.lan (H := AddCommGrpCat.{0})).PreservesMonomorphisms :=
+    overLan_preservesMonomorphisms U
   let : (Functor.sheafPullbackConstruction.sheafPullback (Over.forget U)
       AddCommGrpCat (J.over U) J).PreservesMonomorphisms := by
     unfold Functor.sheafPullbackConstruction.sheafPullback
+    let : (sheafToPresheaf (J.over U) AddCommGrpCat.{0}).PreservesMonomorphisms := by infer_instance
+    let : (presheafToSheaf J AddCommGrpCat.{0}).PreservesMonomorphisms := by infer_instance
     infer_instance
   exact Functor.preservesInjectiveObjects_of_adjunction_of_preservesMonomorphisms
     (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous (Over.forget U)

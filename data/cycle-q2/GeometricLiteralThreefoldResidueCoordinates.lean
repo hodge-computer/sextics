@@ -1,3 +1,4 @@
+import Proposal.GeometricOrientedChartEdge
 import Proposal.GeometricSurfaceResidueOverlap
 import Proposal.GeometricIncidenceDehomogenizedChart
 
@@ -24,9 +25,6 @@ namespace CycleQ2LiteralThreefoldResidueCoordinates
 open Module MvPolynomial CycleQ2IncidenceDehomogenizedChart CycleQ2GeometricIncidenceProj
   CycleQ2IncidencePolynomialJacobianBinding
 variable {R : Type*} [CommRing R]
-
-def linearValues (i : Fin 4) (x : Option (Fin 3) → R) : Fin 4 → R :=
-  Fin.insertNth i 1 (fun a => x (some a))
 
 def linearDirections (i : Fin 4) : Fin 4 → Fin 4 → R :=
   Fin.insertNth i 0 (fun a => Pi.basisFun R (Fin 4) a.succ)
@@ -85,59 +83,6 @@ theorem jacobianColumns_det (i : Fin 4) (k : Fin 3) (x : Option (Fin 3) → R) (
     simp (disch := decide) only [Fin.succAbove, if_pos, if_neg, Fin.val_castSucc, Fin.val_succ] <;> ring
 
 variable [Algebra ℂ R]
-
-/-- The target chart values expressed in the source chart. -/
-def changedCoordinate (i j : Fin 4) (x : Option (Fin 3) → R) (t : R) :
-    Option (Fin 3) → R
-  | none => x none * t ^ 2
-  | some a => Fin.insertNth (α := fun _ => R) i 1 (fun h => x (some h)) (j.succAbove a) * t
-
-section
-
-variable {K : Type} [CommRing K] [Algebra ℂ K] [Algebra K R]
-theorem eval_linearCoordinate_over (i : Fin 4) (x : Option (Fin 3) → R) (k : Fin 4) :
-    aeval x (linearCoordinate (S := K) i k) = Fin.insertNth (α := fun _ => R) i 1 (fun h => x (some h)) k := by
-  refine Fin.succAboveCases i ?_ (fun a => ?_) k <;> simp
-
-theorem changed_linear_over (i j : Fin 4) (x : Option (Fin 3) → R) (t : R)
-    (ht : t * Fin.insertNth (α := fun _ => R) i 1 (fun h => x (some h)) j = 1) (k : Fin 4) :
-    aeval (changedCoordinate i j x t) (linearCoordinate (S := K) j k) =
-      t * aeval x (linearCoordinate (S := K) i k) := by
-  refine Fin.succAboveCases j ?_ (fun a => ?_) k
-  · rw [linearCoordinate_self, map_one, eval_linearCoordinate_over, ht]
-  · rw [linearCoordinate_succAbove, aeval_X, eval_linearCoordinate_over]
-    exact mul_comm _ _
-
-/-- Restriction of a weighted-homogeneous equation to any two weight-one
-charts, including the shifted weight-two coordinate. -/
-theorem homogeneous_change_over (i j : Fin 4) (x : Option (Fin 3) → R) (t : R)
-    (ht : t * Fin.insertNth (α := fun _ => R) i 1 (fun h => x (some h)) j = 1)
-    (p : MvPolynomial (Fin 5) K) {n : ℕ} (hp : p.IsWeightedHomogeneous geometricWeight n) :
-    aeval (changedCoordinate i j x t) (dehomogenize j p) =
-      t^n * aeval x (dehomogenize i p) := by
-  let f : MvPolynomial (Fin 5) K →ₐ[K] R := (aeval x).comp (dehomogenize i)
-  let y : Fin 5 → R := fun l => f (X l)
-  have hf : aeval y = f := by ext k; exact aeval_X y k
-  have hg : (aeval (changedCoordinate i j x t)).comp (dehomogenize (S := K) j) =
-      aeval (fun l => t ^ geometricWeight l * y l) := by
-    apply MvPolynomial.algHom_ext
-    intro l
-    rw [aeval_X]
-    change aeval (changedCoordinate i j x t) (dehomogenize (S := K) j (X l)) =
-        t ^ geometricWeight l * aeval x (dehomogenize (S := K) i (X l))
-    refine Fin.lastCases ?_ (fun k => ?_) l
-    · rw [dehomogenize_last, dehomogenize_last, map_sub, map_sub, map_pow, map_pow,
-        aeval_X, aeval_X, weight_last, changed_linear_over i j x t ht]
-      change x none * t ^ 2 - _ = _
-      ring
-    · rw [dehomogenize_castSucc, dehomogenize_castSucc, weight_castSucc, pow_one,
-        changed_linear_over i j x t ht]
-  change ((aeval (changedCoordinate i j x t)).comp (dehomogenize (S := K) j)) p =
-      t ^ n * f p
-  rw [hg, ← hf]
-  exact weighted_homogeneous_eval_scale (algebraMap K R) y t p n hp
-
-end
 
 theorem eval_linearCoordinate (i : Fin 4) (x : Option (Fin 3) → R) (k : Fin 4) :
     aeval x (linearCoordinate (S := ℂ) i k) = Fin.insertNth (α := fun _ => R) i 1 (fun h => x (some h)) k :=

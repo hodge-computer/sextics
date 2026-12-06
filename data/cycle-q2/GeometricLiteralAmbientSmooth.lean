@@ -1,3 +1,4 @@
+import Proposal.GeometricMarkedTestWeights
 import Proposal.GeometricLiteralAmbientElimination
 import Proposal.GeometricSeedFamilySmoothNeighborhood
 import Mathlib.RingTheory.MvPolynomial.EulerIdentity
@@ -111,39 +112,6 @@ theorem exists_weightOne_of_over_incidence (r : ℂ) (s : Spec (CommRingCat.of �
   · exact hj (h 3)
   · exact hj hweightTwo
 
-open CycleQ2GeometricIncidenceProj CycleQ2SeedFermatProj CycleQ2IncidenceNormalForm in
-/-- On a weight-one chart Euler's identity expresses the omitted derivative
-in terms of the remaining derivatives modulo the hypersurface equation. -/
-theorem literal_exists_other_derivative (r : ℂ) (i : Fin 4)
-    (J : Ideal (MvPolynomial (Fin 5) ℂ))
-    (hF : smoothF r Complex.I ∈ J) (hi : X i.castSucc - 1 ∈ J)
-    (hδ : ∃ j : Fin 5, pderiv j (smoothF r Complex.I) ∉ J) :
-    ∃ j : {j : Fin 5 // j ≠ i.castSucc}, pderiv j.1 (smoothF r Complex.I) ∉ J := by
-  classical
-  by_contra! h
-  have hu : Ideal.Quotient.mk J (X i.castSucc) = 1 := by
-    simpa only [map_sub, map_one, sub_eq_zero] using Ideal.Quotient.eq_zero_iff_mem.mpr hi
-  have he : (smoothF r Complex.I).IsWeightedHomogeneous geometricWeight 6 :=
-    homogeneous_of_character (smoothF_homogeneous r Complex.I)
-  have hsum := congrArg (Ideal.Quotient.mk J) he.sum_weight_X_mul_pderiv
-  simp only [map_sum, map_nsmul, map_mul, Ideal.Quotient.eq_zero_iff_mem.mpr hF,
-    nsmul_zero] at hsum
-  rw [Finset.sum_eq_single i.castSucc] at hsum
-  · rw [geometricWeight_castSucc, one_smul, hu, one_mul] at hsum
-    obtain ⟨j, hj⟩ := hδ
-    by_cases hji : j = i.castSucc
-    · exact hj (hji ▸ Ideal.Quotient.eq_zero_iff_mem.mp hsum)
-    · exact hj (h ⟨j, hji⟩)
-  · intro j _ hji
-    simp only [Ideal.Quotient.eq_zero_iff_mem.mpr (h ⟨j, hji⟩), mul_zero, nsmul_zero]
-  · simp
-
-/-- The prime-ideal form of the Jacobian condition on the four normalized charts. -/
-def IncidenceJacobianCover (r : ℂ) : Prop :=
-  ∀ (J : Ideal SeedPolynomial) [J.IsPrime] (i : Fin 4),
-    X i.castSucc - 1 ∈ J → smoothF r Complex.I ∈ J →
-    ∃ j : Fin 5, pderiv j (smoothF r Complex.I) ∉ J
-
 /-- A derivative cover on the normalized seed equation gives a cover of
 the entire incidence fiber by smooth patches of the full coefficient family. -/
 theorem incidenceFiber_mem_smoothOpen (r : ℂ)
@@ -249,11 +217,6 @@ theorem incidence_mem_seedSmoothBase (r : ℂ) (hcover : IncidenceJacobianCover 
   apply (CycleQ2IncidenceProperNeighborhood.mem_properBaseNeighborhood_iff
     (familyToParameters r) (smoothOpen r) (incidenceParameter s)).mpr
   exact incidenceFiber_mem_smoothOpen r hcover s
-
-/-- The coordinate chart Jacobian criterion holds at the literal trace seed. -/
-theorem literal_jacobian_cover : IncidenceJacobianCover 57 :=
-  CycleQ2LiteralAmbientEquation.ambient_prime_cover_of_gradient
-    CycleQ2LiteralAmbientEquation.gradient_zero
 
 /-- The actual incidence threefold carrying the trace surface is smooth of
 relative dimension three over the complex numbers. -/

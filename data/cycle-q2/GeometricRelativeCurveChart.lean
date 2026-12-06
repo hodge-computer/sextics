@@ -1,3 +1,4 @@
+import Proposal.GeometricIncidenceAffineCurveAlgebra
 import Proposal.GeometricRelativeConstantCurve
 import Proposal.GeometricGradedIdealContraction
 import Mathlib.RingTheory.Ideal.Quotient.Operations
@@ -51,14 +52,6 @@ def normalizedSection (j : Fin 3) : CoordinateRing y i :=
 def normalizedSectionIdeal : Ideal (CoordinateRing y i) :=
   Ideal.span (Set.range (normalizedSection y t i))
 
-def affineSectionEquation (j : Fin 3) : DehomogenizedRing y i :=
-  dehomogenizedMap y i (dehomogenize i (relativeSectionPolynomial y t j))
-
-def affineSectionIdeal : Ideal (DehomogenizedRing y i) :=
-  Ideal.span (Set.range (affineSectionEquation y t i))
-
-abbrev AffineCurveChart := DehomogenizedRing y i ⧸ affineSectionIdeal y t i
-
 theorem normalizedSection_val_mul (j : Fin 3) :
     (normalizedSection y t i j).val *
       algebraMap (PointSurface y) (CoordinateLocalization y i)
@@ -82,8 +75,8 @@ theorem relativeSectionIdeal_localize_coordinate :
     ← Set.range_comp, Ideal.span_range_eq_iSup, Ideal.map_iSup, Set.image_singleton]
   apply iSup_congr
   intro j
-  change Ideal.span {algebraMap (PointSurface y) (CoordinateLocalization y i)
-    (relativeEquation y t j)} = Ideal.span {(normalizedSection y t i j).val}
+  change Ideal.span {(algebraMap (PointSurface y) (CoordinateLocalization y i)
+    (relativeEquation y t j))} = Ideal.span {(normalizedSection y t i j).val}
   rw [← normalizedSection_val_mul,
     Ideal.span_singleton_mul_right_unit
       ((IsLocalization.Away.algebraMap_isUnit (surfaceQuotient y (X i.castSucc))).pow 14)]

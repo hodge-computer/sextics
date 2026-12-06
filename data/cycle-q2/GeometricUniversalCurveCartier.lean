@@ -1,3 +1,4 @@
+import Proposal.GeometricMarkedSectionIdeal
 import Proposal.GeometricUniversalCurveSection
 import Proposal.GeometricGradedCechDescent
 import Proposal.GeometricIncidenceEtaleParameter
@@ -166,9 +167,6 @@ theorem surfacePolynomialEquiv_curve (y : ParameterIndex → S)
           (surfacePolynomialEquiv y a) := by
   obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective a
   rfl
-
-abbrev basePivot (y : ParameterIndex → S) (p : CycleQ2SegreCech.Chart) : PointSurface y :=
-  CycleQ2IncidenceBasepointOpen.curveMatrix (pointMap y) p.1 p.2
 
 def pivot (y : ParameterIndex → S) (p : CycleQ2SegreCech.Chart) :
     PointSurface (sectionPoint y) :=
@@ -356,8 +354,7 @@ theorem ordinaryKernel_principal [Nontrivial S] (y : ParameterIndex → S)
       (pivotLocalizationEquiv y p).toRingHom
   rw [ordinaryKernel_map, Ideal.map_span, Set.image_singleton]
   change sectionIdeal (localizedMatrix y p) =
-    Ideal.span {pivotLocalizationEquiv y p
-      (algebraMap _ (OrdinaryPivot y p) (equation y p.1))}
+    Ideal.span {(pivotLocalizationEquiv y p (algebraMap _ (OrdinaryPivot y p) (equation y p.1)))}
   rw [pivotLocalizationEquiv_equation]
   obtain ⟨u, hu'⟩ := localizedMatrix_pivot_isUnit y p
   have hc := @CycleQ2SegreCech.cofactors_map_zero

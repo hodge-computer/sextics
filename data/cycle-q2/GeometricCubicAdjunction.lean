@@ -132,7 +132,7 @@ def patchContraction (p : WeightedCubic) (a : PatchIndex) (W : Curve.Opens)
 @[simp] theorem patchContraction_apply (p : WeightedCubic) (a : PatchIndex)
     (W : Curve.Opens) (hW : W ≤ patchOpen a) (s : Normal.val.obj (op W)) :
     patchContraction p a W hW s =
-      (patchFrame a).app W hW s • patchForm p a W hW := rfl
+      (show Γ(Curve, W) from (patchFrame a).app W hW s) • patchForm p a W hW := rfl
 
 /-- The local contraction sends its fixed intrinsic normal generator to
 the actual contracted surface form, before any comparison with a model. -/
@@ -317,7 +317,7 @@ normal section of every subopen of the twelve-member refinement. -/
 theorem literalCubicAdjunction_on_patch (p : WeightedCubic) (a : PatchIndex)
     (W : Curve.Opens) (hW : W ≤ patchOpen a) (s : Normal.val.obj (op W)) :
     (literalCubicAdjunction p).val.app (op W) s =
-      (patchFrame a).app W hW s • patchForm p a W hW :=
+      (show Γ(Curve, W) from (patchFrame a).app W hW s) • patchForm p a W hW :=
   (contractionSection_eq_original p W s).trans
     (patchContraction_eq_original p a W hW s).symm
 
@@ -325,7 +325,7 @@ theorem literalCubicAdjunction_first_local (p : WeightedCubic) (i : Fin 2) (j : 
     (W : Curve.Opens) (hN : W ≤ firstFamily (i,j))
     (hQ : W ≤ firstProjectivePatch 57 1) (s : Normal.val.obj (op W)) :
     (literalCubicAdjunction p).val.app (op W) s =
-      (firstNormalFrame 57 1 i j).app W hN s •
+      (show Γ(Curve, W) from (firstNormalFrame 57 1 i j).app W hN s) •
         chartKaehlerSection (firstNormalCurveChart 57 1 i j)
           (projectiveToComplex 57 1) (firstNormalCurveChart_overComplex 57 1 i j)
           (Over.mk (homOfLE (hN.trans (firstNormalOpen_preimage 57 1 i j).le)))
@@ -336,7 +336,7 @@ theorem literalCubicAdjunction_second_local (p : WeightedCubic) (i : Fin 2) (j :
     (W : Curve.Opens) (hN : W ≤ secondFamily (i,j))
     (hQ : W ≤ secondProjectivePatch 57 1) (s : Normal.val.obj (op W)) :
     (literalCubicAdjunction p).val.app (op W) s =
-      (secondNormalFrame 57 1 i j).app W hN s •
+      (show Γ(Curve, W) from (secondNormalFrame 57 1 i j).app W hN s) •
         chartKaehlerSection (secondNormalCurveChart 57 1 i j)
           (projectiveToComplex 57 1) (secondNormalCurveChart_overComplex 57 1 i j)
           (Over.mk (homOfLE (hN.trans (secondNormalOpen_preimage 57 1 i j).le)))

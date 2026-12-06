@@ -50,7 +50,7 @@ theorem appIso_coefficient (U : X.Opens) (c : ℂ) :
   congr 2
 
 def restrictedUniversal :
-    PresheafOfModulesOfCommRing.Derivation' (RestrictedDifferential j cY).val (coefficientMap X.sheaf cX) where
+    PresheafOfModulesOfCommRing.Derivation' (R := X.sheaf.obj) (RestrictedDifferential j cY).val (coefficientMap X.sheaf cX) where
   d {U} := ((universalDifferential Y.sheaf cY).d (X := op (j ''ᵁ U.unop))).comp
     (j.appIso U.unop).inv.hom.toAddMonoidHom
   d_mul {U} a b := by
@@ -73,8 +73,8 @@ def restrictedUniversal :
     exact (universalDifferential Y.sheaf cY).d_app c
 
 def pushDerivation (M : X.Modules)
-    (d : PresheafOfModulesOfCommRing.Derivation' M.val (coefficientMap X.sheaf cX)) :
-    PresheafOfModulesOfCommRing.Derivation' ((Scheme.Modules.pushforward j).obj M).val (coefficientMap Y.sheaf cY) where
+    (d : PresheafOfModulesOfCommRing.Derivation' (R := X.sheaf.obj) M.val (coefficientMap X.sheaf cX)) :
+    PresheafOfModulesOfCommRing.Derivation' (R := Y.sheaf.obj) ((Scheme.Modules.pushforward j).obj M).val (coefficientMap Y.sheaf cY) where
   d {U} := (d.d (X := op (j ⁻¹ᵁ U.unop))).comp (j.app U.unop).hom.toAddMonoidHom
   d_mul {U} a b := by
     change d.d (j.app U.unop (a * b)) = _
@@ -94,14 +94,14 @@ def pushDerivation (M : X.Modules)
     exact d.d_app c
 
 def restrictedLift (M : X.Modules)
-    (d : PresheafOfModulesOfCommRing.Derivation' M.val (coefficientMap X.sheaf cX)) :
+    (d : PresheafOfModulesOfCommRing.Derivation' (R := X.sheaf.obj) M.val (coefficientMap X.sheaf cX)) :
     RestrictedDifferential j cY ⟶ M :=
   ((Scheme.Modules.restrictAdjunction j).homEquiv
     (differentialSheaf Y.sheaf cY) M).symm
       (differentialLift Y.sheaf cY _ (pushDerivation j cX cY hc M d))
 
 theorem restrictedLift_fac (M : X.Modules)
-    (d : PresheafOfModulesOfCommRing.Derivation' M.val (coefficientMap X.sheaf cX)) :
+    (d : PresheafOfModulesOfCommRing.Derivation' (R := X.sheaf.obj) M.val (coefficientMap X.sheaf cX)) :
     (restrictedUniversal j cX cY hc).postcomp (restrictedLift j cX cY hc M d).val = d := by
   ext U a
   rw [restrictedLift, Adjunction.homEquiv_symm_apply]

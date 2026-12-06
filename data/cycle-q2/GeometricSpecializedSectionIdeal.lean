@@ -45,16 +45,6 @@ local instance pointCommRing : CommRing (PointSurface y) := inferInstance
 local instance coefficientPivotCommRing (p : CycleQ2SegreCech.Chart) :
     CommRing (CoefficientPivot y p) := inferInstance
 
-/-- The ideal of the same three rows after fixing the section coefficients. -/
-def specializedSectionIdeal (t : Fin 3 → ℂ) : Ideal (PointSurface y) :=
-  Ideal.span (Set.range (constantEquation y t))
-
-theorem specializedSectionIdeal_homogeneous (t : Fin 3 → ℂ) :
-    (specializedSectionIdeal y t).IsHomogeneous (surfaceGrade y) := by
-  apply Ideal.homogeneous_span
-  rintro a ⟨i, rfl⟩
-  exact ⟨14, constantEquation_homogeneous y t i⟩
-
 /-- Specializing the existing universal polynomial ideal gives exactly
 the three-row ideal in the original surface quotient. -/
 theorem specializedSectionIdeal_eq_map (t : Fin 3 → ℂ) :
@@ -119,8 +109,8 @@ theorem ordinarySpecializedIdeal_principal (t : Fin 3 → ℂ)
     (hu : IsUnit (aeval y (leadingProduct ℂ))) (p : CycleQ2SegreCech.Chart) :
     (specializedSectionIdeal y t).map
         (algebraMap (PointSurface y) (CoefficientPivot y p)) =
-      Ideal.span {algebraMap (PointSurface y) (CoefficientPivot y p)
-        (constantEquation y t p.1)} := by
+      Ideal.span {(algebraMap (PointSurface y) (CoefficientPivot y p)
+        (constantEquation y t p.1))} := by
   rw [specializedSectionIdeal_localize]
   obtain ⟨u, hu'⟩ := localizedMatrix_pivot_isUnit y p
   have hc := @CycleQ2SegreCech.cofactors_map_zero

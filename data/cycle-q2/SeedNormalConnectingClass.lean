@@ -792,8 +792,8 @@ theorem scalarBoundaries_mul_base (r θ : ℂ) (z : Overlap r θ) (p : CurveRing
 theorem coefficient_boundary_of_connectingClass_zero (r θ : ℂ) (A L : P)
     (hz : connectingClass r θ A L = 0) :
     normalOverlapCoefficient r θ A L ∈ scalarBoundaries r θ := by
-  have hh := congrArg (normalCechEquivalence r θ) hz
-  rw [connectingClass_eq_scalar, map_zero] at hh
+  have hh := (connectingClass_eq_scalar r θ A L).symm.trans
+    ((congrArg (normalCechEquivalence r θ) hz).trans (normalCechEquivalence r θ).map_zero)
   exact (Submodule.Quotient.mk_eq_zero (scalarBoundaries r θ)).mp hh
 
 theorem paired_boundary_of_connectingClass_zero (r θ : ℂ) (p : CycleQ2SeedTrace.Poly)
