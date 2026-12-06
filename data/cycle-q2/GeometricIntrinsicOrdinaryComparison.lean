@@ -378,9 +378,86 @@ open CycleQ2ClosedGraphSupport (support complement)
 
 attribute [local instance] HasExt.standard HasDerivedCategory.standard
 
-variable {k : Type} [Field k] [CharZero k] {X S : Scheme.{0}} [X.IsSeparated]
-  (f : X ⟶ Spec (CommRingCat.of k)) [SmoothOfRelativeDimension 4 f]
-  (i : S ⟶ X) [IsClosedImmersion i]
+variable {k : Type} [Field k] [CharZero k] {X : Scheme.{0}} [X.IsSeparated]
+  (f : X ⟶ Spec (CommRingCat.of k))
+
+omit [X.IsSeparated] in
+private theorem relativeBound (r : ℕ) [SmoothOfRelativeDimension r f] : (relativeDeRhamInt f r).IsStrictlyGE 0 :=
+  ⟨fun n hn => (relativeDeRham f r).isZero_extend_X (ComplexShape.embeddingUpIntGE 0) n hn⟩
+
+private abbrev intrinsicResolution (r : ℕ) [SmoothOfRelativeDimension r f] :=
+  @CycleQ2MarkedOrdinaryComparison.sectionResolution X (relativeDeRhamInt f r) (relativeBound f r)
+
+/-- The comparison determined by the intrinsic section map and its chosen
+injective resolution in the specified relative dimension and cohomology degree. -/
+def ordinaryEquiv (r : ℕ) [SmoothOfRelativeDimension r f] (cov : Nonempty (FinAffineCover X))
+    (n : ℤ) : H_dR f cov n ≃+
+    ((DerivedCategory.singleFunctor (AbSheaf (show TopCat from X)) 0).obj (freeOpen ⊤) ⟶
+      (DerivedCategory.Q.obj (relativeDeRhamInt f r))⟦n⟧) :=
+  @CycleQ2MarkedOrdinaryComparison.resolvedEquiv k _ X _ f (relativeDeRhamInt f r) (relativeBound f r)
+    (intrinsicResolution f r)
+    (nativeSectionMorphism f r) (fun _ hU => nativeSectionMorphism_qis f r hU)
+    (fun _ hU i => CycleQ2AffineExteriorComparison.term_acyclic f r hU i) cov n
+
+variable [SmoothOfRelativeDimension 4 f] {S : Scheme.{0}} (i : S ⟶ X) [IsClosedImmersion i]
+
+/-- The shared ordinary class of the specified derived class with support. -/
+def ordinaryImage (cov : Nonempty (FinAffineCover X))
+    (z : (DerivedCategory.singleFunctor (AbSheaf (show TopCat from X)) 0).obj
+      (support i ⊤) ⟶ (DerivedCategory.Q.obj (relativeDeRhamInt f 4))⟦(4 : ℤ)⟧) : H_dR f cov 4 :=
+  (ordinaryEquiv f 4 cov 4).symm ((DerivedCategory.singleFunctor (AbSheaf (show TopCat from X)) 0).map
+    (CycleQ2SupportMV.π (complement i) ⊤) ≫ z)
+
+theorem ordinaryImage_restrict_zero (cov : Nonempty (FinAffineCover X))
+    (z : (DerivedCategory.singleFunctor (AbSheaf (show TopCat from X)) 0).obj
+      (support i ⊤) ⟶ (DerivedCategory.Q.obj (relativeDeRhamInt f 4))⟦(4 : ℤ)⟧)
+    {Y : Scheme.{0}} [Y.IsSeparated] (j : Y ⟶ X) [IsOpenImmersion j]
+    (covY : Nonempty (FinAffineCover Y)) (hoff : j.opensRange ≤ complement i) :
+    H_dR_pullback (f := j) (sY := f) rfl covY cov 4 (ordinaryImage f i cov z) = 0 :=
+  @CycleQ2MarkedOrdinaryComparison.resolvedEquiv_restrict_zero k _ X _ f (relativeDeRhamInt f 4)
+    (relativeBound f 4) (intrinsicResolution f 4)
+    (nativeSectionMorphism f 4) (fun _ hU => nativeSectionMorphism_qis f 4 hU)
+    (fun _ hU n => CycleQ2AffineExteriorComparison.term_acyclic f 4 hU n) cov 4 Y _ j _ covY
+    ((DerivedCategory.singleFunctor (AbSheaf (show TopCat from X)) 0).map
+      (CycleQ2SupportMV.π (complement i) ⊤) ≫ z)
+    (CycleQ2MarkedFunctionPoint.forget_off i j.opensRange hoff z)
+
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+/-- On an original ordered equation chart in the normalization open, the restriction
+of the finite-cover representative is the ordinary image of the ordered local class. -/
+theorem ordinaryImage_on_equation_chart (cov : Nonempty (FinAffineCover X))
+    (z : (DerivedCategory.singleFunctor (AbSheaf (show TopCat from X)) 0).obj
+      (support i ⊤) ⟶ (DerivedCategory.Q.obj (relativeDeRhamInt f 4))⟦(4 : ℤ)⟧)
+    (O : X.Opens) (hnorm : CycleQ2MarkedOpenGysin.Normalized f i O
+      (CycleQ2NoetherianSupport.res (complement i) (show O ≤ ⊤ from le_top) z))
+    (A : CycleQ2SmoothSurfaceGysin.Chart f i) (hA : A.U.1 ≤ O) :
+    @CycleQ2MarkedOrdinaryComparison.affineEquiv k _ X _ f (relativeDeRhamInt f 4)
+        (relativeBound f 4) (intrinsicResolution f 4)
+        (nativeSectionMorphism f 4) (fun _ hU => nativeSectionMorphism_qis f 4 hU)
+        (fun _ hU n => CycleQ2AffineExteriorComparison.term_acyclic f 4 hU n) cov 4 A.U
+        (CycleQ2MarkedOrdinaryComparison.restrictToAffine f cov 4 A.U (ordinaryImage f i cov z)) =
+      (DerivedCategory.singleFunctor (AbSheaf (show TopCat from X)) 0).map
+        (CycleQ2SupportMV.π (complement i) A.U.1) ≫ CycleQ2SmoothSurfaceGysin.chartClass f i A := by
+  let E := DerivedCategory.singleFunctor (AbSheaf (show TopCat from X)) 0
+  let hW : A.U.1 ≤ ⊤ := le_top
+  let γ := E.map (CycleQ2SupportMV.π (complement i) ⊤) ≫ z
+  refine (@CycleQ2MarkedOrdinaryComparison.affineEquiv_restrictToAffine k _ X _ f
+    (relativeDeRhamInt f 4) (relativeBound f 4) (intrinsicResolution f 4) (nativeSectionMorphism f 4)
+    (fun _ hU => nativeSectionMorphism_qis f 4 hU)
+    (fun _ hU n => CycleQ2AffineExteriorComparison.term_acyclic f 4 hU n) cov 4 A.U
+    (ordinaryImage f i cov z)).trans ?_
+  refine (congrArg (fun a => E.map (freeOpenMap hW) ≫ a)
+    ((ordinaryEquiv f 4 cov 4).apply_symm_apply γ)).trans ?_
+  have hchart : CycleQ2NoetherianSupport.res (complement i) (show A.U.1 ≤ ⊤ from le_top) z =
+      CycleQ2SmoothSurfaceGysin.chartClass f i A := by
+    simpa only [CycleQ2NoetherianSupport.res, ← Category.assoc, ← Functor.map_comp,
+      CycleQ2SupportMV.inc_comp] using hnorm A hA
+  refine Eq.trans ?_ (congrArg (fun a => E.map (CycleQ2SupportMV.π (complement i) A.U.1) ≫ a) hchart)
+  change E.map (freeOpenMap hW) ≫ E.map (CycleQ2SupportMV.π (complement i) ⊤) ≫ z =
+    E.map (CycleQ2SupportMV.π (complement i) A.U.1) ≫ E.map (CycleQ2SupportMV.inc (complement i) hW) ≫ z
+  simp only [← Category.assoc, ← Functor.map_comp]
+  exact congrArg (fun m => E.map m ≫ z) (CycleQ2SupportMV.natural (complement i) hW).symm
 
 /-- The image of a given supported class in shared degree four vanishes away from its support. -/
 theorem exists_ordinary_class (cov : Nonempty (FinAffineCover X))
@@ -395,16 +472,8 @@ theorem exists_ordinary_class (cov : Nonempty (FinAffineCover X))
       ∀ (Y : Scheme.{0}) (_ : Y.IsSeparated) (j : Y ⟶ X) (_ : IsOpenImmersion j)
         (covY : Nonempty (FinAffineCover Y)), j.opensRange ≤ complement i →
         H_dR_pullback (f := j) (sY := f) rfl covY cov 4 ξ = 0 := by
-  let J := relativeDeRhamInt f 4
-  let hJ : J.IsStrictlyGE 0 := ⟨fun n hn =>
-    (relativeDeRham f 4).isZero_extend_X (ComplexShape.embeddingUpIntGE 0) n hn⟩
-  obtain ⟨e, he⟩ := @CycleQ2MarkedOrdinaryComparison.exists_comparison_restrict_zero k _ X _ f J hJ
-    (nativeSectionMorphism f 4) (fun U hU => nativeSectionMorphism_qis f 4 hU)
-    (fun U hU n => CycleQ2AffineExteriorComparison.term_acyclic f 4 hU n) cov 4
-  let γ := (DerivedCategory.singleFunctor (AbSheaf (show TopCat from X)) 0).map
-    (CycleQ2SupportMV.π (complement i) ⊤) ≫ z
-  exact ⟨e, e.symm γ, e.apply_symm_apply γ, fun Y hY j hj covY hoff =>
-    he Y hY j hj covY γ (CycleQ2MarkedFunctionPoint.forget_off i j.opensRange hoff z)⟩
+  exact ⟨ordinaryEquiv f 4 cov 4, ordinaryImage f i cov z, (ordinaryEquiv f 4 cov 4).apply_symm_apply _,
+    fun _ _ j _ covY hoff => ordinaryImage_restrict_zero f i cov z j covY hoff⟩
 
 end CycleQ2SharedIntrinsic
 
@@ -463,6 +532,7 @@ theorem exists_seed_product_class [SmoothOfRelativeDimension 4 q]
 end CycleQ2SharedIntrinsic
 end
 
+#print axioms CycleQ2SharedIntrinsic.ordinaryImage_on_equation_chart
 #print axioms CycleQ2SharedIntrinsic.exists_ordinary_class
 
 #print axioms CycleQ2SharedIntrinsic.exists_seed_product_class
