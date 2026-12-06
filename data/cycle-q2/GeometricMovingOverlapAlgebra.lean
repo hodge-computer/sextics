@@ -290,7 +290,6 @@ def tangentPoint (hτ : ∀ p, (τ p).fst = targetBase F d p)
       · exact (locMap_base d z F).symm.trans (locMap_F F B d z hz)
       · exact difference_equation F B d z hz τ hτ hτF) hp
 
-
 theorem difference_C (F B d : Poly K) (z : Poly K →ₐ[K] Jet S)
     (hz : z F = TrivSqZeroExt.inr 1 * z B) (τ : Poly K →ₐ[K] Jet (Target F d)) (c : K) :
     difference F B d z hz τ (C c) = 0 := by

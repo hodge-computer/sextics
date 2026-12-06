@@ -29,7 +29,6 @@ namespace CycleQ2LiteralThreefoldResidueContraction
 open CycleQ2GeometricExteriorSheaf CycleQ2LiteralThreefoldKodairaSpencer
   CycleQ2GeometricSurfaceFirstOrder
 
-
 abbrev Chart (i : Fin 4) (s : Finset Index) := Closed (localF i s)
 abbrev Forms (i : Fin 4) (s : Finset Index) (n : ℕ) := ⋀[Chart i s]^n (KaehlerDifferential ℂ (Chart i s))
 

@@ -147,7 +147,6 @@ abbrev AffineCurveChart := DehomogenizedRing y i ⧸ affineSectionIdeal y t i
 
 end CycleQ2RelativeCurveChart
 
-
 namespace CycleQ2IncidenceChartDerivatives
 open CycleQ2IncidenceDehomogenizedChart
 /-- The original geometric coordinate corresponding to an affine
@@ -241,7 +240,6 @@ theorem dehomogenize_pderiv_chartIndex (i : Fin 4) (a : Option (Fin 3))
   exact (eq_sub_iff_add_eq.mp h).symm
 
 end CycleQ2IncidenceChartDerivatives
-
 
 namespace CycleQ2IncidenceChartSeedFiber
 open CycleQ2IncidenceDehomogenizedChart

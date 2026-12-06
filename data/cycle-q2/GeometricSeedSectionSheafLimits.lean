@@ -28,8 +28,6 @@ namespace CycleQ2SeedSectionSheafLimits
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
 open CycleQ2SeedProjectiveImageCocycle CycleQ2SeedSectionSheaf
 
-
-
 /-- Native compatibility in the actual pairwise pushforward modules. -/
 def FamilyCompatible (V : Surface.Opens) (s : ∀ i, Γ(idealPatch i, V)) : Prop :=
   ∀ i j, (leftIdealToPair i j).app V (s i) =

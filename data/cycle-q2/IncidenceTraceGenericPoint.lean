@@ -269,7 +269,6 @@ open MvPolynomial CycleQ2IncidenceNormalForm CycleQ2IncidenceMonomials
 
 variable {S : Type*} [CommRing S]
 
-
 theorem coefficientPoint_components (y : ParameterIndex → S) :
     coefficientPoint (pointCubic y) (pointSextic y) (pointMatrix y)=y := by
   funext j
@@ -530,7 +529,6 @@ open MvPolynomial Matrix CycleQ2IncidenceNormalForm CycleQ2IncidenceMonomials
   CycleQ2IncidenceBasepointOpen CycleQ2IncidenceGenericPointSemantics
 
 variable {S : Type} [CommRing S] [Algebra ℂ S]
-
 
 theorem point_leading_units (y : ParameterIndex → S)
     (hu : IsUnit (aeval y (leadingProduct ℂ))) :

@@ -24,8 +24,6 @@ namespace CycleQ2LiteralCanonicalDegreeProjection
 
 open CycleQ2GradedLocalizationProjection
 
-
-
 open CategoryTheory Opposite CycleQ2GeometricSurfaceCoordinates CycleQ2CartierSurfaceGrading
   CycleQ2GeometricCartierNormalLift CycleQ2ProjectiveCoordinateCohomology
   CycleQ2CanonicalCoordinateCoefficients CycleQ2SurfaceSectionCoefficients

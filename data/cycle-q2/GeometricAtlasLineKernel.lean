@@ -24,7 +24,6 @@ open CycleQ2SeedSectionSheafLimits
 
 variable {X : Scheme.{0}}
 
-
 abbrev restrictRing {V W : X.Opens} (h : W ≤ V) : Γ(X,V) →+* Γ(X,W) :=
   (X.presheaf.map (homOfLE h).op).hom
 

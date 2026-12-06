@@ -119,7 +119,6 @@ theorem liftD_seed (p : MvPolynomial Index R) :
     q f (map σ.toRingHom (pderiv a p)) = _
   rw [evalSeed_constants, rep_spec, pderiv_map]
 
-
 /-- Identity with the chosen seed derivation, including its action on coefficients. -/
 theorem liftD_seed_derivation (p : MvPolynomial Index R) :
     evalLoc σ F f c hf hc (liftD F f B c p) =
