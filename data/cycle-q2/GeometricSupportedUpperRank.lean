@@ -139,17 +139,17 @@ theorem frame_ker_ne_bot_of_projected_pairing
   exact hp ((hpair x).symm.trans (h ▸ map_zero _))
 
 /-- A projection to the part spanned by the global residue columns.
-A class vanishing on the chosen open need only vanish at the function field
-after projection. Thus the chosen open need not be stable under the symmetry. -/
+The open detecting support and the map to the function field are specified
+independently, so a smaller native patch can evaluate the projected class. -/
 structure RationalFrameComparison {V L E R : Type*}
     [AddCommGroup V] [Module K V] [AddCommGroup L] [Module K L]
     [AddCommGroup E] [Module K E] [AddCommGroup R] [Module K R]
-    (onOpen : V →ₗ[K] L) (toField : L →ₗ[K] R) (native : E →ₗ[K] R) where
+    (onOpen : V →ₗ[K] L) (atField : V →ₗ[K] R) (native : E →ₗ[K] R) where
   project : V →ₗ[K] V
   frame : E →ₗ[K] V
   projected_mem : LinearMap.range project ≤ LinearMap.range frame
-  vanishes_at_field : LinearMap.ker onOpen ≤ LinearMap.ker (toField.comp (onOpen.comp project))
-  frame_at_field : (toField.comp onOpen).comp frame = native
+  vanishes_at_field : LinearMap.ker onOpen ≤ LinearMap.ker (atField.comp project)
+  frame_at_field : atField.comp frame = native
 
 section Orbit
 
@@ -176,7 +176,7 @@ def RationalFrameComparison.ofOrderThree
     (hnat : (toField.comp onOpen).comp g = fieldAction.comp (toField.comp onOpen))
     (frame : E →ₗ[K] V) (hspan : ∀ x, g x = x → x ∈ LinearMap.range frame)
     (hframe : (toField.comp onOpen).comp frame = native) :
-    RationalFrameComparison onOpen toField native where
+    RationalFrameComparison onOpen (toField.comp onOpen) native where
   project := orderThreeAverage g
   frame := frame
   projected_mem := by
@@ -197,13 +197,115 @@ def RationalFrameComparison.ofOrderThree
 
 end Orbit
 
+/-- Pullback along a cubically trivial spatial map acts cubically trivially in cohomology. -/
+theorem cohomologyPullback_cube (g : T ⟶ T) (hover : g ≫ s = s)
+    (hcube : (g ≫ g) ≫ g = 𝟙 T) (n : ℤ) (x : H_dR s hT n) :
+    let f := H_dR_pullback hover hT hT n
+    f (f (f x)) = x := by
+  have h₂ : (g ≫ g) ≫ s = s := by rw [Category.assoc, hover, hover]
+  have h := H_dR_pullback_comp h₂ hover hT hT hT n
+  rw [H_dR_pullback_comp hover hover hT hT hT n] at h
+  have hid : H_dR_pullback (f := (g ≫ g) ≫ g) (by rw [Category.assoc, hover, h₂]) hT hT n =
+      LinearMap.id := by simpa only [hcube] using H_dR_pullback_id s hT n
+  rw [hid] at h
+  exact (LinearMap.congr_fun h x).symm
+
+/-- A fixed test and an invariant top-degree trace preserve their cup pairing
+under the normalized sum of the three spatial pullbacks. -/
+theorem averagedPullback_pair [CharZero K] (g : T ⟶ T) (hover : g ≫ s = s)
+    (test : H_dR s hT 3) (tr : H_dR s hT 6 →ₗ[K] K)
+    (htest : H_dR_pullback hover hT hT 3 test = test)
+    (htr : tr.comp (H_dR_pullback hover hT hT 6) = tr) (x : H_dR s hT 3) :
+    tr (H_dR_cup s hT 3 3 (orderThreeAverage (H_dR_pullback hover hT hT 3) x) test) =
+      tr (H_dR_cup s hT 3 3 x test) := by
+  let pair := tr.comp ((H_dR_cup s hT 3 3).flip test)
+  apply orderThreeAverage_pair (H_dR_pullback hover hT hT 3) pair _ x
+  ext y
+  have h : H_dR_pullback hover hT hT 6 (H_dR_cup s hT 3 3 y test) =
+      H_dR_cup s hT 3 3 (H_dR_pullback hover hT hT 3 y) (H_dR_pullback hover hT hT 3 test) :=
+    H_dR_pullback_cup s hover hT hT 3 3 y test
+  rw [htest] at h
+  exact (congrArg tr h.symm).trans (LinearMap.congr_fun htr (H_dR_cup s hT 3 3 y test))
+
+/-- A translate of a class vanishing on U vanishes on every W mapping into U. -/
+theorem pullback_zero_on_subopen (g : T ⟶ T) (hover : g ≫ s = s)
+    (U W : T.Opens) (hin : W ≤ g ⁻¹ᵁ U)
+    (coverU : Nonempty (FinAffineCover U.toScheme)) (covW : Nonempty (FinAffineCover W.toScheme))
+    (n : ℤ) (x : H_dR s hT n)
+    (hx : H_dR_pullback (f := U.ι) (sY := s) rfl coverU hT n x = 0) :
+    H_dR_pullback (f := W.ι) (sY := s) rfl covW hT n (H_dR_pullback hover hT hT n x) = 0 := by
+  let k := T.homOfLE hin ≫ g ∣_ U
+  have hι : k ≫ U.ι = W.ι ≫ g := by
+    simp only [k, Category.assoc, morphismRestrict_ι, Scheme.homOfLE_ι_assoc]
+  have hb : k ≫ U.ι ≫ s = W.ι ≫ s := by rw [← Category.assoc, hι, Category.assoc, hover]
+  have heq : (H_dR_pullback (f := W.ι) (sY := s) rfl covW hT n).comp
+      (H_dR_pullback hover hT hT n) =
+      (H_dR_pullback (f := k) hb covW coverU n).comp
+        (H_dR_pullback (f := U.ι) (sY := s) rfl coverU hT n) := by
+    rw [← H_dR_pullback_comp (f := W.ι) rfl hover covW hT hT n,
+      ← H_dR_pullback_comp (g := U.ι) hb rfl covW coverU hT n]
+    simp only [hι]
+  have h := LinearMap.congr_fun heq x
+  simpa only [LinearMap.comp_apply, hx, map_zero] using h
+
+/-- An averaged class vanishes on a smaller affine patch contained in all
+three inverse translates of an open on which the original class vanishes. -/
+theorem averagedPullback_zero_on_subopen (g : T ⟶ T) (hover : g ≫ s = s)
+    (U W : T.Opens) (h₀ : W ≤ U) (h₁ : W ≤ g ⁻¹ᵁ U) (h₂ : W ≤ (g ≫ g) ⁻¹ᵁ U)
+    (coverU : Nonempty (FinAffineCover U.toScheme)) (covW : Nonempty (FinAffineCover W.toScheme))
+    (n : ℤ) (x : H_dR s hT n)
+    (hx : H_dR_pullback (f := U.ι) (sY := s) rfl coverU hT n x = 0) :
+    H_dR_pullback (f := W.ι) (sY := s) rfl covW hT n
+      (orderThreeAverage (H_dR_pullback hover hT hT n) x) = 0 := by
+  let r := H_dR_pullback (f := W.ι) (sY := s) rfl covW hT n
+  let a := H_dR_pullback hover hT hT n
+  have hid : W ≤ (𝟙 T) ⁻¹ᵁ U := by simpa using h₀
+  have hzero : r x = 0 := by
+    simpa only [H_dR_pullback_id, LinearMap.id_coe, id_eq] using
+      pullback_zero_on_subopen s hT (𝟙 T) (Category.id_comp s) U W hid coverU covW n x hx
+  have hone : r (a x) = 0 := pullback_zero_on_subopen s hT g hover U W h₁ coverU covW n x hx
+  have hdouble : (g ≫ g) ≫ s = s := by rw [Category.assoc, hover, hover]
+  have htwo := pullback_zero_on_subopen s hT (g ≫ g) hdouble U W h₂ coverU covW n x hx
+  rw [H_dR_pullback_comp hover hover hT hT hT n, LinearMap.comp_apply] at htwo
+  change r ((3 : K)⁻¹ • (x + a x + a (a x))) = 0
+  rw [map_smul, map_add, map_add, hzero, hone, htwo, add_zero, add_zero, smul_zero]
+
+/-- Build the rational comparison by evaluating on a common subopen of the
+three inverse translates. The two open restrictions can have different targets. -/
+noncomputable def RationalFrameComparison.ofOpenOrbit {E R : Type*} [AddCommGroup E] [Module K E]
+    [AddCommGroup R] [Module K R] (g : T ⟶ T) (hover : g ≫ s = s)
+    (hcube : (g ≫ g) ≫ g = 𝟙 T) (W : T.Opens)
+    (h₀ : W ≤ U) (h₁ : W ≤ g ⁻¹ᵁ U) (h₂ : W ≤ (g ≫ g) ⁻¹ᵁ U)
+    (covW : Nonempty (FinAffineCover W.toScheme))
+    (toField : H_dR (W.ι ≫ s) covW 3 →ₗ[K] R) (native : E →ₗ[K] R)
+    (frame : E →ₗ[K] H_dR s hT 3)
+    (hspan : ∀ x, H_dR_pullback hover hT hT 3 x = x → x ∈ LinearMap.range frame)
+    (hframe : (toField.comp (H_dR_pullback (f := W.ι) (sY := s) rfl covW hT 3)).comp frame = native) :
+    RationalFrameComparison res (toField.comp (H_dR_pullback (f := W.ι) (sY := s) rfl covW hT 3)) native where
+  project := orderThreeAverage (H_dR_pullback hover hT hT 3)
+  frame := frame
+  projected_mem := by
+    rintro _ ⟨x, rfl⟩
+    apply hspan
+    let a := H_dR_pullback hover hT hT 3
+    change a ((3 : K)⁻¹ • (x + a x + a (a x))) = (3 : K)⁻¹ • (x + a x + a (a x))
+    rw [map_smul, map_add, map_add, cohomologyPullback_cube s hT g hover hcube 3 x]
+    congr 1
+    abel
+  vanishes_at_field := by
+    intro x hx
+    change toField (H_dR_pullback (f := W.ι) (sY := s) rfl covW hT 3
+      (orderThreeAverage (H_dR_pullback hover hT hT 3) x)) = 0
+    rw [averagedPullback_zero_on_subopen s hT g hover U W h₀ h₁ h₂ covU covW 3 x hx, map_zero]
+  frame_at_field := hframe
+
 /-- A nonzero pairing of the actual graph class detects one supported spatial
 class. If the test pairing survives projection, lifting this single projected
 class supplies a nonzero vector of the native function-field kernel. -/
 theorem RationalFrameComparison.ker_ne_bot
     {E R : Type*} [AddCommGroup E] [Module K E] [AddCommGroup R] [Module K R]
-    {toField : H_dR (U.ι ≫ s) covU 3 →ₗ[K] R} {native : E →ₗ[K] R}
-    (B : RationalFrameComparison res toField native)
+    {atField : H_dR s hT 3 →ₗ[K] R} {native : E →ₗ[K] R}
+    (B : RationalFrameComparison res atField native)
     (z : H_dR sP covP 4) (hz : H_dR_pullback (j).hP covPU covP 4 z = 0)
     (test : H_dR s hT 3) (tr : H_dR s hT 6 →ₗ[K] K)
     (hdet : kunnethPushforward D hC hT covP 1 6 tr
@@ -232,3 +334,5 @@ end CycleQ2SupportedFrame
 
 #print axioms CycleQ2SupportedFrame.orderThreeAverage_pair
 #print axioms CycleQ2SupportedFrame.RationalFrameComparison.ofOrderThree
+
+#print axioms CycleQ2SupportedFrame.RationalFrameComparison.ofOpenOrbit
