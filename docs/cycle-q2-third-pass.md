@@ -2,8 +2,8 @@
 
 **Result: no protected certificate was obtained.** This pass proves a new
 unrestricted denominator bound, constructs additional exact global residue
-data, identifies the original marked test with a specific global frame
-class, and narrows several explicit current searches. It does not complete
+data, identifies the marked numerator with the first upper frame
+monomial, and narrows several explicit current searches. It does not complete
 `Submission.certificate`, eliminate the existing admission, or prove
 nonexistence of the certificate.
 
@@ -24,7 +24,7 @@ Repository download: [third-pass research packet](../research/cycle-q2-third-pas
 | Complex polar | The algebraic polar passes both Jacobian tests. Its divisor cannot support the protected residue at any multiplicity. | The smoothness calculation and Gysin argument below also exclude products of its four conjugates. |
 | Coordinate-supported denominators | All degrees excluded for the stated coordinate-boundary support condition. | A mathematical supported-cohomology argument, backed by the exact non-Jacobian source witness and an explicit smoothness proof. |
 | Global residue frame | All **66** native classes have explicit global Čech representatives; they span the generic invariant proper de Rham group. | Universal symbolic identities, concrete coefficient data, and a mathematical weighted-residue argument. Not elaborated in Lean. |
-| Original marked test | The actual full test equals **`-sigma(inl 0)`**. | An explicit Čech gauge with both vertex and ordered-edge signs checked. This supplies the actual invariant family test mathematically. |
+| Original marked test | The marked numerator is the first upper monomial. The four opens with invertible weight-two derivative have a signed vertex comparison. | The global comparison also requires the ordered edges on a common refinement. |
 | Fixed coherent Gysin map | Its marked comparison with the nested residue extension is constructed up to a universal sign. | A mathematical supported-module and adjunction argument, independently reviewed. It does not identify the full global de Rham graph cup. |
 | Compact-current equation | A complete scalar presentation of all six rational compact components is available. | Exact source binding and universal operator identities. Completeness is inside the compact rank-two module. |
 | Moving sections | The entire family **`q=cU`, `c != 0`**, fails its specified scalar construction. | A characteristic-zero relative-residue obstruction with a nonzero resultant; not a general obstruction to all moving sections. |
@@ -398,7 +398,7 @@ correction are explained in `root_work/GLOBAL_INVARIANT_SPANNING.md`.
 These are mathematical dependencies, not theorems established by running
 the Python generators.
 
-## 6. The full original marked test has a concrete family lift
+## 6. Comparing the original marked test on the normal charts
 
 The original source's test polynomial is exactly
 
@@ -410,45 +410,28 @@ the first upper frame monomial, native label `inl 0`. Its full test is
 `tau=(-vertexThree, edges, 0, 0)`, with the source-minus-target edge
 convention.
 
-On the common coordinate/gradient refinement, let `V_a` be an original
-lift and `V_i*=B*/F_i partial_i` the explicit gradient lift. Their
-difference is tangent to the hypersurface. With the actual residue
-volume `omega`, set
+On each of the four fixed charts \(x_a=1\) with \(F_w\) invertible,
+the native affine coordinates start with \(w+x_2^2\) and continue with
+the three spatial coordinates. The homogeneous coordinates place \(w\)
+last. The scalar double-pole coefficients agree. In these two orders,
+the homogeneous projective vertex is the negative of the oriented
+native normal vertex.
 
+Write \(c_a\) for the two-form comparing the canonical lift with the
+normal lift. Since the original test uses the negative of the canonical
+vertex, the difference of the original vertex and the projective vertex
+is
 \[
-c_{(a,i)}=\iota_{V_a-V_i^*}\omega.
+\tau_{\mathrm{vertex}}-\sigma_{\mathrm{vertex}}
+ =-(-1)^a\,d c_a.
 \]
-
-The exact total-complex identity is
-
-\[
-\boxed{\tau+\sigma(B_*)=-Dc.}
-\]
-
-Both signs matter. The original vertex is the negative of the volume
-variation. The contraction of the gradient source-minus-target lift is
-the negative of the positive `Omega_ij` edge. Weighted anchor
-normalization subtracts an Euler multiple; its divergence and equation
-multiplier change by the same amount, leaving the volume-variation
-coefficient unchanged.
-
-This proves the equality of full de Rham classes, not just one Hodge
-projection. It supplies the explicit invariant family class
-
-\[
-\beta=-\sigma(\mathrm{inl}\ 0),
-\]
-
-whose form degrees are three and two, so it already lies in `F^2`.
-The symbolic verifier checks all 20 ordered weighted edge contractions,
-four general affine volume-variation identities, the actual native
-frame label, and the byte-preserved source definitions. Two independent
-reviews of the signs and Euler normalization found no mismatch.
-
-This removes the need to assume an abstract family extension of the
-fixed test. It does not construct the graph class's required filtered
-representative or identify its global cup product with the marked trace.
-The ordinary graph class itself already exists upstream.
+This is an equality of three-forms on those fixed opens. Comparing the
+two global classes requires the corresponding ordered edges on a common
+refinement and compatibility with these four primitives. The sign of the
+global class and its identification in the graph cup remain open. The
+fixed-chart formulas compiled and passed independent kernel replay with
+the Lean 4.33.1 geometry cache. The homogeneous orientation calculation
+also compiled with pinned Lean 4.36. [Fixed vertex comparison](../data/cycle-q2/GeometricMarkedNormalOrientation.lean)
 
 ## 7. Compact currents: complete reduction, bounded searches, and a new open section
 
@@ -647,8 +630,8 @@ without restarting the source reconstruction:
   cup to the constructed fixed coherent detector and the relative
   trace, construct the supported nonzero tensor, and integrate
   the global 66-frame comparison into the actual Lean objects. The
-  concrete test `beta=-sigma(inl 0)` and the native cup adapter remove
-  two ambiguities from that task.
+  first upper monomial and its four signed vertices give a concrete
+  test for the ordered-edge comparison.
 
 The work has materially sharpened the problem, but the status remains
 **incomplete** until either a literal protected polynomial certificate
