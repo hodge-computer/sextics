@@ -76,7 +76,7 @@ theorem wedge_interior (W : Surface.Opens) (δ : tangentSheaf.val.obj (op W))
   let j : V ⟶ W := homOfLE inf_le_left
   let δ' := tangentSheaf.val.map j.op δ
   let γ' := DifferentialSheaf.val.map j.op γ
-  let σ' := Canonical.val.map j.op σ
+  let σ' : Canonical.val.obj (op V) := Canonical.val.map j.op σ
   obtain ⟨⟨basis⟩, hsurj⟩ := patchData a V inf_le_right
   obtain ⟨raw, hr⟩ := hsurj σ'
   have hi : interior V δ' σ' = contract (evaluateTangent V δ') raw :=
