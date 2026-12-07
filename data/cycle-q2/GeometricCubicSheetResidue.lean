@@ -339,7 +339,6 @@ theorem certificate_of_sheet_difference
   exact recover_pair (deRhamDiff F L 2) _ _ (pull cubicForm) (pull volume)
     _ _ _ (he d hd) (he (-d) hn) hsum hc
 
-
 end CycleQ2CubicSheetResidue
 #print axioms CycleQ2CubicSheetResidue.certificate_of_sheet_difference
 

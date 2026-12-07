@@ -97,7 +97,6 @@ private theorem leading : IsUnit (coefficients CycleQ2GeometricHodgeThreefold.ve
     generalize 1 + parameter ^ 6 = b
     simp [X,monomial_pow,C_mul_monomial,monomial_mul_monomial,coeff_monomial]
     norm_num [Finsupp.ext_iff, Fin.forall_fin_succ, Finsupp.single_apply]
-
   rw [h, isUnit_iff_ne_zero]
   intro hz
   apply CycleQ2ProtectedPencilSmooth.parameter_transcendental

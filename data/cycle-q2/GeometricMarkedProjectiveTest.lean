@@ -124,7 +124,6 @@ private theorem reverse_edge {A : Type*} [AddCommGroup A] (x y a b p : A)
     (h : y + a = b + p) (hn : 0 = x + y) : x+b = a + -p := by
   linear_combination (norm := abel) -h - hn
 
-
 private theorem increasingPair (W : Threefold.Opens) (u v : Vertex) (h : u.1 < v.1) (hu : W ≤ patch u) (hv : W ≤ patch v) :
     edgeValue HodgeSheaf patch nativeR u v W hu hv + localGauge v W hv =
       localGauge u W hu + projectiveValue u v W hv := by
@@ -205,7 +204,6 @@ theorem projectiveOne_eq : projectiveOne = nativeR + CycleQ2MarkedHodgeGauge.cor
   have eb := gauge_restrict b (W := patch b) (U := W) le_rfl inf_le_right
   have ea := gauge_restrict a (W := patch a) (U := W) le_rfl inf_le_left
   exact (solve_edge _ _ _ _ e).trans (congrArg₂ (· + ·) en (congrArg₂ (· - ·) eb.symm ea.symm))
-
 
 theorem projectiveOne_closed : IsOneCocycle HodgeSheaf patch projectiveOne :=
   CycleQ2MarkedHodgeGauge.closed_of_edges patch vertexOne nativeR_closed projectiveOne_eq

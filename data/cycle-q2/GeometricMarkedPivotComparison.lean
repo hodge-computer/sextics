@@ -69,7 +69,6 @@ theorem value_normal_coordinates (i j : Fin 4) (x y : Lift i S)
 
 end CycleQ2MarkedNormalGauge
 
-
 open CycleQ2MarkedPivotAlgebra (chartEval pivotDerivative derivative_dehomogenize seed_eq)
 open CycleQ2LiteralThreefoldChartLift renaming homogeneousPivot → lift
 open CycleQ2LiteralThreefoldChartLift renaming homogeneousPivot_velocity → velocity
@@ -388,7 +387,6 @@ theorem w_gauge (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[ℂ] S)
     (lift (i.succAbove k) none (g.comp (fixedTargetMap i k)) v hv) (reanchor_normalizes i k g x hx)
     hx (reanchor_liesOver i k g x hx) (liesOver _ _ _ _ _)
   exact h.trans ((congrArg (fun t => gauge i none f u hu + t) (w_cross_zero i k g u v hu hv)).trans (add_zero _))
-
 
 abbrev residueEdge (i : Fin 4) (f : T i →ₐ[ℂ] S) (u : Fin 5 → S) (a b : Fin 5) :=
   edgeForm ℂ geometricWeight (fun j => physical i f (X j)) u (physical i f ambientTest) a b
@@ -716,7 +714,6 @@ theorem native_cross_regular [Algebra.FormallySmooth ℂ S]
     rw [← map_mul]; exact IsLocalization.Away.algebraMap_isUnit d
   exact native_cross_of_restriction i k g a b u v ha hb ha' h
     (restrict_forms_injective ℂ S R d hr 2) (isUnit_of_mul_isUnit_left e) (isUnit_of_mul_isUnit_right e)
-
 
 theorem marked_normal_partial : pderiv (Fin.last 4) (smoothF (57 : ℂ) Complex.I) =
     3 * X (Fin.last 4)^2 := by

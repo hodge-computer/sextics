@@ -3,7 +3,6 @@ import Proposal.GeometricMarkedPivotComparison
 import Proposal.GeometricLiteralThreefoldHodgeCech
 import Proposal.GeometricLiteralThreefoldGradientAtlas
 
-
 /-!
 The sixteen homogeneous gradient opens cover the marked threefold. Their chosen derivatives are units on all subopens.
 

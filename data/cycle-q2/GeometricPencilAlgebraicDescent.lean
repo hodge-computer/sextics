@@ -165,7 +165,6 @@ theorem certificate_of_geometric_boundary (K L : Type) [Field K] [Field L]
   simp [ExteriorAlgebra.ιMulti_apply, deRhamAlgMap_ι, kaehlerMap_D, KaehlerDifferential.map_D]
   rfl
 
-
 section Chart
 variable {M : Type} [Field M] [Algebra E M] [Algebra ℂ M]
 

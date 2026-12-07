@@ -108,8 +108,6 @@ private theorem map_jet (n : ℕ) (p : Polynomial E) (q : AmbientPoly 4)
   rw [← Polynomial.eval_map_apply includeE.toRingHom, h]
   exact line_eval _
 
-
-
 def weightedNormalSource : E :=
   SplitHigherResidue.normalSourceTwo (jet 0 Anum) (jet 1 Anum) (jet 2 Anum)
     (jet 1 Fnum) (jet 2 Fnum) (jet 3 Fnum)

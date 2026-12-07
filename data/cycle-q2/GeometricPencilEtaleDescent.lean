@@ -49,7 +49,6 @@ theorem etale (h₂ : IsUnit (2 : A)) (hw : IsUnit w) : Algebra.Etale A (Cover w
   · apply StandardEtalePair.hom_ext
     simp [back, x]
 
-
 variable [Algebra ℂ A]
 private abbrev incl : A →ₐ[ℂ] Cover w := IsScalarTower.toAlgHom ℂ A _
 private abbrev sign : Cover w →ₐ[ℂ] Cover w :=
@@ -140,7 +139,6 @@ theorem exact_pull_iff (p : ℕ) (η : deRhamModule ℂ A (p+1)) :
     exact ⟨pull w p ζ, (deRhamMap_diff _ _ _).symm⟩
 
 end CycleQ2PencilEtaleDescent
-
 
 namespace CycleQ2ProtectedPencilQuotient
 open HodgeComputer.CechDeRham

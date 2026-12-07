@@ -4,7 +4,6 @@ import Proposal.GeometricLiteralThreefoldCartanEdge
 import Proposal.GeometricLiteralThreefoldExteriorDerivative
 import Proposal.GeometricUniversalWeightedDeRham
 
-
 /-!
 The homogeneous three-form and the marked native vertex differ by the exterior derivative of the same two-form used on the edges.
 
@@ -155,7 +154,6 @@ theorem map_three (h : S →ₐ[ℂ] U) (ω : deRhamModule ℂ S 3) :
   | zero => exact (deRhamMap h 3).map_zero.trans E.map_zero.symm
   | add x y _ _ hx hy => simp only [map_add, hx, hy]
   | smul a x _ hx => rw [deRhamMap_smul, map_smulₛₗ, hx]; rfl
-
 
 /-- The normalized vertex on the original weight-two chart persists under any algebra map. -/
 theorem vertex_on_w (i : Fin 4) (f : T i →ₐ[ℂ] S) (u : S) (hu : gradientUnit i none f u) :

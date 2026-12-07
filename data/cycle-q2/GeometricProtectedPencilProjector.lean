@@ -194,7 +194,6 @@ theorem field_translates :
     projectiveResidue (rotateClass z hz) rfl (rotate_at z hz)
     CycleQ2ProtectedPencilPoint.point CycleQ2ProtectedPencilPoint.point_over CycleQ2ProtectedPencilPoint.in_patch
 
-
 open CycleQ2SupportedFrame (orderThreeAverage cohomologyPullback_cube)
 
 private theorem fixed_average {K V : Type} [Field K] [AddCommGroup V] [Module K V]

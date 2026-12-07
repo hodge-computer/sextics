@@ -358,7 +358,6 @@ theorem boundary_at_point (H : MvPolynomial (Fin 3) ℂ)
 
 end NormalChart
 
-
 /-- If the equation pulls back to zero on an affine surface chart, the closure of
 its image also misses the principal open. This includes limit points of the sweep. -/
 private theorem closure_misses_basicOpen {R S : Type} [CommRing R] [CommRing S]

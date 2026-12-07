@@ -103,7 +103,6 @@ theorem w_regular (i : Fin 4) : IsRegular (q i (wPolynomial i)) :=
 
 open HodgeComputer.CechDeRham
 
-
 /-- Exterior powers of projective modules are projective, via their split inclusion in a free module. -/
 theorem projectiveExterior (R M : Type*) [CommRing R] [AddCommGroup M] [Module R M]
     [Module.Projective R M] (p : ℕ) : Module.Projective R (⋀[R]^p M) := by
