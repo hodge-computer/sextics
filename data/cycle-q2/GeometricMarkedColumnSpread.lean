@@ -1,6 +1,7 @@
 import Proposal.GeometricMarkedUpperInvariance
 import Proposal.GeometricMarkedProjectiveTrace
 import Proposal.GeometricMarkedUpperFamily
+import Proposal.GeometricLiteralNonzeroSweptRestriction
 
 /-!
 # The upper residue columns and the marked curve trace from common representatives
@@ -298,3 +299,26 @@ end
 
 #print axioms CycleQ2MarkedColumnSpread.generic_class
 #print axioms CycleQ2MarkedColumnSpread.marked_trace
+
+noncomputable section
+open CategoryTheory AlgebraicGeometry
+open CycleQ2IncidenceEtaleParameter (parameterScheme)
+open CycleQ2IncidenceSeedFiberCover (seedBasePoint)
+open CycleQ2SeedSectionAffineInjective (ChartRegular)
+open CycleQ2LiteralCompletedHodgePullback
+namespace CycleQ2MarkedColumnSpread
+local instance (X : Scheme.{0}) : HasExt.{1} (CycleQ2InjectiveCech.AbSheaf (show TopCat from X)) :=
+  HasExt.standard _
+
+/-- The common representative of the first native column detects both proper
+models of the marked surface by pullback in coherent cohomology. -/
+theorem marked_surface_restrictions (t : Fin 3 → ℂ) (hi : AlgebraicIndependent ℚ t)
+    (hreg : ∀ i, ChartRegular t i) (V : parameterScheme.Opens) (hV : seedBasePoint ∈ V) :
+    pullToModel (completionMap V t) markedClass ≠ 0 ∧
+    pullToModel (sweptMap V t) markedClass ≠ 0 := by
+  rw [markedClass_eq, CycleQ2MarkedGradientCover.projectiveTestClass_eq]
+  exact CycleQ2LiteralNonzeroSweptRestriction.proper_restrictions_nonzero t hi hreg V hV
+end CycleQ2MarkedColumnSpread
+#print axioms CycleQ2MarkedColumnSpread.marked_surface_restrictions
+
+end

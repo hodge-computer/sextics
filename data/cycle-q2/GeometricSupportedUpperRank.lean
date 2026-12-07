@@ -1,3 +1,7 @@
+import Mathlib.LinearAlgebra.Dual.Lemmas
+import Mathlib.LinearAlgebra.Trace
+import Mathlib.RingTheory.Flat.Basic
+import Mathlib.Tactic.Module
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.StdBasis
 import Proposal.SupportedFrame
@@ -336,3 +340,123 @@ end CycleQ2SupportedFrame
 #print axioms CycleQ2SupportedFrame.RationalFrameComparison.ofOrderThree
 
 #print axioms CycleQ2SupportedFrame.RationalFrameComparison.ofOpenOrbit
+
+namespace CycleQ2SupportedFrame
+
+open scoped TensorProduct
+
+section
+
+variable {k V W S R : Type*} [Field k] [AddCommGroup V] [Module k V]
+    [AddCommGroup W] [Module k W] [AddCommGroup S] [Module k S]
+    [AddCommGroup R] [Module k R]
+
+/-- The transpose of restriction, identified with extension from compact supports
+by the pairing, vanishes on a disjoint surface. A single class detected there
+therefore forces a kernel on ordinary restriction. -/
+theorem restriction_kernel_of_disjoint_pullback (res : V →ₗ[k] W)
+    (pair : V ≃ₗ[k] Module.Dual k V) (pull : V →ₗ[k] S)
+    (hdisjoint : ∀ l : Module.Dual k W, pull (pair.symm (res.dualMap l)) = 0)
+    (test : V) (hdet : pull test ≠ 0) :
+    LinearMap.ker res ≠ ⊥ := by
+  intro hinj
+  obtain ⟨l, hl⟩ := LinearMap.dualMap_surjective_of_injective
+    (LinearMap.ker_eq_bot.mp hinj) (pair test)
+  exact hdet (by simpa only [hl, LinearEquiv.symm_apply_apply] using hdisjoint l)
+
+/-- Every column has a lift to the invariant space. A nonzero boundary
+pullback then suffices even when no frame coordinates of a supported class
+are known. The final evaluation may pass from the open to the function field. -/
+theorem frame_kernel_of_disjoint_pullback [Module.Finite k V]
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (frame : (ι → k) →ₗ[k] R) (res : V →ₗ[k] W) (toField : W →ₗ[k] R)
+    (pair : V ≃ₗ[k] Module.Dual k V) (pull : V →ₗ[k] S)
+    (hdisjoint : ∀ l : Module.Dual k W, pull (pair.symm (res.dualMap l)) = 0)
+    (test : V) (hdet : pull test ≠ 0)
+    (hdim : Module.finrank k V ≤ Fintype.card ι)
+    (hlifts : ∀ i, frame (Pi.single i 1) ∈ LinearMap.range (toField.comp res)) :
+    LinearMap.ker frame ≠ ⊥ := by
+  obtain ⟨v, hv, hne⟩ := (Submodule.ne_bot_iff _).mp
+    (restriction_kernel_of_disjoint_pullback res pair pull hdisjoint test hdet)
+  apply ker_ne_bot_of_supported_columns frame (toField.comp res) hdim _ hlifts
+  exact ⟨v, hne, by rw [LinearMap.comp_apply, show res v = 0 from hv, map_zero]⟩
+
+end
+
+/-- On a relative curve chart take Z to be the cocycles and B their coboundaries.
+A nonzero marked evaluation survives coefficient extension if their quotient
+is flat. The evaluation only has to annihilate the boundaries. -/
+theorem generic_class_ne_zero_of_marked_evaluation
+    {R K Z A : Type*} [CommRing R] [Field K] [Algebra R K] [FaithfulSMul R K]
+    [AddCommGroup Z] [Module R Z] [AddCommGroup A]
+    (B : Submodule R Z) [Module.Flat R (Z ⧸ B)] (ev : Z →+ A)
+    (hB : ∀ z ∈ B, ev z = 0) (z : Z) (hz : ev z ≠ 0) :
+    (1 : K) ⊗ₜ[R] (B.mkQ z) ≠ 0 := by
+  intro h
+  have hq : B.mkQ z = 0 := Module.Flat.tensorProduct_mk_injective R (Z ⧸ B) K
+    (by simpa only [TensorProduct.mk_apply, TensorProduct.tmul_zero] using h :
+      TensorProduct.mk R K (Z ⧸ B) 1 (B.mkQ z) = TensorProduct.mk R K (Z ⧸ B) 1 0)
+  exact hz (hB z ((Submodule.Quotient.mk_eq_zero B).mp hq))
+
+/-- The boundary pullback specializes through a flat relative cohomology module.
+Together with duality for a disjoint open this detects a relation using only
+the evaluation of the relative cocycle at the marked fiber. -/
+theorem frame_kernel_of_marked_surface
+    {R k K Z A V W S L : Type*} [CommRing R] [Field k] [Field K] [Algebra R K] [FaithfulSMul R K]
+    [AddCommGroup Z] [Module R Z] [AddCommGroup A]
+    [AddCommGroup V] [Module k V] [Module.Finite k V]
+    [AddCommGroup W] [Module k W] [AddCommGroup S] [Module k S]
+    [AddCommGroup L] [Module k L]
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (frame : (ι → k) →ₗ[k] L) (res : V →ₗ[k] W) (toField : W →ₗ[k] L)
+    (pair : V ≃ₗ[k] Module.Dual k V) (pull : V →ₗ[k] S)
+    (hdisjoint : ∀ l : Module.Dual k W, pull (pair.symm (res.dualMap l)) = 0)
+    (test : V) (B : Submodule R Z) [Module.Flat R (Z ⧸ B)] (z : Z)
+    (ev : Z →+ A) (hB : ∀ b ∈ B, ev b = 0) (hz : ev z ≠ 0)
+    (F : Submodule k S) (hF : pull test ∈ F)
+    (compare : F →+ K ⊗[R] (Z ⧸ B)) (hcompare : compare ⟨pull test, hF⟩ = 1 ⊗ₜ[R] B.mkQ z)
+    (hdim : Module.finrank k V ≤ Fintype.card ι)
+    (hlifts : ∀ i, frame (Pi.single i 1) ∈ LinearMap.range (toField.comp res)) :
+    LinearMap.ker frame ≠ ⊥ := by
+  apply frame_kernel_of_disjoint_pullback frame res toField pair pull hdisjoint test _ hdim hlifts
+  intro h
+  have hzero : (⟨pull test, hF⟩ : F) = 0 := Subtype.ext h
+  exact generic_class_ne_zero_of_marked_evaluation B ev hB z hz (by
+    simpa only [hzero, map_zero] using hcompare.symm)
+
+/-- The two nonidentity Lefschetz traces determine the whole invariant
+dimension without constructing a Jacobian basis. -/
+theorem orderThree_fixed_finrank {k : Type} {V : Type*} [Field k] [CharZero k]
+    [AddCommGroup V] [Module k V] [Module.Finite k V] (g : V →ₗ[k] V)
+    (h3 : ∀ x, g (g (g x)) = x) :
+    (Module.finrank k (LinearMap.ker (g - LinearMap.id)) : k) =
+      (3 : k)⁻¹ * ((Module.finrank k V : k) + LinearMap.trace k V g + LinearMap.trace k V (g.comp g)) := by
+  have hp : LinearMap.IsProj (LinearMap.ker (g - LinearMap.id)) (orderThreeAverage g) := by
+    constructor
+    · intro x
+      change g ((3 : k)⁻¹ • (x + g x + g (g x))) - (3 : k)⁻¹ • (x + g x + g (g x)) = 0
+      rw [map_smul, map_add, map_add, h3]
+      abel_nf
+    · intro x hx
+      have hf : g x = x := sub_eq_zero.mp (show g x - x = 0 from hx)
+      change (3 : k)⁻¹ • (x + g x + g (g x)) = x
+      simp only [hf]
+      have hsum : x + x + x = (3 : k) • x := by module
+      rw [hsum, smul_smul, inv_mul_cancel₀ (by norm_num), one_smul]
+  rw [← hp.trace]
+  simp only [orderThreeAverage, map_smul, map_add, LinearMap.trace_id, smul_eq_mul]
+
+theorem weighted_sextic_fixed_finrank {k : Type} {V : Type*} [Field k] [CharZero k]
+    [AddCommGroup V] [Module k V] [Module.Finite k V] (g : V →ₗ[k] V)
+    (h3 : ∀ x, g (g (g x)) = x) (hV : Module.finrank k V = 208)
+    (hg : LinearMap.trace k V g = -5) (hgg : LinearMap.trace k V (g.comp g) = -5) :
+    Module.finrank k (LinearMap.ker (g - LinearMap.id)) = 66 := by
+  have h := orderThree_fixed_finrank g h3
+  rw [hV, hg, hgg] at h
+  norm_num at h
+  exact_mod_cast h
+
+end CycleQ2SupportedFrame
+
+#print axioms CycleQ2SupportedFrame.frame_kernel_of_marked_surface
+#print axioms CycleQ2SupportedFrame.weighted_sextic_fixed_finrank
