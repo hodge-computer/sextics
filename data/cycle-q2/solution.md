@@ -73,6 +73,18 @@ The weight-two pivot proves the formula where \(F_w=3w^2\) is invertible. The el
 
 A top trace on an ordered intersection of four opens detects a degree-six de Rham class if its value on the top component of the cocycle is nonzero. It suffices that the trace kill exact three-forms and the four face restrictions. Each face condition follows from vanishing on the native Čech boundary by applying the boundary to a cochain supported on that face. For the graph argument one still has to compute the value of the ordinary graph cup and place the detected spatial coefficient in the native residue frame. [Top-degree detection](GeometricMarkedTopClass.lean)
 
+## Specializing the upper residue columns
+
+Let \(R\) be the coefficient ring of the universal sextic \(F\). For a pair of homogeneous derivatives \(F_i,F_j\), both the generic and marked calculations evaluate forms over the same ring
+\[
+\bigl(R[x_0,x_1,x_2,x_3,w]/(F)\bigr)[1/(F_i F_j)].
+\]
+The three-form on a vertex and the two-form on an edge commute with the chart homomorphism and the change to fiberwise differentials. For every matrix index \(n<33\), the specialized sections on the generic gradient cover give precisely \(\texttt{upperClass}\;n\) in ordinary de Rham cohomology of the native incidence model. [Universal sections](GeometricMarkedUpperFamily.lean) · [Fiber evaluation](GeometricMarkedResidueSpread.lean) · [Generic class](GeometricMarkedColumnSpread.lean)
+
+For \(n=0\) the numerator is \(x_2x_3^3w\). On all sixteen marked opens, the difference of the homogeneous and native vertex forms is the exterior derivative of their two-form correction, with the native vertex sign fixed by the weight-two chart. The differences of their edge forms are the Čech coboundary of that same correction. The specialized edges therefore define the native test class in \(H^1(T_{57},\Omega^2)\). Its time evaluation on the moving curve agrees with the two-equation graph numerator and has the negative of the moving cubic's nonzero trace. [Vertices](GeometricMarkedVertexComparison.lean) · [Global Hodge comparison](GeometricMarkedProjectiveTest.lean) · [Numerator comparison](GeometricMarkedProjectiveTrace.lean) · [Evaluation of column zero](GeometricMarkedColumnSpread.lean)
+
+On a smooth fourfold, a filtered degree-four representative cups with the pulled-back double-pole test through its \((2,2)\) term and the test's \((2,1)\) edge. For the actual first upper column, there is a cover on which this formula computes the ordinary degree-seven cup from any filtered representative of the chosen class. Its only component has bidegree \((4,3)\). Applying its trace to the normalized generic graph still requires comparison with the marked relative trace. The averaged spatial coefficient must also be shown to belong to the full 66-column span. [Filtered cup](GeometricMarkedFilteredPullback.lean) · [Native column cup](GeometricMarkedColumnCup.lean) · [Certificate entry](Solution.lean)
+
 ## Verification status
 
 The current entry constructs the ordinary image of the specified graph, chooses the smaller common native patch, and reduces the goal to the invariant frame and a nonzero curve-valued cup pairing. The abstract averaging argument and its use in this reduction passed independent Lean 4.36 kernel replay. The equation-chart restriction and the generic spatial automorphism also compiled against the Lean 4.33.1 native geometry. The full imports of the protected certificate have yet to pass Lean 4.36 verification. [Certificate entry](Solution.lean) · [Ordinary comparison](GeometricIntrinsicOrdinaryComparison.lean) · [Orbit argument](GeometricSupportedUpperRank.lean)

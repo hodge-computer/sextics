@@ -1,5 +1,5 @@
 import Proposal.AffineChartResiduePrimitive
-import Proposal.GeometricMarkedGysinNumerator
+import Proposal.GeometricMarkedColumnCup
 import Proposal.GeometricMarkedUpperInvariance
 import Proposal.GeometricIntrinsicOrdinaryComparison
 import Proposal.GeometricNativeLowerFrame
@@ -219,7 +219,7 @@ theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
   letI := hb
   letI := h₄
   obtain ⟨hreg, _⟩ := hseed.1
-  have htrace := CycleQ2MarkedGysinNumerator.ProjectiveEdge.numerator_trace_ne_zero t V hV ht hreg
+  have htrace := CycleQ2MarkedColumnSpread.marked_trace t ht V hV hreg
   obtain ⟨g, hg, hpatch⟩ := CycleQ2NativeResidueOffGraph.exists_frame_patch hpoint
   let : IsProper c := hp
   let : C.IsSeparated := by
@@ -244,6 +244,7 @@ theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
   let q := pullback.fst c ambientToField ≫ c
   let b := (fromTest V t r j a ha).imageι ≫ embeddingGeneric V t r c hc
   let ξ := CycleQ2SharedIntrinsic.ordinaryImage q b covP Γ
+  have hξcup := CycleQ2MarkedColumnSpread.exists_cup_cover π D.h₂ covP ξ
   have hξchart := CycleQ2SharedIntrinsic.ordinaryImage_on_equation_chart q b covP Γ _ hnorm
   have hξzero := CycleQ2SharedIntrinsic.ordinaryImage_restrict_zero q b covP Γ
     (π ⁻¹ᵁ i.opensRange).ι covPU (by simpa only [Scheme.Opens.opensRange_ι] using hpatchOff)
