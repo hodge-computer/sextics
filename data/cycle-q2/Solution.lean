@@ -6,11 +6,12 @@ import Proposal.GeometricMovingCurveCylinder
 import Proposal.GeometricMovingCurveProjector
 import Proposal.GeometricCubicSheetResidue
 import Proposal.GeometricPencilCubicLines
+import Proposal.GeometricMarkedColumnBoundary
 import Proposal.GeometricMarkedColumnCup
 import Proposal.GeometricMarkedUpperInvariance
 import Proposal.GeometricIntrinsicOrdinaryComparison
-import Proposal.GeometricNativeLowerFrame
-import Proposal.GeometricSupportedMixedComponent
+import Proposal.GeometricNativeFrameInvariance
+import Proposal.GeometricMovingCurveFrameDetection
 import Proposal.GeometricGenericOrbitPoint
 import Proposal.GeometricMarkedCurveEvaluation
 import Proposal.GeometricWeightedPoleThree
@@ -168,6 +169,18 @@ local notation "D" => KProdData.ofPullback c ambientToField
 local notation "q" => pullback.fst c ambientToField ≫ c
 local notation "covP" => Nonempty.intro (KProdData.cover D (Classical.choice covC) (Classical.choice hasCover))
 
+/-- The entire native frame lands in the fixed space on the generic threefold. -/
+theorem generator_comp_frame :
+    (H_dR_pullback generator_over hasCover hasCover 3).comp
+        (CycleQ2SupportedFrame.frameFromColumns (K := K) upperClass CycleQ2NativeLowerFrame.lowerClass) =
+      CycleQ2SupportedFrame.frameFromColumns upperClass CycleQ2NativeLowerFrame.lowerClass := by
+  apply (Pi.basisFun K (Fin 33 ⊕ Fin 33)).ext
+  intro j
+  rw [LinearMap.comp_apply, CycleQ2SupportedFrame.frameFromColumns, Module.Basis.constr_basis]
+  cases j with
+  | inl i => exact CycleQ2MarkedUpperInvariance.upper_fixed i
+  | inr i => exact CycleQ2NativeLowerFrame.lower_fixed i
+
 /-- The cup with the marked matrix column computes the pairing of one averaged
 spatial coefficient on the original generic threefold. -/
 theorem marked_cup_coefficient (z : H_dR q covP 4) (tr : H_dR ambientToField hasCover 6 →ₗ[K] K)
@@ -311,7 +324,11 @@ theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
   letI := hb
   letI := h₄
   obtain ⟨hreg, _⟩ := hseed.1
-  have htrace := CycleQ2MarkedColumnSpread.marked_trace t ht V hV hreg
+  let marked := CycleQ2MarkedColumnSpread.markedSurfaceBoundary t hreg
+    (CycleQ2LiteralAbelJacobiEvaluationDerived.timeHodge t ht V hV
+      (CycleQ2LiteralAbelJacobiQPullbackDerived.qHodge V t CycleQ2MarkedColumnSpread.markedClass))
+  have hmarked : marked ≠ 0 :=
+    CycleQ2MarkedColumnSpread.marked_column_boundary_ne_zero t hreg ht V hV
   obtain ⟨g, hg, hpatch⟩ := CycleQ2NativeResidueOffGraph.exists_frame_patch hpoint
   let : IsProper c := hp
   let : C.IsSeparated := by
@@ -350,21 +367,28 @@ theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
   let f := restrictClass (k * spatialNormal) (mul_ne_zero hk spatialNormal_ne_zero)
   let eval := f.comp (cechPatchEquiv (k * spatialNormal)).toLinearMap
   let a₃ := H_dR_pullback hτ coverT coverT 3
-  let project := CycleQ2SupportedFrame.orderThreeAverage a₃
   let frame := CycleQ2SupportedFrame.frameFromColumns (K := K)
     CycleQ2NativeUpperFrame.upperClass CycleQ2NativeLowerFrame.lowerClass
   have hframe : (eval.comp onW).comp frame = f.comp (frameClass k) :=
     congrArg (fun cols => f.comp cols) (cechPatchEquiv_frame k)
-  let mixed := CycleQ2SupportedFrame.mixedComponent c ambientToField coverC coverT ξ
-  have hgeometry : ∃ l : H_dR c coverC 1 →ₗ[K] K,
-      let x := project (CycleQ2SupportedFrame.curveCoefficient l mixed)
-      x ≠ 0 ∧ x ∈ LinearMap.range frame := by
+  let fixed := LinearMap.ker (a₃ - LinearMap.id)
+  have hgeometry : Module.Finite K fixed ∧ Module.finrank K fixed ≤ 66 ∧
+      ∃ tr : H_dR ambientToField coverT 6 →ₗ[K] K,
+        kunnethPushforward D coverC coverT covP 1 6
+          (tr.comp (CycleQ2SupportedFrame.orderThreeAverage (H_dR_pullback hτ coverT coverT 6)))
+          (H_dR_cup q covP 4 3 ξ (H_dR_pullback D.h₂ covP coverT 3
+            (CycleQ2NativeUpperFrame.upperClass 0))) = 0 → marked = 0 := by
     sorry
+  obtain ⟨hfinite, hdim, tr, hspecialize⟩ := hgeometry
+  letI := hfinite
   rw [genericFrameKernel, ← restrictClass_comp_frameClass k hk]
-  exact CycleQ2SupportedFrame.ker_ne_bot_of_mixed_coefficient c ambientToField coverC coverT
+  apply CycleQ2SupportedFrame.ker_ne_bot_of_fixed_frame_cup c ambientToField coverC coverT
     i.opensRange W hU covW τ hτ ((hsub.trans inf_le_left).trans inf_le_left)
     ((hsub.trans inf_le_left).trans inf_le_right) (hsub.trans inf_le_right) eval frame
-    (f.comp (frameClass k)) ξ hξzero hframe hgeometry
+    (f.comp (frameClass k)) ξ hξzero hframe CycleQ2GenericOrbitAction.generator_cube
+    CycleQ2NativeFrameResidue.generator_comp_frame ?_ (CycleQ2NativeUpperFrame.upperClass 0)
+    CycleQ2MarkedUpperInvariance.marked_upper_fixed tr (fun hz => hmarked (hspecialize hz))
+  simpa using hdim
 
 theorem missing_geometric_existence :
     CycleQ2Nonconstructive.AffineResidueFormExact :=
