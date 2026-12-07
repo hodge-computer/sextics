@@ -1,3 +1,4 @@
+import Proposal.GeometricFixedCoordinateLocus
 import Proposal.GeometricSupportedMixedComponent
 
 /-! Detecting a relation among fixed residue columns by cupping the supported graph. -/
@@ -23,6 +24,20 @@ theorem fixed_mem_frame {k V E : Type*} [Field k] [AddCommGroup V] [Module k V]
     Submodule.eq_top_of_finrank_eq (le_antisymm (Submodule.finrank_le _) (hdim.trans hr.ge))
   obtain ⟨v,hv⟩ := (LinearMap.range_eq_top.mp hall) (⟨x,sub_eq_zero.mpr hx⟩ : S)
   exact ⟨v,congrArg Subtype.val hv⟩
+
+/-- Lefschetz trace identities for the generator and its square on a sextic
+with nine fixed coordinate orbits give the rank used by the cup criterion. -/
+theorem fixed_rank_of_lefschetz {k L V : Type} [Field k] [CharZero k] [Field L]
+    [AddCommGroup V] [Module k V] [Module.Finite k V]
+    (z : L) (F : MvPolynomial (Fin 5) L) (hpoints : CycleQ2FixedCoordinateLocus.NineFixedOrbits z F)
+    (g : V →ₗ[k] V) (h3 : ∀ x, g (g (g x)) = x) (hb : Module.finrank k V = 208)
+    (hg : 4 - LinearMap.trace k V g = (Nat.card (CycleQ2FixedCoordinateLocus.RootLabel F) : k))
+    (hgg : 4 - LinearMap.trace k V (g.comp g) = (Nat.card (CycleQ2FixedCoordinateLocus.RootLabel F) : k)) :
+    Module.finrank k (LinearMap.ker (g - LinearMap.id)) = 66 := by
+  rw [hpoints.1] at hg hgg
+  apply weighted_sextic_fixed_finrank g h3 hb
+  · linear_combination -hg
+  · linear_combination -hgg
 
 section Product
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits HodgeComputer.CechDeRham
@@ -85,3 +100,4 @@ end CycleQ2SupportedFrame
 end
 
 #print axioms CycleQ2SupportedFrame.ker_ne_bot_of_fixed_frame_cup
+#print axioms CycleQ2SupportedFrame.fixed_rank_of_lefschetz

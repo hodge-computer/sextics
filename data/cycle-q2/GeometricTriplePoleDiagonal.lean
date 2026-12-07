@@ -114,7 +114,6 @@ theorem vertex_fixed (w : I → ℕ) (i : I) (hi : u i * aeval x (pderiv i f) = 
     linear_combination (norm := ring) v * det
   exact cancel _
 
-
 include hf hp hxy in
 private theorem edge_scalar (i j : I)
     (hi : u i * aeval x (pderiv i f) = 1) (hj : u j * aeval x (pderiv j f) = 1) :
@@ -187,8 +186,6 @@ theorem triangle_fixed (w : I → ℕ) (i j k : I) (hi : u i * aeval x (pderiv i
   congr 1
   change algebraMap K A c * aeval x p * (s i * u i) * (s j * u j) * (s k * u k) * (s m * s n) = _
   linear_combination (norm := ring) (aeval x p * u i * u j * u k) * det
-
-
 
 end CycleQ2TriplePoleDiagonal
 

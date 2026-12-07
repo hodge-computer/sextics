@@ -1,3 +1,4 @@
+import Proposal.GeometricFixedCoordinateLocus
 import Proposal.GeometricTriplePoleDiagonal
 import Proposal.GeometricNativeLowerFrame
 import Proposal.GeometricMarkedUpperInvariance
@@ -64,3 +65,50 @@ theorem lower_fixed (i : Fin 33) :
 end CycleQ2NativeLowerFrame
 
 #print axioms CycleQ2NativeLowerFrame.lower_fixed
+
+noncomputable section
+namespace CycleQ2FixedCoordinateLocus
+open MvPolynomial
+open CycleQ2MonicGenericAmbientChart (K rawPoint genericCoeff)
+open CycleQ2LiteralIncidenceNormalizedSlice (MonicRing rawToMonic)
+open CycleQ2GeometricHodgeThreefold (equation)
+open CycleQ2MonicGenericSmooth (coeff fermatMonic fermat_factor)
+open CycleQ2GenericSexticGradient (CoeffRing universalF universalF_seed seedEvaluation)
+
+/-- The same monic coefficient model specializes to Fermat and gives the
+generic equation used by the native residues after adjoining fractions. -/
+theorem fixed_family_model :
+    ∃ f : MvPolynomial (Fin 5) MonicRing,
+      f.IsWeightedHomogeneous CycleQ2GeometricIncidenceProj.geometricWeight 6 ∧
+      MvPolynomial.map fermatMonic f = CycleQ2FermatJacobian.fermat ∧
+      MvPolynomial.map (algebraMap MonicRing K) f = equation coeff := by
+  refine ⟨equation (rawToMonic.comp rawPoint),
+    CycleQ2GeometricHodgeThreefold.equation_homogeneous _, ?_, ?_⟩
+  · have e : rawPoint = RingHom.id _ := by
+      apply MvPolynomial.ringHom_ext
+      · intro c
+        change (aeval _ : CoeffRing →ₐ[ℂ] CoeffRing) (C c) = C c
+        simp
+      · intro i
+        change (aeval _ : CoeffRing →ₐ[ℂ] CoeffRing) (X i) = X i
+        rw [aeval_X]
+        rfl
+    rw [equation,MvPolynomial.map_map,e,RingHom.comp_id,fermat_factor]
+    exact universalF_seed
+  · rw [equation,MvPolynomial.map_map,equation]
+    rfl
+/-- The geometric generic sextic has nine nonzero fixed coordinate orbits for
+the generator acting on the native residue frame. -/
+theorem generic_fixed_points {L : Type} [Field L] [CharZero L] [IsAlgClosed L]
+    (ι : K →+* L) :
+    NineFixedOrbits (ι CycleQ2GenericOrbitAction.primitive) (MvPolynomial.map ι (equation coeff)) := by
+  obtain ⟨f,hf,hseed,hgeneric⟩ := fixed_family_model
+  have hmap : MvPolynomial.map (ι.comp (algebraMap MonicRing K)) f =
+      MvPolynomial.map ι (equation coeff) := by rw [← MvPolynomial.map_map,hgeneric]
+  have h := nine_fixed fermatMonic (ι.comp (algebraMap MonicRing K))
+    (ι.injective.comp (IsFractionRing.injective MonicRing K)) f hf hseed
+    (ι CycleQ2GenericOrbitAction.primitive) (CycleQ2GenericOrbitAction.primitive_root.map_of_injective ι.injective)
+  rwa [hmap] at h
+end CycleQ2FixedCoordinateLocus
+end
+#print axioms CycleQ2FixedCoordinateLocus.generic_fixed_points
