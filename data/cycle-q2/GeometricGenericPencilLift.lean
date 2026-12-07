@@ -1,6 +1,7 @@
 import Proposal.IncidenceGradedNormalForms
 import Proposal.ProtectedResidueSpecialization
 import Proposal.GeometricCartierOrbit
+import Proposal.GeometricProtectedPencilQuotient
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Algebra.MvPolynomial.Funext
 
@@ -180,6 +181,13 @@ theorem pencilRestriction_protected_F (lambda : ℂ) :
     pencilRestriction lambda HodgeSubmission.F = doubleCover (weightedPencil lambda) := by
   simp [pencilRestriction, HodgeSubmission.F, doubleCover, weightedPencil]
   ring
+
+theorem weightedPencil_eq_equation (lambda : ℂ) :
+    weightedPencil lambda = CycleQ2ProtectedPencilQuotient.equation lambda := by
+  simp [weightedPencil, CycleQ2ProtectedPencilQuotient.equation]
+
+theorem doubleCover_eq_squareLast :
+    doubleCover = CycleQ2PencilDoubleCover.squareLast := rfl
 
 theorem weightedPencil_homogeneous (lambda : ℂ) :
     (weightedPencil lambda).IsWeightedHomogeneous fullGrading (6, 0) := by

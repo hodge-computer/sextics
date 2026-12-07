@@ -1,4 +1,5 @@
 import Proposal.AffineChartResiduePrimitive
+import Proposal.GeometricProtectedWeightedSupport
 import Proposal.GeometricMarkedColumnCup
 import Proposal.GeometricMarkedUpperInvariance
 import Proposal.GeometricIntrinsicOrdinaryComparison
@@ -210,6 +211,14 @@ open CycleQ2NativeFrameResidue (cechPatchEquiv cechPatchEquiv_frame frameClass s
 open CycleQ2MonicGenericAmbientChart (K)
 open CycleQ2NativeResidueOffGraph (patchInclusion)
 
+/-- The Chapter 3D.5 route through divisor support on the weighted pencil. -/
+theorem certificate_of_weighted_divisor_support
+    (h : ∃ s : CycleQ2ProtectedWeightedSupport.B, s ≠ 0 ∧
+      CycleQ2ProtectedWeightedSupport.BoundaryOnOpen s CycleQ2ProtectedWeightedSupport.chartResidue) :
+    HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A := by
+  obtain ⟨s,hs,hbound⟩ := h
+  exact CycleQ2ProtectedWeightedSupport.certificate_of_boundary_on_open s hs hbound
+
 /-- The 66 global residue classes restrict to the native frame on the common orbit patch.
 One nonzero averaged spatial coefficient of the graph in this frame gives a relation after restriction. -/
 theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
@@ -293,5 +302,6 @@ end Submission
 #print axioms CycleQ2NativeFrameResidue.cechPatchEquiv_upperClass
 #print axioms CycleQ2NativeFrameResidue.cechPatchEquiv_frame
 #print axioms CycleQ2SupportedFrame.comp_frameFromColumns
+#print axioms Submission.certificate_of_weighted_divisor_support
 #print axioms Submission.genericFrameKernel_ne_bot
 #print axioms Submission.certificate
