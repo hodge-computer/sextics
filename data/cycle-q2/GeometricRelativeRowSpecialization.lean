@@ -202,3 +202,42 @@ theorem specialize_hodgeClass (n : Fin 33) :
 
 end CycleQ2RelativeColumn
 #print axioms CycleQ2RelativeColumn.specialize_hodgeClass
+
+noncomputable section
+namespace CycleQ2RelativeColumn
+open CategoryTheory AlgebraicGeometry HodgeComputer.CechDeRham
+open CycleQ2GeometricHodgeThreefold (threefold toBase)
+open CycleQ2GenericSexticGradient (CoeffRing)
+open CycleQ2RelativeRowSpecialization (onClass onClass_pull)
+open CycleQ2RelativeHodgePullback (pull differential)
+variable {R : Type} [CommRing R] (φ : CoeffRing →+* R)
+    {Y : Scheme} (t : Y ⟶ Spec (CommRingCat.of R)) (g : Y ⟶ threefold φ) (hg : g ≫ toBase φ = t)
+    {A : Type} [CommRing A] (a : R →+* A) {X : Scheme} (s : X ⟶ Spec (CommRingCat.of A))
+    (f : X ⟶ Y) (hf : f ≫ t = s ≫ Spec.map (CommRingCat.ofHom a))
+
+private theorem pullColumn_closed (n : Fin 33) :
+    let W := fun i => g ⁻¹ᵁ patch φ i
+    cechDiff t W 2 1 (pull hg W (patch φ) id (fun _ => le_rfl) 2 1 (row φ n)) = 0 :=
+  (differential hg _ (patch φ) id (fun _ => le_rfl) 2 1 (row φ n)).trans
+    ((congrArg (pull hg _ (patch φ) id (fun _ => le_rfl) 2 2) (closed φ n)).trans (map_zero _))
+
+/-- The coherent projective column on the full preimage cover of a family. -/
+def projectivePullClass (n : Fin 33) :=
+  let W := fun i => g ⁻¹ᵁ patch φ i
+  (cechCohomComplex t W 2).mkH 1 (pull hg W (patch φ) id (fun _ => le_rfl) 2 1 (row φ n))
+    (pullColumn_closed φ t g hg n)
+
+/-- Equality of the two geometric specialization maps on the specified column. -/
+def ColumnPullAgrees (n : Fin 33) : Prop :=
+  let V := patch φ
+  let W := fun i => g ⁻¹ᵁ V i
+  let U := fun i => f ⁻¹ᵁ W i
+  onClass a s t hf U W id (fun _ => le_rfl) 2 (projectivePullClass φ t g hg n) =
+    onClass a s (toBase φ) (f := f ≫ g) (by rw [Category.assoc, hg, hf]) U V id
+      (fun _ => le_rfl) 2 (hodgeClass φ n)
+
+theorem columnPullAgrees (n : Fin 33) : ColumnPullAgrees φ t g hg a s f hf n :=
+  onClass_pull a s hf hg (patch φ) 2 (row φ n) (closed φ n) _ (pullColumn_closed φ t g hg n)
+    rfl (projectivePullClass φ t g hg n) rfl (hodgeClass φ n) rfl
+end CycleQ2RelativeColumn
+#print axioms CycleQ2RelativeColumn.columnPullAgrees

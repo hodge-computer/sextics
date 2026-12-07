@@ -208,6 +208,16 @@ theorem markedStructure_eq_germ : markedStructure V t hV = germStructure t := by
   simp only [tangentFamilyIso, Iso.trans_hom, Category.assoc, IsPullback.isoPullback_hom_fst_assoc,
     CycleQ2LiteralAbelJacobiTimeFamily.firstOrderIso_toBase_assoc, germStructure]
 
+/-- The actual moving incidence projection and the projective column give the same
+class on the original first-order curve. -/
+theorem firstOrder_surfaceClass (n : Fin 33) :
+  @ColumnPullAgrees SexticRing _ coefficients (Surface toRaw V t)
+    (structureMap V t) (projection V t) (projection_over V t) ℂ _ incidenceSeed
+    (firstOrderCurve t) (markedStructure V t hV) (markedToMoving V t hV) (markedToMoving_over V t hV) n :=
+  @columnPullAgrees SexticRing _ coefficients (Surface toRaw V t)
+    (structureMap V t) (projection V t) (projection_over V t) ℂ _ incidenceSeed
+    (firstOrderCurve t) (markedStructure V t hV) (markedToMoving V t hV) (markedToMoving_over V t hV) n
+
 end FirstOrderIncidence
 
 section Marked
@@ -326,3 +336,4 @@ end CycleQ2RelativeColumn
 #print axioms CycleQ2RelativeColumn.markedStructure_eq_germ
 #print axioms CycleQ2RelativeColumn.marked_coefficients
 #print axioms CycleQ2RelativeColumn.firstOrder_column
+#print axioms CycleQ2RelativeColumn.firstOrder_surfaceClass
