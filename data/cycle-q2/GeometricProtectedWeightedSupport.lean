@@ -112,12 +112,96 @@ private theorem boundary_at_point {S L : Type} [CommRing S] [CommRing L] [Algebr
   change ((deRhamMap extPoint 4).comp (deRhamMap inc 4)) α = _
   rw [← deRhamMap_comp, he]
 
+section Spread
+open scoped nonZeroDivisors
+variable {R T : Type} [CommRing R] [CommRing T] [Algebra ℂ R] [Algebra ℂ T]
+private def oneForm (s : R) : deRhamModule ℂ R 1 :=
+  exteriorPower.ιMulti R 1 ![KaehlerDifferential.D ℂ R s]
+
+private theorem map_oneForm (f : R →ₐ[ℂ] T) (s : R) :
+    deRhamMap f 1 (oneForm s) = oneForm (f s) := by
+  apply Subtype.ext
+  simp [oneForm, ExteriorAlgebra.ιMulti_apply, deRhamAlgMap_ι, kaehlerMap_D]
+
+private theorem diff_smul (s : R) (ξ : deRhamModule ℂ R 3) :
+    deRhamDiff ℂ R 3 (s • ξ) = deRhamWedge ℂ R 1 3 (oneForm s) ξ + s • deRhamDiff ℂ R 3 ξ := by
+  apply Subtype.ext
+  simp [Algebra.smul_def, deRhamTotalDiff_mul]
+  change _ = (oneForm s).1 * ξ.1
+  simp [oneForm, ExteriorAlgebra.ιMulti_apply]
+
+/-- The numerator of d(ξ/s) after multiplication by s². -/
+private def clearedDiff (s : R) (ξ : deRhamModule ℂ R 3) : deRhamModule ℂ R 4 :=
+  s • deRhamDiff ℂ R 3 ξ - deRhamWedge ℂ R 1 3 (oneForm s) ξ
+
+private theorem clearedDiff_multiple (s : R) (ξ : deRhamModule ℂ R 3) :
+    clearedDiff s (s • ξ) = s^2 • deRhamDiff ℂ R 3 ξ := by
+  rw [clearedDiff, diff_smul, smul_add, map_smul, smul_smul, pow_two, add_sub_cancel_left]
+
+private theorem map_clearedDiff (f : R →ₐ[ℂ] T) (s : R) (ξ : deRhamModule ℂ R 3) :
+    deRhamMap f 4 (clearedDiff s ξ) = clearedDiff (f s) (deRhamMap f 3 ξ) := by
+  simp [clearedDiff, deRhamMap_smul, deRhamMap_diff]
+  exact (deRhamMap_wedge f 1 3 (oneForm s) ξ).trans (by rw [map_oneForm])
+
+variable [IsDomain R] (L : Type) [Field L] [Algebra R L] [IsFractionRing R L] [Algebra ℂ L] [IsScalarTower ℂ R L]
+
+/-- Clearing the two denominators of a rational differential identity gives a single principal open. -/
+theorem spread_generic_boundary (α : deRhamModule ℂ R 4) (η : deRhamModule ℂ L 3)
+    (hη : deRhamDiff ℂ L 3 η = deRhamMap (IsScalarTower.toAlgHom ℂ R L) 4 α) :
+    ∃ s : R, s ≠ 0 ∧ BoundaryOnOpen s α := by
+  let f := IsScalarTower.toAlgHom ℂ R L
+  have := isLocalizedModule_deRhamModule ℂ R L R⁰ 3
+  have := isLocalizedModule_deRhamModule ℂ R L R⁰ 4
+  -- Represent the generic three-form by b/s.
+  obtain ⟨⟨b,s⟩,hb⟩ := IsLocalizedModule.surj R⁰ (deRhamMapA ℂ R L 3) η
+  have hb' : deRhamMap f 3 b = f s • η := by
+    change _ = algebraMap R L s • η
+    rw [algebraMap_smul]
+    exact hb.symm
+  have e : deRhamMapA ℂ R L 4 (clearedDiff (s : R) b) = deRhamMapA ℂ R L 4 ((s:R)^2 • α) := by
+    change deRhamMap f 4 _ = deRhamMap f 4 _
+    rw [map_clearedDiff, hb', clearedDiff_multiple, hη, deRhamMap_smul, map_pow]
+  -- A second denominator kills the difference of the two four-forms before localization.
+  obtain ⟨r,hr⟩ := IsLocalizedModule.exists_of_eq (S := R⁰) e
+  let t : R := s * r
+  refine ⟨t, mul_ne_zero (nonZeroDivisors.ne_zero s.property) (nonZeroDivisors.ne_zero r.property), ?_⟩
+  let g := IsScalarTower.toAlgHom ℂ R (Localization.Away t)
+  have ht : IsUnit (g (s : R) * g (r : R)) := by
+    rw [← map_mul]
+    exact IsLocalization.Away.algebraMap_isUnit (S := Localization.Away t) t
+  obtain ⟨hs,hu⟩ := IsUnit.mul_iff.mp ht
+  let ζ := (↑hs.unit⁻¹ : Localization.Away t) • deRhamMap g 3 b
+  have hz : g (s : R) • ζ = deRhamMap g 3 b := by
+    change g (s : R) • ((↑hs.unit⁻¹ : Localization.Away t) • _) = _
+    rw [smul_smul, show g (s : R) * ↑hs.unit⁻¹ = 1 from hs.unit.mul_inv, one_smul]
+  refine ⟨ζ, ?_⟩
+  have eq := congrArg (deRhamMap g 4) hr
+  change deRhamMap g 4 ((r : R) • clearedDiff (s : R) b) =
+    deRhamMap g 4 ((r : R) • ((s : R)^2 • α)) at eq
+  rw [deRhamMap_smul, map_clearedDiff, ← hz, clearedDiff_multiple, deRhamMap_smul,
+    deRhamMap_smul, map_pow] at eq
+  exact (hs.pow 2).smul_left_cancel.mp (hu.smul_left_cancel.mp eq)
+
+end Spread
+
+/-- Generic exactness of this residue is equivalent to a boundary on a single nonempty
+principal open of the weighted chart. -/
+theorem support_iff_weighted_residue_exact :
+    (∃ s : B, s ≠ 0 ∧ BoundaryOnOpen s chartResidue) ↔
+      ∃ η, deRhamDiff ℂ E 3 η = weightedResidue := by
+  have := chart_fraction_field
+  constructor
+  · rintro ⟨s,hs,h⟩
+    rw [← generic_chartResidue]
+    exact boundary_at_point genericPoint s (isUnit_iff_ne_zero.mpr (fun e => hs (Subtype.ext e))) _ h
+  · rintro ⟨η,hη⟩
+    apply spread_generic_boundary E chartResidue η
+    exact hη.trans generic_chartResidue.symm
+
 /-- A boundary on any nonempty principal open of the weighted chart gives the protected certificate. -/
 theorem certificate_of_boundary_on_open (s : B) (hs : s ≠ 0) (h : BoundaryOnOpen s chartResidue) :
-    HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A := by
-  apply certificate_of_weighted_residue_exact
-  rw [← generic_chartResidue]
-  exact boundary_at_point genericPoint s (isUnit_iff_ne_zero.mpr (fun e => hs (Subtype.ext e))) _ h
+    HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A :=
+  certificate_of_weighted_residue_exact (support_iff_weighted_residue_exact.mp ⟨s,hs,h⟩)
 
 private theorem w_unit : IsUnit (coord 1) := by
   let v : B := ⟨(t 1)⁻¹, Algebra.subset_adjoin (Set.mem_union_right _ (Set.mem_insert _ _))⟩
