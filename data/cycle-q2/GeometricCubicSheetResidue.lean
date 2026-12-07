@@ -1,4 +1,5 @@
 import Proposal.GeometricMovingCurveDivisor
+import Proposal.GeometricCubicSheetIntegration
 import Proposal.GeometricProtectedPencilAtlas
 import Mathlib.Algebra.QuadraticAlgebra.Basic
 import Mathlib.Algebra.CubicDiscriminant
@@ -581,3 +582,309 @@ theorem fraction_discriminant_nonsquare (z : k) (hz : z ≠ 0) :
 
 end CycleQ2CubicProjection
 #print axioms CycleQ2CubicProjection.fraction_discriminant_nonsquare
+
+section
+set_option synthInstance.maxHeartbeats 100000
+
+namespace CycleQ2CubicSheetResidue
+open MvPolynomial HodgeComputer.CechDeRham
+open CycleQ2PencilFiberBoundary (F)
+open CycleQ2ProtectedWeightedResidue (E t)
+open CycleQ2ProtectedPencilSmooth (parameter)
+open CycleQ2ProtectedPencilQuotient (equation)
+open CycleQ2ProtectedPencilVertex (value homogeneousCoords)
+open CycleQ2CubicSheetIntegration
+
+private abbrev ca := t 0
+private abbrev cy := t 2
+private abbrev cb := t 3
+private abbrev ch : E := algebraMap F E (algebraMap ℂ F (1/2))
+private abbrev cz : E := algebraMap F E parameter
+private abbrev cq := quad ch cz cy
+private abbrev cc := lin ch cz ca cb
+private abbrev cd := constantTerm ch ca cy cb
+private abbrev cJ := jac ch ca cy cb
+
+set_option synthInstance.maxHeartbeats 100000 in
+private theorem chart_data :
+    value quadPoly=cq ∧ value linPoly=cc ∧ N=numerator cz ca cy cb ∧ R=t 1 := by
+  simp [quadPoly,linPoly,N,numPoly,R,value,homogeneousCoords,cq,cc,quad,lin,numerator,
+    cz,ch,ca,cb,cy,map_ofNat]
+
+private theorem root_equation : M*R^3+cq*R^2+cc*R+cd=0 := by
+  have he := CycleQ2ProtectedPencilVertex.equation_vanishes
+  simp [value,homogeneousCoords,equation] at he
+  rw [chart_data.2.2.2]
+  simp [M,lead,cq,cc,cd,quad,lin,constantTerm,cz,ch,ca,cy,cb]
+  linear_combination he
+
+set_option synthInstance.maxHeartbeats 100000 in
+private theorem root_gradient : G=CycleQ2CubicSheetIntegration.slope M cq cc R ∧ B=3*M*R+cq := by
+  obtain ⟨hq,hc,_,_⟩ := chart_data
+  simp only [G,B,gradPoly,midPoly,map_add,map_mul,map_pow,map_ofNat,aeval_C,hq,hc,CycleQ2CubicSheetIntegration.slope,R,M,and_self]
+
+private theorem jac_ne_zero : cJ ≠ 0 := by
+  let T := AlgebraicClosure F
+  let i := algebraMap F T
+  have hn : 1+lead ≠ 0 := by
+    intro he
+    apply CycleQ2ProtectedPencilSmooth.parameter_transcendental
+    refine ⟨1+(1+Polynomial.X^6),?_,?_⟩
+    · intro hx
+      have hx' := congrArg (Polynomial.eval (0:ℂ)) hx
+      norm_num at hx'
+    · simpa [lead] using he
+  obtain ⟨a,ha⟩ := IsAlgClosed.exists_pow_nat_eq (-(1+i lead)) (by decide : 0<6)
+  have hn' : 1+i lead ≠ 0 := by simpa using (map_ne_zero i).mpr hn
+  have ha' : a ≠ 0 := by
+    intro he
+    rw [he,zero_pow (by decide : 6≠0)] at ha
+    exact hn' (by linear_combination ha)
+  let ev := eval₂Hom i ![1,a,0,0,1]
+  let p : Poly := 6*X 1^6-18*X 3^6-2*C (algebraMap ℂ F (1/2))*X 1*X 2*X 3
+  have hf : ev f = 0 := by simp [ev,f,equation,ha,lead,i]
+  have hp : value p = cJ := by
+    simp [value,p,cJ,jac,ch,ca,cy,cb,homogeneousCoords,map_ofNat]
+  intro hz
+  have hh := CycleQ2ProtectedPencilSpecialization.vanishes_on_chart ev (by simp [ev]) (by simp [ev]) hf p (hp.trans hz)
+  exact (mul_ne_zero (by norm_num : (6:T)≠0) (pow_ne_zero 6 ha')) (by simpa [ev,p,map_ofNat] using hh)
+
+private theorem chart_volume : volume = -vol F E ca cy cb := by
+  apply Subtype.ext
+  change -(CycleQ2WeightedHorizontal.horizontal _ _ _) = -ExteriorAlgebra.ιMulti E 3 _
+  simp [CycleQ2WeightedHorizontal.horizontal,CycleQ2WeightedHorizontal.wedge,
+    CycleQ2DoublePoleWeights.sexticWeight,homogeneousCoords,ca,cy,cb,
+    ExteriorAlgebra.ιMulti_apply,Matrix.vecTail]
+
+end CycleQ2CubicSheetResidue
+
+namespace CycleQ2CubicSheetResidue
+open HodgeComputer.CechDeRham
+open CycleQ2PencilFiberBoundary (F)
+open CycleQ2ProtectedWeightedResidue (E)
+open CycleQ2CubicSheetIntegration
+
+private abbrev inc := algebraMap E PairAlgebra
+private abbrev extF := IsScalarTower.toAlgHom F E PairAlgebra
+private abbrev rootD := (QuadraticAlgebra.omega : PairAlgebra)
+private def shift := inc (2*M)⁻¹*(-inc B+rootD)
+private def otherR := inc R+shift
+private def otherInv := inc M * inc (G*discriminant)⁻¹ * (inc (2*M)⁻¹*(-inc B-rootD)) * rootD
+private abbrev aq := quad (inc ch) (inc cz) (inc cy)
+private abbrev ac := lin (inc ch) (inc cz) (inc ca) (inc cb)
+private abbrev ad := constantTerm (inc ch) (inc ca) (inc cy) (inc cb)
+private abbrev rCurv := curvature (inc M) aq (inc R)
+private abbrev sCurv := curvature (inc M) aq otherR
+private abbrev P₀ := jetZero (inc R) (inc G⁻¹)-jetZero otherR otherInv
+private abbrev P₁ := jetOne (inc R) (inc G⁻¹) rCurv-jetOne otherR otherInv sCurv
+private abbrev P₂ := jetTwo (inc M) (inc R) (inc G⁻¹) rCurv-jetTwo (inc M) otherR otherInv sCurv
+private abbrev num := numerator (inc cz) (inc ca) (inc cy) (inc cb)
+private abbrev j₁ := jacOne (inc ch) (inc ca) (inc cy) (inc cb)
+private abbrev j₂ := jacTwo (inc ch) (inc ca) (inc cy) (inc cb)
+private abbrev μ := vol F PairAlgebra (inc ca) (inc cy) (inc cb)
+
+private theorem pairs :
+    inc M*(inc R)^3+aq*(inc R)^2+ac*inc R+ad=0 ∧
+    inc M*otherR^3+aq*otherR^2+ac*otherR+ad=0 ∧
+    inc G⁻¹*CycleQ2CubicSheetIntegration.slope (inc M) aq ac (inc R)=1 ∧
+    otherInv*CycleQ2CubicSheetIntegration.slope (inc M) aq ac otherR=1 := by
+  have root : inc M*(inc R)^3+aq*(inc R)^2+ac*inc R+ad=0 := by
+    simpa only [aq,ac,ad,cq,cc,cd,quad,lin,constantTerm,map_add,map_mul,map_pow,map_one,map_zero]
+      using congrArg inc root_equation
+  have grad : inc G = CycleQ2CubicSheetIntegration.slope (inc M) aq ac (inc R) := by
+    simpa only [cq,cc,aq,ac,quad,lin,CycleQ2CubicSheetIntegration.slope,map_mul,map_add,map_pow,map_ofNat]
+      using congrArg inc root_gradient.1
+  have hb : inc B=3*inc M*inc R+aq := by
+    simpa only [cq,aq,quad,map_mul,map_add,map_ofNat] using congrArg inc root_gradient.2
+  have inv (g : E) (hg : g ≠ 0) : inc g⁻¹*inc g=1 := by
+    rw [← map_mul,inv_mul_cancel₀ hg,map_one]
+  have hi : 2*inc M*inc (2*M)⁻¹=1 := by
+    simpa only [map_mul,map_ofNat,mul_comm (inc (2*M)⁻¹)] using inv (2*M) (mul_ne_zero (by norm_num) M_ne)
+  have hj : inc (G*discriminant)⁻¹*(inc G*inc discriminant)=1 := by
+    simpa only [map_mul] using inv (G*discriminant) (mul_ne_zero unramified.1 discriminant_ne)
+  have hd : rootD^2=inc discriminant := by
+    rw [QuadraticAlgebra.omega_pow_two_eq_add]
+    simp [Algebra.smul_def]
+  have hΔ : inc discriminant = (inc B)^2-4*inc M*inc G := by
+    simp only [discriminant,map_sub,map_mul,map_pow,map_ofNat]
+  obtain ⟨hs,ht⟩ := companion_relations (inc M) aq ac ad (inc R) (inc B) (inc G) rootD
+    (inc discriminant) (inc (2*M)⁻¹) (inc (G*discriminant)⁻¹) hb grad root hi hj hd hΔ
+  exact ⟨root,hs,grad ▸ inv G unramified.1,ht⟩
+
+private theorem scalar_identifications :
+    inc (density N R G⁻¹ (2*B) M) = num*jetTwo (inc M) (inc R) (inc G⁻¹) rCurv ∧
+    atCompanion rootD = num*jetTwo (inc M) otherR otherInv sCurv := by
+  have hb : inc B=3*inc M*inc R+aq := by
+    simpa only [cq,aq,quad,map_mul,map_add,map_ofNat] using congrArg inc root_gradient.2
+  have hn : inc N=num := by
+    simpa only [num,numerator,map_mul,map_pow] using congrArg inc chart_data.2.2.1
+  have c₁ : 2*inc B=rCurv := by dsimp only [rCurv,curvature]; linear_combination 2*hb
+  have c₂ : 2*(inc B+3*inc M*shift)=sCurv := by
+    dsimp only [otherR,sCurv,curvature]; linear_combination 2*hb
+  constructor
+  · simp only [density,map_add,map_sub,map_mul,map_pow,map_ofNat,hn,c₁,jetTwo]
+    ring
+  · change density (inc N) otherR otherInv (2*(inc B+3*inc M*shift)) (inc M) = _
+    rw [hn,c₂]
+    unfold density jetTwo
+    ring
+
+private theorem signed_sub {T W : Type} [CommRing T] [AddCommGroup W] [Module T W]
+    (n r s : T) (v : W) : (n*r) • (-v) - (n*s) • (-v) = -(n*(r-s)) • v := by
+  module
+
+private theorem signed_diff {K T V W : Type} [Field K] [CommRing T] [AddCommGroup V] [Module K V]
+    [AddCommGroup W] [Module K W] [Module T W] (D : V →ₗ[K] W)
+    (β : V) (ω v : W) (x y : T) (hβ : D β=(x-y) • v) (hω : ω=(-x) • v) :
+    D (-β)=ω-(-y) • v := by
+  rw [map_neg,hβ,hω]
+  module
+
+private theorem signed_pair_map {k A S : Type} [Field k] [CommRing A] [CommRing S]
+    [Algebra k A] [Algebra k S] (i : A →ₐ[k] S)
+    (v : deRhamModule k A 3) (u : deRhamModule k S 3) (p : A) (c n r s : S)
+    (hv : deRhamMap i 3 v = -u) (hp : i p=n*r) (hc : c=n*s) :
+    deRhamMap i 3 (p • v)-c • deRhamMap i 3 v=-(n*(r-s)) • u := by
+  rw [deRhamMap_smul,hv,hp,hc]
+  exact signed_sub n r s u
+
+private theorem pair_density : differenceForm = -(num*P₂) • μ := by
+  have hvol : deRhamMap extF 3 volume = -μ := by
+    rw [chart_volume,map_neg,map_vol]
+    rfl
+  obtain ⟨hr,hs⟩ := scalar_identifications
+  exact signed_pair_map extF volume μ (density N R G⁻¹ (2*B) M) (atCompanion rootD) num _ _ hvol hr hs
+
+/-- Rational two-form cancelling the triple-pole part of the protected sheet difference. -/
+def integrationForm : deRhamModule F PairAlgebra 2 :=
+  -(primitiveCoefficient num (inc cJ⁻¹) j₁ P₀ P₁ • flux F PairAlgebra (inc ca) (inc cy) (inc cb))
+
+/-- The difference of simple sheet residues left by the rational two-form. -/
+def integrationRemainder : deRhamModule F PairAlgebra 3 := -(residualFactor num (inc cJ⁻¹) j₁ j₂*P₀) • μ
+
+theorem integrationForm_diff : deRhamDiff F PairAlgebra 2 integrationForm =
+    differenceForm-integrationRemainder := by
+  have hδ (c:F) : direction F PairAlgebra (inc ca) (inc cy) (inc cb) (inc (algebraMap F E c))=0 := by
+    rw [← IsScalarTower.algebraMap_apply F E PairAlgebra]
+    exact (direction F PairAlgebra (inc ca) (inc cy) (inc cb)).map_algebraMap c
+  have hj : inc cJ⁻¹*jac (inc ch) (inc ca) (inc cy) (inc cb) = 1 := by
+    have hj' := congrArg inc (inv_mul_cancel₀ jac_ne_zero)
+    simpa only [cJ,jac,map_mul,map_sub,map_pow,map_one,map_ofNat] using hj'
+  obtain ⟨hr,hs,he,ht⟩ := pairs
+  have hout := pair_reduction F PairAlgebra (inc ca) (inc cy) (inc cb) (inc ch) (inc cz) (inc M)
+    (inc R) otherR (inc G⁻¹) otherInv (inc cJ⁻¹) (hδ _) (hδ _) (hδ _) hr hs he ht hj
+  exact signed_diff (deRhamDiff F PairAlgebra 2) _ differenceForm μ (num*P₂)
+    (residualFactor num (inc cJ⁻¹) j₁ j₂*P₀) hout pair_density
+
+/-- A primitive for the remaining simple sheet residues completes the certificate. -/
+theorem certificate_of_integrationRemainder
+    (h : ∃ ξ : deRhamModule F PairAlgebra 2, deRhamDiff F PairAlgebra 2 ξ=integrationRemainder) :
+    HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A := by
+  obtain ⟨ξ,hξ⟩ := h
+  exact certificate_of_sheet_difference ⟨integrationForm+ξ,by rw [map_add,integrationForm_diff,hξ,sub_add_cancel]⟩
+
+end CycleQ2CubicSheetResidue
+#print axioms CycleQ2CubicSheetResidue.integrationForm_diff
+#print axioms CycleQ2CubicSheetResidue.certificate_of_integrationRemainder
+
+namespace CycleQ2CubicSheetResidue
+open HodgeComputer.CechDeRham
+open CycleQ2PencilFiberBoundary (F)
+open CycleQ2ProtectedWeightedResidue (E)
+open CycleQ2CubicSheetIntegration
+
+private abbrev res := residualFactor num (inc cJ⁻¹) j₁ j₂
+private def baseFactor := res * inc (ch*cz*cJ)⁻¹
+private abbrev baseFlux := transverseFlux F PairAlgebra (inc ca) (inc cy) (inc cb) (inc ch)
+
+/-- The sheet difference multiplied by a base two-form gives the second correction. -/
+def transverseForm : deRhamModule F PairAlgebra 2 :=
+  ((inc R-otherR)*baseFactor) • baseFlux
+
+/-- The residual after the second correction has no inverse cubic derivative.
+Its only sheet-dependent factor is the difference of the two roots. -/
+def rootRemainder : deRhamModule F PairAlgebra 3 :=
+  -((inc R-otherR) • deRhamDiff F PairAlgebra 2 (baseFactor • baseFlux))
+
+theorem transverseForm_diff : deRhamDiff F PairAlgebra 2 transverseForm =
+    integrationRemainder-rootRemainder := by
+  have hδ (c:F) : transverseDirection F PairAlgebra (inc ca) (inc cy) (inc cb) (inc ch)
+      (inc (algebraMap F E c))=0 := by
+    rw [← IsScalarTower.algebraMap_apply F E PairAlgebra]
+    exact (transverseDirection F PairAlgebra (inc ca) (inc cy) (inc cb) (inc ch)).map_algebraMap c
+  have hh : ch ≠ 0 := (map_ne_zero _).mpr ((map_ne_zero _).mpr (by norm_num : (1/2:ℂ) ≠ 0))
+  have hz : cz ≠ 0 := (map_ne_zero _).mpr parameter_ne
+  have hl : baseFactor*(inc ch*inc cz*jac (inc ch) (inc ca) (inc cy) (inc cb))=res := by
+    have hinv := congrArg inc (inv_mul_cancel₀ (mul_ne_zero (mul_ne_zero hh hz) jac_ne_zero))
+    have hinv' : inc (ch*cz*cJ)⁻¹*(inc ch*inc cz*jac (inc ch) (inc ca) (inc cy) (inc cb))=1 := by
+      simpa only [map_mul,map_one,cJ,jac,map_sub,map_pow,map_ofNat] using hinv
+    change (res*inc (ch*cz*cJ)⁻¹)*_=res
+    rw [mul_assoc,hinv',mul_one]
+  obtain ⟨hr,hs,he,ht⟩ := pairs
+  have hout := transverse_reduction F PairAlgebra (inc ca) (inc cy) (inc cb) (inc ch) (inc cz)
+    (inc M) (inc R) otherR (inc G⁻¹) otherInv baseFactor res (hδ _) (hδ _) (hδ _) hr hs he ht hl
+  unfold rootRemainder
+  rw [sub_neg_eq_add]
+  exact hout
+
+/-- An explicit rational two-form for the cubic sheet difference modulo a
+base three-form multiplied by the difference of the roots. -/
+def reducedSheetForm := integrationForm+transverseForm
+
+theorem reducedSheetForm_diff : deRhamDiff F PairAlgebra 2 reducedSheetForm =
+    differenceForm-rootRemainder := by
+  unfold reducedSheetForm
+  rw [map_add,integrationForm_diff,transverseForm_diff]
+  abel
+
+theorem sheet_exact_iff_rootRemainder_exact :
+    (∃ η : deRhamModule F PairAlgebra 2, deRhamDiff F PairAlgebra 2 η = differenceForm) ↔
+      ∃ ξ : deRhamModule F PairAlgebra 2, deRhamDiff F PairAlgebra 2 ξ = rootRemainder := by
+  constructor
+  · rintro ⟨η,hη⟩
+    refine ⟨η-reducedSheetForm, ?_⟩
+    rw [map_sub,hη,reducedSheetForm_diff]
+    abel
+  · rintro ⟨ξ,hξ⟩
+    exact ⟨reducedSheetForm+ξ, by rw [map_add,reducedSheetForm_diff,hξ,sub_add_cancel]⟩
+
+/-- A primitive of the remaining root difference times a base three-form
+suffices for the protected certificate. -/
+theorem certificate_of_rootRemainder
+    (h : ∃ ξ : deRhamModule F PairAlgebra 2, deRhamDiff F PairAlgebra 2 ξ=rootRemainder) :
+    HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A := by
+  exact certificate_of_sheet_difference (sheet_exact_iff_rootRemainder_exact.mpr h)
+
+end CycleQ2CubicSheetResidue
+#print axioms CycleQ2CubicSheetResidue.reducedSheetForm_diff
+#print axioms CycleQ2CubicSheetResidue.certificate_of_rootRemainder
+
+namespace CycleQ2CubicSheetResidue
+open HodgeComputer.CechDeRham
+open CycleQ2PencilFiberBoundary (F)
+open CycleQ2ProtectedWeightedResidue (E)
+open CycleQ2CubicSheetIntegration
+
+/-- The two-form leaves the root difference times an explicit rational
+function of the projection coordinates times the coordinate volume. -/
+theorem rootRemainder_scalar : rootRemainder =
+    ((inc R-otherR)*rootScalar (inc ch) (inc ca) (inc cy) (inc cb) (inc cJ⁻¹)) • μ := by
+  have hc : ch ≠ 0 := (map_ne_zero _).mpr ((map_ne_zero _).mpr (by norm_num : (1/2:ℂ) ≠ 0))
+  have hz : cz ≠ 0 := (map_ne_zero _).mpr parameter_ne
+  have hh : (2:PairAlgebra)*inc ch=1 := by
+    have hhalf : (2:ℂ)*(1/2)=1 := by norm_num
+    simpa only [ch,map_mul,map_one,map_ofNat] using
+      congrArg inc (congrArg (algebraMap F E) (congrArg (algebraMap ℂ F) hhalf))
+  have hj : inc cJ⁻¹*jac (inc ch) (inc ca) (inc cy) (inc cb)=1 := by
+    simpa only [cJ,jac,map_mul,map_sub,map_pow,map_one,map_ofNat] using
+      congrArg inc (inv_mul_cancel₀ jac_ne_zero)
+  have hl : inc (ch*cz*cJ)⁻¹*(inc ch*inc cz*jac (inc ch) (inc ca) (inc cy) (inc cb))=1 := by
+    simpa only [cJ,jac,map_mul,map_sub,map_pow,map_one,map_ofNat] using
+      congrArg inc (inv_mul_cancel₀ (mul_ne_zero (mul_ne_zero hc hz) jac_ne_zero))
+  exact chart_root_scalar F PairAlgebra (inc ca) (inc cy) (inc cb) (inc ch) (inc cz)
+    (inc cJ⁻¹) (inc (ch*cz*cJ)⁻¹) (inc R) otherR hh hj hl
+    ⟨algebraMap ℂ F (1/2),(IsScalarTower.algebraMap_apply F E PairAlgebra _).symm⟩
+
+end CycleQ2CubicSheetResidue
+#print axioms CycleQ2CubicSheetResidue.rootRemainder_scalar
+end

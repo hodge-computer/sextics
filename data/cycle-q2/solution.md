@@ -75,6 +75,40 @@ Let \(\omega_r,\omega_s,\omega_t\) be the three resulting forms over a splitting
 
 One exact search over \(\mathbb Q(z)\) tested primitives for \(\omega_r\) with three coefficients of the form \(P/(g^3\Delta^2)\). Here \(P\) has weighted degree at most 15 and is reduced to degree at most two in \(w\) using the cubic. Projecting to the required sign and order-three characters gives 871 unknowns. Implicit differentiation on the cubic gives 1,487 coefficient equations. An exact row annihilates all 871 columns and pairs nontrivially with the target, ruling out that bounded family.
 
+### A rational two-form for the cubic sheet difference
+
+Write \(d=1+a^6+y^6+b^6+ayb/2\) for the constant coefficient of the cubic and \(k=z/2\). The protected orientation is \(-\Omega\), where \(\Omega=da\wedge dy\wedge db\). The vector field \(V=a\partial_a-3b\partial_b\) fixes the quadratic and linear coefficients. Set \(J=Vd=6a^6-18b^6-ayb\), \(J_1=VJ\), and \(J_2=VJ_1\). The chart specialization in Lean proves \(J\ne0\). For a root \(x\), put
+\[
+L_0(x)=\frac{x^2}{f'(x)},\qquad
+L_1(x)=\frac{2x}{f'(x)^2}-\frac{x^2 f''(x)}{f'(x)^3}.
+\]
+Write \(\delta L_i=L_i(r)-L_i(s)\) for the two specified roots. The coefficients for two integrations by parts along \(V\) are
+\[
+ A=\frac nJ,\qquad B=n\left(-\frac6{J^2}-\frac{J_1}{J^3}\right),\qquad
+ R=n\left(\frac{36}{J^2}+\frac{18J_1-J_2}{J^3}+\frac{3J_1^2}{J^4}\right).
+\]
+The first two-form is \((A\delta L_1+B\delta L_0)\,\iota_V\Omega\). After subtracting its derivative from \(\omega_r-\omega_s\), the remainder is \(-R\,\delta L_0\,\Omega\).
+
+There is a second vector field \(W=J\partial_y-(\partial_y d)V\). It fixes the linear and constant coefficients of the cubic and sends the quadratic coefficient to \(kJ\). Implicit differentiation gives \(W(x)=-kJ L_0(x)\). With \(\beta=R\,\iota_W\Omega/(kJ)\), the two corrections combine to give
+\[
+ \eta_0=(A\delta L_1+B\delta L_0)\,\iota_V\Omega+(r-s)\beta,\qquad
+ \omega_r-\omega_s-d\eta_0=-(r-s)\,d\beta .
+\]
+The only sheet-dependent coefficient on the right is \(r-s\). The form \(\beta\) is rational in \(a,y,b\). Lean proves this identity in the protected quadratic algebra and proves that exactness of its right-hand side is equivalent to exactness of the original difference. A primitive for \(-(r-s)d\beta\) remains to be constructed. [Rational integrations](GeometricCubicSheetIntegration.lean) · [Protected identity and exactness equivalence](GeometricCubicSheetResidue.lean) · [Certificate entry](Solution.lean)
+
+The coefficient of the final three-form can be written without the pencil parameter. With \(Y=\partial_y d\) and \(N=2a^2y^2b^2(36J^2+(18J_1-J_2)J+3J_1^2)\), it is
+\[
+ \frac{\omega_r-\omega_s-d\eta_0}{(r-s)\Omega}
+ = -\frac{J W(N)+(2YJ-5W(J))N}{J^6}.
+\]
+At \(a=y=b=1\) this rational function takes the value \(-357215216/371293\). In particular the second correction still leaves a nonzero coefficient.
+
+A one-component primitive of the form \(H\,dr\wedge ds\) is ruled out by an exact rational calculation. Hold the roots \(r,s\) fixed, write \(t\) for the third root, and set \(v=a^3 b\), \(X=a^2\). Then \(ky=-m(r+s+t)\), \(kv=m(rs+(r+s)t)\), and the curve has equation
+\[
+ X^{12}+(1+y^6+mrst)X^9+\tfrac12 yvX^8+v^6=0.
+\]
+The possible poles of a rational antiderivative bound its numerator to a 132-dimensional space after clearing \(v^5(t-r)^3(t-s)^3\). Constants give a kernel vector. At \((z,r,s)=(2,1,2)\) the derivative matrix has rank 131, and adjoining the target gives rank 132. A maximal augmented minor is 538 modulo 1009, so it remains nonzero over the generic field. This calculation concerns the single component \(dr\wedge ds\).
+
 ### Moving components of the paired plane cubics
 
 Write \(y=px\), \(b=qa\), \(S=x^2\), and \(T=a^2\). The resulting equation is the plane cubic

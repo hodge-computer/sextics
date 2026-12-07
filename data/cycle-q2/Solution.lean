@@ -274,6 +274,15 @@ theorem certificate_of_cubic_sheet_difference
     HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A :=
   CycleQ2CubicSheetResidue.certificate_of_sheet_difference h
 
+/-- The explicit rational two-form reduces the cubic route to exactness of the
+remaining root difference times a three-form from the projection base. -/
+theorem certificate_of_cubic_root_remainder
+    (h : ∃ ξ : deRhamModule CycleQ2PencilFiberBoundary.F CycleQ2CubicSheetResidue.PairAlgebra 2,
+      deRhamDiff CycleQ2PencilFiberBoundary.F CycleQ2CubicSheetResidue.PairAlgebra 2 ξ =
+        CycleQ2CubicSheetResidue.rootRemainder) :
+    HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A :=
+  CycleQ2CubicSheetResidue.certificate_of_rootRemainder h
+
 /-- The 66 global residue classes restrict to the native frame on the common orbit patch.
 One nonzero averaged spatial coefficient of the graph in this frame gives a relation after restriction. -/
 theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
