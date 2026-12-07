@@ -34,7 +34,8 @@ def augmentation : ℂ[ε] →+* ℂ := (TrivSqZeroExt.fstHom ℂ ℂ ℂ).toRin
 theorem chartReduction_dualCoefficient (a : Fin 4) (l : Fin 3) (z : ℂ[ε]) :
     chartReduction a l (chartDualCoefficient a l z) = closedCoefficient a l (augmentation z) := by
   change chartReduction a l (fromZeroRingHom deformationGrade _ (dualCoefficient z)) = _
-  rw [dualCoefficient_apply, map_add, map_mul, map_add, map_mul]
+  rw [dualCoefficient_apply]
+  simp only [RingHom.map_add, RingHom.map_mul]
   change chartReduction a l (thickCoefficient a l z.fst) +
     chartReduction a l (chartEpsilon a l) * chartReduction a l (thickCoefficient a l z.snd) = _
   rw [chartReduction_epsilon, zero_mul, add_zero, chartReduction_complex]

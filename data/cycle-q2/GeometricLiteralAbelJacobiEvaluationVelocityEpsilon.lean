@@ -74,14 +74,17 @@ private abbrev affineScalar (R : Type) [CommRing R] (U : (Spec (CommRingCat.of R
     R →+* AffineSections R U :=
   algebraMap R (AffineSections R U)
 
+private abbrev baseToChart (t : Fin 3 → ℂ) (i : Fin 4) : ℂ[ε] →+* B t i :=
+  algebraMap (DualNumber ℂ) (CycleQ2FirstOrderChartReduction.FirstOrderCurveChart t i)
+
 /-- On every subopen of any chart, pullback of the parameter function is
 the restriction of the tensor algebra's actual dual-number coefficient. -/
 theorem epsilonSection_chart (t : Fin 3 → ℂ) (i : Fin 4) (W : (firstOrderCurve t).Opens) :
     (firstOrderChartToCurve t i).app W (epsilonSection t W) =
       affineScalar (B t i) ((firstOrderChartToCurve t i) ⁻¹ᵁ W)
-        (algebraMap ℂ[ε] (B t i) ε) :=
+        (baseToChart t i ε) :=
   coefficientSection_chart (A := B t i) (K := ℂ[ε]) (firstOrderChartToCurve t i)
-    (firstOrderCurveToBase t) (algebraMap ℂ[ε] (B t i)) (firstOrderChartToCurve_overBase t i) W ε
+    (firstOrderCurveToBase t) (baseToChart t i) (firstOrderChartToCurve_overBase t i) W ε
 
 end CycleQ2LiteralAbelJacobiEvaluationVelocityEpsilon
 end
