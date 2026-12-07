@@ -18,8 +18,6 @@ theorem cover : (⨆ i : Fin 4, ⨆ j : Fin 4, gradientOpen coeff i j) = ⊤ :=
   gradientOpen_cover coeff (by rw [genericCoeff_vertex]; exact isUnit_one)
     (chartGradient_span coeff gradientOpen_unit)
 
-def indices : Fin 16 ≃ Fin 4 × Fin 4 := (@finProdFinEquiv 4 4).symm
-
 def gradientPatch (n : Fin 16) : (threefold coeff).Opens :=
   gradientOpen coeff (indices n).1 (indices n).2
 
@@ -36,11 +34,6 @@ theorem gradientPatch_cover : iSup gradientPatch = ⊤ := by
 
 open CycleQ2WeightedChartTransition (evaluate evaluate_restrict gradientOpen_le evaluate_normal_isUnit)
 open CycleQ2GeometricProjectiveCurve.Twisted (res)
-
-def chartIndex (n : Fin 16) : Fin 4 := (indices n).1
-
-/-- Ambient index of the chosen invertible derivative on this chart. -/
-def normalIndex (n : Fin 16) : Fin 5 := (chartIndex n).castSucc.succAbove (indices n).2
 
 theorem gradientPatch_le_chart (n : Fin 16) :
     gradientPatch n ≤ coordinateOpen coeff (chartIndex n) :=

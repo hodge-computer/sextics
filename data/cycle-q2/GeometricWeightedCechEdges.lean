@@ -7,11 +7,12 @@ import Proposal.GeometricWeightedEdgeOrientation
 noncomputable section
 
 namespace CycleQ2WeightedCechEdges
+namespace OverRing
 
 open MvPolynomial HodgeComputer.CechDeRham CycleQ2WeightedHorizontal
 open CycleQ2WeightedEdgeOrientation (edge signed)
 
-variable (k : Type) {A : Type} [Field k] [CommRing A] [Algebra k A]
+variable (k : Type) {A : Type} [CommRing k] [CommRing A] [Algebra k A]
 
 /-- The Euler contraction on an ordered triple of complementary coordinates. -/
 def bracket (w : Fin 5 → ℕ) (x : Fin 5 → A) (a b c : Fin 5) : deRhamModule k A 2 :=
@@ -126,7 +127,7 @@ theorem edgeForm_rescale (z : Aˣ) (x u : Fin 5 → A) (p : MvPolynomial (Fin 5)
   have hwt : ∀ i j : Fin 5, sexticWeight i + sexticWeight j ≤ 6 := by decide
   have h := edge_invariant (u := z) (x := x) p hp i j (hwt i j) (u i) (u j) (v 0) [v 1,v 2]
     (complement_weight i j hij)
-  simp only [edgeForm, edge, ite_eq_right hij]
+  simp only [edgeForm, edge, hij, ↓reduceIte]
   change _ • signed (edgeOdd i j) (chartForm k _ _ (v 0) [v 1,v 2]) =
     _ • signed (edgeOdd i j) (chartForm k _ _ (v 0) [v 1,v 2])
   cases edgeOdd i j with
@@ -169,6 +170,84 @@ theorem edgeForm_changeFrame {B : Type} [CommRing B] [Algebra k B]
   change edgeForm k sexticWeight (g ∘ x) (g ∘ u) (aeval (g ∘ x) p) i j = _
   rw [hxy, ← edgeForm_rescale k z y v p hp i j]
   simp only [edgeForm, Function.comp_apply, equ i hi hi', equ j hj hj']
+
+end OverRing
+
+open MvPolynomial HodgeComputer.CechDeRham CycleQ2WeightedHorizontal
+open CycleQ2WeightedEdgeOrientation (edge signed)
+
+variable (k : Type) {A : Type} [Field k] [CommRing A] [Algebra k A]
+
+/-- The Euler contraction on an ordered triple of complementary coordinates. -/
+def bracket (w : Fin 5 → ℕ) (x : Fin 5 → A) (a b c : Fin 5) : deRhamModule k A 2 :=
+  chartForm k w x a [b,c]
+
+/-- The two-form on an ordered pair of normal patches, in homogeneous coordinates. -/
+def edgeForm (w : Fin 5 → ℕ) (x u : Fin 5 → A) (p : A) (i j : Fin 5) :
+    deRhamModule k A 2 :=
+  (p * u i * u j) • edge (bracket k w x) i j
+
+@[simp] theorem edgeForm_self (w : Fin 5 → ℕ) (x u : Fin 5 → A) (p : A) (i : Fin 5) :
+    edgeForm k w x u p i i = 0 :=
+  OverRing.edgeForm_self k w x u p i
+
+theorem edgeForm_swap (w : Fin 5 → ℕ) (x u : Fin 5 → A) (p : A) (i j : Fin 5) :
+    edgeForm k w x u p i j = -edgeForm k w x u p j i :=
+  OverRing.edgeForm_swap k w x u p i j
+
+theorem coboundary (w : Fin 5 → ℕ) {d : ℕ}
+    (φ : MvPolynomial (Fin 5) k →ₐ[k] A) (f p : MvPolynomial (Fin 5) k)
+    (hw : f.IsWeightedHomogeneous w d) (hf : φ f = 0) (u : Fin 5 → A) (i j m : Fin 5)
+    (hi : u i * φ (pderiv i f) = 1) (hj : u j * φ (pderiv j f) = 1)
+    (hm : u m * φ (pderiv m f) = 1) :
+    let x := fun n => φ (X n)
+    edgeForm k w x u (φ p) j m - edgeForm k w x u (φ p) i m +
+      edgeForm k w x u (φ p) i j = 0 :=
+  OverRing.coboundary k w φ f p hw hf u i j m hi hj hm
+
+theorem coboundary_of_inverses (w : Fin 5 → ℕ) {d : ℕ}
+    (φ : MvPolynomial (Fin 5) k →ₐ[k] A) (f p : MvPolynomial (Fin 5) k)
+    (hw : f.IsWeightedHomogeneous w d) (hf : φ f = 0) (i j m : Fin 5) (a b c : A)
+    (hi : a * φ (pderiv i f) = 1) (hj : b * φ (pderiv j f) = 1)
+    (hm : c * φ (pderiv m f) = 1) :
+    let H := bracket k w (fun n => φ (X n))
+    (φ p * b * c) • edge H j m - (φ p * a * c) • edge H i m +
+      (φ p * a * b) • edge H i j = 0 :=
+  OverRing.coboundary_of_inverses k w φ f p hw hf i j m a b c hi hj hm
+
+theorem edgeForm_map {B : Type} [CommRing B] [Algebra k B] (g : A →ₐ[k] B)
+    (w : Fin 5 → ℕ) (x u : Fin 5 → A) (p : A) (i j : Fin 5) :
+    deRhamMap g 2 (edgeForm k w x u p i j) = edgeForm k w (g ∘ x) (g ∘ u) (g p) i j :=
+  OverRing.edgeForm_map k g w x u p i j
+
+open CycleQ2DoublePoleWeights
+open CycleQ2WeightedEdgeOrientation (complement edgeOdd)
+
+theorem edgeForm_rescale (z : Aˣ) (x u : Fin 5 → A) (p : MvPolynomial (Fin 5) k)
+    (hp : p.IsWeightedHomogeneous sexticWeight 6) (i j : Fin 5) :
+    edgeForm k sexticWeight (scale sexticWeight (z : A) x)
+      (fun m => scaleInverse z (6 - sexticWeight m) (u m))
+      (aeval (scale sexticWeight (z : A) x) p) i j =
+      edgeForm k sexticWeight x u (aeval x p) i j :=
+  OverRing.edgeForm_rescale k z x u p hp i j
+
+theorem gradientInverse_changeFrame {B : Type} [CommRing B] [Algebra k B]
+    (g : A →ₐ[k] B) (z : Bˣ) (x : Fin 5 → A) (y : Fin 5 → B)
+    (hxy : g ∘ x = scale sexticWeight (z : B) y) (f : MvPolynomial (Fin 5) k)
+    (hf : f.IsWeightedHomogeneous sexticWeight 6) (i : Fin 5) (a : A) (b : B)
+    (ha : a * aeval x (pderiv i f) = 1) (hb : b * aeval y (pderiv i f) = 1) :
+    g a = scaleInverse z (6 - sexticWeight i) b :=
+  OverRing.gradientInverse_changeFrame k g z x y hxy f hf i a b ha hb
+
+theorem edgeForm_changeFrame {B : Type} [CommRing B] [Algebra k B]
+    (g : A →ₐ[k] B) (z : Bˣ) (x u : Fin 5 → A) (y v : Fin 5 → B)
+    (hxy : g ∘ x = scale sexticWeight (z : B) y) (f p : MvPolynomial (Fin 5) k)
+    (hf : f.IsWeightedHomogeneous sexticWeight 6) (hp : p.IsWeightedHomogeneous sexticWeight 6)
+    (i j : Fin 5) (hi : u i * aeval x (pderiv i f) = 1) (hj : u j * aeval x (pderiv j f) = 1)
+    (hi' : v i * aeval y (pderiv i f) = 1) (hj' : v j * aeval y (pderiv j f) = 1) :
+    deRhamMap g 2 (edgeForm k sexticWeight x u (aeval x p) i j) =
+      edgeForm k sexticWeight y v (aeval y p) i j :=
+  OverRing.edgeForm_changeFrame k g z x u y v hxy f p hf hp i j hi hj hi' hj'
 
 end CycleQ2WeightedCechEdges
 

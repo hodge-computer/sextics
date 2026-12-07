@@ -1,7 +1,7 @@
 import Proposal.GeometricWeightedCechEdges
 import Proposal.GeometricWeightedVertexOrientation
 
-/-! Changing the field of constants of the homogeneous residue representative.
+/-! Changing the coefficient ring of the homogeneous residue representative.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md. -/
 noncomputable section
@@ -9,7 +9,8 @@ namespace CycleQ2MarkedRelativeResidue
 open KaehlerDifferential HodgeComputer.CechDeRham CycleQ2WeightedHorizontal
   CycleQ2WeightedCechEdges CycleQ2WeightedEdgeOrientation CycleQ2WeightedVertexOrientation
   MvPolynomial
-variable (k L : Type) [Field k] [Field L] [Algebra k L]
+namespace OverRing
+variable (k L : Type) [CommRing k] [CommRing L] [Algebra k L]
 variable {A : Type} [CommRing A] [Algebra k A] [Algebra L A] [IsScalarTower k L A]
 
 def relative (n : ℕ) : deRhamModule k A n →ₗ[A] deRhamModule L A n :=
@@ -35,8 +36,8 @@ theorem relative_chart {I : Type} (w : I → ℕ) (x : I → A) (i : I) (l : Lis
   exact (exteriorPower.coe_map f _).trans (hh (i :: l))
 
 theorem relative_edge (w : Fin 5 → ℕ) (x u : Fin 5 → A) (p : A) (i j : Fin 5) :
-    relative k L 2 (edgeForm k w x u p i j) = edgeForm L w x u p i j := by
-  rw [edgeForm,edgeForm,map_smul]
+    relative k L 2 (CycleQ2WeightedCechEdges.OverRing.edgeForm k w x u p i j) = CycleQ2WeightedCechEdges.OverRing.edgeForm L w x u p i j := by
+  rw [CycleQ2WeightedCechEdges.OverRing.edgeForm,CycleQ2WeightedCechEdges.OverRing.edgeForm,map_smul]
   congr 1
   change (relative k L 2).toAddMonoidHom (edge _ i j) = _
   rw [map_edge]
@@ -44,6 +45,21 @@ theorem relative_edge (w : Fin 5 → ℕ) (x u : Fin 5 → A) (p : A) (i j : Fin
   funext a b c
   exact relative_chart k L w x a [b,c]
 
+end OverRing
+
+variable (k L : Type) [Field k] [Field L] [Algebra k L]
+variable {A : Type} [CommRing A] [Algebra k A] [Algebra L A] [IsScalarTower k L A]
+
+def relative (n : ℕ) : deRhamModule k A n →ₗ[A] deRhamModule L A n :=
+  exteriorPower.map n (KaehlerDifferential.map k L A A)
+
+theorem relative_chart {I : Type} (w : I → ℕ) (x : I → A) (i : I) (l : List I) :
+    relative k L _ (chartForm k w x i l) = chartForm L w x i l :=
+  OverRing.relative_chart k L w x i l
+
+theorem relative_edge (w : Fin 5 → ℕ) (x u : Fin 5 → A) (p : A) (i j : Fin 5) :
+    relative k L 2 (edgeForm k w x u p i j) = edgeForm L w x u p i j :=
+  OverRing.relative_edge k L w x u p i j
 
 section Family
 variable {R B : Type} [CommRing R] [CommRing B]

@@ -10,7 +10,7 @@ namespace CycleQ2WeightedHorizontal
 
 open MvPolynomial KaehlerDifferential HodgeComputer.CechDeRham
 
-variable {k A I : Type} [Field k] [CommRing A] [Algebra k A] [Fintype I]
+variable {k A I : Type} [CommRing k] [CommRing A] [Algebra k A] [Fintype I]
 
 /-- Euler's identity and the conormal equation together kill the alternating
 sum of the homogeneous edges over a fixed list of complementary indices. -/

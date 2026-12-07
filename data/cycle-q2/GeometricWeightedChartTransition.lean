@@ -151,6 +151,18 @@ theorem vertex_coefficient_change (p : MvPolynomial (Fin 5) R) (hp : p.IsWeighte
 
 end CycleQ2WeightedChartTransition
 
+/-! Indexing of the four coordinate frames and their four available normals. -/
+namespace CycleQ2GenericDoublePoleAtlas
+
+def indices : Fin 16 ≃ Fin 4 × Fin 4 := (@finProdFinEquiv 4 4).symm
+
+def chartIndex (n : Fin 16) : Fin 4 := (indices n).1
+
+/-- Ambient index of the chosen invertible derivative on this chart. -/
+def normalIndex (n : Fin 16) : Fin 5 := (chartIndex n).castSucc.succAbove (indices n).2
+
+end CycleQ2GenericDoublePoleAtlas
+
 #print axioms CycleQ2WeightedChartTransition.coordinates_change
 #print axioms CycleQ2WeightedChartTransition.normal_change
 

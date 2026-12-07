@@ -244,7 +244,7 @@ theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
   let q := pullback.fst c ambientToField ≫ c
   let b := (fromTest V t r j a ha).imageι ≫ embeddingGeneric V t r c hc
   let ξ := CycleQ2SharedIntrinsic.ordinaryImage q b covP Γ
-  have hξcup := CycleQ2MarkedColumnSpread.exists_cup_cover π D.h₂ covP ξ
+  have hξcup := CycleQ2MarkedColumnSpread.relative_cup_cover π D.h₂ covP ξ
   have hξchart := CycleQ2SharedIntrinsic.ordinaryImage_on_equation_chart q b covP Γ _ hnorm
   have hξzero := CycleQ2SharedIntrinsic.ordinaryImage_restrict_zero q b covP Γ
     (π ⁻¹ᵁ i.opensRange).ι covPU (by simpa only [Scheme.Opens.opensRange_ι] using hpatchOff)

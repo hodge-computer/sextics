@@ -51,6 +51,7 @@ theorem normalized_zero (i : Fin 4) (n : ℕ) (V : (X φ).Opens) (hi : V ≤ U �
   apply Subtype.ext
   funext q
   apply HomogeneousLocalization.val_injective
+  change _ = (0 : HomogeneousLocalization _ _).val
   rw [value, HomogeneousLocalization.val_zero, Localization.mk_zero]
 
 theorem normalized_add (i : Fin 4) {n : ℕ} (p q : cone φ)
@@ -61,6 +62,7 @@ theorem normalized_add (i : Fin 4) {n : ℕ} (p q : cone φ)
   apply Subtype.ext
   funext a
   apply HomogeneousLocalization.val_injective
+  change _ = ((normalized φ i p hp V hi).val a + (normalized φ i q hq V hi).val a).val
   rw [value, HomogeneousLocalization.val_add, value, value, Localization.add_mk_self]
 
 theorem normalized_mul (i : Fin 4) {n m : ℕ} (p q : cone φ)
@@ -71,6 +73,7 @@ theorem normalized_mul (i : Fin 4) {n m : ℕ} (p q : cone φ)
   apply Subtype.ext
   funext a
   apply HomogeneousLocalization.val_injective
+  change _ = ((normalized φ i p hp V hi).val a * (normalized φ i q hq V hi).val a).val
   rw [value, HomogeneousLocalization.val_mul, value, value, Localization.mk_mul, pow_add]
 
 /-- Normalization of one homogeneous degree is additive on the actual
@@ -87,9 +90,9 @@ theorem normalized_sum {ι : Type*} [Fintype ι] (i : Fin 4) {n : ℕ}
     normalized φ i (∑ j, p j) ((grade φ n).sum_mem (fun j _ => hp j)) V hi =
       ∑ j, normalized φ i (p j) (hp j) V hi := by
   classical
-  have h := (normalizedAddHom φ i n V hi).map_sum
+  have h := map_sum (normalizedAddHom φ i n V hi)
     (fun j : ι => (⟨p j, hp j⟩ : grade φ n)) Finset.univ
-  simpa only [normalizedAddHom, AddMonoidHom.coe_mk, Submodule.coe_sum] using h
+  simpa only [normalizedAddHom, AddMonoidHom.coe_mk, ZeroHom.coe_mk, Submodule.coe_sum] using h
 
 def ratio (i j : Fin 4) (V : (X φ).Opens) (hi : V ≤ U φ i) : Γ(X φ,V) :=
   normalized φ i (x φ j) (weightOne_mem_grade φ j) V hi

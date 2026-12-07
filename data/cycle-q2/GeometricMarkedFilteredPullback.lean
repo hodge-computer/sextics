@@ -1,3 +1,4 @@
+import Proposal.GeometricRelativeHodgePullback
 import Proposal.GeometricFilteredCup
 import Proposal.GeometricDoublePoleCechAssembly
 
@@ -15,15 +16,8 @@ variable {K : Type u} [Field K] {X Y : Scheme.{u}}
   {s : X ⟶ Spec (CommRingCat.of K)} {t : Y ⟶ Spec (CommRingCat.of K)}
   {f : X ⟶ Y} (hf : f ≫ t = s) (U : FinAffineCover X) (V : FinAffineCover Y)
   (ρ : Fin U.m → Fin V.m) (hρ : ∀ i, U.open_ i ≤ f ⁻¹ᵁ V.open_ (ρ i))
-include hρ in
-private theorem inter_le {q : ℕ} (α : Fin (q+1) → Fin U.m) : U.inter α ≤ f ⁻¹ᵁ V.inter (ρ ∘ α) := by
-  intro x hx
-  rw [Scheme.Hom.mem_preimage]
-  simp only [FinAffineCover.inter, mem_opensInter] at hx ⊢
-  exact fun i => hρ (α i) (hx i)
-
-def pullRow (p q : ℕ) (a : cechObj t V.open_ p q) : cechObj s U.open_ p q := fun α =>
-  deRhamMap (secPullback hf (inter_le U V ρ hρ α)) p (a (ρ ∘ α))
+def pullRow (p q : ℕ) (a : cechObj t V.open_ p q) : cechObj s U.open_ p q :=
+  CycleQ2RelativeHodgePullback.pull hf U.open_ V.open_ ρ hρ p q a
 
 theorem pull_cochain (r : cechObj t V.open_ 3 0) (q : cechObj t V.open_ 2 1) :
     (pullbackChainMap hf U V ρ hρ).f 3 (cochain t V r q) =
@@ -36,6 +30,36 @@ theorem pull_cochain (r : cechObj t V.open_ 3 0) (q : cechObj t V.open_ 2 1) :
   · change deRhamMap _ 1 (0+0) = 0+0; simp
   · change deRhamMap _ 2 (0+q (ρ ∘ α)) = 0+deRhamMap _ 2 (q (ρ ∘ α)); simp
   · change deRhamMap _ 3 (r (ρ ∘ α)+0) = deRhamMap _ 3 (r (ρ ∘ α))+0; simp
+
+/-- On a smooth surface, the ordinary pullback is represented by the coherent
+two-form edge alone. The equality holds on every subordinate finite affine cover. -/
+theorem surface_pullback [X.IsSeparated] [Y.IsSeparated] [SmoothOfRelativeDimension 2 s]
+    (covX : Nonempty (FinAffineCover X)) (covY : Nonempty (FinAffineCover Y))
+    (R : ResidueSections t V) :
+    let a := cochain s U 0 (pullRow hf U V ρ hρ 2 1 R.edges)
+    ∃ ha : (cechDeRhamComplex s U).d 3 a = 0,
+      H_dR_pullback hf covX covY 3 (R.cohomologyClass covY) =
+        H_dR_equiv s covX U 3 ((cechDeRhamComplex s U).mkH 3 a ha) := by
+  let m := pullbackChainMap hf U V ρ hρ
+  let c := cochain t V R.vertices R.edges
+  have hc : (cechDeRhamComplex t V).d 3 c = 0 :=
+    closed t V _ _ R.d_vertices R.d_edges R.δ_edges
+  have hp : (cechDeRhamComplex s U).d 3 (m.f 3 c) = 0 :=
+    (m.comm_apply 3 c).trans ((congrArg (m.f (3+1)) hc).trans (map_zero _))
+  have e : m.f 3 c = cochain s U 0 (pullRow hf U V ρ hρ 2 1 R.edges) := by
+    rw [show m.f 3 c = _ from pull_cochain hf U V ρ hρ R.vertices R.edges]
+    rw [(cech_forms_vanish s U (n := 2) (p := 3) (by decide) 0).elim
+      (pullRow hf U V ρ hρ 3 0 R.vertices) 0]
+  refine ⟨e ▸ hp, ?_⟩
+  rw [H_dR_pullback_eq_pullbackChainMap hf covX covY U V ρ hρ]
+  simp only [ResidueSections.cohomologyClass, globalClass, LinearMap.comp_apply,
+    LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply, KChainMap.mapH_mkH]
+  apply congrArg (H_dR_equiv s covX U 3)
+  have same {x y : (cechDeRhamComplex s U).obj 3} (hx hy) (h : x = y) :
+      (cechDeRhamComplex s U).mkH 3 x hx = (cechDeRhamComplex s U).mkH 3 y hy := by
+    subst y
+    rfl
+  exact same _ _ e
 
 variable [X.IsSeparated] [Y.IsSeparated] [SmoothOfRelativeDimension 4 s]
   (covX : Nonempty (FinAffineCover X)) (covY : Nonempty (FinAffineCover Y))
@@ -88,3 +112,4 @@ theorem cup_class :
 
 end CycleQ2MarkedFilteredPullback
 #print axioms CycleQ2MarkedFilteredPullback.cup_class
+#print axioms CycleQ2MarkedFilteredPullback.surface_pullback
