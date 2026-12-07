@@ -1,7 +1,7 @@
 import Proposal.AffineChartResiduePrimitive
 import Proposal.GeometricProtectedWeightedSupport
 import Proposal.GeometricProtectedPencilProjector
-import Proposal.GeometricPencilGaloisDescent
+import Proposal.GeometricPencilAlgebraicDescent
 import Proposal.GeometricMarkedColumnCup
 import Proposal.GeometricMarkedUpperInvariance
 import Proposal.GeometricIntrinsicOrdinaryComparison
@@ -235,6 +235,13 @@ theorem certificate_of_invariant_pencil_support
     HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A :=
   CycleQ2ProtectedPencilProjector.certificate_of_invariant_sector_support _ _ h
 
+/-- A rational primitive on the chart of one transcendental complex member
+of the protected pencil suffices for the original certificate. -/
+theorem certificate_of_transcendental_pencil_boundary (z : ℂ) (hz : Transcendental ℚ z)
+    (h : CycleQ2PencilAlgebraicDescent.ComplexChartBoundary z hz) :
+    HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A :=
+  CycleQ2PencilAlgebraicDescent.certificate_of_complex_chart_boundary z hz h
+
 /-- The 66 global residue classes restrict to the native frame on the common orbit patch.
 One nonzero averaged spatial coefficient of the graph in this frame gives a relation after restriction. -/
 theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
@@ -320,5 +327,6 @@ end Submission
 #print axioms CycleQ2SupportedFrame.comp_frameFromColumns
 #print axioms Submission.certificate_of_weighted_divisor_support
 #print axioms Submission.certificate_of_projective_divisor_support
+#print axioms Submission.certificate_of_transcendental_pencil_boundary
 #print axioms Submission.genericFrameKernel_ne_bot
 #print axioms Submission.certificate

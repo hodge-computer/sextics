@@ -7,6 +7,44 @@ namespace CycleQ2PencilFiberBoundary
 open HodgeComputer.CechDeRham KaehlerDifferential
 open scoped TensorProduct
 
+section Constants
+variable {k K A : Type} [Field k] [Field K] [Field A]
+  [Algebra k K] [Algebra k A] [Algebra K A] [IsScalarTower k K A]
+
+private theorem constants_parity (x : DeRhamAlg k A) :
+    (ExteriorAlgebra.map (KaehlerDifferential.map k K A A)) (deRhamParity k A x) =
+      deRhamParity K A ((ExteriorAlgebra.map (KaehlerDifferential.map k K A A)) x) := by
+  induction x using ExteriorAlgebra.induction with
+  | algebraMap a => simp [AlgHom.commutes]
+  | ι v => simp
+  | add x y hx hy => simp only [map_add, hx, hy]
+  | mul x y hx hy => simp only [map_mul, hx, hy]
+
+/-- Changing the constant field commutes with the total de Rham differential. -/
+theorem constants_diff (x : DeRhamAlg k A) :
+    (ExteriorAlgebra.map (KaehlerDifferential.map k K A A)) (deRhamTotalDiff k A x) =
+      deRhamTotalDiff K A ((ExteriorAlgebra.map (KaehlerDifferential.map k K A A)) x) := by
+  have hι (v : Ω[A⁄k]) : (ExteriorAlgebra.map (KaehlerDifferential.map k K A A)) (ExteriorAlgebra.ι A v) =
+      ExteriorAlgebra.ι A ((KaehlerDifferential.map k K A A) v) := ExteriorAlgebra.map_apply_ι _ _
+  have hd (a : A) : (KaehlerDifferential.map k K A A) (D k A a) = D K A a := map_D k K A A a
+  induction x using ExteriorAlgebra.induction with
+  | algebraMap a => rw [deRhamTotalDiff_algebraMap, hι, hd, AlgHom.commutes, deRhamTotalDiff_algebraMap]
+  | ι v =>
+    have hm : v ∈ Submodule.span A (Set.range (D k A)) := by rw [span_range_derivation]; trivial
+    refine Submodule.span_induction ?_ ?_ ?_ ?_ hm
+    · rintro _ ⟨a,rfl⟩; rw [deRhamTotalDiff_ι_D, map_zero, hι, hd, deRhamTotalDiff_ι_D]
+    · simp
+    · intro _ _ _ _ hu hv; simp only [map_add] at *; rw [hu,hv]
+    · intro a u _ hu
+      rw [map_smul, Algebra.smul_def, deRhamTotalDiff_mul, deRhamTotalDiff_algebraMap,
+        AlgHom.commutes, map_add, map_mul, map_mul, map_mul, hι, hd, AlgHom.commutes,
+        hu, deRhamTotalDiff_mul, deRhamTotalDiff_algebraMap, AlgHom.commutes]
+  | add x y hx hy => simp only [map_add, hx, hy]
+  | mul x y hx hy =>
+    rw [deRhamTotalDiff_mul, map_add, map_mul, map_mul, hx, hy, constants_parity, map_mul, deRhamTotalDiff_mul]
+
+end Constants
+
 section Pencil
 variable {k A : Type} [Field k] [Field A] [Algebra k A] (l : A)
 
@@ -46,38 +84,6 @@ private theorem kernel_one {v : Ω[A⁄k]} (hv : changeOne (k := k) l v = 0) :
     · intro r _ _ h; rw [map_smul, ← algebraMap_smul A r]; exact S.smul_mem _ h
 
 private abbrev changeAlg := ExteriorAlgebra.map (changeOne (k := k) l)
-
-private theorem change_parity (x : DeRhamAlg k A) :
-    changeAlg l (deRhamParity k A x) =
-      deRhamParity (pencilField (k := k) l) A (changeAlg l x) := by
-  induction x using ExteriorAlgebra.induction with
-  | algebraMap a => simp [changeAlg, AlgHom.commutes]
-  | ι v => simp [changeAlg]
-  | add x y hx hy => simp only [map_add, hx, hy]
-  | mul x y hx hy => simp only [map_mul, hx, hy]
-
-private theorem change_diff (x : DeRhamAlg k A) :
-    changeAlg l (deRhamTotalDiff k A x) =
-      deRhamTotalDiff (pencilField (k := k) l) A (changeAlg l x) := by
-  let F := ↥(pencilField (k := k) l)
-  have hι (v : Ω[A⁄k]) : changeAlg l (ExteriorAlgebra.ι A v) =
-      ExteriorAlgebra.ι A (changeOne (k := k) l v) := ExteriorAlgebra.map_apply_ι _ _
-  have hd (a : A) : changeOne (k := k) l (D k A a) = D F A a := map_D k F A A a
-  induction x using ExteriorAlgebra.induction with
-  | algebraMap a => rw [deRhamTotalDiff_algebraMap, hι, hd, AlgHom.commutes, deRhamTotalDiff_algebraMap]
-  | ι v =>
-    have hm : v ∈ Submodule.span A (Set.range (D k A)) := by rw [span_range_derivation]; trivial
-    refine Submodule.span_induction ?_ ?_ ?_ ?_ hm
-    · rintro _ ⟨a,rfl⟩; rw [deRhamTotalDiff_ι_D, map_zero, hι, hd, deRhamTotalDiff_ι_D]
-    · simp
-    · intro _ _ _ _ hu hv; simp only [map_add] at *; rw [hu,hv]
-    · intro a u _ hu
-      rw [map_smul, Algebra.smul_def, deRhamTotalDiff_mul, deRhamTotalDiff_algebraMap,
-        AlgHom.commutes, map_add, map_mul, map_mul, map_mul, hι, hd, AlgHom.commutes,
-        hu, deRhamTotalDiff_mul, deRhamTotalDiff_algebraMap, AlgHom.commutes]
-  | add x y hx hy => simp only [map_add, hx, hy]
-  | mul x y hx hy =>
-    rw [deRhamTotalDiff_mul, map_add, map_mul, map_mul, hx, hy, change_parity, map_mul, deRhamTotalDiff_mul]
 
 /-- Two absolute forms inducing the same relative form agree after wedging with dλ. -/
 theorem wedge_parameter_congr {x y : DeRhamAlg k A} (h : changeAlg l x = changeAlg l y) :
@@ -128,7 +134,7 @@ theorem weighted_exact_of_fiber_boundary
     simp [changeAlg, changeOne, spatialForm, ExteriorAlgebra.ιMulti_apply, KaehlerDifferential.map_D]
   have he : changeAlg (t 4) (deRhamTotalDiff ℂ E α.val) =
       changeAlg (t 4) (spatialForm ℂ).val := by
-    rw [change_diff, hsp, ← hβ]
+    rw [changeAlg, constants_diff, ← changeAlg, hsp, ← hβ]
     exact congrArg (deRhamTotalDiff F E) (exteriorPower.coe_map q α).symm
   apply Subtype.ext
   rw [deRhamDiff_coe, deRhamWedge_coe, deRhamTotalDiff_mul]

@@ -13,7 +13,7 @@ open scoped Cardinal
 
 /-- Algebraically closed uncountable fields of the same cardinality admit an
 isomorphism preserving the chosen maps from any countable base field. -/
-private theorem exists_algEquiv_of_card (k K L : Type) [Field k] [Field K] [Field L]
+theorem exists_algEquiv_of_card (k K L : Type) [Field k] [Field K] [Field L]
     [Algebra k K] [Algebra k L] [IsAlgClosed K] [IsAlgClosed L]
     [Countable k] (hK : ℵ₀ < #K) (hKL : #K = #L) : Nonempty (K ≃ₐ[k] L) := by
   obtain ⟨s, hs⟩ := exists_isTranscendenceBasis k K
