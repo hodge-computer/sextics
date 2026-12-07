@@ -67,6 +67,23 @@ The projector argument of §3D.4 also applies if the parameter curve degenerates
 
 The literal seed curve gives an exact test of the need to move the correspondence. Its three defining equations vanish at \([0:0:y:1:-y^2]\) with \(y^3=i-1\), for every value of its parameters \(r,\theta\). The protected sextic takes the value \(1+2iz^6\) there. Its vanishing would imply \(4z^{12}+1=0\), which is impossible for a transcendental \(z\). Moreover, on the line \((x_0,x_1,x_2,x_3)=(1,0,1,0)\) the protected polynomial has quadratic coefficient \(z/2\) in \(w\) and linear coefficient zero. A translated cube \(c(aw+b)^3+d\) with vanishing linear coefficient also has vanishing quadratic coefficient. This excludes the cyclic triple-cover form \(c(aw+Q(x))^3+P(x)\) for every nonzero \(z\), including graded changes of coordinates of the literal seed form \(w^3+P(x)\). [Seed-curve and shifted-cube calculations](GeometricMovingCurveDivisor.lean)
 
+## Trace along the cubic projection
+
+On the chart \(X_0=1\), write \((a,y,b,w)=(X_1,X_2,X_3,X_4)\) and let \(z\) be the pencil parameter. The equation in \(w\) has leading coefficient \(m=1+z^6\), quadratic coefficient \(zy/2\), and linear coefficient \(za^3b/2\). Its numerator is \(nw^2\) with \(n=za^2y^2b^2\). At the protected root \(r\), put \(g=f'(r)\), \(B=f''(r)/2\), and \(\Delta=B^2-4mg\). Both \(g\) and \(\Delta\) are nonzero in the function field. The other two roots are \(r+(-B\pm\sqrt\Delta)/(2m)\). The discriminant of the full cubic is nonsquare in the rational function field of \((a,y,b)\). At \(a=0, y=1, b^6=-2\), it has a simple zero in the \(b\) direction. The triple-pole edge changes the protected representative into the residue with \(w\) as normal coordinate, up to the known factor of four and an exact form. [Cubic chart and edge](GeometricCubicSheetResidue.lean)
+
+Let \(\omega_r,\omega_s,\omega_t\) be the three resulting forms over a splitting field. They satisfy \(\omega_r+\omega_s+\omega_t=0\) as forms. The scalar coefficient of \(\omega_r\) is nonzero. A primitive for \(\omega_r-\omega_s\) over the quadratic algebra that parametrizes the two companion roots would give a certificate. Indeed, evaluation at its two roots gives primitives for both differences. Adding them gives a primitive for \(3\omega_r\), which descends to the protected function field after division by three. The new Lean entry proves this implication. Existence of the primitive remains open in Lean. [Sheet difference and descent](GeometricCubicSheetResidue.lean) · [Certificate entry](Solution.lean)
+
+One exact search over \(\mathbb Q(z)\) tested primitives for \(\omega_r\) with three coefficients of the form \(P/(g^3\Delta^2)\). Here \(P\) has weighted degree at most 15 and is reduced to degree at most two in \(w\) using the cubic. Projecting to the required sign and order-three characters gives 871 unknowns. Implicit differentiation on the cubic gives 1,487 coefficient equations. An exact row annihilates all 871 columns and pairs nontrivially with the target, ruling out that bounded family.
+
+### Moving components of the paired plane cubics
+
+Write \(y=px\), \(b=qa\), \(S=x^2\), and \(T=a^2\). The resulting equation is the plane cubic
+\[
+  2\big((1+p^6)S^3+(1+q^6)T^3+mw^3\big)
+   +pqS^2T+zqT^2w+zpSw^2=0.
+\]
+A reducible cubic over an algebraically closed field contains a line. The coefficient \(2m\ne0\) forces such a line to have the form \(w=kS+hT\). Equating the four coefficients after substitution imposes four equations on \(p,q,k,h\). For \(zm\ne0\), they force all four quantities to be algebraic over the constant field. An irreducible cubic in the function field of \(S/T\) remains irreducible after adjoining \(x/a=\sqrt{S/T}\), since a root of degree three cannot belong to an extension of degree two. Thus reducible components in this affine family cannot sweep out the required surface. [Paired cubic and elimination](GeometricPencilCubicLines.lean)
+
 ## From the weighted frame to the certificate
 
 On the generic weighted threefold \(T\), the two-prime argument of `fqlx` shows that the kernel of the 66-dimensional residue frame is either zero or the whole frame. One nonzero kernel vector therefore suffices. Specialization gives exactness of the protected affine residue, and clearing denominators produces the certificate. [Arithmetic dichotomy and specialization](GeometricWeightedPoleThree.lean) · [Affine residue to certificate](AffineChartResiduePrimitive.lean)

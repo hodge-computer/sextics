@@ -4,6 +4,8 @@ import Proposal.GeometricProtectedPencilProjector
 import Proposal.GeometricPencilAlgebraicDescent
 import Proposal.GeometricMovingCurveCylinder
 import Proposal.GeometricMovingCurveProjector
+import Proposal.GeometricCubicSheetResidue
+import Proposal.GeometricPencilCubicLines
 import Proposal.GeometricMarkedColumnCup
 import Proposal.GeometricMarkedUpperInvariance
 import Proposal.GeometricIntrinsicOrdinaryComparison
@@ -262,6 +264,15 @@ theorem certificate_of_supported_projector_coefficient (z : ℂ) (hz : Transcend
     (h : CycleQ2MovingCurveProjector.HasProtectedCoefficient z hz H c hX) :
     HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A :=
   CycleQ2MovingCurveProjector.certificate_of_supported_coefficient z hz H hH c hX h
+
+/-- A primitive for the difference of the two specified cubic residues recovers
+the protected residue by summing over the two companion sheets. -/
+theorem certificate_of_cubic_sheet_difference
+    (h : ∃ η : deRhamModule CycleQ2PencilFiberBoundary.F CycleQ2CubicSheetResidue.PairAlgebra 2,
+      deRhamDiff CycleQ2PencilFiberBoundary.F CycleQ2CubicSheetResidue.PairAlgebra 2 η =
+        CycleQ2CubicSheetResidue.differenceForm) :
+    HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A :=
+  CycleQ2CubicSheetResidue.certificate_of_sheet_difference h
 
 /-- The 66 global residue classes restrict to the native frame on the common orbit patch.
 One nonzero averaged spatial coefficient of the graph in this frame gives a relation after restriction. -/
