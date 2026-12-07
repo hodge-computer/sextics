@@ -1,5 +1,7 @@
 import Proposal.AffineChartResiduePrimitive
 import Proposal.GeometricProtectedWeightedSupport
+import Proposal.GeometricProtectedPencilDensity
+import Proposal.GeometricPencilGaloisDescent
 import Proposal.GeometricMarkedColumnCup
 import Proposal.GeometricMarkedUpperInvariance
 import Proposal.GeometricIntrinsicOrdinaryComparison
@@ -219,6 +221,12 @@ theorem certificate_of_weighted_divisor_support
   obtain ⟨s,hs,hbound⟩ := h
   exact CycleQ2ProtectedWeightedSupport.certificate_of_boundary_on_open s hs hbound
 
+/-- Divisor support of the protected triple-pole class on the projective generic fiber suffices. -/
+theorem certificate_of_projective_divisor_support
+    (h : CycleQ2ProtectedPencilDensity.DivisorSupported) :
+    HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A :=
+  CycleQ2ProtectedPencilDensity.certificate_of_divisor_support h
+
 /-- The 66 global residue classes restrict to the native frame on the common orbit patch.
 One nonzero averaged spatial coefficient of the graph in this frame gives a relation after restriction. -/
 theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
@@ -303,5 +311,6 @@ end Submission
 #print axioms CycleQ2NativeFrameResidue.cechPatchEquiv_frame
 #print axioms CycleQ2SupportedFrame.comp_frameFromColumns
 #print axioms Submission.certificate_of_weighted_divisor_support
+#print axioms Submission.certificate_of_projective_divisor_support
 #print axioms Submission.genericFrameKernel_ne_bot
 #print axioms Submission.certificate
