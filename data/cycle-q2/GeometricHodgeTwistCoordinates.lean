@@ -372,18 +372,23 @@ def nativeTripleEquiv : NativeTopFaces (F := F) (U := U) ≃+
     CycleQ2FourOpenH3.TripleSections F (U 0) (U 1) (U 2) (U 3) where
   toFun c := (sectionEq F (face_three U) (c 3), sectionEq F (face_two U) (c 2),
     sectionEq F (face_one U) (c 1), sectionEq F (face_zero U) (c 0))
-  invFun p i := by
-    fin_cases i
-    · exact (sectionEq F (face_zero U)).symm p.2.2.2
-    · exact (sectionEq F (face_one U)).symm p.2.2.1
-    · exact (sectionEq F (face_two U)).symm p.2.1
-    · exact (sectionEq F (face_three U)).symm p.1
+  invFun p := Fin.cases (motive := fun i : Fin 4 => Sections F ((Finset.univ.erase i).inf U)) ((sectionEq F (face_zero U)).symm p.2.2.2)
+    (Fin.cases (motive := fun i : Fin 3 => Sections F ((Finset.univ.erase i.succ).inf U)) ((sectionEq F (face_one U)).symm p.2.2.1)
+      (Fin.cases (motive := fun i : Fin 2 => Sections F ((Finset.univ.erase i.succ.succ).inf U)) ((sectionEq F (face_two U)).symm p.2.1)
+        (Fin.cases (motive := fun i : Fin 1 => Sections F ((Finset.univ.erase i.succ.succ.succ).inf U)) ((sectionEq F (face_three U)).symm p.1) (fun t => t.elim0))))
   left_inv c := by
     funext i
-    fin_cases i <;> exact AddEquiv.symm_apply_apply _ _
+    fin_cases i
+    · exact (sectionEq F (face_zero U)).symm_apply_apply (c 0)
+    · exact (sectionEq F (face_one U)).symm_apply_apply (c 1)
+    · exact (sectionEq F (face_two U)).symm_apply_apply (c 2)
+    · exact (sectionEq F (face_three U)).symm_apply_apply (c 3)
   right_inv p := by
     rcases p with ⟨p₃,p₂,p₁,p₀⟩
-    simp only [AddEquiv.apply_symm_apply]
+    exact Prod.ext ((sectionEq F (face_three U)).apply_symm_apply p₃)
+      (Prod.ext ((sectionEq F (face_two U)).apply_symm_apply p₂)
+        (Prod.ext ((sectionEq F (face_one U)).apply_symm_apply p₁)
+          ((sectionEq F (face_zero U)).apply_symm_apply p₀)))
   map_add' c d := by
     simp only [Pi.add_apply, map_add, Prod.mk_add_mk]
 

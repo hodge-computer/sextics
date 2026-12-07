@@ -175,19 +175,18 @@ theorem three_connecting_restriction {U' V' W' U V W : Opens X}
   have h₀ : (F.cohomologyPresheaf 0).map (homOfLE hI).op x =
       (sectionsEquiv F (TripleOpen U' V' W')).symm (res F hI s) := by
     apply (sectionsEquiv F (TripleOpen U' V' W')).injective
-    rw [sectionsEquiv_naturality, AddEquiv.apply_symm_apply,
-      show sectionsEquiv F (TripleOpen U V W) x = s from
-        (sectionsEquiv F (TripleOpen U V W)).apply_symm_apply s]
+    rw [sectionsEquiv_naturality]
+    simp only [x, AddEquiv.apply_symm_apply]
     rfl
   change (F.cohomologyPresheaf 2).map
       (homOfLE (sup_le_sup (sup_le_sup hU hV) hW)).op
       (S.δ F 1 2 rfl (T.δ F 0 1 rfl x)) =
     S'.δ F 1 2 rfl (T'.δ F 0 1 rfl
       ((sectionsEquiv F (TripleOpen U' V' W')).symm (res F hI s)))
-  rw [delta_square_restriction F S' S
+  erw [delta_square_restriction F S' S
     (sup_le_sup (inf_le_inf hU hW) (inf_le_inf hV hW))
     (sup_le_sup hU hV) hW (sup_le_sup (sup_le_sup hU hV) hW)]
-  rw [delta_restriction F (inf_le_inf hU hW) (inf_le_inf hV hW), h₀]
+  erw [delta_restriction F (inf_le_inf hU hW) (inf_le_inf hV hW), h₀]
 
 /-- The last union square retains the union of the three pair intersections
 as its literal intersection object. -/
@@ -226,7 +225,8 @@ def boundary (U V W T : Opens X) : TripleSections F U V W T →+
     Sections F (QuadOpen U V W T) where
   toFun p := CycleQ2ThreeOpenSectionH2.boundary F (U ⊓ T) (V ⊓ T) (W ⊓ T)
     (p.2.1, p.2.2.1, p.2.2.2) - res F (quad_le_triple U V W T) p.1
-  map_zero' := by simp
+  map_zero' := by
+    simp [CycleQ2ThreeOpenSectionH2.boundary]
   map_add' p q := by
     change CycleQ2ThreeOpenSectionH2.boundary F (U ⊓ T) (V ⊓ T) (W ⊓ T)
         ((p.2.1, p.2.2.1, p.2.2.2) + (q.2.1, q.2.2.1, q.2.2.2)) -
@@ -302,7 +302,7 @@ theorem connecting_eq_zero_iff (U V W T : Opens X)
     let g := CycleQ2ThreeOpenSectionH2.connecting F (U ⊓ T) (V ⊓ T) (W ⊓ T)
     change S.δ F 2 3 rfl (g s) = 0 at hs
     obtain ⟨a, b, hab⟩ := (delta_eq_zero_iff F S 2 3 rfl (g s)).mp hs
-    have hb : b = 0 := Subsingleton.elim _ _
+    have hb : b = 0 := @Subsingleton.elim (F.H' 2 T) _ _ _
     have ha : (F.cohomologyPresheaf 2).map S.f₁₂.op a = g s := by
       simpa only [hb, map_zero, sub_zero] using hab
     obtain ⟨v, hv⟩ := CycleQ2ThreeOpenH2Surjectivity.connecting_surjective F U V W a
@@ -696,7 +696,9 @@ theorem mayerVietorisLift_nonempty
     exact h.symm
   · have h : (biprod.inl ≫ m.τ₂) ≫ (presentation F).g =
         freeOpenMap S.f₂₄.le ≫ m.τ₃ := by
-      simpa only [Category.assoc,
+      unfold freeOpenMap
+      rw [show homOfLE S.f₂₄.le = S.f₂₄ from Subsingleton.elim _ _]
+      simpa only [Category.assoc, freeOpenMap,
         GrothendieckTopology.MayerVietorisSquare.shortComplex_g,
         biprod.inl_desc_assoc] using
         congrArg (fun k => biprod.inl ≫ k) m.comm₂₃
@@ -705,7 +707,9 @@ theorem mayerVietorisLift_nonempty
     exact hh
   · have h : (biprod.inr ≫ m.τ₂) ≫ (presentation F).g =
         freeOpenMap S.f₃₄.le ≫ m.τ₃ := by
-      simpa only [Category.assoc,
+      unfold freeOpenMap
+      rw [show homOfLE S.f₃₄.le = S.f₃₄ from Subsingleton.elim _ _]
+      simpa only [Category.assoc, freeOpenMap,
         GrothendieckTopology.MayerVietorisSquare.shortComplex_g,
         biprod.inr_desc_assoc] using
         congrArg (fun k => biprod.inr ≫ k) m.comm₂₃
@@ -750,21 +754,31 @@ theorem normalizedData_nonempty (U V W : Opens X)
     global_right := b.quotient_right
   }⟩
   · rw [map_neg, map_neg]
-    rw [← a.difference]
-    abel
-  · have h := congrArg (res (presentation (presentation F).X₃).X₂
-      (show U ⊓ W ≤ (U ⊓ W) ⊔ (V ⊓ W) from le_sup_left)) b.difference
-    simp only [map_sub, res_comp, ← app_res] at h
-    rw [← a.quotient_left] at h
+    exact (neg_sub_neg _ _).trans a.difference
+  · let E := (presentation (presentation F).X₃)
+    let O := (U ⊓ W) ⊔ (V ⊓ W)
+    let h₀ : U ⊓ W ≤ O := le_sup_left
+    let h₁ : O ≤ U ⊔ V := sup_le_sup inf_le_left inf_le_left
+    let h₂ : O ≤ W := sup_le inf_le_right inf_le_right
+    have e : res E.X₂ h₁ b.left - res E.X₂ h₂ b.right = app E.f O a.quotient := b.difference
+    have e' := congrArg (res E.X₂ h₀) e
+    rw [map_sub, res_comp, res_comp, ← app_res] at e'
+    have aq : res E.X₁ h₀ a.quotient = app (presentation F).g (U ⊓ W) a.left := a.quotient_left.symm
+    have hh := e'.trans (congrArg (app E.f (U ⊓ W)) aq)
     rw [map_neg, map_neg]
-    exact (by simpa only [neg_sub] using congrArg Neg.neg h)
-  · have h := congrArg (res (presentation (presentation F).X₃).X₂
-      (show V ⊓ W ≤ (U ⊓ W) ⊔ (V ⊓ W) from le_sup_right)) b.difference
-    simp only [map_sub, res_comp, ← app_res] at h
-    rw [← a.quotient_right] at h
+    exact (neg_sub _ _).symm.trans (congrArg Neg.neg hh)
+  · let E := (presentation (presentation F).X₃)
+    let O := (U ⊓ W) ⊔ (V ⊓ W)
+    let h₀ : V ⊓ W ≤ O := le_sup_right
+    let h₁ : O ≤ U ⊔ V := sup_le_sup inf_le_left inf_le_left
+    let h₂ : O ≤ W := sup_le inf_le_right inf_le_right
+    have e : res E.X₂ h₁ b.left - res E.X₂ h₂ b.right = app E.f O a.quotient := b.difference
+    have e' := congrArg (res E.X₂ h₀) e
+    rw [map_sub, res_comp, res_comp, ← app_res] at e'
+    have aq : res E.X₁ h₀ a.quotient = app (presentation F).g (V ⊓ W) a.right := a.quotient_right.symm
+    have hh := e'.trans (congrArg (app E.f (V ⊓ W)) aq)
     rw [map_neg, map_neg]
-    exact (by simpa only [neg_sub] using congrArg Neg.neg h)
-
+    exact (neg_sub _ _).symm.trans (congrArg Neg.neg hh)
 private theorem cross_pair_eq (U V T : Opens X) :
     (U ⊓ T) ⊓ (V ⊓ T) = (U ⊓ V) ⊓ T := by
   simp only [inf_assoc, inf_left_comm, inf_comm, inf_idem]
@@ -846,47 +860,52 @@ theorem lastPrimitive_differential :
   have h0 : app (presentation (presentation F).X₃).g (U 0 ⊓ U 3)
       (res (presentation (presentation F).X₃).X₂ le_sup_left d.vUV) =
       res Q (le_sup_left.trans le_sup_left) d.t := by
-    rw [app_res, d.global_left, res_comp]
+    erw [app_res, d.global_left, res_comp]
   have h1 : app (presentation (presentation F).X₃).g (U 1 ⊓ U 3)
       (res (presentation (presentation F).X₃).X₂ le_sup_right d.vUV) =
       res Q (le_sup_right.trans le_sup_left) d.t := by
-    rw [app_res, d.global_left, res_comp]
+    erw [app_res, d.global_left, res_comp]
+  let O := ((U 0 ⊓ U 3) ⊔ (U 1 ⊓ U 3)) ⊔ (U 2 ⊓ U 3)
+  let hL : O ≤ (U 0 ⊔ U 1) ⊔ U 2 := sup_le_sup (sup_le_sup inf_le_left inf_le_left) inf_le_left
+  let hR : O ≤ U 3 := sup_le (sup_le inf_le_right inf_le_right) inf_le_right
+  have hh : res I hL e.left - res I hR e.right = app (presentation Q).f O d.t := e.difference
   refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_))))
-  · simp only [d0, lastPrimitive, middlePrimitive, mapOne, map_zero,
-      map_neg, res_comp, sub_self]
-  · simp only [d0, lastPrimitive, middlePrimitive, mapOne, map_zero,
-      map_neg, res_comp, sub_self]
-  · have h := congrArg (res I
-      (show U 0 ⊓ U 3 ≤ ((U 0 ⊓ U 3) ⊔ (U 1 ⊓ U 3)) ⊔ (U 2 ⊓ U 3) from
-        le_sup_left.trans le_sup_left)) e.difference
-    simp only [map_sub, res_comp, ← app_res] at h
-    change res I inf_le_right (-e.right) -
-        res I inf_le_left (-res I (le_sup_left.trans le_sup_left) e.left) =
-      app (presentation Q).f _ (app (presentation (presentation F).X₃).g _
-        (res (presentation (presentation F).X₃).X₂ le_sup_left d.vUV))
-    rw [map_neg, map_neg, res_comp, neg_sub_neg, h0]
-    exact h
-  · simp only [d0, lastPrimitive, middlePrimitive, mapOne, map_zero,
-      map_neg, res_comp, sub_self]
-  · have h := congrArg (res I
-      (show U 1 ⊓ U 3 ≤ ((U 0 ⊓ U 3) ⊔ (U 1 ⊓ U 3)) ⊔ (U 2 ⊓ U 3) from
-        le_sup_right.trans le_sup_left)) e.difference
-    simp only [map_sub, res_comp, ← app_res] at h
-    change res I inf_le_right (-e.right) -
-        res I inf_le_left (-res I (le_sup_right.trans le_sup_left) e.left) =
-      app (presentation Q).f _ (app (presentation (presentation F).X₃).g _
-        (res (presentation (presentation F).X₃).X₂ le_sup_right d.vUV))
-    rw [map_neg, map_neg, res_comp, neg_sub_neg, h1]
-    exact h
-  · have h := congrArg (res I
-      (show U 2 ⊓ U 3 ≤ ((U 0 ⊓ U 3) ⊔ (U 1 ⊓ U 3)) ⊔ (U 2 ⊓ U 3) from
-        le_sup_right)) e.difference
-    simp only [map_sub, res_comp, ← app_res] at h
-    change res I inf_le_right (-e.right) -
-        res I inf_le_left (-res I le_sup_right e.left) =
+  · change res I (show U 0 ⊓ U 1 ≤ U 1 from inf_le_right) (-res I (le_sup_right.trans le_sup_left) e.left) -
+        res I (show U 0 ⊓ U 1 ≤ U 0 from inf_le_left) (-res I (le_sup_left.trans le_sup_left) e.left) =
+        app (presentation Q).f _ (app (presentation (presentation F).X₃).g _ 0)
+    rw [map_neg, map_neg, res_comp, res_comp, sub_self, map_zero, map_zero]
+  · change res I (show U 0 ⊓ U 2 ≤ U 2 from inf_le_right) (-res I (le_sup_right) e.left) -
+        res I (show U 0 ⊓ U 2 ≤ U 0 from inf_le_left) (-res I (le_sup_left.trans le_sup_left) e.left) =
+        app (presentation Q).f _ (app (presentation (presentation F).X₃).g _ 0)
+    rw [map_neg, map_neg, res_comp, res_comp, sub_self, map_zero, map_zero]
+  · let hi : U 0 ⊓ U 3 ≤ O := le_sup_left.trans le_sup_left
+    have hh' := congrArg (res I hi) hh
+    rw [map_sub, res_comp, res_comp, ← app_res] at hh'
+    change res I (show U 0 ⊓ U 3 ≤ U 3 from inf_le_right) (-e.right) -
+        res I (show U 0 ⊓ U 3 ≤ U 0 from inf_le_left) (-res I (le_sup_left.trans le_sup_left) e.left) =
+      app (presentation Q).f _ (app (presentation (presentation F).X₃).g _ (res (presentation (presentation F).X₃).X₂ le_sup_left d.vUV))
+    rw [map_neg, map_neg, res_comp, neg_sub_neg]
+    exact hh'.trans (congrArg (app (presentation Q).f _) h0.symm)
+  · change res I (show U 1 ⊓ U 2 ≤ U 2 from inf_le_right) (-res I (le_sup_right) e.left) -
+        res I (show U 1 ⊓ U 2 ≤ U 1 from inf_le_left) (-res I (le_sup_right.trans le_sup_left) e.left) =
+        app (presentation Q).f _ (app (presentation (presentation F).X₃).g _ 0)
+    rw [map_neg, map_neg, res_comp, res_comp, sub_self, map_zero, map_zero]
+  · let hi : U 1 ⊓ U 3 ≤ O := le_sup_right.trans le_sup_left
+    have hh' := congrArg (res I hi) hh
+    rw [map_sub, res_comp, res_comp, ← app_res] at hh'
+    change res I (show U 1 ⊓ U 3 ≤ U 3 from inf_le_right) (-e.right) -
+        res I (show U 1 ⊓ U 3 ≤ U 1 from inf_le_left) (-res I (le_sup_right.trans le_sup_left) e.left) =
+      app (presentation Q).f _ (app (presentation (presentation F).X₃).g _ (res (presentation (presentation F).X₃).X₂ le_sup_right d.vUV))
+    rw [map_neg, map_neg, res_comp, neg_sub_neg]
+    exact hh'.trans (congrArg (app (presentation Q).f _) h1.symm)
+  · let hi : U 2 ⊓ U 3 ≤ O := le_sup_right
+    have hh' := congrArg (res I hi) hh
+    rw [map_sub, res_comp, res_comp, ← app_res] at hh'
+    change res I (show U 2 ⊓ U 3 ≤ U 3 from inf_le_right) (-e.right) -
+        res I (show U 2 ⊓ U 3 ≤ U 2 from inf_le_left) (-res I (le_sup_right) e.left) =
       app (presentation Q).f _ (app (presentation (presentation F).X₃).g _ d.vW)
-    rw [map_neg, map_neg, res_comp, neg_sub_neg, d.global_right]
-    exact h
+    rw [map_neg, map_neg, res_comp, neg_sub_neg]
+    exact hh'.trans (congrArg (app (presentation Q).f _) d.global_right.symm)
 
 private theorem cover_union_eq (hcover : (⨆ i, U i) = ⊤) :
     ((U 0 ⊔ U 1) ⊔ U 2) ⊔ U 3 = ⊤ := by
@@ -915,15 +934,15 @@ def normalizedDescent (hcover : (⨆ i, U i) = ⊤) :
     fin_cases i
     · change res _ le_top (-res _ (cover_union_eq U hcover).ge e.quotient) =
         app _ _ (-res _ (le_sup_left.trans le_sup_left) e.left)
-      rw [map_neg, map_neg, app_res, e.quotient_left, res_comp, res_comp]
+      erw [map_neg, map_neg, app_res, e.quotient_left, res_comp, res_comp] <;> rfl
     · change res _ le_top (-res _ (cover_union_eq U hcover).ge e.quotient) =
         app _ _ (-res _ (le_sup_right.trans le_sup_left) e.left)
-      rw [map_neg, map_neg, app_res, e.quotient_left, res_comp, res_comp]
+      erw [map_neg, map_neg, app_res, e.quotient_left, res_comp, res_comp] <;> rfl
     · change res _ le_top (-res _ (cover_union_eq U hcover).ge e.quotient) =
         app _ _ (-res _ le_sup_right e.left)
-      rw [map_neg, map_neg, app_res, e.quotient_left, res_comp, res_comp]
+      erw [map_neg, map_neg, app_res, e.quotient_left, res_comp, res_comp] <;> rfl
     · change res _ le_top (-res _ (cover_union_eq U hcover).ge e.quotient) = app _ _ (-e.right)
-      rw [map_neg, map_neg, e.quotient_right, res_comp]
+      erw [map_neg, map_neg, e.quotient_right, res_comp] <;> rfl
 
 /-- The original three Mayer--Vietoris boundaries on an ordered top
 section, transported from the proved covering union to the whole space. -/
@@ -952,7 +971,7 @@ theorem orderedConnecting_normalized (hcover : (⨆ i, U i) = ⊤) :
         (presentation_shortExact (presentation (presentation F).X₃).X₃).extClass rfl := by
     change S.shortComplex_shortExact.extClass.comp (sectionExtZero S.X₁ d.t)
       (add_zero 1) = _
-    rw [sectionExtZero_eq_hzero]
+    erw [sectionExtZero_eq_hzero]
     exact e.boundary
   have hm : CycleQ2FourOpenH3.connecting F (U 0) (U 1) (U 2) (U 3)
       (quadSection U c) =
@@ -962,9 +981,9 @@ theorem orderedConnecting_normalized (hcover : (⨆ i, U i) = ⊤) :
     change g.comp
       (CycleQ2ThreeOpenSectionH2.connecting F (U 0 ⊓ U 3) (U 1 ⊓ U 3)
         (U 2 ⊓ U 3) (quadSection U c)) rfl = _
-    rw [d.mv_eq]
+    erw [d.mv_eq]
     change g.comp ((p.comp a rfl).comp b rfl) rfl = _
-    rw [← Ext.comp_assoc g (p.comp a rfl) b rfl rfl rfl,
+    erw [← Ext.comp_assoc g (p.comp a rfl) b rfl rfl rfl,
       ← Ext.comp_assoc_of_second_deg_zero g p a rfl, he]
   change (Ext.mk₀ (freeOpenMap (cover_union_eq U hcover).ge)).comp
     (CycleQ2FourOpenH3.connecting F (U 0) (U 1) (U 2) (U 3)
@@ -973,7 +992,7 @@ theorem orderedConnecting_normalized (hcover : (⨆ i, U i) = ⊤) :
   symm
   rw [Ext.comp_assoc _ _ _ (zero_add 0) (zero_add 1) (by decide),
     Ext.comp_assoc _ _ _ (zero_add 1) (by decide : 1 + 1 = 2) (by decide),
-    Ext.comp_assoc _ _ _ (zero_add 2) (by decide : 2 + 1 = 3) (by decide)]
+    Ext.comp_assoc _ _ _ (zero_add 2) (by decide : 2 + 1 = 3) (by decide)] <;> rfl
 
 private theorem sectionExtZero_neg {G : AbSheaf X} (V : Opens X) (x : Sections G V) :
     sectionExtZero V (-x) = -sectionExtZero V x := by

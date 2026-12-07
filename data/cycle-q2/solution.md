@@ -63,6 +63,16 @@ The marked correspondence gives another criterion. Given its nonzero curve-value
 
 The geometric input to these criteria remains open in Lean. The marked computation takes place on the seed fiber. Its nonzero trace must be identified with the value of the relative curve trace for the same correspondence, and a supported class or relation must be placed in the span of the prescribed residues. The single-column criterion specifically requires divisor support of the marked test class or a global lift with the same rational restriction. A differential on the smooth time chart that evaluates nontrivially at the mark survives extension to the generic coefficient field. [Marked time differentials](GeometricMarkedTimeDifferential.lean) · [Monic sextic time chart](GeometricMonicTimeDifferential.lean)
 
+## Comparing pivots on the marked threefold
+
+Write the shifted chart coordinate as \(y=w+x_2^2\). To lift a homogeneous pivot direction, differentiate the shift along that direction and add the corresponding \(y\)-velocity. The resulting first-order coordinates satisfy the original deformed sextic equation. For two distinct projective charts, let \(G_A,G_B\) be the two-forms comparing the canonical lifts with these homogeneous lifts. On the intersection of their chosen gradient patches the native edge satisfies
+\[
+e_{\mathrm{native}}+G_B=G_A+e_{\mathrm{residue}}.
+\]
+The weight-two pivot proves the formula where \(F_w=3w^2\) is invertible. The element \(w\) is a nonzerodivisor on each marked chart and stays regular on the localized overlap. Consequently the equality of two-forms descends to the whole overlap, and functoriality gives it over any complex algebra. [Lift](GeometricMarkedPivotAlgebra.lean) · [Regularity](GeometricMarkedNormalRegularity.lean) · [Edge comparison](GeometricMarkedPivotComparison.lean)
+
+A top trace on an ordered intersection of four opens detects a degree-six de Rham class if its value on the top component of the cocycle is nonzero. It suffices that the trace kill exact three-forms and the four face restrictions. Each face condition follows from vanishing on the native Čech boundary by applying the boundary to a cochain supported on that face. For the graph argument one still has to compute the value of the ordinary graph cup and place the detected spatial coefficient in the native residue frame. [Top-degree detection](GeometricMarkedTopClass.lean)
+
 ## Verification status
 
 The current entry constructs the ordinary image of the specified graph, chooses the smaller common native patch, and reduces the goal to the invariant frame and a nonzero curve-valued cup pairing. The abstract averaging argument and its use in this reduction passed independent Lean 4.36 kernel replay. The equation-chart restriction and the generic spatial automorphism also compiled against the Lean 4.33.1 native geometry. The full imports of the protected certificate have yet to pass Lean 4.36 verification. [Certificate entry](Solution.lean) · [Ordinary comparison](GeometricIntrinsicOrdinaryComparison.lean) · [Orbit argument](GeometricSupportedUpperRank.lean)

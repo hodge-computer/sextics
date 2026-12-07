@@ -1,3 +1,4 @@
+import Proposal.GeometricMarkedPivotAlgebra
 import Proposal.GeometricMarkedMovingTest
 import Proposal.GeometricMarkedTestWeights
 import Proposal.GeometricOrientedChartEdge
@@ -47,11 +48,6 @@ theorem chartDerivative_on_F (i : Fin 4) : chartDerivative i (seedF i) = q i (te
   rw [← Finset.mul_sum, (bezout i).choose_spec, mul_one]
 
 variable {S : Type*} [CommRing S] [Algebra ℂ S]
-
-/-- First-order affine coordinates satisfying the original deformed equation. -/
-structure Lift (i : Fin 4) (S : Type*) [CommRing S] [Algebra ℂ S] where
-  x : Index → Jet S
-  equation : aeval x (seedF i) = (TrivSqZeroExt.inr 1 : Jet S) * aeval x (test i)
 
 private def chartTaylor (i : Fin 4) (f : T i →ₐ[ℂ] S) : P →ₐ[ℂ] Jet S where
   toFun p := (f (q i p), f (chartDerivative i p))
