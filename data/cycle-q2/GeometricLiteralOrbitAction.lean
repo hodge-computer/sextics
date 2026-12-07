@@ -1,5 +1,6 @@
 import Proposal.GeometricLiteralCotangentEpsilon
 import Proposal.GeometricIncidenceFamilyContainment
+import Proposal.GeometricWeightedSexticAction
 
 /-!
 # The cyclic action on the literal projective deformation
@@ -218,53 +219,6 @@ theorem reduction_equivariant (z : ℂ) (hz : z^3 = 1) :
   intro x
   obtain ⟨p,rfl⟩ := Ideal.Quotient.mk_surjective x
   exact AlgHom.congr_fun (rawReduction_diagonal z hz) p
-
-section Projective
-universe u
-variable {A B σ τ : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
-  [CommRing B] [SetLike τ B] [AddSubgroupClass τ B]
-  {𝒜 : ℕ → σ} {ℬ : ℕ → τ} [GradedRing 𝒜] [GradedRing ℬ]
-  (f : 𝒜 →+*ᵍ 𝒜) (hf : ∀ x : A, f (f (f x)) = x)
-
-include hf in
-theorem cyclic_irrelevant_le_map :
-    HomogeneousIdeal.irrelevant 𝒜 ≤ (HomogeneousIdeal.irrelevant 𝒜).map f := by
-  apply _root_.toIdeal_le_toIdeal_iff.mp
-  apply (HomogeneousIdeal.toIdeal_irrelevant_le 𝒜).mpr
-  intro n hn x hx
-  have hy := HomogeneousIdeal.mem_irrelevant_of_mem 𝒜 hn (f.map_mem (f.map_mem hx))
-  exact hf x ▸ Ideal.mem_map_of_mem f hy
-
-def cyclicProjMap : Proj 𝒜 ⟶ Proj 𝒜 :=
-  Proj.map f (cyclic_irrelevant_le_map f hf)
-
-theorem cyclicProjMap_cube :
-    cyclicProjMap f hf ≫ cyclicProjMap f hf ≫ cyclicProjMap f hf = 𝟙 _ := by
-  have he : f.comp (f.comp f) = GradedRingHom.id 𝒜 := by
-    apply GradedRingHom.ext
-    exact hf
-  unfold cyclicProjMap
-  rw [← Proj.map_comp, ← Proj.map_comp]
-  simp only [he, Proj.map_id]
-
-def cyclicProjIso : Proj 𝒜 ≅ Proj 𝒜 where
-  hom := cyclicProjMap f hf
-  inv := cyclicProjMap f hf ≫ cyclicProjMap f hf
-  hom_inv_id := cyclicProjMap_cube f hf
-  inv_hom_id := by rw [Category.assoc, cyclicProjMap_cube]
-
-theorem cyclicProjMap_naturality (g : ℬ →+*ᵍ ℬ) (hg : ∀ y : B, g (g (g y)) = y)
-    (h : 𝒜 →+*ᵍ ℬ) (hh : HomogeneousIdeal.irrelevant ℬ ≤ (HomogeneousIdeal.irrelevant 𝒜).map h)
-    (comm : ∀ x : A, g (h x) = h (f x)) :
-    Proj.map h hh ≫ cyclicProjMap f hf = cyclicProjMap g hg ≫ Proj.map h hh := by
-  have he : g.comp h = h.comp f := by
-    apply GradedRingHom.ext
-    exact comm
-  unfold cyclicProjMap
-  rw [← Proj.map_comp, ← Proj.map_comp]
-  simp only [he]
-
-end Projective
 
 def projectiveAction (z : ℂ) (hz : z^3 = 1) :
     projectiveDeformation ≅ projectiveDeformation :=

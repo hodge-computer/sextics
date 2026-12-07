@@ -71,7 +71,8 @@ private theorem kernel_le (z : PrimeSpectrum B) (hz : w ∉ z.asIdeal) :
 private abbrev chartInclusion := (CycleQ2HodgeEulerChartBinding.affineChart coefficients 0).inv ≫ (coordinateOpen coefficients 0).ι
 private abbrev fieldPoint := Spec.map (CommRingCat.ofHom chartPoint.toRingHom)
 
-private theorem fieldPoint_in_open (V : T.Opens) (hd : Dense (V : Set T)) (y : Spec (CommRingCat.of E)) :
+/-- The protected field point lies in every dense open of the pencil fiber. -/
+theorem fieldPoint_in_open (V : T.Opens) (hd : Dense (V : Set T)) (y : Spec (CommRingCat.of E)) :
     point y ∈ V := by
   have hy : y = (⊥ : PrimeSpectrum E) := Subsingleton.elim _ _
   subst y

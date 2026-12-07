@@ -1,6 +1,6 @@
 import Proposal.AffineChartResiduePrimitive
 import Proposal.GeometricProtectedWeightedSupport
-import Proposal.GeometricProtectedPencilDensity
+import Proposal.GeometricProtectedPencilProjector
 import Proposal.GeometricPencilGaloisDescent
 import Proposal.GeometricMarkedColumnCup
 import Proposal.GeometricMarkedUpperInvariance
@@ -226,6 +226,14 @@ theorem certificate_of_projective_divisor_support
     (h : CycleQ2ProtectedPencilDensity.DivisorSupported) :
     HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A :=
   CycleQ2ProtectedPencilDensity.certificate_of_divisor_support h
+
+/-- The divisor-support theorem for the fixed sector of the protected pencil suffices. -/
+theorem certificate_of_invariant_pencil_support
+    (h : CycleQ2ProtectedPencilProjector.InvariantSectorSupported
+      CycleQ2ProtectedPencilProjector.generatorRoot
+      CycleQ2ProtectedPencilProjector.generatorRoot_primitive.pow_eq_one) :
+    HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A :=
+  CycleQ2ProtectedPencilProjector.certificate_of_invariant_sector_support _ _ h
 
 /-- The 66 global residue classes restrict to the native frame on the common orbit patch.
 One nonzero averaged spatial coefficient of the graph in this frame gives a relation after restriction. -/
