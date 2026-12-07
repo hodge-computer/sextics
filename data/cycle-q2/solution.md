@@ -109,6 +109,27 @@ A one-component primitive of the form \(H\,dr\wedge ds\) is ruled out by an exac
 \]
 The possible poles of a rational antiderivative bound its numerator to a 132-dimensional space after clearing \(v^5(t-r)^3(t-s)^3\). Constants give a kernel vector. At \((z,r,s)=(2,1,2)\) the derivative matrix has rank 131, and adjoining the target gives rank 132. A maximal augmented minor is 538 modulo 1009, so it remains nonzero over the generic field. This calculation concerns the single component \(dr\wedge ds\).
 
+### Integration along simultaneous translation of the three roots
+
+Write \(\rho=r-s\), and let \(G\) denote the scalar in the preceding reduction, so that the remaining form is \(\rho G\Omega\). Put \(P=J^6G\) and \(d_a=\partial_a d,\ d_y=\partial_y d,\ d_b=\partial_b d\). With \(q=ky,\ c=ka^3b,\ m=1+z^6\), consider the vector field
+\[
+T_a=3ma^3d_y+2q d_b-ck a^3,\qquad T_y=-3ma^2 J,\qquad
+T_b=-9ma^2b d_y-2q d_a+3ck a^2b .
+\]
+Its divergence vanishes. For \(H=ka^2J\) one has \(Tq=-3mH,\ Tc=-2qH,\ Td=-cH\). Differentiating the cubic at either simple root gives \(Tr=Ts=H\). Thus \(T\rho=0\). Let \(S=TJ\). On the chart \(a=0, y=w=1, b^6=-(2+m+k)\) the field has \(S=96k b^6\ne0\). This proves that \(S^{-1}\) exists at the protected generic point.
+
+Starting with \(P_0=P\), define the five numerators by
+\[
+P_{i+1}=\frac{S\,T(P_i)-(2i+1)T(S)P_i}{5-i}\qquad (0\le i<5).
+\]
+The following rational two-form removes five powers of \(J\) by integration by parts:
+\[
+\xi_T=-\rho\sum_{i=0}^4
+ \frac{P_i}{(5-i)S^{2i+1}J^{5-i}}\,\iota_T\Omega,\qquad
+d\xi_T=\rho G\Omega-\rho\frac{P_5}{S^{10}J}\Omega .
+\]
+The differential identity holds in the quadratic companion algebra. A separate exact polynomial division over \(\mathbb Q[z,a,y,b]\) gives \(P_5=JB\). At \((a,y,b,z)=(1,1,1,2)\), \(120B=-139950469560999584564790747961547650290039021863996928000000\) and \(S=457810\). Thus this correction still leaves a nonzero coefficient. The final certificate would follow from a rational primitive for \(\rho B\Omega/S^{10}\). [Translation and integration by parts](GeometricCubicTranslation.lean) · [Application to the cubic sheets](GeometricCubicSheetResidue.lean)
+
 ### Moving components of the paired plane cubics
 
 Write \(y=px\), \(b=qa\), \(S=x^2\), and \(T=a^2\). The resulting equation is the plane cubic
@@ -229,7 +250,7 @@ Write \(V=H^3_{\mathrm{dR}}(T)^g\). It has dimension 66. Indeed the weighted Jac
 
 Let \(L:K^{66}\to V\) send the unit vectors to the 33 upper and 33 lower projective residues. These lie in \(V\) since each numerator has character \(\omega\), the weighted volume has character \(\omega^2\), and the equation is fixed. The native pole normalizations are nonzero scalars and preserve this invariance. Composing \(L\) with restriction to the function field gives the original native residue map. If \(L\) has a nonzero kernel, any vector in that kernel already gives the required rational relation. Otherwise \(L\) is an isomorphism by the dimension count. In this case \(L^{-1}x\ne0\) gives the relation because \(x\) restricts to zero. This proves the kernel assertion in both cases. [Character and ordering of both label sets](GeometricUniversalJacobianFrames.lean) · [Upper restriction](GeometricNativeUpperFrame.lean) · [Lower restriction](GeometricNativeLowerFrame.lean) · [Global residue frame](../../docs/cycle-q2-third-pass.md#5-the-global-weighted-frame-is-now-explicit-mathematically)
 
-If a component or resolution was chosen over a finite coefficient extension \(K'/K\), the relation descends. Scale its coordinates so one is \(1\). Geometric integrality of \(T\) identifies the extended function field with \(K'(T)\). A primitive for the scaled relation lives over this field. Take the field trace divided by \([K':K]\) on coefficients and differential forms. This commutes with the relative exterior derivative for a separable constant extension and fixes the selected coordinate \(1\). The descended vector is therefore still nonzero. The arithmetic kernel dichotomy and specialization then give the protected certificate from this kernel vector. This argument proves the outer assertion of \(\texttt{genericFrameKernel_ne_bot}\) by Gysin pushforward from \(S\). The particular graph coefficient requested by the current local Lean step \(\texttt{hgeometry}\) is a different statement. [Arithmetic implication](GeometricWeightedPoleThree.lean) · [Certificate entry](Solution.lean)
+If a component or resolution was chosen over a finite coefficient extension \(K'/K\), the relation descends. Scale its coordinates so one is \(1\). Geometric integrality of \(T\) identifies the extended function field with \(K'(T)\). A primitive for the scaled relation lives over this field. Take the field trace divided by \([K':K]\) on coefficients and differential forms. This commutes with the relative exterior derivative for a separable constant extension and fixes the selected coordinate \(1\). The descended vector is therefore still nonzero. The arithmetic kernel dichotomy and specialization then give the protected certificate from this kernel vector. This argument proves the outer assertion of `genericFrameKernel_ne_bot` by Gysin pushforward from \(S\). The particular graph coefficient requested by the current local Lean step \(\texttt{hgeometry}\) is a different statement. [Arithmetic implication](GeometricWeightedPoleThree.lean) · [Certificate entry](Solution.lean)
 
 Lean 4.36 verifies the projective relative Čech class for all 33 columns, its change of coefficients on overlaps, preservation and reflection of boundaries under a quotient of the coefficient ring, and the formula for pulling a double-pole representative to a smooth surface. The marked trace and identification of these representatives with the specified native columns also check against the archived Lean 4.33.1 incidence geometry. The higher-direct-image comparison in steps 3–4 and the Hodge-to-de Rham injection in step 5 remain to be formalized for this family. The invariant-space argument for the protected certificate also remains open. [Projective Čech class](GeometricRelativeGradientRow.lean) · [Marked and generic specializations](GeometricRelativeColumn.lean)
 

@@ -1,5 +1,5 @@
 import Proposal.GeometricMovingCurveDivisor
-import Proposal.GeometricCubicSheetIntegration
+import Proposal.GeometricCubicTranslation
 import Proposal.GeometricProtectedPencilAtlas
 import Mathlib.Algebra.QuadraticAlgebra.Basic
 import Mathlib.Algebra.CubicDiscriminant
@@ -761,6 +761,11 @@ def integrationForm : deRhamModule F PairAlgebra 2 :=
 /-- The difference of simple sheet residues left by the rational two-form. -/
 def integrationRemainder : deRhamModule F PairAlgebra 3 := -(residualFactor num (inc cJ⁻¹) j₁ j₂*P₀) • μ
 
+section
+-- Keep the coordinate values and de Rham operators as atoms during chart specialization.
+attribute [local irreducible] deRhamDiff vol flux rootScalar jetZero jetOne jetTwo residualFactor
+  primitiveCoefficient transverseFlux CycleQ2ProtectedWeightedResidue.t
+
 theorem integrationForm_diff : deRhamDiff F PairAlgebra 2 integrationForm =
     differenceForm-integrationRemainder := by
   have hδ (c:F) : direction F PairAlgebra (inc ca) (inc cy) (inc cb) (inc (algebraMap F E c))=0 := by
@@ -772,8 +777,13 @@ theorem integrationForm_diff : deRhamDiff F PairAlgebra 2 integrationForm =
   obtain ⟨hr,hs,he,ht⟩ := pairs
   have hout := pair_reduction F PairAlgebra (inc ca) (inc cy) (inc cb) (inc ch) (inc cz) (inc M)
     (inc R) otherR (inc G⁻¹) otherInv (inc cJ⁻¹) (hδ _) (hδ _) (hδ _) hr hs he ht hj
-  exact signed_diff (deRhamDiff F PairAlgebra 2) _ differenceForm μ (num*P₂)
-    (residualFactor num (inc cJ⁻¹) j₁ j₂*P₀) hout pair_density
+  dsimp only at hout
+  unfold integrationForm integrationRemainder
+  exact signed_diff (deRhamDiff F PairAlgebra 2)
+    (primitiveCoefficient num (inc cJ⁻¹) j₁ P₀ P₁ • flux F PairAlgebra (inc ca) (inc cy) (inc cb))
+    differenceForm μ (num*P₂) (residualFactor num (inc cJ⁻¹) j₁ j₂*P₀) hout pair_density
+
+end
 
 /-- A primitive for the remaining simple sheet residues completes the certificate. -/
 theorem certificate_of_integrationRemainder
@@ -864,6 +874,11 @@ open CycleQ2PencilFiberBoundary (F)
 open CycleQ2ProtectedWeightedResidue (E)
 open CycleQ2CubicSheetIntegration
 
+section
+-- Keep the coordinate values and de Rham operators as atoms during chart specialization.
+attribute [local irreducible] deRhamDiff vol flux rootScalar jetZero jetOne jetTwo residualFactor
+  primitiveCoefficient transverseFlux CycleQ2ProtectedWeightedResidue.t
+
 /-- The two-form leaves the root difference times an explicit rational
 function of the projection coordinates times the coordinate volume. -/
 theorem rootRemainder_scalar : rootRemainder =
@@ -880,10 +895,151 @@ theorem rootRemainder_scalar : rootRemainder =
   have hl : inc (ch*cz*cJ)⁻¹*(inc ch*inc cz*jac (inc ch) (inc ca) (inc cy) (inc cb))=1 := by
     simpa only [cJ,jac,map_mul,map_sub,map_pow,map_one,map_ofNat] using
       congrArg inc (inv_mul_cancel₀ (mul_ne_zero (mul_ne_zero hc hz) jac_ne_zero))
+  unfold rootRemainder
   exact chart_root_scalar F PairAlgebra (inc ca) (inc cy) (inc cb) (inc ch) (inc cz)
     (inc cJ⁻¹) (inc (ch*cz*cJ)⁻¹) (inc R) otherR hh hj hl
     ⟨algebraMap ℂ F (1/2),(IsScalarTower.algebraMap_apply F E PairAlgebra _).symm⟩
 
+end
+
 end CycleQ2CubicSheetResidue
 #print axioms CycleQ2CubicSheetResidue.rootRemainder_scalar
 end
+
+namespace CycleQ2CubicSheetResidue
+open MvPolynomial HodgeComputer.CechDeRham
+open CycleQ2PencilFiberBoundary (F)
+open CycleQ2ProtectedWeightedResidue (E)
+open CycleQ2ProtectedPencilSmooth (parameter)
+open CycleQ2ProtectedPencilQuotient (equation)
+open CycleQ2ProtectedPencilVertex (value homogeneousCoords)
+open CycleQ2CubicSheetIntegration
+open CycleQ2CubicTranslation (chartJac vPoly speed speed_formula velocity)
+
+set_option synthInstance.maxHeartbeats 100000
+set_option maxHeartbeats 2000000
+set_option maxRecDepth 2000
+
+private abbrev halfF := algebraMap ℂ F (1/2)
+private abbrev kF := halfF*parameter
+private abbrev coordsE : Fin 3 → E := ![ca,cy,cb]
+private abbrev coordsP : Fin 3 → PairAlgebra := ![inc ca,inc cy,inc cb]
+private abbrev speedPoly := speed F kF lead halfF
+private abbrev speedE : E := aeval coordsE speedPoly
+private abbrev residualPoly : CycleQ2CubicTranslation.Poly F :=
+  rootNumerator (C halfF) (X 0) (X 1) (X 2)
+
+private theorem speed_ne_zero : speedE ≠ 0 := by
+  let L := AlgebraicClosure F
+  let i := algebraMap F L
+  have hn : 2+lead+kF ≠ 0 := by
+    intro hz
+    apply CycleQ2ProtectedPencilSmooth.parameter_transcendental
+    refine ⟨(1+1)+(1+Polynomial.X^6)+Polynomial.C (1/2)*Polynomial.X,?_,?_⟩
+    · intro he
+      have e := congrArg (Polynomial.eval (0:ℂ)) he
+      norm_num at e
+    · simp only [map_add,map_mul,map_pow,map_one,Polynomial.aeval_C,Polynomial.aeval_X]
+      unfold lead kF at hz
+      convert hz using 1
+      ring
+  obtain ⟨b,hb⟩ := IsAlgClosed.exists_pow_nat_eq (-i (2+lead+kF)) (by decide : 0<6)
+  have hb' : b ≠ 0 := by
+    intro h
+    rw [h,zero_pow (by decide : 6≠0)] at hb
+    exact (map_ne_zero i).mpr hn (by linear_combination hb)
+  let ev := eval₂Hom i ![1,0,1,b,1]
+  have hf : ev f=0 := by
+    simp [ev,f,equation,hb,lead,kF,halfF,i,map_ofNat]
+    ring
+  let ix : Fin 3 → Fin 5 := ![1,2,3]
+  let p : Poly := rename ix speedPoly
+  have hs : value p=speedE := by
+    change aeval homogeneousCoords (rename ix speedPoly)=aeval coordsE speedPoly
+    rw [aeval_rename]
+    have e : homogeneousCoords ∘ ix=coordsE := by funext j; fin_cases j <;> rfl
+    rw [e]
+  intro hz
+  have he := CycleQ2ProtectedPencilSpecialization.vanishes_on_chart ev (by simp [ev])
+    (by simp [ev]) hf p (hs.trans hz)
+  have hv : ev p=192*i halfF*i kF*b^6 := by
+    change eval₂Hom i _ (rename ix speedPoly)=_
+    rw [eval₂Hom_rename]
+    have e : (![1,0,1,b,1] : Fin 5 → L) ∘ ix=![0,1,b] := by funext j; fin_cases j <;> rfl
+    rw [e]
+    simp [speedPoly,speed_formula,vPoly,velocity,jac,yPartial,map_ofNat]
+    ring
+  have hhalf : halfF ≠ 0 := (map_ne_zero _).mpr (by norm_num)
+  rw [hv] at he
+  exact (mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) ((map_ne_zero i).mpr hhalf))
+    ((map_ne_zero i).mpr (mul_ne_zero hhalf parameter_ne))) (pow_ne_zero _ hb')) he
+
+private theorem eval_inc (B : CycleQ2CubicTranslation.Poly F) :
+    inc (aeval coordsE B)=aeval coordsP B := by
+  change (IsScalarTower.toAlgHom F E PairAlgebra) (aeval coordsE B)=_
+  rw [comp_aeval_apply]
+  have e : (fun i => (IsScalarTower.toAlgHom F E PairAlgebra) (coordsE i))=coordsP := by
+    funext j; fin_cases j <;> rfl
+  rw [e]
+
+/-- Rational two-form obtained by translating all three cubic roots. -/
+def translationCorrection : deRhamModule F PairAlgebra 2 :=
+  CycleQ2CubicTranslation.translationForm F PairAlgebra coordsP kF lead halfF residualPoly
+    (inc cJ⁻¹) (inc speedE⁻¹) (inc R-otherR)
+
+/-- Residual three-form after translating the three roots. -/
+def translationRemainder : deRhamModule F PairAlgebra 3 :=
+  CycleQ2CubicTranslation.lastTerm F PairAlgebra coordsP kF lead halfF residualPoly
+    (inc cJ⁻¹) (inc speedE⁻¹) (inc R-otherR)
+
+theorem translationCorrection_diff :
+    deRhamDiff F PairAlgebra 2 translationCorrection=rootRemainder-translationRemainder := by
+  let j := inc cJ⁻¹
+  have hs : inc speedE⁻¹ * aeval coordsP speedPoly=1 := by
+    rw [←eval_inc,←map_mul,inv_mul_cancel₀ speed_ne_zero,map_one]
+  have hhalf : algebraMap F PairAlgebra halfF=inc ch := IsScalarTower.algebraMap_apply F E PairAlgebra _
+  have hk : algebraMap F PairAlgebra kF=inc ch*inc cz := by
+    rw [map_mul,hhalf,IsScalarTower.algebraMap_apply F E PairAlgebra parameter]
+  have hm : algebraMap F PairAlgebra lead=inc M := IsScalarTower.algebraMap_apply F E PairAlgebra _
+  have hJ : aeval coordsP (chartJac F halfF)=jac (inc ch) (inc ca) (inc cy) (inc cb) := by
+    simp only [chartJac,jac,map_sub,map_mul,map_pow,map_ofNat,aeval_C,aeval_X,hhalf]
+    rfl
+  have hj' : j*jac (inc ch) (inc ca) (inc cy) (inc cb)=1 := by
+    simpa only [j,cJ,jac,map_mul,map_sub,map_pow,map_one,map_ofNat] using
+      congrArg inc (inv_mul_cancel₀ jac_ne_zero)
+  have hj : j*aeval coordsP (chartJac F halfF)=1 := hJ ▸ hj'
+  obtain ⟨hr,ht,her,het⟩ := pairs
+  have hρ := CycleQ2CubicTranslation.invariant_difference F PairAlgebra coordsP kF lead halfF
+    (inc R) otherR (inc G⁻¹) otherInv
+    (by rw [hm,hk,hhalf]; exact hr)
+    (by rw [hm,hk,hhalf]; exact ht)
+    (by rw [hm,hk]; exact her)
+    (by rw [hm,hk]; exact het)
+  have hp : aeval coordsP residualPoly=rootNumerator (inc ch) (inc ca) (inc cy) (inc cb) := by
+    change (aeval coordsP).toRingHom (rootNumerator _ _ _ _)=_
+    rw [map_rootNumerator]
+    change rootNumerator (aeval coordsP (C halfF)) (aeval coordsP (X 0)) (aeval coordsP (X 1)) (aeval coordsP (X 2))=_
+    rw [aeval_C,hhalf,aeval_X,aeval_X,aeval_X]
+    rfl
+  have hbase : rootRemainder=CycleQ2CubicTranslation.firstTerm F PairAlgebra coordsP
+      residualPoly j (inc R-otherR) := by
+    have baseEq := rootNumerator_spec (inc ch) (inc ca) (inc cy) (inc cb) j hj'
+    have eq : rootScalar (inc ch) (inc ca) (inc cy) (inc cb) j=aeval coordsP residualPoly*j^6 :=
+      baseEq.trans (congrArg (fun u : PairAlgebra => u*j^6) hp.symm)
+    exact rootRemainder_scalar.trans (congrArg (fun u : PairAlgebra => ((inc R-otherR)*u) • μ) eq)
+  have result : deRhamDiff F PairAlgebra 2 translationCorrection =
+      CycleQ2CubicTranslation.firstTerm F PairAlgebra coordsP residualPoly j (inc R-otherR)-translationRemainder :=
+    CycleQ2CubicTranslation.translation_parts F PairAlgebra coordsP kF lead halfF residualPoly j
+      (inc speedE⁻¹) (inc R-otherR) hj hs hρ
+  exact result.trans (congrArg (fun v : deRhamModule F PairAlgebra 3 => v-translationRemainder) hbase.symm)
+
+theorem certificate_of_translationRemainder (h : ∃ ξ : deRhamModule F PairAlgebra 2,
+    deRhamDiff F PairAlgebra 2 ξ=translationRemainder) :
+    HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A := by
+  obtain ⟨ξ,hξ⟩ := h
+  exact certificate_of_rootRemainder
+    ⟨translationCorrection+ξ, by rw [map_add,translationCorrection_diff,hξ,sub_add_cancel]⟩
+
+end CycleQ2CubicSheetResidue
+#print axioms CycleQ2CubicSheetResidue.translationCorrection_diff
+#print axioms CycleQ2CubicSheetResidue.certificate_of_translationRemainder

@@ -21,7 +21,7 @@ private def wedgeTail (y b : S) : Ω[S⁄F] →ₗ[S] deRhamModule F S 3 where
   map_add' m n := (exteriorPower.ιMulti S 3).map_vecCons_add ![D F S y,D F S b] m n
   map_smul' c m := (exteriorPower.ιMulti S 3).map_vecCons_smul ![D F S y,D F S b] c m
 
-private def along (y b : S) := (wedgeTail F S y b).compDer (D F S)
+def along (y b : S) := (wedgeTail F S y b).compDer (D F S)
 
 theorem diff_plane (y b h : S) :
     deRhamDiff F S 2 (h • plane F S y b) = along F S y b h := by
@@ -31,7 +31,7 @@ theorem diff_plane (y b h : S) :
   simp [ExteriorAlgebra.ιMulti_apply, Algebra.smul_def, deRhamTotalDiff_mul,
     deRhamTotalDiff_algebraMap, deRhamTotalDiff_ι_D, Matrix.vecTail]
 
-private theorem cycle_vol (a y b : S) : vol F S b a y = vol F S a y b := by
+theorem cycle_vol (a y b : S) : vol F S b a y = vol F S a y b := by
   let E := exteriorPower.ιMulti S 3 (M:=Ω[S⁄F])
   let t := ![D F S a,D F S y,D F S b]
   have h : ![D F S b,D F S a,D F S y] = (t ∘ Equiv.swap (1:Fin 3) 2) ∘ Equiv.swap 0 1 := by
@@ -46,7 +46,7 @@ def direction (a y b : S) :
     Derivation F S (deRhamModule F S 3) :=
   a • along F S y b - (3*b) • along F S a y
 
-private theorem diagonal (x y : S) : along F S x y x = 0 ∧ along F S x y y = 0 := by
+theorem diagonal (x y : S) : along F S x y x = 0 ∧ along F S x y y = 0 := by
   constructor
   · exact (exteriorPower.ιMulti S 3).map_eq_zero_of_eq ![D F S x,D F S x,D F S y]
       (i:=0) (j:=1) rfl (by decide)
@@ -315,7 +315,7 @@ private theorem transverse_product (f l : S) :
     Derivation.leibniz,sub_apply,smul_apply]
   module
 
-private theorem along_middle : along F S a b y = -μ := by
+theorem along_middle : along F S a b y = -μ := by
   let t := ![D F S a,D F S y,D F S b]
   have ht : ![D F S y,D F S a,D F S b] = t ∘ Equiv.swap (0:Fin 3) 1 := by
     funext i; fin_cases i <;> rfl
@@ -398,6 +398,30 @@ def rootScalar (h a y b j : S) :=
   let dw := -8*h*a*b*J-Y*jacThree h a y b
   let dN := 4*a^2*y*b^2*J+4*Y*N
   show S from -((dN*Q+N*polyFactorD J v w dJ dv dw+2*Y*N*Q)*j^5-5*N*Q*j^6*dJ)
+
+/-- Numerator of the residual in physical coordinates after clearing the sixth
+power of the chart Jacobian. -/
+def rootNumerator (h a y b : S) : S :=
+  let J := jac h a y b
+  let v := jacOne h a y b
+  let dJ := -2*h*a*b*J-yPartial h a y b*v
+  J*rootScalar h a y b 1 +
+    (1-J)*(5*baseNumerator a y b*polyFactor J v (jacTwo h a y b)*dJ)
+
+theorem rootNumerator_spec (h a y b j : S) (hj : j*jac h a y b=1) :
+    rootScalar h a y b j=rootNumerator h a y b*j^6 := by
+  have aux (A B J : S) (hJ : j*J=1) :
+      -(A*j^5-B*j^6)=(J*(-(A-B))+(1-J)*B)*j^6 := by
+    linear_combination (A*j^5)*hJ
+  unfold rootNumerator rootScalar
+  simp only [one_pow,mul_one]
+  convert aux _ _ _ hj using 1
+  ring
+
+theorem map_rootNumerator {T : Type} [CommRing T] (f : S →+* T) (h a y b : S) :
+    f (rootNumerator h a y b)=rootNumerator (f h) (f a) (f y) (f b) := by
+  simp only [rootNumerator,rootScalar,jac,jacOne,jacTwo,jacThree,baseNumerator,polyFactor,
+    polyFactorD,yPartial,map_add,map_sub,map_mul,map_neg,map_pow,map_one,map_ofNat]
 
 theorem rootScalar_at_one :
     rootScalar (1/2:ℚ) 1 1 1 (-1/13) = -357215216/371293 := by
