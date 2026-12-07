@@ -85,7 +85,7 @@ private theorem oriented_volume :
   change alt ((v ∘ Equiv.swap 0 1) ∘ Equiv.swap 1 2) = alt v
   rw [alt.map_swap _ (by decide : (1:Fin 3) ≠ 2), alt.map_swap _ (by decide : (0:Fin 3) ≠ 1), neg_neg]
 
-private theorem coeff :
+theorem vertexCoefficient_eq :
     vertexCoefficient (value p) (fun a => value (pderiv a p)) normalInverse
       (fun a b => value (pderiv a (pderiv b p))) (fun a b => value (pderiv a (pderiv b f)))
       (fun a b c => value (pderiv a (pderiv b (pderiv c f)))) 1 =
@@ -108,7 +108,7 @@ private theorem coeff :
 theorem vertex_eq : vertex = (4 : F) • spatialForm F := by
   unfold vertex poleThreeVertex
   simp only [aeval_X]
-  rw [coeff]
+  rw [vertexCoefficient_eq]
   change _ • CycleQ2WeightedHorizontal.chartForm F sexticWeight homogeneousCoords 0 [2,3,4] =
     _ • _
   rw [CycleQ2FirstSpatialVertex.free_volume _ rfl, oriented_volume, spatialForm, ← smul_assoc]

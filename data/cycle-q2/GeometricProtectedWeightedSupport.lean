@@ -72,24 +72,31 @@ private theorem map_scaledVolume {S T : Type} [CommRing S] [CommRing T] [Algebra
     deRhamMap f 4 (scaledVolume a c) = scaledVolume (f a) (f ∘ c) := by
   simp [scaledVolume, deRhamMap_smul, map_fourVolume]
 
-/-- The degree-four differential on the normal chart, with only the displayed normal derivative
-in the denominator. The factor 1/4 includes the second normal residue and the double cover. -/
-def chartResidue : deRhamModule ℂ B 4 :=
+/-- Coefficient of the protected normal residue in the regular chart ring. -/
+def residueCoefficient : B :=
   let n := fun i => normalJet i nPoly
   let f := fun i => normalJet i fPoly
   let h := inverseNormal
-  let coeff : B := algebraMap ℂ B (1/4) *
+  algebraMap ℂ B (1/4) *
     (n 2*h^2 - (3*n 1*f 2 + n 0*f 3)*h^3 + 3*n 0*(f 2)^2*h^4) * h
-  scaledVolume coeff coord
 
-theorem generic_chartResidue : deRhamMap genericPoint 4 chartResidue = weightedResidue := by
-  simp only [chartResidue, map_scaledVolume, map_mul, AlgHom.commutes, map_add, map_sub,
+theorem generic_residueCoefficient : genericPoint residueCoefficient =
+    weightedNormalSource / (2 * jet 1 Fnum) := by
+  simp only [residueCoefficient, map_mul, AlgHom.commutes, map_add, map_sub,
     map_pow, map_ofNat, map_normalJet, map_fPoly, map_nPoly]
-  apply congrArg (fun a : E => scaledVolume a t)
   change algebraMap ℂ E (1/4) * (_ * (jet 1 Fnum)⁻¹ ^ 2 - _ * (jet 1 Fnum)⁻¹ ^ 3 +
     _ * (jet 1 Fnum)⁻¹ ^ 4) * (jet 1 Fnum)⁻¹ = _
   simp [weightedNormalSource, SplitHigherResidue.normalSourceTwo, div_eq_mul_inv, map_ofNat]
   ring
+
+/-- The degree-four differential on the normal chart, with only the displayed normal derivative
+in the denominator. The factor 1/4 includes the second normal residue and the double cover. -/
+def chartResidue : deRhamModule ℂ B 4 :=
+  scaledVolume residueCoefficient coord
+
+theorem generic_chartResidue : deRhamMap genericPoint 4 chartResidue = weightedResidue := by
+  rw [chartResidue, map_scaledVolume, generic_residueCoefficient]
+  rfl
 
 /-- A principal open on which the displayed four-form is a de Rham boundary. -/
 def BoundaryOnOpen {S : Type} [CommRing S] [Algebra ℂ S] (s : S) (α : deRhamModule ℂ S 4) : Prop :=

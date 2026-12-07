@@ -217,6 +217,25 @@ private theorem affineCoordinates_natural (φ : A →ₐ[K] B)
   simp only [deRhamComplexMap_comp, KChainMap.mapH_comp] at h
   exact DFunLike.congr_fun h (affineSections x)
 
+/-- The affine Čech class of a closed three-form in the coordinate algebra. -/
+def formClass (ω : deRhamModule K A 3) (hω : deRhamDiff K A 3 ω = 0) :
+    H_dR (specBase K A) (cov A) 3 :=
+  affineCoordinates.symm ((deRhamComplex K A).mkH 3 ω hω)
+
+/-- Vanishing of the affine restriction gives an ordinary primitive in the
+target algebra. This also applies to a localization of the chart ring. -/
+theorem exact_of_formClass_pullback_zero (φ : A →ₐ[K] B) (ω : deRhamModule K A 3)
+    (hω : deRhamDiff K A 3 ω = 0)
+    (hz : H_dR_pullback (specOfAlg_over φ) (cov B) (cov A) 3 (formClass ω hω) = 0) :
+    ∃ η, deRhamDiff K B 2 η = deRhamMap φ 3 ω := by
+  have he := affineCoordinates_natural φ (formClass ω hω)
+  rw [hz, map_zero, formClass, LinearEquiv.apply_symm_apply] at he
+  have hc : deRhamDiff K B 3 (deRhamMap φ 3 ω) = 0 := by
+    rw [← deRhamMap_diff, hω, map_zero]
+  have hclass : (deRhamComplex K B).mkH 3 (deRhamMap φ 3 ω) hc = 0 := he.symm
+  exact ((deRhamComplex K B).mem_boundaries_iff 3 _).mp
+    (((deRhamComplex K B).mkH_eq_zero_iff 3 _ hc).mp hclass)
+
 private theorem to_chart_over {T : Scheme} (s : T ⟶ Spec (CommRingCat.of K))
     (i : Spec (CommRingCat.of A) ⟶ T) [IsOpenImmersion i] (hi : i ≫ s = specBase K A) :
     i.isoOpensRange.hom ≫ i.opensRange.ι ≫ s = specBase K A := by
@@ -318,6 +337,23 @@ private theorem pullback_zero_of_factor {X U T : Scheme} [X.IsSeparated] [U.IsSe
   have ha : a ≫ u ≫ s = p := by rw [← Category.assoc, hp]
   rw [H_dR_pullback_comp ha (show u ≫ s = u ≫ s from rfl) hX hU hT 3,
     LinearMap.comp_apply, hz, map_zero]
+
+/-- A zero restriction to the principal open yields a primitive in its
+localization, through the affine comparison on the chart. -/
+theorem exact_of_formClass_zero_on_principal (a : A) (ω : deRhamModule K A 3)
+    (hω : deRhamDiff K A 3 ω = 0) (V : (Spec (CommRingCat.of A)).Opens)
+    (hv : V = PrimeSpectrum.basicOpen a) (hV : Nonempty (FinAffineCover V.toScheme))
+    (hz : H_dR_pullback (f := V.ι) (sY := specBase K A) rfl hV (cov A) 3 (formClass ω hω) = 0) :
+    ∃ η, deRhamDiff K (Localization.Away a) 2 η =
+      deRhamMap (IsScalarTower.toAlgHom K A (Localization.Away a)) 3 ω := by
+  let φ := IsScalarTower.toAlgHom K A (Localization.Away a)
+  let j := specOfAlg φ
+  have hr : Set.range j ⊆ Set.range V.ι := by
+    rw [Scheme.Opens.range_ι, hv]
+    exact (PrimeSpectrum.localization_away_comap_range (Localization.Away a) a).le
+  apply exact_of_formClass_pullback_zero φ ω hω
+  exact pullback_zero_of_factor _ V.ι (IsOpenImmersion.lift V.ι j hr) j
+    (IsOpenImmersion.lift_fac _ _ _) _ _ _ hV _ _ hz
 
 /-- A global class vanishing on a support complement, with a top-form representative
 on one affine chart, gives a boundary after any algebra map whose point lies in the

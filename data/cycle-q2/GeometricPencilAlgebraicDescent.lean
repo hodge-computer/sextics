@@ -349,7 +349,7 @@ theorem complex_characters (z r : ℂ) (hr : r ^ 3 = 1) (x : Fin 5 → ℂ) :
     <;> ring_nf <;> simp [hr, h₆, h₉, h₁₂, h₁₅]
   ring
 
-private theorem scalars_coefficients :
+theorem scalars_coefficients :
     (complexScalars z hz).comp (complexCoefficients z hz) =
       (algebraMap E (AlgebraicClosure E)).comp (algebraMap F E) := by
   ext a

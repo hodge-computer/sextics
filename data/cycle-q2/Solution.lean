@@ -2,6 +2,7 @@ import Proposal.AffineChartResiduePrimitive
 import Proposal.GeometricProtectedWeightedSupport
 import Proposal.GeometricProtectedPencilProjector
 import Proposal.GeometricPencilAlgebraicDescent
+import Proposal.GeometricMovingCurveCylinder
 import Proposal.GeometricMarkedColumnCup
 import Proposal.GeometricMarkedUpperInvariance
 import Proposal.GeometricIntrinsicOrdinaryComparison
@@ -241,6 +242,16 @@ theorem certificate_of_transcendental_pencil_boundary (z : ℂ) (hz : Transcende
     (h : CycleQ2PencilAlgebraicDescent.ComplexChartBoundary z hz) :
     HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A :=
   CycleQ2PencilAlgebraicDescent.certificate_of_complex_chart_boundary z hz h
+
+/-- A moving-curve presentation of the averaged residue on one protected
+complex fiber suffices. Its curve coefficients vanish off the swept divisor. -/
+theorem certificate_of_moving_curve_span (z : ℂ) (hz : Transcendental ℚ z)
+    (H : MvPolynomial (Fin 3) ℂ) (hH : H ≠ 0)
+    {C : Scheme} [C.IsSeparated] (c : C ⟶ Spec (CommRingCat.of ℂ))
+    (hC : Nonempty (FinAffineCover C))
+    (hm : CycleQ2MovingCurveCylinder.ProtectedInCylinderSpan z hz H c hC) :
+    HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A :=
+  CycleQ2MovingCurveCylinder.certificate_of_moving_curve_span z hz H hH c hC hm
 
 /-- The 66 global residue classes restrict to the native frame on the common orbit patch.
 One nonzero averaged spatial coefficient of the graph in this frame gives a relation after restriction. -/
