@@ -1,5 +1,5 @@
 import Proposal.GeometricRelativeCoefficientQuotient
-import Proposal.GeometricRelativeGradientRow
+import Proposal.GeometricRelativeRowSpecialization
 import Proposal.GeometricMarkedFilteredPullback
 import Proposal.GeometricGenericDoublePoleResidue
 import Proposal.GeometricMarkedColumnSpread
@@ -104,6 +104,111 @@ row over the monic coefficients is the residue of the native numerator
 evaluated at the five pulled-back weighted coordinates. -/
 theorem monicSurfaceRow_value (n : Fin 33) (α : Fin 2 → Fin 16) :
     type_of% (evaluatedMonicRow V t n α) := evaluatedMonicRow V t n α
+
+section FirstOrderIncidence
+
+open CategoryTheory.Limits
+open CycleQ2LiteralIncidenceNormalizedSlice (seedPoint monicSeedEval seedPoint_toRaw monicSeedEval_comp rawSeedEval rawSeedEval_X)
+open CycleQ2IncidenceSeedFiberCover (seedBasePoint)
+open CycleQ2LiteralIncidenceRelativeCylinder (tangentFamilyIso tangent_over_coefficients relativeQ_snd_assoc
+  fixedToAmbient_snd_assoc tangentFamily_q)
+open CycleQ2LiteralIncidenceTimeCurve (structureDual)
+open CycleQ2LiteralIncidenceCylinderMap (universalAmbientToBase toFixedThreefold)
+open CycleQ2MarkedColumnSpread (seedCoefficients)
+open CycleQ2FirstOrderCurve (firstOrderCurve)
+open CycleQ2IncidenceTimeCurve (SexticRing)
+open CycleQ2LiteralAmbientCylinder (fixedIso)
+open CycleQ2LiteralAbelJacobiQPullback (toThreefold)
+open CycleQ2LiteralAbelJacobiEvaluationGerm (germStructure)
+variable (hV : seedBasePoint ∈ V)
+
+private abbrev tangentIso := tangentFamilyIso toRaw V t seedPoint seedPoint_toRaw hV
+
+/-- Map from the original first-order curve to the moving incidence surface. -/
+def markedToMoving := (tangentIso V t hV).hom ≫ pullback.snd _ _
+
+/-- Complex structure map induced by the tangent family. -/
+def markedStructure := (tangentIso V t hV).hom ≫ pullback.fst _ _ ≫ structureDual
+
+/-- The marked coefficient map on the raw sextic ring. -/
+abbrev incidenceSeed := monicSeedEval.comp rawToMonic
+
+theorem markedToMoving_over :
+    markedToMoving V t hV ≫ structureMap V t =
+      markedStructure V t hV ≫ Spec.map (CommRingCat.ofHom incidenceSeed) := by
+  dsimp only [markedToMoving, markedStructure, structureMap]
+  simp only [Category.assoc]
+  apply congrArg ((tangentIso V t hV).hom ≫ ·)
+  rw [← pullback.condition_assoc]
+  apply congrArg (pullback.fst _ _ ≫ ·)
+  rw [← Category.assoc, tangent_over_coefficients, Category.assoc]
+  apply congrArg (structureDual ≫ ·)
+  exact (Spec.map_comp (CommRingCat.ofHom rawToMonic) (CommRingCat.ofHom monicSeedEval)).symm
+
+/-- On the original first-order curve the native projective projection factors through
+the fixed marked threefold and its actual correspondence map. -/
+theorem markedToMoving_projection :
+    markedToMoving V t hV ≫ projection V t =
+      (CycleQ2LiteralIncidenceTimeFamily.firstOrderIso t).hom ≫ pullback.snd _ _ ≫
+        toFixedThreefold t ≫ pullback.snd _ universalAmbientToBase ≫ (nativeIso universalPoint).inv := by
+  have h := congrArg (fun k => k ≫ pullback.snd toRaw universalAmbientToBase ≫
+    (nativeIso universalPoint).inv) (tangentFamily_q toRaw V t seedPoint seedPoint_toRaw hV)
+  simpa only [markedToMoving, tangentIso, projection, Category.assoc, relativeQ_snd_assoc,
+    fixedToAmbient_snd_assoc] using h
+
+/-- Every coefficient of the moving projective column takes its original marked value. -/
+theorem marked_coefficients :
+    (monicSeedEval.comp rawToMonic).comp coefficients = seedCoefficients.toRingHom := by
+  rw [monicSeedEval_comp]
+  apply MvPolynomial.ringHom_ext
+  · intro c
+    change rawSeedEval (aeval _ (C c)) = aeval _ (C c)
+    rw [aeval_C,aeval_C]
+    exact CycleQ2LiteralIncidenceNormalizedSlice.rawSeedEval_C c
+  · intro j
+    change rawSeedEval (aeval _ (X j)) = aeval _ (X j)
+    rw [aeval_X,aeval_X]
+    exact rawSeedEval_X j
+
+/-- The first-order incidence projection to the raw projective threefold. -/
+def markedProjection := markedToMoving V t hV ≫ projection V t
+
+theorem markedProjection_over : markedProjection V t hV ≫ toBase coefficients =
+    markedStructure V t hV ≫ Spec.map (CommRingCat.ofHom incidenceSeed) := by
+  exact (Category.assoc _ _ _).trans
+    ((congrArg (markedToMoving V t hV ≫ ·) (projection_over V t)).trans (markedToMoving_over V t hV))
+
+private abbrev evaluatedFirstOrderClass (n : Fin 33) :=
+  @specialize_hodgeClass SexticRing ℂ _ _ coefficients incidenceSeed (firstOrderCurve t)
+    (markedStructure V t hV) (markedProjection V t hV) (markedProjection_over V t hV) n
+
+/-- On the first-order incidence curve, each specialized column has its evaluated two-form
+as a representative on the full inverse image of the projective cover. -/
+theorem firstOrder_column (n : Fin 33) : type_of% (evaluatedFirstOrderClass V t hV n) :=
+  evaluatedFirstOrderClass V t hV n
+
+/-- The marked threefold mapped into the projective coefficient family. -/
+def markedToProjective := fixedIso.inv ≫ pullback.snd _ universalAmbientToBase ≫
+  (nativeIso universalPoint).inv
+
+/-- The marked projection computing the relative column factors through the morphism
+used by the sheaf-cohomology pullback in the marked trace. -/
+theorem markedToMoving_traceProjection :
+    markedToMoving V t hV ≫ projection V t =
+      (CycleQ2LiteralAbelJacobiTimeFamily.firstOrderIso V t hV).hom ≫ pullback.snd _ _ ≫
+        toThreefold V t ≫ markedToProjective := by
+  have h := congrArg (fun k => k ≫ pullback.snd _ universalAmbientToBase ≫
+    (nativeIso universalPoint).inv) (CycleQ2LiteralAbelJacobiTimeProjection.firstOrder_to_q V t hV)
+  rw [markedToMoving_projection]
+  simpa only [Category.assoc, toThreefold, markedToProjective, Iso.hom_inv_id_assoc] using h.symm
+
+/-- Both descriptions of the first-order curve have its original complex structure. -/
+theorem markedStructure_eq_germ : markedStructure V t hV = germStructure t := by
+  change (tangentFamilyIso toRaw V t seedPoint seedPoint_toRaw hV).hom ≫ pullback.fst _ _ ≫ structureDual = _
+  simp only [tangentFamilyIso, Iso.trans_hom, Category.assoc, IsPullback.isoPullback_hom_fst_assoc,
+    CycleQ2LiteralAbelJacobiTimeFamily.firstOrderIso_toBase_assoc, germStructure]
+
+end FirstOrderIncidence
 
 section Marked
 open CycleQ2MarkedHomogeneousLifts CycleQ2MarkedGradientCover
@@ -217,3 +322,7 @@ end CycleQ2RelativeColumn
 #print axioms CycleQ2RelativeColumn.marked_trace
 #print axioms CycleQ2RelativeColumn.monicSurfaceClass_eq_zero_iff
 #print axioms CycleQ2RelativeColumn.monicSurfaceRow_value
+#print axioms CycleQ2RelativeColumn.markedToMoving_traceProjection
+#print axioms CycleQ2RelativeColumn.markedStructure_eq_germ
+#print axioms CycleQ2RelativeColumn.marked_coefficients
+#print axioms CycleQ2RelativeColumn.firstOrder_column
