@@ -1,5 +1,6 @@
 import HodgeComputer.Constructions.CechDeRham.Support
 import Proposal.GeometricSupportedMixedComponent
+import Proposal.GeometricMovingCurveSpecialization
 import Proposal.GeometricMovingCurveResidue
 import Proposal.GeometricAffineResidueEvaluation
 import Proposal.SeedLinkageComponents
@@ -71,12 +72,32 @@ local notation "hT" => Nonempty.intro (FinAffineCover.ofAffine T)
 
 /-- A curve-correspondence criterion on the whole affine chart. The principal
 open D(a) must avoid the support of all three terms of the average. -/
-def InCylinderSpan (a : A) (ω : deRhamModule ℂ A 3) (hω : deRhamDiff ℂ A 3 ω = 0) : Prop :=
+def ClassInCylinderSpan (a : A) (α : H_dR (specBase ℂ A) hT 3) : Prop :=
   ∃ (U : (T).Opens) (hU : IsAffineOpen U) (g : T ⟶ T)
     (hg : g ≫ specBase ℂ A = specBase ℂ A),
     let W : (T).Opens := PrimeSpectrum.basicOpen a
     ((g ≫ g) ≫ g = 𝟙 T) ∧ W ≤ U ∧ W ≤ g ⁻¹ᵁ U ∧ W ≤ (g ≫ g) ⁻¹ᵁ U ∧
-    formClass ω hω ∈ cylinderSpace c (specBase ℂ A) hC hT U hU g hg
+    α ∈ cylinderSpace c (specBase ℂ A) hC hT U hU g hg
+
+/-- The class of the given regular three-form belongs to the supported span. -/
+def InCylinderSpan (a : A) (ω : deRhamModule ℂ A 3) (hω : deRhamDiff ℂ A 3 ω = 0) : Prop :=
+  ClassInCylinderSpan c hC a (formClass ω hω)
+
+/-- A comparison with a supported relative class may be verified after clearing a
+parameter denominator, even when that denominator vanishes on the chosen fiber. -/
+theorem inCylinderSpan_of_generic_cycle (a : A) (ω : deRhamModule ℂ A 3)
+    (hω : deRhamDiff ℂ A 3 ω = 0)
+    {V : Type} [AddCommGroup V] [Module ℂ V] [Module (Polynomial ℂ) V]
+    [IsScalarTower ℂ (Polynomial ℂ) V] (D : V →ₗ[ℂ] V)
+    (hD : ∀ v : V, D (Polynomial.X (R := ℂ) • v) = v + Polynomial.X (R := ℂ) • D v)
+    (sp : V →ₗ[ℂ] H_dR (specBase ℂ A) hT 3)
+    (hsp : ∀ v : V, sp (Polynomial.X (R := ℂ) • v) = 0) (x y : V)
+    (hxy : ∃ p : Polynomial ℂ, p ≠ 0 ∧ p • (x-y) = 0)
+    (hx : sp x = formClass ω hω) (hy : ClassInCylinderSpan c hC a (sp y)) :
+    InCylinderSpan c hC a ω hω := by
+  change ClassInCylinderSpan c hC a (formClass ω hω)
+  rw [← hx, CycleQ2MovingCurveSpecialization.specialize_of_generic_equality D hD sp hsp x y hxy]
+  exact hy
 
 theorem exact_off_of_cylinder_span (a : A) (ω : deRhamModule ℂ A 3)
     (hω : deRhamDiff ℂ A 3 ω = 0) (h : InCylinderSpan c hC a ω hω) :
@@ -129,3 +150,5 @@ end CycleQ2MovingCurveCylinder
 
 #print axioms CycleQ2MovingCurveCylinder.cylinder_span_vanishes
 #print axioms CycleQ2MovingCurveCylinder.certificate_of_moving_curve_span
+
+#print axioms CycleQ2MovingCurveCylinder.inCylinderSpan_of_generic_cycle
