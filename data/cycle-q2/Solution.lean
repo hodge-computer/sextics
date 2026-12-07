@@ -3,6 +3,7 @@ import Proposal.GeometricProtectedWeightedSupport
 import Proposal.GeometricProtectedPencilProjector
 import Proposal.GeometricPencilAlgebraicDescent
 import Proposal.GeometricMovingCurveCylinder
+import Proposal.GeometricMovingCurveProjector
 import Proposal.GeometricMarkedColumnCup
 import Proposal.GeometricMarkedUpperInvariance
 import Proposal.GeometricIntrinsicOrdinaryComparison
@@ -252,6 +253,15 @@ theorem certificate_of_moving_curve_span (z : ℂ) (hz : Transcendental ℚ z)
     (hm : CycleQ2MovingCurveCylinder.ProtectedInCylinderSpan z hz H c hC) :
     HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A :=
   CycleQ2MovingCurveCylinder.certificate_of_moving_curve_span z hz H hH c hC hm
+
+/-- A degree-six correspondence on the chosen fiber fixing the residue by
+contraction suffices when it is supported away from the principal open. -/
+theorem certificate_of_supported_projector_coefficient (z : ℂ) (hz : Transcendental ℚ z)
+    (H : MvPolynomial (Fin 3) ℂ) (hH : H ≠ 0) {X : Scheme} [X.IsSeparated]
+    (c : X ⟶ Spec (CommRingCat.of ℂ)) (hX : Nonempty (FinAffineCover X))
+    (h : CycleQ2MovingCurveProjector.HasProtectedCoefficient z hz H c hX) :
+    HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A :=
+  CycleQ2MovingCurveProjector.certificate_of_supported_coefficient z hz H hH c hX h
 
 /-- The 66 global residue classes restrict to the native frame on the common orbit patch.
 One nonzero averaged spatial coefficient of the graph in this frame gives a relation after restriction. -/
