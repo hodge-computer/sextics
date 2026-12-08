@@ -1,5 +1,5 @@
 import Proposal.GeometricLiteralThreefoldTestEdges
-import Proposal.GeometricLiteralThreefoldTriangleLifts
+import Proposal.GeometricLiteralThreefoldLiftNormalization
 import Proposal.GeometricLiteralThreefoldHodgeCech
 
 /-!

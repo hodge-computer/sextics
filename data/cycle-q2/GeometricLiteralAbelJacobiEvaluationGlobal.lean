@@ -63,6 +63,27 @@ private def evaluateExact {X : Scheme.{0}} (c : ℂ →+* Γ(X,⊤)) (N : X.Modu
     (W : X.Opens) (h : W ≤ U) (a : Fin 2 → Γ(X,W)) : N.val.obj (op W) :=
   L.val.app (op (Over.mk (homOfLE h))) (exactWedge X c W a)
 
+private abbrev chartCoefficient (i : Fin 4) (W : (firstOrderCurve t).Opens)
+    (hi : W ≤ firstOrderCurveCoordinateOpen t i) (a b : Γ(firstOrderCurve t,W)) :=
+  timesDifferential (CycleQ2LiteralMovingResidueAdjunction.AffineFrame.curveCoefficient t)
+    ((seedCurveToFirstOrderCurve t) ⁻¹ᵁ W)
+    (CycleQ2LiteralAbelJacobiEvaluationVelocity.onOpen t i (normalizedVelocity t i ht) W hi a)
+    ((seedCurveToFirstOrderCurve t).app W b)
+
+private theorem chartCoefficients_agree (i j : Fin 4) (W : (firstOrderCurve t).Opens)
+    (hi : W ≤ firstOrderCurveCoordinateOpen t i) (hj : W ≤ firstOrderCurveCoordinateOpen t j)
+    (hA : IsAffineOpen W) (a b : Γ(firstOrderCurve t,W)) :
+    chartCoefficient t ht i W hi a b - chartCoefficient t ht i W hi b a =
+      chartCoefficient t ht j W hj a b - chartCoefficient t ht j W hj b a :=
+  onOpen_cartan t W ht hA i j hi hj (normalizedVelocity t i ht) (normalizedVelocity t j ht)
+    (normalizedVelocity_epsilon t i ht) (normalizedVelocity_epsilon t j ht) a b
+
+private theorem chartOnExact (i : Fin 4) (W : (firstOrderCurve t).Opens)
+    (hi : W ≤ firstOrderCurveCoordinateOpen t i) (a : Fin 2 → Γ(firstOrderCurve t,W)) :
+    evaluateExact (germCoefficient t) (germTarget t) _ (onChart t ht i) W hi a =
+      chartCoefficient t ht i W hi (a 0) (a 1) - chartCoefficient t ht i W hi (a 1) (a 0) :=
+  evaluation_exact t i (normalizedVelocity t i ht) W hi a
+
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
 private theorem agree_on_exact (i j : Fin 4) (W : (firstOrderCurve t).Opens)
@@ -70,10 +91,8 @@ private theorem agree_on_exact (i j : Fin 4) (W : (firstOrderCurve t).Opens)
     (hA : IsAffineOpen W) (a : Fin 2 → Γ(firstOrderCurve t,W)) :
     evaluateExact (germCoefficient t) (germTarget t) _ (onChart t ht i) W hi a =
       evaluateExact (germCoefficient t) (germTarget t) _ (onChart t ht j) W hj a := by
-  unfold evaluateExact onChart
-  rw [evaluation_exact, evaluation_exact]
-  exact onOpen_cartan t W ht hA i j hi hj (normalizedVelocity t i ht) (normalizedVelocity t j ht)
-    (normalizedVelocity_epsilon t i ht) (normalizedVelocity_epsilon t j ht) (a 0) (a 1)
+  exact (chartOnExact t ht i W hi a).trans
+    ((chartCoefficients_agree t ht i j W hi hj hA (a 0) (a 1)).trans (chartOnExact t ht j W hj a).symm)
 
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in

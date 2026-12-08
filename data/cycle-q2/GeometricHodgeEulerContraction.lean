@@ -1,4 +1,4 @@
-import Proposal.GeometricLiteralThreefoldResidueContraction
+import Proposal.GeometricExteriorInterior
 
 /-!
 # Contraction with a volume form in rank three

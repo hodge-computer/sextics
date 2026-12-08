@@ -1,5 +1,5 @@
 import Proposal.GeometricLiteralThreefoldLiftDifference
-import Proposal.GeometricLiteralThreefoldTriangleLifts
+import Proposal.GeometricLiteralThreefoldLiftNormalization
 import Proposal.GeometricLiteralNativeCotangent
 import Proposal.GeometricLiteralNativeHomogeneousFractions
 

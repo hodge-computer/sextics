@@ -1,5 +1,5 @@
 import Proposal.GeometricLiteralThreefoldOrbitLift
-import Proposal.GeometricLiteralThreefoldTriangleLifts
+import Proposal.GeometricLiteralThreefoldLiftNormalization
 
 /-!
 # Equivariance of chart normalization for the translated lifts
