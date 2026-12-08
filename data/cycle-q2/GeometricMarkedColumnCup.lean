@@ -1,4 +1,4 @@
-import Proposal.GeometricRelativeColumn
+import Proposal.GeometricMarkedProjectiveCharts
 import Proposal.GeometricGraphCupEdge
 
 /-! The graph cup with all native upper residue columns on a smooth fourfold.

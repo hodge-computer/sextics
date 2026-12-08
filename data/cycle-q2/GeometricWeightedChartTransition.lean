@@ -63,6 +63,26 @@ def normalOn (k : Fin 4) : Γ(threefold φ,coordinateOpen φ i) :=
 def gradientOpen (k : Fin 4) : (threefold φ).Opens :=
   (threefold φ).basicOpen (normalOn φ i k)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+/-- On the affine chart the nonvanishing open of a chart section is the
+principal open of its original polynomial residue class. -/
+theorem affine_chart_basicOpen (a : chart φ i) :
+    ((affineChart φ i).inv ≫ (coordinateOpen φ i).ι) ⁻¹ᵁ
+      (threefold φ).basicOpen (onChart φ i _ le_rfl a) = PrimeSpectrum.basicOpen a := by
+  let U := coordinateOpen φ i
+  let e := affineChart φ i
+  have h : e.hom ⁻¹ᵁ PrimeSpectrum.basicOpen a = U.ι ⁻¹ᵁ (threefold φ).basicOpen
+        (onChart φ i U le_rfl a) := by
+    change (Proj.basicOpenToSpec (grade φ) (coord φ i.castSucc) ≫ Spec.map (CommRingCat.ofHom (chartEquiv φ i).symm.toRingHom)) ⁻¹ᵁ PrimeSpectrum.basicOpen a = _
+    rw [Scheme.Hom.comp_preimage,SpecMap_preimage_basicOpen,Proj.basicOpenToSpec,
+      Scheme.Hom.comp_preimage,SpecMap_preimage_basicOpen]
+    simp only [onChart, CycleQ2HodgeEulerSheaf.sectionMap, RingHom.comp_apply]
+    exact U.toSpecΓ_preimage_basicOpen _
+  change (e.inv ≫ U.ι) ⁻¹ᵁ _ = _
+  rw [Scheme.Hom.comp_preimage, ← h, ← Scheme.Hom.comp_preimage, Iso.inv_hom_id,
+    Scheme.Hom.id_preimage]
+
 theorem gradientOpen_le (k : Fin 4) : gradientOpen φ i k ≤ coordinateOpen φ i :=
   (threefold φ).basicOpen_le _
 

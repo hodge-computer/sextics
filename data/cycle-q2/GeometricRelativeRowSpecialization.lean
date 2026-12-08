@@ -172,6 +172,21 @@ def fiberRow (n : Fin 33) : cechObj s (fun i => f ⁻¹ᵁ patch φ i) 2 1 := fu
   chartEdge (B := Sec s (opensInter U α)) (a.comp φ)
     (g ∘ coords φ (chartIndex i) _ h) n (normalIndex i) (normalIndex (α 1))
 
+/-- The normalized specialized edge is the coefficient change of the pulled-back row
+on each overlap of the full gradient cover. -/
+theorem onRow_eq_fiberRow (n : Fin 33) :
+    onRow a s (toBase φ) hf (fun i => f ⁻¹ᵁ patch φ i) (patch φ) id
+      (fun _ => le_rfl) 2 1 (row φ n) = fiberRow φ a s f hf n := by
+  let U := fun i => f ⁻¹ᵁ patch φ i
+  funext α
+  let W := opensInter U α
+  let ra : Algebra R A := a.toAlgebra
+  let aw : Algebra A (Sec s W) := Sec.algebra s W
+  let rwA : Algebra R (Sec s W) := Sec.algebra (s ≫ Spec.map (CommRingCat.ofHom a)) W
+  let tower : IsScalarTower R A (Sec s W) := IsScalarTower.of_algebraMap_eq' (section_scalars a s W)
+  exact @row_change_base R _ φ n α A (Sec s W) _ _ ra aw rwA tower
+    (CycleQ2RelativeHodgePullback.preimageSections hf (patch φ) α)
+
 /-- On the entire preimage cover the specialized class is represented by the original
 column evaluated at the new coefficients, including at a residue field or function field. -/
 theorem specialize_hodgeClass (n : Fin 33) :
@@ -184,15 +199,7 @@ theorem specialize_hodgeClass (n : Fin 33) :
   obtain ⟨h, eq⟩ := CycleQ2RelativeRowSpecialization.onClass_mk a s (toBase φ) hf U
     (patch φ) id (fun _ => le_rfl) 2 (row φ n) (closed φ n)
   let edge := fiberRow φ a s f hf n
-  have re : onRow a s (toBase φ) hf U (patch φ) id (fun _ => le_rfl) 2 1 (row φ n) = edge := by
-    funext α
-    let W := opensInter U α
-    let ra : Algebra R A := a.toAlgebra
-    let aw : Algebra A (Sec s W) := Sec.algebra s W
-    let rwA : Algebra R (Sec s W) := Sec.algebra (s ≫ Spec.map (CommRingCat.ofHom a)) W
-    let tower : IsScalarTower R A (Sec s W) := IsScalarTower.of_algebraMap_eq' (section_scalars a s W)
-    exact @row_change_base R _ φ n α A (Sec s W) _ _ ra aw rwA tower
-      (CycleQ2RelativeHodgePullback.preimageSections hf (patch φ) α)
+  have re := onRow_eq_fiberRow φ a s f hf n
   have hclosed : cechDiff s U 2 1 edge = 0 := (congrArg (cechDiff s U 2 1) re.symm).trans h
   refine ⟨hclosed, eq.trans ?_⟩
   apply ((cechCohomComplex s U 2).mkH_eq_mkH_iff _ _ _ _ _).mpr

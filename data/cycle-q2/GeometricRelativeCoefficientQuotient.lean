@@ -10,10 +10,8 @@ open HodgeComputer.CechDeRham
 variable {R A B : Type} [CommRing R] [CommRing A] [CommRing B] [Algebra R A]
   [Algebra A B] [Algebra R B] [IsScalarTower R A B]
 
-theorem relative_bijective_of_surjective (h : Function.Surjective (algebraMap R A)) (n : ℕ) :
+theorem relative_bijective_of_formallyUnramified [Algebra.FormallyUnramified R A] (n : ℕ) :
     Function.Bijective (relative (A := B) R A n) := by
-  let : Algebra.FormallyUnramified R A :=
-    Algebra.FormallyUnramified.of_surjective (Algebra.ofId R A) h
   have hi : Function.Injective (KaehlerDifferential.map R A B B) := by
     apply LinearMap.ker_eq_bot.mp
     rw [← KaehlerDifferential.range_mapBaseChange]
@@ -22,6 +20,12 @@ theorem relative_bijective_of_surjective (h : Function.Surjective (algebraMap R 
     ⟨hi, KaehlerDifferential.map_surjective R A B⟩
   exact ⟨exteriorPower.map_injective (n := n) f.symm.toLinearMap (by apply LinearMap.ext; intro a; exact f.symm_apply_apply a),
     exteriorPower.map_surjective (n := n) f.surjective⟩
+
+theorem relative_bijective_of_surjective (h : Function.Surjective (algebraMap R A)) (n : ℕ) :
+    Function.Bijective (relative (A := B) R A n) := by
+  let : Algebra.FormallyUnramified R A :=
+    Algebra.FormallyUnramified.of_surjective (Algebra.ofId R A) h
+  exact relative_bijective_of_formallyUnramified n
 
 private theorem underlying (n : ℕ) (v : deRhamModule R B n) :
     (relative R A n v).val = ExteriorAlgebra.map (KaehlerDifferential.map R A B B) v.val := by

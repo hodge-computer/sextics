@@ -1,5 +1,5 @@
 import Proposal.GeometricRelativeCoefficientQuotient
-import Proposal.GeometricRelativeRowSpecialization
+import Proposal.GeometricGenericTimeColumn
 import Proposal.GeometricMarkedFilteredPullback
 import Proposal.GeometricGenericDoublePoleResidue
 import Proposal.GeometricMarkedColumnSpread
