@@ -1,3 +1,4 @@
+import Proposal.GeometricCartierDividedPole
 import Proposal.GeometricCartierClosedCover
 import Proposal.GeometricProjectiveMarkedCartierCover
 import Proposal.GeometricMarkedCartierFaceSign
@@ -327,88 +328,6 @@ theorem signedPole_graphResidue (i j : Index) (W : S.Opens) (hi : W ≤ closedOp
   rw [numerator_cochain_eq]
   exact signedPole_residue t reg ht V hV i j W hi hj
 
-include reg in
-private theorem frame_kernel {W : S.Opens} (j : CycleQ2SeedSectionDivisorTransitions.FrameData W) :
-    RingHom.ker ((curveToSurface t).app W).hom = Ideal.span {frameEquation t j} := by
-  let E := CycleQ2GeometricIntrinsicNormal.kernelIdealSectionEquiv (curveToSurface t) W
-  let F := CycleQ2LiteralMovingResiduePole.frame t reg j
-  have coord (r : Γ(S,W)) : (E (F r) : Γ(S,W)) = r * frameEquation t j :=
-    CycleQ2SeedSectionDivisorFrames.curveIdealFrame_coordinate t reg j.chart W j.within j.pivot j.pivotUnit j.pivot_eq r
-  apply le_antisymm
-  · intro x hx
-    obtain ⟨a,ha⟩ := (F.trans E).surjective ⟨x,hx⟩
-    apply Ideal.mem_span_singleton.mpr
-    exact ⟨a, (congrArg Subtype.val ha).symm.trans ((coord a).trans (mul_comm _ _))⟩
-  · apply (Ideal.span_singleton_le_iff_mem _).mpr
-    have h := (E (F 1)).property
-    rwa [coord, one_mul] at h
-
-private theorem unique_unit_of_span {R : Type} [CommRing R] (a b : R)
-    (hb : IsSMulRegular R b) (hs : Ideal.span {a} = Ideal.span {b}) :
-    ∃! u : Rˣ, a = (u : R) * b := by
-  obtain ⟨r,hr⟩ := Ideal.mem_span_singleton.mp (hs.le (Ideal.subset_span (Set.mem_singleton a)))
-  obtain ⟨s,hs'⟩ := Ideal.mem_span_singleton.mp (hs.ge (Ideal.subset_span (Set.mem_singleton b)))
-  have h1 : r * s = 1 := by
-    apply hb
-    change b * (r * s) = b * 1
-    rw [← mul_assoc, ← hr, ← hs', mul_one]
-  let u : Rˣ := ⟨r,s,h1,(mul_comm s r).trans h1⟩
-  refine ⟨u, hr.trans (mul_comm _ _), ?_⟩
-  intro v hv
-  apply Units.ext
-  apply hb
-  change b * (v : R) = b * r
-  rw [mul_comm b (v : R), ← hv, hr]
-
-include reg in
-/-- The actual specialized moving equation and the original marked frame differ
-by a unique unit on every affine common subopen. -/
-theorem moving_equation_unit {W : S.Opens} (hW : IsAffineOpen W)
-    (j : CycleQ2SeedSectionDivisorTransitions.FrameData W) (p : CycleQ2SegreCech.Chart)
-    (hp : W ≤ CycleQ2CartierEdgeDivisor.toIncidence ⁻¹ᵁ
-      CycleQ2RelativeConstantCurve.relativePivotOpen CycleQ2IncidenceEtaleParameter.incidencePoint p) :
-    ∃! u : Γ(S,W)ˣ, CycleQ2CartierEdgeDivisor.toIncidence.appLE _ W hp
-      (CycleQ2RelativeConstantCurve.relativeEquationSection CycleQ2IncidenceEtaleParameter.incidencePoint t p) =
-      (u : Γ(S,W)) * frameEquation t j := by
-  apply unique_unit_of_span
-  · exact CycleQ2SeedSectionDivisorFrames.curveEquation_regular_on_pivot t reg j.chart W j.within
-      j.pivot j.pivotUnit j.pivot_eq
-  · exact (CycleQ2CartierEdgeDivisor.marked_kernel t p hW hp).symm.trans (frame_kernel t reg j)
-
-section MovingFrame
-open CycleQ2SeedSectionDivisorTransitions (FrameData)
-open CycleQ2CartierEdgeDivisor (toIncidence)
-open CycleQ2RelativeConstantCurve (relativePivotOpen relativeEquationSection)
-open CycleQ2IncidenceEtaleParameter (incidencePoint)
-
-variable {W : S.Opens} (hW : IsAffineOpen W) (j : FrameData W) (p : CycleQ2SegreCech.Chart)
-    (hp : W ≤ toIncidence ⁻¹ᵁ relativePivotOpen incidencePoint p)
-
-/-- The unique scalar converting the moving generator into the native ideal frame. -/
-def movingUnit : Γ(S,W)ˣ := (moving_equation_unit t reg hW j p hp).exists.choose
-
-theorem movingUnit_eq : toIncidence.appLE _ W hp (relativeEquationSection incidencePoint t p) =
-    (movingUnit t reg hW j p hp : Γ(S,W)) * frameEquation t j :=
-  (moving_equation_unit t reg hW j p hp).exists.choose_spec
-
-/-- Interpret a canonical numerator written with the actual moving denominator
-as a pole of the original marked curve. -/
-def movingPoleMap : CanonicalForms.val.obj (op W) →+ (residueComplex t).X₂.obj.obj (op W) :=
-  (poleMap t reg j).comp
-    (DistribSMul.toAddMonoidHom _ ((movingUnit t reg hW j p hp)⁻¹ : Γ(S,W)ˣ).val)
-
-/-- Division by the pulled moving equation sends a multiple of that equation
-to precisely the original regular inclusion. -/
-theorem movingPoleMap_regular (z : CanonicalForms.val.obj (op W)) :
-    movingPoleMap t reg hW j p hp (toIncidence.appLE _ W hp (relativeEquationSection incidencePoint t p) • z) =
-      app (residueComplex t).f W z := by
-  change poleMap t reg j (((movingUnit t reg hW j p hp)⁻¹ : Γ(S,W)ˣ).val •
-    (toIncidence.appLE _ W hp (relativeEquationSection incidencePoint t p) • z)) = _
-  rw [movingUnit_eq t reg hW j p hp, smul_smul, ← mul_assoc, Units.inv_mul, one_mul]
-  exact (regular_eq_poleOfNumerator t reg j z).symm
-
-end MovingFrame
-
 private abbrev signedFaces := -(referenceFaces t reg)
 private abbrev signedClosed := CycleQ2OrderedFaceDescent.neg_closed _ _ _ (reference_closed t reg)
 
@@ -430,6 +349,17 @@ theorem signedPole_connecting :
 open CycleQ2LiteralAbelJacobiEvaluationDerived (testCover evaluatedTest evaluatedTest_closed)
 private abbrev curveWithin (i : Index) (W : S.Opens) (hi : W ≤ closedOpen i) :=
   (curveSub t (hi.trans (withinNative i))).trans (vertex_le_test t V hV (original i))
+
+/-- The edge obtained from the graph numerator, in the evaluated native test
+charts on this surface overlap. -/
+theorem graphResidue_native (i j : Index) (W : S.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) :
+    graphResidue t reg ht V hV i j W hi hj = app (curveResidue t reg) W
+      (edgeValue (curveForms t) (testCover t V hV) (evaluatedTest t ht V hV) (chartIndex (original i))
+        (chartIndex (original j)) ((curveToSurface t) ⁻¹ᵁ W) (curveWithin t V hV i W hi) (curveWithin t V hV j W hj)) := by
+  unfold graphResidue refinedValue pivotGraph graphOn
+  rw [numerator_cochain_eq]
+  exact congrArg (app (curveResidue t reg) W) (nativeTest_edge t V hV ht (original i) (original j)
+    ((curveToSurface t) ⁻¹ᵁ W) (curveSub t (hi.trans (withinNative i))) (curveSub t (hj.trans (withinNative j))))
 
 /-- The vertex correction for a change of test charts. On a common overlap
 the signed pole residue is the new edge plus the first endpoint correction
