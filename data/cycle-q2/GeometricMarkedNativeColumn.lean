@@ -328,8 +328,12 @@ private theorem realize_reversed {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     (L : A →+ B) {x y : A} {p n : B} (hp : p = L x) (hn : n = L y) (h : y = -x) :
     -p = n := by rw [hp, hn, h, map_neg]
 
-private theorem select_order {B : Type*} [Neg B] (c : Prop) [Decidable c]
-    {p q n : B} (h : -p = n) (k : q = n) : (if c then -p else q) = n := by
+private theorem projectiveOne_from_values (u v : Vertex)
+    (y : HodgeSheaf.obj.obj (Opposite.op (pairOpenOn CycleQ2MarkedGradientCover.patch u v)))
+    (h : -CycleQ2MarkedGradientCover.projectiveValue v u (pairOpenOn CycleQ2MarkedGradientCover.patch u v) inf_le_left = y)
+    (k : CycleQ2MarkedGradientCover.projectiveValue u v (pairOpenOn CycleQ2MarkedGradientCover.patch u v) inf_le_right = y) :
+    CycleQ2MarkedGradientCover.projectiveOne u v = y := by
+  unfold CycleQ2MarkedGradientCover.projectiveOne CycleQ2MarkedGradientCover.orderedValue
   split <;> assumption
 
 private theorem chart_reverse (W : Threefold.Opens) (z : Fin 5 → RingOn W) (u v : Vertex) :
@@ -337,19 +341,21 @@ private theorem chart_reverse (W : Threefold.Opens) (z : Fin 5 → RingOn W) (u 
       -chartEdge seedCoefficients.toRingHom z 0 (idx v) (idx u) :=
   CycleQ2WeightedCechEdges.OverRing.edgeForm_swap ℂ _ _ _ _ _ _
 
-private abbrev ordered_native (u v : Vertex) (W : Threefold.Opens)
-    (hu : W ≤ CycleQ2MarkedGradientCover.patch u) (hv : W ≤ CycleQ2MarkedGradientCover.patch v) :=
-  select_order (v.1 < u.1)
-    (realize_reversed (realize W)
-      (projective_value_pullback v u _ (firstFrame u v) W hv hu (inPreimage u v W hu hv))
-      (nativeEdgeValue u v u (firstFrame u v) W hu hv)
-      (chart_reverse W (projectiveCoords u _ (firstFrame u v) W (inPreimage u v W hu hv)) u v))
-    ((projective_value_pullback u v _ (lastFrame u v) W hu hv (inPreimage u v W hu hv)).trans
-      (nativeEdgeValue u v v (lastFrame u v) W hu hv).symm)
-
 /-- On each ordered overlap, the original projective gauge is the native fiber column. -/
 abbrev fixed_projective_column (u v : Vertex) :=
-  ordered_native u v (CycleQ2MarkedGradientCover.patch u ⊓ CycleQ2MarkedGradientCover.patch v)
-    inf_le_left inf_le_right
+  let W := pairOpenOn CycleQ2MarkedGradientCover.patch u v
+  projectiveOne_from_values u v _
+    (realize_reversed (realize W)
+      (projective_value_pullback v u _ (firstFrame u v) W inf_le_right inf_le_left (inPreimage u v W inf_le_left inf_le_right))
+      (nativeEdgeValue u v u (firstFrame u v) W inf_le_left inf_le_right)
+      (chart_reverse W (projectiveCoords u _ (firstFrame u v) W (inPreimage u v W inf_le_left inf_le_right)) u v))
+    ((projective_value_pullback u v _ (lastFrame u v) W inf_le_left inf_le_right (inPreimage u v W inf_le_left inf_le_right)).trans
+      (nativeEdgeValue u v v (lastFrame u v) W inf_le_left inf_le_right).symm)
+
+/-- The projective one-cochain equals the original column refined to the marked gradient opens. -/
+abbrev fixed_projective_cochain :=
+  funext fun u => funext fun v => fixed_projective_column u v
 end CycleQ2RelativeColumn
 #print axioms CycleQ2RelativeColumn.fixed_projective_column
+
+#print axioms CycleQ2RelativeColumn.fixed_projective_cochain
