@@ -149,46 +149,76 @@ private theorem transportScalarBalance {C D : Type*} [Category C] [Category D]
     _ = T.map j ≫ (u ≫ q) := congrArg (fun k => T.map j ≫ k) hQ
     _ = _ := (Category.assoc _ _ _).symm
 
-set_option maxHeartbeats 400000 in
-/-- The balance remains an equality of genuine chart sheaf morphisms. -/
-theorem chartEvaluation_balance (t : Fin 3 → ℂ) (i : Fin 3) :
-    chartEvaluation t i ≫ chartScalar i (chartFactorData i).linkage =
-      chartInclusion i ≫ chartScalar i
-        (∑ b, algebraMap ℂ (AffineRing i) (t b) * (chartFactorData i).right b) := by
-  let F := chartFactorData i
-  let v : Fin 3 → AffineRing i := fun b => algebraMap ℂ (AffineRing i) (t b)
-  let T := Scheme.Modules.restrictFunctor (coordinateAffineChart 57 1 i.succ).hom
-  let u := (Scheme.Modules.restrictUnitIso (coordinateAffineChart 57 1 i.succ).hom).hom
-  let φ := tilde.map (R := CommRingCat.of (AffineRing i))
-    (M := ModuleCat.of (AffineRing i) F.leftIdeal)
-    (N := ModuleCat.of (AffineRing i) (AffineRing i)) (functionalMap F v)
-  let j := tilde.map (R := CommRingCat.of (AffineRing i))
-    (M := ModuleCat.of (AffineRing i) F.leftIdeal)
-    (N := ModuleCat.of (AffineRing i) (AffineRing i)) (idealInclusion F)
-  let L := tilde.map (R := CommRingCat.of (AffineRing i))
-    (M := ModuleCat.of (AffineRing i) (AffineRing i))
-    (N := ModuleCat.of (AffineRing i) (AffineRing i)) (scalarMap F.linkage)
-  let Q := tilde.map (R := CommRingCat.of (AffineRing i))
-    (M := ModuleCat.of (AffineRing i) (AffineRing i))
-    (N := ModuleCat.of (AffineRing i) (AffineRing i)) (scalarMap (∑ b, v b * F.right b))
-  have hL : T.map L ≫ u = u ≫ chartScalar i F.linkage := chartScalar_square i F.linkage
-  have hQ : T.map Q ≫ u = u ≫ chartScalar i (∑ b, v b * F.right b) :=
-    chartScalar_square i (∑ b, v b * F.right b)
-  change (T.map φ ≫ u) ≫ chartScalar i F.linkage =
-    (T.map j ≫ u) ≫ chartScalar i (∑ b, v b * F.right b)
-  exact transportScalarBalance T
-    (I := tilde (R := CommRingCat.of (AffineRing i)) (ModuleCat.of (AffineRing i) F.leftIdeal))
-    (R := tilde (R := CommRingCat.of (AffineRing i)) (ModuleCat.of (AffineRing i) (AffineRing i)))
-    (O := structureModule (Patch i).toScheme) φ j L Q u
-    (chartScalar i F.linkage) (chartScalar i (∑ b, v b * F.right b))
-    (tilde_balance F v) hL hQ
+private def affineScalar {R : Type} [CommRing R] (a : R) :
+    structureModule (Spec (CommRingCat.of R)) ⟶ structureModule (Spec (CommRingCat.of R)) :=
+  structureScalar _ ((Scheme.ΓSpecIso (CommRingCat.of R)).inv a)
 
+private theorem balanceOnSpec {R : Type} [CommRing R] (F : CycleQ2SegreFactorSequence.FactorData R) (v : Fin 3 → R) :
+    (tilde.map (R := CommRingCat.of R) (M := ModuleCat.of R F.leftIdeal) (N := ModuleCat.of R R)
+      (functionalMap F v) ≫ (tildeSelf (R := CommRingCat.of R)).hom) ≫ affineScalar F.linkage =
+    (tilde.map (R := CommRingCat.of R) (M := ModuleCat.of R F.leftIdeal) (N := ModuleCat.of R R)
+      (idealInclusion F) ≫ (tildeSelf (R := CommRingCat.of R)).hom) ≫ affineScalar (∑ b, v b * F.right b) := by
+  simp only [tildeSelf, Iso.refl_hom, Category.comp_id]
+  let S := structureModule (Spec (CommRingCat.of R))
+  let post (k : tilde (R := CommRingCat.of R) (ModuleCat.of R F.leftIdeal) ⟶ S) (L : S ⟶ S) := k ≫ L
+  exact (congrArg (post (tilde.map (R := CommRingCat.of R) (M := ModuleCat.of R F.leftIdeal)
+    (N := ModuleCat.of R R) (functionalMap F v))) (tilde_scalarMap_structure F.linkage).symm).trans
+    ((tilde_balance F v).trans
+      (congrArg (post (tilde.map (R := CommRingCat.of R) (M := ModuleCat.of R F.leftIdeal)
+        (N := ModuleCat.of R R) (idealInclusion F))) (tilde_scalarMap_structure _)))
+
+private theorem affineEvaluation_balance (t : Fin 3 → ℂ) (i : Fin 3) :
+    affineEvaluation t i ≫ affineScalar (chartFactorData i).linkage =
+    affineInclusion i ≫ affineScalar (∑ b, algebraMap ℂ (AffineRing i) (t b) * (chartFactorData i).right b) := by
+  unfold affineEvaluation affineInclusion
+  exact balanceOnSpec (chartFactorData i) (fun b => algebraMap ℂ (AffineRing i) (t b))
+
+private theorem balanceAfterRestriction {X Y : Scheme.{0}} (f : X ⟶ Y) [IsOpenImmersion f]
+    {I : Y.Modules} (φ j : I ⟶ structureModule Y) (a b : Γ(Y,⊤))
+    (h : φ ≫ structureScalar Y a = j ≫ structureScalar Y b) :
+    ((Scheme.Modules.restrictFunctor f).map φ ≫ (Scheme.Modules.restrictUnitIso f).hom) ≫
+      structureScalar X (f.appTop a) =
+    ((Scheme.Modules.restrictFunctor f).map j ≫ (Scheme.Modules.restrictUnitIso f).hom) ≫
+      structureScalar X (f.appTop b) :=
+  transportScalarBalance (Scheme.Modules.restrictFunctor f) (I := I) (R := structureModule Y)
+    (O := structureModule X) φ j (structureScalar Y a) (structureScalar Y b)
+    (Scheme.Modules.restrictUnitIso f).hom _ _ h (restrict_structureScalar f a) (restrict_structureScalar f b)
+
+private theorem balanceInChart (i : Fin 3)
+    (φ j : affineIdeal i ⟶ structureModule (Spec (CommRingCat.of (AffineRing i))))
+    (a b : AffineRing i) (h : φ ≫ affineScalar a = j ≫ affineScalar b) :
+    ((Scheme.Modules.restrictFunctor (coordinateAffineChart 57 1 i.succ).hom).map φ ≫
+      (Scheme.Modules.restrictUnitIso (coordinateAffineChart 57 1 i.succ).hom).hom) ≫ chartScalar i a =
+    ((Scheme.Modules.restrictFunctor (coordinateAffineChart 57 1 i.succ).hom).map j ≫
+      (Scheme.Modules.restrictUnitIso (coordinateAffineChart 57 1 i.succ).hom).hom) ≫ chartScalar i b :=
+  balanceAfterRestriction (coordinateAffineChart 57 1 i.succ).hom (I := affineIdeal i) φ j
+    ((Scheme.ΓSpecIso (CommRingCat.of (AffineRing i))).inv a)
+    ((Scheme.ΓSpecIso (CommRingCat.of (AffineRing i))).inv b) h
+
+/-- Chart evaluation and inclusion satisfy the linkage balance after restriction of scalars. -/
+theorem chartEvaluation_balance (t : Fin 3 → ℂ) (i : Fin 3) :
+    let T := Scheme.Modules.restrictFunctor (coordinateAffineChart 57 1 i.succ).hom
+    let u := (Scheme.Modules.restrictUnitIso (coordinateAffineChart 57 1 i.succ).hom).hom
+    (T.map (affineEvaluation t i) ≫ u) ≫ chartScalar i (chartFactorData i).linkage =
+      (T.map (affineInclusion i) ≫ u) ≫ chartScalar i
+        (∑ b, algebraMap ℂ (AffineRing i) (t b) * (chartFactorData i).right b) :=
+  balanceInChart i (affineEvaluation t i) (affineInclusion i) (chartFactorData i).linkage
+    (∑ b, algebraMap ℂ (AffineRing i) (t b) * (chartFactorData i).right b) (affineEvaluation_balance t i)
+
+private theorem mapBalance {C D : Type*} [Category C] [Category D] (P : C ⥤ D)
+    {I R : C} {m n : I ⟶ R} {l q : R ⟶ R} (h : m ≫ l = n ≫ q) :
+    P.map m ≫ P.map l = P.map n ≫ P.map q :=
+  (P.map_comp m l).symm.trans ((congrArg P.map h).trans (P.map_comp n q))
+
+/-- Pushforward of the same balance along the open immersion into the marked surface. -/
 theorem patchEvaluation_balance (t : Fin 3 → ℂ) (i : Fin 3) :
-    patchEvaluation t i ≫ patchScalar i (chartFactorData i).linkage =
-      idealPatchInclusion i ≫ patchScalar i
-        (∑ b, algebraMap ℂ (AffineRing i) (t b) * (chartFactorData i).right b) := by
-  rw [patchEvaluation, idealPatchInclusion, patchScalar, patchScalar,
-    ← Functor.map_comp, ← Functor.map_comp, chartEvaluation_balance]
+    let T := Scheme.Modules.restrictFunctor (coordinateAffineChart 57 1 i.succ).hom
+    let u := (Scheme.Modules.restrictUnitIso (coordinateAffineChart 57 1 i.succ).hom).hom
+    let P := Scheme.Modules.pushforward (Patch i).ι
+    P.map (T.map (affineEvaluation t i) ≫ u) ≫ P.map (chartScalar i (chartFactorData i).linkage) =
+      P.map (T.map (affineInclusion i) ≫ u) ≫ P.map (chartScalar i
+        (∑ b, algebraMap ℂ (AffineRing i) (t b) * (chartFactorData i).right b)) :=
+  mapBalance (Scheme.Modules.pushforward (Patch i).ι) (chartEvaluation_balance t i)
 
 /-- Regularity of the actual linkage multiplication survives transport
 to every open of the original projective coordinate chart. -/
