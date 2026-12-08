@@ -1,3 +1,4 @@
+import Proposal.GeometricNativeTwoRealization
 import Proposal.GeometricCechBoundaryRealization
 import Proposal.GeometricMarkedGermClass
 import Proposal.GeometricMarkedProjectiveCharts
@@ -36,36 +37,6 @@ theorem markedGerm_patch (v : Vertex) : markedGermCover t V hV v =
 
 end CycleQ2RelativeColumn
 #print axioms CycleQ2RelativeColumn.markedGerm_patch
-
-namespace CycleQ2RelativeColumn
-open CategoryTheory Opposite AlgebraicGeometry HodgeComputer.CechDeRham
-open CycleQ2GeometricAffineChartSections CycleQ2GeometricDifferentialSheaf
-open CycleQ2LiteralAbelJacobiQPullback CycleQ2GeometricSchemeDifferentialMap
-open CycleQ2GeometricModuleLocalIso CycleQ2GeometricSheafLocalIso CycleQ2InjectiveCech
-open CycleQ2ExteriorSectionNaturality CycleQ2GeometricExteriorSheaf CycleQ2ExteriorPullComposition
-
-variable {X : Scheme.{0}} (s : X ⟶ Spec (CommRingCat.of ℂ))
-
-private theorem nativeScalar (W : X.Opens) (z : ℂ) :
-    algebraMap ℂ (Sec s W) z = coefficientOn X.sheaf (schemeCoefficient s) W z := rfl
-
-/-- The native section ring maps its ordinary two-forms to the sheaf of two-forms. -/
-def nativeTwoRealization (W : X.Opens) :
-    deRhamSec s W 2 →+ Sections (addSheaf (forms X (schemeCoefficient s) 2)) W :=
-  (exteriorSectionLift X.sheaf (schemeCoefficient s) (differentialSheaf X.sheaf (schemeCoefficient s))
-    (universalDifferential X.sheaf (schemeCoefficient s)) W (RingHom.id (Sec s W)) (nativeScalar s W) 2).toAddMonoidHom
-
-theorem nativeTwoRealization_restrict {V W : X.Opens} (h : W ≤ V) (x : deRhamSec s V 2) :
-    res (addSheaf (forms X (schemeCoefficient s) 2)) h (nativeTwoRealization s V x) =
-      nativeTwoRealization s W (deRhamSecRes s h 2 x) := by
-  change _ = nativeTwoRealization s W (deRhamMap (secRes s h) 2 x)
-  rw [CycleQ2MarkedHomogeneousLifts.map_two]
-  exact exteriorSectionLift_restriction X.sheaf (schemeCoefficient s) _ (universalDifferential X.sheaf _)
-    V (RingHom.id (Sec s V)) (nativeScalar s V) W h (RingHom.id (Sec s W)) (nativeScalar s W)
-    (secRes s h) (fun _ => rfl) 2 x
-
-end CycleQ2RelativeColumn
-#print axioms CycleQ2RelativeColumn.nativeTwoRealization_restrict
 
 namespace CycleQ2RelativeColumn
 open CategoryTheory AlgebraicGeometry HodgeComputer.CechDeRham
