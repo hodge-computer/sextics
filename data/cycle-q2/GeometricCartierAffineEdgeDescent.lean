@@ -123,6 +123,33 @@ private theorem detectOnProduct (c d : One F (common f A B))
   detect f (common f A B) (tripleOpen A) (bound f A B) hf c d agree
 
 include hf in
+/-- Detect equality on a named common cover and named triple opens by their
+defining equalities. This retains the original restriction maps on both sides. -/
+private theorem detectNamedProduct (U : Fin n × κ → X.Opens) (eu : ∀ i, U i = f ⁻¹ᵁ A i.1 ⊓ B i.2)
+    (P : Fin n × κ → Fin n × κ → Y.Opens) (ep : ∀ i j, P i j = opensInter A (fun k => (pair i j k).1))
+    (c d : One F U) (agree : ∀ (i j : Fin n × κ) (O : Y.Opens) (_ : IsAffineOpen O) (_ : O ≤ P i j)
+      (hi : f ⁻¹ᵁ O ≤ U i) (hj : f ⁻¹ᵁ O ≤ U j), edgeValue F U c i j _ hi hj = edgeValue F U d i j _ hi hj) :
+    c = d := by
+  have hu : U = common f A B := funext eu
+  have hp : P = tripleOpen A := funext (fun i => funext (ep i))
+  subst U
+  subst P
+  exact detectOnProduct f hf A B c d agree
+
+include hf in
+/-- Affine triples determine a cochain when a local frame can be chosen
+inside either native vertex open. -/
+theorem detectFramedTriples (U : Fin n × κ → X.Opens) (eu : ∀ i, U i = f ⁻¹ᵁ A i.1 ⊓ B i.2)
+    (P : (Fin 3 → Fin n × κ) → Y.Opens) (ep : ∀ α, P α = opensInter A (fun k => (α k).1))
+    (D : X.Opens → Type*) (frame : ∀ b W, W ≤ B b → D W) (c d : One F U)
+    (agree : ∀ (α : Fin 3 → Fin n × κ) (O : Y.Opens) (_ : IsAffineOpen O) (_ : O ≤ P α) (_ : D (f ⁻¹ᵁ O))
+      (a k : Fin 3) (ha : f ⁻¹ᵁ O ≤ U (α a)) (hk : f ⁻¹ᵁ O ≤ U (α k)),
+      edgeValue F U c (α a) (α k) _ ha hk = edgeValue F U d (α a) (α k) _ ha hk) : c = d := by
+  refine detectNamedProduct f hf A B U eu (fun i j => P (pair i j)) (fun i j => ep (pair i j)) c d ?_
+  intro i j O hO h hi hj
+  exact agree (pair i j) O hO h (frame i.2 _ ((hi.trans (eu i).le).trans inf_le_right)) 0 1 hi hj
+
+include hf in
 private theorem coboundaryOnProduct (m g : One F (common f A B)) (u : Zero F (common f A B)) :
     m + g = correction (common f A B) u ↔
       ∀ (i j : Fin n × κ) (O : Y.Opens) (_ : IsAffineOpen O) (_ : O ≤ tripleOpen A i j)

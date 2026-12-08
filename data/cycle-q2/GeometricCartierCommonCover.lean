@@ -1,3 +1,4 @@
+import Proposal.GeometricCartierResidueClasses
 import Proposal.GeometricCartierDividedPole
 import Proposal.GeometricCartierClosedCover
 import Proposal.GeometricProjectiveMarkedCartierCover
@@ -40,10 +41,6 @@ theorem preimage (i : Index) : signedInclusion ⁻¹ᵁ thickOpen i = closedOpen
 theorem thick_cover : iSup thickOpen = ⊤ := by
   apply commonRefinement_cover markedAtlas (fun i => transport (pivotCover i)) markedAtlas_cover
   rw [← OrderIso.map_iSup, pivotCover_covers, OrderIso.map_top]
-
-theorem closed_cover : iSup closedOpen = ⊤ := by
-  apply commonRefinement_cover (fun i => signedInclusion ⁻¹ᵁ markedAtlas i) pivotCover _ pivotCover_covers
-  rw [← Scheme.Hom.preimage_iSup, markedAtlas_cover, Scheme.Hom.preimage_top]
 
 abbrev movingRaw := CycleQ2CechTwoRealization.raw markedBase markedAtlas 3 _ (realize markedBase) markedFaces
 private abbrev movingClosed := CycleQ2CechTwoRealization.raw_closed markedBase markedAtlas 3 _ (realize markedBase)
@@ -299,34 +296,10 @@ theorem signedPole_residue (i j : Index) (W : S.Opens) (hi : W ≤ closedOpen i)
 
 open CycleQ2MarkedGysinNumerator.ProjectiveEdge (numeratorCochain numerator_cochain_eq)
 
-/-- The coefficient obtained directly from the moving graph numerator, with adjunction
-taken on the actual closed surface overlap. -/
-private def graphOn (a b : CycleQ2LiteralProjectiveIntersections.Vertex) (W : S.Opens)
-    (ha : W ≤ cover a) (hb : W ≤ cover b) : Sections (residueComplex t).X₃ W :=
-  app (curveResidue t reg) W (edgeValue (curveForms t) (vertexOpen t) (numeratorCochain t V hV ht)
-    a b ((curveToSurface t) ⁻¹ᵁ W) (curveSub t ha) (curveSub t hb))
-
-private def refinedValue {L M N : Type} [SemilatticeInf L] (A : M → L) (B : N → L)
-    {F : L → Type} (g : ∀ a b W, W ≤ B a → W ≤ B b → F W) (i j : M × N) (W : L)
-    (hi : W ≤ A i.1 ⊓ B i.2) (hj : W ≤ A j.1 ⊓ B j.2) : F W :=
-  g i.2 j.2 W (hi.trans inf_le_right) (hj.trans inf_le_right)
-
-private def pivotGraph (a b : VertexIndex) (W : S.Opens) (ha : W ≤ pivotCover a) (hb : W ≤ pivotCover b) :
-    Sections (residueComplex t).X₃ W := graphOn t reg ht V hV a.1 b.1 W (ha.trans inf_le_left) (hb.trans inf_le_left)
-
-private abbrev closedAtlas (i : Fin N) := signedInclusion ⁻¹ᵁ markedAtlas i
-
-/-- Adjunction of the computed native graph numerator on the common cover. -/
-def graphResidue (i j : Index) (W : S.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) :
-    Sections (residueComplex t).X₃ W :=
-  refinedValue closedAtlas pivotCover (pivotGraph t reg ht V hV) i j W hi hj
-
 theorem signedPole_graphResidue (i j : Index) (W : S.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) :
     app (residueComplex t).g W (edgeValue (residueComplex t).X₂ closedOpen (signedPole t reg ht) i j W hi hj) =
-      graphResidue t reg ht V hV i j W hi hj := by
-  unfold graphResidue refinedValue pivotGraph graphOn
-  rw [numerator_cochain_eq]
-  exact signedPole_residue t reg ht V hV i j W hi hj
+      graphResidue t reg ht V hV i j W hi hj :=
+  (signedPole_residue t reg ht V hV i j W hi hj).trans (graphResidue_vertex t reg ht V hV i j W hi hj).symm
 
 private abbrev signedFaces := -(referenceFaces t reg)
 private abbrev signedClosed := CycleQ2OrderedFaceDescent.neg_closed _ _ _ (reference_closed t reg)
@@ -349,17 +322,6 @@ theorem signedPole_connecting :
 open CycleQ2LiteralAbelJacobiEvaluationDerived (testCover evaluatedTest evaluatedTest_closed)
 private abbrev curveWithin (i : Index) (W : S.Opens) (hi : W ≤ closedOpen i) :=
   (curveSub t (hi.trans (withinNative i))).trans (vertex_le_test t V hV (original i))
-
-/-- The edge obtained from the graph numerator, in the evaluated native test
-charts on this surface overlap. -/
-theorem graphResidue_native (i j : Index) (W : S.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) :
-    graphResidue t reg ht V hV i j W hi hj = app (curveResidue t reg) W
-      (edgeValue (curveForms t) (testCover t V hV) (evaluatedTest t ht V hV) (chartIndex (original i))
-        (chartIndex (original j)) ((curveToSurface t) ⁻¹ᵁ W) (curveWithin t V hV i W hi) (curveWithin t V hV j W hj)) := by
-  unfold graphResidue refinedValue pivotGraph graphOn
-  rw [numerator_cochain_eq]
-  exact congrArg (app (curveResidue t reg) W) (nativeTest_edge t V hV ht (original i) (original j)
-    ((curveToSurface t) ⁻¹ᵁ W) (curveSub t (hi.trans (withinNative i))) (curveSub t (hj.trans (withinNative j))))
 
 /-- The vertex correction for a change of test charts. On a common overlap
 the signed pole residue is the new edge plus the first endpoint correction
@@ -423,20 +385,12 @@ private theorem graph_nonzero :
     (residueConnecting t reg ⊤) (-positiveFaceClass t reg) (neg_ne_zero.mpr (positiveFaceClass_ne_zero t reg))
     (signedPole_connecting t reg ht) (graphResidue t reg ht V hV) (signedPole_graphResidue t reg ht V hV)
 
-private theorem nonzero_same_left {L M N : Type} [SemilatticeInf L] (A : M → L) (B : N → L)
-    {F : L → Type} [∀ W, Zero (F W)] (g : ∀ a b W, W ≤ B a → W ≤ B b → F W)
-    (h : ∃ i j W hi hj, refinedValue A B g i j W hi hj ≠ 0) :
-    ∃ (i j : M × N) (W : L) (hi : W ≤ A i.1 ⊓ B i.2) (hj : W ≤ A j.1 ⊓ B j.2),
-      i.1 = j.1 ∧ refinedValue A B g i j W hi hj ≠ 0 := by
-  obtain ⟨i,j,W,hi,hj,hz⟩ := h
-  exact ⟨i,(i.1,j.2),W,hi,le_inf (hi.trans inf_le_left) (hj.trans inf_le_right),rfl,hz⟩
-
 /-- The two projections of the common cover are independent. Some graph residue
 is already nonzero between vertices with identical moving chart. -/
 theorem same_moving_chart_nonzero :
     ∃ (i j : Index) (W : S.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j),
       i.1 = j.1 ∧ graphResidue t reg ht V hV i j W hi hj ≠ 0 :=
-  nonzero_same_left closedAtlas pivotCover (pivotGraph t reg ht V hV) (graph_nonzero t reg ht V hV)
+  same_moving_of_graph_nonzero t reg ht V hV (graph_nonzero t reg ht V hV)
 
 /-- On this common refinement an uncorrected raw projective edge cannot have
 the graph residues on every overlap. All additive specializations and
