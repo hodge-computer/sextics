@@ -16,7 +16,7 @@ open CycleQ2FirstOrderSurface (firstOrderSurface firstOrderSurfaceToSurface)
 open CycleQ2ProjectiveColumnFaces (N grad ambient)
 local notation "φ" => CycleQ2GeometricHodgeThreefoldIncidence.sexticEval CycleQ2LiteralIncidenceCylinderMap.universalPoint
 open CycleQ2ProjectiveCartierSpecialization (mark markedAtlas)
-open CycleQ2CartierGermEdge (fromFixed projection_eq_evaluated over_germ pull_affine_native_row realized_native_edge)
+open CycleQ2CartierGermEdge (fromFixed projection_eq_evaluated over_germ pull_affine_named_row realized_native_edge)
 open CycleQ2CartierCurveVelocity (germOpen)
 open CycleQ2CartierFaceEvaluation (overlap)
 open CycleQ2CartierContractedEdges (affineEdge)
@@ -155,7 +155,7 @@ abbrev pull_edge (α : Fin 3 → Fin N) {O : firstOrderSurface.Opens} (h : O ≤
     (hp : germOpen t O ≤ opensInter (nativeCover t V hV) β) :=
   let ec := row_change φ incidenceSeed (germ_over t V hV) mark
     CycleQ2LiteralIncidenceNormalizedSlice.monicSeedEval_comp (marked_over t V hV) 0
-  (pull_affine_native_row t α h a k (projection_eq t V hV) (marked_over t V hV) β hβ hp).trans
+  (pull_affine_named_row t α h a k (projection_eq t V hV) (marked_over t V hV) β hβ hp).trans
     (congrArg (fun c => deRhamSecRes (germStructure t) hp 2 (c β)) ec.symm)
 
 end CycleQ2CartierGermProjective

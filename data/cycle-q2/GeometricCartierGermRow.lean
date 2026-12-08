@@ -49,6 +49,30 @@ abbrev affineEdge_on_curve := nativeOnRefinement (n := N) (R := CycleQ2Incidence
   firstOrderSurfaceToSurface ambient (germStructure t) markedBase (over_germ t) over_coefficients
   grad (fun i => relativePivotOpen incidencePoint (pivot i)) (projection_over t)
 
+open CycleQ2ProjectiveColumnFaces (atlas_le_gradient)
+open CycleQ2RelativeColumn (patch fiberRow)
+
+abbrev surfacePull {O : firstOrderSurface.Opens} (ω : deRhamSec markedBase O 2) :=
+  deRhamMap (secPullback (f := firstOrderCurveToSurface t) (CycleQ2CartierCurveVelocity.over_germ t)
+    (U := O) le_rfl) 2 ω
+
+private theorem affine_column (α : Fin 3 → Fin N) {O : firstOrderSurface.Opens} (h : O ≤ overlap α) (a k : Fin 3) :
+    affineEdge α h a k = columnSection mark firstOrderSurfaceToSurface (ambient ≫ toBase φ) markedBase over_coefficients
+      atlas column α h a k := rfl
+
+private abbrev on_surface_columns :=
+  compareNamedOnRefinement (n := N) (R := CycleQ2IncidenceTimeCurve.SexticRing) (A := ℂ) φ mark
+    (firstOrderCurveToSurface t) firstOrderSurfaceToSurface ambient (germStructure t) markedBase
+    (CycleQ2CartierCurveVelocity.over_germ t) grad (fun i => relativePivotOpen incidencePoint (pivot i))
+
+/-- Restriction of the original named affine edge, before time evaluation. -/
+abbrev pull_affine_named_row (α : Fin 3 → Fin N) {O : firstOrderSurface.Opens} (h : O ≤ overlap α) (a k : Fin 3)
+    {π : firstOrderCurve t ⟶ threefold φ} (e : (firstOrderCurveToSurface t ≫ firstOrderSurfaceToSurface) ≫ ambient = π)
+    (hb : π ≫ toBase φ = germStructure t ≫ Spec.map (CommRingCat.ofHom mark))
+    (β : Fin 2 → Fin 16) (hβ : grad ∘ ![α a, α k] = β) (hp : germOpen t O ≤ opensInter (fun i => π ⁻¹ᵁ patch φ i) β) :=
+  on_surface_columns t α h a k (ambient ≫ toBase φ) rfl over_coefficients column
+    CycleQ2ProjectiveColumnFaces.column.eq_def (affineEdge α h a k) (affine_column α h a k) e hb β hβ hp
+
 /-- Realization of a native germ row commutes with restriction to each ordered edge. -/
 theorem realized_native_edge {m : ℕ} (U : Fin m → (firstOrderCurve t).Opens)
     (c : cechObj (germStructure t) U 2 1) (i j : Fin m) (Z : (firstOrderCurve t).Opens)

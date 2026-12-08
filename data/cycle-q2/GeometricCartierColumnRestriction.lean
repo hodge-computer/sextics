@@ -53,6 +53,16 @@ private theorem pair_bound {X : Scheme} {ι : Type} {m : ℕ} (U : Fin m → X.O
   · exact hi
   · exact hj
 
+/-- Specialize the chosen two-form column on the triple and restrict its
+ordered edge to the given surface open. -/
+def columnSection {R A : Type} [CommRing R] [CommRing A] (a : R →+* A) {Y Z : Scheme}
+    (m : Y ⟶ Z) (sz : Z ⟶ Spec (CommRingCat.of R)) (sy : Y ⟶ Spec (CommRingCat.of A))
+    (hm : m ≫ sz = sy ≫ Spec.map (CommRingCat.ofHom a)) {n : ℕ} (U : Fin n → Z.Opens)
+    (c : cechObj sz U 2 1) (α : Fin 3 → Fin n) {O : Y.Opens}
+    (h : O ≤ opensInter (fun i => m ⁻¹ᵁ U i) α) (l r : Fin 3) : deRhamSec sy O 2 :=
+  deRhamSecRes sy h 2 (changeForms a sy _ 2 (deRhamMap (CycleQ2RelativeHodgePullback.preimageSections hm U α) 2
+    (CycleQ2CartierCechCup.edge sz U c (α l) (α r) (opensInter_le U α l) (opensInter_le U α r))))
+
 section Projection
 variable {R A : Type} [CommRing R] [CommRing A] (ψ : CycleQ2GenericSexticGradient.CoeffRing →+* R)
   (a : R →+* A) {X Y Z : Scheme} (k : X ⟶ Y) (m : Y ⟶ Z) (j : Z ⟶ threefold ψ)
@@ -101,6 +111,22 @@ theorem compareNative {π : X ⟶ threefold ψ} (e : (k ≫ m) ≫ j = π)
     le_rfl h H K J w 2 (row ψ 0 v)
   exact composed.trans (CycleQ2RelativeColumn.fiberRow_on_subopen ψ a π hπ 0 v hp).symm
 
+/-- Comparison for a named column on the surface. Its identification with
+the pulled universal row is made before restricting the actual two-form. -/
+theorem compareColumn (sz : Z ⟶ Spec (CommRingCat.of R)) (hj : j ≫ toBase ψ = sz)
+    (hs : m ≫ sz = sy ≫ Spec.map (CommRingCat.ofHom a)) (c : cechObj sz U 2 1)
+    (hc : c = CycleQ2RelativeHodgePullback.pull (f := j) hj U (patch ψ) ρ hU 2 1 (row ψ 0))
+    (ω : deRhamSec sy O 2) (hω : ω = columnSection a m sz sy hs U c α h l r)
+    {π : X ⟶ threefold ψ} (e : (k ≫ m) ≫ j = π) (hπ : π ≫ toBase ψ = sx ≫ Spec.map (CommRingCat.ofHom a))
+    (β : Fin 2 → Fin 16) (hβ : ρ ∘ ![α l, α r] = β)
+    (hp : k ⁻¹ᵁ O ≤ opensInter (fun i => π ⁻¹ᵁ patch ψ i) β) :
+    deRhamMap (secPullback hk (U := O) le_rfl) 2 ω =
+      deRhamSecRes sx hp 2 (fiberRow ψ a sx π hπ 0 β) := by
+  subst sz
+  subst c
+  subst ω
+  exact compareNative ψ a k m j sx sy hk hs U ρ hU α h l r e hπ β hβ hp
+
 /-- The curve open already lies in the required pair for the composite map. -/
 theorem nativeOnComposite (hbase : ((k ≫ m) ≫ j) ≫ toBase ψ = sx ≫ Spec.map (CommRingCat.ofHom a))
     (α : Fin 3 → Fin n) {O : Y.Opens} (h : O ≤ opensInter (fun i => m ⁻¹ᵁ U i) α) (l r : Fin 3) :
@@ -113,6 +139,9 @@ theorem nativeOnComposite (hbase : ((k ≫ m) ≫ j) ≫ toBase ψ = sx ≫ Spec
 projection supplies the refinement bound for every vertex. -/
 abbrev compareOnRefinement (ρ : Fin n → Fin 16) (D : Fin n → Z.Opens) :=
   compareNative ψ a k m j sx sy hk hm (fun i => (j ⁻¹ᵁ patch ψ (ρ i)) ⊓ D i) ρ (fun _ => inf_le_left)
+
+abbrev compareNamedOnRefinement (ρ : Fin n → Fin 16) (D : Fin n → Z.Opens) :=
+  compareColumn ψ a k m j sx sy hk (fun i => (j ⁻¹ᵁ patch ψ (ρ i)) ⊓ D i) ρ (fun _ => inf_le_left)
 
 abbrev nativeOnRefinement (ρ : Fin n → Fin 16) (D : Fin n → Z.Opens) :=
   nativeOnComposite ψ a k m j sx sy hk hm (fun i => (j ⁻¹ᵁ patch ψ (ρ i)) ⊓ D i) ρ (fun _ => inf_le_left)
