@@ -1,4 +1,4 @@
-import Proposal.GeometricSheafLocalIso
+import Proposal.GeometricMarkedHodgeGauge
 import Mathlib.Topology.Sheaves.Functors
 import Mathlib.Tactic.Abel
 
@@ -44,6 +44,69 @@ theorem signed_sum {ι : Type} (U : ι → Opens Y)
   simp only [map_add, map_sub]
   abel
 
+section ChartChange
+
+open CycleQ2FiniteInjectiveCech (One IsOneCocycle edgeValue)
+open CycleQ2MarkedHodgeGauge (correction sum_eq_correction_neg)
+
+variable {ι κ : Type} (T : κ → Opens X) (c : One F T)
+
+/-- Changing both charts of a closed edge introduces one transition at
+each endpoint, with opposite signs. All four charts contain the same open. -/
+theorem change_charts (hc : IsOneCocycle F T c) (a b p q : κ) (Z : Opens X)
+    (ha : Z ≤ T a) (hb : Z ≤ T b) (hp : Z ≤ T p) (hq : Z ≤ T q) :
+    edgeValue F T c a b Z ha hb =
+      edgeValue F T c p q Z hp hq + edgeValue F T c a p Z ha hp - edgeValue F T c b q Z hb hq := by
+  have h₁ := hc a b q Z ha hb hq
+  have h₂ := hc a p q Z ha hp hq
+  unfold edgeValue
+  linear_combination (norm := abel) h₂ - h₁
+
+variable (U : ι → Opens Y)
+
+private abbrev commonPre {W V : Opens Y} (h : W ≤ V) : pre f W ≤ pre f V := fun _ hx => h hx
+
+/-- The curve edge in the chosen charts, restricted to the full surface overlap. -/
+def chartEdge (a : ι → κ) (ha : ∀ i, pre f (U i) ≤ T (a i)) (i j : ι) :=
+  edgeValue F T c (a i) (a j) (pre f (U i ⊓ U j))
+    ((commonPre f inf_le_left).trans (ha i)) ((commonPre f inf_le_right).trans (ha j))
+
+/-- The transition between the two choices of chart at a single vertex. -/
+def chartTransition (a b : ι → κ)
+    (ha : ∀ i, pre f (U i) ≤ T (a i)) (hb : ∀ i, pre f (U i) ≤ T (b i)) (i : ι) :=
+  edgeValue F T c (a i) (b i) (pre f (U i)) (ha i) (hb i)
+
+private theorem chartTransition_res (a b : ι → κ)
+    (ha : ∀ i, pre f (U i) ≤ T (a i)) (hb : ∀ i, pre f (U i) ≤ T (b i))
+    (i : ι) (W : Opens Y) (h : W ≤ U i) :
+    res F (commonPre f h) (chartTransition f F T c U a b ha hb i) =
+      edgeValue F T c (a i) (b i) (pre f W) ((commonPre f h).trans (ha i)) ((commonPre f h).trans (hb i)) :=
+  res_comp F (le_inf (ha i) (hb i)) (commonPre f h) (c (a i) (b i))
+
+/-- For a closed test cocycle, the signed sum is a Čech coboundary on the
+whole common cover. Its primitive is computed from the gauges and the two
+choices of chart, using only the cocycle law for the test edges. -/
+theorem signed_chart_coboundary (hc : IsOneCocycle F T c) (a b : ι → κ)
+    (ha : ∀ i, pre f (U i) ≤ T (a i)) (hb : ∀ i, pre f (U i) ≤ T (b i))
+    (gauge : ∀ i, F.obj.obj (op (pre f (U i)))) :
+    let m : One Q U := fun i j => -applyJ f F Q J _ (chartEdge f F T c U b hb i j +
+      (res F (commonPre f inf_le_right) (gauge j) - res F (commonPre f inf_le_left) (gauge i)))
+    let g : One Q U := fun i j => applyJ f F Q J _ (chartEdge f F T c U a ha i j)
+    m + g = correction U (-vertex f F Q J U gauge (chartTransition f F T c U a b ha hb)) := by
+  apply sum_eq_correction_neg
+  intro i j
+  let W := U i ⊓ U j
+  have he := change_charts F T c hc (a i) (a j) (b i) (b j) (pre f W)
+    ((commonPre f inf_le_left).trans (ha i)) ((commonPre f inf_le_right).trans (ha j))
+    ((commonPre f inf_le_left).trans (hb i)) ((commonPre f inf_le_right).trans (hb j))
+  change -applyJ f F Q J W _ + applyJ f F Q J W (edgeValue F T c (a i) (a j) _ _ _) = _
+  rw [he, ← chartTransition_res f F T c U a b ha hb i W inf_le_left,
+    ← chartTransition_res f F T c U a b ha hb j W inf_le_right]
+  exact signed_sum f F Q J U gauge (chartTransition f F T c U a b ha hb) i j W
+      inf_le_left inf_le_right (chartEdge f F T c U b hb i j)
+
+end ChartChange
+
 section Evaluation
 
 variable {T Z : TopCat.{0}} (q : T ⟶ Z) (r : X ⟶ T) (A : AddSheaf Z) (B : AddSheaf T)
@@ -76,3 +139,4 @@ end Evaluation
 end CycleQ2SignedResidueCech
 end
 #print axioms CycleQ2SignedResidueCech.signed_sum
+#print axioms CycleQ2SignedResidueCech.signed_chart_coboundary

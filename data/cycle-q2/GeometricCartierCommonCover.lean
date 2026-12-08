@@ -3,6 +3,7 @@ import Proposal.GeometricProjectiveMarkedCartierCover
 import Proposal.GeometricMarkedCartierFaceSign
 import Proposal.GeometricMarkedGysinNumerator
 import Proposal.GeometricCartierEdgeDivisor
+import Proposal.GeometricSignedResidueCech
 
 /-! Simultaneous refinement on the marked closed surface and its first-order
 thickening for the moving and fixed Cartier faces.
@@ -451,10 +452,9 @@ theorem signedPole_change_charts (i j : Index) (W : S.Opens) (hi : W ≤ closedO
   let U := (curveToSurface t) ⁻¹ᵁ W
   let ha := curveWithin t V hV i W hi
   let hb := curveWithin t V hV j W hj
-  have h₁ := evaluatedTest_closed t ht V hV (chartIndex (original i)) (chartIndex (original j)) q U ha hb hq
-  have h₂ := evaluatedTest_closed t ht V hV (chartIndex (original i)) p q U ha hp hq
-  dsimp only [edgeValue]
-  linear_combination (norm := abel) h₂ - h₁
+  exact CycleQ2SignedResidueCech.change_charts (curveForms t) (testCover t V hV)
+    (evaluatedTest t ht V hV) (evaluatedTest_closed t ht V hV)
+    (chartIndex (original i)) (chartIndex (original j)) p q U ha hb hp hq
 
 local instance (X : TopCat.{0}) : HasExt.{1} (AbSheaf X) := HasExt.standard _
 

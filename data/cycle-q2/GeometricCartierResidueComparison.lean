@@ -118,8 +118,9 @@ def vertexGauge (i : Index) : Sections (curveForms t) (curveOpen t (closedOpen i
 /-- The evaluated edge from the native test chart to the coordinate chart
 of the moving gradient vertex. -/
 def vertexEndpoint (i : Index) : Sections (curveForms t) (curveOpen t (closedOpen i)) :=
-  testEdge t ht V hV (nativeChart i) (movingVertex i.1).1 _
-    (withinNative t V hV i) (withinTest t V hV i)
+  CycleQ2SignedResidueCech.chartTransition (curveToSurface t).base (curveForms t)
+    (testCover t V hV) (evaluatedTest t ht V hV) closedOpen nativeChart
+    (fun k => (movingVertex k.1).1) (withinNative t V hV) (withinTest t V hV) i
 
 /-- The comparison zero-cochain lives on the surface, in the actual residue quotient. -/
 def vertexSections (reg : ∀ a, ChartRegular t a) : Zero (residueComplex t).X₃ closedOpen :=
