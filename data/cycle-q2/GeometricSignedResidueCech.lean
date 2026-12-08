@@ -42,6 +42,18 @@ private theorem vertex_res {ι : Type} (U : ι → Opens Y)
   have e := NatTrans.naturality_apply J.hom (homOfLE hi).op (gauge i + endpoint i)
   exact e.symm.trans (congrArg (applyJ f F Q J W) (map_add (res F (fun _ hx => hi hx)) _ _))
 
+/-- An edge identity on the curve descends through adjunction on the surface,
+with the vertex sums formed on the original vertex opens. -/
+theorem image_signed_edges {ι : Type} (U : ι → Opens Y)
+    (gauge endpoint : ∀ i, F.obj.obj (op (pre f (U i)))) (i j : ι)
+    (W : Opens Y) (hi : W ≤ U i) (hj : W ≤ U j) (x y : F.obj.obj (op (pre f W)))
+    (he : -x + y = res F (fun _ hx => hi hx) (gauge i + endpoint i) -
+      res F (fun _ hx => hj hx) (gauge j + endpoint j)) :
+    -applyJ f F Q J W x + applyJ f F Q J W y =
+      res Q hi (vertex f F Q J U gauge endpoint i) - res Q hj (vertex f F Q J U gauge endpoint j) := by
+  rw [← map_neg, ← map_add, he, map_sub, vertex_res, vertex_res]
+  simp only [map_add]
+
 /-- On any common subopen, the two signed adjunction images sum to the
 coboundary in the first-minus-second convention. The central coordinate
 edge can be arbitrary. -/

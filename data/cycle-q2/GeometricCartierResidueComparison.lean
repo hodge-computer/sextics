@@ -1,5 +1,6 @@
+import Proposal.GeometricCartierNativeResidueVertices
 import Proposal.GeometricCartierMovingPoles
-import Proposal.GeometricCartierCurvePoleLift
+import Proposal.GeometricCartierPoleResidueLift
 import Proposal.GeometricSignedResidueCech
 import Proposal.GeometricCartierCurveEvaluation
 import Proposal.GeometricCartierGermEdge
@@ -45,116 +46,11 @@ theorem movingVertex_index (m : Fin N) : markedIndex (movingVertex m) = grad m :
 variable (t : Fin 3 → ℂ) (ht : AlgebraicIndependent ℚ t)
   (V : parameterScheme.Opens) (hV : seedBasePoint ∈ V)
 
-abbrev curveOpen (W : Surface.Opens) := (curveToSurface t) ⁻¹ᵁ W
-private abbrev curveLE {W U : Surface.Opens} (h : W ≤ U) : curveOpen t W ≤ curveOpen t U :=
-  (curveToSurface t).preimage_mono h
-
 theorem germ_within_gradient (m : Fin N) (O : firstOrderSurface.Opens)
     (h : O ≤ CycleQ2ProjectiveCartierSpecialization.markedAtlas m) :
     CycleQ2CartierCurveVelocity.germOpen t O ≤ CycleQ2RelativeColumn.markedGermCover t V hV (movingVertex m) := by
   rw [markedGerm_patch, movingVertex_index, ← firstOrder_projection t V hV]
   exact (firstOrderCurveToSurface t).preimage_mono (h.trans (firstOrderSurfaceToSurface.preimage_mono inf_le_left))
-
-private abbrev evalOpen (P : Threefold.Opens) :=
-  (seedToTime t V hV) ⁻¹ᵁ ((toThreefold V t) ⁻¹ᵁ P)
-
-theorem withinGradient (i : Index) :
-    curveOpen t (closedOpen i) ≤ evalOpen t V hV (patch (movingVertex i.1)) := by
-  let P := CycleQ2RelativeColumn.patch CycleQ2RelativeColumn.coefficients (grad i.1)
-  have hP : curveOpen t (closedOpen i) ≤ (curveToSurface t) ⁻¹ᵁ (signedInclusion ⁻¹ᵁ
-      (firstOrderSurfaceToSurface ⁻¹ᵁ (ambient ⁻¹ᵁ P))) :=
-    (curveToSurface t).preimage_mono
-      (inf_le_left.trans (signedInclusion.preimage_mono (firstOrderSurfaceToSurface.preimage_mono inf_le_left)))
-  change _ ≤ (seedToTime t V hV) ⁻¹ᵁ _
-  rw [← seed_germ_to_time, Scheme.Hom.comp_preimage]
-  change _ ≤ (seedCurveToFirstOrderCurve t) ⁻¹ᵁ (CycleQ2RelativeColumn.markedGermCover t V hV _)
-  rw [markedGerm_patch, movingVertex_index]
-  apply hP.trans
-  change ((CycleQ2CartierEdgeDivisor.markedDivisor t ≫ signedInclusion) ≫
-    firstOrderSurfaceToSurface ≫ ambient) ⁻¹ᵁ P ≤ (seedCurveToFirstOrderCurve t ≫ markedProjection V t hV) ⁻¹ᵁ P
-  rw [CycleQ2CartierEdgeDivisor.markedDivisor_inclusion, Category.assoc, firstOrder_projection]
-
-private abbrev nativeChart (i : Index) := CycleQ2LiteralThreefoldSurfaceTestLifts.chartIndex i.2.1
-
-private theorem withinNative (i : Index) :
-    curveOpen t (closedOpen i) ≤ testCover t V hV (nativeChart i) :=
-  ((curveToSurface t).preimage_mono (inf_le_right.trans inf_le_left)).trans
-    (CycleQ2LiteralThreefoldCurveEvaluationRefinement.vertex_le_test t V hV i.2.1)
-
-private theorem withinTest (i : Index) :
-    curveOpen t (closedOpen i) ≤ testCover t V hV (movingVertex i.1).1 :=
-  (withinGradient t V hV i).trans
-    ((seedToTime t V hV).preimage_mono ((toThreefold V t).preimage_mono (patch_le _)))
-
-/-- Pull a two-form through the incidence map, evaluate its time coefficient
-on the marked curve, and restrict to the indicated open. -/
-def evaluateOn {P : Threefold.Opens} {U : (Curve t).Opens} (h : U ≤ evalOpen t V hV P) :
-    Sections HodgeSheaf P →+ Sections (curveForms t) U :=
-  CycleQ2SignedResidueCech.evaluate (curveForms t) (toThreefold V t).base (seedToTime t V hV).base
-    HodgeSheaf _ (qAdd V t) (evaluationAdd t ht V hV) h
-
-private theorem evaluate_restrict {P : Threefold.Opens} {U Z : (Curve t).Opens}
-    (h : U ≤ evalOpen t V hV P) (k : Z ≤ U) (s : Sections HodgeSheaf P) :
-    res (curveForms t) k (evaluateOn t ht V hV h s) = evaluateOn t ht V hV (k.trans h) s :=
-  res_comp _ h k _
-
-private abbrev testEdge := edgeValue (curveForms t) (testCover t V hV) (evaluatedTest t ht V hV)
-
-/-- The time coefficient of the moving gradient gauge on the vertex. -/
-def vertexGauge (i : Index) : Sections (curveForms t) (curveOpen t (closedOpen i)) :=
-  evaluateOn t ht V hV (withinGradient t V hV i) (vertexOne (movingVertex i.1))
-
-/-- The evaluated edge from the native test chart to the coordinate chart
-of the moving gradient vertex. -/
-def vertexEndpoint (i : Index) : Sections (curveForms t) (curveOpen t (closedOpen i)) :=
-  CycleQ2SignedResidueCech.chartTransition (curveToSurface t).base (curveForms t)
-    (testCover t V hV) (evaluatedTest t ht V hV) closedOpen nativeChart
-    (fun k => (movingVertex k.1).1) (withinNative t V hV) (withinTest t V hV) i
-
-/-- The comparison zero-cochain lives on the surface, in the actual residue quotient. -/
-def vertexSections (reg : ∀ a, ChartRegular t a) : Zero (residueComplex t).X₃ closedOpen :=
-  CycleQ2SignedResidueCech.vertex (curveToSurface t).base (curveForms t) (residueComplex t).X₃
-    (curveResidue t reg) closedOpen (vertexGauge t ht V hV) (vertexEndpoint t ht V hV)
-
-/-- The zero-cochain with the sign of the branch's Čech differential. -/
-def residuePrimitive (reg : ∀ a, ChartRegular t a) : Zero (residueComplex t).X₃ closedOpen :=
-  CycleQ2SignedResidueCech.primitive (curveToSurface t).base (curveForms t) (residueComplex t).X₃
-    (curveResidue t reg) closedOpen (vertexGauge t ht V hV) (vertexEndpoint t ht V hV)
-
-theorem residuePrimitive_apply (reg : ∀ a, ChartRegular t a) (i : Index) :
-    residuePrimitive t ht V hV reg i =
-      -app (curveResidue t reg) (closedOpen i) (vertexGauge t ht V hV i + vertexEndpoint t ht V hV i) :=
-  rfl
-
-private abbrev gaugeOn (i : Index) (W : Surface.Opens) (h : W ≤ closedOpen i) :=
-  evaluateOn t ht V hV ((curveLE t h).trans (withinGradient t V hV i)) (vertexOne (movingVertex i.1))
-
-private abbrev endpointOn (i : Index) (W : Surface.Opens) (h : W ≤ closedOpen i) :=
-  testEdge t ht V hV (nativeChart i) (movingVertex i.1).1 (curveOpen t W)
-    ((curveLE t h).trans (withinNative t V hV i)) ((curveLE t h).trans (withinTest t V hV i))
-
-private theorem restrictGauge (i : Index) (W : Surface.Opens) (h : W ≤ closedOpen i) :
-    res (curveForms t) (curveLE t h) (vertexGauge t ht V hV i) = gaugeOn t ht V hV i W h :=
-  evaluate_restrict t ht V hV _ _ _
-
-private theorem restrictEndpoint (i : Index) (W : Surface.Opens) (h : W ≤ closedOpen i) :
-    res (curveForms t) (curveLE t h) (vertexEndpoint t ht V hV i) = endpointOn t ht V hV i W h :=
-  res_comp _ _ _ _
-
-private theorem evaluate_source {P Q : Threefold.Opens} {U : (Curve t).Opens}
-    (k : Q ≤ P) (h : U ≤ evalOpen t V hV Q) (s : Sections HodgeSheaf P) :
-    evaluateOn t ht V hV h (res HodgeSheaf k s) =
-      evaluateOn t ht V hV (h.trans ((seedToTime t V hV).preimage_mono ((toThreefold V t).preimage_mono k))) s :=
-  CycleQ2SignedResidueCech.evaluate_source (curveForms t) (toThreefold V t).base (seedToTime t V hV).base
-    HodgeSheaf _ (qAdd V t) (evaluationAdd t ht V hV) k h s
-
-private abbrev gradientPair (i j : Index) (W : Surface.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) :
-    curveOpen t W ≤ evalOpen t V hV (patch (movingVertex i.1) ⊓ patch (movingVertex j.1)) :=
-  le_inf ((curveLE t hi).trans (withinGradient t V hV i)) ((curveLE t hj).trans (withinGradient t V hV j))
-
-/-- Time evaluation of the projective two-form itself on a surface overlap. -/
-def evaluatedProjective (i j : Index) (W : Surface.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) :=
-  evaluateOn t ht V hV (gradientPair t V hV i j W hi hj) (projectiveOne (movingVertex i.1) (movingVertex j.1))
 
 open CycleQ2RelativeColumn (markedGermCover markedGermEdges nativeGermCover realizedGermRow)
 open CycleQ2LiteralAbelJacobiEvaluationGlobal (germEvaluation)
@@ -182,26 +78,6 @@ theorem evaluatedProjective_on_germ (i j : Index) (W : Surface.Opens) (hi : W �
     ((toThreefold V t) ⁻¹ᵁ P) Z (le_inf hu hv) (curveOpen t W) hz (gradientPair t V hV i j W hi hj)
     (app (qAdd V t) P (CycleQ2MarkedColumnSpread.markedCochain (movingVertex i.1) (movingVertex j.1)))
 
-private abbrev coordinateEdge (i j : Index) (W : Surface.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) :=
-  testEdge t ht V hV (movingVertex i.1).1 (movingVertex j.1).1 (curveOpen t W)
-    ((curveLE t hi).trans (withinTest t V hV i)) ((curveLE t hj).trans (withinTest t V hV j))
-
-open CycleQ2LiteralThreefoldHodgeCech (hodgeCocycle)
-open CycleQ2LiteralThreefoldTestEdges (nativeEdge)
-open CycleQ2LiteralThreefoldTestClass (face)
-
-theorem evaluatedProjective_eq (i j : Index) (W : Surface.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) :
-    evaluatedProjective t ht V hV i j W hi hj = coordinateEdge t ht V hV i j W hi hj +
-      (gaugeOn t ht V hV j W hj - gaugeOn t ht V hV i W hi) := by
-  let a := movingVertex i.1
-  let b := movingVertex j.1
-  let h := gradientPair t V hV i j W hi hj
-  rw [evaluatedProjective, CycleQ2MarkedGradientCover.projectiveOne_eq]
-  change evaluateOn t ht V hV h
-    (res HodgeSheaf (inf_le_inf (patch_le a) (patch_le b)) ((hodgeCocycle nativeEdge face).val a.1 b.1) +
-      (res HodgeSheaf inf_le_right (vertexOne b) - res HodgeSheaf inf_le_left (vertexOne a))) = _
-  simp only [map_add, map_sub, evaluate_source] <;> rfl
-
 variable (reg : ∀ a, ChartRegular t a)
 
 /-- Adjunction of the negative time-evaluated projective edge plus the signed graph
@@ -212,14 +88,8 @@ theorem evaluatedProjective_add_graph (i j : Index) (W : Surface.Opens)
         graphResidue t reg ht V hV i j W hi hj =
       res (residueComplex t).X₃ hi (vertexSections t ht V hV reg i) -
         res (residueComplex t).X₃ hj (vertexSections t ht V hV reg j) := by
-  have e := (CycleQ2CartierCommonCover.signedPole_graphResidue t reg ht V hV i j W hi hj).symm.trans
-    (CycleQ2CartierCommonCover.signedPole_change_charts t reg ht V hV i j W hi hj _ _
-      ((curveLE t hi).trans (withinTest t V hV i)) ((curveLE t hj).trans (withinTest t V hV j)))
-  change graphResidue t reg ht V hV i j W hi hj = app (curveResidue t reg) W
-    (coordinateEdge t ht V hV i j W hi hj + endpointOn t ht V hV i W hi - endpointOn t ht V hV j W hj) at e
-  rw [e, evaluatedProjective_eq, ← restrictGauge, ← restrictGauge, ← restrictEndpoint, ← restrictEndpoint]
-  exact CycleQ2SignedResidueCech.signed_sum (curveToSurface t).base (curveForms t) (residueComplex t).X₃
-    (curveResidue t reg) closedOpen (vertexGauge t ht V hV) (vertexEndpoint t ht V hV) i j W hi hj _
+  rw [CycleQ2CartierCommonCover.graphResidue_native]
+  exact evaluated_native_sum t ht V hV reg i j W hi hj
 
 private theorem projective_diagonal (a b : Vertex) (hab : a = b) {U : (Curve t).Opens}
     (h : U ≤ evalOpen t V hV (patch a ⊓ patch b)) :
@@ -276,107 +146,14 @@ theorem exists_affine_vertex_difference :
   exact hne ((graphResidue_same_moving_chart t ht V hV reg i j hm _ hi hj).trans (sub_eq_zero.mpr he)).symm
 
 section AffineNumerator
-
-open Opposite
-open CycleQ2CanonicalResidueSheaf (CanonicalForms)
-open CycleQ2ProjectiveColumnFaces (pivot)
-open CycleQ2LiteralMovingResidueFaces (OneForms frameEquation poleNumerator)
-open CycleQ2LiteralMovingResiduePole (poleMap)
-open CycleQ2CartierContractedEdges (withinPivot canonicalNumerator)
-open CycleQ2LiteralMovingResidueCurve (pullbackForms pullbackForms_curveResidue)
-
-local instance (W : Surface.Opens) : Module Γ(Surface,W) (CanonicalForms.val.obj (op W)) :=
-  (CanonicalForms.val.obj (op W)).isModule
-
-variable (α : Fin 3 → Index) {O : firstOrderSurface.Opens} (hO : IsAffineOpen O)
-    (h : O ≤ overlap (fun l => (α l).1))
-private abbrev fiberOpen (O : firstOrderSurface.Opens) : Surface.Opens := signedInclusion ⁻¹ᵁ O
-private abbrev movingCharts (l : Fin 3) := (α l).1
-variable (f : FrameData (fiberOpen O)) (a k : Fin 3)
-    (ha : (fiberOpen O) ≤ closedOpen (α a)) (hk : (fiberOpen O) ≤ closedOpen (α k))
-
-/-- The numerator of the actual divided moving pole, expressed in the native frame. -/
-def nativeNumerator : CanonicalForms.val.obj (op (fiberOpen O)) :=
-  (↑(CycleQ2CartierCommonCover.movingUnit t reg (hO.preimage signedInclusion) f (pivot (movingCharts α k))
-    (withinPivot (movingCharts α) (signedInclusion.preimage_mono h) k))⁻¹ : Γ(Surface,fiberOpen O)) •
-    canonicalNumerator (movingCharts α) hO h t a k
-
-open HodgeComputer.CechDeRham KaehlerDifferential
-open CycleQ2CartierAffineTime (signedBase nativeOne nativeRealize)
-open CycleQ2CartierContractedEdges (affineEquation affineEdge affineNumerator)
+open HodgeComputer.CechDeRham
+open CycleQ2CartierAffineTime (signedBase nativeOne)
+open CycleQ2CartierContractedEdges (affineEdge)
+open CycleQ2LiteralMovingResidueCurve (pullbackForms)
 open CycleQ2ThreefoldContractionAlongMap (along)
-
-local instance (W : Surface.Opens) : Module (Sec signedBase W) (CanonicalForms.val.obj (op W)) :=
-  (CanonicalForms.val.obj (op W)).isModule
-
-/-- The local Cartan formula yields the residue of the actual pole. The
-regular error is divided by the native Cartier equation after the frame
-change, including the logarithmic derivative of its unit. -/
-theorem poleOn_residue_of_lift (b : deRhamSec signedBase (fiberOpen O) 1)
-    (z : deRhamSec signedBase (fiberOpen O) 2)
-    (hb : let g := CycleQ2CartierAffineTime.reduction O (affineEquation (movingCharts α) h t k)
-      affineNumerator (movingCharts α) hO h t a k - g • z =
-        -(deRhamWedge ℂ _ 1 1 (CycleQ2ColumnCartierFaces.embedOne (D ℂ _ g)) b)) :
-    app (residueComplex t).g (fiberOpen O) (poleOn (movingCharts α) hO h t reg f a k) =
-      -app (curveResidue t reg) (fiberOpen O) (app (pullbackForms t) (fiberOpen O) (nativeOne _ b)) := by
-  let W := fiberOpen O
-  let U := CycleQ2CartierCommonCover.movingUnit t reg (hO.preimage signedInclusion) f (pivot (movingCharts α k))
-    (withinPivot (movingCharts α) (signedInclusion.preimage_mono h) k)
-  have he : CycleQ2CartierAffineTime.reduction O (affineEquation (movingCharts α) h t k) =
-      (U : Γ(Surface,W)) * frameEquation t f := by
-    rw [affineEquation, CycleQ2CartierAffineTime.reduce_res]
-    exact (CycleQ2CartierContractedEdges.reduced_equation (movingCharts α) (signedInclusion.preimage_mono h) t k).trans
-      (CycleQ2CartierCommonCover.movingUnit_eq t reg (hO.preimage signedInclusion) f _ _)
-  let g := CycleQ2CartierAffineTime.reduction O (affineEquation (movingCharts α) h t k)
-  let n := affineNumerator (movingCharts α) hO h t a k
-  let L := nativeRealize W
-  have hr : L n - g • L z = -CycleQ2GeometricExteriorSheaf.wedgeSection Surface.sheaf
-      CycleQ2LiteralNativeDifferentialSections.DifferentialSheaf.val 2 W
-      ![CycleQ2LiteralMovingResidueFaces.equationDifferential W g, nativeOne W b] := by
-    refine (congrArg (fun y => L n - y) (L.map_smulₛₗ g z).symm).trans ?_
-    refine (map_sub L n (g • z)).symm.trans ?_
-    exact (congrArg L hb).trans ((map_neg L _).trans
-      (congrArg Neg.neg (CycleQ2CartierAffineTime.nativeRealize_equationWedge W g b)))
-  rw [show g = _ from he] at hr
-  have hu := CycleQ2LiteralMovingResidueFaces.unit_numerator t f U (nativeOne W b)
-  have hz := CycleQ2LiteralMovingResidueFaces.regular_part_in_frame U (frameEquation t f) _ _ _ _ _ hr hu
-  let P := (app (residueComplex t).g W).comp (poleMap t reg f)
-  have hzero : P (nativeNumerator t reg α hO h f a k + poleNumerator t f (nativeOne W b)) = 0 :=
-    (CycleQ2LiteralMovingResidueAdjunction.numerator_residue_zero_iff t reg f _).mpr ⟨_, hz⟩
-  rw [P.map_add, add_eq_zero_iff_eq_neg] at hzero
-  have adj := CycleQ2LiteralMovingResidueGluing.surfaceResidue_app t reg f (nativeOne W b)
-  rw [← pullbackForms_curveResidue t reg] at adj
-  exact hzero.trans (congrArg Neg.neg adj.symm)
-
-/-- Existence of a surface lift for the divided pole on an affine overlap.
-Smoothness of the first-order curve provides a tangent for all edges on this open. -/
-theorem poleOn_has_surface_lift :
-    ∃ b : deRhamSec signedBase (fiberOpen O) 1,
-      app (residueComplex t).g (fiberOpen O) (poleOn (movingCharts α) hO h t reg f a k) =
-        -app (curveResidue t reg) (fiberOpen O) (app (pullbackForms t) (fiberOpen O) (nativeOne _ b)) := by
-  obtain ⟨_, _, lifts⟩ := CycleQ2CartierCurvePoleLift.affine_residue_lifts t O ht hO
-  obtain ⟨b, z, _, hz⟩ := lifts (movingCharts α) h a k
-  exact ⟨b, poleOn_residue_of_lift t reg α hO h f a k b z hz⟩
-
-/-- On every framed affine overlap, the actual moving residue is the
-negative adjunction image of a surface lift. Its curve coefficient is
-computed by the normalized velocity of the original first-order curve. -/
-theorem poleOn_curve_coefficient :
-    let p := nativeChart (α a)
-    let w := CycleQ2CartierCurveVelocity.covector t O ht p (CycleQ2CartierCurveVelocity.on_coordinate t O (α a) ha)
-    let π := CycleQ2CartierContractedEdges.toCurve t (fiberOpen O)
-    ∃ b : deRhamSec signedBase (fiberOpen O) 1,
-      CycleQ2ExteriorSectionNaturality.exteriorDifferentialMap π 1 b =
-        along 1 (π.comp (CycleQ2CartierAffineTime.reduction O)) w (affineEdge (movingCharts α) h a k) ∧
-      app (residueComplex t).g (fiberOpen O) (poleOn (movingCharts α) hO h t reg f a k) =
-        -app (curveResidue t reg) (fiberOpen O) (app (pullbackForms t) (fiberOpen O) (nativeOne _ b)) := by
-  let hp := CycleQ2CartierCurveVelocity.on_coordinate t O (α a) ha
-  let p := nativeChart (α a)
-  let w := CycleQ2CartierCurveVelocity.covector t O ht p hp
-  obtain ⟨b, z, hb, hz⟩ := CycleQ2CartierContractedEdges.affineNumerator_residue_lift
-    (movingCharts α) hO h t a k w (CycleQ2CartierCurveVelocity.unit_time t O ht p hp)
-    (CycleQ2CartierCurveVelocity.tangent t O ht p hp (movingCharts α) hO h k)
-  exact ⟨b, hb, poleOn_residue_of_lift t reg α hO h f a k b z hz⟩
+variable (α : Fin 3 → Index) {O : firstOrderSurface.Opens} (hO : IsAffineOpen O)
+    (h : O ≤ overlap (fun l => (α l).1)) (f : FrameData (fiberOpen O)) (a k : Fin 3)
+    (ha : fiberOpen O ≤ closedOpen (α a)) (hk : fiberOpen O ≤ closedOpen (α k))
 
 /-- The affine Cartan coefficient of the moving edge is the very one-form
 obtained by evaluating its marked projective representative on the curve. -/
@@ -425,10 +202,6 @@ theorem poleOn_add_graph :
   exact evaluatedProjective_add_graph t ht V hV reg _ _ _ ha hk
 
 end AffineNumerator
-
-/-- The moving residue on the full overlaps of the common cover. -/
-def movingResidue : One (residueComplex t).X₃ closedOpen := fun i j =>
-  -app (curveResidue t reg) _ (evaluatedProjective t ht V hV i j _ inf_le_left inf_le_right)
 
 theorem movingResidue_on_affine (α : Fin 3 → Index) {O : firstOrderSurface.Opens} (hO : IsAffineOpen O)
     (h : O ≤ overlap (fun l => (α l).1)) (f : FrameData (signedInclusion ⁻¹ᵁ O)) (a k : Fin 3)
