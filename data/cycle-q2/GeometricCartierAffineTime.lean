@@ -132,7 +132,9 @@ theorem nativeRealize_equationWedge (W : Surface.Opens) (g : Sec signedBase W)
     rw [exteriorPower.oneEquiv_ιMulti]
     rfl
   conv_lhs => rw [hb, CycleQ2ColumnCartierContraction.prepend_one]
-  rw [nativeRealize, exteriorSectionLift_wedge]
+  let c := CycleQ2GeometricSurfaceCoefficients.projectiveGlobalCoefficient 57 1
+  refine (exteriorSectionLift_wedge Surface.sheaf c _ (universalDifferential Surface.sheaf c) W
+    (RingHom.id (Sec signedBase W)) (closed_coeff W) 2 ![D ℂ _ g, q]).trans ?_
   apply congrArg (CycleQ2GeometricExteriorSheaf.wedgeSection Surface.sheaf _ 2 W)
   funext j
   fin_cases j
