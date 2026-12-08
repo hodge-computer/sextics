@@ -8,7 +8,7 @@ noncomputable section
 namespace CycleQ2CartierCurveEvaluation
 
 open CategoryTheory Opposite AlgebraicGeometry HodgeComputer.CechDeRham KaehlerDifferential
-open CycleQ2CartierAffineTime (signedBase nativeOne reduction)
+open CycleQ2CartierAffineTime (signedBase nativeOne)
 open CycleQ2CartierContractedEdges (toCurve curveBase toCurve_eq_app)
 open CycleQ2CartierMarkedSurfaceFiber (signedInclusion)
 open CycleQ2CartierCurveVelocity (germOpen closedOpenOnCurve coefficient covector)
@@ -17,24 +17,21 @@ open CycleQ2FirstOrderCurve (firstOrderCurve firstOrderCurveToSurface)
 open CycleQ2FirstOrderCurveCharts (firstOrderCurveCoordinateOpen)
 open CycleQ2FirstOrderCurveSeedFiber (seedCurveToFirstOrderCurve)
 open CycleQ2ProjectiveCartierSpecialization (markedBase)
-open CycleQ2LiteralNativeDifferentialSections (Surface DifferentialSheaf globalCoefficient)
+open CycleQ2LiteralNativeDifferentialSections (Surface globalCoefficient)
 open CycleQ2LiteralMovingResidueAdjunction.AffineFrame (Curve curveCoefficient)
-open CycleQ2LiteralMovingResidueCurve (curveForms curveDifferentials pullbackForms)
+open CycleQ2LiteralMovingResidueCurve (curveDifferentials pullbackForms)
 open CycleQ2LiteralAbelJacobiEvaluationGerm (germCoefficient germTwoForms germStructure)
-open CycleQ2LiteralAbelJacobiEvaluationGlobal (germEvaluation germEvaluation_on onChart)
+open CycleQ2LiteralAbelJacobiEvaluationGlobal (germEvaluation germEvaluation_on)
 open CycleQ2LiteralAbelJacobiEvaluationWedge (exactWedge)
 open CycleQ2LiteralAbelJacobiEvaluationFormula (evaluation_exact)
 open CycleQ2LiteralAbelJacobiQPullback (onSections)
-open CycleQ2GeometricSheafKaehlerMap (sectionLift sectionLift_D)
-open CycleQ2GeometricDifferentialSheaf (universalDifferential coefficientOn)
+open CycleQ2GeometricSheafKaehlerMap (sectionLift_D)
+open CycleQ2GeometricDifferentialSheaf (differentialSheaf universalDifferential coefficientOn)
 open CycleQ2GeometricExteriorSheaf (wedgeSection)
-open CycleQ2GeometricAffineOverlap (differentialMap differentialMap_smul differentialMap_D)
 open CycleQ2ExteriorSectionNaturality (sectionLiftSemilinear exteriorSectionLift exteriorSectionLift_wedge exteriorDifferentialMap)
-open CycleQ2GeometricSchemeDifferentialMap (schemeDifferentialMap schemeDifferentialMap_D)
-open CycleQ2ThreefoldContractionAlongMap (along along_exact_pair one_map)
+open CycleQ2ThreefoldContractionAlongMap (along one_map)
 open CycleQ2SeedSectionSheafCurveBinding (curveToSurface)
 open CycleQ2CechTwoToDerived (app)
-open CycleQ2GeometricSheafLocalIso (res)
 open CycleQ2RelativeColumn (nativeTwoRealization)
 
 variable (t : Fin 3 → ℂ)
@@ -76,7 +73,7 @@ in the original curve differential sheaf. -/
 theorem pull_nativeOne (W : Surface.Opens) (b : deRhamSec signedBase W 1) :
     app (pullbackForms t) W (nativeOne W b) =
       curveLift t W (exteriorPower.oneEquiv _ _ (exteriorDifferentialMap (toCurve t W) 1 b)) := by
-  rw [one_map]
+  rw [one_map (toCurve t W) b]
   let j := curveToSurface t
   let q := (exteriorPower.oneEquiv (Sec signedBase W) _) b
   let c := curveCoefficient t
@@ -103,33 +100,20 @@ private abbrev v := covector t O ht p hp
 
 private def liftOnGerm : deRhamSec markedBase O 2 →ₛₗ[(CycleQ2CartierCurveVelocity.toGerm t O).toRingHom]
     (germTwoForms t).val.obj (op (Z t O)) :=
-  exteriorSectionLift (firstOrderCurve t).sheaf (germCoefficient t) (CycleQ2GeometricDifferentialSheaf.differentialSheaf (firstOrderCurve t).sheaf (germCoefficient t))
+  exteriorSectionLift (firstOrderCurve t).sheaf (germCoefficient t) (differentialSheaf (firstOrderCurve t).sheaf (germCoefficient t))
     (universalDifferential _ _) (Z t O) (CycleQ2CartierCurveVelocity.toGerm t O).toRingHom
     ((CycleQ2CartierCurveVelocity.toGerm t O).commutes) 2
 
 private theorem realize_pull (ω : deRhamSec markedBase O 2) :
     nativeTwoRealization (germStructure t) (Z t O) (deRhamMap (thickPull t O) 2 ω) = liftOnGerm t O ω := by
-  rw [CycleQ2CechThreeForms.map_forms]
-  exact CycleQ2ExteriorSectionNaturality.exteriorSectionLift_differentialMap _ _ _ _ _ _ _ _ _
+  refine (congrArg (nativeTwoRealization (germStructure t) (Z t O))
+    (CycleQ2CechThreeForms.map_forms (thickPull t O) 2 ω)).trans ?_
+  exact CycleQ2ChartExteriorBinding.exteriorSectionLift_differentialMap _ _ _ _ _ _ _ _ _
     (thickPull t O) (fun x => congrArg (fun k : Γ(firstOrderSurface,O) ⟶ Γ(firstOrderCurve t,Z t O) => k.hom x)
       (firstOrderCurveToSurface t).appLE_eq_app) 2 ω
 
 private abbrev evaluateGerm := onSections (seedCurveToFirstOrderCurve t) (germEvaluation t ht) (Z t O)
 private abbrev restrictSeed := (curveDifferentials t).val.restrictₛₗ (homOfLE (CycleQ2CartierCurveVelocity.closed_square t O).le).op
-
-private def evaluateLine : deRhamSec markedBase O 2 →ₛₗ[(ψ t O).toRingHom]
-    (curveDifferentials t).val.obj (op (D₀ t O)) where
-  toFun x := restrictSeed t O (evaluateGerm t O ht (liftOnGerm t O x))
-  map_add' _ _ := by rw [map_add, map_add, map_add]
-  map_smul' r x := by
-    let u := liftOnGerm t O x
-    let E := evaluateGerm t O ht
-    let L := restrictSeed t O
-    let q := CycleQ2CartierCurveVelocity.toGerm t O
-    refine (congrArg (fun z => L (E z)) ((liftOnGerm t O).map_smulₛₗ r x)).trans ?_
-    refine (congrArg L (E.map_smulₛₗ (q r) u)).trans ?_
-    refine (L.map_smulₛₗ ((seedCurveToFirstOrderCurve t).app _ (q r)) (E u)).trans ?_
-    exact congrArg (fun c : Γ(Curve t,D₀ t O) => c • L (E u)) (CycleQ2CartierCurveVelocity.section_square t O r)
 
 /-- The global germ evaluation, restricted to the actual closed-curve open,
 agrees with Cartan insertion in the section rings on every input two-form. -/
@@ -139,40 +123,41 @@ theorem evaluate_form (ω : deRhamSec markedBase O 2) :
       curveLift t (W O) (exteriorPower.oneEquiv _ _ (along 1 (ψ t O) (v t O ht p hp) ω)) := by
   rw [realize_pull]
   let R := Sec markedBase O
-  refine CycleQ2ThreefoldContractionAlongMap.along_one_characterization (ψ t O) (v t O ht p hp)
-    (evaluateLine t O ht) (curveLift t (W O)) ?_ ω
-  intro x y
   let q := CycleQ2CartierCurveVelocity.toGerm t O
-  let a : Fin 2 → Γ(firstOrderCurve t,Z t O) := ![q x, q y]
-  have hL : liftOnGerm t O (exteriorPower.ιMulti R 2 ![D ℂ R x,D ℂ R y]) =
-      exactWedge _ (germCoefficient t) (Z t O) a := by
-    refine (exteriorSectionLift_wedge (firstOrderCurve t).sheaf (germCoefficient t)
-      (CycleQ2GeometricDifferentialSheaf.differentialSheaf (firstOrderCurve t).sheaf (germCoefficient t))
-      (universalDifferential _ _) (Z t O) q.toRingHom q.commutes 2 ![D ℂ R x, D ℂ R y]).trans ?_
-    apply congrArg (wedgeSection _ _ 2 _)
-    funext i
-    fin_cases i <;> exact sectionLift_D _ _ _ _ _ _ _ _
-  change restrictSeed t O (evaluateGerm t O ht (liftOnGerm t O _)) = _
-  rw [hL]
-  change restrictSeed t O ((germEvaluation t ht).val.app _ _) = _
-  rw [germEvaluation_on t ht p _ hp, onChart, evaluation_exact]
+  let vel := CycleQ2CartierCurveVelocity.velocity t O ht p hp
   let δ := universalDifferential (Curve t).sheaf (curveCoefficient t)
-  have hd (z : R) :
-      restrictSeed t O (δ.d (X := op ((seedCurveToFirstOrderCurve t) ⁻¹ᵁ Z t O))
-        ((seedCurveToFirstOrderCurve t).app _ (q z))) = curveLift t (W O) (D ℂ _ (ψ t O z)) := by
+  let d (z : R) := δ.d (X := op ((seedCurveToFirstOrderCurve t) ⁻¹ᵁ Z t O))
+    ((seedCurveToFirstOrderCurve t).app _ (q z))
+  refine CycleQ2ThreefoldContractionAlongMap.along_one_on_subopen
+    (R := R) (S := Sec (curveBase t) (D₀ t O))
+    (B := Γ(firstOrderCurve t,Z t O)) (C := Γ(Curve t,(seedCurveToFirstOrderCurve t) ⁻¹ᵁ Z t O))
+    (M := (germTwoForms t).val.obj (op (Z t O)))
+    (N := (curveDifferentials t).val.obj (op ((seedCurveToFirstOrderCurve t) ⁻¹ᵁ Z t O)))
+    (P := (curveDifferentials t).val.obj (op (D₀ t O)))
+    (q := q.toRingHom) (π := ((seedCurveToFirstOrderCurve t).app (Z t O)).hom)
+    (r := CycleQ2CartierCurveVelocity.toClosed t O)
+    (ψ t O) (v t O ht p hp) (liftOnGerm t O) (evaluateGerm t O ht) (restrictSeed t O) (curveLift t (W O))
+    (CycleQ2CartierCurveVelocity.section_square t O) (fun x => vel (q x)) d
+    (CycleQ2CartierCurveVelocity.covector_D t O ht p hp) ?_ ?_ ω
+  · intro z
     refine (δ.d_map (homOfLE (CycleQ2CartierCurveVelocity.closed_square t O).le).op
       ((seedCurveToFirstOrderCurve t).app _ (q z))).symm.trans ?_
     refine (congrArg δ.d (CycleQ2CartierCurveVelocity.section_square t O z)).trans ?_
     exact (sectionLift_D (Curve t).sheaf (curveCoefficient t) (curveDifferentials t) δ (D₀ t O)
       (RingHom.id (Sec (curveBase t) (D₀ t O))) (curve_scalar t (W O)) (ψ t O z)).symm
-  let vel := CycleQ2CartierCurveVelocity.velocity t O ht p hp
-  have oneTerm (r z : R) : restrictSeed t O (vel (q r) •
-      δ.d (X := op ((seedCurveToFirstOrderCurve t) ⁻¹ᵁ Z t O)) ((seedCurveToFirstOrderCurve t).app _ (q z))) =
-      v t O ht p hp (D ℂ R r) • curveLift t (W O) (D ℂ _ (ψ t O z)) := by
-    refine ((restrictSeed t O).map_smulₛₗ (vel (q r)) _).trans ?_
-    exact congrArg₂ (fun (c : Sec (curveBase t) (D₀ t O)) (b : (curveDifferentials t).val.obj (op (D₀ t O))) =>
-      c • b) (CycleQ2CartierCurveVelocity.covector_D t O ht p hp r).symm (hd z)
-  exact (map_sub (restrictSeed t O) _ _).trans (congrArg₂ (· - ·) (oneTerm x y) (oneTerm y x))
+  · intro x y
+    let a : Fin 2 → Γ(firstOrderCurve t,Z t O) := ![q x, q y]
+    have hL : liftOnGerm t O (exteriorPower.ιMulti R 2 ![D ℂ R x,D ℂ R y]) =
+        exactWedge _ (germCoefficient t) (Z t O) a := by
+      refine (exteriorSectionLift_wedge (firstOrderCurve t).sheaf (germCoefficient t)
+        (differentialSheaf (firstOrderCurve t).sheaf (germCoefficient t))
+        (universalDifferential _ _) (Z t O) q.toRingHom q.commutes 2 ![D ℂ R x,D ℂ R y]).trans ?_
+      apply congrArg (wedgeSection _ _ 2 _)
+      funext i
+      fin_cases i <;> exact sectionLift_D _ _ _ _ _ _ _ _
+    rw [hL]
+    exact (germEvaluation_on t ht p _ hp _).trans (evaluation_exact t p
+      (CycleQ2LiteralAbelJacobiEvaluationChart.normalizedVelocity t p ht) _ hp a)
 
 end CycleQ2CartierCurveEvaluation
 end

@@ -100,6 +100,33 @@ theorem along_one_characterization {M : Type} [AddCommGroup M] [Module S M]
   | add x y _ _ hx hy => simp only [map_add, hx, hy]
   | smul r x _ hx => rw [E.map_smulₛₗ, LinearMap.map_smulₛₗ, map_smul, map_smul, hx]
 
+/-- Evaluate a two-form in a germ and then restrict the result to a smaller
+closed open. The scalar square and the two exact one-form formulas identify
+the composite with contraction on arbitrary two-forms. -/
+theorem along_one_on_subopen {B C M N P : Type} [CommRing B] [CommRing C]
+    [AddCommGroup M] [Module B M] [AddCommGroup N] [Module C N] [AddCommGroup P] [Module S P]
+    {q : R →+* B} {π : B →+* C} {r : C →+* S}
+    (φ : R →ₐ[ℂ] S) (v : Ω[R⁄ℂ] →ₛₗ[φ.toRingHom] S)
+    (U : Forms R 2 →ₛₗ[q] M) (E : M →ₛₗ[π] N) (L : N →ₛₗ[r] P) (J : Ω[S⁄ℂ] →ₗ[S] P)
+    (hs : ∀ a, r (π (q a)) = φ a) (velocity : R → C) (d : R → N)
+    (hv : ∀ x, v (KaehlerDifferential.D ℂ R x) = r (velocity x))
+    (hd : ∀ x, L (d x) = J (KaehlerDifferential.D ℂ S (φ x)))
+    (he : ∀ x y, E (U (exteriorPower.ιMulti R 2 ![KaehlerDifferential.D ℂ R x, KaehlerDifferential.D ℂ R y])) =
+      velocity x • d y - velocity y • d x) (ω : Forms R 2) :
+    L (E (U ω)) = J (exteriorPower.oneEquiv S _ (along 1 φ v ω)) := by
+  let F : Forms R 2 →ₛₗ[φ.toRingHom] P :=
+    { toFun := fun z => L (E (U z))
+      map_add' := fun _ _ => by rw [map_add, map_add, map_add]
+      map_smul' := fun a z => by
+        rw [U.map_smulₛₗ, E.map_smulₛₗ, L.map_smulₛₗ, hs]
+        rfl }
+  have term (x y : R) : L (velocity x • d y) =
+      v (KaehlerDifferential.D ℂ R x) • J (KaehlerDifferential.D ℂ S (φ y)) :=
+    (L.map_smulₛₗ _ _).trans (congrArg₂ (fun (a : S) (z : P) => a • z) (hv x).symm (hd y))
+  refine along_one_characterization φ v F J ?_ ω
+  intro x y
+  exact (congrArg L (he x y)).trans ((map_sub L _ _).trans (congrArg₂ (· - ·) (term x y) (term y x)))
+
 theorem one_map (φ : R →ₐ[ℂ] S) (b : Forms R 1) :
     exteriorPower.oneEquiv S _ (exteriorDifferentialMap φ 1 b) =
       differentialMap φ (exteriorPower.oneEquiv R _ b) := by
