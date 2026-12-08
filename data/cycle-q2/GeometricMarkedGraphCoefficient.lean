@@ -108,10 +108,11 @@ abbrev fixedToDual := IsScalarTower.toAlgHom ℂ (Pair i k) (DualPair i k)
 /-- The edge on the incidence base relative to sextic coefficients pulls
 directly to the two-form used on the first-order ambient overlap. -/
 theorem sexticEdge_dualPair :
-    timeForms (overlapTimeScalar i k) i k (fixedToDual i k) 2 (sexticEdge i k) = testEdge i k := by
-  rw [sexticEdge_time, ← nativeEdge_restrict i k (fixedToDual i k)]
-  exact DFunLike.congr_fun (CycleQ2LiteralThreefoldPairMotion.exterior_pullTwo
-    (R := Pair i k) (S := DualPair i k)) (nativeEdge i k)
+    timeForms (overlapTimeScalar i k) i k (fixedToDual i k) 2 (sexticEdge i k) = testEdge i k :=
+  (sexticEdge_time (overlapTimeScalar i k) i k (fixedToDual i k)).trans
+    ((nativeEdge_restrict i k (fixedToDual i k)).symm.trans
+      (DFunLike.congr_fun (CycleQ2LiteralThreefoldPairMotion.exterior_pullTwo
+        (R := Pair i k) (S := DualPair i k)) (nativeEdge i k)))
 
 /-- Mixed curve coefficient obtained directly on the moving time overlap. -/
 def movingCoefficient (ht : AlgebraicIndependent ℚ t) :=
@@ -122,7 +123,18 @@ theorem movingCoefficient_eq (ht : AlgebraicIndependent ℚ t) :
     movingCoefficient t i k ht = nativeCoefficient t i k ht :=
   congrArg (curveCoefficient (velocity t i k ht)) (sexticEdge_dualPair i k)
 
+/-- The marked graph coefficient projected to ordinary curve differentials. -/
+abbrev projectedMovingCoefficient (ht : AlgebraicIndependent ℚ t) :=
+  toCurveForm (movingCoefficient t i k ht)
+
+theorem projectedMovingCoefficient_eq (ht : AlgebraicIndependent ℚ t) :
+    projectedMovingCoefficient t i k ht =
+      contractRestrict ((pairVelocity t ht i k).compAlgebraMap (FixedOverlap i k)) (nativeEdge i k) :=
+  (congrArg (toCurveForm (R := DualPair i k) (C := APair t i k)) (movingCoefficient_eq t i k ht)).trans (edge_coefficient t i k ht)
+
 end CycleQ2MarkedGysinNumerator.ProjectiveEdge
 end
 #print axioms CycleQ2MarkedGysinNumerator.ProjectiveEdge.movingCoefficient_eq
 #print axioms CycleQ2MarkedGysinNumerator.ProjectiveEdge.edge_coefficient
+
+#print axioms CycleQ2MarkedGysinNumerator.ProjectiveEdge.projectedMovingCoefficient_eq

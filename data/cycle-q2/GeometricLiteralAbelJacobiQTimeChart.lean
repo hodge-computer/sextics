@@ -48,23 +48,26 @@ variable (V : parameterScheme.Opens) (hV : seedBasePoint ∈ V) (U : (family V t
   (hi : O ≤ firstOrderCurveCoordinateOpen t i) (W : (Curve t).Opens)
   (hW : W ≤ (seedCurveToFirstOrderCurve t) ⁻¹ᵁ O) (hWU : W ≤ (seedToTime t V hV) ⁻¹ᵁ U)
 
-include hi in
-/-- Evaluate first on the projective family and restrict to seed coordinates, or pull its
-two-form to the first-order affine chart and contract there, then restrict the one-form. -/
-theorem timeEvaluation_coordinates (x : (familyTwoForms V t).val.obj (op U)) :
-    (seedFormsMap t i).val.app (op W)
-      (onSubopen (curveDifferentials t) hWU ((timeEvaluation t ht V hV).val.app (op U) x)) =
-    onSubopen (X := Spec (CommRingCat.of (A t i))) (affineDifferentialSheaf (A t i)) (withinTimeAffine t i V hV U O hO W hW)
-      ((evaluation (normalizedVelocity t i ht)).val.app (op ((thickChart V t hV i) ⁻¹ᵁ U))
-        ((toThickTwoForms V t hV i).val.app (op U) x)) := by
-  have he := alongSquare_restrict (seedCurveToFirstOrderCurve t) (germToTime t V hV)
-    (seedToTime t V hV) (seed_germ_to_time t V hV) (toGerm t V hV) (germEvaluation t ht) U O hO W hW hWU x
-  refine (congrArg ((seedFormsMap t i).val.app (op W)) he).trans ?_
-  refine (congrArg
-    ((seedFormsMap t i).val.app (op W) ∘ onSubopen (curveDifferentials t) hW)
-    (germEvaluation_on t ht i O hi
-      (onSubopen (germTwoForms t) hO ((toGerm t V hV).val.app (op U) x)))).trans ?_
-  exact localEvaluation_coordinates t i V hV U O hO hi W hW (normalizedVelocity t i ht) x
+private abbrev time_on_germ (x : (familyTwoForms V t).val.obj (op U)) :=
+  congrArg ((seedFormsMap t i).val.app (op W))
+    (alongSquare_restrict (X := Curve t) (G := firstOrderCurve t) (Y := family V t)
+      (M := familyTwoForms V t) (N := germTwoForms t) (P := curveDifferentials t) (seedCurveToFirstOrderCurve t) (germToTime t V hV)
+      (seedToTime t V hV) (seed_germ_to_time t V hV) (toGerm t V hV) (germEvaluation t ht) U O hO W hW hWU x)
+
+private abbrev chart_coordinates (y : (germTwoForms t).val.obj (op O)) :=
+  (globalEvaluation_differential_restrict t i (normalizedVelocity t i ht) (germEvaluation t ht)
+    (onChart t ht i) rfl O hi W hW y (germEvaluation_on t ht i O hi y)).trans
+      (raw_restrict t i O W hW (normalizedVelocity t i ht) y)
+
+private abbrev germ_to_affine (x : (familyTwoForms V t).val.obj (op U)) :=
+  (chart_coordinates t ht i O hi W hW (onSubopen (X := firstOrderCurve t) (germTwoForms t) hO ((toGerm t V hV).val.app (op U) x))).trans
+    (thick_restrict t i V hV U O hO W hW (normalizedVelocity t i ht) x)
+
+/-- Restrict the projective time evaluation to the original affine chart and
+contract its two-form with the normalized velocity there. -/
+abbrev timeEvaluation_coordinates (x : (familyTwoForms V t).val.obj (op U)) :=
+  (time_on_germ t ht i V hV U O hO W hW hWU x).trans
+    (germ_to_affine t ht i V hV U O hO hi W hW x)
 
 end CycleQ2LiteralAbelJacobiQTimeChart
 end

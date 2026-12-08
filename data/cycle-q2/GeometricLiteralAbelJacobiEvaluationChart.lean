@@ -125,6 +125,10 @@ private theorem coord_differentialMap :
       (differentialSheaf D.sheaf cD) (openDifferentialIso k cD cY hc).hom).symm.trans
       (openDifferentialIso_adjunct k cD cY hc))
 
+private abbrev differentialLocalMap (M : X.Modules) (f : M ⟶ (image r k).obj (differentialSheaf D.sheaf cD))
+    (U : X.Opens) (hU : r ⁻¹ᵁ U ≤ k.opensRange) :=
+  localMap r k (differentialSheaf Y.sheaf cY) M (toTarget r k _ _ (openDifferentialIso k cD cY hc) M f) U hU
+
 private theorem localMap_differential (M : X.Modules)
     (f : M ⟶ (image r k).obj (differentialSheaf D.sheaf cD))
     (U : X.Opens) (hU : r ⁻¹ᵁ U ≤ k.opensRange) (W : X.Opens) (hW : W ≤ U) (x : M.val.obj (op W)) :
@@ -147,6 +151,22 @@ private theorem localMap_differential_restrict (M : X.Modules)
   (PresheafOfModules.naturality_apply (schemeDifferentialMap k cD cY hc).val (homOfLE hz).op _).trans
     (congrArg ((differentialSheaf D.sheaf cD).val.map (homOfLE (k.preimage_mono hz)).op)
       (localMap_differential r k cD cY hc M f U hU W hW x))
+
+private theorem globalMap_differential_restrict (M : X.Modules)
+    (f : M ⟶ (image r k).obj (differentialSheaf D.sheaf cD))
+    (U : X.Opens) (hU : r ⁻¹ᵁ U ≤ k.opensRange)
+    (G : M ⟶ target r (differentialSheaf Y.sheaf cY))
+    (L : type_of% (differentialLocalMap r k cD cY hc M f U hU))
+    (e : L = differentialLocalMap r k cD cY hc M f U hU)
+    (W : X.Opens) (hW : W ≤ U) (Z : Y.Opens) (hz : Z ≤ r ⁻¹ᵁ W) (x : M.val.obj (op W))
+    (h : G.val.app (op W) x = L.val.app (op (Over.mk (homOfLE hW))) x) :
+    (schemeDifferentialMap k cD cY hc).val.app (op Z)
+      ((differentialSheaf Y.sheaf cY).val.map (homOfLE hz).op (G.val.app (op W) x)) =
+      (differentialSheaf D.sheaf cD).val.map (homOfLE (k.preimage_mono hz)).op (f.val.app (op W) x) := by
+  subst L
+  exact (congrArg (fun z => (schemeDifferentialMap k cD cY hc).val.app (op Z)
+    ((differentialSheaf Y.sheaf cY).val.map (homOfLE hz).op z)) h).trans
+      (localMap_differential_restrict r k cD cY hc M f U hU W hW Z hz x)
 
 private theorem coord_D (W : X.Opens) (a : Γ(Y, r ⁻¹ᵁ W)) :
     (coordinates r k (differentialSheaf Y.sheaf cY) (differentialSheaf D.sheaf cD)
@@ -277,6 +297,13 @@ abbrev evaluationOn_differential (v : Derivation ℂ (B t i) (A t i)) :=
 
 abbrev evaluationOn_differential_restrict (v : Derivation ℂ (B t i) (A t i)) :=
   localMap_differential_restrict (seedCurveToFirstOrderCurve t) (seedChart t i)
+    (affineCoefficient (A t i)) (curveCoefficient t) (seedChart_coefficient t i) (germTwoForms t)
+    (rawEvaluation t i v) (firstOrderCurveCoordinateOpen t i) (seedWithin t i)
+
+/-- A global evaluation agreeing with the descended affine chart map has the same
+restricted differential in seed coordinates. -/
+abbrev globalEvaluation_differential_restrict (v : Derivation ℂ (B t i) (A t i)) :=
+  globalMap_differential_restrict (X := firstOrderCurve t) (seedCurveToFirstOrderCurve t) (seedChart t i)
     (affineCoefficient (A t i)) (curveCoefficient t) (seedChart_coefficient t i) (germTwoForms t)
     (rawEvaluation t i v) (firstOrderCurveCoordinateOpen t i) (seedWithin t i)
 

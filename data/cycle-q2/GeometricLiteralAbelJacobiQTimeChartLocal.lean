@@ -63,7 +63,7 @@ abbrev withinTimeAffine :
   (withinAffine t i O W hW).trans
     ((mapToChart t i).preimage_mono ((firstOrderChartToCurve t i).preimage_mono hO))
 
-private theorem thick_restrict (v : Derivation ℂ (B t i) (A t i))
+theorem thick_restrict (v : Derivation ℂ (B t i) (A t i))
     (x : (familyTwoForms V t).val.obj (op U)) :
     onSubopen (X := Spec (CommRingCat.of (A t i))) (affineDifferentialSheaf (A t i)) (withinAffine t i O W hW)
       ((evaluation v).val.app (op ((firstOrderChartToCurve t i) ⁻¹ᵁ O))
@@ -82,7 +82,7 @@ private theorem thick_restrict (v : Derivation ℂ (B t i) (A t i))
   refine (congrArg (onSubopen p (withinAffine t i O W hW)) he).trans ?_
   exact onSubopen_trans p (withinAffine t i O W hW) ((mapToChart t i).preimage_mono hB) _
 
-private abbrev raw_restrict (v : Derivation ℂ (B t i) (A t i)) (y : (germTwoForms t).val.obj (op O)) :=
+abbrev raw_restrict (v : Derivation ℂ (B t i) (A t i)) (y : (germTwoForms t).val.obj (op O)) :=
   let p : (Spec (CommRingCat.of (A t i))).Modules := affineDifferentialSheaf (A t i)
   let hA := (seedChart t i).preimage_mono hW
   (congrArg (onSubopen p hA) (rawEvaluation_apply t i v O y)).trans
