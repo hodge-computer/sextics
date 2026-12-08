@@ -1,3 +1,4 @@
+import Proposal.GeometricMarkedCurveStructure
 import Proposal.GeometricSeedSectionCurveRows
 import Proposal.GeometricSurfaceCurveCharts
 
@@ -32,16 +33,6 @@ open CycleQ2GeometricSurfaceAdjunction CycleQ2SeedProjectiveImageCocycle
 
 attribute [local instance] CycleQ2SpecializedProjectiveCurve.nativePointSurfaceCommRing
   CycleQ2SpecializedProjectiveCurve.nativeSpecializedCurveCommRing
-
-/-- The existing specialized curve, with its existing target transported
-through the original identity-on-polynomials projective isomorphism. -/
-def curveToSurface (t : Fin 3 → ℂ) : specializedCurve seed t ⟶ Surface :=
-  specializedCurveToSurface seed t ≫ literalCartierProjectiveIso.hom
-
-instance curveToSurface_isClosedImmersion (t : Fin 3 → ℂ) :
-    IsClosedImmersion (curveToSurface t) := by
-  dsimp only [curveToSurface]
-  infer_instance
 
 def curveGradedMap (t : Fin 3 → ℂ) :
     LiteralCartierGrade →+*ᵍ specializedCurveGrade seed t :=

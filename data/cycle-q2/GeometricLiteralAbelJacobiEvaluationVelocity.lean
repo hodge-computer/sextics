@@ -1,6 +1,6 @@
 import Proposal.GeometricLiteralAbelJacobiEvaluationAffine
 import Proposal.GeometricLiteralAbelJacobiEvaluationGerm
-import Proposal.GeometricLiteralAbelJacobiEvaluationSeedForms
+import Proposal.GeometricMarkedChartDifferentials
 import Proposal.GeometricLiteralAbelJacobiEvaluationVelocityAlgebra
 import Proposal.GeometricLiteralAbelJacobiEvaluationVelocitySquare
 import Proposal.GeometricLiteralAbelJacobiEvaluationVelocityEpsilon
@@ -183,6 +183,16 @@ theorem onOpen_epsilon (hv : v (algebraMap ℂ[ε] (B t i) ε) = 1)
   exact velocityOn_epsilon t i v hv W
 
 end CycleQ2LiteralAbelJacobiEvaluationVelocity
+
+namespace CycleQ2LiteralAbelJacobiEvaluationFiberVelocity
+open AlgebraicGeometry CycleQ2FirstOrderCurve CycleQ2LiteralAbelJacobiEvaluationVelocity
+attribute [local instance] germAlgebra seedSectionAlgebra reductionOn
+variable (t : Fin 3 → ℂ) (W : (firstOrderCurve t).Opens)
+local instance sectionTower : IsScalarTower ℂ (GermRing t W) (SeedRing t W) :=
+  IsScalarTower.of_algebraMap_eq (R := ℂ) (S := GermRing t W) (A := SeedRing t W)
+    fun c => (reduction_compatible t W c).symm
+
+end CycleQ2LiteralAbelJacobiEvaluationFiberVelocity
 end
 
 #print axioms CycleQ2LiteralAbelJacobiEvaluationVelocity.onOpen_epsilon

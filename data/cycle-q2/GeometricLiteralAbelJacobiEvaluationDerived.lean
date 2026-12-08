@@ -1,3 +1,4 @@
+import Proposal.GeometricMarkedCurveForms
 import Proposal.GeometricLiteralAbelJacobiEvaluationGlobal
 import Proposal.GeometricLiteralAbelJacobiQTest
 

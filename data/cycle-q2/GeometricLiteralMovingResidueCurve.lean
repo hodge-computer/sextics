@@ -1,3 +1,4 @@
+import Proposal.GeometricMarkedCurveStructure
 import Proposal.GeometricLiteralMovingResidueAffineCurve
 import Proposal.GeometricSurfaceNormalCharts
 import Proposal.GeometricLiteralNativeChernCocycle
@@ -34,15 +35,6 @@ open CycleQ2GeometricModuleLocalIso (addSheaf)
 attribute [local instance] AffineFrame.surfaceAlgebra AffineFrame.curveAlgebra
 
 variable (t : Fin 3 → ℂ)
-
-abbrev curveDifferentials := differentialSheaf (Curve t).sheaf (curveCoefficient t)
-abbrev curveForms := addSheaf (curveDifferentials t)
-abbrev imageCurveForms := (TopCat.Sheaf.pushforward AddCommGrpCat.{0} (curveToSurface t).base).obj (curveForms t)
-
-/-- The actual pullback of complex one-forms along the moving closed immersion. -/
-def pullbackForms : differentialAddSheaf ⟶ imageCurveForms t :=
-  (SheafOfModules.toSheaf Surface.ringCatSheaf).map (schemeDifferentialMap (curveToSurface t)
-    (curveCoefficient t) globalCoefficient (fun _ c => curveMap_constants t c))
 
 theorem pullbackForms_toSheaf (W : Surface.Opens) (ω : KaehlerDifferential ℂ Γ(Surface,W)) :
     (pullbackForms t).hom.app (op W) (toSheaf Surface.sheaf globalCoefficient W ω) =

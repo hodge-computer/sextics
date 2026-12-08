@@ -1,3 +1,4 @@
+import Proposal.GeometricMarkedCurveStructure
 import Proposal.GeometricSeedSectionSheafImage
 import Proposal.GeometricSpecializedCurveCoordinateChart
 import Proposal.GeometricLiteralProjectiveBinding
@@ -30,8 +31,6 @@ open CycleQ2SeedTrace CycleQ2GeometricSurfaceAdjunction
   CycleQ2SeedSectionBalance CycleQ2SeedSectionSheafImage
   CycleQ2GeometricSurfaceDehomogenizedCharts CycleQ2SurfaceCoordinateSections
   CycleQ2RelativeConstantSection CycleQ2RelativeCurveChart
-
-abbrev seed := CycleQ2SeedConeSection.seed
 
 /-- The existing graded equivalence sends each literal homogeneous
 fraction to the fraction with the same numerator and denominator. -/

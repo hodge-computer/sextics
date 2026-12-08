@@ -1,3 +1,4 @@
+import Proposal.GeometricMarkedCurveForms
 import Proposal.GeometricLiteralMovingResidueExact
 import Proposal.GeometricLiteralMovingResidueFaces
 import Proposal.GeometricMovingConormalQuotient
@@ -229,8 +230,6 @@ open CycleQ2LiteralNativeDifferentialSections (globalCoefficient)
 abbrev equation {W : Surface.Opens} (t : Fin 3 → ℂ) (j : FrameData W) : Γ(Surface,W) :=
   sectionRows t j.chart W j.within j.pivot.1
 
-abbrev Curve (t : Fin 3 → ℂ) := CycleQ2SpecializedProjectiveCurve.specializedCurve CycleQ2SeedSectionCurveRows.seed t
-abbrev CurveRing (t : Fin 3 → ℂ) (W : Surface.Opens) := Γ(Curve t, (curveToSurface t) ⁻¹ᵁ W)
 
 theorem curveKer_eq_span {W : Surface.Opens} (t : Fin 3 → ℂ) (ht : ∀ i, ChartRegular t i)
     (j : FrameData W) :
@@ -265,18 +264,7 @@ theorem curveQuotientEquiv_mk {W : Surface.Opens} (hW : IsAffineOpen W) (t : Fin
   rw [curveQuotientEquiv, RingEquiv.trans_apply, Ideal.quotEquivOfEq_mk,
     RingHom.quotientKerEquivOfSurjective_apply_mk]
 
-local instance surfaceAlgebra (W : Surface.Opens) : Algebra ℂ Γ(Surface,W) :=
-  sectionAlgebra Surface.sheaf globalCoefficient W
-
-abbrev curveCoefficient (t : Fin 3 → ℂ) :=
-  schemeCoefficient ((curveToSurface t) ≫ CycleQ2GeometricSurfaceCoefficients.projectiveToComplex 57 1)
-
-local instance curveAlgebra (t : Fin 3 → ℂ) (W : Surface.Opens) : Algebra ℂ (CurveRing t W) :=
-  sectionAlgebra (Curve t).sheaf (curveCoefficient t) ((curveToSurface t) ⁻¹ᵁ W)
-
-theorem curveMap_constants {W : Surface.Opens} (t : Fin 3 → ℂ) (c : ℂ) :
-    (curveToSurface t).app W (algebraMap ℂ Γ(Surface,W) c) = algebraMap ℂ (CurveRing t W) c :=
-  coefficientOn_app (curveToSurface t) (CycleQ2GeometricSurfaceCoefficients.projectiveToComplex 57 1) W c
+attribute [local instance] surfaceAlgebra curveAlgebra
 
 def curveQuotientAlgEquiv {W : Surface.Opens} (hW : IsAffineOpen W) (t : Fin 3 → ℂ)
     (ht : ∀ i, ChartRegular t i) (j : FrameData W) :

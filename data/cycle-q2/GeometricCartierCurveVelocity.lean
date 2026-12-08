@@ -1,6 +1,6 @@
 import Proposal.GeometricCartierContractedEdges
 import Proposal.GeometricCartierClosedCover
-import Proposal.GeometricLiteralAbelJacobiEvaluationOverlapSections
+import Proposal.GeometricLiteralAbelJacobiEvaluationVelocity
 import Proposal.GeometricLiteralAbelJacobiEvaluationNormalized
 
 /-! Restrict the normalized velocity of the first-order curve along the moving
@@ -47,8 +47,8 @@ theorem over_germ : firstOrderCurveToSurface t ≫ markedBase = germStructure t 
 def toGerm : Sec markedBase O →ₐ[ℂ] GermRing t (germOpen t O) where
   toRingHom := ((firstOrderCurveToSurface t).app O).hom
   commutes' z := by
-    change (firstOrderCurveToSurface t).app O (coefficientOn _ (schemeCoefficient markedBase) O z) =
-      coefficientOn _ (germCoefficient t) _ z
+    change (firstOrderCurveToSurface t).app O (coefficientOn firstOrderSurface.sheaf (schemeCoefficient markedBase) O z) =
+      coefficientOn (firstOrderCurve t).sheaf (germCoefficient t) (germOpen t O) z
     rw [coefficientOn_app, over_germ t]
 
 def toClosed : SeedRing t (germOpen t O) →+* targetRing t O :=
@@ -100,5 +100,23 @@ theorem tangent (α : Fin 3 → Fin CycleQ2ProjectiveColumnFaces.N) (hO : IsAffi
   change toClosed t O (velocity t O ht p hp ((firstOrderCurveToSurface t).app O _)) = 0
   rw [affineEquation_on_curve α hO h t k, map_zero, map_zero]
 
+/-- The contraction of the actual moving numerator has a surface lift with
+the specified curve coefficient for the normalized velocity of this chart. -/
+theorem affine_residue_coefficient (α : Fin 3 → Fin CycleQ2ProjectiveColumnFaces.N)
+    (hO : IsAffineOpen O) (h : O ≤ CycleQ2CartierFaceEvaluation.overlap α) (a k : Fin 3) :
+    ∃ (b : deRhamSec signedBase (signedInclusion ⁻¹ᵁ O) 1)
+      (z : deRhamSec signedBase (signedInclusion ⁻¹ᵁ O) 2),
+      CycleQ2ExteriorSectionNaturality.exteriorDifferentialMap (toCurve t (signedInclusion ⁻¹ᵁ O)) 1 b =
+        CycleQ2ThreefoldContractionAlongMap.along 1 (coefficient t O) (covector t O ht p hp)
+          (CycleQ2CartierContractedEdges.affineEdge α h a k) ∧
+      CycleQ2CartierContractedEdges.affineNumerator α hO h t a k -
+        reduction O (affineEquation α h t k) • z =
+          -(deRhamWedge ℂ _ 1 1 (CycleQ2ColumnCartierFaces.embedOne
+            (D ℂ _ (reduction O (affineEquation α h t k)))) b) :=
+  CycleQ2CartierContractedEdges.affineNumerator_residue_lift α hO h t a k (covector t O ht p hp)
+    (unit_time t O ht p hp) (tangent t O ht p hp α hO h k)
+
 end CycleQ2CartierCurveVelocity
 end
+
+#print axioms CycleQ2CartierCurveVelocity.affine_residue_coefficient

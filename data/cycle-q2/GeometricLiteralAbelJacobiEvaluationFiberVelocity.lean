@@ -31,9 +31,7 @@ attribute [local instance] CycleQ2LiteralAbelJacobiEvaluationVelocity.germAlgebr
 
 variable (t : Fin 3 → ℂ) (W : (firstOrderCurve t).Opens)
 
-local instance sectionTower : IsScalarTower ℂ (GermRing t W) (SeedRing t W) :=
-  IsScalarTower.of_algebraMap_eq (R := ℂ) (S := GermRing t W) (A := SeedRing t W)
-    fun c => (reduction_compatible t W c).symm
+attribute [local instance] sectionTower
 
 private theorem seedAlgebra_eq : targetComplexAlgebra t W = seedSectionAlgebra t W := by
   apply Algebra.algebra_ext
