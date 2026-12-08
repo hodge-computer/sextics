@@ -4,7 +4,6 @@ import Proposal.GeometricMarkedPivotComparison
 /-! Comparison of marked lifts on the gradient opens.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md. -/
 noncomputable section
-noncomputable section
 namespace CycleQ2MarkedHomogeneousLifts
 open MvPolynomial CycleQ2MarkedNormalRegularity CycleQ2GeometricIncidenceProj CycleQ2LiteralAbelJacobiEquations
 open CycleQ2LiteralAbelJacobiContraction CycleQ2LiteralThreefoldKodairaSpencer CycleQ2IncidenceDehomogenizedChart

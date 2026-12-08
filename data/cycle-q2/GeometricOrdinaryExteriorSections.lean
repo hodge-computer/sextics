@@ -1,4 +1,5 @@
-import Proposal.GeometricAffineExactCotangentFrames
+import Proposal.GeometricSurfaceResidueOverlap
+import Proposal.GeometricSheafKaehlerMap
 
 /-!
 # Ordinary exterior forms in the actual differential sheaf

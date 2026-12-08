@@ -1,4 +1,5 @@
 import Proposal.GeometricOrdinaryExteriorSections
+import Proposal.GeometricAffineExactCotangentFrames
 import Proposal.GeometricLiteralThreefoldGradientAtlas
 import Mathlib.Topology.Sheaves.SheafCondition.Sites
 
