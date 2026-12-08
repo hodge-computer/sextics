@@ -1,3 +1,4 @@
+import Proposal.GeometricMarkedProjectiveInclusion
 import Proposal.GeometricRelativeCoefficientQuotient
 import Proposal.GeometricGenericTimeColumn
 import Proposal.GeometricMarkedFilteredPullback
@@ -35,7 +36,6 @@ open CycleQ2LiteralIncidenceRelativeCylinder (toOriginal over_coefficients)
 open CycleQ2LiteralIncidenceNormalizedSlice (toRaw)
 open CycleQ2RelativeHodgePullback (pull differential)
 
-abbrev coefficients := sexticEval universalPoint
 variable (V : parameterScheme.Opens) (t : Fin 3 → ℂ)
 
 def projection := (toOriginal toRaw V t ≫ originalToAmbient t) ≫ (nativeIso universalPoint).inv
@@ -186,10 +186,6 @@ private abbrev evaluatedFirstOrderClass (n : Fin 33) :=
 as a representative on the full inverse image of the projective cover. -/
 theorem firstOrder_column (n : Fin 33) : type_of% (evaluatedFirstOrderClass V t hV n) :=
   evaluatedFirstOrderClass V t hV n
-
-/-- The marked threefold mapped into the projective coefficient family. -/
-def markedToProjective := fixedIso.inv ≫ pullback.snd _ universalAmbientToBase ≫
-  (nativeIso universalPoint).inv
 
 /-- The marked projection computing the relative column factors through the morphism
 used by the sheaf-cohomology pullback in the marked trace. -/

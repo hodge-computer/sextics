@@ -1,3 +1,4 @@
+import Proposal.GeometricCartierEvaluatedProjection
 import Proposal.GeometricLiteralThreefoldVertexMotion
 import Proposal.GeometricLiteralAbelJacobiQChart
 import Proposal.GeometricLiteralThreefoldSeedProjection
@@ -39,19 +40,6 @@ attribute [local instance] CycleQ2IncidenceSeedFiber.seedAlgebra
 variable (V : parameterScheme.Opens) (t : Fin 3 → ℂ) (hV : seedBasePoint ∈ V)
 
 private abbrev proj := seedToTime t V hV ≫ toThreefold V t
-
-theorem seed_chart_square (i : Fin 4) : seedChart t i ≫ proj V t hV =
-    Spec.map (CommRingCat.ofHom (toCurve t i).toRingHom) ≫ chartInclusion i := by
-  simpa only [seedChart, proj, seedToTime, closedChart, toThreefold, Category.assoc] using
-    closedChart_toSmoothThreefold V t hV i
-
-theorem seed_chart_within (i : Fin 4) : specializedCoordinatePatch seed t i ≤ proj V t hV ⁻¹ᵁ fixedOpen i := by
-  rw [← seedChart_opensRange t i]
-  intro x hx
-  obtain ⟨z,rfl⟩ := hx
-  change (seedChart t i ≫ proj V t hV) z ∈ fixedOpen i
-  rw [seed_chart_square]
-  exact ((fixedChart i).hom (Spec.map (CommRingCat.ofHom (toCurve t i).toRingHom) z)).property
 
 /-- The values of the original ambient functions on every native curve subopen
 are the functions pulled back along the actual cylinder projection. -/

@@ -28,6 +28,9 @@ open CycleQ2ProjectiveColumnFaces (N grad)
 open CycleQ2GenericDoublePoleAtlas (indices)
 open CycleQ2IncidenceChartDerivatives (chartIndex)
 
+/-- The native coordinate chart of a vertex of the common cover. -/
+abbrev nativeChart (i : CycleQ2CartierCommonCover.Index) : Fin 4 := i.2.1.2.succ
+
 private def gradientCoordinate : Fin 4 → Option (Fin 3) := Fin.lastCases none some
 
 private theorem gradientCoordinate_index (i j : Fin 4) :

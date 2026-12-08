@@ -1,6 +1,8 @@
 import Proposal.GeometricCartierCurveVelocity
+import Proposal.GeometricMarkedProjectiveInclusion
 import Proposal.GeometricLiteralAbelJacobiEvaluationFiber
 import Proposal.GeometricLiteralAbelJacobiQPullback
+import Proposal.GeometricLiteralAbelJacobiQChart
 
 /-! Both time evaluation and the moving Cartier edge use the same projection
 from the first-order curve to the projective coefficient family.
@@ -22,8 +24,7 @@ open CycleQ2LiteralIncidenceCylinderMap (universalAmbientToBase universalPoint t
 open CycleQ2GeometricHodgeThreefoldIncidence (nativeIso)
 
 /-- The fixed threefold included in the original projective family. -/
-def fromFixed :=
-  fixedIso.inv ≫ pullback.snd seedSextic universalAmbientToBase ≫ (nativeIso universalPoint).inv
+abbrev fromFixed := CycleQ2RelativeColumn.markedToProjective
 
 private theorem projection_from_time (t : Fin 3 → ℂ) :
     (CycleQ2LiteralIncidenceTimeFamily.firstOrderIso t).hom ≫ pullback.snd _ _ ≫ toFixedThreefold t ≫
@@ -46,10 +47,52 @@ theorem projection_eq_evaluated (t : Fin 3 → ℂ) (V : parameterScheme.Opens) 
     firstOrderCurveToSurface t ≫ firstOrderSurfaceToSurface ≫ ambient =
       (germToTime t V hV ≫ toThreefold V t) ≫ fromFixed := by
   symm
-  simp only [germToTime, toThreefold, fromFixed, Category.assoc, Iso.hom_inv_id_assoc]
+  simp only [germToTime, toThreefold, fromFixed, CycleQ2RelativeColumn.markedToProjective, Category.assoc, Iso.hom_inv_id_assoc]
   exact (CycleQ2LiteralAbelJacobiTimeProjection.firstOrder_to_q_assoc V t hV
     (pullback.snd seedSextic universalAmbientToBase ≫ (nativeIso universalPoint).inv)).trans (projection_from_time t)
 
 end CycleQ2CartierGermEdge
 end
 #print axioms CycleQ2CartierGermEdge.projection_eq_evaluated
+
+noncomputable section
+namespace CycleQ2LiteralThreefoldVertexPoint
+open CategoryTheory AlgebraicGeometry
+open CycleQ2LiteralAbelJacobiEvaluationFiber (seedChart seedToTime seedChart_opensRange)
+open CycleQ2LiteralAbelJacobiQPullback (toThreefold)
+open CycleQ2LiteralAbelJacobiQChart (closedChart_toSmoothThreefold)
+open CycleQ2LiteralAbelJacobiTimeCharts (closedChart)
+open CycleQ2LiteralAbelJacobiContraction (toCurve)
+open CycleQ2LiteralAmbientCharts (fixedOpen fixedChart chartInclusion)
+open CycleQ2SpecializedCurveCoordinateChart (specializedCoordinatePatch)
+open CycleQ2IncidenceEtaleParameter CycleQ2IncidenceSeedFiberCover
+open CycleQ2SeedSectionCurveRows (seed)
+variable (V : parameterScheme.Opens) (t : Fin 3 → ℂ) (hV : seedBasePoint ∈ V)
+private abbrev proj := seedToTime t V hV ≫ toThreefold V t
+
+theorem seed_chart_square (i : Fin 4) : seedChart t i ≫ proj V t hV =
+    Spec.map (CommRingCat.ofHom (toCurve t i).toRingHom) ≫ chartInclusion i := by
+  simpa only [seedChart, proj, seedToTime, closedChart, toThreefold, Category.assoc] using
+    closedChart_toSmoothThreefold V t hV i
+
+private theorem range_within {X Y Z : Scheme} (j : Z ⟶ X) [IsOpenImmersion j]
+    (f : X ⟶ Y) {U : Y.Opens} (b : Z ⟶ U.toScheme) (h : j ≫ f = b ≫ U.ι) :
+    j.opensRange ≤ f ⁻¹ᵁ U := by
+  rintro _ ⟨z,rfl⟩
+  change (j ≫ f) z ∈ U
+  rw [h]
+  exact (b z).property
+
+private theorem seed_range_within (i : Fin 4) :
+    (seedChart t i).opensRange ≤ proj V t hV ⁻¹ᵁ fixedOpen i :=
+  range_within (seedChart t i) (proj V t hV)
+    (Spec.map (CommRingCat.ofHom (toCurve t i).toRingHom) ≫ (fixedChart i).hom)
+    ((seed_chart_square V t hV i).trans (Category.assoc _ _ _).symm)
+
+theorem seed_chart_within (i : Fin 4) :
+    type_of% ((seedChart_opensRange t i).ge.trans (seed_range_within V t hV i)) :=
+  (seedChart_opensRange t i).ge.trans (seed_range_within V t hV i)
+
+end CycleQ2LiteralThreefoldVertexPoint
+end
+#print axioms CycleQ2LiteralThreefoldVertexPoint.seed_chart_within

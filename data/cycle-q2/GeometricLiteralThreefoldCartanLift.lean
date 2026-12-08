@@ -29,6 +29,8 @@ open MvPolynomial CycleQ2LiteralAbelJacobiContraction CycleQ2LiteralAbelJacobiEq
 
 open scoped DualNumber
 
+attribute [local instance] CycleQ2LiteralThreefoldCartan.dualScalarAlgebra
+
 variable {i : Fin 4} {S : Type} [CommRing S] [Algebra ℂ S] [Algebra (T i) S]
   [IsScalarTower ℂ (T i) S]
 
@@ -147,9 +149,12 @@ theorem volume_eq_liftedVolume (j : Fin 4) (h : IsUnit (fixedGradient (i := i) (
     rw [CycleQ2LiteralThreefoldDeformedVolume.gradient_fst z chartPoint hz]
     exact h
   apply (IsUnit.smul_left_cancel hg).mp
-  rw [CycleQ2LiteralThreefoldDeformedVolume.gradient_smul_volume, liftedVolume, smul_smul,
-    mul_comm (liftedGradient z j), dualCoefficient_gradient j h z hz]
-  rfl
+  rw [CycleQ2LiteralThreefoldDeformedVolume.gradient_smul_volume]
+  let ω : JetForms S 3 := exteriorPower.ιMulti S[ε] 3
+    (fun k => KaehlerDifferential.D ℂ[ε] S[ε] (z.x (coordIndex (j.succAbove k))))
+  change ((-1 : S[ε]) ^ j.val) • ω = liftedGradient z j • (dualCoefficient j h z • ω)
+  exact (congrArg (fun c : S[ε] => c • ω)
+    ((dualCoefficient_gradient j h z hz).symm.trans (mul_comm _ _))).trans (mul_smul _ _ ω)
 
 variable (j : Fin 4) (h : IsUnit (fixedGradient (i := i) (S := S) j)) (b : Module.Basis (Fin 3) S (OneForms S))
   (hb : ∀ k, b k = KaehlerDifferential.D ℂ S (chartPoint (coord i (j.succAbove k))))

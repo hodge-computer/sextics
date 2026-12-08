@@ -1,3 +1,4 @@
+import Proposal.GeometricHodgeAffineChartSections
 import Proposal.GeometricAffineExteriorLocalization
 import Proposal.GeometricFramedAffineAcyclicity
 import Proposal.GeometricSupportedClassNonvanishing
@@ -3529,42 +3530,6 @@ open CycleQ2HodgeTwistCubicFaces (faceStage faceStage_toFace)
 open CycleQ2TorusCubicTrace (Cubic)
 
 variable {R : Type} [CommRing R] (φ : CoeffRing →+* R)
-
-theorem coordinateChartSection_top (i : Fin 4) (p : ChartRing φ i) :
-    chartSection (coordinateChart φ i) (Over.mk (𝟙 (coordinateOpen φ i))) p =
-      Proj.awayToSection (grade φ) (coord φ i.castSucc) p := by
-  have h : CommRingCat.ofHom (chartSection (coordinateChart φ i)
-      (Over.mk (𝟙 (coordinateOpen φ i)))) =
-      Proj.awayToSection (grade φ) (coord φ i.castSucc) := by
-    rw [chartSection_top]
-    simp only [coordinateChart,Proj.basicOpenIsoSpec_hom,
-      Proj.basicOpenToSpec_app_top,Category.assoc,Iso.inv_hom_id_assoc,
-      Iso.inv_hom_id,Category.comp_id]
-  exact ConcreteCategory.congr_hom h p
-
-theorem affineChartSection (i : Fin 4) (W : (threefold φ).Opens)
-    (hW : W ≤ coordinateOpen φ i) (p : ChartRing φ i) :
-    chartSection (affineChart φ i) (Over.mk (homOfLE hW)) (chartEquiv φ i p) =
-      (threefold φ).presheaf.map (homOfLE hW).op
-        (Proj.awayToSection (grade φ) (coord φ i.castSucc) p) := by
-  have hc : (affineChart φ i).inv ≫ (coordinateOpen φ i).ι ≫ 𝟙 (threefold φ) =
-      Spec.map (CommRingCat.ofHom (chartEquiv φ i).toRingHom) ≫
-        (coordinateChart φ i).inv ≫ (coordinateOpen φ i).ι := by
-    change (Spec.map (CommRingCat.ofHom (chartEquiv φ i).toRingHom) ≫
-      (coordinateChart φ i).inv) ≫ (coordinateOpen φ i).ι ≫ 𝟙 _ = _
-    simp only [Category.comp_id,Category.assoc]
-  have ht : chartSection (coordinateChart φ i) (Over.mk (𝟙 (coordinateOpen φ i))) p =
-      chartSection (affineChart φ i) (Over.mk (𝟙 (coordinateOpen φ i)))
-        (chartEquiv φ i p) := by
-    simpa only [Scheme.Hom.appLE_eq_app,Scheme.Hom.id_app,ConcreteCategory.id_apply] using
-      CycleQ2ChartSectionPullback.chartSection_pullback_top
-        (𝟙 (threefold φ)) (coordinateChart φ i) (affineChart φ i)
-        (chartEquiv φ i).toRingHom (le_refl _) hc p
-  rw [coordinateChartSection_top] at ht
-  exact (chartSection_naturality (affineChart φ i)
-    (Over.homMk (homOfLE hW) : Over.mk (homOfLE hW) ⟶
-      Over.mk (𝟙 (coordinateOpen φ i))) (chartEquiv φ i p)).symm.trans
-    (congrArg ((threefold φ).presheaf.map (homOfLE hW).op) ht.symm)
 
 variable (h : IsUnit (φ vertexCoefficient))
 

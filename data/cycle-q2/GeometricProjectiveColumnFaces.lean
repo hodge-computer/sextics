@@ -91,6 +91,11 @@ def cartierClass := (cechCohomComplex base atlas 3).mkH 2 faces closed
 def equationOn (t : Fin 3 → ℂ) (i : Fin N) {W : T.Opens} (hi : W ≤ atlas i) : Sec base W :=
   CycleQ2ProjectiveCartierTransitions.equationOn incidencePoint t (pivot i) (hi.trans inf_le_right)
 
+theorem equationOn_change (t : Fin 3 → ℂ) (i j : Fin N) {W : T.Opens} (hi : W ≤ atlas i) (hj : W ≤ atlas j) :
+    equationOn t i hi = (u i j hi hj : Sec base W) * equationOn t j hj :=
+  CycleQ2ProjectiveCartierTransitions.equation_change incidencePoint incidence_minors t (pivot i) (pivot j)
+    (hi.trans inf_le_right) (hj.trans inf_le_right)
+
 def pole (t : Fin 3 → ℂ) (i j : Fin N) {W : T.Opens} (hi : W ≤ atlas i) (hj : W ≤ atlas j) :
     deRhamSec base W 3 :=
   deRhamWedge CycleQ2IncidenceTimeCurve.SexticRing (Sec base W) 1 2

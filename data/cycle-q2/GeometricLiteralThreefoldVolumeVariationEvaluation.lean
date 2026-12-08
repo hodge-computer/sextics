@@ -116,6 +116,7 @@ private def normalTaylor (i j : Fin 4) : P →ₐ[ℂ] Jet (Patch i j) where
     · exact map_add (eval i j) p r
     · change normalInverse i j * eval i j (test i) * eval i j (pderiv (coordIndex j) (p+r)) = _
       rw [map_add, map_add, mul_add]
+      rfl
   map_mul' p r := by
     apply TrivSqZeroExt.ext
     · exact map_mul (eval i j) p r
@@ -171,8 +172,10 @@ private theorem normalLift_gradient (i j : Fin 4) :
     (TrivSqZeroExt.inr 1 : Jet (Patch i j)) *
       aeval (fun a => normalTaylor i j (X a)) (pderiv (coordIndex j) (test i))).snd = _
   simp only [aeval_normalTaylor]
+  rw [TrivSqZeroExt.snd_sub, DualNumber.snd_mul]
   change _ - (0 * _ + 1 * _) = _
   rw [zero_mul, one_mul, zero_add]
+  rfl
 
 /-- The first normal residue of the actual marked numerator, with the
 omitted-coordinate sign. Pole index one has factorial normalization `1! = 1`. -/
@@ -214,8 +217,8 @@ theorem canonical_normal_difference (i j : Fin 4) :
         exteriorD2 (basis i j) (normalPrimitive i j) := by
   have h := patch_actual_volume_difference i j (canonical i (patchMap i j))
     (normalLift i j) (canonical_liesOver i _) (normalLift_liesOver i j)
-  simpa only [sub_smul, canonical_chart_variation, normalLift_volume_snd,
-    normalPrimitive] using h
+  rw [← canonical_chart_variation, ← normalLift_volume_snd]
+  exact (sub_smul _ _ (orderedVolume (basis i j))).symm.trans h
 
 end CycleQ2LiteralThreefoldVolumeVariationEvaluation
 end
