@@ -43,6 +43,15 @@ def graphResidue (i j : Index) (W : S.Opens) (hi : W ≤ closedOpen i) (hj : W �
     Sections (residueComplex t).X₃ W :=
   graphOn t reg ht V hV (original i) (original j) W (hi.trans (withinNative i)) (hj.trans (withinNative j))
 
+/-- On the marked vertex opens the original graph numerator has the native test residue. -/
+theorem graphResidue_vertex (i j : Index) (W : S.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) :
+    graphResidue t reg ht V hV i j W hi hj = app (curveResidue t reg) W
+      (edgeValue (curveForms t) (vertexOpen t) (nativeTest t V hV ht) (original i) (original j) ((curveToSurface t) ⁻¹ᵁ W)
+        (curveSub t (hi.trans (withinNative i))) (curveSub t (hj.trans (withinNative j)))) :=
+  congrArg (app (curveResidue t reg) W) (congrArg (fun c => edgeValue (curveForms t) (vertexOpen t) c
+    (original i) (original j) ((curveToSurface t) ⁻¹ᵁ W) (curveSub t (hi.trans (withinNative i)))
+      (curveSub t (hj.trans (withinNative j)))) (numerator_cochain_eq t V hV ht))
+
 /-- The edge obtained from the graph numerator, in the evaluated native test
 charts on this surface overlap. -/
 theorem graphResidue_native (i j : Index) (W : S.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) :
@@ -52,9 +61,36 @@ theorem graphResidue_native (i j : Index) (W : S.Opens) (hi : W ≤ closedOpen i
   let Z := (curveToSurface t) ⁻¹ᵁ W
   let hu := curveSub t (hi.trans (withinNative i))
   let hv := curveSub t (hj.trans (withinNative j))
-  have e := congrArg (fun c => edgeValue (curveForms t) (vertexOpen t) c (original i) (original j) Z hu hv)
-    (numerator_cochain_eq t V hV ht)
-  exact congrArg (app (curveResidue t reg) W) (e.trans (nativeTest_edge t V hV ht (original i) (original j) Z hu hv))
+  exact (graphResidue_vertex t reg ht V hV i j W hi hj).trans (congrArg (app (curveResidue t reg) W)
+    (nativeTest_edge t V hV ht (original i) (original j) Z hu hv))
+
+open CycleQ2LiteralMovingDivisorChern (pivotCover)
+open CycleQ2CartierMarkedSurfaceFiber (signedInclusion)
+open CycleQ2ProjectiveCartierSpecialization (markedAtlas)
+
+private theorem mixed_bound {M N L : Type} [SemilatticeInf L] (A : M → L) (B : N → L) (U : M × N → L)
+    (e : ∀ i, U i = A i.1 ⊓ B i.2) (i j : M × N) (W : L) (hi : W ≤ U i) (hj : W ≤ U j) : W ≤ U (i.1, j.2) :=
+  (le_inf ((hi.trans (e i).le).trans inf_le_left) ((hj.trans (e j).le).trans inf_le_right)).trans (e (i.1, j.2)).ge
+
+private theorem within_mixed (i j : Index) (W : S.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) :
+    W ≤ closedOpen (i.1, j.2) :=
+  mixed_bound (fun m => signedInclusion ⁻¹ᵁ markedAtlas m) pivotCover closedOpen
+    CycleQ2CartierCommonCover.closedOpen.eq_def i j W hi hj
+
+private theorem graph_same_native (i j : Index) (W : S.Opens) (hi : W ≤ closedOpen i)
+    (hj : W ≤ closedOpen j) (hk : W ≤ closedOpen (i.1, j.2)) :
+    graphResidue t reg ht V hV i (i.1, j.2) W hi hk = graphResidue t reg ht V hV i j W hi hj :=
+  (CycleQ2CartierCommonCover.graphResidue.eq_def t reg ht V hV i (i.1, j.2) W hi hk).trans
+    (CycleQ2CartierCommonCover.graphResidue.eq_def t reg ht V hV i j W hi hj).symm
+
+/-- Keep the native endpoints and replace the second moving chart by the first.
+The graph residue has the same value on the same open. -/
+theorem same_moving_of_graph_nonzero (h : ∃ i j W hi hj, graphResidue t reg ht V hV i j W hi hj ≠ 0) :
+    ∃ (i j : Index) (W : S.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j),
+      i.1 = j.1 ∧ graphResidue t reg ht V hV i j W hi hj ≠ 0 := by
+  obtain ⟨i, j, W, hi, hj, hn⟩ := h
+  let hk := within_mixed i j W hi hj
+  exact ⟨i, (i.1, j.2), W, hi, hk, rfl, fun hz => hn ((graph_same_native t reg ht V hV i j W hi hj hk).symm.trans hz)⟩
 
 end CycleQ2CartierCommonCover
 
