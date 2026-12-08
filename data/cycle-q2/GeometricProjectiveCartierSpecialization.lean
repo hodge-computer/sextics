@@ -45,18 +45,24 @@ theorem over_coefficients :
     (CommRingCat.hom_ext firstOrder_constant_sextic)
 
 def specialize (q : ℕ) : cechObj base atlas 3 q →+ cechObj markedBase markedAtlas 3 q :=
-  onPreimage mark over_coefficients atlas q
+  onPreimage (s := markedBase) (b := base) (f := firstOrderSurfaceToSurface)
+    mark over_coefficients atlas q
 
 theorem specialize_differential (q : ℕ) (x : cechObj base atlas 3 q) :
-    cechDiff markedBase markedAtlas 3 q (specialize q x) = specialize (q+1) (cechDiff base atlas 3 q x) :=
-  onPreimage_differential mark over_coefficients atlas q x
+    cechDiff markedBase markedAtlas 3 q (specialize q x) = specialize (q+1) (cechDiff base atlas 3 q x) := by
+  unfold specialize markedAtlas
+  exact onPreimage_differential (s := markedBase) (b := base) (f := firstOrderSurfaceToSurface)
+    mark over_coefficients atlas q x
 
 /-- The marked triple is formed from the restricted Cartier unit and restricted column edge. -/
 def markedFaces : cechObj markedBase markedAtlas 3 2 :=
-  restrictedCup mark over_coefficients atlas column u
+  restrictedCup (s := markedBase) (b := base) (f := firstOrderSurfaceToSurface)
+    mark over_coefficients atlas column u
 
-theorem specialize_faces : specialize 2 faces = markedFaces :=
-  onPreimage_faces mark over_coefficients atlas column u
+theorem specialize_faces : specialize 2 faces = markedFaces := by
+  unfold specialize markedFaces CycleQ2ProjectiveColumnFaces.faces
+  exact onPreimage_faces (s := markedBase) (b := base) (f := firstOrderSurfaceToSurface)
+    mark over_coefficients atlas column u
 
 theorem marked_closed : cechDiff markedBase markedAtlas 3 2 markedFaces = 0 := by
   rw [← specialize_faces, specialize_differential, closed, map_zero]
@@ -74,11 +80,13 @@ theorem boundaries_specialize (x : cechObj base atlas 3 2)
 /-- Specialization on the quotient by all Čech coboundaries. -/
 def specializeH : (cechCohomComplex base atlas 3).H 2 →+
     (cechCohomComplex markedBase markedAtlas 3).H 2 :=
-  onH mark over_coefficients atlas
+  onH (s := markedBase) (b := base) (f := firstOrderSurfaceToSurface) mark over_coefficients atlas
 
 set_option maxHeartbeats 1800000 in
-theorem specializeH_cartierClass : specializeH cartierClass = markedClass :=
-  onH_mk mark over_coefficients atlas faces closed markedFaces marked_closed specialize_faces
+theorem specializeH_cartierClass : specializeH cartierClass = markedClass := by
+  unfold specializeH cartierClass markedClass markedAtlas
+  exact onH_mk (s := markedBase) (b := base) (f := firstOrderSurfaceToSurface)
+    mark over_coefficients atlas faces closed markedFaces marked_closed specialize_faces
 
 end CycleQ2ProjectiveCartierSpecialization
 end
