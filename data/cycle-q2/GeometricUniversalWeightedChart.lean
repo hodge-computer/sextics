@@ -334,10 +334,11 @@ theorem exists_detecting_coefficient {f : Polynomial (Spatial A)} (hf : f.Monic)
   intro B _ φ hφ he
   apply hφ
   rw [← MvPolynomial.coeff_map, ← slot_specialize, he]
-  change MvPolynomial.coeff m (((AdjoinRoot.modByMonicHom (hf.map (MvPolynomial.map φ)))
-    (0 : AdjoinRoot (f.map (MvPolynomial.map φ)))).coeff i.val) = 0
+  change (((AdjoinRoot.modByMonicHom (hf.map (MvPolynomial.map φ)))
+    (0 : AdjoinRoot (f.map (MvPolynomial.map φ)))).coeff i.val).coeff m = 0
   rw [(AdjoinRoot.modByMonicHom (hf.map (MvPolynomial.map φ))).map_zero,
-    Polynomial.coeff_zero, MvPolynomial.coeff_zero]
+    Polynomial.coeff_zero]
+  rfl
 
 /-- In the integral cubic chart, a nonzero denominator divides a nonzero
 polynomial involving just the three independent spatial coordinates. -/
@@ -642,7 +643,8 @@ theorem spread_with_spatial_multiple {f : Pol A} [IsDomain A] [IsDomain (ChartRi
   refine ⟨?_,(hspec φ (left_ne_zero_of_mul hφ)).2⟩
   intro h
   apply right_ne_zero_of_mul hφ
-  rw [← MvPolynomial.coeff_map, h, MvPolynomial.coeff_zero]
+  rw [← MvPolynomial.coeff_map, h]
+  rfl
 
 theorem separate_spatial (q : Coords A) :
     separate (MvPolynomial.rename Fin.castSucc q) = Polynomial.C q := by

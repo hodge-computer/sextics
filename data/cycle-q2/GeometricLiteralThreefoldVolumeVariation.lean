@@ -1,5 +1,6 @@
 import Proposal.GeometricLiteralThreefoldLiftDifference
 import Proposal.GeometricLocalizedDerivations
+import Proposal.FormalNormalChartResidue
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
 /-! Infinitesimal coordinate coefficients of the canonical lift on the full fixed chart.
@@ -375,11 +376,11 @@ def gradientJet (j : I) : TrivSqZeroExt (ClosedChart F f c) (ClosedChart F f c) 
 the varying hypersurface, before passing to the marked fiber. -/
 theorem gradientJet_cofactor (j : I) :
     gradientJet F f B c j *
-      (1 + TrivSqZeroExt.inr (ψ (divergence h₀ (numerator (R := A) f B c)))) =
+      (1 + TrivSqZeroExt.inr (ψ (PrincipalVariation.divergence h₀ (numerator (R := A) f B c)))) =
     TrivSqZeroExt.inl (ψ (ι h₀ (pderiv j F))) +
       TrivSqZeroExt.inr (ψ (∑ a, (ι h₀ (pderiv j F) * chartPartial h₀ a (D (X a)) -
         chartPartial h₀ j (D (X a)) * ι h₀ (pderiv a F)))) := by
-  have hd : (∑ a, chartPartial h₀ a (D (X a))) = divergence h₀ (numerator (R := A) f B c) :=
+  have hd : (∑ a, chartPartial h₀ a (D (X a))) = PrincipalVariation.divergence h₀ (numerator (R := A) f B c) :=
     Finset.sum_congr rfl fun a _ => congrArg (chartPartial h₀ a) (liftD_coordinate F f B c a)
   have hc := gradient_variation h₀ D F (MvPolynomial.map (algebraMap ℂ A) B) (liftD_on_F F f B c) j
   rw [hd] at hc
@@ -574,6 +575,8 @@ theorem normalized_equation_velocity {K : Type} [CommRing K] [Algebra ℂ K] [Al
     (MvPolynomial.aeval y (dehomogenize (i.succAbove k) F)).snd =
       (MvPolynomial.aeval y (dehomogenize (i.succAbove k) B)).fst +
       weightCorrection (x (some k)) t * (MvPolynomial.aeval y (dehomogenize (i.succAbove k) F)).fst := by
+  letI : Algebra ℂ (DualNumber R) :=
+    ((algebraMap K (DualNumber R)).comp (algebraMap ℂ K)).toAlgebra
   let u := inverseJet (x (some k)) t
   have hu : u * linearValues i x (i.succAbove k) = 1 := by
     rw [linearValues, Fin.insertNth_apply_succAbove]

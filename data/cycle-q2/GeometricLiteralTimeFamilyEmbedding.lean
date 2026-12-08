@@ -52,20 +52,20 @@ private theorem chart_ext {D : Type} [CommRing D] {d : ℕ} {a : SexticRing y} (
     Away.mk _ ha n (Ideal.Quotient.mk (sexticIdeal y) (monomial e.val 1))
       ⟨_, isWeightedHomogeneous_monomial _ _ _ (hp (mem_support_iff.mp e.property)), rfl⟩
   have hz : Away.mk (sexticGrade u) hb n (Ideal.Quotient.mk _ p) ⟨p, hp, rfl⟩ =
-      ∑ e : p.support, scalarOnChart u b (coeff e.val p) * Away.map f a (term e) := by
+      ∑ e : p.support, scalarOnChart u b (p.coeff e.val) * Away.map f a (term e) := by
     apply HomogeneousLocalization.val_injective
     change (Away.mk (sexticGrade u) hb n (Ideal.Quotient.mk _ p) _).val =
       algebraMap (Away (sexticGrade u) b) (Localization.Away b)
-        (∑ e : p.support, scalarOnChart u b (coeff e.val p) * Away.map f a (term e))
+        (∑ e : p.support, scalarOnChart u b (p.coeff e.val) * Away.map f a (term e))
     rw [map_sum]
     have ht (e : p.support) :
         algebraMap (Away (sexticGrade u) b) (Localization.Away b)
-          (scalarOnChart u b (coeff e.val p) * Away.map f a (term e)) =
-        Localization.mk (Ideal.Quotient.mk _ (monomial e.val (coeff e.val p)))
+          (scalarOnChart u b (p.coeff e.val) * Away.map f a (term e)) =
+        Localization.mk (Ideal.Quotient.mk _ (monomial e.val (p.coeff e.val)))
           (Submonoid.pow b n) := by
       dsimp only [term]
       rw [map_mul, Away.map_mk]
-      change Localization.mk (Ideal.Quotient.mk _ (C (coeff e.val p))) 1 *
+      change Localization.mk (Ideal.Quotient.mk _ (C (p.coeff e.val))) 1 *
           Localization.mk (Ideal.Quotient.mk _ (MvPolynomial.map φ (monomial e.val 1)))
             (Submonoid.pow b n) = _
       rw [Localization.mk_mul, one_mul, ← map_mul, MvPolynomial.map_monomial, map_one,
@@ -75,7 +75,7 @@ private theorem chart_ext {D : Type} [CommRing D] {d : ℕ} {a : SexticRing y} (
     rw [← Localization.mk_sum, ← map_sum]
     congr 2
     apply congrArg (Ideal.Quotient.mk (sexticIdeal u))
-    exact p.as_sum.trans (Finset.sum_coe_sort (s := p.support) (f := fun e => monomial e (coeff e p))).symm
+    exact p.as_sum.trans (Finset.sum_coe_sort (s := p.support) (f := fun e => monomial e (p.coeff e))).symm
   apply (congrArg g hz).trans
   apply Eq.trans _ (congrArg h hz).symm
   rw [map_sum, map_sum]
