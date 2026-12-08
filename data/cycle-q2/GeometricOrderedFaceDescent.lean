@@ -167,6 +167,27 @@ theorem sheafClass_connecting [Fintype ι] {S : CategoryTheory.ShortComplex (AbS
   obtain ⟨d,hd⟩ := CycleQ2FiniteCechConnecting.exists_descent_of_lift U exactSeq cover b z h
   exact hd.trans (sheafClass_eq_descentClass S.X₁ U z hz cover d).symm
 
+omit [LinearOrder ι] in
+include hc in
+theorem neg_closed : IsTwoCocycle F U (-c) := by
+  intro i j k l W hi hj hk hl
+  have h := hc i j k l W hi hj hk hl
+  simp only [faceValue, Pi.neg_apply, map_neg] at h ⊢
+  linear_combination (norm := abel) -h
+
+/-- Reversing the sign of the ordered representative reverses its derived class. -/
+theorem sheafClass_neg [Fintype ι] (cover : iSup U = ⊤) :
+    sheafClass F U (-c) (neg_closed F U c hc) cover = -sheafClass F U c hc cover := by
+  let d := Classical.choice (raw_descent F U c hc cover)
+  have z : TwoDescent U (0 : Two F U) := sub_self c ▸ subtractDescents U d d
+  have h {a : Two F U} (ha : IsTwoCocycle F U a) (e : a = 0 - c) :
+      sheafClass F U a ha cover = -sheafClass F U c hc cover := by
+    subst a
+    rw [sheafClass_eq_descentClass _ _ _ _ cover (subtractDescents U z d), descentClass_sub,
+      descentClass_zero_of_underlying_zero U cover z rfl, zero_sub,
+      sheafClass_eq_descentClass _ _ _ _ cover d]
+  exact h _ (zero_sub c).symm
+
 end CycleQ2OrderedFaceDescent
 end
 #print axioms CycleQ2OrderedFaceDescent.sheafClass

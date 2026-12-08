@@ -57,6 +57,12 @@ private theorem triangle (i j k : Fin N) {W : T.Opens} (hi : W ≤ atlas i) (hj 
   exact eq_of_sub_eq_zero (by rw [show edge base atlas column i k hi hk - (edge base atlas column j k hj hk + edge base atlas column i j hi hj) =
     -(edge base atlas column j k hj hk + -edge base atlas column i k hi hk + edge base atlas column i j hi hj) by abel, hz, neg_zero])
 
+include column_closed in
+theorem edge_diagonal (i : Fin N) {W : T.Opens} (hi : W ≤ atlas i) :
+    edge base atlas column i i hi hi = 0 := by
+  have h := triangle base atlas column column_closed i i i hi hi hi
+  exact add_left_cancel (h.symm.trans (add_zero _).symm)
+
 variable (u : ∀ i j : Fin N, ∀ {W : T.Opens}, W ≤ atlas i → W ≤ atlas j → (Sec base W)ˣ)
   (u_comp : ∀ (i j k : Fin N) {W : T.Opens} (hi : W ≤ atlas i) (hj : W ≤ atlas j)
     (hk : W ≤ atlas k), u i j hi hj * u j k hj hk = u i k hi hk)
