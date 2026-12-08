@@ -948,7 +948,9 @@ theorem exists_lift [FormallySmooth K A] (δ : Derivation k K K) :
     rw [Subsingleton.elim y 0, map_zero]
   have hb : Function.Surjective β := KaehlerDifferential.map_surjective k K A
   obtain ⟨s, hs'⟩ := Module.projective_lifting_property β LinearMap.id hb
-  obtain ⟨r, hr⟩ := ((hs.split_tfae').out 0 1 rfl rfl).mp ⟨hi, s, hs'⟩ |>.2
+  have split : Function.Surjective β ∧ ∃ r : Ω[A⁄k] →ₗ[A] A ⊗[K] Ω[K⁄k], r ∘ₗ α = LinearMap.id :=
+    ((hs.split_tfae').out 1 2 rfl rfl).mp ⟨hi, s, hs'⟩
+  obtain ⟨r, hr⟩ := split.2
   let baseDerivation := (Algebra.linearMap K A).comp δ.liftKaehlerDifferential
   refine ⟨((baseDerivation.liftBaseChange A).comp r).compDer (D k A), ?_⟩
   intro x
@@ -2500,7 +2502,7 @@ private def threeAlt : (M (K := K) (A := A)) [⋀^Fin 3]→ₗ[A] Form K A 2 whe
         Function.update_of_ne h02, Function.update_of_ne h02.symm,
         Function.update_of_ne h12, Function.update_of_ne h12.symm,
         map_smul, smul_eq_mul, smul_sub, smul_add, smul_smul, mul_comm,
-        wedge_smul_left,wedge_smul_right]
+        wedge_smul_left, wedge_smul_right, RingHom.id_apply]
   map_eq_zero_of_eq' t i j hij hne := by
     fin_cases i <;> fin_cases j
     · exact (hne rfl).elim
@@ -7104,9 +7106,10 @@ theorem traceTwo_smul_volume (a : L) :
 theorem traceTwo_smul_pullback (a : L) (ω : Form k K 2) :
     traceTwo b (a • pullTwo (L := L) ω) = Algebra.trace K L a • ω := by
   obtain ⟨c, rfl⟩ := exists_smul_volume b ω
-  rw [map_smulₛₗ, pullTwo_volume, smul_smul, traceTwo_smul_volume]
+  rw [(pullTwo (L := L)).map_smulₛₗ c (volume b), pullTwo_volume, smul_smul, traceTwo_smul_volume]
   have ht : Algebra.trace K L (a * algebraMap K L c) = c * Algebra.trace K L a := by
     rw [mul_comm a, ← Algebra.smul_def, map_smul, smul_eq_mul]
+  change Algebra.trace K L (a * algebraMap K L c) • volume b = Algebra.trace K L a • c • volume b
   rw [ht, smul_smul, mul_comm c]
 
 /-- This is the same finite trace for every absolute rank-two frame. -/
@@ -7141,7 +7144,7 @@ theorem relative_map_pullback (α : Ω[K⁄k]) :
     ext x
     change KaehlerDifferential.map k F L L (KaehlerDifferential.map k k K L (D k K x)) =
       KaehlerDifferential.map F F K L (KaehlerDifferential.map k F K K (D k K x))
-    simp only [KaehlerDifferential.map_D]
+    simp only [KaehlerDifferential.map_D, Algebra.algebraMap_self_apply]
   exact LinearMap.congr_fun h α
 
 /-- Finite absolute two-form trace agrees with finite relative one-form
@@ -7238,7 +7241,7 @@ theorem quotient_pullback (α : Ω[A⁄k]) :
     ext a
     change KaehlerDifferential.map k F B B (KaehlerDifferential.map k k A B (D k A a)) =
       KaehlerDifferential.map F F A B (KaehlerDifferential.map k F A A (D k A a))
-    simp only [KaehlerDifferential.map_D]
+    simp only [KaehlerDifferential.map_D, Algebra.algebraMap_self_apply]
   exact LinearMap.congr_fun h α
 
 theorem contraction_natural (d : Derivation k A A) (e : Derivation k B B)
