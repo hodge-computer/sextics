@@ -1,4 +1,5 @@
-import Proposal.GeometricCartierCurveVelocity
+import Proposal.GeometricCartierGermRow
+import Proposal.GeometricCartierEvaluatedProjection
 import Proposal.GeometricMarkedGermDetection
 
 /-! The moving edge and the fixed column on the first-order curve, before
@@ -23,20 +24,10 @@ variable (t : Fin 3 → ℂ) (V : parameterScheme.Opens) (hV : seedBasePoint ∈
 projection on the entire first-order curve. -/
 theorem firstOrder_projection :
     firstOrderCurveToSurface t ≫ firstOrderSurfaceToSurface ≫ ambient = markedProjection V t hV := by
-  refine Eq.trans ?_ (CycleQ2RelativeColumn.markedToMoving_projection V t hV).symm
-  symm
-  let τ := (CycleQ2LiteralIncidenceTimeFamily.firstOrderIso t).hom
-  let π := pullback.snd CycleQ2LiteralIncidenceTimeCurve.timeTangent (CycleQ2LiteralIncidenceTimeFamily.toCurve t)
-  let n := (CycleQ2GeometricHodgeThreefoldIncidence.nativeIso CycleQ2LiteralIncidenceCylinderMap.universalPoint).inv
-  refine (congrArg (fun z => τ ≫ π ≫ z)
-    (CycleQ2LiteralIncidenceCylinderMap.toFixedThreefold_original_assoc t n)).trans ?_
-  refine (CycleQ2LiteralIncidenceTimeFamily.firstOrderIso_toOriginal_assoc t
-    (CycleQ2LiteralIncidenceCylinderMap.originalToAmbient t ≫ n)).trans ?_
-  dsimp only [CycleQ2LiteralIncidenceCylinderMap.originalToAmbient, ambient, n]
-  simp only [Category.assoc]
-  exact firstOrderCurveToSurface_original_assoc t _
-
-theorem over_germ : firstOrderCurveToSurface t ≫ markedBase = germStructure t := CycleQ2CartierCurveVelocity.over_germ t
+  refine (projection_eq_evaluated t V hV).trans ?_
+  simpa only [CycleQ2LiteralAbelJacobiEvaluationFiber.germToTime, fromFixed,
+    CycleQ2RelativeColumn.markedProjection, CycleQ2RelativeColumn.markedToProjective, Category.assoc]
+    using (CycleQ2RelativeColumn.markedToMoving_traceProjection V t hV).symm
 
 /-- Express both pulled sections using the original row on the same ordered
 gradient pair. Equality of the projective maps is on the full thick curve. -/
@@ -46,29 +37,16 @@ theorem pull_edge (α : Fin 3 → Fin N) {O : firstOrderSurface.Opens} (h : O �
     deRhamMap (secPullback (f := firstOrderCurveToSurface t) (over_germ t) (U := O) le_rfl) 2
         (affineEdge α h a k) =
       deRhamSecRes (germStructure t) hp 2 (nativeGermRow t V hV β) := by
-  subst β
-  let κ := firstOrderCurveToSurface t
-  let M := firstOrderSurfaceToSurface
-  let b := grad ∘ ![α a, α k]
+  have proj := (Category.assoc (firstOrderCurveToSurface t) firstOrderSurfaceToSurface ambient).trans
+    (firstOrder_projection t V hV)
   have eqSeed : CycleQ2RelativeColumn.incidenceSeed = mark :=
     CycleQ2LiteralIncidenceNormalizedSlice.monicSeedEval_comp
-  have proj : (κ ≫ M) ≫ ambient = markedProjection V t hV :=
-    (Category.assoc _ _ _).trans (firstOrder_projection t V hV)
-  rw [affineEdge, CycleQ2RelativeColumn.pullback_restrict, markedEdge]
-  rw [CycleQ2RelativeColumn.section_comp mark (over_germ t) over_coefficients]
-  rw [CycleQ2CartierCechCup.edge, CycleQ2RelativeColumn.pullback_restrict]
+  have hbase : markedProjection V t hV ≫ CycleQ2GeometricHodgeThreefold.toBase coefficients =
+      germStructure t ≫ Spec.map (CommRingCat.ofHom mark) := by
+    rw [← proj]
+    exact projection_over t
   unfold nativeGermRow
-  rw [CycleQ2RelativeColumn.fiberRow_on_subopen]
-  simp only [eqSeed]
-  apply congrArg (changeForms mark (germStructure t) (germOpen t O) 2)
-  change ((deRhamMap _ 2).comp (deRhamMap _ 2)) (row coefficients 0 b) = _
-  rw [← deRhamMap_comp]
-  apply congrArg (fun q => deRhamMap q 2 (row coefficients 0 b))
-  ext x
-  change (ambient.appLE _ _ _ ≫ (κ ≫ M).appLE _ _ _).hom x = _
-  rw [Scheme.Hom.appLE_comp_appLE]
-  exact congrArg (fun q : Γ(CycleQ2GeometricHodgeThreefold.threefold coefficients, opensInter (patch coefficients) b) ⟶
-    Γ(firstOrderCurve t,germOpen t O) => q.hom x) (CycleQ2RelativeHodgePullback.appLE_of_eq proj _ _)
+  simpa only [eqSeed] using pull_affine_native_row t α h a k proj hbase β hβ hp
 
 /-- Sectionwise realization of the normalized row commutes with taking a
 smaller open inside the pair. -/
@@ -78,8 +56,7 @@ theorem realized_edge (i j : Fin 16) (Z : (firstOrderCurve t).Opens)
     CycleQ2FiniteInjectiveCech.edgeValue _ (nativeGermCover t V hV) (CycleQ2RelativeColumn.realizedGermRow t V hV)
       i j Z hi hj = CycleQ2RelativeColumn.nativeTwoRealization (germStructure t) Z
         (deRhamSecRes (germStructure t) hp 2 (nativeGermRow t V hV ![i,j])) := by
-  unfold CycleQ2FiniteInjectiveCech.edgeValue CycleQ2RelativeColumn.realizedGermRow CycleQ2RelativeColumn.realizedRow
-  rw [CycleQ2GeometricSheafLocalIso.res_comp, CycleQ2RelativeColumn.nativeTwoRealization_restrict]
+  exact realized_native_edge t (nativeGermCover t V hV) (nativeGermRow t V hV) i j Z hi hj hp
 
 end CycleQ2CartierGermEdge
 end

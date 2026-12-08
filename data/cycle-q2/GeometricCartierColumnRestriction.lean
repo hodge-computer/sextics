@@ -109,6 +109,14 @@ theorem nativeOnComposite (hbase : ((k ≫ m) ≫ j) ≫ toBase ψ = sx ≫ Spec
         (fiberRow ψ a sx ((k ≫ m) ≫ j) hbase 0 (ρ ∘ ![α l,α r])) :=
   compareNative ψ a k m j sx sy hk hm U ρ hU α h l r rfl hbase _ rfl (pairInProjection ψ k m j U ρ hU α h l r)
 
+/-- On the intersection of a gradient chart with a second atlas, the first
+projection supplies the refinement bound for every vertex. -/
+abbrev compareOnRefinement (ρ : Fin n → Fin 16) (D : Fin n → Z.Opens) :=
+  compareNative ψ a k m j sx sy hk hm (fun i => (j ⁻¹ᵁ patch ψ (ρ i)) ⊓ D i) ρ (fun _ => inf_le_left)
+
+abbrev nativeOnRefinement (ρ : Fin n → Fin 16) (D : Fin n → Z.Opens) :=
+  nativeOnComposite ψ a k m j sx sy hk hm (fun i => (j ⁻¹ᵁ patch ψ (ρ i)) ⊓ D i) ρ (fun _ => inf_le_left)
+
 end Projection
 
 end CycleQ2CartierGermEdge
