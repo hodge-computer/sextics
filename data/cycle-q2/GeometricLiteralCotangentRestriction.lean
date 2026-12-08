@@ -200,18 +200,19 @@ def nativeTensorToSheaf (s : Finset Vertex) (hs : s.Nonempty) :
 theorem nativeTensorToSheaf_tmul_D (s : Finset Vertex) (hs : s.Nonempty)
     (a : ClosedRing s) (b : ThickRing s) :
     nativeTensorToSheaf s hs (a ⊗ₜ[ThickRing s] KaehlerDifferential.D ℂ (ThickRing s) b) =
-      closedSectionsEquiv s hs a • restrictedCotangentSheaf.val.map
-        (homOfLE (closedFiber_preimage_thickOpen s).symm.le).op
-        (pullUnit.val.app (op (thickOpen s))
-          ((universalDifferential projectiveDeformation.sheaf totalGlobalCoefficient).d
-            (thickSectionsEquiv s hs b))) := by
+      closedSectionsEquiv s hs a • (show restrictedCotangentSheaf.val.obj (op (closedOpen s)) from
+        restrictedCotangentSheaf.val.map (homOfLE (closedFiber_preimage_thickOpen s).symm.le).op
+          (pullUnit.val.app (op (thickOpen s))
+            ((universalDifferential projectiveDeformation.sheaf totalGlobalCoefficient).d
+              (thickSectionsEquiv s hs b)))) := by
   rw [nativeTensorToSheaf, baseChange_tmul]
   have h : thickForm s hs (KaehlerDifferential.D ℂ (ThickRing s) b) =
       pullUnit.val.app (op (thickOpen s)) ((universalDifferential projectiveDeformation.sheaf
         totalGlobalCoefficient).d (thickSectionsEquiv s hs b)) :=
     sectionLift_D projectiveDeformation.sheaf totalGlobalCoefficient _ _ _ _ _ b
-  exact congrArg (fun w => closedSectionsEquiv s hs a • restrictedCotangentSheaf.val.map
-    (homOfLE (closedFiber_preimage_thickOpen s).symm.le).op w) h
+  let scale (x : restrictedCotangentSheaf.val.obj (op (closedOpen s))) := closedSectionsEquiv s hs a • x
+  exact congrArg (fun w => scale (restrictedCotangentSheaf.val.map
+    (homOfLE (closedFiber_preimage_thickOpen s).symm.le).op w)) h
 
 private theorem restrictPulledDifferential {U U' : projectiveDeformation.Opens}
     {V V' : ClosedSurface.Opens} (i : U' ≤ U) (j : V' ≤ V)
@@ -246,9 +247,10 @@ theorem nativeTensorToSheaf_restrict {s t : Finset Vertex} (hst : s ⊆ t) (hs :
   | hgen a b =>
     rw [nativeTensorRestriction_tmul, differentialMap_D, nativeTensorToSheaf_tmul_D,
       nativeTensorToSheaf_tmul_D, restrictedCotangentSheaf.val.map_smul]
-    change ClosedSurface.presheaf.map (homOfLE (closedOpen_mono hst)).op (closedSectionsEquiv s hs a) • _ = _
+    let scale (r : Γ(ClosedSurface,closedOpen t)) (w : restrictedCotangentSheaf.val.obj (op (closedOpen t))) := r • w
+    change scale (ClosedSurface.presheaf.map (homOfLE (closedOpen_mono hst)).op (closedSectionsEquiv s hs a)) _ = _
     rw [closedSectionsEquiv_restrict hs ht hst]
-    apply congrArg (fun w => closedSectionsEquiv t ht (closedRestriction hst a) • w)
+    apply congrArg (scale (closedSectionsEquiv t ht (closedRestriction hst a)))
     exact (restrictPulledDifferential (thickOpen_mono hst) (closedOpen_mono hst)
       (closedFiber_preimage_thickOpen s).symm.le (closedFiber_preimage_thickOpen t).symm.le
       (thickSectionsEquiv s hs b)).trans

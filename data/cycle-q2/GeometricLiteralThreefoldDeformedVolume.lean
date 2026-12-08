@@ -102,28 +102,38 @@ The four deformed partials generate the unit ideal even at a nonreduced point. -
 def volume (x : Lift i S) (f : T i →ₐ[ℂ] S) (hx : LiesOver x f) : Forms S 3 :=
   ∑ j, (gradient_bezout x f hx).choose j • signedOmitted (Jet S) (coordinateDifferential x) j
 
-theorem gradient_smul_volume (x : Lift i S) (f : T i →ₐ[ℂ] S) (hx : LiesOver x f) (k : Fin 4) :
-    gradient x k • volume x f hx = signedOmitted (Jet S) (coordinateDifferential x) k := by
-  let c := (gradient_bezout x f hx).choose
-  let z := signedOmitted (Jet S) (coordinateDifferential x)
-  change gradient x k • (∑ j, c j • z j) = z k
+private theorem bezout_reconstruction {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    (g c : Fin 4 → R) (z : Fin 4 → M) (hc : ∑ j, c j * g j = 1)
+    (hz : ∀ j k, g k • z j = g j • z k) (k : Fin 4) :
+    g k • (∑ j, c j • z j) = z k := by
   rw [Finset.smul_sum]
   calc
-    _ = ∑ j, (c j * gradient x j) • z k := by
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [smul_comm (gradient x k), signedOmitted_cross _ _ (conormal x) j k, mul_smul]
-    _ = z k := by rw [← Finset.sum_smul, (gradient_bezout x f hx).choose_spec, one_smul]
+    _ = ∑ j, (c j * g j) • z k := by
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [smul_comm (g k), hz j k, mul_smul]
+    _ = z k := by rw [← Finset.sum_smul, hc, one_smul]
+
+private theorem eq_of_bezout {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    (g c : Fin 4 → R) (hc : ∑ j, c j * g j = 1) (w v : M)
+    (h : ∀ j, g j • w = g j • v) : w = v := by
+  calc
+    w = (∑ j, c j * g j) • w := by rw [hc, one_smul]
+    _ = (∑ j, c j * g j) • v := by simp only [Finset.sum_smul, mul_smul, h]
+    _ = v := by rw [hc, one_smul]
+
+theorem gradient_smul_volume (x : Lift i S) (f : T i →ₐ[ℂ] S) (hx : LiesOver x f) (k : Fin 4) :
+    gradient x k • volume x f hx = signedOmitted (Jet S) (coordinateDifferential x) k :=
+  bezout_reconstruction (M := Forms S 3) (gradient x) (gradient_bezout x f hx).choose
+    (signedOmitted (Jet S) (coordinateDifferential x)) (gradient_bezout x f hx).choose_spec
+    (signedOmitted_cross _ _ (conormal x)) k
 
 theorem volume_unique (x : Lift i S) (f : T i →ₐ[ℂ] S) (hx : LiesOver x f) (w : Forms S 3)
     (hw : ∀ j, gradient x j • w = signedOmitted (Jet S) (coordinateDifferential x) j) :
     w = volume x f hx := by
   obtain ⟨c, hc⟩ := gradient_bezout x f hx
-  have eq (j : Fin 4) := (hw j).trans (gradient_smul_volume x f hx j).symm
-  calc
-    w = (∑ j, c j * gradient x j) • w := by rw [hc, one_smul]
-    _ = (∑ j, c j * gradient x j) • volume x f hx := by
-      simp only [Finset.sum_smul, mul_smul, eq]
-    _ = _ := by rw [hc, one_smul]
+  exact eq_of_bezout (gradient x) c hc w (volume x f hx)
+    (fun j => (hw j).trans (gradient_smul_volume x f hx j).symm)
 
 section Restriction
 local instance (priority := 2300) : Algebra Dual Dual := Algebra.id Dual
