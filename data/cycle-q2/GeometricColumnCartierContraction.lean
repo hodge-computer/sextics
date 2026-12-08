@@ -64,6 +64,58 @@ theorem contract_wedge (a : Ω[B⁄ℂ]) (ω : Forms B 2) :
   | add x y _ _ hx hy => simp [map_add, hx, hy, smul_add]; abel
   | smul r x _ hx => simp [map_smulₛₗ, hx, smul_sub, smul_comm (v a)]
 
+/-- Contracting a varying transition retains its time derivative as well as
+the negative of its spatial logarithmic differential. -/
+theorem contract_log (u : Bˣ) (ω : Forms B 2) :
+    along 2 f v (deRhamWedge ℂ B 1 2 (embedOne (CycleQ2SegreCech.unitDlog ℂ u)) ω) =
+      (f (↑u⁻¹ : B) * v (D ℂ B (u : B))) • exteriorDifferentialMap f 2 ω -
+        deRhamWedge ℂ S 1 1
+          (embedOne (CycleQ2SegreCech.unitDlog ℂ (Units.map f.toMonoidHom u))) (along 1 f v ω) := by
+  rw [contract_wedge]
+  simp only [CycleQ2SegreCech.unitDlog, map_smulₛₗ, differentialMap_smul, differentialMap_D]
+  rfl
+
+private theorem forms_surjective (hs : Function.Surjective f) (n : ℕ) :
+    Function.Surjective (exteriorDifferentialMap f n) := by
+  have one : Function.Surjective (differentialMap f) := by
+    intro x
+    have hx : x ∈ Submodule.span S (Set.range (D ℂ S)) := by
+      rw [span_range_derivation]
+      trivial
+    induction hx using Submodule.span_induction with
+    | mem z hz =>
+      obtain ⟨s,rfl⟩ := hz
+      obtain ⟨b,rfl⟩ := hs s
+      exact ⟨D ℂ B b, differentialMap_D f b⟩
+    | zero => exact ⟨0, map_zero _⟩
+    | add x y _ _ hx hy =>
+      obtain ⟨a,rfl⟩ := hx
+      obtain ⟨b,rfl⟩ := hy
+      exact ⟨a+b, map_add _ _ _⟩
+    | smul s x _ hx =>
+      obtain ⟨a,rfl⟩ := hs s
+      obtain ⟨b,rfl⟩ := hx
+      exact ⟨a • b, differentialMap_smul f a b⟩
+  intro ω
+  have hω : ω ∈ Submodule.span S (Set.range (exteriorPower.ιMulti S n)) := by
+    rw [exteriorPower.ιMulti_span]
+    trivial
+  induction hω using Submodule.span_induction with
+  | mem z hz =>
+    obtain ⟨m,rfl⟩ := hz
+    choose l hl using fun i => one (m i)
+    exact ⟨exteriorPower.ιMulti B n l, (exteriorDifferentialMap_wedge f n l).trans
+      (congrArg (exteriorPower.ιMulti S n) (funext hl))⟩
+  | zero => exact ⟨0, map_zero _⟩
+  | add x y _ _ hx hy =>
+    obtain ⟨a,rfl⟩ := hx
+    obtain ⟨b,rfl⟩ := hy
+    exact ⟨a+b, map_add _ _ _⟩
+  | smul s x _ hx =>
+    obtain ⟨a,rfl⟩ := hs s
+    obtain ⟨b,rfl⟩ := hx
+    exact ⟨a • b, map_smulₛₗ _ _ _⟩
+
 open CycleQ2IncidenceCartierFaces (markedCoefficients)
 variable (x : Fin 5 → B) (i j : Fin 5)
 
@@ -77,8 +129,62 @@ theorem tangent_pole (g : B) (h : S) (hg : v (D ℂ B g) = f g * h) :
   rw [CycleQ2ColumnCartierFaces.numerator, contract_wedge, hg, mul_smul, differentialMap_D]
   abel
 
+/-- A unit change of divisor equation preserves the very same lifted curve
+one-form. Its time derivative enters the regular correction explicitly. -/
+theorem residue_change_frame (g : B) (u : Bˣ) (β : Forms S 1) (z : Forms S 2)
+    (h : along 2 f v (numerator markedCoefficients x g i j) - f g • z =
+      -(deRhamWedge ℂ S 1 1 (embedOne (D ℂ S (f g))) β)) :
+    ∃ z' : Forms S 2,
+      along 2 f v (numerator markedCoefficients x ((u : B) * g) i j) - f ((u : B) * g) • z' =
+        -(deRhamWedge ℂ S 1 1 (embedOne (D ℂ S (f ((u : B) * g)))) β) := by
+  let w := along 2 f v (numerator markedCoefficients x (u : B) i j)
+  let d := deRhamWedge ℂ S 1 1 (embedOne (D ℂ S (f (u : B)))) β
+  refine ⟨z + f (↑u⁻¹ : B) • (w+d), ?_⟩
+  have hP : numerator markedCoefficients x ((u : B) * g) i j =
+      (u : B) • numerator markedCoefficients x g i j + g • numerator markedCoefficients x (u : B) i j := by
+    simp only [CycleQ2ColumnCartierFaces.numerator, Derivation.leibniz, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply]
+  have hD : deRhamWedge ℂ S 1 1 (embedOne (D ℂ S (f ((u : B) * g)))) β =
+      f (u : B) • deRhamWedge ℂ S 1 1 (embedOne (D ℂ S (f g))) β + f g • d := by
+    simp only [map_mul, Derivation.leibniz, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, d]
+  have hu : (f (u : B) * f g) * f (↑u⁻¹ : B) = f g := by
+    rw [mul_right_comm, ← map_mul, Units.mul_inv, map_one, one_mul]
+  rw [hP, map_add, map_smulₛₗ, map_smulₛₗ, hD, map_mul, smul_add, smul_smul, hu, mul_smul, smul_add]
+  change f (u : B) • _ + f g • w - (f (u : B) • (f g • z) + (f g • w + f g • d)) =
+    -(f (u : B) • _ + f g • d)
+  have hh := congrArg (fun a : Forms S 2 => f (u : B) • a) h
+  simp only [smul_sub, smul_neg] at hh
+  have eqn := congrArg (fun a : Forms S 2 => a - f g • d) hh
+  abel_nf at eqn ⊢
+  exact eqn
+
+private theorem all_frames_of_residue (g : B) (P : Forms S 1 → Prop)
+    (h : ∃ (β : Forms S 1) (z : Forms S 2), P β ∧
+      along 2 f v (CycleQ2ColumnCartierFaces.numerator markedCoefficients x g i j) - f g • z =
+        -(deRhamWedge ℂ S 1 1 (embedOne (D ℂ S (f g))) β)) :
+    ∃ β, P β ∧ ∀ u : Bˣ, ∃ z' : Forms S 2,
+      along 2 f v (CycleQ2ColumnCartierFaces.numerator markedCoefficients x ((u : B)*g) i j) -
+        f ((u : B)*g) • z' = -(deRhamWedge ℂ S 1 1 (embedOne (D ℂ S (f ((u : B)*g)))) β) := by
+  obtain ⟨β,z,hβ,hz⟩ := h
+  exact ⟨β,hβ,fun u => residue_change_frame f v x i j g u β z hz⟩
+
 section Time
 variable [Algebra B S] [IsScalarTower ℂ B S]
+
+/-- The normalized time slot recovers an arbitrary spatial form after reduction. -/
+theorem contract_time (e : B) (he : algebraMap B S e = 0) (v : Derivation ℂ B S) (hv : v e = 1)
+    (ω : Forms B 2) :
+    ofDerivation 2 v (deRhamWedge ℂ B 1 2 (embedOne (D ℂ B e)) ω) =
+      exteriorDifferentialMap (IsScalarTower.toAlgHom ℂ B S) 2 ω := by
+  change along 2 _ (alongCovector v) _ = _
+  rw [contract_wedge, alongCovector_D, hv, one_smul, differentialMap_D]
+  change _ - deRhamWedge ℂ S 1 1 (embedOne (D ℂ S (algebraMap B S e))) _ = _
+  simp [he]
+
+theorem contraction_surjective (e : B) (he : algebraMap B S e = 0) (v : Derivation ℂ B S)
+    (hv : v e = 1) (hs : Function.Surjective (algebraMap B S)) : Function.Surjective (ofDerivation 2 v) := by
+  intro ω
+  obtain ⟨a,ha⟩ := forms_surjective (IsScalarTower.toAlgHom ℂ B S) hs 2 ω
+  exact ⟨_, (contract_time e he v hv a).trans ha⟩
 
 /-- Two lifts of the same marked tangent contract a three-form identically on
 a surface. Their difference descends to an ordinary tangent on the surface. -/
@@ -355,6 +461,22 @@ theorem marked_velocity :
 /-- Insert the unit time tangent and restrict the other two slots to the marked surface. -/
 def markedContraction := ofDerivation 2 (marked_velocity b q).choose
 
+set_option maxHeartbeats 1600000 in
+/-- With epsilon in the first slot, contraction is ordinary reduction of the spatial slots. -/
+theorem markedContraction_time (ω : Forms (FirstOrderMinor b q) 2) :
+    markedContraction b q (deRhamWedge ℂ _ 1 2
+      (embedOne (D ℂ _ (algebraMap ℂ[ε] (FirstOrderMinor b q) ε))) ω) =
+      exteriorDifferentialMap (IsScalarTower.toAlgHom ℂ (FirstOrderMinor b q) (SeedMinor b q)) 2 ω := by
+  apply contract_time _ _ (marked_velocity b q).choose (marked_velocity b q).choose_spec
+  exact (reduction_ker b q).ge (Ideal.subset_span (Set.mem_singleton _))
+
+set_option maxHeartbeats 1600000 in
+/-- Every canonical two-form on the marked Jacobian patch is the contraction
+of a moving three-form with the original time differential in the first slot. -/
+theorem markedContraction_surjective : Function.Surjective (markedContraction b q) := by
+  apply contraction_surjective _ _ (marked_velocity b q).choose (marked_velocity b q).choose_spec (reduction_surj b q)
+  exact (reduction_ker b q).ge (Ideal.subset_span (Set.mem_singleton _))
+
 theorem markedContraction_eq (v : Derivation ℂ (FirstOrderMinor b q) (SeedMinor b q))
     (hv : v (algebraMap ℂ[ε] (FirstOrderMinor b q) ε) = 1) :
     markedContraction b q = ofDerivation 2 v :=
@@ -403,9 +525,37 @@ theorem marked_section_residue (t : Fin 3 → ℂ) (p : Fin 3) (i j : Fin 5)
     (reduction_surj b q) (reduction_ker b q) hc hC (marked_velocity b q).choose w _ hg
   rw [(marked_velocity b q).choose_spec, map_one, hw]
 
+set_option maxHeartbeats 4000000 in
+set_option backward.isDefEq.respectTransparency true in
+set_option backward.isDefEq.respectTransparency.types true in
+/-- On the actual marked minor a single lift of the native curve edge works
+in every unit multiple of its original Cartier frame. -/
+theorem marked_residue_all_frames (t : Fin 3 → ℂ) (p : Fin 3) (i j : Fin 5)
+    (hc : Function.Surjective (algebraMap (SeedMinor b q) C))
+    (w : Derivation ℂ (FirstOrderMinor b q) C)
+    (hw : w (algebraMap ℂ[ε] (FirstOrderMinor b q) ε) = 1)
+    (hg : w (markedRow b q t p) = 0)
+    (hC : RingHom.ker (algebraMap (SeedMinor b q) C) = Ideal.span {minorReduction b q (markedRow b q t p)}) :
+    let φ := (algebraMap (FirstOrderSurfaceChart b) (FirstOrderMinor b q)).comp
+      (CycleQ2IncidenceCartierFaces.firstOrderInclusion b)
+    let x := CycleQ2IncidenceCartierFaces.coordinates b φ
+    let π := IsScalarTower.toAlgHom ℂ (SeedMinor b q) C
+    ∃ β : Forms (SeedMinor b q) 1,
+      exteriorDifferentialMap π 1 β = ofDerivation 1 w (chartEdge markedCoefficients x 0 i j) ∧
+      ∀ u : (FirstOrderMinor b q)ˣ, ∃ z : Forms (SeedMinor b q) 2,
+        let g := (u : FirstOrderMinor b q) * markedRow b q t p
+        markedContraction b q (CycleQ2ColumnCartierFaces.numerator markedCoefficients x g i j) -
+          minorReduction b q g • z = -(deRhamWedge ℂ _ 1 1 (embedOne (D ℂ _ (minorReduction b q g))) β) := by
+  exact all_frames_of_residue (IsScalarTower.toAlgHom ℂ (FirstOrderMinor b q) (SeedMinor b q))
+    (alongCovector (marked_velocity b q).choose) _ i j (markedRow b q t p) _
+    (marked_section_residue b q t p i j hc w hw hg hC)
+
 end MarkedThickening
 
 end CycleQ2ColumnCartierContraction
+#print axioms CycleQ2ColumnCartierContraction.contract_log
+#print axioms CycleQ2ColumnCartierContraction.markedContraction_time
+#print axioms CycleQ2ColumnCartierContraction.markedContraction_surjective
 #print axioms CycleQ2ColumnCartierContraction.residue_lift
 #print axioms CycleQ2ColumnCartierContraction.tangent_pole
 #print axioms CycleQ2ColumnCartierContraction.seed_minor_time_unique
@@ -414,3 +564,5 @@ end CycleQ2ColumnCartierContraction
 #print axioms CycleQ2ColumnCartierContraction.markedContraction_eq
 #print axioms CycleQ2ColumnCartierContraction.marked_section_residue
 #print axioms CycleQ2ColumnCartierContraction.markedContraction_restrict
+#print axioms CycleQ2ColumnCartierContraction.residue_change_frame
+#print axioms CycleQ2ColumnCartierContraction.marked_residue_all_frames
