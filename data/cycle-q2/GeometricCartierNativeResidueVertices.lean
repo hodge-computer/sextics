@@ -44,6 +44,25 @@ variable (reg : ∀ a, ChartRegular t a)
 def movingResidue : One (residueComplex t).X₃ closedOpen := fun i j =>
   -app (curveResidue t reg) _ (evaluatedProjective t ht V hV i j _ inf_le_left inf_le_right)
 
+private theorem neg_image_restrict {X Y : TopCat.{0}} (f : X ⟶ Y)
+    (F : CycleQ2GeometricSheafLocalIso.AddSheaf X) (Q : CycleQ2GeometricSheafLocalIso.AddSheaf Y)
+    (J : (TopCat.Sheaf.pushforward AddCommGrpCat f).obj F ⟶ Q)
+    {O W : TopologicalSpace.Opens Y} (h : W ≤ O)
+    (x : F.obj.obj (Opposite.op ((TopologicalSpace.Opens.map f).obj O)))
+    (y : F.obj.obj (Opposite.op ((TopologicalSpace.Opens.map f).obj W)))
+    (e : res F (fun _ hx => h hx) x = y) :
+    res Q h (-app J O x) = -app J W y :=
+  ((res Q h).map_neg _).trans (congrArg Neg.neg
+    ((NatTrans.naturality_apply J.hom (homOfLE h).op x).symm.trans (congrArg (app J W) e)))
+
+/-- Restriction of the moving comparison cochain to any smaller common open. -/
+theorem movingResidue_restrict (i j : Index) (W : Surface.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) :
+    CycleQ2FiniteInjectiveCech.edgeValue (residueComplex t).X₃ closedOpen (movingResidue t ht V hV reg) i j W hi hj =
+      -app (curveResidue t reg) W (evaluatedProjective t ht V hV i j W hi hj) :=
+  neg_image_restrict (curveToSurface t).base (curveForms t) (residueComplex t).X₃ (curveResidue t reg)
+    (le_inf hi hj) _ _ (evaluate_restrict t ht V hV (gradientPair t V hV i j _ inf_le_left inf_le_right)
+      (curveLE t (le_inf hi hj)) _)
+
 /-- On each overlap, the negative projective evaluation and the native
 test evaluation differ by the restrictions of the actual vertex sections. -/
 theorem evaluated_native_sum (i j : Index) (W : Surface.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) :

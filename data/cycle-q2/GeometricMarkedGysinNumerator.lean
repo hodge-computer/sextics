@@ -1,4 +1,4 @@
-import Proposal.GeometricMarkedGraphProjection
+import Proposal.GeometricMarkedGraphCoefficient
 import Mathlib.LinearAlgebra.ExteriorAlgebra.BaseChange
 import Mathlib.RingTheory.Kaehler.TensorProduct
 import Mathlib.RingTheory.Flat.Localization
@@ -965,15 +965,8 @@ attribute [local instance] CycleQ2IncidenceSeedFiber.seedAlgebra
   ambientThickAlgebra ambientThickTower ambientClosedAlgebra ambientClosedTower ambientPairTower
 attribute [local instance 2000] Algebra.toSMul Algebra.toModule
 
-private def specializeDual {U E : Type} [CommRing U] [CommRing E] [Algebra ℂ U] [Algebra ℂ E]
-    (f : U →ₐ[ℂ] E) (e : E) (he : e * e = 0) : DualNumber U →ₐ[ℂ] E :=
-  DualNumber.lift ⟨(f,e),he,fun _ => Commute.all _ _⟩
-
 variable (t : Fin 3 → ℂ) (i : Fin 4) (k : Fin 3) (p : CycleQ2SegreCech.Chart)
 
-private abbrev eB := algebraMap ℂ[ε] (B t i) ε
-private theorem eB_square : eB t i * eB t i = 0 := by
-  rw [eB,← map_mul,DualNumber.eps_mul_eps,map_zero]
 private abbrev seedEval := specializeDual (movingMap t i) (eB t i) (eB_square t i)
 
 open CycleQ2IncidenceDehomogenizedChart (ChartPolynomial)
@@ -1016,15 +1009,7 @@ private theorem moving_equations :
         CycleQ2IncidenceEtaleParameter.incidencePoint t i p.1)) = 0
     rw [h,map_zero]
 
-abbrev Pair := FixedOverlap i k
-abbrev DualPair := DualNumber (Pair i k)
 def toDualPair := jetMap (sourceMap i k)
-private abbrev thickPoint := pairMap i k (movingMap t i)
-private abbrev epsPair := algebraMap (B t i) (BPair t i k) (eB t i)
-private theorem epsPair_square : epsPair t i k * epsPair t i k = 0 := by
-  rw [epsPair,←map_mul,eB_square,map_zero]
-def thickEvaluation := specializeDual (thickPoint t i k) (epsPair t i k) (epsPair_square t i k)
-
 private theorem thickEvaluation_source (x : CycleQ2MarkedGysinNumerator.P i) :
     thickEvaluation t i k (toDualPair i k x) = algebraMap (B t i) (BPair t i k) (seedEval t i x) := by
   change thickPoint t i k (sourceMap i k x.fst) + thickPoint t i k (sourceMap i k x.snd) * _ =
@@ -1041,25 +1026,7 @@ private theorem thick_pair_equations :
   exact ⟨rfl,rfl⟩
 
 open CycleQ2LiteralAbelJacobiQPairReduction (reduce)
-local instance thickAlgebra : Algebra (DualPair i k) (BPair t i k) :=
-  (thickEvaluation t i k).toRingHom.toAlgebra
-local instance thickTower : IsScalarTower ℂ (DualPair i k) (BPair t i k) :=
-  IsScalarTower.of_algHom (thickEvaluation t i k)
-local instance curveAlgebra : Algebra (DualPair i k) (APair t i k) :=
-  ((reduce t i k).comp (thickEvaluation t i k)).toRingHom.toAlgebra
-local instance curveTower : IsScalarTower ℂ (DualPair i k) (APair t i k) :=
-  IsScalarTower.of_algHom ((reduce t i k).comp (thickEvaluation t i k))
-local instance reductionTower : IsScalarTower (DualPair i k) (BPair t i k) (APair t i k) :=
-  IsScalarTower.of_algebraMap_eq' rfl
-local instance fixedThick : IsScalarTower (Pair i k) (DualPair i k) (BPair t i k) :=
-  IsScalarTower.of_algebraMap_eq fun x => by
-    change thickPoint t i k x = thickEvaluation t i k (TrivSqZeroExt.inl x)
-    rw [thickEvaluation,specializeDual,DualNumber.lift_apply_inl]
-local instance fixedCurve : IsScalarTower (Pair i k) (DualPair i k) (APair t i k) :=
-  IsScalarTower.of_algebraMap_eq fun x => by
-    rw [IsScalarTower.algebraMap_apply (Pair i k) (BPair t i k) (APair t i k),
-      IsScalarTower.algebraMap_apply (DualPair i k) (BPair t i k) (APair t i k),
-      ← IsScalarTower.algebraMap_apply (Pair i k) (DualPair i k) (BPair t i k)]
+attribute [local instance] thickAlgebra thickTower curveAlgebra curveTower reductionTower fixedThick fixedCurve
 
 open CycleQ2LiteralThreefoldTestEdges (nativeEdge edgeAt)
 open CycleQ2LiteralAbelJacobiQNativeSeedEvaluation (pairVelocity)
@@ -1079,23 +1046,6 @@ private theorem poleSymbol_eq : poleSymbol t i k p = cochain (K := ℂ) (cubic i
     CycleQ2IncidenceSymbolDomain.marked t i p
   exact (congrArg (relativeTwo (l := ℂ) φ) h).trans
     (native_baseChange (l := ℂ) (toDualPair i k) (cubicJet i) (rowJet t i p))
-
-abbrev testEdge := pullTwo (Pair i k) (DualPair i k) (nativeEdge i k)
-abbrev velocity (ht : AlgebraicIndependent ℚ t) :=
-  (pairVelocity t ht i k).compAlgebraMap (DualPair i k)
-
-def nativeCoefficient (ht : AlgebraicIndependent ℚ t) := curveCoefficient (velocity t i k ht) (testEdge i k)
-
-set_option maxRecDepth 4096 in
-private theorem edge_coefficient (ht : AlgebraicIndependent ℚ t) :
-    toCurveForm (nativeCoefficient t i k ht) =
-      contractRestrict ((pairVelocity t ht i k).compAlgebraMap (FixedOverlap i k)) (nativeEdge i k) := by
-  refine (coefficient_projects _ _).trans ((contract_pullTwo _ _).trans ?_)
-  apply congrArg (fun v => contractRestrict v (nativeEdge i k))
-  ext x
-  change pairVelocity t ht i k (algebraMap (DualPair i k) (BPair t i k) (algebraMap (Pair i k) (DualPair i k) x)) =
-    pairVelocity t ht i k (algebraMap (Pair i k) (BPair t i k) x)
-  rw [← IsScalarTower.algebraMap_apply]
 
 set_option maxHeartbeats 600000 in
 set_option maxRecDepth 4096 in
@@ -1245,14 +1195,6 @@ open CycleQ2GeometricSurfaceFirstOrder (dualMap)
 
 variable (A : Type) [CommRing A] [Algebra ℂ A]
 
-/-- Extend the original scalar map on both coordinates of a dual number. -/
-private def timeScalar : ℂ[ε] →ₐ[ℂ] DualNumber A where
-  toRingHom := dualMap (algebraMap ℂ A)
-  commutes' r := by
-    apply TrivSqZeroExt.ext
-    · rfl
-    · exact map_zero (algebraMap ℂ A)
-
 private theorem timeScalar_eps : timeScalar A ε = (ε : DualNumber A) := by
   apply TrivSqZeroExt.ext
   · exact map_zero (algebraMap ℂ A)
@@ -1285,10 +1227,6 @@ private theorem pointEvaluation_jet (p : MvPolynomial RelativeLift.Index K) :
       · exact (map_zero h).symm
   exact DFunLike.congr_fun e p
 
-abbrev overlapTimeScalar := timeScalar (Pair i k)
-
-private abbrev fixedToDual := IsScalarTower.toAlgHom ℂ (Pair i k) (DualPair i k)
-
 theorem movingOverlap_time :
     timePoint (overlapTimeScalar i k) i k (fixedToDual i k)
       (algebraMap CycleQ2IncidenceEtaleParameter.ParameterAlgebra (CycleQ2LiteralThreefoldLiftDifference.MarkedDifference.Ring i k)
@@ -1314,14 +1252,6 @@ theorem movingOverlap_graphEquations :
       (CycleQ2LiteralThreefoldLiftDifference.MarkedDifference.sourceRestrictionAlg i k (MarkedSpread.familyBasePoint i w))
     e (H i) = cubic i k ∧ e (G t i p) = row t i k p :=
   ⟨movingOverlap_polynomial i k (H i), movingOverlap_polynomial i k (G t i p)⟩
-
-/-- The edge on the incidence base relative to sextic coefficients pulls
-directly to the two-form used on the first-order ambient overlap. -/
-theorem sexticEdge_dualPair :
-    timeForms (overlapTimeScalar i k) i k (fixedToDual i k) 2 (sexticEdge i k) = testEdge i k := by
-  rw [sexticEdge_time, ← nativeEdge_restrict i k (fixedToDual i k)]
-  exact DFunLike.congr_fun (CycleQ2LiteralThreefoldPairMotion.exterior_pullTwo
-    (R := Pair i k) (S := DualPair i k)) (nativeEdge i k)
 
 open CycleQ2IncidenceTimeCurve (SexticRing)
 open CycleQ2LiteralThreefoldLiftDifference
@@ -1422,15 +1352,6 @@ theorem movingEdgeOnGraph_gysin :
     CycleQ2DoubleGysinTwoForms.gysinTwo (k := ℂ) (cubic i k) (row t i k p)
       (movingEdgeOnGraph t i k p (sexticEdge i k)) = intrinsicGysinEdge t i k p :=
   congrArg _ (movingEdgeOnGraph_test t i k p)
-
-/-- Mixed curve coefficient obtained directly on the moving time overlap. -/
-def movingCoefficient (ht : AlgebraicIndependent ℚ t) :=
-  curveCoefficient (velocity t i k ht)
-    (timeForms (overlapTimeScalar i k) i k (fixedToDual i k) 2 (sexticEdge i k))
-
-theorem movingCoefficient_eq (ht : AlgebraicIndependent ℚ t) :
-    movingCoefficient t i k ht = nativeCoefficient t i k ht :=
-  congrArg (curveCoefficient (velocity t i k ht)) (sexticEdge_dualPair i k)
 
 /-- Contracting the specialized regular four-form leaves both ordered
 conormals and the coefficient measured on the marked curve. -/
