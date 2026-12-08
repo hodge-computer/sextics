@@ -1,3 +1,4 @@
+import Proposal.GeometricMarkedGermClass
 import Proposal.GeometricMarkedProjectiveCharts
 import Proposal.GeometricGraphCupEdge
 
