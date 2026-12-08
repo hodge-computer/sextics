@@ -1,5 +1,4 @@
-import Proposal.GeometricMarkedGermClass
-import Proposal.GeometricMarkedProjectiveCharts
+import Proposal.GeometricMarkedGermComparison
 import Proposal.GeometricGraphCupEdge
 
 /-! The graph cup with all native upper residue columns on a smooth fourfold.
