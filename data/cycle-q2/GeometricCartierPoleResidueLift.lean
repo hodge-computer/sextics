@@ -91,7 +91,8 @@ theorem poleOn_residue_of_lift (b : deRhamSec signedBase (fiberOpen O) 1)
   have hu := CycleQ2LiteralMovingResidueFaces.unit_numerator t f U (nativeOne W b)
   have hz := CycleQ2LiteralMovingResidueFaces.regular_part_in_frame U (frameEquation t f) _ _ _ _ _ hr hu
   let P := (app (residueComplex t).g W).comp (poleMap t reg f)
-  have hzero : P (nativeNumerator t reg α hO h f a k + poleNumerator t f (nativeOne W b)) = 0 :=
+  let reference : CanonicalForms.val.obj (op W) := poleNumerator t f (nativeOne W b)
+  have hzero : P (nativeNumerator t reg α hO h f a k + reference) = 0 :=
     (CycleQ2LiteralMovingResidueAdjunction.numerator_residue_zero_iff t reg f _).mpr ⟨_, hz⟩
   rw [P.map_add, add_eq_zero_iff_eq_neg] at hzero
   have adj := CycleQ2LiteralMovingResidueGluing.surfaceResidue_app t reg f (nativeOne W b)
