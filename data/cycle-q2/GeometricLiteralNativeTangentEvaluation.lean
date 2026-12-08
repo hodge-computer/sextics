@@ -93,14 +93,28 @@ def evaluateTangent (U : Surface.Opens) (δ : tangentSheaf.val.obj (op U)) :
     DifferentialSheaf.val.obj (op U) →ₗ[Γ(Surface,U)] Γ(Surface,U) :=
   localLinearHomEvaluate Surface.sheaf DifferentialSheaf structureModule U δ
 
+private theorem evaluateChartForm {X : Scheme.{0}} {U : X.Opens} {A : Type} [CommRing A] [Algebra ℂ A]
+    (e : U.toScheme ≅ Spec (CommRingCat.of A)) (f : X ⟶ Spec (CommRingCat.of ℂ))
+    (h : e.inv ≫ U.ι ≫ f = Spec.map (CommRingCat.ofHom (algebraMap ℂ A)))
+    (m : KaehlerDifferential ℂ A →+ (differentialSheaf X.sheaf (schemeCoefficient f)).val.obj (op U))
+    (c : A → Γ(X,U))
+    (hm : m = sectionLift X.sheaf (schemeCoefficient f) (differentialSheaf X.sheaf (schemeCoefficient f))
+      (universalDifferential X.sheaf (schemeCoefficient f)) U (chartSection e (chartTop U))
+      (chartSection_complex e f h (chartTop U))) (hc : ∀ a, chartSection e (chartTop U) a = c a)
+    (δ : Derivation ℂ A A) (ω : KaehlerDifferential ℂ A) :
+    localLinearHomEvaluate X.sheaf (differentialSheaf X.sheaf (schemeCoefficient f))
+      (SheafOfModules.unit (ringSheaf X.sheaf)) U (tangentSection e f h δ) (m ω) = c (δ.liftKaehlerDifferential ω) := by
+  subst m
+  exact (tangentSection_on_form e f h δ ω).trans (hc _)
+
 theorem nativeTangent_on_form (s : Finset Vertex) (hs : s.Nonempty)
     (δ : Derivation ℂ (ClosedRing s) (ClosedRing s)) (ω : KaehlerDifferential ℂ (ClosedRing s)) :
     evaluateTangent (closedOpen s) (nativeTangent s hs δ) (nativeFormToSheaf s hs ω) =
-      nativeSectionsAlgEquiv s hs (δ.liftKaehlerDifferential ω) := by
-  rw [nativeFormToSheaf_eq_sectionLift s hs]
-  exact (tangentSection_on_form (nativeChart s hs)
-    (CycleQ2GeometricSurfaceCoefficients.projectiveToComplex 57 1) (nativeChart_coefficient s hs) δ ω).trans
-      (nativeChart_section s hs (δ.liftKaehlerDifferential ω))
+      nativeSectionsAlgEquiv s hs (δ.liftKaehlerDifferential ω) :=
+  evaluateChartForm (X := Surface) (U := closedOpen s) (A := ClosedRing s) (nativeChart s hs)
+    (CycleQ2GeometricSurfaceCoefficients.projectiveToComplex 57 1) (nativeChart_coefficient s hs)
+    (nativeFormToSheaf s hs) (nativeSectionsAlgEquiv s hs) (nativeFormToSheaf_eq_sectionLift s hs)
+    (nativeChart_section s hs) δ ω
 
 def nativeKodairaSpencerSection (s : Finset Vertex) (hs : s.Nonempty) (u v : Vertex)
     (hu : u ∈ s) (hv : v ∈ s) : tangentSheaf.val.obj (op (closedOpen s)) :=
