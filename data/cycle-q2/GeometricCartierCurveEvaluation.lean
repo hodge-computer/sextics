@@ -1,3 +1,4 @@
+import Proposal.GeometricCartierSurfaceOneForm
 import Proposal.GeometricCartierCurveVelocity
 import Proposal.GeometricLiteralAbelJacobiEvaluationGlobal
 import Proposal.GeometricNativeTwoRealization
@@ -37,55 +38,11 @@ open CycleQ2RelativeColumn (nativeTwoRealization)
 
 variable (t : Fin 3 → ℂ)
 
-local instance curveModule (U : (Curve t).Opens) :
-    Module (Sec (curveBase t) U) ((curveDifferentials t).val.obj (op U)) :=
-  ((curveDifferentials t).val.obj (op U)).isModule
-
-local instance curveSectionModule (U : (Curve t).Opens) :
-    Module Γ(Curve t,U) ((curveDifferentials t).val.obj (op U)) :=
-  ((curveDifferentials t).val.obj (op U)).isModule
+attribute [local instance] curveModule curveSectionModule
 
 local instance germSectionModule (U : (firstOrderCurve t).Opens) :
     Module Γ(firstOrderCurve t,U) ((germTwoForms t).val.obj (op U)) :=
   ((germTwoForms t).val.obj (op U)).isModule
-
-private abbrev underCurve (W : Surface.Opens) := (curveToSurface t) ⁻¹ᵁ W
-
-private theorem curve_scalar (W : Surface.Opens) (z : ℂ) :
-    algebraMap ℂ (Sec (curveBase t) (underCurve t W)) z =
-      coefficientOn (Curve t).sheaf (curveCoefficient t) (underCurve t W) z := by
-  change algebraMap ℂ (Sec (curveToSurface t ≫ signedBase) (underCurve t W)) z = _
-  rw [CycleQ2CartierAffineTime.signed_structure]
-  rfl
-
-private def curveLift (W : Surface.Opens) : Ω[Sec (curveBase t) (underCurve t W)⁄ℂ] →ₗ[Sec (curveBase t) (underCurve t W)]
-    (curveDifferentials t).val.obj (op (underCurve t W)) :=
-  sectionLiftSemilinear (Curve t).sheaf (curveCoefficient t) (curveDifferentials t)
-    (universalDifferential _ _) (underCurve t W)
-    (RingHom.id (Sec (curveBase t) (underCurve t W))) (curve_scalar t W)
-
-private theorem surface_scalar (W : Surface.Opens) (z : ℂ) :
-    algebraMap ℂ (Sec signedBase W) z = coefficientOn Surface.sheaf globalCoefficient W z := by
-  rw [CycleQ2CartierAffineTime.signed_structure]
-  rfl
-
-/-- Pulling back the realized surface lift realizes its algebraic restriction
-in the original curve differential sheaf. -/
-theorem pull_nativeOne (W : Surface.Opens) (b : deRhamSec signedBase W 1) :
-    app (pullbackForms t) W (nativeOne W b) =
-      curveLift t W (exteriorPower.oneEquiv _ _ (exteriorDifferentialMap (toCurve t W) 1 b)) := by
-  rw [one_map (toCurve t W) b]
-  let j := curveToSurface t
-  let q := (exteriorPower.oneEquiv (Sec signedBase W) _) b
-  let c := curveCoefficient t
-  refine (CycleQ2GeometricSchemeDifferentialMap.schemeDifferentialMap_sectionLift j c globalCoefficient
-    (fun _ z => CycleQ2LiteralMovingResidueAdjunction.AffineFrame.curveMap_constants t z) W
-    (RingHom.id (Sec signedBase W)) (surface_scalar W) q).trans ?_
-  exact (CycleQ2GeometricSheafKaehlerMap.sectionLift_differentialMap (Curve t).sheaf c
-    (curveDifferentials t) (universalDifferential _ _) (underCurve t W)
-    ((j.app W).hom.comp (RingHom.id (Sec signedBase W))) _
-    (RingHom.id (Sec (curveBase t) (underCurve t W))) (curve_scalar t W)
-    (toCurve t W) (fun r => RingHom.congr_fun (toCurve_eq_app t W) r) q).symm
 
 variable (O : firstOrderSurface.Opens) (ht : AlgebraicIndependent ℚ t) (p : Fin 4)
   (hp : germOpen t O ≤ firstOrderCurveCoordinateOpen t p)

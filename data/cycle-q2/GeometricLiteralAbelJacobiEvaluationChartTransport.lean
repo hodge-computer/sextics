@@ -39,6 +39,7 @@ theorem pushforwardCongr_apply (x : M.val.obj (op (f ⁻¹ᵁ U))) :
   subst g
   change ((Scheme.Modules.pushforwardCongr rfl).hom.app M).app U x = _
   simp [Scheme.Modules.pushforwardCongr_hom_app_app]
+  exact (ModuleCat.restrictScalarsId'App_inv_apply _ _ _ x).symm
 
 theorem differential_expression {V W : X.Opens} (h : W = V) (c : ℂ →+* Γ(X,⊤))
     (a b p q : Γ(X,V)) :
