@@ -1,3 +1,4 @@
+import Proposal.GeometricMarkedSeedChartSmooth
 import Proposal.GeometricLiteralAbelJacobiSeedLift
 import Proposal.GeometricLiteralAbelJacobiCubicNonzero
 import Proposal.GeometricLiteralAbelJacobiIndependentRegular
@@ -45,18 +46,6 @@ theorem flat_charts_of_smooth (t : Fin 3 → ℂ) (hs : Smooth (firstOrderCurveT
 
 open CycleQ2SpecializedProjectiveCurve CycleQ2SpecializedCurveCoordinateChart
   CycleQ2LiteralAbelJacobiMovingNormal CycleQ2LiteralAbelJacobiFamily
-
-/-- The residue chart on which the moving normal is evaluated is an actual
-smooth complex algebra whenever the original seed minors cover the curve. -/
-theorem seedChart_smooth_of_minors (t : Fin 3 → ℂ) (h : SeedMinorCover t) (i : Fin 4) :
-    Algebra.Smooth ℂ (A t i) := by
-  have hf := (smooth_neighborhood_of_seed_minors t h).1
-  have hs := ((firstOrderCurve_smooth_iff_flat_and_smooth_seed t).mp hf).2
-  have hc : Smooth ((specializedCoordinateAffineChart seed t i).inv ≫
-      (specializedCoordinatePatch seed t i).ι ≫ specializedCurveToBase seed t) := by
-    infer_instance
-  rw [specializedCoordinateAffineChart_overBase] at hc
-  exact RingHom.smooth_algebraMap.mp ((HasRingHomProperty.Spec_iff (P := @Smooth)).mp hc)
 
 theorem smooth_normal_of_seed_minors (t : Fin 3 → ℂ) (h : SeedMinorCover t)
     (hr : ∀ m : CycleQ2SegreCech.Chart, IsSMulRegular (CoefficientPivot seed m)

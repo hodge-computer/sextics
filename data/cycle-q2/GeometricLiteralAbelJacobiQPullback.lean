@@ -1,3 +1,4 @@
+import Proposal.GeometricPushforwardSectionMap
 import Proposal.GeometricLiteralAbelJacobiTimeProjection
 import Proposal.GeometricLiteralAmbientCylinder
 import Proposal.GeometricLiteralThreefoldHodgeCech
@@ -33,12 +34,6 @@ section Exterior
 
 variable {X Y : Scheme.{0}} (j : X ⟶ Y) {M : Y.Modules} {N : X.Modules}
   (φ : M ⟶ (Scheme.Modules.pushforward j).obj N) (n : ℕ)
-
-/-- The section map from the pushforward morphism, with its scalar ring map exposed. -/
-def onSections (U : Y.Opens) : M.val.obj (op U) →ₛₗ[(j.app U).hom] N.val.obj (op (j ⁻¹ᵁ U)) where
-  toFun := φ.val.app (op U)
-  map_add' := (φ.val.app (op U)).hom.map_add
-  map_smul' := (φ.val.app (op U)).hom.map_smul
 
 private theorem restriction_square {U V : Y.Opens} (h : V ⟶ U)
     (x : ⋀[Γ(Y,U)]^n (M.val.obj (op U))) :

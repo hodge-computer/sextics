@@ -1,7 +1,8 @@
 import Proposal.GeometricCurveNormalContraction
 import Proposal.GeometricLiteralAbelJacobiSeedLiftDimension
 import Proposal.GeometricLiteralAbelJacobiSeedLiftRegular
-import Proposal.GeometricLiteralAbelJacobiSmoothNormal
+import Proposal.GeometricMarkedSeedChartSmooth
+import Proposal.GeometricLiteralAbelJacobiBertiniMinor
 import Mathlib.RingTheory.Etale.Kaehler
 import Mathlib.RingTheory.LocalProperties.Submodule
 

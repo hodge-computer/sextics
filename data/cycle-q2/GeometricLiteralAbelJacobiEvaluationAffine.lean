@@ -1,4 +1,5 @@
-import Proposal.GeometricLiteralAbelJacobiQPullback
+import Proposal.GeometricPushforwardSectionMap
+import Proposal.GeometricSchemeCotangentMaps
 import Proposal.GeometricExteriorLocalFrames
 import Proposal.GeometricAffineCotangentReduction
 import Proposal.GeometricLiteralCylinderEvaluation
@@ -29,6 +30,9 @@ open CategoryTheory Opposite TopologicalSpace AlgebraicGeometry
   CycleQ2LiteralAbelJacobiQPullback
 
 attribute [local instance] CycleQ2GeometricExteriorSheaf.exteriorObjectModule
+
+private abbrev scaleSection {X : Scheme.{0}} (N : X.Modules) (U : X.Opens)
+    (a : Γ(X,U)) (x : N.val.obj (op U)) : N.val.obj (op U) := a • x
 
 section Exterior
 variable {X Y : Scheme.{0}} (j : X ⟶ Y) {M : Y.Modules} {N : X.Modules}
@@ -67,8 +71,8 @@ private def onExterior (U : Y.Opens) :
 
 private theorem onExterior_wedge (U : Y.Opens) (v : Fin 2 → M.val.obj (op U)) :
     onExterior j u p U (exteriorPower.ιMulti Γ(Y,U) 2 v) =
-      (onSections j u U (v 0) : Γ(X,j ⁻¹ᵁ U)) • onSections j p U (v 1) -
-      (onSections j u U (v 1) : Γ(X,j ⁻¹ᵁ U)) • onSections j p U (v 0) := by
+      scaleSection N (j ⁻¹ᵁ U) (onSections j u U (v 0)) (onSections j p U (v 1)) -
+      scaleSection N (j ⁻¹ᵁ U) (onSections j u U (v 1)) (onSections j p U (v 0)) := by
   change detPair (S := Γ(X,j ⁻¹ᵁ U)) (N.val.obj (op (j ⁻¹ᵁ U))) (exteriorMap _ _ _ _) = _
   rw [exteriorMap_wedge, detPair, exteriorPower.alternatingMapLinearEquiv_apply_ιMulti]
   rfl
@@ -117,8 +121,8 @@ private theorem alongSheaf_section (U : Y.Opens) (w : ⋀[Γ(Y,U)]^2 (M.val.obj 
 
 theorem alongSheaf_wedge (U : Y.Opens) (a : Fin 2 → M.val.obj (op U)) :
     (alongSheaf j u p).val.app (op U) (wedgeSection Y.sheaf M.val 2 U a) =
-      (onSections j u U (a 0) : Γ(X,j ⁻¹ᵁ U)) • onSections j p U (a 1) -
-      (onSections j u U (a 1) : Γ(X,j ⁻¹ᵁ U)) • onSections j p U (a 0) :=
+      scaleSection N (j ⁻¹ᵁ U) (onSections j u U (a 0)) (onSections j p U (a 1)) -
+      scaleSection N (j ⁻¹ᵁ U) (onSections j u U (a 1)) (onSections j p U (a 0)) :=
   (alongSheaf_section j u p U (exteriorPower.ιMulti Γ(Y,U) 2 a)).trans (onExterior_wedge j u p U a)
 
 end Exterior
@@ -239,10 +243,12 @@ theorem pulledOne_top (ω : KaehlerDifferential ℂ B) :
 theorem evaluation_wedge (v : Derivation ℂ B A) (U : (Spec (CommRingCat.of B)).Opens)
     (a : Fin 2 → (affineDifferentialSheaf B).val.obj (op U)) :
     (evaluation v).val.app (op U) (wedgeSection (Spec.structureSheaf B) (affineDifferentialSheaf B).val 2 U a) =
-      (onSections (reduction B A) (tangentMap v) U (a 0) : Γ(Spec (CommRingCat.of A), reduction B A ⁻¹ᵁ U)) •
-        onSections (reduction B A) (pulledOne (B := B) (A := A)) U (a 1) -
-      (onSections (reduction B A) (tangentMap v) U (a 1) : Γ(Spec (CommRingCat.of A), reduction B A ⁻¹ᵁ U)) •
-        onSections (reduction B A) (pulledOne (B := B) (A := A)) U (a 0) :=
+      scaleSection (X := Spec (CommRingCat.of A)) (affineDifferentialSheaf A) (reduction B A ⁻¹ᵁ U)
+        (onSections (reduction B A) (tangentMap v) U (a 0))
+        (onSections (reduction B A) (pulledOne (B := B) (A := A)) U (a 1)) -
+      scaleSection (X := Spec (CommRingCat.of A)) (affineDifferentialSheaf A) (reduction B A ⁻¹ᵁ U)
+        (onSections (reduction B A) (tangentMap v) U (a 1))
+        (onSections (reduction B A) (pulledOne (B := B) (A := A)) U (a 0)) :=
   alongSheaf_wedge _ _ _ _ _
 
 theorem evaluation_restrict (v : Derivation ℂ B A) {U V : (Spec (CommRingCat.of B)).Opens} (k : V ⟶ U)
