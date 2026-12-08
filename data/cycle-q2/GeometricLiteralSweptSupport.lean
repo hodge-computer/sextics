@@ -1,3 +1,4 @@
+import Proposal.GeometricLiteralAbelJacobiTimeFamily
 import Proposal.GeometricSmoothImageDimension
 import Proposal.GeometricLiteralAbelJacobiTimeProjection
 import Proposal.GeometricLiteralAmbientCylinder

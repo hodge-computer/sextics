@@ -1,3 +1,4 @@
+import Proposal.GeometricLiteralAbelJacobiTimeFamily
 import Proposal.GeometricHodgeEulerChartBinding
 import Mathlib.RingTheory.TensorProduct.Quotient
 import Mathlib.RingTheory.TensorProduct.MvPolynomial

@@ -1,4 +1,4 @@
-import Proposal.GeometricLiteralAbelJacobiTimeFamily
+import Proposal.GeometricPointedCurvePullback
 import Proposal.GeometricLiteralIncidenceCylinderMap
 
 /-!

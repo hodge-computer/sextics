@@ -1,3 +1,4 @@
+import Proposal.GeometricLiteralAbelJacobiTimeFamily
 import Proposal.GeometricLiteralTimeCurveCompletion
 import Proposal.GeometricLiteralAbelJacobiTimeProjection
 import Proposal.GeometricImmersionImageClosure

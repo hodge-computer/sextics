@@ -1,3 +1,4 @@
+import Proposal.GeometricLiteralAbelJacobiTimeFamily
 import Proposal.GeometricLiteralMovingCurveDifferentialNonzero
 import Proposal.GeometricMonicGenericSupport
 import Proposal.GeometricLiteralAbelJacobiEvaluationFiber

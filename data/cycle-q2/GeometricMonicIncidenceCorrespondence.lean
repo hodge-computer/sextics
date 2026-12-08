@@ -1,3 +1,4 @@
+import Proposal.GeometricLiteralAbelJacobiTimeFamily
 import Proposal.GeometricLiteralNonzeroSweptRestriction
 import Proposal.GeometricLiteralAbelJacobiTimeProjection
 import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen

@@ -1,3 +1,4 @@
+import Proposal.GeometricLiteralAbelJacobiTimeFamily
 import Proposal.GeometricLiteralThreefoldCurvePairing
 import Proposal.GeometricLiteralCompletedHodgePullback
 import Proposal.GeometricLiteralThreefoldOrbitCylinderTest
