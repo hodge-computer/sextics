@@ -1,4 +1,5 @@
-import Proposal.GeometricLiteralAbelJacobiQOriginalEvaluation
+import Proposal.GeometricMarkedSeedTest
+import Proposal.GeometricLiteralAbelJacobiQPairVelocity
 import Proposal.GeometricLiteralAbelJacobiQEvaluatedCocycle
 import Proposal.GeometricOpenDifferentialSections
 import Proposal.GeometricCurveContractionRestriction
@@ -58,21 +59,6 @@ variable (V : parameterScheme.Opens) (hV : seedBasePoint ∈ V)
   (j : Fin 4) (hij : i < j) (U : Threefold.Opens) (hi : U ≤ fixedOpen i) (hj : U ≤ fixedOpen j)
   (W : (Curve t).Opens) (hWU : W ≤ (seedToTime t V hV ≫ toThreefold V t) ⁻¹ᵁ U)
   (hchart : W ≤ (seedChart t i).opensRange)
-
-include hWU hchart hj in
-theorem withinNativePair : W ≤ (pairToSeed t i (slot i j hij)).opensRange := by
-  rw [pairToSeed_range V t hV i (slot i j hij), succAbove_slot i j hij]
-  exact le_inf hchart (hWU.trans ((seedToTime t V hV ≫ toThreefold V t).preimage_mono hj))
-
-theorem evaluatedTest_native :
-    localValue t ht V hV i j U hi hj W hWU =
-      seedOne t i (slot i j hij) W (withinNativePair t i V hV j hij U hj W hWU hchart)
-        (contractRestrict ((pairVelocity t ht i (slot i j hij)).compAlgebraMap (FixedOverlap i (slot i j hij)))
-          (nativeEdge i (slot i j hij))) := by
-  apply (CycleQ2OpenDifferentialSections.pull_bijective (seedChart t i) _ _ (seedChart_coefficient t i) W hchart).1
-  refine (evaluatedTest_coordinates t ht V hV i j U hi hj W hWU hchart).trans ?_
-  exact affine_native t ht i V hV j hij U hi hj W (withinNativePair t i V hV j hij U hj W hWU hchart)
-    (chartDomain t V hV i U W hWU hchart)
 
 /-- The same result in the project's ordinary-section-ring to sheaf notation. -/
 theorem evaluatedTest_toSheaf :

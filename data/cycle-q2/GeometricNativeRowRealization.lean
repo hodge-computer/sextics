@@ -200,6 +200,19 @@ abbrev refinedColumn {ι : Type} (V : ι → Y.Opens) (ρ : ι → Fin 16)
   fun i k => fiberEdgeOnOpen φ a t g hg n (ρ i) (ρ k) (pairOpenOn V i k)
     (inf_le_left.trans (hρ i)) (inf_le_right.trans (hρ k))
 
+/-- The refined cochain entry computed in normalized coordinates on its full ordered pair. -/
+theorem refinedColumn_coords {ι : Type} (V : ι → Y.Opens) (ρ : ι → Fin 16)
+    (e : ∀ i, g ⁻¹ᵁ patch φ (ρ i) = V i) (n : Fin 33) (u v : ι) (b : Fin 4)
+    (hb : nativePairOpen φ (ρ u) (ρ v) ≤ CycleQ2GeometricHodgeThreefold.coordinateOpen φ b)
+    (z : Fin 5 → Sec t (pairOpenOn V u v))
+    (hz : mappedCoords φ g b _ hb (pairOpenOn V u v)
+      (nativePairOnCharts φ g (ρ u) (ρ v) (pairOpenOn V u v) (V u) (V v) (e u) (e v) inf_le_left inf_le_right) = z) :
+    refinedColumn φ a hg V ρ (fun i => (e i).ge) n u v =
+      nativeTwoRealization t (pairOpenOn V u v) (chartEdge (a.comp φ) z n
+        (CycleQ2GenericDoublePoleAtlas.normalIndex (ρ u)) (CycleQ2GenericDoublePoleAtlas.normalIndex (ρ v))) :=
+  fiberEdgeOnChartCoords φ a t g hg n (ρ u) (ρ v) b hb (pairOpenOn V u v) (V u) (V v)
+    (e u) (e v) inf_le_left inf_le_right z hz
+
 theorem refinedColumn_pull {j : X ⟶ Y} (hj : j ≫ t = s) {f : X ⟶ threefold φ}
     (e : j ≫ g = f) (hf : f ≫ toBase φ = s ≫ Spec.map (CommRingCat.ofHom a))
     {ι : Type} (V : ι → Y.Opens) (ρ : ι → Fin 16) (hρ : ∀ i, V i ≤ g ⁻¹ᵁ patch φ (ρ i))

@@ -304,13 +304,12 @@ private theorem mapped_marked (v : Vertex) (O : (CycleQ2GeometricHodgeThreefold.
     ((congrArg (markedToProjective.appLE O W hW) (eval_raw_source v.1 O hb l)).trans
       (projectiveCoords_apply v O hb W hW l).symm)
 
-private abbrev markedRawEdge (u v b : Vertex) (hb : spanOpen u v ≤ coordinateOpen rawFamily b.1)
-    (W : Threefold.Opens) (hu : W ≤ CycleQ2MarkedGradientCover.patch u) (hv : W ≤ CycleQ2MarkedGradientCover.patch v) :=
-  fiberEdgeOnChartCoords rawFamily incidenceSeed markedBase markedToProjective markedToProjective_over
-    0 (markedIndex u) (markedIndex v) b.1 hb W (CycleQ2MarkedGradientCover.patch u) (CycleQ2MarkedGradientCover.patch v)
-    (markedIndex_patch u) (markedIndex_patch v) hu hv
-    (projectiveCoords b (spanOpen u v) hb W (inPreimage u v W hu hv))
-    (mapped_marked b (spanOpen u v) hb W (inPreimage u v W hu hv))
+private abbrev markedRawEdge (u v b : Vertex) (hb : spanOpen u v ≤ coordinateOpen rawFamily b.1) :=
+  let W := pairOpenOn CycleQ2MarkedGradientCover.patch u v
+  refinedColumn_coords (Y := Threefold) (t := markedBase) (g := markedToProjective)
+    rawFamily incidenceSeed markedToProjective_over CycleQ2MarkedGradientCover.patch markedIndex markedIndex_patch
+    0 u v b.1 hb (projectiveCoords b (spanOpen u v) hb W (inPreimage u v W inf_le_left inf_le_right))
+    (mapped_marked b (spanOpen u v) hb W (inPreimage u v W inf_le_left inf_le_right))
 
 private theorem markedEdgeRealized (u v : Vertex) (W : Threefold.Opens) (z : Fin 5 → RingOn W) :
     nativeTwoRealization markedBase W (chartEdge (B := Sec markedBase W) (incidenceSeed.comp rawFamily)
@@ -319,10 +318,10 @@ private theorem markedEdgeRealized (u v : Vertex) (W : Threefold.Opens) (z : Fin
   (congrArg (nativeTwoRealization markedBase W) (chart_congr (T := Sec markedBase W) _ _ marked_coefficients z
     _ _ _ _ (markedIndex_normal u) (markedIndex_normal v))).trans (native_marked_chart W z (idx u) (idx v))
 
-private abbrev nativeEdgeValue (u v b : Vertex) (hb : spanOpen u v ≤ coordinateOpen rawFamily b.1)
-    (W : Threefold.Opens) (hu : W ≤ CycleQ2MarkedGradientCover.patch u) (hv : W ≤ CycleQ2MarkedGradientCover.patch v) :=
-  (markedRawEdge u v b hb W hu hv).trans (markedEdgeRealized u v W
-    (projectiveCoords b (spanOpen u v) hb W (inPreimage u v W hu hv)))
+private abbrev full_native_value (u v b : Vertex) (hb : spanOpen u v ≤ coordinateOpen rawFamily b.1) :=
+  let W := pairOpenOn CycleQ2MarkedGradientCover.patch u v
+  (markedRawEdge u v b hb).trans (markedEdgeRealized u v W
+    (projectiveCoords b (spanOpen u v) hb W (inPreimage u v W inf_le_left inf_le_right)))
 
 private theorem realize_reversed {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     (L : A →+ B) {x y : A} {p n : B} (hp : p = L x) (hn : n = L y) (h : y = -x) :
@@ -347,10 +346,10 @@ abbrev fixed_projective_column (u v : Vertex) :=
   projectiveOne_from_values u v _
     (realize_reversed (realize W)
       (projective_value_pullback v u _ (firstFrame u v) W inf_le_right inf_le_left (inPreimage u v W inf_le_left inf_le_right))
-      (nativeEdgeValue u v u (firstFrame u v) W inf_le_left inf_le_right)
+      (full_native_value u v u (firstFrame u v))
       (chart_reverse W (projectiveCoords u _ (firstFrame u v) W (inPreimage u v W inf_le_left inf_le_right)) u v))
     ((projective_value_pullback u v _ (lastFrame u v) W inf_le_left inf_le_right (inPreimage u v W inf_le_left inf_le_right)).trans
-      (nativeEdgeValue u v v (lastFrame u v) W inf_le_left inf_le_right).symm)
+      (full_native_value u v v (lastFrame u v)).symm)
 
 /-- The projective one-cochain equals the original column refined to the marked gradient opens. -/
 abbrev fixed_projective_cochain :=
