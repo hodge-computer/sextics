@@ -38,21 +38,8 @@ open CycleQ2MarkedGradientCover (Vertex patch patch_le vertexOne projectiveOne)
 open CycleQ2RelativeColumn (markedIndex markedGerm_patch markedProjection)
 open CycleQ2CartierGermEdge (firstOrder_projection)
 
-private theorem markedIndex_surjective : Function.Surjective markedIndex := by
-  intro n
-  let d := CycleQ2GenericDoublePoleAtlas.indices n
-  obtain ⟨a, ha⟩ := CycleQ2IncidenceChartDerivatives.exists_chartIndex_of_ne d.1
-    (d.1.castSucc.succAbove d.2) (Fin.succAbove_ne _ _)
-  refine ⟨(d.1, a), CycleQ2GenericDoublePoleAtlas.indices.injective ?_⟩
-  simp only [markedIndex, Equiv.apply_symm_apply, CycleQ2MarkedGradientCover.idx, ha,
-    Fin.predAbove_succAbove]
-  rfl
-
-/-- The marked gradient vertex belonging to the moving half of a common vertex. -/
-def movingVertex (m : Fin N) : Vertex := (markedIndex_surjective (grad m)).choose
-
 theorem movingVertex_index (m : Fin N) : markedIndex (movingVertex m) = grad m :=
-  (markedIndex_surjective (grad m)).choose_spec
+  movingVertex_gradient m
 
 variable (t : Fin 3 → ℂ) (ht : AlgebraicIndependent ℚ t)
   (V : parameterScheme.Opens) (hV : seedBasePoint ∈ V)
@@ -127,6 +114,16 @@ def vertexEndpoint (i : Index) : Sections (curveForms t) (curveOpen t (closedOpe
 def vertexSections (reg : ∀ a, ChartRegular t a) : Zero (residueComplex t).X₃ closedOpen :=
   CycleQ2SignedResidueCech.vertex (curveToSurface t).base (curveForms t) (residueComplex t).X₃
     (curveResidue t reg) closedOpen (vertexGauge t ht V hV) (vertexEndpoint t ht V hV)
+
+/-- The zero-cochain with the sign of the branch's Čech differential. -/
+def residuePrimitive (reg : ∀ a, ChartRegular t a) : Zero (residueComplex t).X₃ closedOpen :=
+  CycleQ2SignedResidueCech.primitive (curveToSurface t).base (curveForms t) (residueComplex t).X₃
+    (curveResidue t reg) closedOpen (vertexGauge t ht V hV) (vertexEndpoint t ht V hV)
+
+theorem residuePrimitive_apply (reg : ∀ a, ChartRegular t a) (i : Index) :
+    residuePrimitive t ht V hV reg i =
+      -app (curveResidue t reg) (closedOpen i) (vertexGauge t ht V hV i + vertexEndpoint t ht V hV i) :=
+  rfl
 
 private abbrev gaugeOn (i : Index) (W : Surface.Opens) (h : W ≤ closedOpen i) :=
   evaluateOn t ht V hV ((curveLE t h).trans (withinGradient t V hV i)) (vertexOne (movingVertex i.1))
@@ -474,7 +471,8 @@ vertex sections. -/
 theorem signedResidue_coboundary :
     movingResidue t ht V hV reg +
         (fun i j => graphResidue t reg ht V hV i j _ inf_le_left inf_le_right) =
-      CycleQ2MarkedHodgeGauge.correction closedOpen (-vertexSections t ht V hV reg) := by
+      CycleQ2MarkedHodgeGauge.correction closedOpen (residuePrimitive t ht V hV reg) := by
+  change _ = CycleQ2MarkedHodgeGauge.correction closedOpen (-vertexSections t ht V hV reg)
   apply CycleQ2MarkedHodgeGauge.sum_eq_correction_neg
   exact fun i j => evaluatedProjective_add_graph t ht V hV reg i j _ inf_le_left inf_le_right
 
@@ -500,7 +498,7 @@ theorem movingResidue_class_eq_neg_graph :
     exact e.symm.trans (congrArg (app (residueComplex t).g _) (CycleQ2GeometricSheafLocalIso.res_self _ _ _))
   have hg : IsOneCocycle _ closedOpen g := eg ▸ (signedPole_connecting t reg ht).choose
   obtain ⟨hm, he⟩ := CycleQ2MarkedHodgeGauge.class_eq_neg_of_sum closedOpen
-    (-vertexSections t ht V hV reg) closed_cover (movingResidue t ht V hV reg) g hg (signedResidue_coboundary t ht V hV reg)
+    (residuePrimitive t ht V hV reg) closed_cover (movingResidue t ht V hV reg) g hg (signedResidue_coboundary t ht V hV reg)
   exact ⟨hm, hg, he⟩
 
 end CycleQ2CartierResidueComparison

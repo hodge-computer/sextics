@@ -24,6 +24,16 @@ def vertex {ι : Type} (U : ι → Opens Y)
     (gauge endpoint : ∀ i, F.obj.obj (op (pre f (U i)))) (i : ι) : Q.obj.obj (op (U i)) :=
   applyJ f F Q J (U i) (gauge i + endpoint i)
 
+/-- The zero-cochain for the differential taking the second restriction
+minus the first on each ordered overlap. -/
+def primitive {ι : Type} (U : ι → Opens Y)
+    (gauge endpoint : ∀ i, F.obj.obj (op (pre f (U i)))) : CycleQ2FiniteCechDescent.Zero Q U :=
+  -vertex f F Q J U gauge endpoint
+
+theorem primitive_apply {ι : Type} (U : ι → Opens Y)
+    (gauge endpoint : ∀ i, F.obj.obj (op (pre f (U i)))) (i : ι) :
+    primitive f F Q J U gauge endpoint i = -applyJ f F Q J (U i) (gauge i + endpoint i) := rfl
+
 private theorem vertex_res {ι : Type} (U : ι → Opens Y)
     (gauge endpoint : ∀ i, F.obj.obj (op (pre f (U i)))) (i : ι) (W : Opens Y) (hi : W ≤ U i) :
     res Q hi (vertex f F Q J U gauge endpoint i) = applyJ f F Q J W
@@ -92,7 +102,8 @@ theorem signed_chart_coboundary (hc : IsOneCocycle F T c) (a b : ι → κ)
     let m : One Q U := fun i j => -applyJ f F Q J _ (chartEdge f F T c U b hb i j +
       (res F (commonPre f inf_le_right) (gauge j) - res F (commonPre f inf_le_left) (gauge i)))
     let g : One Q U := fun i j => applyJ f F Q J _ (chartEdge f F T c U a ha i j)
-    m + g = correction U (-vertex f F Q J U gauge (chartTransition f F T c U a b ha hb)) := by
+    m + g = correction U (primitive f F Q J U gauge (chartTransition f F T c U a b ha hb)) := by
+  unfold primitive
   apply sum_eq_correction_neg
   intro i j
   let W := U i ⊓ U j

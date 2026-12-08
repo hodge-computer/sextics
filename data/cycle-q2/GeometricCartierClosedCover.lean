@@ -22,6 +22,35 @@ theorem closedOpen_le_coordinate (i : Index) : closedOpen i ≤ CycleQ2SeedProje
 
 end CycleQ2CartierCommonCover
 
+namespace CycleQ2CartierResidueComparison
+
+open CycleQ2ProjectiveColumnFaces (N grad)
+open CycleQ2GenericDoublePoleAtlas (indices)
+open CycleQ2IncidenceChartDerivatives (chartIndex)
+
+private def gradientCoordinate : Fin 4 → Option (Fin 3) := Fin.lastCases none some
+
+private theorem gradientCoordinate_index (i j : Fin 4) :
+    i.predAbove (chartIndex i (gradientCoordinate j)) = j := by
+  fin_cases i <;> fin_cases j <;> decide
+
+/-- The first three gradient indices on each coordinate chart denote the
+remaining weight-one coordinates. The fourth denotes the weight-two coordinate. -/
+def movingVertex (m : Fin N) : Fin 4 × Option (Fin 3) :=
+  let d := indices (grad m)
+  (d.1, gradientCoordinate d.2)
+
+theorem movingVertex_gradient (m : Fin N) :
+    indices.symm ((movingVertex m).1, (movingVertex m).1.predAbove
+      (chartIndex (movingVertex m).1 (movingVertex m).2)) = grad m := by
+  apply indices.injective
+  rw [Equiv.apply_symm_apply]
+  let d := indices (grad m)
+  change (d.1, d.1.predAbove (chartIndex d.1 (gradientCoordinate d.2))) = d
+  rw [gradientCoordinate_index]
+
+end CycleQ2CartierResidueComparison
+
 namespace CycleQ2CartierCurveVelocity
 
 open CategoryTheory AlgebraicGeometry MvPolynomial
@@ -73,3 +102,5 @@ end
 
 #print axioms CycleQ2CartierCommonCover.closedOpen_le_coordinate
 #print axioms CycleQ2CartierCurveVelocity.on_coordinate
+
+#print axioms CycleQ2CartierResidueComparison.movingVertex_gradient
