@@ -1,6 +1,8 @@
 import Proposal.GeometricCartierMarkedSurfaceFiber
 import Proposal.GeometricProjectiveMarkedCartierCover
 import Proposal.GeometricMarkedCartierFaceSign
+import Proposal.GeometricMarkedGysinNumerator
+import Proposal.GeometricCartierEdgeDivisor
 
 /-! Simultaneous refinement on the marked closed surface and its first-order
 thickening for the moving and fixed Cartier faces.
@@ -146,9 +148,281 @@ theorem reference_residue (i j : Index) (z : CanonicalForms.val.obj (op (edgeOpe
     add_zero, poleOne_common t reg]
   rfl
 
+section SignedEdges
+open CycleQ2GeometricSheafLocalIso CycleQ2LiteralNativeGaugeSections
+  CycleQ2LiteralThreefoldCurveTestSections CycleQ2LiteralThreefoldCurveEvaluationRefinement
+  CycleQ2LiteralThreefoldCurveVertexCochain CycleQ2LiteralThreefoldCurveClassRepresentative
+  CycleQ2LiteralThreefoldCurveSignedEdges CycleQ2LiteralMovingResidueCurve
+  CycleQ2LiteralMovingResidueAdjunction.AffineFrame CycleQ2SeedSectionSheafCurveBinding
+  CycleQ2IncidenceEtaleParameter CycleQ2IncidenceSeedFiberCover
+  CycleQ2LiteralMovingResidueGluing CycleQ2LiteralMovingResidueBasis
+open CycleQ2CechTwoToDerived (app_res)
+open CycleQ2LiteralThreefoldSurfaceTestLifts (chartIndex)
+
+private abbrev S := CycleQ2LiteralNativeDifferentialSections.Surface
+private abbrev original (i : Index) := i.2.1
+private theorem withinNative (i : Index) : closedOpen i ≤ cover (original i) :=
+  inf_le_right.trans inf_le_left
+
+private theorem pivot_affine (a : VertexIndex) : IsAffineOpen (pivotCover a) := by
+  let hc : IsAffineOpen (cover a.1) := Proj.isAffineOpen_basicOpen _ _
+    (CycleQ2ProjectiveCartierIdeal.refinedDenominator_homogeneous 57 1 a.1.1 a.1.2) (by omega)
+  let f := CycleQ2SeedProjectiveImageCocycle.sectionMatrix a.1.2
+    (CycleQ2SeedProjectiveImageCocycle.Patch a.1.2) le_rfl a.2.1 a.2.2
+  change IsAffineOpen (cover a.1 ⊓ S.basicOpen f)
+  rw [← S.basicOpen_res f (homOfLE (cover_le_patch a.1)).op]
+  exact hc.basicOpen _
+
+private def vertexFrame (a : VertexIndex) : FramedAffine :=
+  ⟨pivotCover a, pivot_affine a, frameAt a _ le_rfl⟩
+
+variable (ht : AlgebraicIndependent ℚ t) (V : parameterScheme.Opens) (hV : seedBasePoint ∈ V)
+
+private abbrev curveSub {U W : S.Opens} (h : W ≤ U) :
+    (curveToSurface t) ⁻¹ᵁ W ≤ (curveToSurface t) ⁻¹ᵁ U := fun _ hx => h hx
+
+private def diffCorrection (a : VertexIndex) : OneForms (pivotCover a) :=
+  (pullbackForms_surjective t (vertexFrame a) (res (curveForms t) (curveSub t (pivot_le_native a))
+    (corrections t ht a.1))).choose
+
+private theorem diffCorrection_spec (a : VertexIndex) :
+    app (pullbackForms t) (pivotCover a) (diffCorrection t ht a) =
+      res (curveForms t) (curveSub t (pivot_le_native a)) (corrections t ht a.1) :=
+  (pullbackForms_surjective t (vertexFrame a) _).choose_spec
+
+private def poleCorrection (a : VertexIndex) :=
+  lift t reg (frameAt a _ le_rfl) (diffCorrection t ht a)
+
+private abbrev poleAt (i : Index) (W : S.Opens) (hi : W ≤ closedOpen i) :=
+  res (poleSheaf t) (hi.trans inf_le_right) (poleCorrection t reg ht i.2)
+
+private abbrev refPole := restrictOne pivotCover closedOpen Prod.snd (fun _ => inf_le_right)
+  (poleOne t reg pivotOne)
+
+/-- A pole lift of the native contracted curve edge. Lift the two vertex corrections
+separately so their differences telescope at every triple. -/
+def signedPole : One (residueComplex t).X₂ closedOpen := fun i j =>
+  poleAt t reg ht i _ inf_le_left - poleAt t reg ht j _ inf_le_right - refPole t reg i j
+
+private theorem signedPole_edge (i j : Index) (W : S.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) :
+    edgeValue (residueComplex t).X₂ closedOpen (signedPole t reg ht) i j W hi hj =
+      poleAt t reg ht i W hi - poleAt t reg ht j W hj -
+        edgeValue (poleSheaf t) closedOpen (refPole t reg) i j W hi hj := by
+  change res (poleSheaf t) _ (_ - _ - _) = _
+  rw [map_sub, map_sub]
+  simp only [poleAt, res_comp]
+  rfl
+
+/-- The pole lift of the evaluated native edge has precisely the signed marked
+faces as its boundary in the original surface residue sequence. -/
+theorem signedPole_boundary (i j k : Index) (W : S.Opens)
+    (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) (hk : W ≤ closedOpen k) :
+    boundaryValue (residueComplex t).X₂ closedOpen (signedPole t reg ht) i j k W hi hj hk =
+      -app (residueComplex t).f W (faceValue _ closedOpen (referenceFaces t reg) i j k W hi hj hk) := by
+  have hb := CycleQ2LiteralAbelJacobiMovingFaces.pole_boundary t reg i.2 j.2 k.2 W
+    (hi.trans inf_le_right) (hj.trans inf_le_right) (hk.trans inf_le_right)
+  have h := boundaryValue_restrictOne pivotCover closedOpen Prod.snd (fun _ => inf_le_right)
+    (poleOne t reg pivotOne) i j k W hi hj hk
+  change boundaryValue _ closedOpen (refPole t reg) i j k W hi hj hk = _ at h
+  rw [referenceFaces, faceValue_restrictTwo]
+  rw [boundaryValue, signedPole_edge, signedPole_edge, signedPole_edge]
+  unfold boundaryValue at h
+  linear_combination (norm := abel) -(h.trans hb)
+
+private abbrev sourceCurveEdge (i j : Index) (W : S.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) :=
+  edgeValue (curveForms t) (vertexOpen t) (nativeTest t V hV ht) (original i) (original j) ((curveToSurface t) ⁻¹ᵁ W)
+    (curveSub t (hi.trans (withinNative i))) (curveSub t (hj.trans (withinNative j)))
+
+private theorem quotient_poleAt (i : Index) (W : S.Opens) (hi : W ≤ closedOpen i) :
+    app (residueComplex t).g W (poleAt t reg ht i W hi) = app (curveResidue t reg) W
+      (res (curveForms t) (curveSub t (hi.trans (withinNative i))) (corrections t ht (original i))) := by
+  let hh : W ≤ pivotCover i.2 := hi.trans inf_le_right
+  refine (app_res (residueComplex t).g hh (poleCorrection t reg ht i.2)).trans ?_
+  have h := surfaceResidue_app t reg (frameAt i.2 _ le_rfl) (diffCorrection t ht i.2)
+  change app (surfaceResidue t reg) _ _ = app (residueComplex t).g _ (poleCorrection t reg ht i.2) at h
+  rw [← pullbackForms_curveResidue] at h
+  change app (curveResidue t reg) _ (app (pullbackForms t) _ (diffCorrection t ht i.2)) = _ at h
+  rw [diffCorrection_spec] at h
+  rw [← h]
+  refine (app_res (curveResidue t reg) hh _).symm.trans ?_
+  exact congrArg (app (curveResidue t reg) W) (res_comp (curveForms t) _ _ _)
+
+private theorem quotient_refPole (i j : Index) (W : S.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) :
+    app (residueComplex t).g W (edgeValue (poleSheaf t) closedOpen (refPole t reg) i j W hi hj) =
+    app (curveResidue t reg) W (edgeValue (curveForms t) (vertexOpen t) (beta t) (original i) (original j)
+      ((curveToSurface t) ⁻¹ᵁ W) (curveSub t (hi.trans (withinNative i))) (curveSub t (hj.trans (withinNative j)))) := by
+  rw [refPole, edgeValue_restrictOne, poleOne_common]
+  rw [beta_edge t (original i) (original j) W (hi.trans (withinNative i)) (hj.trans (withinNative j))
+    ((curveToSurface t) ⁻¹ᵁ W) le_rfl]
+  rw [pivotOne_value]
+  have h := surfaceResidue_app t reg (frameAt j.2 W (hj.trans inf_le_right))
+    (CycleQ2LiteralAbelJacobiContractedCocycle.contractedValue (original i) (original j) W
+      (hi.trans (withinNative i)) (hj.trans (withinNative j)))
+  rw [← pullbackForms_curveResidue] at h
+  refine h.symm.trans (congrArg (app (curveResidue t reg) W) ?_)
+  exact (CycleQ2GeometricSheafLocalIso.res_self (curveForms t) _ _).symm
+
+private theorem signed_forward {M : Type} [AddCommGroup M] (a b c n : M) (h : n + b = a - c) :
+    a - b - c = n := by linear_combination (norm := abel) -h
+
+private theorem signed_reverse {M : Type} [AddCommGroup M] (a b c n c' n' : M)
+    (h : n' + a = b - c') (hn : 0 = n + n') (hc : 0 = c + c') : a - b - c = n := by
+  linear_combination (norm := abel) h + hn + hc
+
+/-- The quotient on every common subopen is the adjunction image of the native
+time-contracted curve edge, including decreasing and repeated vertices. -/
+theorem signedPole_residue (i j : Index) (W : S.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) :
+    app (residueComplex t).g W (edgeValue (residueComplex t).X₂ closedOpen (signedPole t reg ht) i j W hi hj) =
+      app (curveResidue t reg) W (sourceCurveEdge t ht V hV i j W hi hj) := by
+  rw [signedPole_edge, map_sub, map_sub, quotient_poleAt, quotient_poleAt, quotient_refPole,
+    ← (app (curveResidue t reg) W).map_sub, ← (app (curveResidue t reg) W).map_sub]
+  apply congrArg
+  let U := (curveToSurface t) ⁻¹ᵁ W
+  let a := original i
+  let b := original j
+  let ha := curveSub t (hi.trans (withinNative i))
+  let hb := curveSub t (hj.trans (withinNative j))
+  change res (curveForms t) ha (corrections t ht a) - res (curveForms t) hb (corrections t ht b) -
+    edgeValue (curveForms t) (vertexOpen t) (beta t) a b U ha hb =
+    edgeValue (curveForms t) (vertexOpen t) (nativeTest t V hV ht) a b U ha hb
+  rcases le_total (chartIndex a) (chartIndex b) with hab | hba
+  · have h := signed_edges t ht V hV a b hab U ha hb
+    exact signed_forward (M := Sections (curveForms t) U) _ _ _ _ h
+  · have h := signed_edges t ht V hV b a hba U hb ha
+    have hn := nativeTest_closed t V hV ht a b a U ha hb ha
+    have hr := beta_closed t a b a U ha hb ha
+    rw [oneCocycle_diagonal _ (nativeTest_closed t V hV ht) a U ha] at hn
+    rw [oneCocycle_diagonal _ (beta_closed t) a U ha] at hr
+    change 0 = edgeValue _ _ (nativeTest t V hV ht) a b U ha hb + edgeValue _ _ _ b a U hb ha at hn
+    change 0 = edgeValue _ _ (beta t) a b U ha hb + edgeValue _ _ _ b a U hb ha at hr
+    exact signed_reverse (M := Sections (curveForms t) U) _ _ _ _ _ _ h hn hr
+
+open CycleQ2MarkedGysinNumerator.ProjectiveEdge (numeratorCochain numerator_cochain_eq)
+
+/-- The coefficient obtained directly from the moving graph numerator, with adjunction
+taken on the actual closed surface overlap. -/
+def graphResidue (i j : Index) (W : S.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) :=
+  app (curveResidue t reg) W (edgeValue (curveForms t) (vertexOpen t) (numeratorCochain t V hV ht)
+    (original i) (original j) ((curveToSurface t) ⁻¹ᵁ W)
+    (curveSub t (hi.trans (withinNative i))) (curveSub t (hj.trans (withinNative j))))
+
+theorem signedPole_graphResidue (i j : Index) (W : S.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) :
+    app (residueComplex t).g W (edgeValue (residueComplex t).X₂ closedOpen (signedPole t reg ht) i j W hi hj) =
+      graphResidue t reg ht V hV i j W hi hj := by
+  unfold graphResidue
+  rw [numerator_cochain_eq]
+  exact signedPole_residue t reg ht V hV i j W hi hj
+
+include reg in
+private theorem frame_kernel {W : S.Opens} (j : CycleQ2SeedSectionDivisorTransitions.FrameData W) :
+    RingHom.ker ((curveToSurface t).app W).hom = Ideal.span {frameEquation t j} := by
+  let E := CycleQ2GeometricIntrinsicNormal.kernelIdealSectionEquiv (curveToSurface t) W
+  let F := CycleQ2LiteralMovingResiduePole.frame t reg j
+  have coord (r : Γ(S,W)) : (E (F r) : Γ(S,W)) = r * frameEquation t j :=
+    CycleQ2SeedSectionDivisorFrames.curveIdealFrame_coordinate t reg j.chart W j.within j.pivot j.pivotUnit j.pivot_eq r
+  apply le_antisymm
+  · intro x hx
+    obtain ⟨a,ha⟩ := (F.trans E).surjective ⟨x,hx⟩
+    apply Ideal.mem_span_singleton.mpr
+    exact ⟨a, (congrArg Subtype.val ha).symm.trans ((coord a).trans (mul_comm _ _))⟩
+  · apply (Ideal.span_singleton_le_iff_mem _).mpr
+    have h := (E (F 1)).property
+    rwa [coord, one_mul] at h
+
+private theorem unique_unit_of_span {R : Type} [CommRing R] (a b : R)
+    (hb : IsSMulRegular R b) (hs : Ideal.span {a} = Ideal.span {b}) :
+    ∃! u : Rˣ, a = (u : R) * b := by
+  obtain ⟨r,hr⟩ := Ideal.mem_span_singleton.mp (hs.le (Ideal.subset_span (Set.mem_singleton a)))
+  obtain ⟨s,hs'⟩ := Ideal.mem_span_singleton.mp (hs.ge (Ideal.subset_span (Set.mem_singleton b)))
+  have h1 : r * s = 1 := by
+    apply hb
+    change b * (r * s) = b * 1
+    rw [← mul_assoc, ← hr, ← hs', mul_one]
+  let u : Rˣ := ⟨r,s,h1,(mul_comm s r).trans h1⟩
+  refine ⟨u, hr.trans (mul_comm _ _), ?_⟩
+  intro v hv
+  apply Units.ext
+  apply hb
+  change b * (v : R) = b * r
+  rw [mul_comm b (v : R), ← hv, hr]
+
+include reg in
+/-- The actual specialized moving equation and the original marked frame differ
+by a unique unit on every affine common subopen. -/
+theorem moving_equation_unit {W : S.Opens} (hW : IsAffineOpen W)
+    (j : CycleQ2SeedSectionDivisorTransitions.FrameData W) (p : CycleQ2SegreCech.Chart)
+    (hp : W ≤ CycleQ2CartierEdgeDivisor.toIncidence ⁻¹ᵁ
+      CycleQ2RelativeConstantCurve.relativePivotOpen CycleQ2IncidenceEtaleParameter.incidencePoint p) :
+    ∃! u : Γ(S,W)ˣ, CycleQ2CartierEdgeDivisor.toIncidence.appLE _ W hp
+      (CycleQ2RelativeConstantCurve.relativeEquationSection CycleQ2IncidenceEtaleParameter.incidencePoint t p) =
+      (u : Γ(S,W)) * frameEquation t j := by
+  apply unique_unit_of_span
+  · exact CycleQ2SeedSectionDivisorFrames.curveEquation_regular_on_pivot t reg j.chart W j.within
+      j.pivot j.pivotUnit j.pivot_eq
+  · exact (CycleQ2CartierEdgeDivisor.marked_kernel t p hW hp).symm.trans (frame_kernel t reg j)
+
+section MovingFrame
+open CycleQ2SeedSectionDivisorTransitions (FrameData)
+open CycleQ2CartierEdgeDivisor (toIncidence)
+open CycleQ2RelativeConstantCurve (relativePivotOpen relativeEquationSection)
+open CycleQ2IncidenceEtaleParameter (incidencePoint)
+
+variable {W : S.Opens} (hW : IsAffineOpen W) (j : FrameData W) (p : CycleQ2SegreCech.Chart)
+    (hp : W ≤ toIncidence ⁻¹ᵁ relativePivotOpen incidencePoint p)
+
+/-- The unique scalar converting the moving generator into the native ideal frame. -/
+def movingUnit : Γ(S,W)ˣ := (moving_equation_unit t reg hW j p hp).exists.choose
+
+theorem movingUnit_eq : toIncidence.appLE _ W hp (relativeEquationSection incidencePoint t p) =
+    (movingUnit t reg hW j p hp : Γ(S,W)) * frameEquation t j :=
+  (moving_equation_unit t reg hW j p hp).exists.choose_spec
+
+/-- Interpret a canonical numerator written with the actual moving denominator
+as a pole of the original marked curve. -/
+def movingPoleMap : CanonicalForms.val.obj (op W) →+ (residueComplex t).X₂.obj.obj (op W) :=
+  (poleMap t reg j).comp
+    (DistribSMul.toAddMonoidHom _ ((movingUnit t reg hW j p hp)⁻¹ : Γ(S,W)ˣ).val)
+
+/-- Division by the pulled moving equation sends a multiple of that equation
+to precisely the original regular inclusion. -/
+theorem movingPoleMap_regular (z : CanonicalForms.val.obj (op W)) :
+    movingPoleMap t reg hW j p hp (toIncidence.appLE _ W hp (relativeEquationSection incidencePoint t p) • z) =
+      app (residueComplex t).f W z := by
+  change poleMap t reg j (((movingUnit t reg hW j p hp)⁻¹ : Γ(S,W)ˣ).val •
+    (toIncidence.appLE _ W hp (relativeEquationSection incidencePoint t p) • z)) = _
+  rw [movingUnit_eq t reg hW j p hp, smul_smul, ← mul_assoc, Units.inv_mul, one_mul]
+  exact (regular_eq_poleOfNumerator t reg j z).symm
+
+end MovingFrame
+
+private abbrev signedFaces := -(referenceFaces t reg)
+private abbrev signedClosed := CycleQ2OrderedFaceDescent.neg_closed _ _ _ (reference_closed t reg)
+
+theorem signedPole_connecting :
+    let b := signedPole t reg ht
+    ∃ hz : IsOneCocycle (residueComplex t).X₃ closedOpen (mapOne closedOpen (residueComplex t).g b),
+      residueConnecting t reg ⊤ (cechOneClass closedOpen closed_cover _ hz) = -positiveFaceClass t reg := by
+  have hb (i j k : Index) (W : S.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) (hk : W ≤ closedOpen k) :
+      boundaryValue (residueComplex t).X₂ closedOpen (signedPole t reg ht) i j k W hi hj hk =
+        app (residueComplex t).f W (faceValue _ closedOpen (signedFaces t reg) i j k W hi hj hk) := by
+    rw [signedPole_boundary]
+    simp only [signedFaces, faceValue, Pi.neg_apply, map_neg]
+  refine ⟨primitive_image_closed closedOpen _ _ _ hb, ?_⟩
+  have h := sheafClass_connecting closedOpen (residueShortExact t reg) closed_cover (signedPole t reg ht)
+    (signedFaces t reg) (signedClosed t reg) hb
+  exact h.trans ((sheafClass_neg _ _ _ (reference_closed t reg) closed_cover).trans
+    (congrArg Neg.neg (marked_refinement t reg)))
+
+end SignedEdges
+
 end CycleQ2CartierCommonCover
 end
 #print axioms CycleQ2CartierCommonCover.moving_refinement
 #print axioms CycleQ2CartierCommonCover.marked_refinement
 #print axioms CycleQ2CartierCommonCover.class_eq_from_poles
 #print axioms CycleQ2CartierCommonCover.reference_residue
+#print axioms CycleQ2CartierCommonCover.moving_equation_unit
+#print axioms CycleQ2CartierCommonCover.movingPoleMap_regular
+#print axioms CycleQ2CartierCommonCover.signedPole_boundary
+#print axioms CycleQ2CartierCommonCover.signedPole_graphResidue
+#print axioms CycleQ2CartierCommonCover.signedPole_connecting
