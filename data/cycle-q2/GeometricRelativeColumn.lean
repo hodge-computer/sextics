@@ -1,3 +1,4 @@
+import Proposal.GeometricMarkedNativeColumn
 import Proposal.GeometricMarkedProjectiveInclusion
 import Proposal.GeometricRelativeCoefficientQuotient
 import Proposal.GeometricGenericTimeColumn
@@ -130,9 +131,6 @@ def markedToMoving := (tangentIso V t hV).hom ≫ pullback.snd _ _
 /-- Complex structure map induced by the tangent family. -/
 def markedStructure := (tangentIso V t hV).hom ≫ pullback.fst _ _ ≫ structureDual
 
-/-- The marked coefficient map on the raw sextic ring. -/
-abbrev incidenceSeed := monicSeedEval.comp rawToMonic
-
 theorem markedToMoving_over :
     markedToMoving V t hV ≫ structureMap V t =
       markedStructure V t hV ≫ Spec.map (CommRingCat.ofHom incidenceSeed) := by
@@ -155,20 +153,6 @@ theorem markedToMoving_projection :
     (nativeIso universalPoint).inv) (tangentFamily_q toRaw V t seedPoint seedPoint_toRaw hV)
   simpa only [markedToMoving, tangentIso, projection, Category.assoc, relativeQ_snd_assoc,
     fixedToAmbient_snd_assoc] using h
-
-/-- Every coefficient of the moving projective column takes its original marked value. -/
-theorem marked_coefficients :
-    (monicSeedEval.comp rawToMonic).comp coefficients = seedCoefficients.toRingHom := by
-  rw [monicSeedEval_comp]
-  apply MvPolynomial.ringHom_ext
-  · intro c
-    change rawSeedEval (aeval _ (C c)) = aeval _ (C c)
-    rw [aeval_C,aeval_C]
-    exact CycleQ2LiteralIncidenceNormalizedSlice.rawSeedEval_C c
-  · intro j
-    change rawSeedEval (aeval _ (X j)) = aeval _ (X j)
-    rw [aeval_X,aeval_X]
-    exact rawSeedEval_X j
 
 /-- The first-order incidence projection to the raw projective threefold. -/
 def markedProjection := markedToMoving V t hV ≫ projection V t

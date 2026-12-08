@@ -17,16 +17,6 @@ open CycleQ2IncidenceChartDerivatives (chartIndex_ne_self)
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-/-- The projective gradient index associated to an original marked pivot. -/
-def markedIndex (v : Vertex) : Fin 16 := indices.symm (v.1, v.1.predAbove (idx v))
-
-theorem markedIndex_patch (v : Vertex) :
-    markedToProjective ⁻¹ᵁ patch coefficients (markedIndex v) = CycleQ2MarkedGradientCover.patch v := by
-  change markedToProjective ⁻¹ᵁ CycleQ2WeightedChartTransition.gradientOpen coefficients
-    (indices (markedIndex v)).1 (indices (markedIndex v)).2 = _
-  simp only [markedIndex, Equiv.apply_symm_apply]
-  exact marked_gradient_preimage _ _ _ (Fin.succAbove_predAbove (chartIndex_ne_self v.1 v.2))
-
 variable (t : Fin 3 → ℂ) (V : parameterScheme.Opens) (hV : seedBasePoint ∈ V)
 
 theorem markedGerm_patch (v : Vertex) : markedGermCover t V hV v =

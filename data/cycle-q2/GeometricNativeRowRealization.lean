@@ -1,4 +1,8 @@
-import Proposal.GeometricMarkedGermComparison
+import Proposal.GeometricNativeTwoRealization
+import Proposal.GeometricCechBoundaryRealization
+import Proposal.GeometricMarkedPivotComparison
+import Proposal.GeometricLiteralAbelJacobiQPullbackSections
+import Proposal.GeometricExteriorPullComposition
 import Proposal.GeometricFiberColumnPullback
 
 /-! Realization of a specialized two-form row on a refined cover commutes with pullback.
@@ -50,7 +54,7 @@ set_option backward.isDefEq.respectTransparency.types false
 abbrev nativeForms {X : Scheme} (s : X ⟶ Spec (CommRingCat.of ℂ)) := addSheaf (forms X (schemeCoefficient s) 2)
 abbrev nativePull {X Y : Scheme} {s : X ⟶ Spec (CommRingCat.of ℂ)} {t : Y ⟶ Spec (CommRingCat.of ℂ)}
     (j : X ⟶ Y) (hj : j ≫ t = s) :=
-  additiveModuleMap j (schemeExteriorPull j _ _ (compatible_over j s t hj) 2)
+  (SheafOfModules.toSheaf Y.ringCatSheaf).map (schemeExteriorPull j _ _ (compatible_over j s t hj) 2)
 variable {X Y : Scheme} {s : X ⟶ Spec (CommRingCat.of ℂ)} {t : Y ⟶ Spec (CommRingCat.of ℂ)}
   {j : X ⟶ Y} (hj : j ≫ t = s)
 private theorem app_triangle (O P : Y.Opens) (Q : X.Opens) (hp : P ≤ O)
@@ -143,5 +147,63 @@ theorem fiberEdge_value (n : Fin 33) (i j : Fin 16) (b : Fin 4)
   rw [res_comp, nativeTwoRealization_restrict]
   apply congrArg (nativeTwoRealization s W)
   exact fiberRow_appLE φ a s f hf n (pairIndex i j) b hb W _ _
+
+/-- Restrict the native pair through opens identified with the actual
+gradient preimages. -/
+theorem nativePairOnCharts (i j : Fin 16) (W U V : X.Opens)
+    (eU : f ⁻¹ᵁ patch φ i = U) (eV : f ⁻¹ᵁ patch φ j = V) (hi : W ≤ U) (hj : W ≤ V) :
+    W ≤ f ⁻¹ᵁ nativePairOpen φ i j :=
+  in_nativePairOpen φ f i j W (hi.trans eU.ge) (hj.trans eV.ge)
+
+abbrev fiberEdgeOnCharts (n : Fin 33) (i j : Fin 16) (b : Fin 4)
+    (hb : nativePairOpen φ i j ≤ coordinateOpen φ b) (W U V : X.Opens)
+    (eU : f ⁻¹ᵁ patch φ i = U) (eV : f ⁻¹ᵁ patch φ j = V) (hi : W ≤ U) (hj : W ≤ V) :=
+  fiberEdge_value φ a s f hf n i j b hb W (hi.trans eU.ge) (hj.trans eV.ge)
+
+/-- The same edge in a prescribed set of pulled coordinates. -/
+theorem fiberEdgeOnChartCoords (n : Fin 33) (i j : Fin 16) (b : Fin 4)
+    (hb : nativePairOpen φ i j ≤ coordinateOpen φ b) (W U V : X.Opens)
+    (eU : f ⁻¹ᵁ patch φ i = U) (eV : f ⁻¹ᵁ patch φ j = V) (hi : W ≤ U) (hj : W ≤ V)
+    (z : Fin 5 → Sec s W)
+    (hz : mappedCoords φ f b _ hb W (nativePairOnCharts φ f i j W U V eU eV hi hj) = z) :
+    edgeValue (nativeForms s) _ (realizedRow s _ 2 _ (nativeTwoRealization s) (fiberRow φ a s f hf n))
+      i j W (hi.trans eU.ge) (hj.trans eV.ge) =
+      nativeTwoRealization s W (chartEdge (a.comp φ) z n (normalIndex i) (normalIndex j)) :=
+  (fiberEdgeOnCharts φ a s f hf n i j b hb W U V eU eV hi hj).trans
+    (congrArg (fun y => nativeTwoRealization s W (chartEdge (a.comp φ) y n (normalIndex i) (normalIndex j))) hz)
+
 end CycleQ2RelativeColumn
 #print axioms CycleQ2RelativeColumn.fiberEdge_value
+
+
+noncomputable section
+namespace CycleQ2RelativeColumn
+open CategoryTheory AlgebraicGeometry HodgeComputer.CechDeRham
+open CycleQ2GeometricHodgeThreefold (threefold toBase)
+open CycleQ2GenericSexticGradient (CoeffRing)
+open CycleQ2FiniteCechOrbitPullback (pullOne)
+section Transport
+variable {R : Type} [CommRing R] (φ : CoeffRing →+* R) (a : R →+* ℂ)
+ {X Y : Scheme} {s : X ⟶ Spec (CommRingCat.of ℂ)} {t : Y ⟶ Spec (CommRingCat.of ℂ)}
+ {g : Y ⟶ threefold φ} (hg : g ≫ toBase φ = t ≫ Spec.map (CommRingCat.ofHom a))
+
+abbrev refinedColumn {ι : Type} (V : ι → Y.Opens) (ρ : ι → Fin 16)
+    (hρ : ∀ i, V i ≤ g ⁻¹ᵁ patch φ (ρ i)) (n : Fin 33) :=
+  refined t (fun i => g ⁻¹ᵁ patch φ i) V ρ hρ (fiberRow φ a t g hg n)
+
+theorem refinedColumn_pull {j : X ⟶ Y} (hj : j ≫ t = s) {f : X ⟶ threefold φ}
+    (e : j ≫ g = f) (hf : f ≫ toBase φ = s ≫ Spec.map (CommRingCat.ofHom a))
+    {ι : Type} (V : ι → Y.Opens) (ρ : ι → Fin 16) (hρ : ∀ i, V i ≤ g ⁻¹ᵁ patch φ (ρ i))
+    (hρ' : ∀ i, j ⁻¹ᵁ V i ≤ f ⁻¹ᵁ patch φ (ρ i)) (n : Fin 33) :
+    pullOne j.base (nativePull j hj) V (refinedColumn φ a hg V ρ hρ n) =
+      refinedColumn φ a hf (fun i => j ⁻¹ᵁ V i) ρ hρ' n := by
+  subst f
+  unfold refinedColumn
+  refine (refined_pull hj _ V ρ hρ (fiberRow φ a t g hg n)).trans ?_
+  exact congrArg (refined s (fun i => (j ≫ g) ⁻¹ᵁ patch φ i) (fun i => j ⁻¹ᵁ V i) ρ hρ')
+    (fiberRow_pull a hj φ hg n)
+end Transport
+
+end CycleQ2RelativeColumn
+end
+#print axioms CycleQ2RelativeColumn.refinedColumn_pull
