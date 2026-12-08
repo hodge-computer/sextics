@@ -58,6 +58,58 @@ theorem along_add (n : ℕ) (φ : R →ₐ[ℂ] S) (v w : KaehlerDifferential �
 
 variable {R' S' : Type} [CommRing R'] [CommRing S'] [Algebra ℂ R'] [Algebra ℂ S']
 
+/-- On an exact wedge the remaining slot is the ordinary one-form
+with the two possible time derivatives in alternating order. -/
+theorem along_exact_pair (φ : R →ₐ[ℂ] S) (v : KaehlerDifferential ℂ R →ₛₗ[φ.toRingHom] S) (x y : R) :
+    exteriorPower.oneEquiv S _ (along 1 φ v (exteriorPower.ιMulti R 2
+      ![KaehlerDifferential.D ℂ R x, KaehlerDifferential.D ℂ R y])) =
+      v (KaehlerDifferential.D ℂ R x) • KaehlerDifferential.D ℂ S (φ y) -
+        v (KaehlerDifferential.D ℂ R y) • KaehlerDifferential.D ℂ S (φ x) := by
+  rw [along_wedge, Fin.sum_univ_two]
+  change exteriorPower.oneEquiv S _ ((1 : ℤ) • (_ • exteriorPower.ιMulti S 1 ![differentialMap φ (KaehlerDifferential.D ℂ R y)]) +
+    (-1 : ℤ) • (_ • exteriorPower.ιMulti S 1 ![differentialMap φ (KaehlerDifferential.D ℂ R x)])) = _
+  simp only [one_zsmul, neg_one_zsmul, ← sub_eq_add_neg, map_sub, map_smul,
+    exteriorPower.oneEquiv_ιMulti, Matrix.cons_val_zero, differentialMap_D]
+  rfl
+
+/-- A semilinear evaluation on two-forms is determined by its values on
+exact wedges. The target one-form can already have been mapped into a sheaf. -/
+theorem along_one_characterization {M : Type} [AddCommGroup M] [Module S M]
+    (φ : R →ₐ[ℂ] S) (v : KaehlerDifferential ℂ R →ₛₗ[φ.toRingHom] S)
+    (E : Forms R 2 →ₛₗ[φ.toRingHom] M) (J : KaehlerDifferential ℂ S →ₗ[S] M)
+    (h : ∀ x y : R, E (exteriorPower.ιMulti R 2 ![KaehlerDifferential.D ℂ R x, KaehlerDifferential.D ℂ R y]) =
+      v (KaehlerDifferential.D ℂ R x) • J (KaehlerDifferential.D ℂ S (φ y)) -
+      v (KaehlerDifferential.D ℂ R y) • J (KaehlerDifferential.D ℂ S (φ x))) (ω : Forms R 2) :
+    E ω = J (exteriorPower.oneEquiv S _ (along 1 φ v ω)) := by
+  let d := KaehlerDifferential.D ℂ R
+  have hω : ω ∈ Submodule.span R (exteriorPower.ιMulti R 2 ''
+      {m : Fin 2 → Ω[R⁄ℂ] | Set.range m ⊆ Set.range d}) := by
+    rw [exteriorPower.ιMulti_span_of_span R 2 _ (KaehlerDifferential.span_range_derivation ℂ R)]
+    trivial
+  induction hω using Submodule.span_induction with
+  | mem _ hm =>
+    obtain ⟨m, hm, rfl⟩ := hm
+    choose r hr using (fun i : Fin 2 => hm (Set.mem_range_self i))
+    have e : m = ![d (r 0), d (r 1)] := by
+      funext i
+      fin_cases i
+      · exact (hr 0).symm
+      · exact (hr 1).symm
+    rw [e, along_exact_pair, h, map_sub, map_smul, map_smul]
+  | zero => simp only [map_zero]
+  | add x y _ _ hx hy => simp only [map_add, hx, hy]
+  | smul r x _ hx => rw [E.map_smulₛₗ, LinearMap.map_smulₛₗ, map_smul, map_smul, hx]
+
+theorem one_map (φ : R →ₐ[ℂ] S) (b : Forms R 1) :
+    exteriorPower.oneEquiv S _ (exteriorDifferentialMap φ 1 b) =
+      differentialMap φ (exteriorPower.oneEquiv R _ b) := by
+  let q := exteriorPower.oneEquiv R _ b
+  have e : b = exteriorPower.ιMulti R 1 ![q] := by
+    apply (exteriorPower.oneEquiv R _).injective
+    rw [exteriorPower.oneEquiv_ιMulti]
+    rfl
+  rw [e, exteriorDifferentialMap_wedge, exteriorPower.oneEquiv_ιMulti, exteriorPower.oneEquiv_ιMulti]
+
 /-- Naturality for a commuting square of chart maps. It suffices to check the
 compatibility of the two vectors on functions. -/
 theorem along_natural (n : ℕ) (φ : R →ₐ[ℂ] S) (ψ : R' →ₐ[ℂ] S')

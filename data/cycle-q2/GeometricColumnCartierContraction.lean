@@ -26,7 +26,7 @@ private theorem prepend_two (a b c : Ω[B⁄ℂ]) :
   change ExteriorAlgebra.ι B a * ExteriorAlgebra.ιMulti B 2 ![b,c] = ExteriorAlgebra.ιMulti B 3 ![a,b,c]
   simp [ExteriorAlgebra.ιMulti_apply]
 
-private theorem prepend_one (a b : Ω[B⁄ℂ]) :
+theorem prepend_one (a b : Ω[B⁄ℂ]) :
     deRhamWedge ℂ B 1 1 (embedOne a) (exteriorPower.ιMulti B 1 ![b]) =
       exteriorPower.ιMulti B 2 ![a,b] := by
   apply Subtype.ext
@@ -302,9 +302,38 @@ theorem restrict_time (e : B) (hs : Function.Surjective (algebraMap B S))
       conv_rhs => rw [hw, ofDerivation_add]
       rw [LinearMap.add_apply, hz, zero_add]
 
-/-- Lift the contracted native curve edge through the residue sequence on a
-common affine patch. The displayed pole numerators differ by a regular form
-times the marked equation. -/
+/-- For any two-form on the thickening, a regular multiple of the reduced
+equation accounts for the difference between the contracted numerator and
+the negative adjunction numerator of its curve time coefficient. -/
+theorem residue_lift_form (ω : Forms B 2) (e g : B) (hs : Function.Surjective (algebraMap B S))
+    (hk : RingHom.ker (algebraMap B S) = Ideal.span {e})
+    (hc : Function.Surjective (algebraMap S C))
+    (hcurve : RingHom.ker (algebraMap S C) = Ideal.span {algebraMap B S g})
+    (v : Derivation ℂ B S) (w : Derivation ℂ B C)
+    (he : w e = algebraMap S C (v e)) (hg : w g = 0)
+    [Subsingleton (Forms S 3)] :
+    let f := IsScalarTower.toAlgHom ℂ B S
+    let π := IsScalarTower.toAlgHom ℂ S C
+    ∃ (β : Forms S 1) (z : Forms S 2),
+      exteriorDifferentialMap π 1 β = ofDerivation 1 w ω ∧
+      ofDerivation 2 v (deRhamWedge ℂ B 1 2 (embedOne (D ℂ B g)) ω) -
+        f g • z = -(deRhamWedge ℂ S 1 1 (embedOne (D ℂ S (f g))) β) := by
+  dsimp only
+  let f := IsScalarTower.toAlgHom ℂ B S
+  obtain ⟨u,hu,huC⟩ := lift_curve_velocity e hs hk hc v w he
+  have hmem : u g ∈ Ideal.span {algebraMap B S g} := hcurve ▸ (huC g).trans hg
+  obtain ⟨a,ha⟩ := Ideal.mem_span_singleton.mp hmem
+  refine ⟨ofDerivation 1 u ω, a • exteriorDifferentialMap f 2 ω, ?_, ?_⟩
+  · exact restrict_contraction 1 u w huC ω
+  · rw [time_unique e hs hk v u hu.symm]
+    change along 2 f (alongCovector u) _ - _ = -(_)
+    rw [contract_wedge, alongCovector_D, ha, mul_smul, differentialMap_D]
+    let x := f g • (a • exteriorDifferentialMap f 2 ω)
+    let y := deRhamWedge ℂ S 1 1 (embedOne (D ℂ S (f g))) (along 1 f (alongCovector u) ω)
+    change x - y - x = -y
+    abel
+
+/-- Specialization to the actual homogeneous double-pole edge. -/
 theorem residue_lift (e g : B) (hs : Function.Surjective (algebraMap B S))
     (hk : RingHom.ker (algebraMap B S) = Ideal.span {e})
     (hc : Function.Surjective (algebraMap S C))
@@ -318,17 +347,8 @@ theorem residue_lift (e g : B) (hs : Function.Surjective (algebraMap B S))
     ∃ (β : Forms S 1) (z : Forms S 2),
       exteriorDifferentialMap π 1 β = ofDerivation 1 w ω ∧
       ofDerivation 2 v (CycleQ2ColumnCartierFaces.numerator markedCoefficients x g i j) -
-        f g • z = -(deRhamWedge ℂ S 1 1 (embedOne (D ℂ S (f g))) β) := by
-  dsimp only
-  let f := IsScalarTower.toAlgHom ℂ B S
-  let ω := chartEdge markedCoefficients x 0 i j
-  obtain ⟨u,hu,huC⟩ := lift_curve_velocity e hs hk hc v w he
-  have hmem : u g ∈ Ideal.span {algebraMap B S g} := hcurve ▸ (huC g).trans hg
-  obtain ⟨a,ha⟩ := Ideal.mem_span_singleton.mp hmem
-  refine ⟨ofDerivation 1 u ω, a • exteriorDifferentialMap f 2 ω, ?_, ?_⟩
-  · exact restrict_contraction 1 u w huC ω
-  · rw [time_unique e hs hk v u hu.symm]
-    exact tangent_pole f (alongCovector u) x i j g a ((alongCovector_D u g).trans ha)
+        f g • z = -(deRhamWedge ℂ S 1 1 (embedOne (D ℂ S (f g))) β) :=
+  residue_lift_form (chartEdge markedCoefficients x 0 i j) e g hs hk hc hcurve v w he hg
 
 end Time
 
