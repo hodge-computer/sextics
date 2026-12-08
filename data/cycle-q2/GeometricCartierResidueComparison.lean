@@ -454,27 +454,11 @@ theorem movingResidue_unique (c : One (residueComplex t).X₃ closedOpen)
       edgeValue _ closedOpen c (α a) (α k) _ ha hk =
         app (residueComplex t).g _ (poleOn (fun l => (α l).1) hO h t reg f a k)) :
     c = movingResidue t ht V hV reg := by
-  funext i j
-  apply sub_eq_zero.mp
-  by_contra hn
-  let α : Fin 3 → Index := ![i,j,j]
-  have hU : closedOpen i ⊓ closedOpen j ≤ signedInclusion ⁻¹ᵁ overlap (fun l => (α l).1) := by
-    intro x hx
-    apply (HodgeComputer.CechDeRham.mem_opensInter _ _ _).mpr
-    intro n
-    fin_cases n
-    · exact hx.1.1
-    · exact hx.2.1
-    · exact hx.2.1
-  obtain ⟨O, hO, h, hW, hne⟩ := CycleQ2CartierMovingPoles.affine_witness signedInclusion
-    CycleQ2CartierMarkedSurfaceFiber.signed_homeomorph (residueComplex t).X₃ hU _ hn
-  let hi := hW.trans (show closedOpen i ⊓ closedOpen j ≤ closedOpen i from inf_le_left)
-  let hj := hW.trans (show closedOpen i ⊓ closedOpen j ≤ closedOpen j from inf_le_right)
+  apply CycleQ2CartierAffineEdgeDescent.eq_of_affine_edges
+  intro i j O hO h hi hj
+  let α := CycleQ2CartierAffineEdgeDescent.pair i j
   let f := CycleQ2LiteralMovingDivisorChern.frameAt i.2 _ (hi.trans inf_le_right)
-  apply hne
-  rw [map_sub]
-  exact sub_eq_zero.mpr ((local_poles α hO h f 0 1 hi hj).trans
-    (movingResidue_on_affine t ht V hV reg α hO h f 0 1 hi hj).symm)
+  exact (local_poles α hO h f 0 1 hi hj).trans (movingResidue_on_affine t ht V hV reg α hO h f 0 1 hi hj).symm
 
 /-- The branch's Čech differential takes the second restriction minus the
 first, so its primitive for the two residues is the negative of the displayed

@@ -1,3 +1,4 @@
+import Proposal.GeometricCartierAffineEdgeDescent
 import Proposal.GeometricCartierCommonCover
 import Proposal.GeometricCartierContractedEdges
 
@@ -121,28 +122,6 @@ theorem poleOn_same_chart (a k : Fin 3) (he : α a = α k) :
 
 open TopologicalSpace CycleQ2GeometricSheafLocalIso CycleQ2InjectiveCech CycleQ2FiniteInjectiveCech
   CycleQ2LiteralMovingDivisorChern CycleQ2IncidenceEtaleParameter CycleQ2IncidenceSeedFiberCover
-
-/-- A nonzero residue section survives on the closed inverse image of an
-affine open of the thickening inside the prescribed projective overlap. -/
-theorem affine_witness {X Y : Scheme.{0}} (f : X ⟶ Y) (hf : IsHomeomorph f)
-    (F : AbSheaf X) {U : X.Opens} {P : Y.Opens} (hu : U ≤ f ⁻¹ᵁ P)
-    (s : Sections F U) (hn : s ≠ 0) :
-    ∃ (O : Y.Opens) (_ : IsAffineOpen O) (_ : O ≤ P) (h : f ⁻¹ᵁ O ≤ U), res F h s ≠ 0 := by
-  classical
-  by_contra hall
-  apply hn
-  apply TopCat.Presheaf.IsSheaf.section_ext F.property
-  intro x hx
-  let imageU : Y.Opens := ⟨f '' (U : Set X), hf.isOpenMap _ U.isOpen⟩
-  have hxP : f x ∈ imageU ⊓ P := ⟨⟨x,hx,rfl⟩,hu hx⟩
-  obtain ⟨O,hO,hxO,ho⟩ := Opens.isBasis_iff_nbhd.mp Y.isBasis_affineOpens hxP
-  have pre : f ⁻¹ᵁ imageU = U := Opens.ext (Set.preimage_image_eq _ hf.bijective.injective)
-  have hOU : f ⁻¹ᵁ O ≤ U := pre ▸ f.preimage_mono (ho.trans inf_le_left)
-  refine ⟨_,hOU,hxO,?_⟩
-  change res F hOU s = res F hOU 0
-  rw [map_zero]
-  by_contra hne
-  exact hall ⟨O,hO,ho.trans inf_le_right,hOU,hne⟩
 
 /-- The two residues actually disagree in the same quotient sheaf on a
 framed affine overlap of the thickening, for a repeated moving chart. -/
