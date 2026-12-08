@@ -1,4 +1,5 @@
 import Proposal.GeometricCartierMovingPoles
+import Proposal.GeometricCartierCurvePoleLift
 import Proposal.GeometricSignedResidueCech
 import Proposal.GeometricCartierCurveEvaluation
 import Proposal.GeometricCartierGermEdge
@@ -346,6 +347,16 @@ theorem poleOn_residue_of_lift (b : deRhamSec signedBase (fiberOpen O) 1)
   have adj := CycleQ2LiteralMovingResidueGluing.surfaceResidue_app t reg f (nativeOne W b)
   rw [← pullbackForms_curveResidue t reg] at adj
   exact hzero.trans (congrArg Neg.neg adj.symm)
+
+/-- Existence of a surface lift for the divided pole on an affine overlap.
+Smoothness of the first-order curve provides a tangent for all edges on this open. -/
+theorem poleOn_has_surface_lift :
+    ∃ b : deRhamSec signedBase (fiberOpen O) 1,
+      app (residueComplex t).g (fiberOpen O) (poleOn (movingCharts α) hO h t reg f a k) =
+        -app (curveResidue t reg) (fiberOpen O) (app (pullbackForms t) (fiberOpen O) (nativeOne _ b)) := by
+  obtain ⟨_, _, lifts⟩ := CycleQ2CartierCurvePoleLift.affine_residue_lifts t O ht hO
+  obtain ⟨b, z, _, hz⟩ := lifts (movingCharts α) h a k
+  exact ⟨b, poleOn_residue_of_lift t reg α hO h f a k b z hz⟩
 
 /-- On every framed affine overlap, the actual moving residue is the
 negative adjunction image of a surface lift. Its curve coefficient is
