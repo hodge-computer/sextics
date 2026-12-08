@@ -36,6 +36,12 @@ abbrev PoleForms (t : Fin 3 → ℂ) := moduleHomSheaf Surface.sheaf (curveIdeal
 local instance canonicalModule (W : Surface.Opens) :
     Module Γ(Surface,W) (CanonicalForms.val.obj (op W)) := (CanonicalForms.val.obj (op W)).isModule
 
+/-- Restrict a canonical form as a section over the target open, with its
+module structure over the functions on that open. -/
+private abbrev restrictForm {U V : Surface.Opens} (i : V ⟶ U)
+    (σ : CanonicalForms.val.obj (op U)) : CanonicalForms.val.obj (op V) :=
+  CanonicalForms.val.map i.op σ
+
 variable (t : Fin 3 → ℂ) (ht : ∀ i, ChartRegular t i) {W : Surface.Opens}
 
 abbrev frame (f : FrameData W) := curveIdealFrame t ht f.chart W f.within f.pivot f.pivotUnit f.pivot_eq
@@ -77,17 +83,18 @@ def poleOfNumerator (f : FrameData W) (σ : CanonicalForms.val.obj (op W)) :
   ⟨{
     app V := AddCommGrpCat.ofHom
       { toFun := fun x => (frame t ht (f.restrict V.unop.hom.le)).symm x •
-          CanonicalForms.val.map V.unop.hom.op σ
+          restrictForm V.unop.hom σ
         map_zero' := by rw [map_zero, zero_smul]
         map_add' := by intro a b; rw [map_add, add_smul] }
     naturality {V Q} a := by
       apply ConcreteCategory.hom_ext
       intro x
       change (frame t ht (f.restrict Q.unop.hom.le)).symm
-          (moduleRes (curveIdeal t) a.unop.left.le x) • CanonicalForms.val.map Q.unop.hom.op σ =
+          (moduleRes (curveIdeal t) a.unop.left.le x) • restrictForm Q.unop.hom σ =
         CanonicalForms.val.map a.unop.left.op
-          ((frame t ht (f.restrict V.unop.hom.le)).symm x • CanonicalForms.val.map V.unop.hom.op σ)
-      rw [CanonicalForms.val.map_smul, ← PresheafOfModules.map_comp_apply]
+          ((frame t ht (f.restrict V.unop.hom.le)).symm x • restrictForm V.unop.hom σ)
+      rw [CanonicalForms.val.map_smul]
+      simp only [restrictForm, ← PresheafOfModules.map_comp_apply]
       have e := coordinate_restrict t ht (f.restrict V.unop.hom.le) a.unop.left.le x
       have ef : (f.restrict V.unop.hom.le).restrict a.unop.left.le = f.restrict Q.unop.hom.le := by
         exact frame_unique _ _ rfl rfl
@@ -96,33 +103,33 @@ def poleOfNumerator (f : FrameData W) (σ : CanonicalForms.val.obj (op W)) :
       rfl
   }, by
     intro V r x
-    change (frame t ht (f.restrict V.hom.le)).symm ((show Γ(Surface,V.left) from r) • x) • CanonicalForms.val.map V.hom.op σ =
-      (show Γ(Surface,V.left) from r) • ((frame t ht (f.restrict V.hom.le)).symm x • CanonicalForms.val.map V.hom.op σ)
+    change (frame t ht (f.restrict V.hom.le)).symm ((show Γ(Surface,V.left) from r) • x) • restrictForm V.hom σ =
+      (show Γ(Surface,V.left) from r) • ((frame t ht (f.restrict V.hom.le)).symm x • restrictForm V.hom σ)
     rw [map_smul, smul_eq_mul, mul_smul]⟩
 
 theorem poleOfNumerator_app (f : FrameData W) (σ : CanonicalForms.val.obj (op W))
     (V : Over W) (x : Γ(curveIdeal t,V.left)) :
     (poleOfNumerator t ht f σ).val.app (op V) x =
-      (frame t ht (f.restrict V.hom.le)).symm x • CanonicalForms.val.map V.hom.op σ := rfl
+      (frame t ht (f.restrict V.hom.le)).symm x • restrictForm V.hom σ := rfl
 
 theorem poleOfNumerator_app_frame (f : FrameData W) (σ : CanonicalForms.val.obj (op W))
     (V : Over W) (r : Γ(Surface,V.left)) :
     (poleOfNumerator t ht f σ).val.app (op V) (frame t ht (f.restrict V.hom.le) r) =
-      r • CanonicalForms.val.map V.hom.op σ := by
+      r • restrictForm V.hom σ := by
   rw [poleOfNumerator_app, LinearEquiv.symm_apply_apply]
 
 /-- Restricting a pole restricts its frame and its actual numerator. -/
 theorem poleOfNumerator_restrict (f : FrameData W) (σ : CanonicalForms.val.obj (op W))
     {V : Surface.Opens} (h : V ≤ W) :
     (PoleForms t).val.map (homOfLE h).op (poleOfNumerator t ht f σ) =
-      poleOfNumerator t ht (f.restrict h) (CanonicalForms.val.map (homOfLE h).op σ) := by
+      poleOfNumerator t ht (f.restrict h) (restrictForm (homOfLE h) σ) := by
   apply localLinearHom_ext Surface.sheaf (curveIdeal t) CanonicalForms
   intro Q x
   change (frame t ht (f.restrict (Q.hom.le.trans h))).symm x •
-      CanonicalForms.val.map (Q.hom ≫ homOfLE h).op σ =
+      restrictForm (Q.hom ≫ homOfLE h) σ =
     (frame t ht ((f.restrict h).restrict Q.hom.le)).symm x •
-      CanonicalForms.val.map Q.hom.op (CanonicalForms.val.map (homOfLE h).op σ)
-  rw [← PresheafOfModules.map_comp_apply]
+      restrictForm Q.hom (restrictForm (homOfLE h) σ)
+  simp only [restrictForm, ← PresheafOfModules.map_comp_apply]
   rw [show (f.restrict h).restrict Q.hom.le = f.restrict (Q.hom.le.trans h) from
     frame_unique _ _ rfl rfl]
   rfl
@@ -146,12 +153,12 @@ theorem regular_app_frame (f : FrameData W) (σ : CanonicalForms.val.obj (op W))
     ((idealRegularInclusion (curveToSurface t) CanonicalForms).val.app (op W) σ).val.app
         (op V) (frame t ht (f.restrict V.hom.le) r) =
       (r * sectionRows t f.chart V.left (V.hom.le.trans f.within) f.pivot.1) •
-        CanonicalForms.val.map V.hom.op σ := by
+        restrictForm V.hom σ := by
   have he := kernelIdealSectionEquiv_coe (curveToSurface t) V.left
     (frame t ht (f.restrict V.hom.le) r)
   have hc := curveIdealFrame_coordinate t ht f.chart V.left (V.hom.le.trans f.within)
     f.pivot (f.restrict V.hom.le).pivotUnit (f.restrict V.hom.le).pivot_eq r
-  exact congrArg (fun a : Γ(Surface,V.left) => a • CanonicalForms.val.map V.hom.op σ)
+  exact congrArg (fun a : Γ(Surface,V.left) => a • restrictForm V.hom σ)
     (he.symm.trans hc)
 
 theorem frame_apply (f : FrameData W) (r : Γ(Surface,W)) :
@@ -192,13 +199,12 @@ theorem pole_change_frame (j k : FrameData W) (σ : CanonicalForms.val.obj (op W
     poleOfNumerator t ht j σ = poleOfNumerator t ht k ((divisorTransition j k : Γ(Surface,W)) • σ) := by
   apply pole_ext t ht k
   intro V
-  rw [poleOfNumerator_app, frame_coordinate_change, poleOfNumerator_app_frame, one_smul,
-    CanonicalForms.val.map_smul]
+  rw [poleOfNumerator_app, frame_coordinate_change, poleOfNumerator_app_frame, one_smul]
   obtain he := congrArg Units.val (divisorTransition_restrict j k V.hom.le)
   change targetRes V.hom.le (divisorTransition j k : Γ(Surface,W)) =
     (divisorTransition (j.restrict V.hom.le) (k.restrict V.hom.le) : Γ(Surface,V.left)) at he
-  rw [← he]
-  rfl
+  exact (congrArg (fun r : Γ(Surface,V.left) => r • restrictForm V.hom σ) he.symm).trans
+    (CanonicalForms.val.map_smul V.hom.op (divisorTransition j k : Γ(Surface,W)) σ).symm
 
 /-- The map taking a numerator to its pole is additive on the actual sheaf. -/
 def poleMap (f : FrameData W) : CanonicalForms.val.obj (op W) →+ (PoleForms t).val.obj (op W) where
@@ -207,14 +213,14 @@ def poleMap (f : FrameData W) : CanonicalForms.val.obj (op W) →+ (PoleForms t)
     apply pole_ext t ht f
     intro V
     change (poleOfNumerator t ht f 0).val.app (op V) _ = 0
-    rw [poleOfNumerator_app_frame, map_zero, smul_zero]
+    rw [poleOfNumerator_app_frame, restrictForm, map_zero, smul_zero]
   map_add' σ τ := by
     apply pole_ext t ht f
     intro V
     change (poleOfNumerator t ht f (σ+τ)).val.app (op V) _ =
       (poleOfNumerator t ht f σ).val.app (op V) _ + (poleOfNumerator t ht f τ).val.app (op V) _
     rw [poleOfNumerator_app_frame, poleOfNumerator_app_frame, poleOfNumerator_app_frame,
-      map_add, smul_add]
+      restrictForm, map_add, smul_add]
 
 theorem regular_eq_poleOfNumerator (f : FrameData W) (σ : CanonicalForms.val.obj (op W)) :
     (idealRegularInclusion (curveToSurface t) CanonicalForms).val.app (op W) σ =
@@ -223,9 +229,10 @@ theorem regular_eq_poleOfNumerator (f : FrameData W) (σ : CanonicalForms.val.ob
   intro V
   refine (regular_app_frame t ht f σ V 1).trans (Eq.trans ?_
     (poleOfNumerator_app_frame t ht f _ V 1).symm)
-  rw [one_mul, one_smul, CanonicalForms.val.map_smul]
-  exact congrArg (fun s : Γ(Surface,V.left) => s • CanonicalForms.val.map V.hom.op σ)
-    (sectionRows_restrict t f.chart W V.left V.hom.le f.within f.pivot.1).symm
+  rw [one_mul, one_smul]
+  exact (congrArg (fun s : Γ(Surface,V.left) => s • restrictForm V.hom σ)
+    (sectionRows_restrict t f.chart W V.left V.hom.le f.within f.pivot.1).symm).trans
+    (CanonicalForms.val.map_smul V.hom.op (sectionRows t f.chart W f.within f.pivot.1) σ).symm
 
 end CycleQ2LiteralMovingResiduePole
 end

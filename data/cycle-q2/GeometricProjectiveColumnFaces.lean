@@ -58,6 +58,9 @@ theorem atlas_union : (⨆ i, atlas i) = ⨆ j, ambient ⁻¹ᵁ patch φ j :=
 
 private theorem atlas_le (i : Fin N) : atlas i ≤ ambient ⁻¹ᵁ patch φ (grad i) := inf_le_left
 
+/-- Each projective Cartier chart lies in the gradient chart used by its column. -/
+theorem atlas_le_gradient (i : Fin N) : atlas i ≤ ambient ⁻¹ᵁ patch φ (grad i) := atlas_le i
+
 def column : cechObj base atlas 2 1 :=
   CycleQ2RelativeHodgePullback.pull (f := ambient) rfl atlas (patch φ) grad
     atlas_le 2 1 (row φ 0)

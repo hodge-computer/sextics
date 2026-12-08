@@ -2,7 +2,6 @@ import Proposal.GeometricFixedTestEdge
 import Proposal.GeometricLiteralThreefoldResidueGluing
 import Proposal.GeometricLiteralThreefoldLiftTransition
 import Proposal.GeometricTangentPointDifferential
-import Proposal.GeometricThreefoldContractionAlongMap
 
 /-!
 # Evaluation of the oriented threefold residue at an infinitesimal point
