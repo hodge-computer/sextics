@@ -116,7 +116,7 @@ theorem parameter_coefficients_constant {K : Type} [Field K] [Algebra ℂ K]
 theorem adjoin_parameters_constant {K : Type} [Field K] [Algebra ℂ K]
     (D : Derivation ℂ K K) (τ l : K) (hτ : D τ = 0) (hl : D l = 0)
     (r : IntermediateField.adjoin ℂ ({τ, l} : Set K)) : D (r : K) = 0 := by
-  refine IntermediateField.adjoin_induction ℂ (p := fun x _ => D x = 0) ?_
+  refine IntermediateField.adjoin_induction ℂ (motive := fun x _ => D x = 0) ?_
     D.map_algebraMap ?_ ?_ ?_ r.property
   · intro x hx
     rcases Set.mem_insert_iff.mp hx with h | h
@@ -367,16 +367,17 @@ private theorem eval_cubic {A K : Type} [CommRing A] [Field K] [Algebra A K]
     · intro i
       change Polynomial.eval₂ (algebraMap A K) s ((expand 0 (X i)).map (eval x)) = _
       rw [expand, aeval_X, eval₂Hom_X']
-      fin_cases i
-      all_goals first
-        | change Polynomial.eval₂ (algebraMap A K) s ((Polynomial.C (1 : MvPolynomial (Fin 3) A)).map (eval x)) = 1
-          simp
-        | change Polynomial.eval₂ (algebraMap A K) s ((Polynomial.C (X _ : MvPolynomial (Fin 3) A)).map (eval x)) = algebraMap A K (x _)
-          simp
-        | change Polynomial.eval₂ (algebraMap A K) s ((Polynomial.X : Polynomial (MvPolynomial (Fin 3) A)).map (eval x)) = s
-          simp
-        | simp [φ, expand, baseValue, Fin.snoc]
-      all_goals rfl
+      refine Fin.lastCases ?_ (fun j => ?_) i
+      · rw [Fin.snoc_last, Polynomial.map_X, Polynomial.eval₂_X]
+        rfl
+      · rw [Fin.snoc_castSucc, Polynomial.map_C, Polynomial.eval₂_C]
+        change algebraMap A K ((eval x) (baseValue 0 j)) = _
+        rw [baseValue, Fin.insertNth_zero']
+        refine Fin.cases ?_ (fun k => ?_) j
+        · rw [Fin.cons_zero, map_one, map_one]
+          rfl
+        · rw [Fin.cons_succ, eval_X]
+          fin_cases k <;> rfl
   exact RingHom.congr_fun he p
 
 private theorem integral_of_normalized {A K : Type} [Field A] [Field K] [Algebra A K]
