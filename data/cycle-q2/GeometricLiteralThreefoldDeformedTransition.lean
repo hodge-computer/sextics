@@ -309,6 +309,7 @@ theorem gradient_change (F : MvPolynomial (Fin 5) K) (hF : F.IsWeightedHomogeneo
     (∑ l : Fin 4, aeval (changedCoordinate i (i.succAbove k) x t)
       (pderiv (coordIndex l) (dehomogenize (i.succAbove k) F)) • jacobianColumns i k x t l) =
       t ^ 6 • ∑ l : Fin 4, aeval x (pderiv (coordIndex l) (dehomogenize i F)) • Pi.basisFun S (Fin 4) l := by
+  letI : Algebra ℂ E := ((algebraMap K E).comp (algebraMap ℂ K)).toAlgebra
   have h := congrArg TrivSqZeroExt.snd (homogeneous_change_over i (i.succAbove k) (formalCoordinate x)
     (formalInverse k t) (formalInverse_mul i k x t ht) F hF)
   rw [TrivSqZeroExt.snd_mul, op_smul_eq_smul, TrivSqZeroExt.fst_pow, jet_fst] at h

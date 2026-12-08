@@ -22,6 +22,8 @@ noncomputable section
 namespace CycleQ2LiteralAbelJacobiSurfaceClass
 
 open CategoryTheory Opposite AlgebraicGeometry Module
+open CycleQ2GeometricDifferentialSheaf (differentialSheaf)
+open CycleQ2GeometricAffineChartSections (schemeCoefficient)
 open CycleQ2GeometricSurfaceAdjunction CycleQ2GeometricSurfaceDehomogenizedCharts
   CycleQ2GeometricSurfaceCoefficients CycleQ2SurfaceCommonOpen CycleQ2ThirdSurfaceChart
   CycleQ2GeometricSurfaceResidueSections CycleQ2GeometricSurfaceExteriorSections
@@ -32,31 +34,31 @@ abbrev Patch := CycleQ2FullSurfaceResidueCover.PatchIndex
 abbrev patch := CycleQ2FullSurfaceResidueCover.patchOpen
 abbrev Canonical := CycleQ2SurfaceCoordinateFrames.CanonicalForms
 
-private theorem chartData {U : Surface.Opens} (v : Fin 2 → SurfacePoly) (n t : SurfacePoly)
+private theorem chartData {X : Scheme.{0}} (m : X ⟶ Spec (CommRingCat.of ℂ)) {U : X.Opens} (v : Fin 2 → SurfacePoly) (n t : SurfacePoly)
     (e : U.toScheme ≅ Spec (CommRingCat.of (AdjunctionPatch v n t)))
-    (hc : e.inv ≫ U.ι ≫ projectiveToComplex 57 1 =
+    (hc : e.inv ≫ U.ι ≫ m =
       Spec.map (CommRingCat.ofHom (algebraMap ℂ (AdjunctionPatch v n t))))
-    (W : Surface.Opens) (h : W ≤ U) :
-    Nonempty (Basis (Fin 2) Γ(Surface,W) (DifferentialSheaf.val.obj (op W))) ∧
-      Function.Surjective (exteriorSection Surface.sheaf DifferentialSheaf.val 2 W) := by
-  refine ⟨⟨chartResidueBasis_common _ v n t e hc (Over.mk (homOfLE h))⟩, ?_⟩
+    (W : X.Opens) (h : W ≤ U) :
+    Nonempty (Basis (Fin 2) Γ(X,W) ((differentialSheaf X.sheaf (schemeCoefficient m)).val.obj (op W))) ∧
+      Function.Surjective (exteriorSection X.sheaf (differentialSheaf X.sheaf (schemeCoefficient m)).val 2 W) := by
+  refine ⟨⟨chartResidueBasis_common m v n t e hc (Over.mk (homOfLE h))⟩, ?_⟩
   intro σ
-  let c := chartResidueCoordinate (projectiveToComplex 57 1) v n t e hc (Over.mk (homOfLE h))
-  let f := (chartResidueLocalFrame (projectiveToComplex 57 1) v n t e hc).app W h
+  let c := chartResidueCoordinate m v n t e hc (Over.mk (homOfLE h))
+  let f := (chartResidueLocalFrame m v n t e hc).app W h
   refine ⟨c.symm (f σ), ?_⟩
   apply f.injective
-  exact (chartResidueLocalFrame_exteriorSection _ v n t e hc W h _).trans (c.apply_symm_apply _)
+  exact (chartResidueLocalFrame_exteriorSection m v n t e hc W h _).trans (c.apply_symm_apply _)
 
 private theorem patchData (a : Patch) (W : Surface.Opens) (h : W ≤ patch a) :
     Nonempty (Basis (Fin 2) Γ(Surface,W) (DifferentialSheaf.val.obj (op W))) ∧
       Function.Surjective (exteriorSection Surface.sheaf DifferentialSheaf.val 2 W) := by
   rcases a with ⟨i,n,t⟩
   fin_cases i
-  · exact chartData (firstEquations 57 1) n t (firstPatchChart 57 1 n t)
+  · exact chartData (projectiveToComplex 57 1) (firstEquations 57 1) n t (firstPatchChart 57 1 n t)
       (CycleQ2SurfaceResidueSheafOverlap.firstPatchChart_overComplex 57 1 n t) W h
-  · exact chartData (secondEquations 57 1) n t (secondPatchChart 57 1 n t)
+  · exact chartData (projectiveToComplex 57 1) (secondEquations 57 1) n t (secondPatchChart 57 1 n t)
       (CycleQ2SurfaceResidueSheafOverlap.secondPatchChart_overComplex 57 1 n t) W h
-  · exact chartData (thirdEquations 57 1) n t (thirdPatchChart 57 1 n t)
+  · exact chartData (projectiveToComplex 57 1) (thirdEquations 57 1) n t (thirdPatchChart 57 1 n t)
       (thirdPatchChart_overComplex 57 1 n t) W h
 
 open CycleQ2LiteralAbelJacobiSurfaceWedge CycleQ2LiteralAbelJacobiSheafContraction
