@@ -335,23 +335,24 @@ variable {X : Scheme.{0}} {U : X.Opens} {A : Type}
 actual sheaf coordinate by the inverse unit on every subopen. -/
 def scaledBasisFrame : LocalFrame X.sheaf
     (exteriorSheaf X.sheaf (differentialSheaf X.sheaf (schemeCoefficient f)).val n) U where
-  app O hO :=
-    ((patchIsoOfOverFrame (frameIso e f h b)).app O hO).trans
-      (LinearEquiv.smulOfUnit
-        (Units.map (chartSection e (Over.mk (homOfLE hO))).toMonoidHom u⁻¹))
+  app O hO := by
+    let r : Γ(X,O)ˣ := Units.map (chartSection e (Over.mk (homOfLE hO))).toMonoidHom u⁻¹
+    let v : _ ≃ₗ[Γ(X,O)] Γ(X,O) := (patchIsoOfOverFrame (frameIso e f h b)).app O hO
+    let coord : _ ≃ₗ[Γ(X,O)] Γ(X,O) := v.trans (LinearEquiv.smulOfUnit (M := Γ(X,O)) r)
+    exact coord
   naturality {O P} hPO hO s := by
     let a : Over.mk (homOfLE (hPO.trans hO)) ⟶ Over.mk (homOfLE hO) :=
       Over.homMk (homOfLE hPO)
-    change X.presheaf.map (homOfLE hPO).op
-        (chartSection e (Over.mk (homOfLE hO)) (↑u⁻¹ : A) *
-          (patchIsoOfOverFrame (frameIso e f h b)).app O hO s) =
-      chartSection e (Over.mk (homOfLE (hPO.trans hO))) (↑u⁻¹ : A) *
-        (patchIsoOfOverFrame (frameIso e f h b)).app P (hPO.trans hO)
-          ((exteriorSheaf X.sheaf
-            (differentialSheaf X.sheaf (schemeCoefficient f)).val n).val.map
-              (homOfLE hPO).op s)
-    rw [map_mul, chartSection_naturality e a,
-      (patchIsoOfOverFrame (frameIso e f h b)).naturality]
+    let g : Γ(X,O) →+* Γ(X,P) := (X.presheaf.map (homOfLE hPO).op).hom
+    let c : A →+* Γ(X,O) := chartSection e (Over.mk (homOfLE hO))
+    let d : A →+* Γ(X,P) := chartSection e (Over.mk (homOfLE (hPO.trans hO)))
+    let v := patchIsoOfOverFrame (frameIso e f h b)
+    let z : Γ(X,O) := v.app O hO s
+    let y : Γ(X,P) := v.app P (hPO.trans hO) ((exteriorSheaf X.sheaf
+      (differentialSheaf X.sheaf (schemeCoefficient f)).val n).val.map (homOfLE hPO).op s)
+    change g (c (↑u⁻¹ : A) * z) = d (↑u⁻¹ : A) * y
+    exact (g.map_mul _ _).trans (congrArg₂ (fun x y : Γ(X,P) => x * y)
+      (chartSection_naturality e a (↑u⁻¹ : A)) (v.naturality hPO hO s))
 
 theorem scaledBasisFrame_native (O : X.Opens) (hO : O ≤ U)
     (ω : ⋀[A]^n (KaehlerDifferential ℂ A)) :
@@ -359,10 +360,9 @@ theorem scaledBasisFrame_native (O : X.Opens) (hO : O ≤ U)
       (chartExteriorSheafSection e f h n (Over.mk (homOfLE hO)) ω) =
       chartSection e (Over.mk (homOfLE hO))
         ((↑u⁻¹ : A) * topCoordinate b ω) := by
-  change chartSection e (Over.mk (homOfLE hO)) (↑u⁻¹ : A) *
-      (frameIso e f h b).hom.val.app (op (Over.mk (homOfLE hO)))
-        (chartExteriorSheafSection e f h n (Over.mk (homOfLE hO)) ω) = _
-  rw [frameIso_on_section, map_mul]
+  let c : A →+* Γ(X,O) := chartSection e (Over.mk (homOfLE hO))
+  have hc := frameIso_on_section e f h b (Over.mk (homOfLE hO)) ω
+  exact (congrArg (fun x : Γ(X,O) => c (↑u⁻¹ : A) * x) hc).trans (c.map_mul _ _).symm
 
 /-- The inverse-one section is the image of the specified native wedge,
 including its unit and its sign. -/
@@ -385,7 +385,7 @@ open CycleQ2LiteralAmbientSmooth CycleQ2LiteralAmbientCharts
   CycleQ2LiteralThreefoldChartVolumeFrame CycleQ2LiteralThreefoldGradientAtlas
   CycleQ2LiteralThreefoldResidueCoordinates CycleQ2LiteralThreefoldResidueChartMaps
   CycleQ2LiteralThreefoldOverlapAtlas CycleQ2ExteriorSectionNaturality
-  CycleQ2LiteralThreefoldHodgeCech (Threefold structureMap coefficients Cotangent)
+open CycleQ2LiteralThreefoldHodgeCech (Threefold structureMap coefficients Cotangent)
 
 attribute [local instance] sourceFixedAlgebra sourceFixedTower
 
@@ -439,6 +439,15 @@ private def orientedPatchUnit (i j : Fin 4) : (Patch i j)ˣ :=
     (IsLocalization.Away.algebraMap_isUnit (S := Patch i j) (gradient i j)).unit⁻¹ *
       (-1 : (Patch i j)ˣ)^j.val
 
+private theorem map_sign {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (n : ℕ) :
+    f ((-1 : R)^n) = (-1 : S)^n := by simp
+
+private theorem oriented_unit_smul {R E : Type*} [CommRing R] [AddCommGroup E] [Module R E]
+    (i j : ℕ) (u : Rˣ) (v : E) :
+    (-1 : R)^i • ((↑u⁻¹ : R) • ((-1 : R)^j • v)) =
+      (((-1 : Rˣ)^i * u⁻¹ * (-1 : Rˣ)^j : Rˣ) : R) • v := by
+  simp only [Units.val_mul, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one, mul_smul]
+
 private theorem orientedChartVolume_gradient (i j : Fin 4) :
     exteriorDifferentialMap (IsScalarTower.toAlgHom ℂ (T i) (Patch i j)) 3
       (orientedChartVolume i) =
@@ -447,10 +456,16 @@ private theorem orientedChartVolume_gradient (i j : Fin 4) :
       coordinateForm i (IsScalarTower.toAlgHom ℂ (T i) (Patch i j)) ∘ j.succAbove := by
     funext k
     exact basis_apply i j k
-  rw [orientedChartVolume, map_smulₛₗ, map_pow, map_neg, map_one, chartVolume_on_patch,
-    patchResidue, residue, signedOmitted, ← hb]
-  simp only [orientedPatchUnit, Units.val_mul, Units.val_pow_eq_pow_val,
-    Units.val_neg, Units.val_one, mul_smul]
+  let f := IsScalarTower.toAlgHom ℂ (T i) (Patch i j)
+  let D := exteriorDifferentialMap f 3
+  let u := (IsLocalization.Away.algebraMap_isUnit (S := Patch i j) (gradient i j)).unit
+  let wedge := exteriorPower.ιMulti (Patch i j) 3 (M := KaehlerDifferential ℂ (Patch i j))
+  refine (D.map_smulₛₗ ((-1 : T i)^i.val) (chartVolume i)).trans ?_
+  refine (congrArg₂ (fun (r : Patch i j) (v : ⋀[Patch i j]^3 (KaehlerDifferential ℂ (Patch i j))) => r • v)
+    (map_sign f.toRingHom i.val) (chartVolume_on_patch i j)).trans ?_
+  refine (congrArg (fun e => (-1 : Patch i j)^i.val •
+    ((↑u⁻¹ : Patch i j) • ((-1 : Patch i j)^j.val • wedge e))) hb.symm).trans ?_
+  exact oriented_unit_smul i.val j.val u (wedge (basis i j))
 
 /-- The genuine residue frame on one of the sixteen gradient opens. -/
 def gradientCanonicalFrame (i j : Fin 4) : LocalFrame Threefold.sheaf CanonicalForms (gOpen i j) :=
@@ -465,7 +480,10 @@ theorem gradientCanonicalFrame_generator (i j : Fin 4)
   exact chartExteriorSheafSection_differentialMap (fixedChart i).symm (gradientIso i j)
     (gOpen_le i j) structureMap (chart_over i) (gradient_over i j)
     (IsScalarTower.toAlgHom ℂ (T i) (Patch i j))
-    (by simpa only [Iso.symm_inv, ← Category.assoc, chartInclusion] using gradientIso_inv_ι i j)
+    (by
+      change (gradientIso i j).inv ≫ _ = Spec.map (CommRingCat.ofHom
+        (algebraMap (T i) (Patch i j))) ≫ (fixedChart i).hom ≫ _
+      simpa only [chartInclusion] using gradientIso_inv_ι i j)
     (Over.mk (homOfLE hO)) 3 _
 
 private theorem gradient_generators_agree (i j k : Fin 4) :
@@ -492,11 +510,21 @@ theorem chartCanonicalFrame_generator (i : Fin 4) (O : Threefold.Opens)
       (frameGenerator (chartCanonicalFrame i) O hO) =
     CanonicalForms.val.map (homOfLE (show O ⊓ gOpen i j ≤ O from inf_le_left)).op
       (orientedVolumeSection i O hO)
-  rw [frameGenerator_naturality, orientedVolumeSection_restrict]
+  refine (frameGenerator_naturality (chartCanonicalFrame i)
+    (show O ⊓ gOpen i j ≤ O from inf_le_left) hO).trans ?_
+  refine Eq.trans ?_ (orientedVolumeSection_restrict i hO inf_le_left).symm
   exact (glueLocalFrames_generator Threefold.sheaf CanonicalForms (fixedOpen i) (gOpen i)
     (gOpen_le i) (iSup_gOpen i).ge (gradientCanonicalFrame i) (gradient_generators_agree i)
     j (O ⊓ gOpen i j) inf_le_right).trans
       (gradientCanonicalFrame_generator i j (O ⊓ gOpen i j) inf_le_right)
+
+private theorem sign_smul_twice {R E : Type*} [CommRing R] [AddCommGroup E] [Module R E]
+    (n : ℕ) (c : R) (v : E) : ((-1 : R)^n * c) • ((-1 : R)^n • v) = c • v := by
+  rw [smul_smul]
+  have h : (-1 : R)^n * (-1 : R)^n = 1 := by
+    rw [← mul_pow]
+    simp
+  rw [mul_right_comm, h, one_mul]
 
 /-- On native forms the sheaf coordinate is exactly the original affine
 `chartVolumeEquiv` coordinate, with the projective orientation retained. -/
@@ -509,24 +537,16 @@ theorem chartCanonicalFrame_native (i : Fin 4) (O : Threefold.Opens)
         ((-1 : T i)^i.val * (chartVolumeEquiv i).symm ω) := by
   let c := (chartVolumeEquiv i).symm ω
   have hc : c • chartVolume i = ω := (chartVolumeEquiv i).apply_symm_apply ω
-  have hs : (-1 : T i)^i.val * (-1 : T i)^i.val = 1 := by
-    rw [← mul_pow]
-    simp only [neg_mul_neg, one_mul, one_pow]
-  have ho : ((-1 : T i)^i.val * c) • orientedChartVolume i = ω := by
-    rw [orientedChartVolume, smul_smul]
-    have he : ((-1 : T i)^i.val * c) * (-1 : T i)^i.val = c := by
-      calc
-        _ = ((-1 : T i)^i.val * (-1 : T i)^i.val) * c := by ring
-        _ = c := by rw [hs, one_mul]
-    rw [he]
-    exact hc
+  have ho : ((-1 : T i)^i.val * c) • orientedChartVolume i = ω :=
+    (sign_smul_twice i.val c (chartVolume i)).trans hc
   conv_lhs => rw [← ho]
   rw [map_smulₛₗ, map_smul]
-  change _ * (chartCanonicalFrame i).app O hO (orientedVolumeSection i O hO) = _
-  rw [← chartCanonicalFrame_generator]
-  change _ * (chartCanonicalFrame i).app O hO
-      (((chartCanonicalFrame i).app O hO).symm (1 : Γ(Threefold,O))) = _
-  rw [LinearEquiv.apply_symm_apply, mul_one]
+  let a : Γ(Threefold,O) := chartSection (fixedChart i).symm (Over.mk (homOfLE hO)) ((-1 : T i)^i.val * c)
+  change a * (show Γ(Threefold,O) from (chartCanonicalFrame i).app O hO (orientedVolumeSection i O hO)) = a
+  have e : (chartCanonicalFrame i).app O hO (orientedVolumeSection i O hO) = (1 : Γ(Threefold,O)) :=
+    (congrArg ((chartCanonicalFrame i).app O hO) (chartCanonicalFrame_generator i O hO).symm).trans
+      (((chartCanonicalFrame i).app O hO).apply_symm_apply (1 : Γ(Threefold,O)))
+  exact (congrArg (fun x : Γ(Threefold,O) => a * x) e).trans (mul_one a)
 
 /-- The transition is an equality of the actual native oriented forms,
 with the scalars carried through their semilinear restriction maps. -/
@@ -555,7 +575,10 @@ theorem orientedVolumeSection_overlap (i : Fin 4) (k : Fin 3)
   have hs := chartExteriorSheafSection_differentialMap
     (fixedChart i).symm (overlapIso i k).symm inf_le_left structureMap
     (chart_over i) (overlap_over i k) (IsScalarTower.toAlgHom ℂ (T i) (FixedOverlap i k))
-    (by simpa only [Iso.symm_inv, ← Category.assoc, chartInclusion] using overlapIso_hom_ι i k)
+    (by
+      change (overlapIso i k).hom ≫ _ = Spec.map (CommRingCat.ofHom
+        (algebraMap (T i) (FixedOverlap i k))) ≫ (fixedChart i).hom ≫ _
+      simpa only [chartInclusion] using overlapIso_hom_ι i k)
     V 3 (orientedChartVolume i)
   exact ht.symm.trans ((congrArg r (orientedChartVolume_overlap i k)).trans hs)
 
@@ -621,35 +644,31 @@ theorem canonicalIso_hom_native (i : Fin 4) (O : Threefold.Opens)
         ((-1 : T i)^i.val * (chartVolumeEquiv i).symm ω) := by
   rw [canonicalIso_hom, globalFrame_app_on_chart i O hO, chartCanonicalFrame_native]
 
-theorem canonicalIso_inv_one : canonicalIso.inv.val.app (op ⊤) 1 = globalVolume :=
+theorem canonicalIso_inv_one : canonicalIso.inv.val.app (op ⊤) (1 : Γ(Threefold,⊤)) = globalVolume :=
   canonicalIso_inv ⊤ 1
 
 theorem canonicalIso_inv_on_chart (i : Fin 4) (O : Threefold.Opens)
     (hO : O ≤ fixedOpen i) (a : Γ(Threefold,O)) :
     canonicalIso.inv.val.app (op O) a = a • orientedVolumeSection i O hO := by
   rw [canonicalIso_inv, ← globalFrame_generator i O hO]
-  change (globalFrame.app O le_top).symm a = a • (globalFrame.app O le_top).symm 1
-  rw [← map_smul]
-  exact congrArg (globalFrame.app O le_top).symm (mul_one a).symm
+  let v : Γ(Threefold,O) ≃ₗ[Γ(Threefold,O)] _ := (globalFrame.app O le_top).symm
+  exact (congrArg v (mul_one a).symm).trans (v.map_smul a (1 : Γ(Threefold,O)))
 
 /-- Negating the global generator gives the coefficient-one convention
 used by the original surface adjunction sequence. -/
 def negativeGlobalFrame : LocalFrame Threefold.sheaf CanonicalForms ⊤ where
-  app O hO :=
-    { toFun := fun s => -(globalFrame.app O hO s)
-      invFun := fun a => (globalFrame.app O hO).symm (-a)
-      left_inv := fun s => by rw [neg_neg, LinearEquiv.symm_apply_apply]
-      right_inv := fun a => by rw [LinearEquiv.apply_symm_apply, neg_neg]
-      map_add' := fun s t => by rw [map_add, neg_add]
-      map_smul' := fun a s => by rw [map_smul, smul_neg] }
-  naturality hPO hO s := by
-    change Threefold.presheaf.map (homOfLE hPO).op (-(globalFrame.app _ hO s)) =
-      -(globalFrame.app _ (hPO.trans hO) (CanonicalForms.val.map (homOfLE hPO).op s))
-    rw [map_neg, globalFrame.naturality]
+  app O hO := by
+    let v : _ ≃ₗ[Γ(Threefold,O)] Γ(Threefold,O) := globalFrame.app O hO
+    let coord : _ ≃ₗ[Γ(Threefold,O)] Γ(Threefold,O) := v.trans (LinearEquiv.neg Γ(Threefold,O))
+    exact coord
+  naturality {O P} hPO hO s := by
+    change Threefold.presheaf.map (homOfLE hPO).op (-(globalFrame.app _ hO s : Γ(Threefold,O))) =
+      -(globalFrame.app _ (hPO.trans hO) (CanonicalForms.val.map (homOfLE hPO).op s) : Γ(Threefold,P))
+    exact (map_neg _ _).trans (congrArg Neg.neg (globalFrame.naturality hPO hO s))
 
 theorem negativeGlobalFrame_generator (O : Threefold.Opens) :
     frameGenerator negativeGlobalFrame O le_top = -frameGenerator globalFrame O le_top :=
-  (globalFrame.app O le_top).symm.map_neg 1
+  (globalFrame.app O le_top).symm.map_neg (1 : Γ(Threefold,O))
 
 def negativeVolume : CanonicalForms.val.obj (op ⊤) :=
   frameGenerator negativeGlobalFrame ⊤ le_rfl
@@ -674,7 +693,7 @@ theorem negativeCanonicalIso_inv (O : Threefold.Opens) (a : Γ(Threefold,O)) :
     ⊤ ⊤ (by simp) negativeGlobalFrame negativeGlobalFrame (fun _ _ _ _ => rfl) O le_top a
 
 theorem negativeCanonicalIso_inv_one :
-    negativeCanonicalIso.inv.val.app (op ⊤) 1 = negativeVolume :=
+    negativeCanonicalIso.inv.val.app (op ⊤) (1 : Γ(Threefold,⊤)) = negativeVolume :=
   negativeCanonicalIso_inv ⊤ 1
 
 theorem negativeCanonicalIso_inv_on_chart (i : Fin 4) (O : Threefold.Opens)
@@ -701,7 +720,11 @@ theorem negativeVolume_surface_chart (j : Fin 3) (O : Threefold.Opens)
   rw [negativeVolume_restrict, surface_orientation]
   change -(chartExteriorSheafSection (fixedChart j.succ).symm structureMap (chart_over j.succ)
     3 (Over.mk (homOfLE hO)) ((-1 : T j.succ)^j.succ.val • chartVolume j.succ)) = _
-  rw [neg_smul, map_neg]
+  let F := chartExteriorSheafSection (fixedChart j.succ).symm structureMap (chart_over j.succ)
+    3 (Over.mk (homOfLE hO))
+  let a := (-1 : T j.succ)^j.succ.val
+  exact (map_neg F (a • chartVolume j.succ)).symm.trans
+    (congrArg F (neg_smul a (chartVolume j.succ)).symm)
 
 end CycleQ2LiteralThreefoldCanonicalFrame
 end
