@@ -1,4 +1,5 @@
 import Proposal.GeometricMarkedEdgeComparison
+import Proposal.GeometricColumnLocalization
 
 /-! Detection of the native column on the first-order curve and its moving incidence family.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md. -/
@@ -134,7 +135,22 @@ theorem incidence_column_ne_zero (ht : AlgebraicIndependent ℚ t)
   pullClass_nonzero_of_fiber coefficients (structureMap V t) (projection V t) (projection_over V t)
     incidenceSeed (germStructure t) (markedToMoving V t hV) (moving_over_germ t V hV) 0
     (markedProjection V t hV) rfl (projective_over_germ t V hV) (nativeGerm_no_boundary t V hV ht hreg)
+/-- Coefficients that are nonzero at the marked point. -/
+abbrev seedPrimeComplement := @Ideal.primeCompl _ _ (RingHom.ker incidenceSeed) (RingHom.ker_isPrime _)
+
+include hV in
+/-- The first moving column survives localization at the coefficient prime of the marked point. -/
+theorem incidence_column_at_seed (ht : AlgebraicIndependent ℚ t)
+    (hreg : ∀ i, CycleQ2SeedSectionAffineInjective.ChartRegular t i) :
+    LocalizedModule.mkLinearMap seedPrimeComplement _
+      (projectivePullClass coefficients (structureMap V t) (projection V t) (projection_over V t) 0) ≠ 0 :=
+  column_localized_ne_zero coefficients (structureMap V t) (projection V t) (projection_over V t)
+    incidenceSeed (germStructure t) (markedToMoving V t hV) (moving_over_germ t V hV) 0
+    (markedProjection V t hV) rfl (projective_over_germ t V hV) (nativeGerm_no_boundary t V hV ht hreg)
+    seedPrimeComplement (fun r => r.property)
 end CycleQ2RelativeColumn
 #print axioms CycleQ2RelativeColumn.incidence_column_ne_zero
 
 #print axioms CycleQ2RelativeColumn.nativeGerm_no_boundary
+
+#print axioms CycleQ2RelativeColumn.incidence_column_at_seed

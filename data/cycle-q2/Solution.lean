@@ -328,7 +328,8 @@ theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
   let column := CycleQ2RelativeColumn.projectivePullClass CycleQ2RelativeColumn.coefficients
     (CycleQ2RelativeColumn.structureMap V t) (CycleQ2RelativeColumn.projection V t)
     (CycleQ2RelativeColumn.projection_over V t) 0
-  have hcolumn : column ≠ 0 := CycleQ2RelativeColumn.incidence_column_ne_zero t V hV ht hreg
+  let atSeed := LocalizedModule.mkLinearMap CycleQ2RelativeColumn.seedPrimeComplement _ column
+  have hcolumn : atSeed ≠ 0 := CycleQ2RelativeColumn.incidence_column_at_seed t V hV ht hreg
   obtain ⟨g, hg, hpatch⟩ := CycleQ2NativeResidueOffGraph.exists_frame_patch hpoint
   let : IsProper c := hp
   let : C.IsSeparated := by
@@ -377,7 +378,7 @@ theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
         kunnethPushforward D coverC coverT covP 1 6
           (tr.comp (CycleQ2SupportedFrame.orderThreeAverage (H_dR_pullback hτ coverT coverT 6)))
           (H_dR_cup q covP 4 3 ξ (H_dR_pullback D.h₂ covP coverT 3
-            (CycleQ2NativeUpperFrame.upperClass 0))) = 0 → column = 0 := by
+            (CycleQ2NativeUpperFrame.upperClass 0))) = 0 → atSeed = 0 := by
     sorry
   obtain ⟨hfinite, hdim, tr, hspecialize⟩ := hgeometry
   letI := hfinite
