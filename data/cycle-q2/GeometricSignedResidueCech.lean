@@ -1,4 +1,5 @@
 import Proposal.GeometricMarkedHodgeGauge
+import Proposal.GeometricFiniteCechOrbitPullback
 import Mathlib.Topology.Sheaves.Functors
 import Mathlib.Tactic.Abel
 
@@ -144,6 +145,30 @@ theorem evaluate_source {P Q : Opens Z} {U : Opens X} (k : Q ≤ P)
     NatTrans.naturality_apply time.hom (homOfLE kq).op a
   exact (congrArg (fun x => res F h (time.hom.app (op (pre q Q)) x)) hq).trans
     ((congrArg (res F h) hr).trans (res_comp F kr h _))
+
+open CycleQ2FiniteCechOrbitPullback (cover pullOne)
+open CycleQ2FiniteCechRefinement (restrictOne)
+open CycleQ2FiniteInjectiveCech (One edgeValue)
+open CycleQ2FiniteCechDescent (Zero)
+open CycleQ2MarkedHodgeGauge (correction)
+
+/-- Evaluate a refined edge with a vertex correction by pulling the original
+edge twice and evaluating each vertex on the same common subopen. -/
+theorem evaluate_gauge_edge {ι κ : Type} (D : κ → Opens Z) (P : ι → Opens Z)
+    (σ : ι → κ) (hσ : ∀ i, P i ≤ D (σ i)) (c : One A D) (g : Zero A P)
+    (p : One A P) (hp : p = restrictOne D P σ hσ c + correction P g)
+    (i j : ι) (W : Opens X) (h : W ≤ pre r (pre q (P i ⊓ P j))) :
+    evaluate F q r A B qForms time h (p i j) =
+      edgeValue F (cover r (cover q D)) (pullOne r time _ (pullOne q qForms D c))
+        (σ i) (σ j) W (fun _ hx => hσ i (h hx).1) (fun _ hx => hσ j (h hx).2) +
+      (evaluate F q r A B qForms time (fun _ hx => (h hx).2) (g j) -
+        evaluate F q r A B qForms time (fun _ hx => (h hx).1) (g i)) := by
+  subst p
+  change evaluate F q r A B qForms time h
+    (res A (inf_le_inf (hσ i) (hσ j)) (c (σ i) (σ j)) +
+      (res A inf_le_right (g j) - res A inf_le_left (g i))) = _
+  simp only [map_add, map_sub, evaluate_source]
+  rfl
 
 end Evaluation
 

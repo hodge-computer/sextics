@@ -83,6 +83,23 @@ def restrictedUnit (z : ∀ i j : Fin n, ∀ {V : X.Opens}, V ≤ U i → V ≤ 
   Units.map (CycleQ2RelativeHodgePullback.preimageSections hf U α).toMonoidHom
     (z (α 1) (α 2) (opensInter_le U α 1) (opensInter_le U α 2))
 
+/-- Restrict local Cartier equations to the same triple as the transition unit. -/
+def restrictedEquation
+    (g : ∀ i : Fin n, ∀ {V : X.Opens}, V ≤ U i → Sec b V) (α : Fin 3 → Fin n) (k : Fin 3) :
+    Sec s (opensInter (fun i => f ⁻¹ᵁ U i) α) :=
+  CycleQ2RelativeHodgePullback.preimageSections hf U α (g (α k) (opensInter_le U α k))
+
+theorem restrictedEquation_change (g : ∀ i : Fin n, ∀ {V : X.Opens}, V ≤ U i → Sec b V)
+    (z : ∀ i j : Fin n, ∀ {V : X.Opens}, V ≤ U i → V ≤ U j → (Sec b V)ˣ)
+    (hg : ∀ i j {V : X.Opens} (hi : V ≤ U i) (hj : V ≤ U j), g i hi = (z i j hi hj).val * g j hj)
+    (α : Fin 3 → Fin n) :
+    restrictedEquation a hf U g α 1 =
+      (restrictedUnit a hf U z α).val * restrictedEquation a hf U g α 2 := by
+  let φ := CycleQ2RelativeHodgePullback.preimageSections hf U α
+  let hi := opensInter_le U α 1
+  let hj := opensInter_le U α 2
+  exact (congrArg φ (hg (α 1) (α 2) hi hj)).trans (map_mul φ _ _)
+
 def restrictedEdge (c : cechObj b U 2 1) (α : Fin 3 → Fin n) :
     deRhamSec s (opensInter (fun i => f ⁻¹ᵁ U i) α) 2 :=
   changeForms a s _ 2 (deRhamMap (CycleQ2RelativeHodgePullback.preimageSections hf U α) 2

@@ -57,7 +57,12 @@ private abbrev toMark := CycleQ2RelativeHodgePullback.preimageSections over_coef
 private def markedScalar : Sec base (movingOpen α) →+* edgeRing α := (toMark α).toRingHom
 
 def markedEquation (t : Fin 3 → ℂ) (i : Fin 3) : edgeRing α :=
-  markedScalar α (equationOn t (α i) (opensInter_le atlas α i))
+  CycleQ2CartierCechSpecialization.restrictedEquation mark over_coefficients atlas (equationOn t) α i
+
+theorem markedEquation_change (t : Fin 3 → ℂ) :
+    markedEquation α t 1 = (frameUnit α).val * markedEquation α t 2 :=
+  CycleQ2CartierCechSpecialization.restrictedEquation_change mark over_coefficients atlas
+    (equationOn t) u (CycleQ2ProjectiveColumnFaces.equationOn_change t) α
 
 private def specializeValue : deRhamSec base (movingOpen α) 3 →+ deRhamSec markedBase (overlap α) 3 :=
   (changeForms mark markedBase _ 3).comp (deRhamMap (toMark α) 3).toAddMonoidHom
