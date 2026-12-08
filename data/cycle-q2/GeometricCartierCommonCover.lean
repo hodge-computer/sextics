@@ -105,8 +105,50 @@ theorem class_eq_from_poles (c : Two (residueComplex t).X₁ closedOpen) (hc : I
     CycleQ2LiteralMovingChernTrace.movingClass_cubic_product] at hd
   exact hd.symm.trans (positiveFaceClass_eq t reg).symm
 
+open Opposite CycleQ2SeedSectionDivisorTransitions CycleQ2LiteralMovingResiduePole
+  CycleQ2LiteralMovingResidueFaces CycleQ2LiteralMovingResidueBoundary
+  CycleQ2CanonicalResidueSheaf CycleQ2LiteralNativeChernCocycle
+
+private abbrev edgeOpen (i j : Index) := closedOpen i ⊓ closedOpen j
+private abbrev inLeft (i j : Index) : edgeOpen i j ≤ pivotCover i.2 := inf_le_left.trans inf_le_right
+private abbrev inRight (i j : Index) : edgeOpen i j ≤ pivotCover j.2 := inf_le_right.trans inf_le_right
+
+def edgeFrame (i j : Index) := frameAt j.2 (edgeOpen i j) (inRight i j)
+
+def referenceNumerator (i j : Index) : CanonicalForms.val.obj (op (edgeOpen i j)) :=
+  poleNumerator t (edgeFrame i j) (edgeValue differentialAddSheaf pivotCover pivotOne i.2 j.2
+    (edgeOpen i j) (inLeft i j) (inRight i j))
+
+local instance (W : CycleQ2CanonicalResidueSheaf.Surface.Opens) :
+    Module Γ(CycleQ2CanonicalResidueSheaf.Surface,W) (CanonicalForms.val.obj (op W)) :=
+  (CanonicalForms.val.obj (op W)).isModule
+
+/-- Any regular correction to the reference numerator on a common edge gives
+the same section in the actual residue quotient sheaf. -/
+theorem reference_residue (i j : Index) (z : CanonicalForms.val.obj (op (edgeOpen i j))) :
+    app (residueComplex t).g (edgeOpen i j)
+      (poleMap t reg (edgeFrame i j) (referenceNumerator t i j + frameEquation t (edgeFrame i j) • z)) =
+    restrictOne pivotCover closedOpen Prod.snd (fun _ => inf_le_right) (residueOne t reg pivotOne) i j := by
+  let W := edgeOpen i j
+  let f := edgeFrame i j
+  have hr : poleMap t reg f (frameEquation t f • z) = app (residueComplex t).f W z :=
+    (regular_eq_poleOfNumerator t reg f z).symm
+  have he := edgeValue_mapOne pivotCover (residueComplex t).g (poleOne t reg pivotOne)
+    i.2 j.2 W (inLeft i j) (inRight i j)
+  change _ = edgeValue (residueComplex t).X₃ pivotCover (mapOne pivotCover (residueComplex t).g (poleOne t reg pivotOne))
+    i.2 j.2 W (inLeft i j) (inRight i j)
+  rw [he]
+  change app (residueComplex t).g W (poleMap t reg f (referenceNumerator t i j + frameEquation t f • z)) =
+    app (residueComplex t).g W (edgeValue (poleSheaf t) pivotCover (poleOne t reg pivotOne)
+      i.2 j.2 W (inLeft i j) (inRight i j))
+  rw [(poleMap t reg f).map_add, (app (residueComplex t).g W).map_add, hr,
+    CycleQ2CechTwoToDerived.app_comp, (residueComplex t).zero, CycleQ2CechTwoToDerived.app_zero,
+    add_zero, poleOne_common t reg]
+  rfl
+
 end CycleQ2CartierCommonCover
 end
 #print axioms CycleQ2CartierCommonCover.moving_refinement
 #print axioms CycleQ2CartierCommonCover.marked_refinement
 #print axioms CycleQ2CartierCommonCover.class_eq_from_poles
+#print axioms CycleQ2CartierCommonCover.reference_residue
