@@ -1,6 +1,7 @@
 import Proposal.GeometricCartierMovingPoles
 import Proposal.GeometricSignedResidueCech
 import Proposal.GeometricCartierCurveEvaluation
+import Proposal.GeometricCartierGermEdge
 import Proposal.GeometricMarkedHodgeGauge
 
 /-! Vertex sections comparing the marked projective column with the signed graph

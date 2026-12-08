@@ -1,4 +1,4 @@
-import Proposal.GeometricCartierMarkedSurfaceFiber
+import Proposal.GeometricCartierClosedCover
 import Proposal.GeometricProjectiveMarkedCartierCover
 import Proposal.GeometricMarkedCartierFaceSign
 import Proposal.GeometricMarkedGysinNumerator
@@ -22,14 +22,12 @@ open CycleQ2CartierMarkedSurfaceFiber CycleQ2ProjectiveCartierSpecialization
   CycleQ2OrderedFaceDescent CycleQ2SeedSectionAffineInjective CycleQ2CechThreeForms CycleQ2InjectiveCech
   CycleQ2LiteralMovingResidueExact
 
-abbrev Index := Fin N × VertexIndex
 local instance : LinearOrder Index := LinearOrder.lift' (Fintype.equivFin Index) (Fintype.equivFin Index).injective
 local instance (X : Scheme.{0}) : HasExt.{1} (AbSheaf X) := HasExt.standard _
 
 private def transport := (IsHomeomorph.homeomorph signedInclusion signed_homeomorph).opensCongr
 
 def thickOpen (i : Index) : firstOrderSurface.Opens := markedAtlas i.1 ⊓ transport (pivotCover i.2)
-def closedOpen (i : Index) : Surface.Opens := signedInclusion ⁻¹ᵁ markedAtlas i.1 ⊓ pivotCover i.2
 
 theorem preimage (i : Index) : signedInclusion ⁻¹ᵁ thickOpen i = closedOpen i := by
   let e := IsHomeomorph.homeomorph signedInclusion signed_homeomorph

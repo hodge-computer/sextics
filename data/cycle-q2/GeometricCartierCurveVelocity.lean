@@ -1,5 +1,5 @@
 import Proposal.GeometricCartierContractedEdges
-import Proposal.GeometricCartierCommonCover
+import Proposal.GeometricCartierClosedCover
 import Proposal.GeometricLiteralAbelJacobiEvaluationOverlapSections
 import Proposal.GeometricLiteralAbelJacobiEvaluationNormalized
 
@@ -16,7 +16,6 @@ open CycleQ2CartierEdgeDivisor (markedDivisor markedDivisor_inclusion)
 open CycleQ2CartierContractedEdges (curveBase toCurve affineEquation affineEquation_on_curve)
 open CycleQ2CartierAffineTime (signedBase reduction timeSection)
 open CycleQ2ProjectiveCartierSpecialization (markedBase)
-open CycleQ2CartierCommonCover (Index closedOpen)
 open CycleQ2LiteralMovingResidueAdjunction.AffineFrame (Curve)
 open CycleQ2LiteralAbelJacobiEvaluationVelocity
 open CycleQ2LiteralAbelJacobiEvaluationFiber (germ_preimage_coordinate)
@@ -41,30 +40,16 @@ attribute [local instance] CycleQ2IncidenceSeedFiber.seedAlgebra
   seedSectionAlgebra reductionOn CycleQ2LiteralAbelJacobiEvaluationFiberVelocity.sectionTower
 
 variable (t : Fin 3 → ℂ) (O : firstOrderSurface.Opens)
-abbrev germOpen := (firstOrderCurveToSurface t) ⁻¹ᵁ O
-abbrev closedOpenOnCurve := (markedDivisor t) ⁻¹ᵁ (signedInclusion ⁻¹ᵁ O)
 abbrev targetRing := Sec (curveBase t) (closedOpenOnCurve t O)
 
-theorem closed_square : closedOpenOnCurve t O = (seedCurveToFirstOrderCurve t) ⁻¹ᵁ (germOpen t O) :=
-  congrArg (fun g : Curve t ⟶ firstOrderSurface => g ⁻¹ᵁ O) (markedDivisor_inclusion t)
-
-theorem on_coordinate (i : Index) (h : signedInclusion ⁻¹ᵁ O ≤ closedOpen i) :
-    germOpen t O ≤ firstOrderCurveCoordinateOpen t i.2.1.2.succ := by
-  have h₁ : closedOpenOnCurve t O ≤ CycleQ2LiteralThreefoldCurveTestSections.vertexOpen t i.2.1 :=
-    (markedDivisor t).preimage_mono (h.trans (inf_le_right.trans inf_le_left))
-  have h₂ := h₁.trans (CycleQ2LiteralThreefoldVertexMotion.vertexWithin t i.2.1)
-  rw [closed_square, ← germ_preimage_coordinate] at h₂
-  intro x hx
-  obtain ⟨y, rfl⟩ := (seedCurveToFirstOrderCurve t).surjective x
-  exact h₂ (show y ∈ (seedCurveToFirstOrderCurve t) ⁻¹ᵁ (germOpen t O) from hx)
+theorem over_germ : firstOrderCurveToSurface t ≫ markedBase = germStructure t := (Category.assoc _ _ _).symm
 
 def toGerm : Sec markedBase O →ₐ[ℂ] GermRing t (germOpen t O) where
   toRingHom := ((firstOrderCurveToSurface t).app O).hom
   commutes' z := by
-    have h : firstOrderCurveToSurface t ≫ markedBase = germStructure t := (Category.assoc _ _ _).symm
     change (firstOrderCurveToSurface t).app O (coefficientOn _ (schemeCoefficient markedBase) O z) =
       coefficientOn _ (germCoefficient t) _ z
-    rw [coefficientOn_app, h]
+    rw [coefficientOn_app, over_germ t]
 
 def toClosed : SeedRing t (germOpen t O) →+* targetRing t O :=
   ((Curve t).presheaf.map (homOfLE (closed_square t O).le).op).hom

@@ -36,7 +36,7 @@ theorem firstOrder_projection :
   simp only [Category.assoc]
   exact firstOrderCurveToSurface_original_assoc t _
 
-theorem over_germ : firstOrderCurveToSurface t ≫ markedBase = germStructure t := (Category.assoc _ _ _).symm
+theorem over_germ : firstOrderCurveToSurface t ≫ markedBase = germStructure t := CycleQ2CartierCurveVelocity.over_germ t
 
 /-- Express both pulled sections using the original row on the same ordered
 gradient pair. Equality of the projective maps is on the full thick curve. -/

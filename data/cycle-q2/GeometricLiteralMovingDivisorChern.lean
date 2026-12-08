@@ -38,30 +38,6 @@ open CycleQ2LiteralNativeDifferentialSections (DifferentialSheaf sheafLogDiffere
 local instance schemeSheavesHasExt (X : Scheme.{0}) :
     HasExt.{1} (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{0}) := HasExt.standard _
 
-abbrev VertexIndex := Vertex × (Fin 3 × Fin 3)
-
-def pivotCover (a : VertexIndex) : Surface.Opens := cover a.1 ⊓ pivotOpen a.1.2 a.2
-
-theorem cover_le_patch (v : Vertex) : cover v ≤ Patch v.2 := by
-  rw [cover, CycleQ2ProjectiveCartierIdeal.refinedOpen_eq]
-  refine inf_le_right.trans ?_
-  obtain ⟨i,j⟩ := v
-  fin_cases j <;> exact le_rfl
-
-theorem pivotCover_covers : (⨆ a, pivotCover a) = ⊤ := by
-  apply top_unique
-  intro x _
-  have hx : x ∈ ⨆ v, cover v := by rw [cover_covers]; trivial
-  obtain ⟨v, hv⟩ := Opens.mem_iSup.mp hx
-  have hi := cover_le_patch v hv
-  let i := v.2
-  let φ : AffineRing i →+* Surface.presheaf.stalk x :=
-    (Surface.presheaf.germ (Patch i) x hi).hom.comp (chartSectionMap i (Patch i) le_rfl)
-  have hspan := span_map_top (fun p : Fin 3 × Fin 3 =>
-    (chartFactorData i).matrix p.1 p.2) (chartFactorData i).entries_generate φ
-  obtain ⟨p, hp⟩ := exists_unit_of_span_top _ hspan
-  exact Opens.mem_iSup.mpr ⟨(v,p), hv, (Surface.mem_basicOpen _ x hi).mpr hp⟩
-
 def frameAt (a : VertexIndex) (V : Surface.Opens) (h : V ≤ pivotCover a) : FrameData V :=
   (pivotFrameData a.1.2 a.2).restrict (h.trans inf_le_right)
 

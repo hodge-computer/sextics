@@ -1,5 +1,5 @@
 import Proposal.GeometricSeedSectionDivisorTransitions
-import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
+import Proposal.GeometricLiteralMovingDivisorCover
 
 /-!
 # Local rank-one trivializations of the actual global source and curve ideal
@@ -87,36 +87,6 @@ def sourceIso (f : FrameData U) : structureModule U.toScheme ≅ sourceOn U :=
   asIso (frameHom f)
 
 /-! ## Actual basic opens covering the original surface -/
-
-section UnitIdeal
-
-variable {R S : Type*} [CommRing R] [CommRing S]
-
-theorem span_map_top {ι : Type*} (a : ι → R)
-    (ha : Ideal.span (Set.range a) = ⊤) (φ : R →+* S) :
-    Ideal.span (Set.range (fun i => φ (a i))) = ⊤ := by
-  have h := congrArg (Ideal.map φ) ha
-  simpa only [Ideal.map_span, ← Set.range_comp, Ideal.map_top, Function.comp_def] using h
-
-theorem exists_unit_of_span_top {ι : Type*} [IsLocalRing R] (a : ι → R)
-    (ha : Ideal.span (Set.range a) = ⊤) : ∃ i, IsUnit (a i) := by
-  classical
-  by_contra! h
-  have hle : Ideal.span (Set.range a) ≤ IsLocalRing.maximalIdeal R := by
-    apply Ideal.span_le.mpr
-    rintro _ ⟨i, rfl⟩
-    exact (IsLocalRing.mem_maximalIdeal (R := R) (a i)).mpr (h i)
-  have hone : (1 : R) ∈ IsLocalRing.maximalIdeal R := hle (by rw [ha]; trivial)
-  exact (IsLocalRing.maximalIdeal.isMaximal R).ne_top
-    (Ideal.eq_top_of_isUnit_mem _ hone isUnit_one)
-
-end UnitIdeal
-
-def pivotOpen (i : Fin 3) (p : Fin 3 × Fin 3) : Surface.Opens :=
-  Surface.basicOpen (sectionMatrix i (Patch i) le_rfl p.1 p.2)
-
-theorem pivotOpen_le (i : Fin 3) (p : Fin 3 × Fin 3) : pivotOpen i p ≤ Patch i :=
-  Surface.basicOpen_le _
 
 theorem pivotOpen_pivot_unit (i : Fin 3) (p : Fin 3 × Fin 3) :
     IsUnit (sectionMatrix i (pivotOpen i p) (pivotOpen_le i p) p.1 p.2) := by

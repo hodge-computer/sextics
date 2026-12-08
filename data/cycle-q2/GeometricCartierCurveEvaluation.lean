@@ -1,5 +1,6 @@
-import Proposal.GeometricCartierGermEdge
-import Proposal.GeometricLiteralAbelJacobiEvaluationFormula
+import Proposal.GeometricCartierCurveVelocity
+import Proposal.GeometricLiteralAbelJacobiEvaluationGlobal
+import Proposal.GeometricNativeTwoRealization
 
 /-! Evaluation of the pulled moving two-form in the curve differential sheaf.
 Prepared for fqlx with OpenAI ChatGPT assistance. -/
@@ -89,7 +90,7 @@ theorem pull_nativeOne (W : Surface.Opens) (b : deRhamSec signedBase W 1) :
 variable (O : firstOrderSurface.Opens) (ht : AlgebraicIndependent ℚ t) (p : Fin 4)
   (hp : germOpen t O ≤ firstOrderCurveCoordinateOpen t p)
 
-private abbrev thickPull := secPullback (f := firstOrderCurveToSurface t) (CycleQ2CartierGermEdge.over_germ t)
+private abbrev thickPull := secPullback (f := firstOrderCurveToSurface t) (CycleQ2CartierCurveVelocity.over_germ t)
   (U := O) le_rfl
 
 private abbrev W := signedInclusion ⁻¹ᵁ O

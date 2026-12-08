@@ -1,6 +1,6 @@
 import Proposal.GeometricLiteralAbelJacobiTimeCharts
 import Proposal.GeometricLiteralCylinderEvaluation
-import Mathlib.AlgebraicGeometry.PullbackCarrier
+import Proposal.GeometricFirstOrderCurveCoordinateFiber
 
 /-!
 # The closed curve inside the cylinder and its infinitesimal germ
@@ -47,13 +47,6 @@ attribute [local instance] CycleQ2IncidenceSeedFiber.seedAlgebra
 
 private abbrev seedPt := seedPoint (57 : ℂ) Complex.I
 
-private instance : IsClosedImmersion firstOrderClosedPoint :=
-  IsClosedImmersion.spec_of_surjective
-    (CommRingCat.ofHom (TrivSqZeroExt.fstHom ℂ ℂ ℂ).toRingHom) (fun z => ⟨TrivSqZeroExt.inl z, rfl⟩)
-
-private instance : Surjective firstOrderClosedPoint :=
-  ⟨fun x => ⟨default, (firstOrderPoint_eq_closedPoint x).symm⟩⟩
-
 /-- The full epsilon direction and every scalar are in the original parameter chart. -/
 private theorem firstOrderMap_surjective : Function.Surjective firstOrderMap := by
   intro x
@@ -66,26 +59,6 @@ private instance : IsClosedImmersion firstOrderParameterPoint :=
   IsClosedImmersion.spec_of_surjective (CommRingCat.ofHom firstOrderMap.toRingHom) firstOrderMap_surjective
 
 variable (t : Fin 3 → ℂ)
-
-instance : IsClosedImmersion (seedCurveToFirstOrderCurve t) := by
-  rw [← firstOrderCurveSeedFiberIso_hom_snd]
-  infer_instance
-
-instance : Surjective (seedCurveToFirstOrderCurve t) := by
-  have : Surjective (pullback.snd firstOrderClosedPoint (firstOrderCurveToBase t)) :=
-    MorphismProperty.pullback_snd _ _ (show Surjective firstOrderClosedPoint by infer_instance)
-  rw [← firstOrderCurveSeedFiberIso_hom_snd]
-  infer_instance
-
-/-- The seed inclusion induces a homeomorphism on underlying spaces. -/
-theorem seed_germ_homeomorph : IsHomeomorph (seedCurveToFirstOrderCurve t) :=
-  isHomeomorph_iff_isEmbedding_surjective.mpr
-    ⟨(seedCurveToFirstOrderCurve t).isClosedEmbedding.isEmbedding, (seedCurveToFirstOrderCurve t).surjective⟩
-
-theorem germ_preimage_coordinate (i : Fin 4) :
-    seedCurveToFirstOrderCurve t ⁻¹ᵁ firstOrderCurveCoordinateOpen t i = specializedCoordinatePatch seedPt t i := by
-  rw [firstOrderCurveCoordinateOpen, firstOrderChartToCurve_opensRange,
-    ← Scheme.Hom.comp_preimage, seedCurveToFirstOrderCurve_original, seedCurveToRelative_preimage_coordinatePatch]
 
 theorem seed_coordinate_cover : (⨆ i : Fin 4, specializedCoordinatePatch seedPt t i) = ⊤ := by
   simp only [← germ_preimage_coordinate, ← Scheme.Hom.preimage_iSup, iSup_firstOrderCurveCoordinateOpen,
