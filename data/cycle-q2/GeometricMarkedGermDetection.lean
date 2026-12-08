@@ -92,6 +92,17 @@ private theorem germ_edges (eq : CycleQ2MarkedColumnSpread.markedCochain = nativ
   rw [hodge_pull t V eq]
   exact germ_fixed t V hV
 
+/-- The pulled marked edge and the realized native column agree as sections
+on each subopen of a pair of marked gradient charts on the thick curve. -/
+theorem markedGerm_edgeValue (i j : Vertex) (W : (CycleQ2FirstOrderCurve.firstOrderCurve t).Opens)
+    (hi : W ≤ markedGermCover t V hV i) (hj : W ≤ markedGermCover t V hV j) :
+    edgeValue _ (markedGermCover t V hV) (markedGermEdges t V hV) i j W hi hj =
+      edgeValue _ (nativeGermCover t V hV) (realizedGermRow t V hV) (markedIndex i) (markedIndex j) W
+        (hi.trans (markedGerm_patch t V hV i).le) (hj.trans (markedGerm_patch t V hV j).le) := by
+  rw [germ_edges t V hV (funext fun u => funext fun v => fixedEdgeComparison u v)]
+  unfold edgeValue onGerm refinedColumn refined
+  exact res_comp _ _ _ _
+
 theorem germ_detect_of_fixed (eq : CycleQ2MarkedColumnSpread.markedCochain = nativeMarkedColumn)
     (ht : AlgebraicIndependent ℚ t) (hreg : ∀ i, CycleQ2SeedSectionAffineInjective.ChartRegular t i) :
     ¬ ∃ x, cechDiff (germStructure t) (nativeGermCover t V hV) 2 0 x = nativeGermRow t V hV := by

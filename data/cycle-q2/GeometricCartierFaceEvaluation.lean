@@ -84,6 +84,20 @@ def contractedNumerator (h : W ≤ signedInclusion ⁻¹ᵁ overlap α)
     (t : Fin 3 → ℂ) (i j : Fin 3) : deRhamSec closedBase W 2 :=
   along 2 (reduction α h) v (specializeValue α (pole t (α i) (α j) (opensInter_le _ α i) (opensInter_le _ α j)))
 
+/-- The column two-form on the thickening for any two slots of the triple. -/
+def markedEdge (i j : Fin 3) : deRhamSec markedBase (overlap α) 2 :=
+  changeForms mark markedBase _ 2 (deRhamMap (toMark α) 2
+    (CycleQ2CartierCechCup.edge base atlas column (α i) (α j) (opensInter_le _ α i) (opensInter_le _ α j)))
+
+theorem contractedNumerator_eq (h : W ≤ signedInclusion ⁻¹ᵁ overlap α)
+    (v : Ω[edgeRing α⁄ℂ] →ₛₗ[(reduction α h).toRingHom] Sec closedBase W)
+    (t : Fin 3 → ℂ) (i j : Fin 3) :
+    contractedNumerator α h v t i j = along 2 (reduction α h) v
+      (deRhamWedge ℂ (edgeRing α) 1 2 (CycleQ2ColumnCartierFaces.embedOne (D ℂ _ (markedEquation α t j)))
+        (markedEdge α i j)) := by
+  apply congrArg (along 2 (reduction α h) v)
+  exact CycleQ2CartierCechSpecialization.change_equationWedge mark (toMark α) _ _
+
 private theorem transport_triangle {R S A B : Type} [CommRing R] [CommRing S] [AddCommGroup A] [Module R A]
     [AddCommGroup B] [Module S B] (F : A →+ B) (g : R → S) (hl : ∀ s x, F (s • x) = g s • F x)
     {a b : R} {x y z w : A} (h : x - y + a • z = b • w) :

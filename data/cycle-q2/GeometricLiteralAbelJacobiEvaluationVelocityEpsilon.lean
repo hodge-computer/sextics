@@ -42,7 +42,7 @@ theorem coefficientSection_restrict (p : X ⟶ Spec (CommRingCat.of K))
   rw [← CommRingCat.comp_apply, ← Functor.map_comp]
   all_goals rfl
 
-private theorem coefficientSection_app (j : Y ⟶ X) (p : X ⟶ Spec (CommRingCat.of K))
+theorem coefficientSection_app (j : Y ⟶ X) (p : X ⟶ Spec (CommRingCat.of K))
     (W : X.Opens) (c : K) :
     j.app W (coefficientSection p W c) = coefficientSection (j ≫ p) (j ⁻¹ᵁ W) c := by
   let a := p.appTop ((Scheme.ΓSpecIso (CommRingCat.of K)).inv c)

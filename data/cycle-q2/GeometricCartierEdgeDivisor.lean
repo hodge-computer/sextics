@@ -22,6 +22,11 @@ private abbrev y := seedPoint (57 : ℂ) Complex.I
 abbrev markedDivisor (t : Fin 3 → ℂ) := specializedCurveToSurface y t ≫ literalCartierProjectiveIso.hom
 abbrev toIncidence := signedInclusion ≫ firstOrderSurfaceToSurface
 
+@[reassoc] theorem markedDivisor_inclusion (t : Fin 3 → ℂ) :
+    markedDivisor t ≫ signedInclusion = seedCurveToFirstOrderCurve t ≫ firstOrderCurveToSurface t := by
+  simpa only [markedDivisor, signedInclusion, signedSurfaceIso, Iso.trans_hom, Iso.symm_hom,
+    Category.assoc, Iso.hom_inv_id_assoc, seedInclusion] using curve_square t
+
 theorem divisor_square (t : Fin 3 → ℂ) :
     IsPullback (seedCurveToRelative t) (markedDivisor t) (relativeCurveToSurface incidencePoint t) toIncidence := by
   let b := signedSurfaceIso.hom ≫ pullback.fst firstOrderClosedPoint firstOrderSurfaceToBase
@@ -36,10 +41,7 @@ theorem divisor_square (t : Fin 3 → ℂ) :
     rw [hb]
     exact IsPullback.of_iso_pullback ⟨(seedCurveToFirstOrderCurve_overBase t).symm⟩ (firstOrderCurveSeedFiberIso t)
       (firstOrderCurveSeedFiberIso_hom_fst t) (firstOrderCurveSeedFiberIso_hom_snd t)
-  have comm : markedDivisor t ≫ signedInclusion = seedCurveToFirstOrderCurve t ≫ firstOrderCurveToSurface t := by
-    simpa only [markedDivisor, signedInclusion, signedSurfaceIso, Iso.trans_hom, Iso.symm_hom, Category.assoc,
-      Iso.hom_inv_id_assoc, seedInclusion] using curve_square t
-  have h := (hC.of_right comm hS).flip.paste_horiz (firstOrderCurveToSurface_isPullback t)
+  have h := (hC.of_right (markedDivisor_inclusion t) hS).flip.paste_horiz (firstOrderCurveToSurface_isPullback t)
   simpa only [toIncidence, seedCurveToFirstOrderCurve_original] using h
 
 private theorem principal_pushout {A B S C : CommRingCat} {a : A ⟶ B} {b : A ⟶ S}
@@ -84,6 +86,18 @@ theorem restricted_kernel {X Y S T : Scheme} {f : T ⟶ S} {g : Y ⟶ X} {i : X 
   exact principal_pushout hp (i.app_surjective U hU) s hs
 
 open CycleQ2IncidenceTraceGeometry CycleQ2IncidencePolynomialRelations CycleQ2IncidenceCoefficientRelations
+
+/-- The moving equation also generates the ideal before reduction to the
+closed surface. Its pullback to the first-order curve therefore vanishes. -/
+theorem firstOrder_kernel (t : Fin 3 → ℂ) (p : CycleQ2SegreCech.Chart)
+    {O : firstOrderSurface.Opens} (hO : IsAffineOpen O)
+    (h : O ≤ firstOrderSurfaceToSurface ⁻¹ᵁ relativePivotOpen incidencePoint p) :
+    RingHom.ker ((firstOrderCurveToSurface t).app O).hom =
+      Ideal.span {firstOrderSurfaceToSurface.appLE _ O h (relativeEquationSection incidencePoint t p)} := by
+  apply restricted_kernel (firstOrderCurveToSurface_isPullback t) (relativePivotOpen_isAffineOpen _ p) hO h
+  exact CycleQ2RelativeSectionIdeal.relativeSectionKernel_principal incidencePoint t
+    (tracePoint_original_equations splitting.P splitting.B _ sliceCoordinate incidence_isTracePoint)
+    (tracePoint_leading_unit splitting.P splitting.B _ sliceCoordinate incidence_isTracePoint) p
 
 /-- On the signed projective surface the pulled moving pivot equation generates
 the ideal of its original marked curve on every affine subopen in that pivot. -/

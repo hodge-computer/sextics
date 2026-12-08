@@ -10,8 +10,16 @@ variable {R : Type u} [CommRing R] {X Y : Scheme.{u}}
   {f : X ⟶ Y} (hf : f ≫ t = s) {m n : ℕ} (U : Fin m → X.Opens) (V : Fin n → Y.Opens)
   (ρ : Fin m → Fin n) (hρ : ∀ i, U i ≤ f ⁻¹ᵁ V (ρ i))
 
+/-- Equal scheme maps induce identical maps between sections on two
+specified opens, for either proof of the required containment. -/
+theorem appLE_of_eq {X Y : Scheme.{u}} {f g : X ⟶ Y} (e : f = g)
+    {U : Y.Opens} {W : X.Opens} (hf : W ≤ f ⁻¹ᵁ U) (hg : W ≤ g ⁻¹ᵁ U) :
+    f.appLE U W hf = g.appLE U W hg := by
+  subst g
+  rfl
+
 include hρ in
-private theorem inter_le {q : ℕ} (α : Fin (q+1) → Fin m) :
+theorem inter_le {q : ℕ} (α : Fin (q+1) → Fin m) :
     opensInter U α ≤ f ⁻¹ᵁ opensInter V (ρ ∘ α) := by
   intro x hx
   rw [Scheme.Hom.mem_preimage]

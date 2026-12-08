@@ -26,6 +26,12 @@ open CycleQ2ColumnCartierFaces (embedOne)
 open CycleQ2RelativeRowSpecialization (changeForms)
 open CycleQ2MarkedRelativeResidue.OverRing (relative)
 
+theorem map_equationDifferential {B C : Type} [CommRing B] [CommRing C] [Algebra R B] [Algebra R C]
+    (g : B →ₐ[R] C) (z : B) :
+    deRhamMap g 1 (embedOne (KaehlerDifferential.D R B z)) = embedOne (KaehlerDifferential.D R C (g z)) := by
+  apply Subtype.ext
+  exact (deRhamAlgMap_ι g _).trans (congrArg (ExteriorAlgebra.ι C) (kaehlerMap_D g z))
+
 private theorem logWedge_map {B C : Type} [CommRing B] [CommRing C] [Algebra R B]
     [Algebra R L] [Algebra L C] [Algebra R C] [IsScalarTower R L C]
     (g : B →ₐ[R] C) (z : Bˣ) (e : deRhamModule R B 2) :
@@ -49,6 +55,28 @@ private theorem change_logWedge {W : Y.Opens} {B : Type} [CommRing B] [Algebra R
   let : IsScalarTower R L (Sec s W) :=
     IsScalarTower.of_algebraMap_eq' (CycleQ2RelativeCoefficientQuotient.section_scalars a s W)
   exact logWedge_map (C := Sec s W) g z e
+
+/-- The first slot of a Cartier numerator specializes to the differential
+of the specialized equation. This also applies when that equation vanishes. -/
+theorem change_equationWedge {W : Y.Opens} {B : Type} [CommRing B] [Algebra R B]
+    (g : B →ₐ[R] Sec (s ≫ Spec.map (CommRingCat.ofHom a)) W) (z : B) (e : deRhamModule R B 2) :
+    changeForms a s W 3 (deRhamMap g 3 (deRhamWedge R B 1 2 (embedOne (KaehlerDifferential.D R B z)) e)) =
+      deRhamWedge L (Sec s W) 1 2 (embedOne (KaehlerDifferential.D L (Sec s W) (g z)))
+        (changeForms a s W 2 (deRhamMap g 2 e)) := by
+  let : Algebra L (Sec s W) := Sec.algebra s W
+  let : Algebra R L := a.toAlgebra
+  let : Algebra R (Sec s W) := Sec.algebra (s ≫ Spec.map (CommRingCat.ofHom a)) W
+  let : IsScalarTower R L (Sec s W) :=
+    IsScalarTower.of_algebraMap_eq' (CycleQ2RelativeCoefficientQuotient.section_scalars a s W)
+  change relative R L 3 _ = deRhamWedge L _ 1 2 _ (relative R L 2 _)
+  rw [deRhamMap_wedge g 1 2, map_equationDifferential]
+  apply Subtype.ext
+  simp only [relative, exteriorPower.coe_map, deRhamWedge_coe, map_mul]
+  congr 1
+  change ExteriorAlgebra.map (KaehlerDifferential.map R L (Sec s W) (Sec s W))
+    (ExteriorAlgebra.ι (Sec s W) (KaehlerDifferential.D R (Sec s W) (g z))) = _
+  rw [ExteriorAlgebra.map_apply_ι, KaehlerDifferential.map_D]
+  simp [embedOne]
 
 def restrictedUnit (z : ∀ i j : Fin n, ∀ {V : X.Opens}, V ≤ U i → V ≤ U j → (Sec b V)ˣ)
     (α : Fin 3 → Fin n) : (Sec s (opensInter (fun i => f ⁻¹ᵁ U i) α))ˣ :=

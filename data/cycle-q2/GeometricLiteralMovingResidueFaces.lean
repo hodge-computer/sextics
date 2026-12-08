@@ -51,20 +51,23 @@ theorem frameEquation_change {W : Surface.Opens} (t : Fin 3 → ℂ) (j k : Fram
   rw [h, ← mul_assoc]
   simp [positiveTransition]
 
+private theorem unit_differential (W : Surface.Opens) (e : Γ(Surface,W)) (u : Γ(Surface,W)ˣ) :
+    (↑u⁻¹ : Γ(Surface,W)) • equationDifferential W ((u : Γ(Surface,W)) * e) =
+      equationDifferential W e + e • sheafLogDifferential W u := by
+  unfold equationDifferential
+  rw [(universalDifferential Surface.sheaf globalCoefficient).d_mul]
+  dsimp only [sheafLogDifferential]
+  rw [smul_add, smul_smul, Units.inv_mul, one_smul]
+  apply congrArg (_ + ·)
+  exact smul_comm (↑u⁻¹ : Γ(Surface,W)) e (equationDifferential W (u : Γ(Surface,W)))
+
 /-- Writing the pole in the next frame separates off the regular dlog term. -/
 theorem differential_change {W : Surface.Opens} (t : Fin 3 → ℂ) (j k : FrameData W) :
     ((positiveTransition j k)⁻¹ : Γ(Surface,W)ˣ).val • equationDifferential W (frameEquation t j) =
       equationDifferential W (frameEquation t k) +
         frameEquation t k • sheafLogDifferential W (positiveTransition j k) := by
   rw [frameEquation_change t j k]
-  unfold equationDifferential
-  rw [(universalDifferential Surface.sheaf globalCoefficient).d_mul]
-  dsimp only [sheafLogDifferential]
-  rw [smul_add, smul_smul, Units.inv_mul, one_smul]
-  apply congrArg (_ + ·)
-  exact smul_comm
-    (↑((positiveTransition j k)⁻¹) : Γ(Surface,W)) (frameEquation t k)
-    (equationDifferential W (positiveTransition j k : Γ(Surface,W)))
+  exact unit_differential W _ _
 
 private def wedgeFirst (W : Surface.Opens) (β : OneForms W) :=
   (exteriorSection Surface.sheaf DifferentialSheaf.val 2 W).comp
@@ -89,6 +92,26 @@ private theorem wedge_add_right (W : Surface.Opens) (α β γ : OneForms W) :
 /-- The numerator of the second-vertex pole d(e_j)/e_j ∧ β in its own frame. -/
 def poleNumerator {W : Surface.Opens} (t : Fin 3 → ℂ) (j : FrameData W) (β : OneForms W) :=
   wedgeSection Surface.sheaf DifferentialSheaf.val 2 W ![equationDifferential W (frameEquation t j), β]
+
+/-- Replacing a native Cartier equation by a unit multiple adds the
+logarithmic derivative of that unit to the regular part of the pole. -/
+theorem unit_numerator {W : Surface.Opens} (t : Fin 3 → ℂ) (j : FrameData W) (u : Γ(Surface,W)ˣ) (β : OneForms W) :
+    (↑u⁻¹ : Γ(Surface,W)) • wedgeSection Surface.sheaf DifferentialSheaf.val 2 W
+        ![equationDifferential W ((u : Γ(Surface,W)) * frameEquation t j), β] =
+      poleNumerator t j β + frameEquation t j • wedgeSection Surface.sheaf DifferentialSheaf.val 2 W
+        ![sheafLogDifferential W u, β] := by
+  have e := congrArg (wedgeFirst W β) (unit_differential W (frameEquation t j) u)
+  rw [map_smul, map_add, map_smul] at e
+  exact e
+
+/-- If the contracted numerator has regular error in the moving frame,
+the change of generator gives the regular error in the native frame. -/
+theorem regular_part_in_frame {R A : Type} [CommRing R] [AddCommGroup A] [Module R A]
+    (u : Rˣ) (e : R) (x y b c z : A)
+    (h : x - ((u : R) * e) • z = -y) (k : (↑u⁻¹ : R) • y = b + e • c) :
+    e • (z - c) = (↑u⁻¹ : R) • x + b := by
+  rw [sub_eq_iff_eq_add.mp h, smul_add, smul_neg, smul_smul, ← mul_assoc, Units.inv_mul, one_mul, k, smul_sub]
+  abel
 
 /-- The ordered boundary in the last frame, for every moving parameter and every
 triple-overlap differential cocycle. Multiplication by the last equation is

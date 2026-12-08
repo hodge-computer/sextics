@@ -27,7 +27,20 @@ private theorem change_pull {U : Y.Opens} {W : X.Opens} (h : W ≤ j ⁻¹ᵁ U)
   let : IsScalarTower R A (Sec t U) := IsScalarTower.of_algebraMap_eq' (section_scalars a t U)
   exact (relative_map (R := R) (secPullback hj h) p z).symm
 
-private theorem section_comp {O : Z.Opens} {U : Y.Opens} {W : X.Opens}
+/-- Restricting a differential form before pulling it to a smaller source open
+uses the same section homomorphism as pulling it there directly. -/
+theorem pullback_restrict {O U : Y.Opens} {W : X.Opens}
+    (ho : U ≤ O) (hw : W ≤ j ⁻¹ᵁ U) (p : ℕ) (z : deRhamSec t O p) :
+    deRhamMap (secPullback hj hw) p (deRhamSecRes t ho p z) =
+      deRhamMap (secPullback hj (hw.trans (j.preimage_mono ho))) p z := by
+  change ((deRhamMap _ p).comp (deRhamMap _ p)) z = _
+  rw [← deRhamMap_comp]
+  apply congrArg (fun f => deRhamMap f p z)
+  ext x
+  change (Y.presheaf.map (homOfLE ho).op ≫ j.appLE _ _ _).hom x = _
+  rw [Scheme.Hom.map_appLE] <;> rfl
+
+theorem section_comp {O : Z.Opens} {U : Y.Opens} {W : X.Opens}
     (hu : U ≤ f ⁻¹ᵁ O) (hw : W ≤ j ⁻¹ᵁ U) (p : ℕ) (z : deRhamSec r O p) :
     deRhamMap (secPullback hj hw) p (changeForms a t U p (deRhamMap (secPullback hf hu) p z)) =
     changeForms a s W p (deRhamMap (secPullback (f := j ≫ f)
@@ -43,6 +56,25 @@ private theorem section_comp {O : Z.Opens} {U : Y.Opens} {W : X.Opens}
 
 variable (φ : CoeffRing →+* R) {g : Y ⟶ threefold φ}
   (hg : g ≫ toBase φ = t ≫ Spec.map (CommRingCat.ofHom a))
+
+/-- The normalized row on a subopen is the coefficient change of a
+single pullback from the same ordered projective pair. -/
+theorem fiberRow_on_subopen {D : Type} [CommRing D] (φ : CoeffRing →+* D) (b : D →+* A)
+    (g : Y ⟶ threefold φ) (hg : g ≫ toBase φ = t ≫ Spec.map (CommRingCat.ofHom b))
+    (n : Fin 33) (β : Fin 2 → Fin 16) {W : Y.Opens} (h : W ≤ opensInter (fun i => g ⁻¹ᵁ patch φ i) β) :
+    deRhamSecRes t h 2 (fiberRow φ b t g hg n β) =
+      changeForms b t W 2 (deRhamMap (secPullback hg (h.trans
+        (CycleQ2RelativeHodgePullback.inter_le _ (patch φ) id (fun _ => le_rfl) β))) 2 (row φ n β)) := by
+  rw [← onRow_eq_fiberRow]
+  change deRhamSecRes t h 2 (changeForms b t _ 2 (deRhamMap _ 2 _)) = _
+  rw [← CycleQ2RelativeRowSpecialization.changeForms_res]
+  apply congrArg (changeForms b t W 2)
+  change ((deRhamMap _ 2).comp (deRhamMap _ 2)) _ = _
+  rw [← deRhamMap_comp]
+  apply congrArg (fun f => deRhamMap f 2 (row φ n β))
+  ext x
+  change (g.appLE _ _ _ ≫ Y.presheaf.map (homOfLE h).op).hom x = _
+  rw [Scheme.Hom.appLE_map] <;> rfl
 
 /-- The native fiber row on a composite is the ordinary pullback of the native row
 on the intermediate fiber. -/

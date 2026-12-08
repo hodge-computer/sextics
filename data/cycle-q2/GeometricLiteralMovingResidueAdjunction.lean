@@ -100,6 +100,21 @@ theorem numeratorToResidue_injective : Function.Injective (numeratorToResidue t 
   rw [Submodule.Quotient.mk_eq_zero, ← he]
   exact Submodule.smul_mem_smul (Ideal.subset_span (Set.mem_singleton _)) Submodule.mem_top
 
+/-- A framed numerator has zero residue exactly when it is a regular
+multiple of the equation, on the same open. -/
+theorem numerator_residue_zero_iff (σ : CanonicalForms.val.obj (op W)) :
+    (cokernel.π (regularInclusion t)).hom.app (op W) (poleMap t ht j σ) = 0 ↔
+      ∃ z : CanonicalForms.val.obj (op W), frameEquation t j • z = σ := by
+  change numeratorToResidue t ht j ((numeratorMultiples t j).mkQ σ) = 0 ↔ _
+  have hz : ∀ x, numeratorToResidue t ht j x = 0 ↔ x = 0 :=
+    fun x => ⟨fun h => numeratorToResidue_injective t ht j (h.trans (map_zero _).symm),
+      fun h => h ▸ map_zero _⟩
+  rw [hz]
+  change Submodule.Quotient.mk (p := numeratorMultiples t j) σ = 0 ↔ _
+  rw [Submodule.Quotient.mk_eq_zero, numeratorMultiples, Submodule.ideal_span_singleton_smul,
+    Submodule.mem_smul_pointwise_iff_exists]
+  simp
+
 end MovingCokernel
 section Surface
 

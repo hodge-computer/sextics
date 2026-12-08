@@ -109,6 +109,36 @@ def nativeRealize (W : Surface.Opens) : deRhamSec signedBase W 2 →ₛₗ[RingH
   exteriorSectionLift Surface.sheaf (CycleQ2GeometricSurfaceCoefficients.projectiveGlobalCoefficient 57 1) _
     (universalDifferential Surface.sheaf _) W (RingHom.id (Sec signedBase W)) (closed_coeff W) 2
 
+/-- Realize the one-form supplied by the affine contraction on the same
+surface and with the same coefficient map as the canonical numerator. -/
+def nativeOne (W : Surface.Opens) (b : deRhamSec signedBase W 1) :=
+  CycleQ2GeometricSheafKaehlerMap.sectionLift Surface.sheaf
+    (CycleQ2GeometricSurfaceCoefficients.projectiveGlobalCoefficient 57 1) _
+    (universalDifferential Surface.sheaf _) W (RingHom.id (Sec signedBase W)) (closed_coeff W)
+    ((exteriorPower.oneEquiv (Sec signedBase W) _) b)
+
+/-- Realization takes the algebraic adjunction numerator to the wedge
+with the differential of the same section of the structure sheaf. -/
+theorem nativeRealize_equationWedge (W : Surface.Opens) (g : Sec signedBase W)
+    (b : deRhamSec signedBase W 1) :
+    nativeRealize W (deRhamWedge ℂ _ 1 1 (CycleQ2ColumnCartierFaces.embedOne (D ℂ _ g)) b) =
+      CycleQ2GeometricExteriorSheaf.wedgeSection Surface.sheaf _ 2 W
+        ![(universalDifferential Surface.sheaf
+          (CycleQ2GeometricSurfaceCoefficients.projectiveGlobalCoefficient 57 1)).d (X := Opposite.op W) g,
+          nativeOne W b] := by
+  let q := (exteriorPower.oneEquiv (Sec signedBase W) (Ω[Sec signedBase W⁄ℂ])) b
+  have hb : b = exteriorPower.ιMulti (Sec signedBase W) 1 ![q] := by
+    apply (exteriorPower.oneEquiv _ _).injective
+    rw [exteriorPower.oneEquiv_ιMulti]
+    rfl
+  conv_lhs => rw [hb, CycleQ2ColumnCartierContraction.prepend_one]
+  rw [nativeRealize, exteriorSectionLift_wedge]
+  apply congrArg (CycleQ2GeometricExteriorSheaf.wedgeSection Surface.sheaf _ 2 W)
+  funext j
+  fin_cases j
+  · exact CycleQ2GeometricSheafKaehlerMap.sectionLift_D _ _ _ _ _ _ _ g
+  · rfl
+
 theorem nativeRealize_restrict {U W : Surface.Opens} (h : W ≤ U) (x : deRhamSec signedBase U 2) :
     (CycleQ2SurfaceResidueSheafOverlap.surfaceExteriorSheaf 57 1).val.map (homOfLE h).op (nativeRealize U x) =
       nativeRealize W (exteriorDifferentialMap (secRes signedBase h) 2 x) :=
@@ -174,15 +204,17 @@ theorem affine_kernel (O : firstOrderSurface.Opens) (hO : IsAffineOpen O) :
   rw [affine_structure fixedBase hC, affine_structure firstOrderSurfaceToBase hO]
   exact square.paste_vert signed_square
 
-private theorem closed_three (O : firstOrderSurface.Opens) (hO : IsAffineOpen O) :
-    Subsingleton (deRhamSec signedBase (signedInclusion ⁻¹ᵁ O) 3) := by
+private theorem signed_smooth : SmoothOfRelativeDimension 2 signedBase := by
   rw [fixed_structure]
   let := smoothOfRelativeDimension_isStableUnderBaseChange 2
   let _ : SmoothOfRelativeDimension 2 (pullback.fst CycleQ2IncidenceFirstOrder.firstOrderClosedPoint firstOrderSurfaceToBase) :=
     MorphismProperty.pullback_fst _ _ firstOrderSurfaceToBase_smoothOfRelativeDimension
-  let _ : SmoothOfRelativeDimension 2 fixedBase :=
-    smoothOfRelativeDimension_comp 0 2 signedSurfaceIso.hom _
-  exact CycleQ2FilteredCup.affine_forms_vanish fixedBase (n := 2) (by decide) (hO.preimage signedInclusion)
+  exact smoothOfRelativeDimension_comp 0 2 signedSurfaceIso.hom _
+
+private theorem closed_three (O : firstOrderSurface.Opens) (hO : IsAffineOpen O) :
+    Subsingleton (deRhamSec signedBase (signedInclusion ⁻¹ᵁ O) 3) := by
+  letI := signed_smooth
+  exact CycleQ2FilteredCup.affine_forms_vanish signedBase (n := 2) (by decide) (hO.preimage signedInclusion)
 
 private def slotDerivation {B C : Type} [CommRing B] [CommRing C] [Algebra ℂ B] [Algebra ℂ C]
     (f : B →ₐ[ℂ] C) (v : Ω[B⁄ℂ] →ₛₗ[f.toRingHom] C) :
@@ -199,14 +231,14 @@ private theorem slotDerivation_D {B C : Type} [CommRing B] [CommRing C] [Algebra
     slotDerivation f v r = v (D ℂ B r) := rfl
 
 private theorem along_slot {B C : Type} [CommRing B] [CommRing C] [Algebra ℂ B] [Algebra ℂ C]
-    (f : B →ₐ[ℂ] C) (v : Ω[B⁄ℂ] →ₛₗ[f.toRingHom] C) (ω : deRhamModule ℂ B 3) :
+    {n : ℕ} (f : B →ₐ[ℂ] C) (v : Ω[B⁄ℂ] →ₛₗ[f.toRingHom] C) (ω : deRhamModule ℂ B (n+1)) :
     letI := f.toRingHom.toAlgebra
     letI := IsScalarTower.of_algHom f
-    CycleQ2ThreefoldContractionAlongMap.ofDerivation 2 (slotDerivation f v) ω =
-      CycleQ2ThreefoldContractionAlongMap.along 2 f v ω := by
+    CycleQ2ThreefoldContractionAlongMap.ofDerivation n (slotDerivation f v) ω =
+      CycleQ2ThreefoldContractionAlongMap.along n f v ω := by
   let := f.toRingHom.toAlgebra
   let := IsScalarTower.of_algHom f
-  apply congrArg (fun z => CycleQ2ThreefoldContractionAlongMap.along 2 f z ω)
+  apply congrArg (fun z => CycleQ2ThreefoldContractionAlongMap.along n f z ω)
   ext x
   have h : x ∈ Submodule.span B (Set.range (D ℂ B)) := by rw [span_range_derivation]; trivial
   induction h using Submodule.span_induction with
@@ -233,13 +265,56 @@ theorem affine_unique (O : firstOrderSurface.Opens) (hO : IsAffineOpen O)
   exact (along_slot (reduction O) v ω).symm.trans
     ((DFunLike.congr_fun e ω).trans (along_slot (reduction O) w ω))
 
+open CycleQ2ThreefoldContractionAlongMap (along)
+open CycleQ2ColumnCartierFaces (embedOne)
+
+/-- On an affine thickened surface, a prescribed unit-time velocity tangent
+to a principal curve gives a lift of its one-form coefficient. The contracted
+numerator plus the adjunction numerator is a multiple of the reduced equation. -/
+theorem affine_residue_lift (O : firstOrderSurface.Opens) (hO : IsAffineOpen O)
+    {C : Type} [CommRing C] [Algebra ℂ C] (π : Sec signedBase (signedInclusion ⁻¹ᵁ O) →ₐ[ℂ] C)
+    (hs : Function.Surjective π) (g : Sec markedBase O)
+    (hk : RingHom.ker π.toRingHom = Ideal.span {reduction O g})
+    (w : Ω[Sec markedBase O⁄ℂ] →ₛₗ[(π.comp (reduction O)).toRingHom] C)
+    (hw : w (D ℂ _ (timeSection O)) = 1) (hg : w (D ℂ _ g) = 0)
+    (ω : deRhamSec markedBase O 2) :
+    ∃ (b : deRhamSec signedBase (signedInclusion ⁻¹ᵁ O) 1) (z : deRhamSec signedBase (signedInclusion ⁻¹ᵁ O) 2),
+      exteriorDifferentialMap π 1 b = along 1 (π.comp (reduction O)) w ω ∧
+      along 2 (reduction O) (affine_velocity O hO).choose
+          (deRhamWedge ℂ _ 1 2 (embedOne (D ℂ _ g)) ω) - reduction O g • z =
+        -(deRhamWedge ℂ _ 1 1 (embedOne (D ℂ _ (reduction O g))) b) := by
+  let B := Sec markedBase O
+  let S := Sec signedBase (signedInclusion ⁻¹ᵁ O)
+  let f := reduction O
+  let ψ := π.comp f
+  let v := (affine_velocity O hO).choose
+  letI : Algebra B S := f.toRingHom.toAlgebra
+  letI : Algebra S C := π.toRingHom.toAlgebra
+  letI : Algebra B C := ψ.toRingHom.toAlgebra
+  letI := IsScalarTower.of_algHom f
+  letI := IsScalarTower.of_algHom π
+  letI := IsScalarTower.of_algHom ψ
+  letI : IsScalarTower B S C := IsScalarTower.of_algebraMap_eq' rfl
+  letI := signed_smooth
+  letI := SmoothOfRelativeDimension.smooth 2 signedBase
+  letI : Algebra.Smooth ℂ S := RingHom.Smooth.comp
+    (RingHom.Smooth.of_bijective (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso _).inv))
+    (signedBase.smooth_appLE (isAffineOpen_top _) (hO.preimage signedInclusion) _)
+  letI := closed_three O hO
+  have he : w (D ℂ B (timeSection O)) = π (v (D ℂ B (timeSection O))) := by
+    rw [hw, (affine_velocity O hO).choose_spec, map_one]
+  obtain ⟨b, z, hb, hz⟩ := CycleQ2ColumnCartierContraction.residue_lift_form ω (timeSection O) g
+    (signedInclusion.app_surjective O hO) (affine_kernel O hO) hs hk (slotDerivation f v) (slotDerivation ψ w) he hg
+  refine ⟨b, z, hb.trans (along_slot ψ w ω), ?_⟩
+  exact (congrArg (fun y => y - f g • z) (along_slot f v _).symm).trans hz
+
 variable {P O : firstOrderSurface.Opens} (h : O ≤ P) (hO : IsAffineOpen O)
 private abbrev preLE := signedInclusion.preimage_mono h
 
 abbrev fromOpen : Sec markedBase P →ₐ[ℂ] Sec signedBase (signedInclusion ⁻¹ᵁ O) :=
   secPullback (f := signedInclusion) rfl (preLE h)
 
-private theorem reduce_res (s : Sec markedBase P) :
+theorem reduce_res (s : Sec markedBase P) :
     reduction O (secRes markedBase h s) = fromOpen h s := by
   change (firstOrderSurface.presheaf.map (homOfLE h).op ≫ signedInclusion.appLE O _ le_rfl).hom s = _
   rw [Scheme.Hom.map_appLE]
@@ -254,6 +329,20 @@ def affineSlot : Ω[Sec markedBase P⁄ℂ] →ₛₗ[(fromOpen h).toRingHom] Se
   map_smul' s x := by
     rw [CycleQ2GeometricAffineOverlap.differentialMap_smul, LinearMap.map_smulₛₗ]
     exact congrArg (fun a : Sec signedBase (signedInclusion ⁻¹ᵁ O) => a • _) (reduce_res h s)
+
+/-- Restricting the three-form before insertion uses exactly the chosen
+velocity on the affine open, even if the original overlap is not affine. -/
+theorem along_affineSlot (ω : deRhamSec markedBase P 3) :
+    along 2 (fromOpen h) (affineSlot h hO) ω =
+      along 2 (reduction O) (affine_velocity O hO).choose (deRhamSecRes markedBase h 3 ω) := by
+  let idS := AlgHom.id ℂ (Sec signedBase (signedInclusion ⁻¹ᵁ O))
+  have sq : idS.comp (fromOpen h) = (reduction O).comp (secRes markedBase h) :=
+    AlgHom.ext fun r => (reduce_res h r).symm
+  have e := CycleQ2ThreefoldContractionAlongMap.along_natural 2 (fromOpen h) (reduction O)
+    (secRes markedBase h) idS sq (affineSlot h hO) (affine_velocity O hO).choose
+    (fun r => congrArg (affine_velocity O hO).choose (CycleQ2GeometricAffineOverlap.differentialMap_D _ r)) ω
+  simpa only [idS, ← CycleQ2CechThreeForms.map_forms, deRhamMap_id, LinearMap.id_apply,
+    deRhamSecRes] using e
 
 theorem affineSlot_time : affineSlot h hO (D ℂ _ (timeSection P)) = 1 := by
   change (affine_velocity O hO).choose (CycleQ2GeometricAffineOverlap.differentialMap _ _) = _

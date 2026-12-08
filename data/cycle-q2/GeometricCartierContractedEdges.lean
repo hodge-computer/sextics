@@ -63,6 +63,82 @@ theorem affineNumerator_boundary (t : Fin 3 → ℂ) :
       (CycleQ2CartierAffineTime.affineSlot h hO) (markedFaces α) :=
   contractedNumerator_boundary α (under α h) (CycleQ2CartierAffineTime.affineSlot h hO) t
 
+open CycleQ2CartierAffineTime (signedBase affine_velocity timeSection)
+open CycleQ2ColumnCartierFaces (embedOne)
+open KaehlerDifferential
+
+abbrev affineEquation (t : Fin 3 → ℂ) (j : Fin 3) :=
+  secRes markedBase h (markedEquation α t j)
+
+private theorem thickWithinPivot (k : Fin 3) :
+    O ≤ CycleQ2FirstOrderSurface.firstOrderSurfaceToSurface ⁻¹ᵁ CycleQ2RelativeConstantCurve.relativePivotOpen
+      CycleQ2IncidenceEtaleParameter.incidencePoint (pivot (α k)) :=
+  h.trans ((opensInter_le markedAtlas α k).trans
+    (CycleQ2FirstOrderSurface.firstOrderSurfaceToSurface.preimage_mono inf_le_right))
+
+include hO in
+theorem affineEquation_on_curve (t : Fin 3 → ℂ) (k : Fin 3) :
+    (CycleQ2FirstOrderCurve.firstOrderCurveToSurface t).app O (affineEquation α h t k) = 0 := by
+  let M := CycleQ2FirstOrderSurface.firstOrderSurfaceToSurface
+  let g := CycleQ2RelativeConstantCurve.relativeEquationSection CycleQ2IncidenceEtaleParameter.incidencePoint t (pivot (α k))
+  have eqn : affineEquation α h t k = M.appLE _ O (thickWithinPivot α h k) g := by
+    let hj := (opensInter_le atlas α k).trans (show atlas (α k) ≤ _ from inf_le_right)
+    change ((T.presheaf.map (homOfLE hj).op ≫ M.appLE (movingOpen α) (overlap α) (toMoving α) ≫
+      CycleQ2FirstOrderSurface.firstOrderSurface.presheaf.map (homOfLE h).op).hom g) = _
+    rw [Scheme.Hom.appLE_map, Scheme.Hom.map_appLE]
+  rw [eqn]
+  exact (CycleQ2CartierEdgeDivisor.firstOrder_kernel t _ hO (thickWithinPivot α h k)).ge
+    (Ideal.subset_span (Set.mem_singleton _))
+
+abbrev affineEdge (i j : Fin 3) := deRhamSecRes markedBase h 2 (markedEdge α i j)
+
+/-- Identify the input of the chosen affine time contraction in its own
+section ring, with the terminal Cartier equation in the first slot. -/
+theorem affineNumerator_eq (t : Fin 3 → ℂ) (i j : Fin 3) :
+    affineNumerator α hO h t i j =
+      along 2 (CycleQ2CartierAffineTime.reduction O) (affine_velocity O hO).choose
+        (deRhamWedge ℂ _ 1 2 (embedOne (D ℂ _ (affineEquation α h t j))) (affineEdge α h i j)) := by
+  rw [affineNumerator, contractedNumerator_eq, CycleQ2CartierAffineTime.along_affineSlot]
+  change along 2 _ _ (deRhamMap (secRes markedBase h) 3 (deRhamWedge ℂ _ 1 2 _ _)) = _
+  rw [deRhamMap_wedge, CycleQ2CartierCechSpecialization.map_equationDifferential] <;> rfl
+
+abbrev curveBase (t : Fin 3 → ℂ) := CycleQ2CartierEdgeDivisor.markedDivisor t ≫ signedBase
+abbrev toCurve (t : Fin 3 → ℂ) (U : (CycleQ2CartierProjectiveCover.projectiveSurface 57 1).Opens) :
+    Sec signedBase U →ₐ[ℂ] Sec (curveBase t) ((CycleQ2CartierEdgeDivisor.markedDivisor t) ⁻¹ᵁ U) :=
+  secPullback (f := CycleQ2CartierEdgeDivisor.markedDivisor t) rfl le_rfl
+
+theorem toCurve_eq_app (t : Fin 3 → ℂ) (U : (CycleQ2CartierProjectiveCover.projectiveSurface 57 1).Opens) :
+    (toCurve t U).toRingHom = ((CycleQ2CartierEdgeDivisor.markedDivisor t).app U).hom :=
+  congrArg CommRingCat.Hom.hom (CycleQ2CartierEdgeDivisor.markedDivisor t).appLE_eq_app
+
+/-- For the actual moving numerator on an affine subopen, lifting a normalized
+curve velocity produces both the curve one-form lift and the regular multiple.
+All three coefficient rings are the section rings of the indicated schemes. -/
+theorem affineNumerator_residue_lift (t : Fin 3 → ℂ) (i j : Fin 3)
+    (w : Ω[Sec markedBase O⁄ℂ] →ₛₗ[((toCurve t (signedInclusion ⁻¹ᵁ O)).comp
+      (CycleQ2CartierAffineTime.reduction O)).toRingHom]
+      Sec (curveBase t) ((CycleQ2CartierEdgeDivisor.markedDivisor t) ⁻¹ᵁ (signedInclusion ⁻¹ᵁ O)))
+    (hw : w (D ℂ _ (timeSection O)) = 1) (hg : w (D ℂ _ (affineEquation α h t j)) = 0) :
+    let π := toCurve t (signedInclusion ⁻¹ᵁ O)
+    let r := CycleQ2CartierAffineTime.reduction O
+    let g := affineEquation α h t j
+    ∃ (b : deRhamSec signedBase (signedInclusion ⁻¹ᵁ O) 1) (z : deRhamSec signedBase (signedInclusion ⁻¹ᵁ O) 2),
+      CycleQ2ExteriorSectionNaturality.exteriorDifferentialMap π 1 b =
+          along 1 (π.comp r) w (affineEdge α h i j) ∧
+        affineNumerator α hO h t i j - r g • z = -(deRhamWedge ℂ _ 1 1 (embedOne (D ℂ _ (r g))) b) := by
+  dsimp only
+  let π := toCurve t (signedInclusion ⁻¹ᵁ O)
+  have hk : RingHom.ker π.toRingHom = Ideal.span {CycleQ2CartierAffineTime.reduction O (affineEquation α h t j)} := by
+    rw [show π.toRingHom = _ from toCurve_eq_app t _, affineEquation, CycleQ2CartierAffineTime.reduce_res]
+    exact reduced_equation_kernel α (under α h) (hO.preimage signedInclusion) t j
+  have hs : Function.Surjective π := by
+    change Function.Surjective (toCurve t _).toRingHom
+    rw [toCurve_eq_app]
+    exact (CycleQ2CartierEdgeDivisor.markedDivisor t).app_surjective _ (hO.preimage signedInclusion)
+  rw [affineNumerator_eq]
+  exact CycleQ2CartierAffineTime.affine_residue_lift O hO π hs
+    (affineEquation α h t j) hk w hw hg (affineEdge α h i j)
+
 /-- The direct numerator after passage to the canonical sheaf used in the marked trace. -/
 def canonicalNumerator (t : Fin 3 → ℂ) (i j : Fin 3) :=
   CycleQ2CartierAffineTime.nativeRealize _ (affineNumerator α hO h t i j)
