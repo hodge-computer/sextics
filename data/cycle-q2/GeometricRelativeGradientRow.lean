@@ -104,6 +104,31 @@ theorem triangle (n : Fin 33) (i j k : Fin 16) (W : (threefold φ).Opens)
 def row (n : Fin 33) : cechObj (toBase φ) (patch φ) 2 1 :=
   fun α => ordered φ n (α 0) (α 1) _ (opensInter_le _ α 0) (opensInter_le _ α 1)
 
+/-- On a double overlap the specialized row can be evaluated in any
+coordinate frame containing the overlap. -/
+theorem row_change_base_in_frame (n : Fin 33) (α : Fin 2 → Fin 16)
+    (a : Fin 4) (ha : opensInter (patch φ) α ≤ coordinateOpen φ a)
+    {L S : Type} [CommRing L] [CommRing S] [Algebra R L] [Algebra L S] [Algebra R S]
+    [IsScalarTower R L S] (g : Sec (toBase φ) (opensInter (patch φ) α) →ₐ[R] S) :
+    CycleQ2MarkedRelativeResidue.OverRing.relative R L 2 (deRhamMap g 2 (row φ n α)) =
+      chartEdge ((algebraMap R L).comp φ)
+        (g ∘ coords φ a _ ha)
+        n (normalIndex (α 0)) (normalIndex (α 1)) := by
+  let W := opensInter (patch φ) α
+  have unit_normal (j : Fin 2) :
+      IsUnit (aeval (coords φ a W ha) (MvPolynomial.map φ (pderiv (normalIndex (α j))
+        CycleQ2GenericSexticGradient.universalF))) := by
+    rw [← pderiv_map, eval_eq]
+    exact CycleQ2WeightedChartTransition.normal_unit_in_frame φ _ a _ W ha (opensInter_le _ α j)
+  have h := change_frame φ n (chartIndex (α 0)) a W W
+    (frame_le φ (α 0) (opensInter_le _ α 0)) ha le_rfl _ _
+    (opensInter_le _ α 0) (opensInter_le _ α 1)
+  rw [deRhamSecRes_id, LinearMap.id_apply] at h
+  change CycleQ2MarkedRelativeResidue.OverRing.relative R L 2
+    (deRhamMap g 2 (edge φ n (chartIndex (α 0)) W _ (α 0) (α 1))) = _
+  rw [h, edge_eq_chart]
+  exact change_base φ _ g n _ _ (unit_normal 0) (unit_normal 1)
+
 /-- Pulling the projective row to another coefficient algebra evaluates its two
 normalized coordinates on the very same overlap. -/
 theorem row_change_base (n : Fin 33) (α : Fin 2 → Fin 16)
@@ -112,19 +137,9 @@ theorem row_change_base (n : Fin 33) (α : Fin 2 → Fin 16)
     CycleQ2MarkedRelativeResidue.OverRing.relative R L 2 (deRhamMap g 2 (row φ n α)) =
       chartEdge ((algebraMap R L).comp φ)
         (g ∘ coords φ (chartIndex (α 0)) _ (frame_le φ (α 0) (opensInter_le _ α 0)))
-        n (normalIndex (α 0)) (normalIndex (α 1)) := by
-  let W := opensInter (patch φ) α
-  let a := chartIndex (α 0)
-  let ha := frame_le φ (α 0) (opensInter_le _ α 0)
-  have unit_normal (j : Fin 2) :
-      IsUnit (aeval (coords φ a W ha) (MvPolynomial.map φ (pderiv (normalIndex (α j))
-        CycleQ2GenericSexticGradient.universalF))) := by
-    rw [← pderiv_map, eval_eq]
-    exact CycleQ2WeightedChartTransition.normal_unit_in_frame φ _ a _ W ha (opensInter_le _ α j)
-  change CycleQ2MarkedRelativeResidue.OverRing.relative R L 2
-    (deRhamMap g 2 (edge φ n a W ha (α 0) (α 1))) = _
-  rw [edge_eq_chart]
-  exact change_base φ _ g n _ _ (unit_normal 0) (unit_normal 1)
+        n (normalIndex (α 0)) (normalIndex (α 1)) :=
+  row_change_base_in_frame φ n α (chartIndex (α 0))
+    (frame_le φ (α 0) (opensInter_le _ α 0)) g
 
 /-- Evaluate the row in the relative differentials of a scheme over a
 quotient of the original coefficient ring. -/

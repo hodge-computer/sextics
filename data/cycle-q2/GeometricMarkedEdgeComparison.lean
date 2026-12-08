@@ -1,0 +1,293 @@
+import Proposal.GeometricNativeRowRealization
+
+/-! Projective coordinates and section rings of the marked threefold.
+Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md. -/
+
+noncomputable section
+namespace CycleQ2RelativeColumn
+open CategoryTheory AlgebraicGeometry MvPolynomial
+open CycleQ2GeometricHodgeThreefold (coordinateOpen threefold)
+open CycleQ2GeometricIncidenceProj (geometricWeight)
+open CycleQ2IncidenceChartDerivatives (chartIndex chartIndex_ne_self)
+open CycleQ2GenericDoublePoleAtlas (indices normalIndex)
+open CycleQ2MarkedHomogeneousLifts (physical)
+open CycleQ2MarkedGradientCover (point idx)
+open CycleQ2MarkedGradientCover (Vertex)
+open CycleQ2LiteralAmbientCharts (fixedOpen)
+open CycleQ2LiteralThreefoldHodgeCech (Threefold realize HodgeSheaf)
+open CycleQ2MarkedColumnSpread (positive seedCoefficients)
+open CycleQ2LiteralThreefoldResidueChartMaps CycleQ2LiteralThreefoldLiftDifference
+open CycleQ2LiteralThreefoldLiftTransition CycleQ2LiteralThreefoldTestEdges
+attribute [local instance] CycleQ2LiteralThreefoldHodgeCech.complexOn
+set_option maxHeartbeats 220000
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+
+open CycleQ2LiteralThreefoldHodgeCech (RingOn)
+
+/-- The five normalized coordinates pulled through the actual marked chart map. -/
+def projectiveCoords (v : Vertex) (O : (threefold coefficients).Opens)
+    (hO : O ≤ coordinateOpen coefficients v.1) (W : Threefold.Opens)
+    (hWO : W ≤ markedToProjective ⁻¹ᵁ O) : Fin 5 → RingOn W :=
+  fun l => markedToProjective.appLE O W hWO (CycleQ2WeightedChartTransition.evaluate coefficients v.1 O hO (X l))
+
+open CycleQ2LiteralThreefoldHodgeCech (chartAlgebraMap)
+open CycleQ2LiteralAbelJacobiContraction (fixedIdeal)
+open CycleQ2IncidenceDehomogenizedChart (dehomogenize)
+open CycleQ2LiteralAbelJacobiQCoordinates (fixedCoefficient)
+
+private abbrev K := CycleQ2IncidenceTimeCurve.SexticRing
+private def rawVar (l : Fin 5) : MvPolynomial (Fin 5) K := @MvPolynomial.X K (Fin 5) AddMonoidAlgebra.commSemiring l
+private def complexVar (l : Fin 5) : MvPolynomial (Fin 5) ℂ := @MvPolynomial.X ℂ (Fin 5) Complex.instCommSemiring l
+
+private theorem rawVar_eq (l : Fin 5) :
+    @MvPolynomial.X K (Fin 5) (@CommRing.toCommSemiring K AddMonoidAlgebra.commRing) l = rawVar l := rfl
+
+private theorem complexVar_eq (l : Fin 5) :
+    complexVar l = @MvPolynomial.X ℂ (Fin 5) Complex.commRing.toCommSemiring l := rfl
+
+private theorem scalar_var (l : Fin 5) : MvPolynomial.map fixedCoefficient (rawVar l) = complexVar l :=
+  MvPolynomial.map_X fixedCoefficient l
+
+private theorem variable_homogeneous (l : Fin 5) : (rawVar l).IsWeightedHomogeneous geometricWeight (geometricWeight l) :=
+  isWeightedHomogeneous_X K geometricWeight l
+
+private abbrev evalRaw (i : Fin 4) (O : (threefold coefficients).Opens)
+    (hO : O ≤ coordinateOpen coefficients i) (W : Threefold.Opens)
+    (hWO : W ≤ markedToProjective ⁻¹ᵁ O) (p : MvPolynomial (Fin 5) K) : RingOn W :=
+  markedToProjective.appLE O W hWO (CycleQ2WeightedChartTransition.evaluate coefficients i O hO p)
+
+private abbrev evalFixed (i : Fin 4) (W : Threefold.Opens) (hw : W ≤ fixedOpen i)
+    (p : MvPolynomial (Fin 5) ℂ) : RingOn W :=
+  chartAlgebraMap i W hw (Ideal.Quotient.mk (fixedIdeal i) (dehomogenize i p))
+
+private theorem eval_pair (i : Fin 4) (O : (threefold coefficients).Opens)
+    (hO : O ≤ coordinateOpen coefficients i) (W : Threefold.Opens) (hw : W ≤ fixedOpen i)
+    (hWO : W ≤ markedToProjective ⁻¹ᵁ O) (l : Fin 5) :
+    evalRaw i O hO W hWO (rawVar l) = evalFixed i W hw (complexVar l) :=
+  (marked_polynomial_section i O hO W hw hWO (geometricWeight l) (rawVar l) (variable_homogeneous l)).trans
+    (congrArg (evalFixed i W hw) (scalar_var l))
+
+private theorem rawSection_x (i : Fin 4) (O : (threefold coefficients).Opens)
+    (hO : O ≤ coordinateOpen coefficients i) (l : Fin 5) :
+    CycleQ2WeightedChartTransition.evaluate coefficients i O hO (X l) =
+      CycleQ2WeightedChartTransition.evaluate coefficients i O hO (rawVar l) :=
+  congrArg (CycleQ2WeightedChartTransition.evaluate coefficients i O hO) (rawVar_eq l)
+
+private theorem markedDehom_x (i : Fin 4) (l : Fin 5) :
+    dehomogenize i (complexVar l) = dehomogenize i (X l) :=
+  congrArg (dehomogenize (S := ℂ) i) (complexVar_eq l)
+
+private theorem coord_single (i : Fin 4) (O : (threefold coefficients).Opens)
+    (hO : O ≤ coordinateOpen coefficients i) (W : Threefold.Opens) (hw : W ≤ fixedOpen i)
+    (hWO : W ≤ markedToProjective ⁻¹ᵁ O) (l : Fin 5) :
+    markedToProjective.appLE O W hWO (CycleQ2WeightedChartTransition.evaluate coefficients i O hO (X l)) =
+      chartAlgebraMap i W hw (Ideal.Quotient.mk (fixedIdeal i) (dehomogenize i (X l))) :=
+  (congrArg (markedToProjective.appLE O W hWO) (rawSection_x i O hO l)).trans
+    ((eval_pair i O hO W hw hWO l).trans (congrArg (chartAlgebraMap i W hw)
+      (congrArg (Ideal.Quotient.mk (fixedIdeal i)) (markedDehom_x i l))))
+
+private theorem coord_physical (v : Vertex) (W : Threefold.Opens) (hv : W ≤ CycleQ2MarkedGradientCover.patch v) (l : Fin 5) :
+    chartAlgebraMap v.1 W (hv.trans (CycleQ2MarkedGradientCover.patch_le v))
+      (Ideal.Quotient.mk (fixedIdeal v.1) (dehomogenize v.1 (X l))) =
+    physical (S := RingOn W) v.1 (point v W hv) (X l) := rfl
+
+theorem pulled_coordinates (v : Vertex) (O : (threefold coefficients).Opens)
+    (hO : O ≤ coordinateOpen coefficients v.1) (W : Threefold.Opens)
+    (hv : W ≤ CycleQ2MarkedGradientCover.patch v) (hWO : W ≤ markedToProjective ⁻¹ᵁ O) :
+    projectiveCoords v O hO W hWO =
+      (fun l => physical (S := RingOn W) v.1 (point v W hv) (X l)) :=
+  funext fun l => (coord_single v.1 O hO W (hv.trans (CycleQ2MarkedGradientCover.patch_le v)) hWO l).trans
+    (coord_physical v W hv l)
+
+@[simp] theorem markedIndex_chart (v : Vertex) :
+    CycleQ2GenericDoublePoleAtlas.chartIndex (markedIndex v) = v.1 := by
+  simp only [CycleQ2GenericDoublePoleAtlas.chartIndex, markedIndex, Equiv.apply_symm_apply]
+
+@[simp] theorem markedIndex_normal (v : Vertex) : normalIndex (markedIndex v) = idx v := by
+  simp only [normalIndex, CycleQ2GenericDoublePoleAtlas.chartIndex, markedIndex, Equiv.apply_symm_apply]
+  exact Fin.succAbove_predAbove (chartIndex_ne_self v.1 v.2)
+
+theorem marked_positive_pullback (u v : Vertex) (huv : u.1 ≤ v.1)
+    (O : (threefold coefficients).Opens) (hO : O ≤ coordinateOpen coefficients v.1)
+    (W : Threefold.Opens) (hu : W ≤ CycleQ2MarkedGradientCover.patch u)
+    (hv : W ≤ CycleQ2MarkedGradientCover.patch v) (hWO : W ≤ markedToProjective ⁻¹ᵁ O) :
+    positive u v huv W hu hv = realize W (chartEdge (B := RingOn W) seedCoefficients.toRingHom
+      (projectiveCoords v O hO W hWO) 0 (idx u) (idx v)) :=
+  (marked_value u v huv W hu hv).trans (congrArg
+    (fun z : Fin 5 → RingOn W => realize W (chartEdge seedCoefficients.toRingHom z 0 (idx u) (idx v)))
+    (pulled_coordinates v O hO W hv hWO).symm)
+
+end CycleQ2RelativeColumn
+#print axioms CycleQ2RelativeColumn.pulled_coordinates
+#print axioms CycleQ2RelativeColumn.marked_positive_pullback
+
+noncomputable section
+namespace CycleQ2RelativeColumn
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry HodgeComputer.CechDeRham
+open CycleQ2GeometricHodgeThreefold (threefold toBase)
+open CycleQ2GeometricHodgeThreefoldIncidence (nativeIso nativeIso_overBase)
+open CycleQ2LiteralIncidenceCylinderMap (universalAmbientToBase)
+open CycleQ2LiteralAmbientCylinder (fixedIso fixedIso_overComplex)
+open CycleQ2LiteralThreefoldHodgeCech (Threefold RingOn realize)
+open CycleQ2MarkedColumnSpread (seedCoefficients)
+open CycleQ2GeometricSurfaceExteriorSections
+open CycleQ2GeometricAffineChartSections CycleQ2GeometricDifferentialSheaf
+open CycleQ2GeometricSectionDifferentials CycleQ2GeometricExteriorSheaf CycleQ2ExteriorSectionNaturality
+open CycleQ2ChartExteriorBinding CycleQ2GeometricModuleLocalIso CycleQ2GeometricSheafLocalIso
+attribute [local instance] CycleQ2LiteralThreefoldHodgeCech.complexOn
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+set_option maxHeartbeats 400000
+abbrev markedBase := CycleQ2LiteralThreefoldHodgeCech.structureMap
+private theorem seed_spec : Spec.map (CommRingCat.ofHom incidenceSeed) = CycleQ2LiteralIncidenceTimeCurve.seedSextic := by
+  change Spec.map (CommRingCat.ofHom (CycleQ2LiteralIncidenceNormalizedSlice.monicSeedEval.comp _)) = _
+  rw [CycleQ2LiteralIncidenceNormalizedSlice.monicSeedEval_comp]
+  rw [CycleQ2LiteralIncidenceTimeCurve.seedSextic, CycleQ2IncidenceEtaleParameter.seedPointMorphism,
+    CycleQ2IncidenceTimeCurve.parameterToSextics, ← Spec.map_comp]
+  rfl
+
+theorem markedToProjective_over : markedToProjective ≫ toBase coefficients =
+    markedBase ≫ Spec.map (CommRingCat.ofHom incidenceSeed) := by
+  rw [seed_spec]
+  unfold markedToProjective
+  rw [← nativeIso_overBase]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  change fixedIso.inv ≫ pullback.snd _ universalAmbientToBase ≫ universalAmbientToBase = _
+  rw [← pullback.condition, ← Category.assoc, ← fixedIso_overComplex]
+  simp only [Iso.inv_hom_id_assoc]
+
+private def markedSectionEquiv (W : Threefold.Opens) : Sec markedBase W ≃ₐ[ℂ] RingOn W where
+  toRingEquiv := RingEquiv.refl _
+  commutes' _ := rfl
+
+theorem native_marked_chart (W : Threefold.Opens) (z : Fin 5 → RingOn W) (i j : Fin 5) :
+    nativeTwoRealization markedBase W
+      (chartEdge (B := Sec markedBase W) seedCoefficients.toRingHom z 0 i j) =
+    realize W (chartEdge (B := RingOn W) seedCoefficients.toRingHom z 0 i j) := by
+  let e := markedSectionEquiv W
+  let x := chartEdge (B := Sec markedBase W) seedCoefficients.toRingHom z 0 i j
+  have h := exteriorSectionLift_differentialMap Threefold.sheaf (schemeCoefficient markedBase) _
+    (universalDifferential Threefold.sheaf (schemeCoefficient markedBase)) W
+    (RingHom.id (Sec markedBase W)) (fun _ => rfl) (RingHom.id (RingOn W))
+    (fun _ => rfl) e.toAlgHom (fun _ => rfl) 2 x
+  have he : exteriorDifferentialMap e.toAlgHom 2 x =
+      chartEdge (B := RingOn W) seedCoefficients.toRingHom z 0 i j := by
+    rw [← CycleQ2MarkedHomogeneousLifts.map_two]
+    exact chartEdge_equiv e seedCoefficients.toRingHom z 0 i j
+  exact h.symm.trans (congrArg (realize W) he)
+end CycleQ2RelativeColumn
+#print axioms CycleQ2RelativeColumn.markedToProjective_over
+#print axioms CycleQ2RelativeColumn.native_marked_chart
+
+noncomputable section
+namespace CycleQ2RelativeColumn
+open CategoryTheory AlgebraicGeometry HodgeComputer.CechDeRham
+open CycleQ2GeometricHodgeThreefold (coordinateOpen)
+open CycleQ2MarkedGradientCover (Vertex idx)
+open CycleQ2LiteralThreefoldHodgeCech (Threefold RingOn realize HodgeSheaf)
+open CycleQ2MarkedColumnSpread (positive seedCoefficients markedCochain)
+open CycleQ2FiniteCechDescent CycleQ2FiniteInjectiveCech CycleQ2GeometricSheafLocalIso
+open CycleQ2GenericDoublePoleAtlas (normalIndex)
+attribute [local instance] CycleQ2LiteralThreefoldHodgeCech.complexOn
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+set_option maxHeartbeats 120000
+
+local notation "rawFamily" => CycleQ2GeometricHodgeThreefoldIncidence.sexticEval CycleQ2LiteralIncidenceCylinderMap.universalPoint
+abbrev markedNativeOpens := fun i => markedToProjective ⁻¹ᵁ patch rawFamily i
+private abbrev spanOpen (u v : Vertex) := nativePairOpen rawFamily (markedIndex u) (markedIndex v)
+private theorem firstFrame (u v : Vertex) : spanOpen u v ≤ coordinateOpen rawFamily u.1 :=
+  nativePair_frame rawFamily (markedIndex u) (markedIndex v) 0 u.1 (markedIndex_chart u)
+private theorem lastFrame (u v : Vertex) : spanOpen u v ≤ coordinateOpen rawFamily v.1 :=
+  nativePair_frame rawFamily (markedIndex u) (markedIndex v) 1 v.1 (markedIndex_chart v)
+private theorem inPreimage (u v : Vertex) (W : Threefold.Opens) (hu : W ≤ CycleQ2MarkedGradientCover.patch u)
+    (hv : W ≤ CycleQ2MarkedGradientCover.patch v) : W ≤ markedToProjective ⁻¹ᵁ spanOpen u v :=
+  in_nativePairOpen rawFamily markedToProjective (markedIndex u) (markedIndex v) W
+    (hu.trans (markedIndex_patch u).ge) (hv.trans (markedIndex_patch v).ge)
+
+abbrev markedNativeRow : cechObj markedBase markedNativeOpens 2 1 := fiberRow rawFamily incidenceSeed markedBase markedToProjective markedToProjective_over 0
+abbrev markedNativeEdges : One HodgeSheaf markedNativeOpens := realizedRow markedBase markedNativeOpens 2 HodgeSheaf (nativeTwoRealization markedBase) markedNativeRow
+
+private theorem chart_congr {T : Type} [CommRing T] [Algebra ℂ T]
+    (p q : CycleQ2GenericSexticGradient.CoeffRing →+* ℂ) (e : p = q) (z : Fin 5 → T)
+    (i j i' j' : Fin 5) (ei : i = i') (ej : j = j') :
+    chartEdge p z 0 i j = chartEdge q z 0 i' j' := by
+  subst q i' j'
+  rfl
+
+private abbrev restrictedNative (u v : Vertex) (W : Threefold.Opens) (hu : W ≤ CycleQ2MarkedGradientCover.patch u)
+    (hv : W ≤ CycleQ2MarkedGradientCover.patch v) :=
+  edgeValue HodgeSheaf markedNativeOpens markedNativeEdges (markedIndex u) (markedIndex v) W
+    (hu.trans (markedIndex_patch u).ge) (hv.trans (markedIndex_patch v).ge)
+
+private theorem projectiveCoords_apply (v : Vertex) (O : (CycleQ2GeometricHodgeThreefold.threefold coefficients).Opens)
+    (hb : O ≤ coordinateOpen coefficients v.1) (W : Threefold.Opens) (hW : W ≤ markedToProjective ⁻¹ᵁ O) (l : Fin 5) :
+    projectiveCoords v O hb W hW l = markedToProjective.appLE O W hW
+      (CycleQ2WeightedChartTransition.evaluate coefficients v.1 O hb (MvPolynomial.X l)) := rfl
+
+private theorem eval_raw_source (i : Fin 4) (O : (CycleQ2GeometricHodgeThreefold.threefold rawFamily).Opens)
+    (h : O ≤ coordinateOpen rawFamily i) (l : Fin 5) :
+    CycleQ2WeightedChartTransition.evaluate rawFamily i O h
+      (@MvPolynomial.X CycleQ2IncidenceTimeCurve.SexticRing (Fin 5)
+        (@CommRing.toCommSemiring _ AddMonoidAlgebra.commRing) l) =
+    CycleQ2WeightedChartTransition.evaluate coefficients i O h (MvPolynomial.X l) := by
+  rfl
+private theorem mapped_marked (v : Vertex) (O : (CycleQ2GeometricHodgeThreefold.threefold rawFamily).Opens)
+    (hb : O ≤ coordinateOpen rawFamily v.1) (W : Threefold.Opens) (hW : W ≤ markedToProjective ⁻¹ᵁ O) :
+    mappedCoords rawFamily markedToProjective v.1 O hb W hW = projectiveCoords v O hb W hW := by
+  funext l
+  exact (mappedCoords_apply rawFamily markedToProjective v.1 O hb W hW l).trans
+    ((congrArg (markedToProjective.appLE O W hW) (eval_raw_source v.1 O hb l)).trans
+      (projectiveCoords_apply v O hb W hW l).symm)
+
+private theorem markedRawEdge (u v b : Vertex) (hb : spanOpen u v ≤ coordinateOpen rawFamily b.1)
+    (W : Threefold.Opens) (hu : W ≤ CycleQ2MarkedGradientCover.patch u) (hv : W ≤ CycleQ2MarkedGradientCover.patch v) :
+    restrictedNative u v W hu hv =
+      nativeTwoRealization markedBase W (chartEdge (B := Sec markedBase W) (incidenceSeed.comp rawFamily)
+        (projectiveCoords b (spanOpen u v) hb W (inPreimage u v W hu hv)) 0
+        (normalIndex (markedIndex u)) (normalIndex (markedIndex v))) :=
+  by
+    refine (fiberEdge_value rawFamily incidenceSeed markedBase markedToProjective markedToProjective_over
+      0 (markedIndex u) (markedIndex v) b.1 hb W (hu.trans (markedIndex_patch u).ge) (hv.trans (markedIndex_patch v).ge)).trans ?_
+    exact congrArg (fun z : Fin 5 → Sec markedBase W => nativeTwoRealization markedBase W
+      (chartEdge (incidenceSeed.comp rawFamily) z 0 (normalIndex (markedIndex u)) (normalIndex (markedIndex v))))
+      (mapped_marked b _ hb W (inPreimage u v W hu hv))
+
+private theorem markedEdgeRealized (u v : Vertex) (W : Threefold.Opens) (z : Fin 5 → RingOn W) :
+    nativeTwoRealization markedBase W (chartEdge (B := Sec markedBase W) (incidenceSeed.comp rawFamily)
+      z 0 (normalIndex (markedIndex u)) (normalIndex (markedIndex v))) =
+    realize W (chartEdge (B := RingOn W) seedCoefficients.toRingHom z 0 (idx u) (idx v)) :=
+  (congrArg (nativeTwoRealization markedBase W) (chart_congr (T := Sec markedBase W) _ _ marked_coefficients z
+    _ _ _ _ (markedIndex_normal u) (markedIndex_normal v))).trans (native_marked_chart W z (idx u) (idx v))
+
+private theorem nativeEdgeValue (u v b : Vertex) (hb : spanOpen u v ≤ coordinateOpen rawFamily b.1)
+    (W : Threefold.Opens) (hu : W ≤ CycleQ2MarkedGradientCover.patch u) (hv : W ≤ CycleQ2MarkedGradientCover.patch v) :
+    edgeValue _ markedNativeOpens markedNativeEdges (markedIndex u) (markedIndex v) W
+      (hu.trans (markedIndex_patch u).ge) (hv.trans (markedIndex_patch v).ge) =
+    realize W (chartEdge (B := RingOn W) seedCoefficients.toRingHom
+      (projectiveCoords b _ hb W (inPreimage u v W hu hv)) 0 (idx u) (idx v)) := by
+  exact (markedRawEdge u v b hb W hu hv).trans (markedEdgeRealized u v W _)
+
+theorem fixedEdgeComparison (u v : Vertex) :
+    markedCochain u v =
+    edgeValue _ markedNativeOpens markedNativeEdges (markedIndex u) (markedIndex v)
+      (CycleQ2MarkedGradientCover.patch u ⊓ CycleQ2MarkedGradientCover.patch v)
+      (inf_le_left.trans (markedIndex_patch u).ge) (inf_le_right.trans (markedIndex_patch v).ge) := by
+  let W := CycleQ2MarkedGradientCover.patch u ⊓ CycleQ2MarkedGradientCover.patch v
+  unfold markedCochain
+  split_ifs with h
+  · let z := projectiveCoords u _ (firstFrame u v) W (inPreimage u v W inf_le_left inf_le_right)
+    have positiveEdge := marked_positive_pullback v u h.le _ (firstFrame u v) W inf_le_right inf_le_left
+      (inPreimage u v W inf_le_left inf_le_right)
+    have alt : chartEdge (B := RingOn W) seedCoefficients.toRingHom z 0 (idx u) (idx v) =
+        -chartEdge seedCoefficients.toRingHom z 0 (idx v) (idx u) :=
+      CycleQ2WeightedCechEdges.OverRing.edgeForm_swap ℂ _ _ _ _ _ _
+    refine (congrArg Neg.neg positiveEdge).trans ?_
+    refine ((map_neg (realize W) _).symm.trans (congrArg (realize W) alt.symm)).trans ?_
+    exact (nativeEdgeValue u v u (firstFrame u v) W inf_le_left inf_le_right).symm
+  · exact (marked_positive_pullback u v (le_of_not_gt h) _ (lastFrame u v) W inf_le_left inf_le_right
+      (inPreimage u v W inf_le_left inf_le_right)).trans
+        (nativeEdgeValue u v v (lastFrame u v) W inf_le_left inf_le_right).symm
+end CycleQ2RelativeColumn
+#print axioms CycleQ2RelativeColumn.fixedEdgeComparison

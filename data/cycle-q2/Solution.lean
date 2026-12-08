@@ -8,6 +8,7 @@ import Proposal.GeometricCubicSheetResidue
 import Proposal.GeometricPencilCubicLines
 import Proposal.GeometricMarkedColumnBoundary
 import Proposal.GeometricMarkedColumnCup
+import Proposal.GeometricMarkedGermDetection
 import Proposal.GeometricMarkedUpperInvariance
 import Proposal.GeometricIntrinsicOrdinaryComparison
 import Proposal.GeometricNativeFrameInvariance
@@ -324,11 +325,10 @@ theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
   letI := hb
   letI := h₄
   obtain ⟨hreg, _⟩ := hseed.1
-  let marked := CycleQ2MarkedColumnSpread.markedSurfaceBoundary t hreg
-    (CycleQ2LiteralAbelJacobiEvaluationDerived.timeHodge t ht V hV
-      (CycleQ2LiteralAbelJacobiQPullbackDerived.qHodge V t CycleQ2MarkedColumnSpread.markedClass))
-  have hmarked : marked ≠ 0 :=
-    CycleQ2MarkedColumnSpread.marked_column_boundary_ne_zero t hreg ht V hV
+  let column := CycleQ2RelativeColumn.projectivePullClass CycleQ2RelativeColumn.coefficients
+    (CycleQ2RelativeColumn.structureMap V t) (CycleQ2RelativeColumn.projection V t)
+    (CycleQ2RelativeColumn.projection_over V t) 0
+  have hcolumn : column ≠ 0 := CycleQ2RelativeColumn.incidence_column_ne_zero t V hV ht hreg
   obtain ⟨g, hg, hpatch⟩ := CycleQ2NativeResidueOffGraph.exists_frame_patch hpoint
   let : IsProper c := hp
   let : C.IsSeparated := by
@@ -377,7 +377,7 @@ theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
         kunnethPushforward D coverC coverT covP 1 6
           (tr.comp (CycleQ2SupportedFrame.orderThreeAverage (H_dR_pullback hτ coverT coverT 6)))
           (H_dR_cup q covP 4 3 ξ (H_dR_pullback D.h₂ covP coverT 3
-            (CycleQ2NativeUpperFrame.upperClass 0))) = 0 → marked = 0 := by
+            (CycleQ2NativeUpperFrame.upperClass 0))) = 0 → column = 0 := by
     sorry
   obtain ⟨hfinite, hdim, tr, hspecialize⟩ := hgeometry
   letI := hfinite
@@ -387,7 +387,7 @@ theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
     ((hsub.trans inf_le_left).trans inf_le_right) (hsub.trans inf_le_right) eval frame
     (f.comp (frameClass k)) ξ hξzero hframe CycleQ2GenericOrbitAction.generator_cube
     CycleQ2NativeFrameResidue.generator_comp_frame ?_ (CycleQ2NativeUpperFrame.upperClass 0)
-    CycleQ2MarkedUpperInvariance.marked_upper_fixed tr (fun hz => hmarked (hspecialize hz))
+    CycleQ2MarkedUpperInvariance.marked_upper_fixed tr (fun hz => hcolumn (hspecialize hz))
   simpa using hdim
 
 theorem missing_geometric_existence :

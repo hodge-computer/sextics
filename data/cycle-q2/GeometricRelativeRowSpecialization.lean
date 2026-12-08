@@ -187,6 +187,64 @@ theorem onRow_eq_fiberRow (n : Fin 33) :
   exact @row_change_base R _ φ n α A (Sec s W) _ _ ra aw rwA tower
     (CycleQ2RelativeHodgePullback.preimageSections hf (patch φ) α)
 
+/-- On a specialized overlap any common coordinate frame computes the original
+native row, with the normal indices in the original Čech order. -/
+theorem fiberRow_in_frame (n : Fin 33) (α : Fin 2 → Fin 16) (b : Fin 4)
+    (hb : opensInter (patch φ) α ≤ CycleQ2GeometricHodgeThreefold.coordinateOpen φ b) :
+    fiberRow φ a s f hf n α = chartEdge (B := Sec s (opensInter (fun i => f ⁻¹ᵁ patch φ i) α))
+      (a.comp φ) (CycleQ2RelativeHodgePullback.preimageSections hf (patch φ) α ∘ coords φ b _ hb)
+      n (normalIndex (α 0)) (normalIndex (α 1)) := by
+  let U := fun i => f ⁻¹ᵁ patch φ i
+  let W := opensInter U α
+  let ra : Algebra R A := a.toAlgebra
+  let aw : Algebra A (Sec s W) := Sec.algebra s W
+  let rwA : Algebra R (Sec s W) := Sec.algebra (s ≫ Spec.map (CommRingCat.ofHom a)) W
+  let tower : IsScalarTower R A (Sec s W) := IsScalarTower.of_algebraMap_eq' (section_scalars a s W)
+  refine (congrFun (onRow_eq_fiberRow φ a s f hf n) α).symm.trans ?_
+  exact @row_change_base_in_frame R _ φ n α b hb A (Sec s W) _ _ ra aw rwA tower
+    (CycleQ2RelativeHodgePullback.preimageSections hf (patch φ) α)
+
+/-- Restriction to any subopen of the fiber overlap uses the induced section
+homomorphism and either projective coordinate frame. -/
+theorem fiberRow_restrict_in_frame (n : Fin 33) (α : Fin 2 → Fin 16) (b : Fin 4)
+    (hb : opensInter (patch φ) α ≤ CycleQ2GeometricHodgeThreefold.coordinateOpen φ b)
+    (W : X.Opens) (hW : W ≤ opensInter (fun i => f ⁻¹ᵁ patch φ i) α) :
+    deRhamSecRes s hW 2 (fiberRow φ a s f hf n α) =
+      chartEdge (B := Sec s W) (a.comp φ)
+        (((secRes (s ≫ Spec.map (CommRingCat.ofHom a)) hW).comp
+          (CycleQ2RelativeHodgePullback.preimageSections hf (patch φ) α)) ∘ coords φ b _ hb)
+        n (normalIndex (α 0)) (normalIndex (α 1)) := by
+  let U := fun i => f ⁻¹ᵁ patch φ i
+  let t := s ≫ Spec.map (CommRingCat.ofHom a)
+  let g := CycleQ2RelativeHodgePullback.preimageSections hf (patch φ) α
+  let r := secRes t hW
+  let ra : Algebra R A := a.toAlgebra
+  let aw : Algebra A (Sec s W) := Sec.algebra s W
+  let rwA : Algebra R (Sec s W) := Sec.algebra t W
+  let tower : IsScalarTower R A (Sec s W) := IsScalarTower.of_algebraMap_eq' (section_scalars a s W)
+  have eq := congrFun (onRow_eq_fiberRow φ a s f hf n) α
+  change changeForms a s _ 2 (deRhamMap g 2 (row φ n α)) = _ at eq
+  rw [← eq, ← CycleQ2RelativeRowSpecialization.changeForms_res]
+  change changeForms a s W 2 ((deRhamMap r 2).comp (deRhamMap g 2) (row φ n α)) = _
+  rw [← deRhamMap_comp]
+  exact @row_change_base_in_frame R _ φ n α b hb A (Sec s W) _ _ ra aw rwA tower (r.comp g)
+
+/-- The restricted coordinates are sections pulled along the projective morphism. -/
+theorem fiberRow_appLE (n : Fin 33) (α : Fin 2 → Fin 16) (b : Fin 4)
+    (hb : opensInter (patch φ) α ≤ CycleQ2GeometricHodgeThreefold.coordinateOpen φ b)
+    (W : X.Opens) (hW : W ≤ opensInter (fun i => f ⁻¹ᵁ patch φ i) α)
+    (hwf : W ≤ f ⁻¹ᵁ opensInter (patch φ) α) :
+    deRhamSecRes s hW 2 (fiberRow φ a s f hf n α) =
+      chartEdge (B := Sec s W) (a.comp φ)
+        (fun l => f.appLE _ W hwf (CycleQ2WeightedChartTransition.evaluate φ b _ hb (MvPolynomial.X l)))
+        n (normalIndex (α 0)) (normalIndex (α 1)) := by
+  rw [fiberRow_restrict_in_frame φ a s f hf n α b hb W hW]
+  apply congrArg (fun z : Fin 5 → Sec s W => chartEdge (a.comp φ) z n _ _)
+  funext l
+  change (f.appLE _ _ _ ≫ X.presheaf.map _).hom _ = _
+  rw [Scheme.Hom.appLE_map]
+  rfl
+
 /-- On the entire preimage cover the specialized class is represented by the original
 column evaluated at the new coefficients, including at a residue field or function field. -/
 theorem specialize_hodgeClass (n : Fin 33) :
@@ -248,3 +306,5 @@ theorem columnPullAgrees (n : Fin 33) : ColumnPullAgrees φ t g hg a s f hf n :=
     rfl (projectivePullClass φ t g hg n) rfl (hodgeClass φ n) rfl
 end CycleQ2RelativeColumn
 #print axioms CycleQ2RelativeColumn.columnPullAgrees
+
+#print axioms CycleQ2RelativeColumn.fiberRow_appLE
