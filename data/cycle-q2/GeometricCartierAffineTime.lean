@@ -153,6 +153,11 @@ private theorem reduction_eq_app (O : firstOrderSurface.Opens) :
     (reduction O).toRingHom = (signedInclusion.app O).hom :=
   congrArg CommRingCat.Hom.hom signedInclusion.appLE_eq_app
 
+private theorem reduction_surjective (O : firstOrderSurface.Opens) (hO : IsAffineOpen O) :
+    Function.Surjective (reduction O).toRingHom := by
+  rw [reduction_eq_app]
+  exact signedInclusion.app_surjective O hO
+
 abbrev timeSection (O : firstOrderSurface.Opens) : Sec markedBase O :=
   secStrHom firstOrderSurfaceToBase O ε
 
@@ -265,7 +270,7 @@ theorem affine_unique (O : firstOrderSurface.Opens) (hO : IsAffineOpen O)
   let := IsScalarTower.of_algHom (reduction O)
   let := closed_three O hO
   have e := CycleQ2ColumnCartierContraction.time_unique (timeSection O)
-    (signedInclusion.app_surjective O hO) (affine_kernel O hO)
+    (reduction_surjective O hO) (affine_kernel O hO)
     (slotDerivation (reduction O) v) (slotDerivation (reduction O) w) he
   exact (along_slot (reduction O) v ω).symm.trans
     ((DFunLike.congr_fun e ω).trans (along_slot (reduction O) w ω))
@@ -306,14 +311,10 @@ theorem affine_residue_lift (O : firstOrderSurface.Opens) (hO : IsAffineOpen O)
     (RingHom.Smooth.of_bijective (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso _).inv))
     (signedBase.smooth_appLE (isAffineOpen_top _) (hO.preimage signedInclusion) _)
   letI := closed_three O hO
-  have hf : Function.Surjective f := by
-    change Function.Surjective (reduction O).toRingHom
-    rw [reduction_eq_app]
-    exact signedInclusion.app_surjective O hO
   have he : w (D ℂ B (timeSection O)) = π (v (D ℂ B (timeSection O))) := by
     rw [hw, (affine_velocity O hO).choose_spec, map_one]
   obtain ⟨b, z, hb, hz⟩ := CycleQ2ColumnCartierContraction.residue_lift_form ω (timeSection O) g
-    hf (affine_kernel O hO) hs hk (slotDerivation f v) (slotDerivation ψ w) he hg
+    (reduction_surjective O hO) (affine_kernel O hO) hs hk (slotDerivation f v) (slotDerivation ψ w) he hg
   refine ⟨b, z, hb.trans (along_slot ψ w ω), ?_⟩
   exact (congrArg (fun y => y - f g • z) (along_slot f v _).symm).trans hz
 
@@ -390,7 +391,7 @@ theorem affine_restrict (hP : IsAffineOpen P) (ω : deRhamSec markedBase P 3) :
   have he : w (D ℂ B (timeSection P)) = (secRes signedBase (preLE h)) (v (D ℂ B (timeSection P))) := by
     rw [affineSlot_time, (affine_velocity P hP).choose_spec, map_one]
   have e := CycleQ2ColumnCartierContraction.restrict_time (timeSection P)
-    (signedInclusion.app_surjective P hP) (affine_kernel P hP)
+    (reduction_surjective P hP) (affine_kernel P hP)
     (slotDerivation (reduction P) v) (slotDerivation (fromOpen h) w) he ω
   exact (congrArg (CycleQ2ExteriorSectionNaturality.exteriorDifferentialMap (secRes signedBase (preLE h)) 2)
     (along_slot (reduction P) v ω).symm).trans (e.trans (along_slot (fromOpen h) w ω))

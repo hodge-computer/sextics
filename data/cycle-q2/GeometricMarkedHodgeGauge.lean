@@ -46,5 +46,16 @@ theorem class_eq_of_edges [Fintype ι] (hU : (⨆ i, U i) = ⊤)
     simp only [edgeValue,correction,map_sub,res_comp]
   rw [cechOneClass_add U hU c _ hc (correction_closed U G),hz,add_zero]
 
+/-- If the sum has a vertex primitive, the moving cochain is closed and
+its degree-one class is the negative of the signed graph class. -/
+theorem class_eq_neg_of_sum [Fintype ι] (hU : (⨆ i, U i) = ⊤)
+    (c g : One F U) (hg : IsOneCocycle F U g) (h : c + g = correction U G) :
+    ∃ hc : IsOneCocycle F U c, cechOneClass U hU c hc = -cechOneClass U hU g hg := by
+  have he : c = -g + correction U G := by rw [← h]; abel
+  have hn : IsOneCocycle F U (-g) := (oneCocycles (F := F) U).neg_mem hg
+  refine ⟨closed_of_edges U G hn he, (class_eq_of_edges U G hU hn he).trans ?_⟩
+  exact (cechOneClassHom (F := F) U hU).map_neg ⟨g, hg⟩
+
 end CycleQ2MarkedHodgeGauge
 #print axioms CycleQ2MarkedHodgeGauge.class_eq_of_edges
+#print axioms CycleQ2MarkedHodgeGauge.class_eq_neg_of_sum

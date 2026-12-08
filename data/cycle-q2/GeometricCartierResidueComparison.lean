@@ -1,6 +1,7 @@
 import Proposal.GeometricCartierMovingPoles
 import Proposal.GeometricSignedResidueCech
 import Proposal.GeometricCartierCurveEvaluation
+import Proposal.GeometricMarkedHodgeGauge
 
 /-! Vertex sections comparing the marked projective column with the signed graph
 on the common Cartier cover. Prepared for fqlx with OpenAI ChatGPT assistance. -/
@@ -453,6 +454,31 @@ theorem signedResidue_coboundary :
   apply CycleQ2MarkedHodgeGauge.sum_eq_correction_neg
   exact fun i j => evaluatedProjective_add_graph t ht V hV reg i j _ inf_le_left inf_le_right
 
+open CycleQ2FiniteInjectiveCech (IsOneCocycle)
+open CycleQ2FiniteCechHOne (cechOneClass)
+open CycleQ2CartierCommonCover (closed_cover signedPole signedPole_connecting signedPole_graphResidue)
+
+local instance (X : TopCat.{0}) : HasExt.{1} (CycleQ2InjectiveCech.AbSheaf X) := HasExt.standard _
+
+/-- The two residues are closed and have opposite classes in the first
+sheaf cohomology of the marked residue quotient. -/
+theorem movingResidue_class_eq_neg_graph :
+    let m := movingResidue t ht V hV reg
+    let g : One (residueComplex t).X₃ closedOpen :=
+      fun i j => graphResidue t reg ht V hV i j _ inf_le_left inf_le_right
+    ∃ (hm : IsOneCocycle _ closedOpen m) (hg : IsOneCocycle _ closedOpen g),
+      cechOneClass closedOpen closed_cover m hm = -cechOneClass closedOpen closed_cover g hg := by
+  let g : One (residueComplex t).X₃ closedOpen :=
+    fun i j => graphResidue t reg ht V hV i j _ inf_le_left inf_le_right
+  have eg : g = CycleQ2FiniteCechDescent.mapOne closedOpen (residueComplex t).g (signedPole t reg ht) := by
+    funext i j
+    have e := signedPole_graphResidue t reg ht V hV i j (closedOpen i ⊓ closedOpen j) inf_le_left inf_le_right
+    exact e.symm.trans (congrArg (app (residueComplex t).g _) (CycleQ2GeometricSheafLocalIso.res_self _ _ _))
+  have hg : IsOneCocycle _ closedOpen g := eg ▸ (signedPole_connecting t reg ht).choose
+  obtain ⟨hm, he⟩ := CycleQ2MarkedHodgeGauge.class_eq_neg_of_sum closedOpen
+    (-vertexSections t ht V hV reg) closed_cover (movingResidue t ht V hV reg) g hg (signedResidue_coboundary t ht V hV reg)
+  exact ⟨hm, hg, he⟩
+
 end CycleQ2CartierResidueComparison
 end
 
@@ -462,4 +488,6 @@ end
 #print axioms CycleQ2CartierResidueComparison.poleOn_curve_coefficient
 
 #print axioms CycleQ2CartierResidueComparison.poleOn_add_graph
+#print axioms CycleQ2CartierResidueComparison.movingResidue_unique
 #print axioms CycleQ2CartierResidueComparison.signedResidue_coboundary
+#print axioms CycleQ2CartierResidueComparison.movingResidue_class_eq_neg_graph
