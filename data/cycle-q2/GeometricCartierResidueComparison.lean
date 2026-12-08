@@ -235,6 +235,18 @@ open CycleQ2CartierFaceEvaluation (overlap)
 open CycleQ2CartierMovingPoles (poleOn poleOn_same_chart)
 open CycleQ2SeedSectionDivisorTransitions (FrameData)
 
+/-- When the moving chart repeats, the signed graph residue is exactly the
+difference of the two restricted vertex sections on any common subopen. -/
+theorem graphResidue_same_moving_chart (i j : Index) (hm : i.1 = j.1)
+    (W : Surface.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) :
+    graphResidue t reg ht V hV i j W hi hj =
+      res (residueComplex t).X₃ hi (vertexSections t ht V hV reg i) -
+      res (residueComplex t).X₃ hj (vertexSections t ht V hV reg j) := by
+  have hz : evaluatedProjective t ht V hV i j W hi hj = 0 :=
+    projective_diagonal t ht V hV _ _ (congrArg movingVertex hm) (gradientPair t V hV i j W hi hj)
+  simpa only [hz, map_zero, neg_zero, zero_add] using
+    evaluatedProjective_add_graph t ht V hV reg i j W hi hj
+
 /-- For repeated moving charts this computes the coboundary for the actual
 divided pole, even when the two native endpoints are different. -/
 theorem poleOn_add_graph_same_chart (α : Fin 3 → Index) {O : firstOrderSurface.Opens}
@@ -245,13 +257,23 @@ theorem poleOn_add_graph_same_chart (α : Fin 3 → Index) {O : firstOrderSurfac
         graphResidue t reg ht V hV (α a) (α k) _ ha hk =
       res (residueComplex t).X₃ ha (vertexSections t ht V hV reg (α a)) -
         res (residueComplex t).X₃ hk (vertexSections t ht V hV reg (α k)) := by
-  have e := evaluatedProjective_add_graph t ht V hV reg (α a) (α k) _ ha hk
-  have hz := projective_diagonal t ht V hV _ _ (congrArg movingVertex hm)
-    (gradientPair t V hV (α a) (α k) _ ha hk)
-  change evaluatedProjective t ht V hV (α a) (α k) _ ha hk = 0 at hz
-  rw [hz, map_zero, neg_zero] at e
-  rw [poleOn_same_chart _ hO h t reg f a k hm, map_zero]
-  exact e
+  rw [poleOn_same_chart _ hO h t reg f a k hm, map_zero, zero_add]
+  exact graphResidue_same_moving_chart t ht V hV reg _ _ hm _ ha hk
+
+/-- On an affine overlap exhibiting the residue mismatch, the two vertex
+sections have distinct restrictions in the actual residue quotient. -/
+theorem exists_affine_vertex_difference :
+    ∃ (i j : Index) (_ : i.1 = j.1) (O : firstOrderSurface.Opens) (_ : IsAffineOpen O)
+      (_ : O ≤ overlap (fun _ => i.1)) (hi : signedInclusion ⁻¹ᵁ O ≤ closedOpen i)
+      (hj : signedInclusion ⁻¹ᵁ O ≤ closedOpen j),
+      res (residueComplex t).X₃ hi (vertexSections t ht V hV reg i) ≠
+      res (residueComplex t).X₃ hj (vertexSections t ht V hV reg j) := by
+  obtain ⟨i, j, hm, O, hO, h, hi, hj, hne⟩ :=
+    CycleQ2CartierMovingPoles.exists_affine_residue_mismatch t reg ht V hV
+  rw [poleOn_same_chart (fun _ => i.1) hO h t reg _ 0 1 rfl, map_zero] at hne
+  refine ⟨i, j, hm, O, hO, h, hi, hj, ?_⟩
+  intro he
+  exact hne ((graphResidue_same_moving_chart t ht V hV reg i j hm _ hi hj).trans (sub_eq_zero.mpr he)).symm
 
 section AffineNumerator
 
