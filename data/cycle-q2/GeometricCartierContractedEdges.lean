@@ -70,11 +70,11 @@ open KaehlerDifferential
 abbrev affineEquation (t : Fin 3 → ℂ) (j : Fin 3) :=
   secRes markedBase h (markedEquation α t j)
 
-private theorem thickWithinPivot (k : Fin 3) :
+private theorem thickWithinPivot (h : O ≤ overlap α) (k : Fin 3) :
     O ≤ CycleQ2FirstOrderSurface.firstOrderSurfaceToSurface ⁻¹ᵁ CycleQ2RelativeConstantCurve.relativePivotOpen
-      CycleQ2IncidenceEtaleParameter.incidencePoint (pivot (α k)) :=
-  h.trans ((opensInter_le markedAtlas α k).trans
-    (CycleQ2FirstOrderSurface.firstOrderSurfaceToSurface.preimage_mono inf_le_right))
+      CycleQ2IncidenceEtaleParameter.incidencePoint (pivot (α k)) := by
+  intro x hx
+  exact ((mem_opensInter markedAtlas α x).mp (h hx) k).2
 
 include hO in
 theorem affineEquation_on_curve (t : Fin 3 → ℂ) (k : Fin 3) :
@@ -98,9 +98,12 @@ theorem affineNumerator_eq (t : Fin 3 → ℂ) (i j : Fin 3) :
     affineNumerator α hO h t i j =
       along 2 (CycleQ2CartierAffineTime.reduction O) (affine_velocity O hO).choose
         (deRhamWedge ℂ _ 1 2 (embedOne (D ℂ _ (affineEquation α h t j))) (affineEdge α h i j)) := by
-  rw [affineNumerator, contractedNumerator_eq, CycleQ2CartierAffineTime.along_affineSlot]
-  change along 2 _ _ (deRhamMap (secRes markedBase h) 3 (deRhamWedge ℂ _ 1 2 _ _)) = _
-  rw [deRhamMap_wedge, CycleQ2CartierCechSpecialization.map_equationDifferential] <;> rfl
+  refine (contractedNumerator_eq α (under α h) (CycleQ2CartierAffineTime.affineSlot h hO) t i j).trans ?_
+  refine (CycleQ2CartierAffineTime.along_affineSlot h hO _).trans ?_
+  apply congrArg (along 2 (CycleQ2CartierAffineTime.reduction O) (affine_velocity O hO).choose)
+  refine (deRhamMap_wedge (secRes markedBase h) 1 2 _ _).trans ?_
+  exact congrArg (fun q => deRhamWedge ℂ (Sec markedBase O) 1 2 q (affineEdge α h i j))
+    (CycleQ2CartierCechSpecialization.map_equationDifferential (secRes markedBase h) (markedEquation α t j))
 
 abbrev curveBase (t : Fin 3 → ℂ) := CycleQ2CartierEdgeDivisor.markedDivisor t ≫ signedBase
 abbrev toCurve (t : Fin 3 → ℂ) (U : (CycleQ2CartierProjectiveCover.projectiveSurface 57 1).Opens) :
