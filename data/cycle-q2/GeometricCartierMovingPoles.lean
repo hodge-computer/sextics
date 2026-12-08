@@ -124,7 +124,7 @@ open TopologicalSpace CycleQ2GeometricSheafLocalIso CycleQ2InjectiveCech CycleQ2
 
 /-- A nonzero residue section survives on the closed inverse image of an
 affine open of the thickening inside the prescribed projective overlap. -/
-private theorem affine_witness {X Y : Scheme.{0}} (f : X ⟶ Y) (hf : IsHomeomorph f)
+theorem affine_witness {X Y : Scheme.{0}} (f : X ⟶ Y) (hf : IsHomeomorph f)
     (F : AbSheaf X) {U : X.Opens} {P : Y.Opens} (hu : U ≤ f ⁻¹ᵁ P)
     (s : Sections F U) (hn : s ≠ 0) :
     ∃ (O : Y.Opens) (_ : IsAffineOpen O) (_ : O ≤ P) (h : f ⁻¹ᵁ O ≤ U), res F h s ≠ 0 := by

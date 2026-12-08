@@ -283,6 +283,9 @@ open CycleQ2CartierAffineTime (signedBase nativeOne nativeRealize)
 open CycleQ2CartierContractedEdges (affineEquation affineEdge affineNumerator)
 open CycleQ2ThreefoldContractionAlongMap (along)
 
+local instance (W : Surface.Opens) : Module (Sec signedBase W) (CanonicalForms.val.obj (op W)) :=
+  (CanonicalForms.val.obj (op W)).isModule
+
 /-- The local Cartan formula yields the residue of the actual pole. The
 regular error is divided by the native Cartier equation after the frame
 change, including the logarithmic derivative of its unit. -/
@@ -301,10 +304,17 @@ theorem poleOn_residue_of_lift (b : deRhamSec signedBase (fiberOpen O) 1)
     rw [affineEquation, CycleQ2CartierAffineTime.reduce_res]
     exact (CycleQ2CartierContractedEdges.reduced_equation (movingCharts α) (signedInclusion.preimage_mono h) t k).trans
       (CycleQ2CartierCommonCover.movingUnit_eq t reg (hO.preimage signedInclusion) f _ _)
-  have hr := congrArg (nativeRealize W) hb
-  rw [map_sub, map_neg, LinearMap.map_smulₛₗ, CycleQ2CartierAffineTime.nativeRealize_equationWedge] at hr
-  change canonicalNumerator (movingCharts α) hO h t a k - _ • nativeRealize W z = -_ at hr
-  rw [he] at hr
+  let g := CycleQ2CartierAffineTime.reduction O (affineEquation (movingCharts α) h t k)
+  let n := affineNumerator (movingCharts α) hO h t a k
+  let L := nativeRealize W
+  have hr : L n - g • L z = -CycleQ2GeometricExteriorSheaf.wedgeSection Surface.sheaf
+      CycleQ2LiteralNativeDifferentialSections.DifferentialSheaf.val 2 W
+      ![CycleQ2LiteralMovingResidueFaces.equationDifferential W g, nativeOne W b] := by
+    refine (congrArg (fun y => L n - y) (L.map_smulₛₗ g z).symm).trans ?_
+    refine (map_sub L n (g • z)).symm.trans ?_
+    exact (congrArg L hb).trans ((map_neg L _).trans
+      (congrArg Neg.neg (CycleQ2CartierAffineTime.nativeRealize_equationWedge W g b)))
+  rw [show g = _ from he] at hr
   have hu := CycleQ2LiteralMovingResidueFaces.unit_numerator t f U (nativeOne W b)
   have hz := CycleQ2LiteralMovingResidueFaces.regular_part_in_frame U (frameEquation t f) _ _ _ _ _ hr hu
   let P := (app (residueComplex t).g W).comp (poleMap t reg f)
@@ -401,6 +411,38 @@ theorem movingResidue_on_affine (α : Fin 3 → Index) {O : firstOrderSurface.Op
   rw [evaluatedProjective, evaluate_restrict]
   exact evaluatedProjective_add_graph t ht V hV reg _ _ _ ha hk
 
+/-- The actual divided poles determine the global overlap sections uniquely.
+Any difference would survive on an affine open, where either endpoint
+provides a native Cartier frame. -/
+theorem movingResidue_unique (c : One (residueComplex t).X₃ closedOpen)
+    (local_poles : ∀ (α : Fin 3 → Index) {O : firstOrderSurface.Opens} (hO : IsAffineOpen O)
+      (h : O ≤ overlap (fun l => (α l).1)) (f : FrameData (signedInclusion ⁻¹ᵁ O)) (a k : Fin 3)
+      (ha : signedInclusion ⁻¹ᵁ O ≤ closedOpen (α a)) (hk : signedInclusion ⁻¹ᵁ O ≤ closedOpen (α k)),
+      edgeValue _ closedOpen c (α a) (α k) _ ha hk =
+        app (residueComplex t).g _ (poleOn (fun l => (α l).1) hO h t reg f a k)) :
+    c = movingResidue t ht V hV reg := by
+  funext i j
+  apply sub_eq_zero.mp
+  by_contra hn
+  let α : Fin 3 → Index := ![i,j,j]
+  have hU : closedOpen i ⊓ closedOpen j ≤ signedInclusion ⁻¹ᵁ overlap (fun l => (α l).1) := by
+    intro x hx
+    apply (HodgeComputer.CechDeRham.mem_opensInter _ _ _).mpr
+    intro n
+    fin_cases n
+    · exact hx.1.1
+    · exact hx.2.1
+    · exact hx.2.1
+  obtain ⟨O, hO, h, hW, hne⟩ := CycleQ2CartierMovingPoles.affine_witness signedInclusion
+    CycleQ2CartierMarkedSurfaceFiber.signed_homeomorph (residueComplex t).X₃ hU _ hn
+  let hi := hW.trans (show closedOpen i ⊓ closedOpen j ≤ closedOpen i from inf_le_left)
+  let hj := hW.trans (show closedOpen i ⊓ closedOpen j ≤ closedOpen j from inf_le_right)
+  let f := CycleQ2LiteralMovingDivisorChern.frameAt i.2 _ (hi.trans inf_le_right)
+  apply hne
+  rw [map_sub]
+  exact sub_eq_zero.mpr ((local_poles α hO h f 0 1 hi hj).trans
+    (movingResidue_on_affine t ht V hV reg α hO h f 0 1 hi hj).symm)
+
 /-- The branch's Čech differential takes the second restriction minus the
 first, so its primitive for the two residues is the negative of the displayed
 vertex sections. -/
@@ -408,11 +450,8 @@ theorem signedResidue_coboundary :
     movingResidue t ht V hV reg +
         (fun i j => graphResidue t reg ht V hV i j _ inf_le_left inf_le_right) =
       CycleQ2MarkedHodgeGauge.correction closedOpen (-vertexSections t ht V hV reg) := by
-  funext i j
-  change -app (curveResidue t reg) _ _ + graphResidue t reg ht V hV i j _ _ _ =
-    res _ inf_le_right (-vertexSections t ht V hV reg j) - res _ inf_le_left (-vertexSections t ht V hV reg i)
-  rw [map_neg, map_neg, neg_sub_neg]
-  exact evaluatedProjective_add_graph t ht V hV reg i j _ inf_le_left inf_le_right
+  apply CycleQ2MarkedHodgeGauge.sum_eq_correction_neg
+  exact fun i j => evaluatedProjective_add_graph t ht V hV reg i j _ inf_le_left inf_le_right
 
 end CycleQ2CartierResidueComparison
 end

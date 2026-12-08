@@ -149,6 +149,10 @@ theorem nativeRealize_restrict {U W : Surface.Opens} (h : W ≤ U) (x : deRhamSe
 def reduction (O : firstOrderSurface.Opens) : Sec markedBase O →ₐ[ℂ]
     Sec signedBase (signedInclusion ⁻¹ᵁ O) := secPullback (f := signedInclusion) rfl le_rfl
 
+private theorem reduction_eq_app (O : firstOrderSurface.Opens) :
+    (reduction O).toRingHom = (signedInclusion.app O).hom :=
+  congrArg CommRingCat.Hom.hom signedInclusion.appLE_eq_app
+
 abbrev timeSection (O : firstOrderSurface.Opens) : Sec markedBase O :=
   secStrHom firstOrderSurfaceToBase O ε
 
@@ -199,6 +203,7 @@ theorem affine_kernel (O : firstOrderSurface.Opens) (hO : IsAffineOpen O) :
     · simpa only [Scheme.Hom.appLE_eq_app] using
         (IsAffineOpen.SpecMap_appLE_fromSpec signedInclusion hO hC le_rfl).symm
     · rw [IsAffineOpen.opensRange_fromSpec, IsAffineOpen.opensRange_fromSpec]
+  rw [reduction_eq_app]
   apply CycleQ2DualFiberSections.kernel_of_dual_fiber (secStrHom firstOrderSurfaceToBase O)
     (secStrHom fixedBase (signedInclusion ⁻¹ᵁ O)) ((signedInclusion.app O).hom)
   rw [affine_structure fixedBase hC, affine_structure firstOrderSurfaceToBase hO]
@@ -301,10 +306,14 @@ theorem affine_residue_lift (O : firstOrderSurface.Opens) (hO : IsAffineOpen O)
     (RingHom.Smooth.of_bijective (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso _).inv))
     (signedBase.smooth_appLE (isAffineOpen_top _) (hO.preimage signedInclusion) _)
   letI := closed_three O hO
+  have hf : Function.Surjective f := by
+    change Function.Surjective (reduction O).toRingHom
+    rw [reduction_eq_app]
+    exact signedInclusion.app_surjective O hO
   have he : w (D ℂ B (timeSection O)) = π (v (D ℂ B (timeSection O))) := by
     rw [hw, (affine_velocity O hO).choose_spec, map_one]
   obtain ⟨b, z, hb, hz⟩ := CycleQ2ColumnCartierContraction.residue_lift_form ω (timeSection O) g
-    (signedInclusion.app_surjective O hO) (affine_kernel O hO) hs hk (slotDerivation f v) (slotDerivation ψ w) he hg
+    hf (affine_kernel O hO) hs hk (slotDerivation f v) (slotDerivation ψ w) he hg
   refine ⟨b, z, hb.trans (along_slot ψ w ω), ?_⟩
   exact (congrArg (fun y => y - f g • z) (along_slot f v _).symm).trans hz
 

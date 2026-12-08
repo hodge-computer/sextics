@@ -43,6 +43,14 @@ local instance curveModule (U : (Curve t).Opens) :
     Module (Sec (curveBase t) U) ((curveDifferentials t).val.obj (op U)) :=
   ((curveDifferentials t).val.obj (op U)).isModule
 
+local instance curveSectionModule (U : (Curve t).Opens) :
+    Module Γ(Curve t,U) ((curveDifferentials t).val.obj (op U)) :=
+  ((curveDifferentials t).val.obj (op U)).isModule
+
+local instance germSectionModule (U : (firstOrderCurve t).Opens) :
+    Module Γ(firstOrderCurve t,U) ((germTwoForms t).val.obj (op U)) :=
+  ((germTwoForms t).val.obj (op U)).isModule
+
 private abbrev underCurve (W : Surface.Opens) := (curveToSurface t) ⁻¹ᵁ W
 
 private theorem curve_scalar (W : Surface.Opens) (z : ℂ) :
@@ -93,7 +101,8 @@ private abbrev D₀ := closedOpenOnCurve t O
 private abbrev ψ := coefficient t O
 private abbrev v := covector t O ht p hp
 
-private def liftOnGerm :=
+private def liftOnGerm : deRhamSec markedBase O 2 →ₛₗ[(CycleQ2CartierCurveVelocity.toGerm t O).toRingHom]
+    (germTwoForms t).val.obj (op (Z t O)) :=
   exteriorSectionLift (firstOrderCurve t).sheaf (germCoefficient t) (CycleQ2GeometricDifferentialSheaf.differentialSheaf (firstOrderCurve t).sheaf (germCoefficient t))
     (universalDifferential _ _) (Z t O) (CycleQ2CartierCurveVelocity.toGerm t O).toRingHom
     ((CycleQ2CartierCurveVelocity.toGerm t O).commutes) 2
@@ -113,8 +122,14 @@ private def evaluateLine : deRhamSec markedBase O 2 →ₛₗ[(ψ t O).toRingHom
   toFun x := restrictSeed t O (evaluateGerm t O ht (liftOnGerm t O x))
   map_add' _ _ := by rw [map_add, map_add, map_add]
   map_smul' r x := by
-    rw [(liftOnGerm t O).map_smulₛₗ, (evaluateGerm t O ht).map_smulₛₗ, (restrictSeed t O).map_smulₛₗ]
-    exact congrArg (fun c : Γ(Curve t,D₀ t O) => c • _) (CycleQ2CartierCurveVelocity.section_square t O r)
+    let u := liftOnGerm t O x
+    let E := evaluateGerm t O ht
+    let L := restrictSeed t O
+    let q := CycleQ2CartierCurveVelocity.toGerm t O
+    refine (congrArg (fun z => L (E z)) ((liftOnGerm t O).map_smulₛₗ r x)).trans ?_
+    refine (congrArg L (E.map_smulₛₗ (q r) u)).trans ?_
+    refine (L.map_smulₛₗ ((seedCurveToFirstOrderCurve t).app _ (q r)) (E u)).trans ?_
+    exact congrArg (fun c : Γ(Curve t,D₀ t O) => c • L (E u)) (CycleQ2CartierCurveVelocity.section_square t O r)
 
 /-- The global germ evaluation, restricted to the actual closed-curve open,
 agrees with Cartan insertion in the section rings on every input two-form. -/
@@ -131,7 +146,9 @@ theorem evaluate_form (ω : deRhamSec markedBase O 2) :
   let a : Fin 2 → Γ(firstOrderCurve t,Z t O) := ![q x, q y]
   have hL : liftOnGerm t O (exteriorPower.ιMulti R 2 ![D ℂ R x,D ℂ R y]) =
       exactWedge _ (germCoefficient t) (Z t O) a := by
-    rw [liftOnGerm, exteriorSectionLift_wedge]
+    refine (exteriorSectionLift_wedge (firstOrderCurve t).sheaf (germCoefficient t)
+      (CycleQ2GeometricDifferentialSheaf.differentialSheaf (firstOrderCurve t).sheaf (germCoefficient t))
+      (universalDifferential _ _) (Z t O) q.toRingHom q.commutes 2 ![D ℂ R x, D ℂ R y]).trans ?_
     apply congrArg (wedgeSection _ _ 2 _)
     funext i
     fin_cases i <;> exact sectionLift_D _ _ _ _ _ _ _ _
@@ -143,14 +160,19 @@ theorem evaluate_form (ω : deRhamSec markedBase O 2) :
   have hd (z : R) :
       restrictSeed t O (δ.d (X := op ((seedCurveToFirstOrderCurve t) ⁻¹ᵁ Z t O))
         ((seedCurveToFirstOrderCurve t).app _ (q z))) = curveLift t (W O) (D ℂ _ (ψ t O z)) := by
-    change _ = sectionLift _ _ _ _ _ _ _ (D ℂ _ _)
-    rw [sectionLift_D]
-    exact (δ.d_map _ _).symm.trans (congrArg δ.d (CycleQ2CartierCurveVelocity.section_square t O z))
-  change restrictSeed t O ((_ • δ.d ((seedCurveToFirstOrderCurve t).app _ (q y))) -
-    (_ • δ.d ((seedCurveToFirstOrderCurve t).app _ (q x)))) = _
-  rw [map_sub, LinearMap.map_smulₛₗ, LinearMap.map_smulₛₗ, hd, hd, CycleQ2CartierCurveVelocity.covector_D,
-    CycleQ2CartierCurveVelocity.covector_D]
-  rfl
+    refine (δ.d_map (homOfLE (CycleQ2CartierCurveVelocity.closed_square t O).le).op
+      ((seedCurveToFirstOrderCurve t).app _ (q z))).symm.trans ?_
+    refine (congrArg δ.d (CycleQ2CartierCurveVelocity.section_square t O z)).trans ?_
+    exact (sectionLift_D (Curve t).sheaf (curveCoefficient t) (curveDifferentials t) δ (D₀ t O)
+      (RingHom.id (Sec (curveBase t) (D₀ t O))) (curve_scalar t (W O)) (ψ t O z)).symm
+  let vel := CycleQ2CartierCurveVelocity.velocity t O ht p hp
+  have oneTerm (r z : R) : restrictSeed t O (vel (q r) •
+      δ.d (X := op ((seedCurveToFirstOrderCurve t) ⁻¹ᵁ Z t O)) ((seedCurveToFirstOrderCurve t).app _ (q z))) =
+      v t O ht p hp (D ℂ R r) • curveLift t (W O) (D ℂ _ (ψ t O z)) := by
+    refine ((restrictSeed t O).map_smulₛₗ (vel (q r)) _).trans ?_
+    exact congrArg₂ (fun (c : Sec (curveBase t) (D₀ t O)) (b : (curveDifferentials t).val.obj (op (D₀ t O))) =>
+      c • b) (CycleQ2CartierCurveVelocity.covector_D t O ht p hp r).symm (hd z)
+  exact (map_sub (restrictSeed t O) _ _).trans (congrArg₂ (· - ·) (oneTerm x y) (oneTerm y x))
 
 end CycleQ2CartierCurveEvaluation
 end

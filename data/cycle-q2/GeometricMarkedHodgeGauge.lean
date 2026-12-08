@@ -17,6 +17,16 @@ variable (G : Zero F U)
 
 def correction : One F U := fun i j => res F inf_le_right (G j) - res F inf_le_left (G i)
 
+/-- An edge sum written first vertex minus second is the Čech differential
+of the negative vertex cochain. -/
+theorem sum_eq_correction_neg (a b : One F U)
+    (h : ∀ i j, a i j + b i j = res F inf_le_left (G i) - res F inf_le_right (G j)) :
+    a + b = correction U (-G) := by
+  funext i j
+  change a i j + b i j = res F inf_le_right (-(G j)) - res F inf_le_left (-(G i))
+  rw [map_neg, map_neg, neg_sub_neg]
+  exact h i j
+
 theorem correction_closed : IsOneCocycle F U (correction U G) := by
   intro i j k W hi hj hk
   simp only [correction,map_sub,res_comp]

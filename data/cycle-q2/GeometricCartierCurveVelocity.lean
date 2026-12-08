@@ -89,14 +89,19 @@ def covector : Ω[Sec markedBase O⁄ℂ] →ₛₗ[(coefficient t O).toRingHom]
   toFun x := toClosed t O (alongCovector (velocity t O ht p hp) (differentialMap (toGerm t O) x))
   map_add' _ _ := by rw [map_add, map_add, map_add]
   map_smul' a x := by
-    rw [differentialMap_smul, LinearMap.map_smulₛₗ]
-    change toClosed t O ((seedCurveToFirstOrderCurve t).app _ (toGerm t O a) * _) = _ * _
-    rw [map_mul, section_square]
+    let q := toGerm t O
+    let π := toClosed t O
+    let u := alongCovector (velocity t O ht p hp)
+    refine (congrArg (fun y => π (u y)) (differentialMap_smul q a x)).trans ?_
+    refine (congrArg π (u.map_smulₛₗ (q a) (differentialMap q x))).trans ?_
+    refine (map_mul π ((seedCurveToFirstOrderCurve t).app _ (q a)) (u (differentialMap q x))).trans ?_
+    exact congrArg (fun s : targetRing t O => s * π (u (differentialMap q x))) (section_square t O a)
 
 theorem covector_D (x : Sec markedBase O) :
     covector t O ht p hp (D ℂ _ x) = toClosed t O (velocity t O ht p hp (toGerm t O x)) := by
-  change toClosed t O (alongCovector _ (differentialMap _ (D ℂ _ x))) = _
-  rw [differentialMap_D, alongCovector_D]
+  let w := velocity t O ht p hp
+  refine (congrArg (fun y => toClosed t O (alongCovector w y)) (differentialMap_D (toGerm t O) x)).trans ?_
+  exact congrArg (toClosed t O) (alongCovector_D w (toGerm t O x))
 
 theorem unit_time : covector t O ht p hp (D ℂ _ (timeSection O)) = 1 := by
   have he : toGerm t O (timeSection O) = epsilonSection t (germOpen t O) :=
