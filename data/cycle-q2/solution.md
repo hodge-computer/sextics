@@ -25,6 +25,30 @@ Choose a homogeneous polynomial \(H_0\) vanishing on \(Z\) whose restriction to 
 \]
 Indeed the theorem gives divisibility in the localization at polynomials coprime to \(F\), which implies polynomial divisibility of this cleared numerator because every inverted element is coprime to \(F^3\). Together with \(D\ne0\) and \(\gcd(D,F)=1\), these are exactly the protected witness conditions. \(\square\) [Prescribed-support theorem](../../docs/01-certificates.md#prescribed-support-and-pole-multiplicity) · [Cleared identity](../../formal/README.md#a-finite-algebraic-witness)
 
+## Testing the accepted cyclic and holdout certificates
+
+Write \((x,a,c,y,b,d)=(X_0,X_1,X_2,Y_0,Y_1,Y_2)\). The accepted pole-one cyclic source is \((xy)^3\). Let \(B_1=(ab)^3\), \(B_2=(cd)^3\) be its rotations and \(P=xa^2yb^2\). The polynomial vector field with components \(N_c=Pc/3\), \(N_d=-4a^2c^3b^2\), and all other components zero satisfies
+\[
+ A-R=2dF(N)-F\operatorname{div}(N),\qquad
+ R=B_1(4a^2c^4-xa^2cyd/3)+48B_2a^2b^2d^2+FP/3 .
+\]
+Lean 4.36 checks the exact witness for \(A-R\) with denominator one and quotient zero. Certificate addition then reduces the requested certificate to one for \(R\). The accepted theorem applies to the degree-six source at pole parameter one. The new terms in \(R\) require a certificate at pole parameter two. [Polynomial current and certificate addition](CyclicSourceTransfer.lean) · [Accepted cyclic proof](../cycle-three/solution.md)
+
+An exact coefficient test explains why a lower-pole correction appears. Write \(B_0=(xy)^3\). No choice of sextic multipliers \(H_i\) and polynomial field \(V\) of degree seven gives \(A=\sum_i B_iH_i+2dF(V)-F\operatorname{div}(V)\). Define \(L\) on monomials by the following exponent strings in the displayed coordinate order and their integer values. Every unlisted value is zero.
+
+```text
+(010218, -72) (010272, -72) (014250, -24) (016212, -72) (041223, 864)
+(045201, 288) (070212, -216) (111351, 90) (120126, 24) (120180, 108)
+(120720, 60) (142302, -1080) (180120, 108) (203061, 5) (209001, -5)
+(221205, 3) (223221, 144) (234012, -60) (252210, -36) (263001, 15)
+(410070, -5) (416010, 5) (441021, 60) (470010, -15) (513111, -30)
+(542100, -15) (720120, 60)
+```
+
+The entry for \(223221\) gives \(L(A)=144\). None of the listed monomials is divisible by any \(B_i\). For each component \(i\) of the field and each monomial exponent \(n\), the coefficient of \(V_{i,n}\) after applying \(L\) is \(\sum_f F_f(2f_i-n_i)L_{n+f-e_i}\), where \(e_i\) is the coordinate unit vector. Substitution of the nine terms of \(F\) gives zero. This finite check only requires indices \(n=m-f+e_i\) with \(m\) listed above and all entries of \(n\) nonnegative. The integer functional works over \(\mathbb C\).
+
+For a cube root \(k\) of unity, the holdout construction uses \(S=c^2+k^2d^2\) and \(T=kcd\). The substitution \((c,d)\mapsto(kd,k^2c)\) fixes both coordinates. With the other four coordinates equal to one, the pairs \((1,2)\) and \((2k,k^2)\) give values of the cyclic sextic differing by \(1-4k^2\ne0\). Clearing an invariant denominator in a proposed formula for \(F\) would force the polynomial to be fixed by this substitution. Lean checks this obstruction for every nonzero invariant denominator. [Endpoint fraction theorem](CyclicSourceTransfer.lean) · [Accepted holdout proof](../holdout-q2/solution.md)
+
 ## Divisor support on the protected weighted pencil
 
 On the chart \(X_0=1\), write \((x,u,y,b,v)=(X_1,X_2,Y_0,Y_1,Y_2)\), \(w=u^2\) and \(\lambda=v/u\). The quadratic presentation gives a unique expansion \(a_0+a_1u\) over the weighted equation ring. The paired sign sends \(u\) to \(-u\), so its fixed ring is the weighted ring, including along \(w=0\). On \(w\ne0\) the cover is étale. Its normalized trace on differential forms commutes with the exterior derivative and descends a closed class even when the sign fixes it only up to a boundary. [Pencil quotient](GeometricProtectedPencilQuotient.lean) · [Quadratic presentation](GeometricPencilDoubleCover.lean) · [Étale descent](GeometricPencilEtaleDescent.lean)

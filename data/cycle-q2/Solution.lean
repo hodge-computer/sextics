@@ -1,4 +1,5 @@
 import Proposal.AffineChartResiduePrimitive
+import Proposal.CyclicSourceTransfer
 import Proposal.GeometricProtectedWeightedSupport
 import Proposal.GeometricProtectedPencilProjector
 import Proposal.GeometricPencilAlgebraicDescent
