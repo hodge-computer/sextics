@@ -91,56 +91,38 @@ theorem tilde_leftGeneratorMap_functional (F : FactorData R) (t : Fin 3 → R) (
 
 end Generator
 
-private theorem transportGenerator {C D : Type*} [Category C] [Category D]
-    (T : C ⥤ D) {R I : C} {O : D}
-    (g : R ⟶ I) (j : I ⟶ R) (L : R ⟶ R) (e : T.obj R ≅ O) (l : O ⟶ O)
-    (hgj : g ≫ j = L) (hL : T.map L ≫ e.hom = e.hom ≫ l) :
-    (e.inv ≫ T.map g) ≫ (T.map j ≫ e.hom) = l := by
-  calc
-    _ = e.inv ≫ (T.map g ≫ T.map j) ≫ e.hom := by simp only [Category.assoc]
-    _ = e.inv ≫ T.map (g ≫ j) ≫ e.hom := by rw [T.map_comp]
-    _ = e.inv ≫ T.map L ≫ e.hom := by rw [hgj]
-    _ = e.inv ≫ (e.hom ≫ l) := congrArg (fun k => e.inv ≫ k) hL
-    _ = _ := by rw [← Category.assoc, e.inv_hom_id, Category.id_comp]
+private theorem generatorEvaluationOnSpec {R : Type} [CommRing R] (F : FactorData R)
+    (v : Fin 3 → R) (a : Fin 3) :
+    tilde.map (R := CommRingCat.of R) (M := ModuleCat.of R R) (N := ModuleCat.of R F.leftIdeal)
+        (leftGeneratorMap F a) ≫
+      (tilde.map (R := CommRingCat.of R) (M := ModuleCat.of R F.leftIdeal) (N := ModuleCat.of R R)
+        (functionalMap F v) ≫ (tildeSelf (R := CommRingCat.of R)).hom) =
+      structureScalar (Spec (CommRingCat.of R)) ((Scheme.ΓSpecIso (CommRingCat.of R)).inv ((F.matrix *ᵥ v) a)) := by
+  simp only [tildeSelf, Iso.refl_hom, Category.comp_id]
+  exact (tilde_leftGeneratorMap_functional F v a).trans (tilde_scalarMap_structure ((F.matrix *ᵥ v) a))
 
-set_option backward.isDefEq.respectTransparency true in
-set_option backward.isDefEq.respectTransparency.types true in
-theorem chartLeftGenerator_evaluation (t : Fin 3 → ℂ) (i : Fin 3) (a : Fin 3) :
-    chartLeftGenerator i a ≫ chartEvaluation t i =
-      chartScalar i (((chartFactorData i).matrix *ᵥ
-        (fun b => algebraMap ℂ (AffineRing i) (t b))) a) := by
-  let F := chartFactorData i
-  let T := Scheme.Modules.restrictFunctor (coordinateAffineChart 57 1 i.succ).hom
-  let e := Scheme.Modules.restrictUnitIso (coordinateAffineChart 57 1 i.succ).hom
-  let v : Fin 3 → AffineRing i := fun b => algebraMap ℂ (AffineRing i) (t b)
-  let g : structureModule (Spec (CommRingCat.of (AffineRing i))) ⟶ affineIdeal i :=
-    tilde.map (R := CommRingCat.of (AffineRing i))
-      (M := ModuleCat.of (AffineRing i) (AffineRing i))
-      (N := ModuleCat.of (AffineRing i) F.leftIdeal) (leftGeneratorMap F a)
-  let j : affineIdeal i ⟶ structureModule (Spec (CommRingCat.of (AffineRing i))) :=
-    tilde.map (R := CommRingCat.of (AffineRing i))
-      (M := ModuleCat.of (AffineRing i) F.leftIdeal)
-      (N := ModuleCat.of (AffineRing i) (AffineRing i)) (functionalMap F v)
-  let L : structureModule (Spec (CommRingCat.of (AffineRing i))) ⟶
-      structureModule (Spec (CommRingCat.of (AffineRing i))) :=
-    tilde.map (R := CommRingCat.of (AffineRing i))
-      (M := ModuleCat.of (AffineRing i) (AffineRing i))
-      (N := ModuleCat.of (AffineRing i) (AffineRing i)) (scalarMap ((F.matrix *ᵥ v) a))
-  have h := transportGenerator T
-    (R := structureModule (Spec (CommRingCat.of (AffineRing i))))
-    (I := affineIdeal i) (O := structureModule (Patch i).toScheme)
-    g j L e (chartScalar i ((F.matrix *ᵥ v) a))
-    (tilde_leftGeneratorMap_functional F v a) (chartScalar_square i ((F.matrix *ᵥ v) a))
-  have h₁ : chartLeftGenerator i a ≫ chartEvaluation t i =
-      (e.inv ≫ T.map g) ≫ (T.map j ≫ e.hom) := by rfl
-  exact h₁.trans h
+private abbrev evaluationOnChart {R : Type} [CommRing R] {X : Scheme.{0}}
+    (f : X ⟶ Spec (CommRingCat.of R)) [IsOpenImmersion f] (F : FactorData R) (v : Fin 3 → R) (a : Fin 3) :=
+  generatorAfterRestriction f _ _ _ (generatorEvaluationOnSpec F v a)
 
-theorem patchLeftGenerator_evaluation (t : Fin 3 → ℂ) (i : Fin 3) (a : Fin 3) :
-    patchLeftGenerator i a ≫ patchEvaluation t i =
-      patchScalar i (((chartFactorData i).matrix *ᵥ
-        (fun b => algebraMap ℂ (AffineRing i) (t b))) a) := by
-  rw [patchLeftGenerator, patchEvaluation, ← Functor.map_comp,
-    chartLeftGenerator_evaluation] <;> rfl
+private abbrev originalChartEvaluation (t : Fin 3 → ℂ) (i a : Fin 3) :=
+  evaluationOnChart (R := AffineRing i) (coordinateAffineChart 57 1 i.succ).hom
+    (chartFactorData i) (fun b => algebraMap ℂ (AffineRing i) (t b)) a
+
+/-- Restriction of the original affine generator evaluates to the indicated matrix row. -/
+theorem chartLeftGenerator_evaluation (t : Fin 3 → ℂ) (i a : Fin 3) :
+    type_of% (originalChartEvaluation t i a) := originalChartEvaluation t i a
+
+private abbrev evaluationOnPatch {R : Type} [CommRing R] {Y : Scheme.{0}} (U : Y.Opens)
+    (f : U.toScheme ⟶ Spec (CommRingCat.of R)) [IsOpenImmersion f] (F : FactorData R) (v : Fin 3 → R) (a : Fin 3) :=
+  pushGenerator (Scheme.Modules.pushforward U.ι) _ _ _ (evaluationOnChart f F v a)
+
+private abbrev originalPatchEvaluation (t : Fin 3 → ℂ) (i a : Fin 3) :=
+  evaluationOnPatch (R := AffineRing i) (Patch i) (coordinateAffineChart 57 1 i.succ).hom
+    (chartFactorData i) (fun b => algebraMap ℂ (AffineRing i) (t b)) a
+
+theorem patchLeftGenerator_evaluation (t : Fin 3 → ℂ) (i a : Fin 3) :
+    type_of% (originalPatchEvaluation t i a) := originalPatchEvaluation t i a
 
 /-- The actual chart evaluation, normalized in the original section ring. -/
 def evaluationCoordinate (t : Fin 3 → ℂ) (i : Fin 3) (V : Surface.Opens)

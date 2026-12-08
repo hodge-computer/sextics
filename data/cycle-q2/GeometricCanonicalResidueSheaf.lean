@@ -393,7 +393,7 @@ theorem canonicalResidue_regular :
 /-- The canonical residue complex with the original ideal and genuine
 surface and curve differential sheaves. Its short exactness is proved in
 the separate local-exactness binding. -/
-def canonicalResidueComplex : ShortComplex Surface.Modules where
+def canonicalResidueComplex : ShortComplex (SheafOfModules.{0} (ringSheaf Surface.sheaf)) where
   X₁ := CanonicalForms
   X₂ := PoleForms
   X₃ := ResidueTarget

@@ -203,7 +203,7 @@ theorem idealPatchInclusion_frame (i : Fin 3) :
       P.map (T.map (affineFrameCoefficient i q) ≫ u) ≫ P.map (chartScalar i ((chartFactorData i).left q.1)) :=
   pushFrame (Scheme.Modules.pushforward (Patch i).ι) _ _ _ (chartInclusion_frame i)
 
-private abbrev affineLeftGenerator (i : Fin 3) (a : Fin 3) :
+abbrev affineLeftGenerator (i : Fin 3) (a : Fin 3) :
     structureModule (Spec (CommRingCat.of (AffineRing i))) ⟶ affineIdeal i :=
   tilde.map (R := CommRingCat.of (AffineRing i))
     (M := ModuleCat.of (AffineRing i) (AffineRing i)) (N := ModuleCat.of (AffineRing i) (OrbitIdeal i))
@@ -236,7 +236,7 @@ private theorem generatorOnSpec {R : Type} [CommRing R] (F : FactorData R) (a : 
   simp only [tildeSelf, Iso.refl_hom, Category.comp_id]
   exact (tilde_leftGeneratorMap_inclusion F a).trans (tilde_scalarMap_structure (F.left a))
 
-private theorem generatorAfterRestriction {X Y : Scheme.{0}} (f : X ⟶ Y) [IsOpenImmersion f]
+theorem generatorAfterRestriction {X Y : Scheme.{0}} (f : X ⟶ Y) [IsOpenImmersion f]
     {I : Y.Modules} (g : structureModule Y ⟶ I) (j : I ⟶ structureModule Y) (a : Γ(Y,⊤))
     (e : g ≫ j = structureScalar Y a) :
     ((Scheme.Modules.restrictUnitIso f).inv ≫ (Scheme.Modules.restrictFunctor f).map g) ≫
@@ -261,7 +261,7 @@ def patchLeftGenerator (i : Fin 3) (a : Fin 3) :
     patchStructure (Patch i) ⟶ idealPatch i :=
   (Scheme.Modules.pushforward (Patch i).ι).map (chartLeftGenerator i a)
 
-private theorem pushGenerator {C D : Type*} [Category C] [Category D] (P : C ⥤ D)
+theorem pushGenerator {C D : Type*} [Category C] [Category D] (P : C ⥤ D)
     {I O : C} (g : O ⟶ I) (j : I ⟶ O) (a : O ⟶ O) (h : g ≫ j = a) :
     P.map g ≫ P.map j = P.map a :=
   (P.map_comp g j).symm.trans (congrArg P.map h)
