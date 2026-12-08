@@ -1,4 +1,4 @@
-import Proposal.GeometricCylinderPairVelocity
+import Proposal.GeometricMarkedPairVelocity
 import Proposal.GeometricLiteralAbelJacobiQPairReduction
 import Proposal.GeometricLiteralThreefoldMixedLiftChange
 import Proposal.GeometricLiteralThreefoldMovingVolume
@@ -40,25 +40,6 @@ attribute [local instance] CycleQ2IncidenceSeedFiber.seedAlgebra
   familyRing closedRing threefoldRing CycleQ2CurveParameterTangent.chartComplexAlgebra
   familyAlgebra familyComplexTower fixedAlgebra fixedTower reductionAlgebra fixedCurveTower familyReductionTower
 
-section Pullback
-variable {R S : Type} [CommRing R] [CommRing S] [Algebra ℂ R] [Algebra ℂ S] [Algebra R S] [IsScalarTower ℂ R S]
-
-theorem exterior_pullTwo :
-    exteriorDifferentialMap (IsScalarTower.toAlgHom ℂ R S) 2 = pullTwo R S := by
-  unfold exteriorDifferentialMap pullTwo
-  congr 1
-  apply LinearMap.ext
-  exact CycleQ2EtaleExteriorMapBinding.differentialMap_algebraMap
-
-private theorem contract_exterior {C : Type} [CommRing C] [Algebra ℂ C] [Algebra R C]
-    [Algebra S C] [IsScalarTower ℂ R C] [IsScalarTower ℂ S C] [IsScalarTower R S C]
-    (w : Derivation ℂ S C) (ω : ⋀[R]^2 (KaehlerDifferential ℂ R)) :
-    contractRestrict w (exteriorDifferentialMap (IsScalarTower.toAlgHom ℂ R S) 2 ω) =
-      contractRestrict (w.compAlgebraMap R) ω := by
-  rw [exterior_pullTwo]
-  exact contract_pullTwo w ω
-
-end Pullback
 
 attribute [local instance 2000] Algebra.toSMul Algebra.toModule
 
@@ -77,15 +58,6 @@ private abbrev thickPoint := pairMap i k (movingMap t i)
 attribute [local instance] reductionPairAlgebra reductionPairTower baseAlgebra baseTower
   baseATower baseBTower ambientThickAlgebra ambientThickTower ambientClosedAlgebra
   ambientClosedTower ambientPairTower
-
-/-- Contracting the actual pullback on the moving pair is the mixed part
-with its true induced normal along the original ambient projective overlap. -/
-theorem pair_contract (w : Derivation ℂ (bp t i k) (ap t i k)) :
-    contractRestrict w (edgeAt i k (thickPoint t i k)) =
-      contractRestrict (w.compAlgebraMap (u i k)) (nativeEdge i k) := by
-  rw [← nativeEdge_restrict]
-  change contractRestrict w (exteriorDifferentialMap (IsScalarTower.toAlgHom ℂ (u i k) (bp t i k)) 2 _) = _
-  exact contract_exterior w (nativeEdge i k)
 
 /-- Actual lifted coordinates, actual first-order specialization, and the
 ordinary curve one-form from the two ambient slots on the fixed pair. -/

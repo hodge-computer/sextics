@@ -1,3 +1,4 @@
+import Proposal.GeometricMarkedSeedCover
 import Proposal.GeometricLiteralThreefoldCurveTestSections
 import Proposal.GeometricLiteralAbelJacobiEvaluationSeedForms
 import Proposal.GeometricLiteralThreefoldMovingVolume
@@ -42,16 +43,6 @@ attribute [local instance] CycleQ2IncidenceSeedFiber.seedAlgebra
 open scoped DualNumber
 
 variable (t : Fin 3 → ℂ) (p : Vertex)
-
-theorem vertexWithin : vertexOpen t p ≤ specializedCoordinatePatch seed t p.2.succ := by
-  rw [← curveToSurface_preimage_patch]
-  apply (curveToSurface t).preimage_mono
-  change cover p ≤ Patch p.2
-  rw [cover, refinedOpen_eq]
-  apply inf_le_right.trans
-  exact (congrArg (fun j : Fin 5 => Proj.basicOpen (CycleQ2CartierSurfaceGrading.surfaceGrade 57 1)
-    (CycleQ2GeometricCartierNormalLift.surfaceQuotient 57 1 (MvPolynomial.X j)))
-    (CycleQ2SeedProjectiveImageChart.remainingIndex_eq p.2)).le
 
 variable (W : (Curve t).Opens) (h : W ≤ vertexOpen t p)
 

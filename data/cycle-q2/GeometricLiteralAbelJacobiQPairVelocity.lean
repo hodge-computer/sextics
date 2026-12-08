@@ -44,15 +44,6 @@ attribute [local instance] curveComplexOn
 
 variable (t : Fin 3 → ℂ) (ht : AlgebraicIndependent ℚ t) (i : Fin 4) (k : Fin 3)
 
-/-- Unique restriction of the original normalized velocity to the actual thick pair. -/
-def pairVelocity : Derivation ℂ (BPair t i k) (APair t i k) :=
-  Classical.choose (existsUnique_pair_velocity t i k (normalizedVelocity t i ht))
-
-theorem pairVelocity_original (b : B t i) :
-    pairVelocity t ht i k (algebraMap (B t i) (BPair t i k) b) =
-      algebraMap (A t i) (APair t i k) (normalizedVelocity t i ht b) :=
-  (Classical.choose_spec (existsUnique_pair_velocity t i k (normalizedVelocity t i ht))).1 b
-
 abbrev overlapPointOnSeed (W : (Curve t).Opens) (hpair : W ≤ (pairToSeed t i k).opensRange) :=
   (seedPointAlg t i k W hpair).comp (pairMap i k (toCurve t i))
 

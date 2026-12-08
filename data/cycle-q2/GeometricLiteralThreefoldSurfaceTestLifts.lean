@@ -1,3 +1,4 @@
+import Proposal.GeometricMarkedSeedCover
 import Proposal.GeometricLiteralThreefoldLiftDifference
 import Proposal.GeometricLiteralThreefoldLiftNormalization
 import Proposal.GeometricLiteralNativeCotangent
@@ -41,7 +42,6 @@ open MvPolynomial HomogeneousLocalization CycleQ2LiteralProjectiveIntersections
 attribute [local instance] nativeReductionAlgebra thickComplexAlgebra closedComplexAlgebra
   thickComplexSMul closedComplexSMul thickComplexModule closedComplexModule complexReductionTower
 
-abbrev chartIndex (v : Vertex) : Fin 4 := v.2.succ
 
 def coefficient (s : Finset Vertex) (a : Fin 4) (ha : Admissible s a) :
     Derivation ℂ (ThickRing s) (ClosedRing s) :=
