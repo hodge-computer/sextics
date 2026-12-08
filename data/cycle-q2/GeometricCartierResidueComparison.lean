@@ -91,16 +91,6 @@ theorem evaluatedProjective_add_graph (i j : Index) (W : Surface.Opens)
   rw [CycleQ2CartierCommonCover.graphResidue_native]
   exact evaluated_native_sum t ht V hV reg i j W hi hj
 
-private theorem projective_diagonal (a b : Vertex) (hab : a = b) {U : (Curve t).Opens}
-    (h : U ≤ evalOpen t V hV (patch a ⊓ patch b)) :
-    evaluateOn t ht V hV h (projectiveOne a b) = 0 := by
-  subst b
-  have d := oneCocycle_diagonal projectiveOne CycleQ2MarkedGradientCover.projectiveOne_closed a
-    (patch a ⊓ patch a) inf_le_left
-  have hz : projectiveOne a a = 0 :=
-    (CycleQ2GeometricSheafLocalIso.res_self HodgeSheaf _ _).symm.trans d
-  rw [hz, map_zero]
-
 open CycleQ2CartierFaceEvaluation (overlap)
 open CycleQ2CartierMovingPoles (poleOn poleOn_same_chart)
 open CycleQ2SeedSectionDivisorTransitions (FrameData)
@@ -238,7 +228,8 @@ first, so its primitive for the two residues is the negative of the displayed
 vertex sections. -/
 theorem signedResidue_coboundary :
     movingResidue t ht V hV reg +
-        (fun i j => graphResidue t reg ht V hV i j _ inf_le_left inf_le_right) =
+        (show One (residueComplex t).X₃ closedOpen from
+          fun i j => graphResidue t reg ht V hV i j _ inf_le_left inf_le_right) =
       CycleQ2MarkedHodgeGauge.correction closedOpen (residuePrimitive t ht V hV reg) := by
   change _ = CycleQ2MarkedHodgeGauge.correction closedOpen (-vertexSections t ht V hV reg)
   apply CycleQ2MarkedHodgeGauge.sum_eq_correction_neg
