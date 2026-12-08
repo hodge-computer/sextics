@@ -14,10 +14,6 @@ open CycleQ2SeedSectionSheafCurveBinding (curveToSurface)
 open CycleQ2LiteralNativeGaugeSections
 open CycleQ2LiteralThreefoldCurveTestSections CycleQ2LiteralThreefoldCurveEvaluationRefinement
 open CycleQ2LiteralThreefoldSurfaceTestLifts (chartIndex)
-open CycleQ2ProjectiveColumnFaces (N)
-open CycleQ2ProjectiveCartierSpecialization (markedAtlas)
-open CycleQ2CartierMarkedSurfaceFiber (signedInclusion)
-open CycleQ2LiteralMovingDivisorChern (VertexIndex pivotCover)
 open CycleQ2IncidenceEtaleParameter CycleQ2IncidenceSeedFiberCover
 open CycleQ2SeedSectionAffineInjective (ChartRegular)
 open CycleQ2InjectiveCech (Sections)
@@ -41,16 +37,6 @@ def graphOn (a b : CycleQ2LiteralProjectiveIntersections.Vertex) (W : S.Opens)
     (ha : W ≤ cover a) (hb : W ≤ cover b) : Sections (residueComplex t).X₃ W :=
   app (curveResidue t reg) W (edgeValue (curveForms t) (vertexOpen t) (numeratorCochain t V hV ht)
     a b ((curveToSurface t) ⁻¹ᵁ W) (curveSub t ha) (curveSub t hb))
-
-def refinedValue {L M N : Type} [SemilatticeInf L] (A : M → L) (B : N → L)
-    {F : L → Type} (g : ∀ a b W, W ≤ B a → W ≤ B b → F W) (i j : M × N) (W : L)
-    (hi : W ≤ A i.1 ⊓ B i.2) (hj : W ≤ A j.1 ⊓ B j.2) : F W :=
-  g i.2 j.2 W (hi.trans inf_le_right) (hj.trans inf_le_right)
-
-def pivotGraph (a b : VertexIndex) (W : S.Opens) (ha : W ≤ pivotCover a) (hb : W ≤ pivotCover b) :
-    Sections (residueComplex t).X₃ W := graphOn t reg ht V hV a.1 b.1 W (ha.trans inf_le_left) (hb.trans inf_le_left)
-
-abbrev closedAtlas (i : Fin N) := signedInclusion ⁻¹ᵁ markedAtlas i
 
 /-- Adjunction of the computed native graph numerator on the common cover. -/
 def graphResidue (i j : Index) (W : S.Opens) (hi : W ≤ closedOpen i) (hj : W ≤ closedOpen j) :

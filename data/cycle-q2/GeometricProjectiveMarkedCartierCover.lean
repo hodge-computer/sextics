@@ -1,5 +1,5 @@
 import Proposal.GeometricProjectiveCartierSheaf
-import Proposal.GeometricMarkedGermComparison
+import Proposal.GeometricMarkedNativeColumn
 
 /-! Coverage of the marked Cartier and gradient atlas on the entire projective
 first-order surface. Prepared for fqlx with OpenAI ChatGPT assistance. -/
@@ -36,18 +36,24 @@ private theorem factor : toMarked ≫ markedToProjective = firstOrderSurfaceToSu
   simp only [toMarked, markedToProjective, Category.assoc, Iso.hom_inv_id_assoc,
     fixed, pullback.lift_snd_assoc, toUniversal, Iso.hom_inv_id, Category.comp_id]
 
+private theorem cover_through {X Y Z P : Scheme} (r : X ⟶ Y) (a : Y ⟶ P) (g : X ⟶ Z) (m : Z ⟶ P)
+    (h : g ≫ m = r ≫ a) {I K L : Type} (A : I → Y.Opens) (U : K → P.Opens) (B : L → Z.Opens)
+    (hA : iSup A = ⨆ k, a ⁻¹ᵁ U k) (hB : iSup B = ⊤) (ρ : L → K) (hm : ∀ v, m ⁻¹ᵁ U (ρ v) = B v) :
+    (⨆ i, r ⁻¹ᵁ A i) = ⊤ := by
+  rw [← Scheme.Hom.preimage_iSup, hA, Scheme.Hom.preimage_iSup]
+  apply top_unique
+  rw [← g.iSup_preimage_eq_top hB]
+  refine iSup_le fun v => ?_
+  have e : g ⁻¹ᵁ B v = r ⁻¹ᵁ (a ⁻¹ᵁ U (ρ v)) :=
+    (congrArg (fun W => g ⁻¹ᵁ W) (hm v).symm).trans (congrArg (fun f : X ⟶ P => f ⁻¹ᵁ U (ρ v)) h)
+  exact e.le.trans (le_iSup (fun k => r ⁻¹ᵁ (a ⁻¹ᵁ U k)) (ρ v))
+
 /-- Every point of the marked scheme lies in a product chart, including the
 nilpotent thickening along the time direction. -/
-theorem markedAtlas_cover : iSup markedAtlas = ⊤ := by
-  change (⨆ i, firstOrderSurfaceToSurface ⁻¹ᵁ atlas i) = ⊤
-  rw [← Scheme.Hom.preimage_iSup, atlas_union, Scheme.Hom.preimage_iSup]
-  have h := toMarked.iSup_preimage_eq_top CycleQ2MarkedGradientCover.cover
-  apply top_unique
-  rw [← h]
-  apply iSup_le
-  intro v
-  rw [← markedIndex_patch, ← Scheme.Hom.comp_preimage, factor, Scheme.Hom.comp_preimage]
-  exact le_iSup (fun j => firstOrderSurfaceToSurface ⁻¹ᵁ ambient ⁻¹ᵁ CycleQ2RelativeColumn.patch φ j) (markedIndex v)
+theorem markedAtlas_cover : iSup markedAtlas = ⊤ :=
+  cover_through firstOrderSurfaceToSurface ambient toMarked markedToProjective factor
+    atlas (CycleQ2RelativeColumn.patch φ) CycleQ2MarkedGradientCover.patch atlas_union
+    CycleQ2MarkedGradientCover.cover markedIndex markedIndex_patch
 
 open CycleQ2ProjectiveCartierSheaf
 
