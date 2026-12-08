@@ -41,25 +41,19 @@ attribute [local instance] CycleQ2LiteralAbelJacobiEvaluationChart.curveSectionM
 
 variable (t : Fin 3 → ℂ) (i : Fin 4) (v : Derivation ℂ (B t i) (A t i))
 
-private abbrev termOn (W : (firstOrderCurve t).Opens) (hW : W ≤ firstOrderCurveCoordinateOpen t i)
-    (x y : Γ(firstOrderCurve t,W)) :=
-  @SMul.smul _ _ (curveSectionModule t W).toSMul (onOpen t i v W hW x)
-    ((universalDifferential (CycleQ2LiteralMovingResidueAdjunction.AffineFrame.Curve t).sheaf (curveCoefficient t)).d
-      (X := op ((seedCurveToFirstOrderCurve t) ⁻¹ᵁ W)) ((seedCurveToFirstOrderCurve t).app W y))
+private abbrev alternatingContraction (W : (firstOrderCurve t).Opens)
+    (hW : W ≤ firstOrderCurveCoordinateOpen t i) (a : Fin 2 → Γ(firstOrderCurve t,W)) :=
+  recoverSeedAlternating t i v W hW (exactWedge _ (germCoefficient t) W a)
+    (onOpen t i v W hW (a 0)) (onOpen t i v W hW (a 1))
+    ((seedCurveToFirstOrderCurve t).app W (a 0)) ((seedCurveToFirstOrderCurve t).app W (a 1))
+    (seedChart_app_onOpen t i v W hW (a 0)) (seedChart_app_onOpen t i v W hW (a 1))
+    (rawEvaluation_exact t i v W a)
 
+/-- The chart evaluation on an exact wedge is the alternating contraction of
+the two pulled-back functions with the actual time velocity on this open. -/
 theorem evaluation_exact (W : (firstOrderCurve t).Opens) (hW : W ≤ firstOrderCurveCoordinateOpen t i)
-    (a : Fin 2 → Γ(firstOrderCurve t,W)) :
-    (evaluationOn t i v).val.app (op (Over.mk (homOfLE hW))) (exactWedge _ (germCoefficient t) W a) =
-      termOn t i v W hW (a 0) (a 1) - termOn t i v W hW (a 1) (a 0) := by
-  apply toSeedCoordinates_injective t i W hW
-  refine (evaluationOn_coordinates t i v W hW _).trans ((rawEvaluation_exact t i v W a).trans ?_)
-  have term (x y : Γ(firstOrderCurve t,W)) :=
-    (toSeedCoordinates_smul t i W (onOpen t i v W hW x)
-      ((universalDifferential _ (curveCoefficient t)).d ((seedCurveToFirstOrderCurve t).app W y))).trans
-      (congrArg₂ (@SMul.smul _ _ (affineImageSectionModule t i W).toSMul) (seedChart_app_onOpen t i v W hW x)
-        (toSeedCoordinates_D t i W ((seedCurveToFirstOrderCurve t).app W y)))
-  exact ((map_sub ((toSeedCoordinates t i).val.app (op W)).hom _ _).trans
-    (congrArg₂ (· - ·) (term (a 0) (a 1)) (term (a 1) (a 0)))).symm
+    (a : Fin 2 → Γ(firstOrderCurve t,W)) : type_of% (alternatingContraction t i v W hW a) :=
+  alternatingContraction t i v W hW a
 
 end CycleQ2LiteralAbelJacobiEvaluationFormula
 end

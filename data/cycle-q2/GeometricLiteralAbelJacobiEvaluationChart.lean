@@ -133,6 +133,44 @@ private theorem coord_D (W : X.Opens) (a : Γ(Y, r ⁻¹ᵁ W)) :
   rw [coord_differentialMap]
   exact schemeDifferentialMap_D k cD cY hc (r ⁻¹ᵁ W) a
 
+/-- A coefficient times a differential in the ordinary one-form sheaf. -/
+def timesDifferential {S : Scheme.{0}} (c : ℂ →+* Γ(S,⊤)) (U : S.Opens)
+    (u x : Γ(S,U)) : (differentialSheaf S.sheaf c).val.obj (op U) :=
+  @SMul.smul _ _ (nativeSectionModule S (differentialSheaf S.sheaf c) U).toSMul
+    u ((universalDifferential S.sheaf c).d (X := op U) x)
+
+private theorem coordTimes (W : X.Opens) (v x : Γ(Y,r ⁻¹ᵁ W)) :
+    (coordinates r k (differentialSheaf Y.sheaf cY) (differentialSheaf D.sheaf cD)
+      (openDifferentialIso k cD cY hc)).val.app (op W) (timesDifferential cY (r ⁻¹ᵁ W) v x) =
+      timesDifferential cD (k ⁻¹ᵁ r ⁻¹ᵁ W) (k.app _ v) (k.app _ x) := by
+  let e := openDifferentialIso k cD cY hc
+  exact (coord_smul r k (differentialSheaf Y.sheaf cY) (differentialSheaf D.sheaf cD) e W v
+    ((universalDifferential Y.sheaf cY).d (X := op (r ⁻¹ᵁ W)) x)).trans
+    (congrArg (@SMul.smul _ _ (nativeSectionModule D (differentialSheaf D.sheaf cD) (k ⁻¹ᵁ r ⁻¹ᵁ W)).toSMul
+      (k.app _ v)) (coord_D r k cD cY hc W x))
+
+/-- Recover an alternating contraction in the intrinsic one-form sheaf from
+its two affine coefficients on any subopen of an open immersion. -/
+private theorem recoverAlternating (M : X.Modules)
+    (f : M ⟶ (image r k).obj (differentialSheaf D.sheaf cD))
+    (V : X.Opens) (hV : r ⁻¹ᵁ V ≤ k.opensRange) (W : X.Opens) (hW : W ≤ V) (ω : M.val.obj (op W))
+    (v w p q : Γ(Y,r ⁻¹ᵁ W)) {a b : Γ(D,k ⁻¹ᵁ r ⁻¹ᵁ W)} (ha : k.app _ v = a) (hb : k.app _ w = b)
+    (computed : f.val.app (op W) ω = timesDifferential cD _ a (k.app _ q) - timesDifferential cD _ b (k.app _ p)) :
+    (localMap r k (differentialSheaf Y.sheaf cY) M (toTarget r k _ _ (openDifferentialIso k cD cY hc) M f)
+      V hV).val.app (op (Over.mk (homOfLE hW))) ω =
+        timesDifferential cY _ v q - timesDifferential cY _ w p := by
+  let e := openDifferentialIso k cD cY hc
+  let N := differentialSheaf Y.sheaf cY
+  let F := differentialSheaf D.sheaf cD
+  let C := (coordinates r k N F e).val.app (op W)
+  have hv := (coordTimes r k cD cY hc W v q).trans
+    (congrArg (fun z => timesDifferential cD _ z (k.app _ q)) ha)
+  have hw := (coordTimes r k cD cY hc W w p).trans
+    (congrArg (fun z => timesDifferential cD _ z (k.app _ p)) hb)
+  exact coord_injective r k N F e V hV W hW
+    ((coord_localMap r k N F e M f V hV W hW ω).trans (computed.trans
+      ((map_sub C.hom _ _).trans (congrArg₂ (· - ·) hv hw)).symm))
+
 end Sections
 
 variable (t : Fin 3 → ℂ) (i : Fin 4)
@@ -207,6 +245,11 @@ abbrev evaluationOn_coordinates (v : Derivation ℂ (B t i) (A t i)) :=
   coord_localMap (seedCurveToFirstOrderCurve t) (seedChart t i) (curveDifferentials t)
     (affineDifferentialSheaf (A t i)) (seedChartDifferentials t i) (germTwoForms t)
     (rawEvaluation t i v) (firstOrderCurveCoordinateOpen t i) (seedWithin t i)
+
+abbrev recoverSeedAlternating (v : Derivation ℂ (B t i) (A t i)) :=
+  recoverAlternating (seedCurveToFirstOrderCurve t) (seedChart t i) (affineCoefficient (A t i))
+    (curveCoefficient t) (seedChart_coefficient t i) (germTwoForms t) (rawEvaluation t i v)
+    (firstOrderCurveCoordinateOpen t i) (seedWithin t i)
 
 end CycleQ2LiteralAbelJacobiEvaluationChart
 end
