@@ -47,18 +47,8 @@ variable (t : Fin 3 → ℂ) (ht : AlgebraicIndependent ℚ t) (i : Fin 4)
 abbrev seedFormsMap := schemeDifferentialMap (seedChart t i) (affineCoefficient (A t i))
   (curveCoefficient t) (seedChart_coefficient t i)
 
-theorem local_coordinates (v : Derivation ℂ (B t i) (A t i))
-    (O : (firstOrderCurve t).Opens) (hi : O ≤ firstOrderCurveCoordinateOpen t i)
-    (x : (germTwoForms t).val.obj (op O)) :
-    (seedFormsMap t i).val.app (op ((seedCurveToFirstOrderCurve t) ⁻¹ᵁ O))
-      ((evaluationOn t i v).val.app (op (Over.mk (homOfLE hi))) x) =
-      (rawEvaluation t i v).val.app (op O) x := by
-  have h := evaluationOn_coordinates t i v O hi x
-  have e : toSeedCoordinates t i = (Scheme.Modules.pushforward (seedCurveToFirstOrderCurve t)).map (seedFormsMap t i) :=
-    toSeedCoordinates_differentialMap t i
-  change (toSeedCoordinates t i).val.app (op O) _ = _ at h
-  rw [e] at h
-  exact h
+abbrev local_coordinates (v : Derivation ℂ (B t i) (A t i)) :=
+  evaluationOn_differential t i v
 
 variable (V : parameterScheme.Opens) (hV : seedBasePoint ∈ V) (U : (family V t).Opens)
   (O : (firstOrderCurve t).Opens) (hO : O ≤ (germToTime t V hV) ⁻¹ᵁ U)
@@ -92,32 +82,20 @@ private theorem thick_restrict (v : Derivation ℂ (B t i) (A t i))
   refine (congrArg (onSubopen p (withinAffine t i O W hW)) he).trans ?_
   exact onSubopen_trans p (withinAffine t i O W hW) ((mapToChart t i).preimage_mono hB) _
 
-/-- Evaluate in the original weight-one chart and further restrict on the central curve. -/
-theorem localEvaluation_coordinates (v : Derivation ℂ (B t i) (A t i))
-    (x : (familyTwoForms V t).val.obj (op U)) :
-    (seedFormsMap t i).val.app (op W)
-      (onSubopen (curveDifferentials t) hW
-        ((evaluationOn t i v).val.app (op (Over.mk (homOfLE hi)))
-          (onSubopen (germTwoForms t) hO ((toGerm t V hV).val.app (op U) x)))) =
-    onSubopen (X := Spec (CommRingCat.of (A t i))) (affineDifferentialSheaf (A t i)) (withinTimeAffine t i V hV U O hO W hW)
-      ((evaluation v).val.app (op ((thickChart V t hV i) ⁻¹ᵁ U))
-        ((toThickTwoForms V t hV i).val.app (op U) x)) := by
-  let z := (toGerm t V hV).val.app (op U) x
-  let y := onSubopen (germTwoForms t) hO z
+private abbrev raw_restrict (v : Derivation ℂ (B t i) (A t i)) (y : (germTwoForms t).val.obj (op O)) :=
   let p : (Spec (CommRingCat.of (A t i))).Modules := affineDifferentialSheaf (A t i)
   let hA := (seedChart t i).preimage_mono hW
-  calc
-    _ = onSubopen p hA ((seedFormsMap t i).val.app _
-        ((evaluationOn t i v).val.app (op (Over.mk (homOfLE hi))) y)) :=
-      PresheafOfModules.naturality_apply (seedFormsMap t i).val (homOfLE hW).op _
-    _ = onSubopen p hA ((rawEvaluation t i v).val.app (op O) y) :=
-      congrArg (onSubopen p hA) (local_coordinates t i v O hi y)
-    _ = onSubopen p (withinAffine t i O W hW)
-        ((evaluation v).val.app (op ((firstOrderChartToCurve t i) ⁻¹ᵁ O))
-          ((germToChart t i).val.app (op O) y)) := by
-      rw [rawEvaluation_apply]
-      exact onSubopen_congr (seedChart_to_germ t i).symm p O _ _ hA _
-    _ = _ := thick_restrict t i V hV U O hO W hW v x
+  (congrArg (onSubopen p hA) (rawEvaluation_apply t i v O y)).trans
+    (onSubopen_congr (seedChart_to_germ t i).symm p O _ (withinAffine t i O W hW) hA _)
+
+private abbrev coordinates_on_chart (v : Derivation ℂ (B t i) (A t i)) (y : (germTwoForms t).val.obj (op O)) :=
+  (evaluationOn_differential_restrict t i v O hi W hW y).trans (raw_restrict t i O W hW v y)
+
+/-- Evaluate in the original weight-one chart and further restrict on the central curve. -/
+abbrev localEvaluation_coordinates (v : Derivation ℂ (B t i) (A t i))
+    (x : (familyTwoForms V t).val.obj (op U)) :=
+  (coordinates_on_chart t i O hi W hW v (onSubopen (germTwoForms t) hO ((toGerm t V hV).val.app (op U) x))).trans
+    (thick_restrict t i V hV U O hO W hW v x)
 
 end CycleQ2LiteralAbelJacobiQTimeChart
 end

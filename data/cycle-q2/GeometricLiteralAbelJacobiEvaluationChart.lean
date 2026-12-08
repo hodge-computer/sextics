@@ -125,6 +125,29 @@ private theorem coord_differentialMap :
       (differentialSheaf D.sheaf cD) (openDifferentialIso k cD cY hc).hom).symm.trans
       (openDifferentialIso_adjunct k cD cY hc))
 
+private theorem localMap_differential (M : X.Modules)
+    (f : M ⟶ (image r k).obj (differentialSheaf D.sheaf cD))
+    (U : X.Opens) (hU : r ⁻¹ᵁ U ≤ k.opensRange) (W : X.Opens) (hW : W ≤ U) (x : M.val.obj (op W)) :
+    (schemeDifferentialMap k cD cY hc).val.app (op (r ⁻¹ᵁ W))
+      ((localMap r k (differentialSheaf Y.sheaf cY) M (toTarget r k _ _ (openDifferentialIso k cD cY hc) M f)
+        U hU).val.app (op (Over.mk (homOfLE hW))) x) = f.val.app (op W) x := by
+  have h := coord_localMap r k _ _ (openDifferentialIso k cD cY hc) M f U hU W hW x
+  rw [coord_differentialMap] at h
+  exact h
+
+private theorem localMap_differential_restrict (M : X.Modules)
+    (f : M ⟶ (image r k).obj (differentialSheaf D.sheaf cD))
+    (U : X.Opens) (hU : r ⁻¹ᵁ U ≤ k.opensRange) (W : X.Opens) (hW : W ≤ U)
+    (Z : Y.Opens) (hz : Z ≤ r ⁻¹ᵁ W) (x : M.val.obj (op W)) :
+    (schemeDifferentialMap k cD cY hc).val.app (op Z)
+      ((differentialSheaf Y.sheaf cY).val.map (homOfLE hz).op
+        ((localMap r k (differentialSheaf Y.sheaf cY) M (toTarget r k _ _ (openDifferentialIso k cD cY hc) M f)
+          U hU).val.app (op (Over.mk (homOfLE hW))) x)) =
+      (differentialSheaf D.sheaf cD).val.map (homOfLE (k.preimage_mono hz)).op (f.val.app (op W) x) :=
+  (PresheafOfModules.naturality_apply (schemeDifferentialMap k cD cY hc).val (homOfLE hz).op _).trans
+    (congrArg ((differentialSheaf D.sheaf cD).val.map (homOfLE (k.preimage_mono hz)).op)
+      (localMap_differential r k cD cY hc M f U hU W hW x))
+
 private theorem coord_D (W : X.Opens) (a : Γ(Y, r ⁻¹ᵁ W)) :
     (coordinates r k (differentialSheaf Y.sheaf cY) (differentialSheaf D.sheaf cD)
       (openDifferentialIso k cD cY hc)).val.app (op W)
@@ -244,6 +267,17 @@ abbrev toSeedCoordinates_injective := coord_injective (seedCurveToFirstOrderCurv
 abbrev evaluationOn_coordinates (v : Derivation ℂ (B t i) (A t i)) :=
   coord_localMap (seedCurveToFirstOrderCurve t) (seedChart t i) (curveDifferentials t)
     (affineDifferentialSheaf (A t i)) (seedChartDifferentials t i) (germTwoForms t)
+    (rawEvaluation t i v) (firstOrderCurveCoordinateOpen t i) (seedWithin t i)
+
+/-- The affine differential map applied to the locally descended time coefficient. -/
+abbrev evaluationOn_differential (v : Derivation ℂ (B t i) (A t i)) :=
+  localMap_differential (seedCurveToFirstOrderCurve t) (seedChart t i)
+    (affineCoefficient (A t i)) (curveCoefficient t) (seedChart_coefficient t i) (germTwoForms t)
+    (rawEvaluation t i v) (firstOrderCurveCoordinateOpen t i) (seedWithin t i)
+
+abbrev evaluationOn_differential_restrict (v : Derivation ℂ (B t i) (A t i)) :=
+  localMap_differential_restrict (seedCurveToFirstOrderCurve t) (seedChart t i)
+    (affineCoefficient (A t i)) (curveCoefficient t) (seedChart_coefficient t i) (germTwoForms t)
     (rawEvaluation t i v) (firstOrderCurveCoordinateOpen t i) (seedWithin t i)
 
 abbrev recoverSeedAlternating (v : Derivation ℂ (B t i) (A t i)) :=
