@@ -99,7 +99,78 @@ theorem poleOn_boundary :
   exact (congrArg (fun z => poleOn α hO h t reg j 1 2 - poleOn α hO h t reg j 0 2 + z) e).trans
     (terminal_boundary α hO h t reg j)
 
+/-- The three actual pole residues satisfy the cocycle identity on this
+affine triple in the original quotient sheaf. -/
+theorem poleOn_residue_closed :
+    app (residueComplex t).g _ (poleOn α hO h t reg j 1 2) -
+      app (residueComplex t).g _ (poleOn α hO h t reg j 0 2) +
+      app (residueComplex t).g _ (poleOn α hO h t reg j 0 1) = 0 := by
+  rw [← map_sub, ← map_add, poleOn_boundary, app_comp, (residueComplex t).zero, app_zero]
+
+/-- If the moving chart repeats, the actual divided pole vanishes even when
+the vertices carry different native charts on the common refinement. -/
+theorem poleOn_same_chart (a k : Fin 3) (he : α a = α k) :
+    poleOn α hO h t reg j a k = 0 := by
+  have hz (i l : Fin N) (e : i = l) {U : T.Opens} (hi : U ≤ atlas i) (hl : U ≤ atlas l) :
+      CycleQ2ProjectiveColumnFaces.pole t i l hi hl = 0 := by
+    subst l
+    unfold CycleQ2ProjectiveColumnFaces.pole
+    rw [CycleQ2CartierCechCup.edge_diagonal base atlas column column_closed, map_zero]
+  unfold poleOn canonicalNumerator affineNumerator contractedNumerator
+  rw [hz _ _ he, map_zero, map_zero, map_zero, map_zero]
+
+open TopologicalSpace CycleQ2GeometricSheafLocalIso CycleQ2InjectiveCech CycleQ2FiniteInjectiveCech
+  CycleQ2LiteralMovingDivisorChern CycleQ2IncidenceEtaleParameter CycleQ2IncidenceSeedFiberCover
+
+/-- A nonzero residue section survives on the closed inverse image of an
+affine open of the thickening inside the prescribed projective overlap. -/
+private theorem affine_witness {X Y : Scheme.{0}} (f : X ⟶ Y) (hf : IsHomeomorph f)
+    (F : AbSheaf X) {U : X.Opens} {P : Y.Opens} (hu : U ≤ f ⁻¹ᵁ P)
+    (s : Sections F U) (hn : s ≠ 0) :
+    ∃ (O : Y.Opens) (_ : IsAffineOpen O) (_ : O ≤ P) (h : f ⁻¹ᵁ O ≤ U), res F h s ≠ 0 := by
+  classical
+  by_contra hall
+  apply hn
+  apply TopCat.Presheaf.IsSheaf.section_ext F.property
+  intro x hx
+  let imageU : Y.Opens := ⟨f '' (U : Set X), hf.isOpenMap _ U.isOpen⟩
+  have hxP : f x ∈ imageU ⊓ P := ⟨⟨x,hx,rfl⟩,hu hx⟩
+  obtain ⟨O,hO,hxO,ho⟩ := Opens.isBasis_iff_nbhd.mp Y.isBasis_affineOpens hxP
+  have pre : f ⁻¹ᵁ imageU = U := Opens.ext (Set.preimage_image_eq _ hf.bijective.injective)
+  have hOU : f ⁻¹ᵁ O ≤ U := pre ▸ f.preimage_mono (ho.trans inf_le_left)
+  refine ⟨_,hOU,hxO,?_⟩
+  change res F hOU s = res F hOU 0
+  rw [map_zero]
+  by_contra hne
+  exact hall ⟨O,hO,ho.trans inf_le_right,hOU,hne⟩
+
+/-- The two residues actually disagree in the same quotient sheaf on a
+framed affine overlap of the thickening, for a repeated moving chart. -/
+theorem exists_affine_residue_mismatch (ht : AlgebraicIndependent ℚ t) (V : parameterScheme.Opens)
+    (hV : seedBasePoint ∈ V) :
+    ∃ (i k : Index) (_ : i.1 = k.1) (O : firstOrderSurface.Opens) (hO : IsAffineOpen O)
+      (h : O ≤ overlap (fun _ => i.1)) (hi : signedInclusion ⁻¹ᵁ O ≤ closedOpen i)
+      (hk : signedInclusion ⁻¹ᵁ O ≤ closedOpen k),
+      app (residueComplex t).g _ (poleOn (fun _ => i.1) hO h t reg (frameAt k.2 _ (hk.trans inf_le_right)) 0 1) ≠
+        graphResidue t reg ht V hV i k _ hi hk := by
+  obtain ⟨i,k,U,hi,hk,he,hg⟩ := same_moving_chart_nonzero t reg ht V hV
+  let β : Fin 3 → Fin N := fun _ => i.1
+  have hb : U ≤ signedInclusion ⁻¹ᵁ overlap β :=
+    fun x hx => (mem_opensInter markedAtlas β _).mpr (fun _ => (hi hx).1)
+  obtain ⟨O,hO,h,hU,hn⟩ := affine_witness signedInclusion signed_homeomorph (residueComplex t).X₃ hb _ hg
+  refine ⟨i,k,he,O,hO,h,hU.trans hi,hU.trans hk,?_⟩
+  rw [poleOn_same_chart β hO h t reg (frameAt k.2 _ ((hU.trans hk).trans inf_le_right)) 0 1 rfl, map_zero]
+  apply Ne.symm
+  refine fun hz => hn ?_
+  rw [← signedPole_graphResidue t reg ht V hV] at hz ⊢
+  rw [← app_res]
+  unfold edgeValue at hz ⊢
+  simpa only [res_comp] using hz
+
 end CycleQ2CartierMovingPoles
 end
 #print axioms CycleQ2CartierMovingPoles.terminal_boundary
 #print axioms CycleQ2CartierMovingPoles.poleOn_boundary
+#print axioms CycleQ2CartierMovingPoles.poleOn_residue_closed
+#print axioms CycleQ2CartierMovingPoles.poleOn_same_chart
+#print axioms CycleQ2CartierMovingPoles.exists_affine_residue_mismatch
