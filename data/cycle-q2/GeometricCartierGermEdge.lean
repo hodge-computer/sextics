@@ -6,7 +6,7 @@ time contraction. Prepared for fqlx with OpenAI ChatGPT assistance. -/
 set_option autoImplicit false
 noncomputable section
 namespace CycleQ2CartierGermEdge
-open CategoryTheory AlgebraicGeometry HodgeComputer.CechDeRham
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry HodgeComputer.CechDeRham
 open CycleQ2IncidenceEtaleParameter CycleQ2IncidenceSeedFiberCover
 open CycleQ2FirstOrderCurve CycleQ2FirstOrderSurface
 open CycleQ2ProjectiveColumnFaces (ambient N grad atlas column base)
@@ -23,11 +23,18 @@ variable (t : Fin 3 → ℂ) (V : parameterScheme.Opens) (hV : seedBasePoint ∈
 projection on the entire first-order curve. -/
 theorem firstOrder_projection :
     firstOrderCurveToSurface t ≫ firstOrderSurfaceToSurface ≫ ambient = markedProjection V t hV := by
-  rw [markedProjection, CycleQ2RelativeColumn.markedToMoving_projection,
-    CycleQ2LiteralIncidenceCylinderMap.toFixedThreefold_original_assoc,
-    CycleQ2LiteralIncidenceTimeFamily.firstOrderIso_toOriginal_assoc]
-  simp only [CycleQ2LiteralIncidenceCylinderMap.originalToAmbient, Category.assoc,
-    firstOrderCurveToSurface_original_assoc, ambient]
+  refine Eq.trans ?_ (CycleQ2RelativeColumn.markedToMoving_projection V t hV).symm
+  symm
+  let τ := (CycleQ2LiteralIncidenceTimeFamily.firstOrderIso t).hom
+  let π := pullback.snd CycleQ2LiteralIncidenceTimeCurve.timeTangent (CycleQ2LiteralIncidenceTimeFamily.toCurve t)
+  let n := (CycleQ2GeometricHodgeThreefoldIncidence.nativeIso CycleQ2LiteralIncidenceCylinderMap.universalPoint).inv
+  refine (congrArg (fun z => τ ≫ π ≫ z)
+    (CycleQ2LiteralIncidenceCylinderMap.toFixedThreefold_original_assoc t n)).trans ?_
+  refine (CycleQ2LiteralIncidenceTimeFamily.firstOrderIso_toOriginal_assoc t
+    (CycleQ2LiteralIncidenceCylinderMap.originalToAmbient t ≫ n)).trans ?_
+  dsimp only [CycleQ2LiteralIncidenceCylinderMap.originalToAmbient, ambient, n]
+  simp only [Category.assoc]
+  exact firstOrderCurveToSurface_original_assoc t _
 
 theorem over_germ : firstOrderCurveToSurface t ≫ markedBase = germStructure t := (Category.assoc _ _ _).symm
 
