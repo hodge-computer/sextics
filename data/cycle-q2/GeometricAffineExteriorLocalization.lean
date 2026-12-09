@@ -1,3 +1,4 @@
+import Proposal.GenericProjectiveExteriorBaseChange
 import Proposal.GeometricMonicGenericSupport
 
 /-! Exterior powers of finite projective modules commute with scalar extension. On smooth affine schemes this gives normalized localization of relative forms on principal opens, including their restriction maps.
@@ -6,121 +7,7 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md. -/
 
 noncomputable section
 
-namespace CycleQ2ProjectiveExteriorBaseChange
-open Module TensorProduct
-open scoped TensorProduct
-open CycleQ2GeometricExteriorSheaf (exteriorMap exteriorMap_wedge)
-open CycleQ2ProductExteriorComponents (extEquiv)
-variable {R S M N P : Type} [CommRing R] [CommRing S] [Algebra R S]
-  [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
-  [AddCommGroup P] [Module R P]
-
-/-- Under a scalar extension, the ordinary R-linear map can be viewed as
-semilinear for the algebra map. -/
-def semi {L : Type} [AddCommGroup L] [Module R L] [Module S L] [IsScalarTower R S L]
-    (f : M →ₗ[R] L) : M →ₛₗ[algebraMap R S] L where
-  __ := f.toAddHom
-  map_smul' c x := (f.map_smul c x).trans (IsScalarTower.algebraMap_smul S c (f x)).symm
-
-/-- The alternating-power map before tensoring the source. -/
-def raw (n : ℕ) {L : Type} [AddCommGroup L] [Module R L] [Module S L] [IsScalarTower R S L]
-    (f : M →ₗ[R] L) : (⋀[R]^n M) →ₗ[R] (⋀[S]^n L) where
-  __ := (exteriorMap (algebraMap R S) (semi (S := S) f) n).toAddMonoidHom
-  map_smul' c x := ((exteriorMap (algebraMap R S) (semi (S := S) f) n).map_smulₛₗ c x).trans
-    (IsScalarTower.algebraMap_smul S c _)
-
-theorem raw_wedge (n : ℕ) {L : Type} [AddCommGroup L] [Module R L] [Module S L] [IsScalarTower R S L]
-    (f : M →ₗ[R] L) (v : Fin n → M) :
-    raw (S := S) n f (exteriorPower.ιMulti R n v) = exteriorPower.ιMulti S n (f ∘ v) :=
-  exteriorMap_wedge (algebraMap R S) (semi (S := S) f) n v
-
-def canonical (n : ℕ) : S ⊗[R] (⋀[R]^n M) →ₗ[S] (⋀[S]^n (S ⊗[R] M)) :=
-  (TensorProduct.isBaseChange R (⋀[R]^n M) S).lift (raw (S := S) n (TensorProduct.mk R S M 1))
-
-theorem canonical_wedge (n : ℕ) (v : Fin n → M) :
-    canonical (S := S) n (1 ⊗ₜ[R] exteriorPower.ιMulti R n v) =
-      exteriorPower.ιMulti S n (fun i => 1 ⊗ₜ[R] v i) := by
-  change (TensorProduct.isBaseChange R _ S).lift _ (TensorProduct.mk R S _ 1 _) = _
-  rw [IsBaseChange.lift_eq,raw_wedge]
-  rfl
-
-private theorem tensor_wedge_ext (n : ℕ) {L : Type} [AddCommGroup L] [Module S L]
-    [Module R L] [IsScalarTower R S L] (f g : S ⊗[R] (⋀[R]^n M) →ₗ[S] L)
-    (h : ∀ v : Fin n → M, f (1 ⊗ₜ[R] exteriorPower.ιMulti R n v) = g (1 ⊗ₜ[R] exteriorPower.ιMulti R n v)) :
-    f = g := by
-  apply (TensorProduct.isBaseChange R (⋀[R]^n M) S).algHom_ext'
-  apply exteriorPower.linearMap_ext
-  exact AlternatingMap.ext h
-
-private abbrev sourceMap (n : ℕ) (f : M →ₗ[R] N) := (exteriorPower.map n f).baseChange S
-private abbrev targetMap (n : ℕ) (f : M →ₗ[R] N) := exteriorPower.map n (f.baseChange S)
-
-theorem canonical_natural (n : ℕ) (f : M →ₗ[R] N) (x : S ⊗[R] (⋀[R]^n M)) :
-    canonical n (sourceMap (S := S) n f x) = targetMap (S := S) n f (canonical n x) := by
-  have h : (canonical n).comp (sourceMap (S := S) n f) =
-      (targetMap (S := S) n f).comp (canonical n) := by
-    apply tensor_wedge_ext
-    intro v
-    simp only [LinearMap.comp_apply,sourceMap,targetMap,LinearMap.baseChange_tmul,
-      exteriorPower.map_apply_ιMulti,canonical_wedge]
-    rfl
-  exact LinearMap.congr_fun h x
-
-private theorem free_bijective (n : ℕ) {m : ℕ} (b : Basis (Fin m) R M) :
-    Function.Bijective (canonical (R := R) (M := M) (S := S) n) := by
-  have h : canonical (R := R) (S := S) n = (CycleQ2ExteriorBaseChange.comparison (S := S) b n).toLinearMap :=
-    tensor_wedge_ext n _ _ (fun v => (canonical_wedge n v).trans (CycleQ2ExteriorBaseChange.comparison_wedge b n v).symm)
-  rw [h]
-  exact LinearEquiv.bijective _
-
-theorem bijective (n : ℕ) [Module.Finite R M] [Module.Projective R M] :
-    Function.Bijective (canonical (R := R) (M := M) (S := S) n) := by
-  obtain ⟨m,p,hp⟩ := Module.Finite.exists_fin' R M
-  obtain ⟨i,hi⟩ := Module.projective_lifting_property p (LinearMap.id (R := R) (M := M)) hp
-  have hF := free_bijective (S := S) n (Pi.basisFun R (Fin m))
-  have hD : (sourceMap (S := S) n p).comp (sourceMap n i) = LinearMap.id := by
-    rw [sourceMap,sourceMap,← LinearMap.baseChange_comp,← exteriorPower.map_comp,hi,exteriorPower.map_id,LinearMap.baseChange_id]
-  have hE : (targetMap (S := S) n p).comp (targetMap n i) = LinearMap.id := by
-    rw [targetMap,targetMap,← exteriorPower.map_comp,← LinearMap.baseChange_comp,hi,LinearMap.baseChange_id,exteriorPower.map_id]
-  constructor
-  · intro x y h
-    have hx : sourceMap (S := S) n i x = sourceMap n i y := hF.injective
-      ((canonical_natural n i x).trans ((congrArg (targetMap n i) h).trans (canonical_natural n i y).symm))
-    exact (LinearMap.congr_fun hD x).symm.trans ((congrArg (sourceMap n p) hx).trans (LinearMap.congr_fun hD y))
-  · intro y
-    obtain ⟨x,hx⟩ := hF.surjective (targetMap n i y)
-    exact ⟨sourceMap n p x,(canonical_natural n p x).trans
-      ((congrArg (targetMap n p) hx).trans (LinearMap.congr_fun hE y))⟩
-
-theorem isBaseChange (n : ℕ) [Module.Finite R M] [Module.Projective R M]
-    {L : Type} [AddCommGroup L] [Module R L] [Module S L] [IsScalarTower R S L]
-    {f : M →ₗ[R] L} (h : IsBaseChange S f) : IsBaseChange S (raw (S := S) n f) := by
-  let e := (LinearEquiv.ofBijective (canonical (R := R) (M := M) (S := S) n) (bijective n)).trans
-    (extEquiv n h.equiv)
-  apply IsBaseChange.of_equiv e
-  intro w
-  have m : ((e.toLinearMap.restrictScalars R).comp (TensorProduct.mk R S _ 1)) = raw (S := S) n f := by
-    apply exteriorPower.linearMap_ext
-    apply AlternatingMap.ext
-    intro v
-    change (extEquiv n h.equiv) (canonical n (1 ⊗ₜ[R] exteriorPower.ιMulti R n v)) = _
-    rw [canonical_wedge]
-    change exteriorPower.map n h.equiv.toLinearMap _ = raw (S := S) n f (exteriorPower.ιMulti R n v)
-    rw [exteriorPower.map_apply_ιMulti,raw_wedge]
-    apply congrArg (exteriorPower.ιMulti S n)
-    funext a
-    exact (h.equiv_tmul 1 (v a)).trans (one_smul _ _)
-  exact LinearMap.congr_fun m w
-
-theorem projective (n : ℕ) [Module.Finite R M] [Module.Projective R M] :
-    Module.Projective R (⋀[R]^n M) := by
-  obtain ⟨m,p,hp⟩ := Module.Finite.exists_fin' R M
-  obtain ⟨i,hi⟩ := Module.projective_lifting_property p (LinearMap.id (R := R) (M := M)) hp
-  let := Module.Free.of_basis ((Pi.basisFun R (Fin m)).exteriorPower n)
-  apply Module.Projective.of_split (exteriorPower.map n i) (exteriorPower.map n p)
-  rw [← exteriorPower.map_comp,hi,exteriorPower.map_id]
-
-end CycleQ2ProjectiveExteriorBaseChange
+/- Declarations moved unchanged to Proposal.GenericProjectiveExteriorBaseChange. -/
 
 namespace CycleQ2ExteriorPrincipal
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite

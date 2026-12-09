@@ -1,3 +1,4 @@
+import Proposal.GenericMonicGradientCertificate
 import Proposal.GeometricThreefoldCoefficientMap
 import Proposal.GeometricLiteralIncidenceTimeFamily
 
@@ -14,8 +15,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2LiteralIncidenceCylinderMap
@@ -27,10 +26,6 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry MvPolynomial
   CycleQ2RelativeConstantCurve CycleQ2LiteralIncidenceTimeCurve CycleQ2LiteralIncidenceTimeFamily
 
 attribute [local instance] CycleQ2IncidenceTimeCurve.timeParameterCommRing
-
-/-- Only the sextic variables enter the universal hypersurface. -/
-def universalPoint : ParameterIndex → CycleQ2IncidenceTimeCurve.SexticRing :=
-  Sum.elim (fun _ => 0) (Sum.elim X (fun _ => 0))
 
 theorem universal_to_incidence :
     map sexticToParameter (pointEquationF universalPoint) = pointEquationF incidencePoint := by

@@ -1,4 +1,4 @@
-import Proposal.GeometricMonicGenericSupport
+import Proposal.GenericFreeOpenCech
 import Mathlib.AlgebraicTopology.AlternatingFaceMapComplex
 import Mathlib.CategoryTheory.Limits.FormalCoproducts.ExtraDegeneracy
 import Mathlib.Algebra.Homology.SingleHomology

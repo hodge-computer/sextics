@@ -1,3 +1,5 @@
+import Proposal.GenericRelativeSectionAlgebra
+import Proposal.GenericOrdinaryExteriorPullback
 import Proposal.GeometricUniversalWeightedClosure
 import Mathlib.LinearAlgebra.ExteriorPower.Basis
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -73,8 +75,6 @@ private def omittedEquiv : Fin 3 ≃ Set.powersetCard (Fin 3) 2 := Equiv.ofBijec
 section Coordinates
 
 variable {L W : Type*} [CommRing L] [CommRing W] [Algebra L W]
-
-abbrev Form (L W : Type*) [CommRing L] [CommRing W] [Algebra L W] (p : ℕ) := ⋀[W]^p Ω[W⁄L]
 
 variable (B : Module.Basis (Fin 3) W Ω[W⁄L]) (D : Fin 3 → Derivation L W W)
 
@@ -649,32 +649,6 @@ theorem differential_two_one (u : Fin 3 → A)
 
 variable {B : Type} [CommRing B] [Algebra K B]
 
-/-- The native ordinary Kähler pullback for any algebra map between charts. -/
-def onePullback (φ : A →ₐ[K] B) : Ω[A⁄K] →ₛₗ[φ.toRingHom] Ω[B⁄K] := by
-  letI : Algebra A B := φ.toRingHom.toAlgebra
-  letI : IsScalarTower K A B := IsScalarTower.of_algHom φ
-  let l := KaehlerDifferential.map K K A B
-  exact
-    { toFun := l
-      map_add' := l.map_add
-      map_smul' := fun a x => (l.map_smul a x).trans (IsScalarTower.algebraMap_smul B a (l x)).symm }
-
-theorem onePullback_d (φ : A →ₐ[K] B) (a : A) :
-    onePullback φ (KaehlerDifferential.D K A a) = KaehlerDifferential.D K B (φ a) := by
-  let : Algebra A B := φ.toRingHom.toAlgebra
-  let : IsScalarTower K A B := IsScalarTower.of_algHom φ
-  exact KaehlerDifferential.map_D K K A B a
-
-def exteriorPullback (φ : A →ₐ[K] B) (p : ℕ) :
-    Form K A p →ₛₗ[φ.toRingHom] Form K B p :=
-  exteriorMap φ.toRingHom (onePullback φ) p
-
-theorem exteriorPullback_d (φ : A →ₐ[K] B) (p : ℕ) (a : Fin p → A) :
-    exteriorPullback φ p (exteriorPower.ιMulti A p (KaehlerDifferential.D K A ∘ a)) =
-      exteriorPower.ιMulti B p (KaehlerDifferential.D K B ∘ (φ ∘ a)) := by
-  rw [exteriorPullback, exteriorMap_wedge]
-  exact congrArg (exteriorPower.ιMulti B p) (funext fun i => onePullback_d φ (a i))
-
 variable (u : Fin 3 → A) (hu : ∀ i, b i = KaehlerDifferential.D K A (u i))
 variable (φ : A →ₐ[K] B) (c : Basis (Fin 3) B Ω[B⁄K])
 variable (v : Fin 3 → B) (hv : ∀ i, c i = KaehlerDifferential.D K B (v i))
@@ -759,11 +733,6 @@ section Schemes
 variable {F : Type} [Field F] {X : Scheme.{0}}
 variable (f : X ⟶ Spec (CommRingCat.of F))
 
-/-- The coefficient algebra on the original sections of an open of a scheme over a field. -/
-def sectionCoefficients (V : X.Opens) : F →+* Γ(X, V) :=
-  ((Scheme.ΓSpecIso (CommRingCat.of F)).inv ≫ f.appLE ⊤ V
-    (by rw [Scheme.Hom.preimage_top]; exact le_top)).hom
-
 /-- Each point of a smooth scheme over a field has an affine neighborhood on
 which exact relative differentials give a basis of the stated dimension. -/
 theorem exists_exact_affine_neighborhood (n : ℕ) [SmoothOfRelativeDimension n f] (x : X) :
@@ -846,21 +815,6 @@ section Schemes
 
 variable {F : Type} [Field F] {X : Scheme.{0}}
 variable (f : X ⟶ Spec (CommRingCat.of F))
-
-/-- Restriction of sections over the given base field. -/
-def restrict {U V : X.Opens} (h : V ≤ U) :
-    letI : Algebra F Γ(X, U) := (sectionCoefficients f U).toAlgebra
-    letI : Algebra F Γ(X, V) := (sectionCoefficients f V).toAlgebra
-    Γ(X, U) →ₐ[F] Γ(X, V) := by
-  letI : Algebra F Γ(X, U) := (sectionCoefficients f U).toAlgebra
-  letI : Algebra F Γ(X, V) := (sectionCoefficients f V).toAlgebra
-  refine { toRingHom := (X.presheaf.map (homOfLE h).op).hom, commutes' := ?_ }
-  intro a
-  change (X.presheaf.map (homOfLE h).op) (sectionCoefficients f U a) = sectionCoefficients f V a
-  unfold sectionCoefficients
-  change (((Scheme.ΓSpecIso _).inv ≫ f.appLE ⊤ U _) ≫ X.presheaf.map (homOfLE h).op) a =
-    ((Scheme.ΓSpecIso _).inv ≫ f.appLE ⊤ V _) a
-  rw [Category.assoc, Scheme.Hom.appLE_map]
 
 theorem restrict_etale {U V : X.Opens} (h : V ≤ U) (hU : IsAffineOpen U) (hV : IsAffineOpen V) :
     (X.presheaf.map (homOfLE h).op).hom.Etale := by
@@ -2089,41 +2043,6 @@ open CycleQ2WeightedCoordinateExterior
 
 variable {K A B C : Type} [CommRing K] [CommRing A] [CommRing B] [CommRing C]
   [Algebra K A] [Algebra K B] [Algebra K C]
-
-theorem onePullback_id (ω : Ω[A⁄K]) :
-    onePullback (AlgHom.id K A) ω = ω := by
-  have h : ω ∈ Submodule.span A (Set.range (KaehlerDifferential.D K A)) := by
-    rw [KaehlerDifferential.span_range_derivation]
-    trivial
-  induction h using Submodule.span_induction with
-  | mem ω h =>
-    obtain ⟨a,rfl⟩ := h
-    exact onePullback_d _ a
-  | zero => exact map_zero _
-  | add a b _ _ ha hb => rw [map_add,ha,hb]
-  | smul a ω _ h => rw [map_smulₛₗ,h]; rfl
-
-theorem onePullback_comp (f : A →ₐ[K] B) (g : B →ₐ[K] C) (ω : Ω[A⁄K]) :
-    onePullback (g.comp f) ω = onePullback g (onePullback f ω) := by
-  have h : ω ∈ Submodule.span A (Set.range (KaehlerDifferential.D K A)) := by
-    rw [KaehlerDifferential.span_range_derivation]
-    trivial
-  induction h using Submodule.span_induction with
-  | mem ω h =>
-    obtain ⟨a,rfl⟩ := h
-    rw [onePullback_d, onePullback_d, onePullback_d]
-    rfl
-  | zero => simp only [map_zero]
-  | add a b _ _ ha hb => simp only [map_add,ha,hb]
-  | smul a ω _ h => rw [map_smulₛₗ,map_smulₛₗ,map_smulₛₗ,h]; rfl
-
-theorem exteriorPullback_id (p : ℕ) (ω : Form K A p) :
-    exteriorPullback (AlgHom.id K A) p ω = ω :=
-  exteriorMap_identity _ _ (fun _ => rfl) onePullback_id p ω
-
-theorem exteriorPullback_comp (f : A →ₐ[K] B) (g : B →ₐ[K] C) (p : ℕ) (ω : Form K A p) :
-    exteriorPullback (g.comp f) p ω = exteriorPullback g p (exteriorPullback f p ω) :=
-  exteriorMap_composition _ _ _ _ _ _ (fun _ => rfl) (onePullback_comp f g) p ω
 
 theorem pullDegree_id : ∀ p, pullDegree (AlgHom.id K A) p = 𝟙 (degree K A p)
   | 0 => rfl
@@ -5435,9 +5354,6 @@ are killed by the alternating product.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 noncomputable section
 
 namespace CycleQ2DoubleGysinOneForms
@@ -5688,9 +5604,6 @@ ordinary one-forms of the literal two-equation subscheme.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 noncomputable section
 
 namespace CycleQ2DoubleGysinCotangent
@@ -5826,9 +5739,6 @@ the logarithmic lift commutes with the two ordinary differentials.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -6386,47 +6296,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 noncomputable section
-
-namespace CycleQ2CotangentLocalizationTower
-
-open Algebra KaehlerDifferential
-open CycleQ2ExactFrameThreeDeRham (onePullback onePullback_d)
-open CycleQ2AffineDeRhamFunctorial (onePullback_comp)
-
-variable {k A B C : Type} [CommRing k] [CommRing A] [CommRing B] [CommRing C]
-  [Algebra k A] [Algebra k B] [Algebra k C]
-  [Algebra A B] [Algebra A C] [Algebra B C]
-  [IsScalarTower k A B] [IsScalarTower k B C] [IsScalarTower k A C] [IsScalarTower A B C]
-
-omit [Algebra k C] [Algebra A C] [Algebra B C]
-  [IsScalarTower k B C] [IsScalarTower k A C] [IsScalarTower A B C] in
-theorem pullback_algebraMap (ω : Ω[A⁄k]) :
-    onePullback (IsScalarTower.toAlgHom k A B) ω = KaehlerDifferential.map k k A B ω := by
-  have h : ω ∈ Submodule.span A (Set.range (D k A)) := by
-    rw [span_range_derivation]
-    trivial
-  induction h using Submodule.span_induction with
-  | mem x hx =>
-    obtain ⟨a,rfl⟩ := hx
-    rw [onePullback_d, KaehlerDifferential.map_D]
-    rfl
-  | zero => simp only [map_zero]
-  | add a b _ _ ha hb => simp only [map_add, ha, hb]
-  | smul a b _ hb =>
-    rw [map_smulₛₗ, hb, map_smul]
-    exact IsScalarTower.algebraMap_smul B a _
-
-theorem map_tower (ω : Ω[A⁄k]) :
-    KaehlerDifferential.map k k B C (KaehlerDifferential.map k k A B ω) =
-      KaehlerDifferential.map k k A C ω := by
-  have h : (IsScalarTower.toAlgHom k B C).comp (IsScalarTower.toAlgHom k A B) =
-      IsScalarTower.toAlgHom k A C :=
-    AlgHom.ext (fun x => (IsScalarTower.algebraMap_apply A B C x).symm)
-  rw [← pullback_algebraMap (A := B) (B := C) (KaehlerDifferential.map k k A B ω),
-    ← pullback_algebraMap (A := A) (B := B) ω, ← onePullback_comp, h,
-    pullback_algebraMap (A := A) (B := C) ω]
-
-end CycleQ2CotangentLocalizationTower
 
 #print axioms CycleQ2CotangentLocalizationTower.map_tower
 

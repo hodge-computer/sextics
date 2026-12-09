@@ -1,3 +1,4 @@
+import Proposal.GenericSexticCoefficientRing
 import Proposal.SeedChartRelationsAndRankTransfer
 import Proposal.FermatJacobianHiggsForms
 
@@ -17,17 +18,11 @@ field extension. This proves the algebraic gradient condition; it does not
 silently invoke a geometric smoothness or cohomology comparison theorem. -/
 
 noncomputable section
-set_option maxHeartbeats 700000
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2GenericSexticGradient
 open MvPolynomial Matrix CycleQ2IncidenceNormalForm CycleQ2IncidenceMonomials
   CycleQ2IncidenceEquations CycleQ2HomogeneousIdealArithmetic
 
-abbrev CoeffRing := MvPolynomial (FullInvariantIndex 6) ℂ
-
-def universalF : Poly CoeffRing := fullInvariantPolynomial 6 X
 def generators : Fin 5 → Poly CoeffRing := fun j => X j * pderiv j universalF
 def degree : Fin 5 → ℕ := fun _ => 6
 def purePower : Fin 5 → ℕ := ![6,6,6,6,3]
@@ -240,11 +235,7 @@ and sextic. No list of maximal minors or geometric openness premise occurs.
 -/
 
 noncomputable section
-set_option maxHeartbeats 300000
-set_option maxRecDepth 20000
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2IncidenceBasepointOpen
 
@@ -514,10 +505,6 @@ this localization, and every relevant prime of its moving (h,F) quotient
 has a nonzero matrix pivot. -/
 
 noncomputable section
-set_option maxHeartbeats 500000
-set_option maxRecDepth 20000
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2IncidenceBasepointChart
 

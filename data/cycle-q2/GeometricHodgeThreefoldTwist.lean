@@ -1,5 +1,5 @@
 import Proposal.GeometricHodgeTwistRatios
-import Proposal.GeometricHodgeAtlasFrames
+import Proposal.GeometricAtlasCoordinateFrames
 
 /-!
 # Twists and their homogeneous sections on the moving threefold
@@ -13,8 +13,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 namespace CycleQ2HodgeThreefoldTwist
 
@@ -69,12 +67,20 @@ def homogeneousSection {n : ℕ} (p : cone φ) (hp : p ∈ grade φ n) (V : (thr
     normalized_change φ i j p hp (triple (U := U φ) V i j) (inf_le_right.trans inf_le_left)
       (inf_le_right.trans inf_le_right)
 
+private theorem homogeneousSection_component_value {n : ℕ} (p : cone φ)
+    (hp : p ∈ grade φ n) (i : Fin 4) (V : (threefold φ).Opens) :
+    component (cocycle φ n) i V (homogeneousSection φ p hp V) =
+      normalized φ i p hp (V ⊓ U φ i) inf_le_right :=
+  component_pack (cocycle φ n) V _ _ i
+
 theorem homogeneousSection_coordinate {n : ℕ} (p : cone φ) (hp : p ∈ grade φ n)
     (i : Fin 4) (V : (threefold φ).Opens) (hi : V ≤ U φ i) :
     chartFrame φ n i V hi (homogeneousSection φ p hp V) = normalized φ i p hp V hi := by
-  change res (threefold φ).sheaf _ (component (cocycle φ n) i V (pack _ _ _ _)) = _
-  rw [component_pack]
-  exact normalized_restrict φ i p hp inf_le_right (le_inf le_rfl hi)
+  change res (threefold φ).sheaf (le_inf le_rfl hi)
+    (component (cocycle φ n) i V (homogeneousSection φ p hp V)) = _
+  exact (congrArg (res (threefold φ).sheaf (le_inf le_rfl hi))
+    (homogeneousSection_component_value φ p hp i V)).trans
+      (normalized_restrict φ i p hp inf_le_right (le_inf le_rfl hi))
 
 theorem homogeneousSection_restrict {n : ℕ} (p : cone φ) (hp : p ∈ grade φ n)
     {V W : (threefold φ).Opens} (h : W ≤ V) :
@@ -82,13 +88,15 @@ theorem homogeneousSection_restrict {n : ℕ} (p : cone φ) (hp : p ∈ grade φ
       homogeneousSection φ p hp W := by
   apply component_injective (cocycle φ n) W
   intro i
-  change (projection _ i).app W (CycleQ2SeedSectionSheafLocal.moduleRes _ h _) = _
-  rw [← CycleQ2SeedSectionSheafLocal.moduleRes_app]
+  refine (CycleQ2SeedSectionSheafLocal.moduleRes_app
+    (projection (cocycle φ n) i) h (homogeneousSection φ p hp V)).symm.trans ?_
   change res (threefold φ).sheaf (inf_le_inf_right _ h)
-      (component (cocycle φ n) i V (pack _ _ _ _)) =
-    component (cocycle φ n) i W (pack _ _ _ _)
-  rw [component_pack, component_pack]
-  exact normalized_restrict φ i p hp inf_le_right (inf_le_inf_right _ h)
+      (component (cocycle φ n) i V (homogeneousSection φ p hp V)) =
+    component (cocycle φ n) i W (homogeneousSection φ p hp W)
+  exact ((congrArg (res (threefold φ).sheaf (inf_le_inf_right _ h))
+    (homogeneousSection_component_value φ p hp i V)).trans
+      (normalized_restrict φ i p hp inf_le_right (inf_le_inf_right _ h))).trans
+        (homogeneousSection_component_value φ p hp i W).symm
 
 end CycleQ2HodgeThreefoldTwist
 end

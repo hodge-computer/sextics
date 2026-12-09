@@ -13,8 +13,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 namespace CycleQ2HodgeEulerSheaf
 
@@ -55,8 +53,8 @@ theorem multiply_component {n : ℕ} (p : cone φ) (hp : p ∈ grade φ n) (k m 
       normalized φ i p hp (V ⊓ U φ i) inf_le_right * component (cocycle φ k) i V s := by
   change component (cocycle φ m) i V (product φ n k m hm V (homogeneousSection φ p hp V) s) = _
   rw [product_component]
-  change component _ i V (pack _ _ _ _) * _ = _
-  rw [component_pack]
+  apply congrArg (fun t => t * component (cocycle φ k) i V s)
+  exact component_pack (cocycle φ n) V _ _ i
 
 theorem radial_component (j : Fin 5) (i : Fin 4) (V : (threefold φ).Opens) (s : Γ(twist φ 0,V)) :
     component (cocycle φ (geometricWeight j)) i V ((Pi.π (pieces φ) j).app V ((radialMap φ).app V s)) =
@@ -64,7 +62,7 @@ theorem radial_component (j : Fin 5) (i : Fin 4) (V : (threefold φ).Opens) (s :
       normalized φ i (coord φ j) (coord_mem_grade φ j) _ inf_le_right *
       component (cocycle φ 0) i V s := by
   change component _ i V ((radialMap φ ≫ Pi.π (pieces φ) j).app V s) = _
-  rw [radialMap, Pi.lift_π, radialComponent]
+  rw [radialMap, Pi.lift_comp_π, radialComponent]
   change (componentAdd φ _ i V) (ev V s (geometricWeight j • _)) = _
   rw [map_nsmul, map_nsmul, nsmul_eq_mul]
   change _ * component (cocycle φ (geometricWeight j)) i V
@@ -97,13 +95,13 @@ theorem radial_normal : radialMap φ ≫ normalMap φ = 0 := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro s
-  let V := O.unop
-  change (normalMap φ).app V ((radialMap φ).app V s) = 0
-  apply component_injective (cocycle φ 6) V
+  change Γ(twist φ 0,O.unop) at s
+  change (normalMap φ).app O.unop ((radialMap φ).app O.unop s) = 0
+  apply component_injective (cocycle φ 6) O.unop
   intro i
   rw [normal_component]
-  simp_rw [radial_component, ← mul_assoc _ _ (component (cocycle φ 0) i V s)]
-  change _ = (componentAdd φ 6 i V) 0
+  simp_rw [radial_component, ← mul_assoc _ _ (component (cocycle φ 0) i O.unop s)]
+  change _ = (componentAdd φ 6 i O.unop) 0
   rw [map_zero]
   rw [← Finset.sum_mul, normalized_euler, zero_mul]
 

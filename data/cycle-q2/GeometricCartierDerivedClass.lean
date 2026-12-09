@@ -1,3 +1,4 @@
+import Proposal.GenericFreeOpenCech
 import Proposal.GeometricSheafHZero
 import Proposal.GeometricSheafLocalIso
 import Mathlib.CategoryTheory.Sites.LeftExact
@@ -20,289 +21,6 @@ import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 section
 
 /-!
-# Finite Cech contractions for injective additive sheaves
-
-The restriction maps of an injective sheaf are surjective by extension
-along the free abelian sheaf maps of open inclusions. Combined with actual
-sheaf gluing, this supplies finite Cech primitives. No local cohomology
-vanishing or projective comparison is assumed.
--/
-set_option autoImplicit false
-set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
-noncomputable section
-namespace CycleQ2InjectiveCech
-
-open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
-open CycleQ2GeometricSheafLocalIso CycleQ2GeometricConeCech.HZero
-
-variable {X : TopCat.{0}}
-
-abbrev AbSheaf (X : TopCat.{0}) :=
-  Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{0}
-
-abbrev Sections (F : AbSheaf X) (U : Opens X) := F.obj.obj (op U)
-
-def freeOpen (U : Opens X) : AbSheaf X :=
-  (presheafToSheaf (Opens.grothendieckTopology X) AddCommGrpCat).obj
-    (yoneda.obj U ⋙ AddCommGrpCat.free)
-
-def freeOpenMap {U V : Opens X} (h : U ≤ V) : freeOpen U ⟶ freeOpen V :=
-  (presheafToSheaf (Opens.grothendieckTopology X) AddCommGrpCat).map
-    (Functor.whiskerRight (yoneda.map (homOfLE h)) AddCommGrpCat.free)
-
-instance freeOpenMap_mono {U V : Opens X} (h : U ≤ V) : Mono (freeOpenMap h) := by
-  have : Mono (yoneda.map (homOfLE h)) := inferInstance
-  have : Mono (Functor.whiskerRight (yoneda.map (homOfLE h)) AddCommGrpCat.free) :=
-    inferInstance
-  dsimp [freeOpenMap]
-  infer_instance
-
-def freeOpenSections (F : AbSheaf X) (U : Opens X) :
-    (freeOpen U ⟶ F) ≃+ Sections F U :=
-  (((sheafificationAdjunction (Opens.grothendieckTopology X) AddCommGrpCat).homAddEquiv
-    (yoneda.obj U ⋙ AddCommGrpCat.free) F).trans
-      (freeYonedaSections F.obj U))
-
-theorem freeOpenSections_naturality (F : AbSheaf X) {U V : Opens X} (h : U ≤ V)
-    (f : freeOpen V ⟶ F) :
-    freeOpenSections F U (freeOpenMap h ≫ f) =
-      res F h (freeOpenSections F V f) := by
-  change freeYonedaSections F.obj U
-    (((sheafificationAdjunction (Opens.grothendieckTopology X) AddCommGrpCat).homEquiv
-      _ F) (freeOpenMap h ≫ f)) = _
-  dsimp only [freeOpenMap]
-  rw [(sheafificationAdjunction (Opens.grothendieckTopology X)
-    AddCommGrpCat).homEquiv_naturality_left]
-  exact freeYonedaSections_precomp F.obj (homOfLE h) _
-
-/-- Every actual restriction map of an injective additive sheaf is surjective. -/
-theorem injective_restriction_surjective (F : AbSheaf X) [Injective F]
-    {U V : Opens X} (h : U ≤ V) : Function.Surjective (res F h) := by
-  intro s
-  let f : freeOpen U ⟶ F := (freeOpenSections F U).symm s
-  refine ⟨freeOpenSections F V (Injective.factorThru f (freeOpenMap h)), ?_⟩
-  rw [← freeOpenSections_naturality, Injective.comp_factorThru]
-  exact (freeOpenSections F U).apply_symm_apply s
-
-/-- A compatible family on subopens extends to any containing open for an
-injective sheaf. The compatibility is stated on all common subopens. -/
-theorem extend_family (F : AbSheaf X) [Injective F] {ι : Type}
-    (U : ι → Opens X) (V : Opens X) (hUV : ∀ i, U i ≤ V)
-    (s : ∀ i, Sections F (U i))
-    (hs : ∀ i j (W : Opens X) (hi : W ≤ U i) (hj : W ≤ U j),
-      res F hi (s i) = res F hj (s j)) :
-    ∃ t : Sections F V, ∀ i, res F (hUV i) t = s i := by
-  have hc : TopCat.Presheaf.IsCompatible F.obj U s := by
-    intro i j
-    exact hs i j (U i ⊓ U j) inf_le_left inf_le_right
-  obtain ⟨g, hg, -⟩ := (show TopCat.Sheaf AddCommGrpCat X from F).existsUnique_gluing U s hc
-  obtain ⟨t, ht⟩ := injective_restriction_surjective F (iSup_le hUV) g
-  refine ⟨t, fun i => ?_⟩
-  have hh := congrArg (res F (le_iSup U i)) ht
-  rw [res_comp] at hh
-  exact hh.trans (hg i)
-
-theorem extend_pair (F : AbSheaf X) [Injective F]
-    (O U V : Opens X) (hU : U ≤ O) (hV : V ≤ O)
-    (u : Sections F U) (v : Sections F V)
-    (hc : ∀ (W : Opens X) (hWU : W ≤ U) (hWV : W ≤ V),
-      res F hWU u = res F hWV v) :
-    ∃ t : Sections F O, res F hU t = u ∧ res F hV t = v := by
-  obtain ⟨g, hg, -⟩ := existsUnique_pair F (U ⊔ V) U V le_sup_left le_sup_right
-    le_rfl u v hc
-  obtain ⟨t, ht⟩ := injective_restriction_surjective F (sup_le hU hV) g
-  refine ⟨t, ?_, ?_⟩
-  · have hh := congrArg (res F (show U ≤ U ⊔ V from le_sup_left)) ht
-    rw [res_comp] at hh
-    exact hh.trans hg.1
-  · have hh := congrArg (res F (show V ≤ U ⊔ V from le_sup_right)) ht
-    rw [res_comp] at hh
-    exact hh.trans hg.2
-
-theorem extend_three (F : AbSheaf X) [Injective F]
-    (O U V W : Opens X) (hU : U ≤ O) (hV : V ≤ O) (hW : W ≤ O)
-    (u : Sections F U) (v : Sections F V) (w : Sections F W)
-    (hUV : ∀ (P : Opens X) (hPU : P ≤ U) (hPV : P ≤ V),
-      res F hPU u = res F hPV v)
-    (hUW : ∀ (P : Opens X) (hPU : P ≤ U) (hPW : P ≤ W),
-      res F hPU u = res F hPW w)
-    (hVW : ∀ (P : Opens X) (hPV : P ≤ V) (hPW : P ≤ W),
-      res F hPV v = res F hPW w) :
-    ∃ t : Sections F O, res F hU t = u ∧ res F hV t = v ∧ res F hW t = w := by
-  let A : Fin 3 → Opens X := ![U, V, W]
-  let a : ∀ i, Sections F (A i) :=
-    Fin.cases u (Fin.cases v (Fin.cases w (fun i => Fin.elim0 i)))
-  have hA : ∀ i, A i ≤ O := by
-    intro i
-    fin_cases i
-    · exact hU
-    · exact hV
-    · exact hW
-  obtain ⟨t, ht⟩ := extend_family F A O hA a (by
-    intro i j P hi hj
-    fin_cases i <;> fin_cases j
-    · rfl
-    · exact hUV P hi hj
-    · exact hUW P hi hj
-    · exact (hUV P hj hi).symm
-    · rfl
-    · exact hVW P hi hj
-    · exact (hUW P hj hi).symm
-    · exact (hVW P hj hi).symm
-    · rfl)
-  exact ⟨t, ht 0, ht 1, ht 2⟩
-
-/-- An injective additive sheaf has no degree-one Cech obstruction on four
-opens. The vertex-zero primitive can be chosen to be zero. -/
-theorem four_one_cocycle_has_primitive (F : AbSheaf X) [Injective F]
-    (U₀ U₁ U₂ U₃ : Opens X)
-    (c01 : Sections F (U₀ ⊓ U₁)) (c02 : Sections F (U₀ ⊓ U₂))
-    (c03 : Sections F (U₀ ⊓ U₃)) (c12 : Sections F (U₁ ⊓ U₂))
-    (c13 : Sections F (U₁ ⊓ U₃)) (c23 : Sections F (U₂ ⊓ U₃))
-    (h012 : ∀ (W : Opens X) (h₀ : W ≤ U₀) (h₁ : W ≤ U₁) (h₂ : W ≤ U₂),
-      res F (le_inf h₀ h₂) c02 =
-        res F (le_inf h₀ h₁) c01 + res F (le_inf h₁ h₂) c12)
-    (h013 : ∀ (W : Opens X) (h₀ : W ≤ U₀) (h₁ : W ≤ U₁) (h₃ : W ≤ U₃),
-      res F (le_inf h₀ h₃) c03 =
-        res F (le_inf h₀ h₁) c01 + res F (le_inf h₁ h₃) c13)
-    (h023 : ∀ (W : Opens X) (h₀ : W ≤ U₀) (h₂ : W ≤ U₂) (h₃ : W ≤ U₃),
-      res F (le_inf h₀ h₃) c03 =
-        res F (le_inf h₀ h₂) c02 + res F (le_inf h₂ h₃) c23)
-    (h123 : ∀ (W : Opens X) (h₁ : W ≤ U₁) (h₂ : W ≤ U₂) (h₃ : W ≤ U₃),
-      res F (le_inf h₁ h₃) c13 =
-        res F (le_inf h₁ h₂) c12 + res F (le_inf h₂ h₃) c23) :
-    ∃ (q1 : Sections F U₁) (q2 : Sections F U₂) (q3 : Sections F U₃),
-      res F inf_le_right q1 = c01 ∧ res F inf_le_right q2 = c02 ∧
-      res F inf_le_right q3 = c03 ∧
-      res F inf_le_right q2 - res F inf_le_left q1 = c12 ∧
-      res F inf_le_right q3 - res F inf_le_left q1 = c13 ∧
-      res F inf_le_right q3 - res F inf_le_left q2 = c23 := by
-  obtain ⟨q1, hq1⟩ := injective_restriction_surjective F
-    (show U₀ ⊓ U₁ ≤ U₁ from inf_le_right) c01
-  obtain ⟨q2, hq20, hq21⟩ := extend_pair F U₂ (U₀ ⊓ U₂) (U₁ ⊓ U₂)
-    inf_le_right inf_le_right c02 (c12 + res F inf_le_left q1) (by
-      intro W hW0 hW1
-      have h₀ : W ≤ U₀ := hW0.trans inf_le_left
-      have h₁ : W ≤ U₁ := hW1.trans inf_le_left
-      have h₂ : W ≤ U₂ := hW0.trans inf_le_right
-      have hq1' : res F h₁ q1 = res F (le_inf h₀ h₁) c01 := by
-        rw [← hq1, res_comp]
-      rw [map_add, res_comp, hq1', add_comm]
-      exact h012 W h₀ h₁ h₂)
-  obtain ⟨q3, hq30, hq31, hq32⟩ := extend_three F U₃
-    (U₀ ⊓ U₃) (U₁ ⊓ U₃) (U₂ ⊓ U₃) inf_le_right inf_le_right inf_le_right
-    c03 (c13 + res F inf_le_left q1) (c23 + res F inf_le_left q2)
-    (by
-      intro W hW0 hW1
-      have h₀ : W ≤ U₀ := hW0.trans inf_le_left
-      have h₁ : W ≤ U₁ := hW1.trans inf_le_left
-      have h₃ : W ≤ U₃ := hW0.trans inf_le_right
-      have hq1' : res F h₁ q1 = res F (le_inf h₀ h₁) c01 := by
-        rw [← hq1, res_comp]
-      rw [map_add, res_comp, hq1', add_comm]
-      exact h013 W h₀ h₁ h₃)
-    (by
-      intro W hW0 hW2
-      have h₀ : W ≤ U₀ := hW0.trans inf_le_left
-      have h₂ : W ≤ U₂ := hW2.trans inf_le_left
-      have h₃ : W ≤ U₃ := hW0.trans inf_le_right
-      have hq2' : res F h₂ q2 = res F (le_inf h₀ h₂) c02 := by
-        rw [← hq20, res_comp]
-      rw [map_add, res_comp, hq2', add_comm]
-      exact h023 W h₀ h₂ h₃)
-    (by
-      intro W hW1 hW2
-      have h₁ : W ≤ U₁ := hW1.trans inf_le_left
-      have h₂ : W ≤ U₂ := hW2.trans inf_le_left
-      have h₃ : W ≤ U₃ := hW1.trans inf_le_right
-      have hq2' : res F h₂ q2 =
-          res F (le_inf h₁ h₂) c12 + res F h₁ q1 := by
-        have hh := congrArg (res F (le_inf h₁ h₂)) hq21
-        simpa only [res_comp, map_add] using hh
-      rw [map_add, map_add, res_comp, res_comp, hq2', h123 W h₁ h₂ h₃]
-      abel)
-  refine ⟨q1, q2, q3, hq1, hq20, hq30, ?_, ?_, ?_⟩
-  · rw [hq21, add_sub_cancel_right]
-  · rw [hq31, add_sub_cancel_right]
-  · rw [hq32, add_sub_cancel_right]
-
-/-- An injective additive sheaf has no degree-two Cech obstruction on four
-opens. The three edges out of vertex zero can all be chosen to be zero;
-the returned three sections are the remaining edges. -/
-theorem four_two_cocycle_has_primitive (F : AbSheaf X) [Injective F]
-    (U₀ U₁ U₂ U₃ : Opens X)
-    (c012 : Sections F ((U₀ ⊓ U₁) ⊓ U₂))
-    (c013 : Sections F ((U₀ ⊓ U₁) ⊓ U₃))
-    (c023 : Sections F ((U₀ ⊓ U₂) ⊓ U₃))
-    (c123 : Sections F ((U₁ ⊓ U₂) ⊓ U₃))
-    (hc : ∀ (W : Opens X) (h₀ : W ≤ U₀) (h₁ : W ≤ U₁)
-      (h₂ : W ≤ U₂) (h₃ : W ≤ U₃),
-      res F (le_inf (le_inf h₁ h₂) h₃) c123 -
-        res F (le_inf (le_inf h₀ h₂) h₃) c023 +
-        res F (le_inf (le_inf h₀ h₁) h₃) c013 -
-        res F (le_inf (le_inf h₀ h₁) h₂) c012 = 0) :
-    ∃ (b12 : Sections F (U₁ ⊓ U₂))
-      (b13 : Sections F (U₁ ⊓ U₃)) (b23 : Sections F (U₂ ⊓ U₃)),
-      res F (inf_le_inf inf_le_right le_rfl) b12 = c012 ∧
-      res F (inf_le_inf inf_le_right le_rfl) b13 = c013 ∧
-      res F (inf_le_inf inf_le_right le_rfl) b23 = c023 ∧
-      res F (inf_le_inf inf_le_right le_rfl) b23 -
-        res F (inf_le_inf inf_le_left le_rfl) b13 +
-        res F inf_le_left b12 = c123 := by
-  obtain ⟨b12, h12⟩ := injective_restriction_surjective F
-    (show (U₀ ⊓ U₁) ⊓ U₂ ≤ U₁ ⊓ U₂ from inf_le_inf inf_le_right le_rfl) c012
-  obtain ⟨b13, h13⟩ := injective_restriction_surjective F
-    (show (U₀ ⊓ U₁) ⊓ U₃ ≤ U₁ ⊓ U₃ from inf_le_inf inf_le_right le_rfl) c013
-  obtain ⟨b23, h23⟩ := injective_restriction_surjective F
-    (show (U₀ ⊓ U₂) ⊓ U₃ ≤ U₂ ⊓ U₃ from inf_le_inf inf_le_right le_rfl) c023
-  let r123 : Sections F ((U₁ ⊓ U₂) ⊓ U₃) :=
-    c123 - res F (inf_le_inf inf_le_right le_rfl) b23 +
-      res F (inf_le_inf inf_le_left le_rfl) b13 - res F inf_le_left b12
-  obtain ⟨t23, ht0, ht1⟩ := extend_pair F (U₂ ⊓ U₃)
-    ((U₀ ⊓ U₂) ⊓ U₃) ((U₁ ⊓ U₂) ⊓ U₃)
-    (inf_le_inf inf_le_right le_rfl) (inf_le_inf inf_le_right le_rfl)
-    0 r123 (by
-      intro W hW0 hW1
-      have h₀ : W ≤ U₀ := hW0.trans (inf_le_left.trans inf_le_left)
-      have h₁ : W ≤ U₁ := hW1.trans (inf_le_left.trans inf_le_left)
-      have h₂ : W ≤ U₂ := hW0.trans (inf_le_left.trans inf_le_right)
-      have h₃ : W ≤ U₃ := hW0.trans inf_le_right
-      have h12' : res F (le_inf h₁ h₂) b12 =
-          res F (le_inf (le_inf h₀ h₁) h₂) c012 := by
-        rw [← h12, res_comp]
-      have h13' : res F (le_inf h₁ h₃) b13 =
-          res F (le_inf (le_inf h₀ h₁) h₃) c013 := by
-        rw [← h13, res_comp]
-      have h23' : res F (le_inf h₂ h₃) b23 =
-          res F (le_inf (le_inf h₀ h₂) h₃) c023 := by
-        rw [← h23, res_comp]
-      simp only [map_zero, r123, map_sub, map_add, res_comp]
-      rw [h12', h13', h23']
-      exact (hc W h₀ h₁ h₂ h₃).symm)
-  refine ⟨b12, b13, b23 + t23, h12, h13, ?_, ?_⟩
-  · rw [map_add, h23, ht0, add_zero]
-  · rw [map_add, ht1]
-    dsimp only [r123]
-    abel
-
-#print axioms injective_restriction_surjective
-#print axioms extend_family
-#print axioms extend_pair
-#print axioms extend_three
-#print axioms four_one_cocycle_has_primitive
-#print axioms four_two_cocycle_has_primitive
-
-end CycleQ2InjectiveCech
-end
-
-end
-
-section
-
-/-!
 # Degree-two four-open Cech classes in actual derived cohomology
 
 Two injective presentations and the proved finite contractions define a
@@ -312,8 +30,6 @@ criterion.
 -/
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2CechTwoToDerived
@@ -802,8 +518,6 @@ the genuine second Cech cohomology group.
 -/
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2CechTwoComparison
@@ -1137,8 +851,6 @@ resulting derived classes.
 -/
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2CechTwoNaturality
@@ -1294,8 +1006,6 @@ section
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2ProjectiveCartierIntersections
@@ -1399,8 +1109,6 @@ section
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2ProjectiveCartierDerived

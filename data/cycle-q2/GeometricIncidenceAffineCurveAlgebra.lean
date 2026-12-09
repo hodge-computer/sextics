@@ -1,3 +1,4 @@
+import Proposal.GenericWeightedHomogeneousScale
 import Proposal.GeometricSurfaceBindings
 import Proposal.IncidenceBasepointCharts
 
@@ -55,11 +56,6 @@ end CycleQ2RelativeConstantSection
 
 namespace CycleQ2IncidenceDehomogenizedChart
 
-@[simp] theorem weight_castSucc (i : Fin 4) : geometricWeight i.castSucc = 1 := by
-  fin_cases i <;> rfl
-
-@[simp] theorem weight_last : geometricWeight (Fin.last 4) = 2 := rfl
-
 abbrev ChartPolynomial (S : Type) [CommRing S] :=
   MvPolynomial (Option (Fin 3)) S
 
@@ -116,20 +112,6 @@ def dehomogenizedMap (y : ParameterIndex → S) (i : Fin 4) :
 theorem dehomogenizedMap_equation (y : ParameterIndex → S) (i : Fin 4) (j : Fin 2) :
     dehomogenizedMap y i (dehomogenizedEquations y i j) = 0 :=
   Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span ⟨j, rfl⟩)
-
-theorem weighted_homogeneous_eval_scale {T : Type*} [CommRing T] (f : S →+* T)
-    (x : Fin 5 → T) (c : T) (p : MvPolynomial (Fin 5) S) (n : ℕ)
-    (hp : p.IsWeightedHomogeneous geometricWeight n) :
-    eval₂Hom f (fun j => c ^ geometricWeight j * x j) p = c ^ n * eval₂Hom f x p := by
-  induction hp using IsWeightedHomogeneous.induction_on with
-  | zero => simp
-  | add p q hp hq ihp ihq => simp only [map_add, ihp, ihq, mul_add]
-  | monomial d a hd =>
-      have hdegree : (∑ j ∈ d.support, geometricWeight j * d j) = n := by
-        simpa [Finsupp.weight_apply, Finsupp.sum, smul_eq_mul, Nat.mul_comm] using hd
-      simp only [eval₂Hom_monomial, Finsupp.prod, mul_pow, ← pow_mul,
-        Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, hdegree]
-      ring
 
 end CycleQ2IncidenceDehomogenizedChart
 

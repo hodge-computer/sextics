@@ -14,9 +14,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option maxHeartbeats 600000
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 namespace CycleQ2HodgeCotangentEulerSheaf
 
@@ -62,7 +59,7 @@ theorem normal_component (j : Fin 5) (i : Fin 4) (V : (threefold φ).Opens)
       normalized φ i (partialValue φ j) (partial_mem φ j) _ inf_le_right *
         component (cocycle φ (-6)) i V s := by
   change component _ i V ((normalRaw φ ≫ Pi.π (pieces φ) j).app V s) = _
-  rw [normalRaw, Pi.lift_π]
+  rw [normalRaw, Pi.lift_comp_π]
   exact multiply_component φ (partialValue φ j) (partial_mem φ j) (-6) _ (normalWeight j) i V s
 
 theorem euler_component (i : Fin 4) (V : (threefold φ).Opens) (s : Γ(raw φ,V)) :
@@ -106,27 +103,27 @@ theorem normal_euler : normalRaw φ ≫ eulerMap φ = 0 := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro s
-  let V := O.unop
-  change (eulerMap φ).app V ((normalRaw φ).app V s) = 0
-  apply component_injective (cocycle φ 0) V
+  change Γ(twist φ (-6),O.unop) at s
+  change (eulerMap φ).app O.unop ((normalRaw φ).app O.unop s) = 0
+  apply component_injective (cocycle φ 0) O.unop
   intro i
   rw [euler_component]
-  simp_rw [normal_component, ← mul_assoc _ _ (component (cocycle φ (-6)) i V s)]
-  change _ = (componentAdd φ 0 i V) 0
+  simp_rw [normal_component, ← mul_assoc _ _ (component (cocycle φ (-6)) i O.unop s)]
+  change _ = (componentAdd φ 0 i O.unop) 0
   rw [map_zero, ← Finset.sum_mul]
   have he : (∑ j : Fin 5,
-      (geometricWeight j : Γ(threefold φ,V ⊓ U φ i)) *
+      (geometricWeight j : Γ(threefold φ,O.unop ⊓ U φ i)) *
         normalized φ i (coord φ j) (coord_mem_grade φ j) _ inf_le_right *
           normalized φ i (partialValue φ j) (partial_mem φ j) _ inf_le_right) = 0 := by
     calc
       _ = ∑ j : Fin 5,
           normalized φ i (partialValue φ j) (partial_mem φ j) _ inf_le_right *
-            ((geometricWeight j : Γ(threefold φ,V ⊓ U φ i)) *
+            ((geometricWeight j : Γ(threefold φ,O.unop ⊓ U φ i)) *
               normalized φ i (coord φ j) (coord_mem_grade φ j) _ inf_le_right) := by
         apply Finset.sum_congr rfl
         intro j _
         exact mul_comm _ _
-      _ = 0 := normalized_euler φ i (V ⊓ U φ i) inf_le_right
+      _ = 0 := normalized_euler φ i (O.unop ⊓ U φ i) inf_le_right
   rw [he,zero_mul]
 
 /-- The original conormal map is a morphism into the genuine sheaf kernel. -/

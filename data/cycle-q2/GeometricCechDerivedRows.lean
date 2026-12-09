@@ -7,7 +7,7 @@ import Mathlib.Algebra.Homology.QuasiIso
 import Mathlib.Algebra.Homology.Embedding.IsSupported
 import Mathlib.Algebra.Homology.Embedding.CochainComplex
 import Mathlib.Algebra.Category.Grp.Zero
-import Proposal.GeometricMonicGenericSupport
+import Proposal.GenericFreeOpenCech
 
 /-!
 # Comparison with homology of sheaf sections

@@ -1,3 +1,4 @@
+import Proposal.GenericWeightedChartJacobian
 import Proposal.GeometricIncidenceAffineCurveAlgebra
 import Proposal.GeometricRelativeChartTaylor
 import Proposal.GeometricLiteralAbelJacobiSurfaceWedge
@@ -18,15 +19,6 @@ end CycleQ2LiteralThreefoldChartLift
 
 namespace CycleQ2LiteralThreefoldResidueCoordinates
 variable {R : Type*} [CommRing R]
-/-- The target chart values expressed in the source chart. -/
-def linearValues (i : Fin 4) (x : Option (Fin 3) → R) : Fin 4 → R :=
-  Fin.insertNth i 1 (fun a => x (some a))
-
-def changedCoordinate (i j : Fin 4) (x : Option (Fin 3) → R) (t : R) :
-    Option (Fin 3) → R
-  | none => x none * t ^ 2
-  | some a => Fin.insertNth (α := fun _ => R) i 1 (fun h => x (some h)) (j.succAbove a) * t
-
 variable [Algebra ℂ R]
 open CycleQ2IncidenceDehomogenizedChart CycleQ2GeometricIncidenceProj
 section

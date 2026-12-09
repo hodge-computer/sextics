@@ -431,3 +431,95 @@ The full polynomial all-pole module, the Fermat pole reduction, and the universa
 The geometric argument comes from `benediamond` and collaborators. It draws on Claire Voisin’s moving-cycle strategy, Griffiths’ residue and Abel–Jacobi formulas, Dolgachev’s weighted residues, Aoki–Shioda-type cycles studied by Braun, Fortin, Lopez Garcia and Villaflor Loyola, and Grothendieck’s affine de Rham comparison. [Chapter 3D](../../docs/03d-hodge-loci.md) · [Instance discussion](https://github.com/hodge-computer/sextics/discussions/61)
 
 The chart formalization draws on prior work by `hodgepodgeconjecture`, `DiamondJM`, `fqlx`, and the Hodge Computer collaborators. The finite-cover Čech–de Rham library was contributed by `benediamond` with the four-plus-two residual solve. This draft was prepared for `fqlx` with OpenAI ChatGPT assistance. [Earlier chart construction](../two-ternary-dense-two-odd-hessian-d48/solution.md) · [Four-plus-two residual solve](../four-plus-two-residual/solution.md)
+
+
+## Native generic cotangent comparisons and Jacobian generators
+
+The December 9 continuation retains the original protected equation and source.
+The admission in `hgeometry` remains open. The following are development
+results; they do not establish the complete certificate or the required bound
+on the actual fixed third cohomology.
+
+The original generic threefold has ordinary relative cotangent frames over
+its structural coefficient field. The actual conormal presentation is exact
+and surjective on genuine principal chart subopens. The positive normal map
+is surjective under its original chart-gradient unit-ideal hypothesis. Its
+kernel acts on ordinary cotangent forms, and the resulting dual map is
+surjective on localized chart sections with kernel exactly the original
+radial image. [Ordinary frames](NativeRelativeCotangentFrames.lean) ·
+[Conormal exactness](NativeRelativeConormalExact.lean) ·
+[Positive normal map](NativePositiveNormalExact.lean) ·
+[Cotangent dual](NativePositiveCotangentDual.lean)
+
+The original oriented canonical volume has its actual overlap identity.
+Contraction is independent of the anchor and respects restrictions with
+different source and target anchors. These statements retain the original
+section maps, volume normalization, and ordinary relative-form carrier.
+[Volume overlap](GenericCanonicalVolumeOverlap.lean) ·
+[Contraction and face restrictions](NativeCanonicalContractionFaces.lean)
+
+Let \(w_j\) be the weight of the j-th coordinate and let \(P\) be homogeneous
+of weight \(w_j\). The original normal morphism satisfies, on every open,
+\[
+N(e_j s_P)=s_{P\,\partial_jF}.
+\]
+The companion negative identity is an equality of the original sheaf
+morphisms
+\[
+m_{P\,\partial_jF}=m_P\circ c_j:
+\mathcal O(-6)\longrightarrow\mathcal O,
+\qquad
+c_j:\mathcal O(-6)\longrightarrow\mathcal O(-w_j).
+\]
+Both hold over any commutative coefficient ring, with no additional
+smoothness, trace, pairing, or cohomological premise. The first identifies
+the actual positive normal generators; the second provides the matching
+multiplication identity before a trace is applied.
+[Homogeneous normal generators](NativePositiveHomogeneousNormal.lean) ·
+[Negative gradient adjointness](NativeNegativeGradientAdjointness.lean)
+
+The full ordered two-open Cech first cohomology, retaining repeated indices,
+is identified with the cokernel of the original signed restriction map.
+This comparison still needs the retained curve's actual coefficient modules
+and specialization maps before it can serve the graph-cup trace argument.
+[Ordered cokernel](OrderedTwoOpenCokernel.lean) ·
+[First cohomology comparison](OrderedTwoOpenHOne.lean)
+
+### Verification and remaining obligations
+
+Twenty-five supporting modules received exact-source independent kernel
+replay during this continuation with pinned Lean 4.36. The principal new
+identities have only `propext`, `Classical.choice`, and `Quot.sound` as axioms.
+The native cotangent dependency graph was reduced from 244 to 58 local
+modules by extracting original pure declarations under their existing public
+names. These bounded development checks are separate from protected proposal
+acceptance. Other newly preserved modules include earlier checked support
+and explicitly uncompiled drafts.
+
+The actual global two-form Cech assembly remains unverified after bounded
+180-second attempts. A finite-face section-ring transport mismatch was
+repaired, but a later bottleneck remains. In the conormal connecting draft,
+the cochain restriction proof passes an isolated source-prefix elaboration;
+the `toOneChain` constructor still exceeds a 20-second diagnostic bound.
+Neither full connecting root is claimed checked. The H1 surjection, negative
+trace factorization, and their concrete generic specializations also retain
+unverified prerequisites.
+[Two-form assembly draft](NativeCanonicalTwoCech.lean) ·
+[Conormal connecting draft](NativeConormalCechConnecting.lean) ·
+[H1 draft](NativeCanonicalTwoHOne.lean) ·
+[Jacobian annihilation draft](NativeConormalJacobianAnnihilation.lean)
+
+The actual character comparisons with the degree-six character-one Jacobian
+quotient are still required: a surjection onto fixed first cohomology of
+two-forms and an injection from fixed second cohomology of one-forms into
+the dual quotient. The end-column vanishings and the retained incidence
+family's graph-cup trace comparison remain separate obligations. The desired
+column estimates \((0,33,33,0)\), and hence the fixed-space bound \(66\), are
+not asserted by the local identities alone.
+
+This continuation was prepared for `fqlx` with OpenAI ChatGPT assistance.
+It retains the original mathematical attribution and public declarations.
+
+Publication also normalizes blank-line formatting. The development archive
+retains the exact source hashes and replay logs from before that formatting;
+no proof tokens are changed by the whitespace cleanup.

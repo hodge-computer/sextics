@@ -1,6 +1,5 @@
-import Proposal.IncidenceBasepointCharts
+import Proposal.GenericSexticCoefficientRing
 import Proposal.GeometricHodgeEulerChartDerivations
-import Proposal.GeometricSurfaceBindings
 import Mathlib.RingTheory.MvPolynomial.EulerIdentity
 
 /-!

@@ -1,4 +1,5 @@
 import Proposal.GeometricExteriorInterior
+import Mathlib.LinearAlgebra.ExteriorPower.Basis
 
 /-!
 # Contraction with a volume form in rank three

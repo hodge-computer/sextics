@@ -1,3 +1,8 @@
+import Proposal.GenericMonicGradientCertificate
+import Proposal.GenericRelativeChartSectionAlgebra
+import Proposal.GenericHypersurfaceVolume
+import Proposal.GenericProjectiveExteriorBaseChange
+import Proposal.GenericFreeOpenCech
 import Proposal.GeometricLiteralAbelJacobiTimeFamily
 import Proposal.GeometricHodgeEulerChartBinding
 import Mathlib.RingTheory.TensorProduct.Quotient
@@ -142,8 +147,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 4000
-set_option maxHeartbeats 1600000
 
 section
 
@@ -269,10 +272,6 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry MvPolynomial
 
 open scoped TensorProduct
 
-abbrev Raw := CycleQ2IncidenceTimeCurve.SexticRing
-abbrev K := FractionRing MonicRing
-abbrev rawPoint : CoeffRing →+* Raw := sexticEval universalPoint
-
 private def rawOpen : Spec (CommRingCat.of (chart rawPoint 0)) ⟶ weightedThreefold universalPoint :=
   (affineChart rawPoint 0).inv ≫ (coordinateOpen rawPoint 0).ι ≫ (nativeIso universalPoint).hom
 
@@ -288,14 +287,6 @@ private theorem rawOpen_over : rawOpen ≫ universalAmbientToBase =
 
 abbrev basePoint : Spec (CommRingCat.of K) ⟶ monicBase :=
   Spec.map (CommRingCat.ofHom (algebraMap MonicRing K))
-
-def genericCoeff : Raw →+* K := (algebraMap MonicRing K).comp rawToMonic
-
-theorem genericCoeff_vertex : (genericCoeff.comp rawPoint) vertexCoefficient = 1 := by
-  change genericCoeff ((aeval _ : CoeffRing →ₐ[ℂ] Raw) (X fullSexticLeadingIndex)) = 1
-  rw [aeval_X]
-  change algebraMap MonicRing K (rawToMonic (X fullSexticLeadingIndex)) = 1
-  rw [rawToMonic_X, rawCoordinate_leading, map_one]
 
 private theorem spec_genericCoeff :
     Spec.map (CommRingCat.ofHom genericCoeff) = basePoint ≫ toRaw := by
@@ -1452,9 +1443,6 @@ end CycleQ2NativeNormalResidue
 #print axioms CycleQ2NativeNormalResidue.exact_wedge_on_patch
 
 namespace CycleQ2NativeFrameResidue
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 open CycleQ2NormalWeightedCotangent (A Cubic cubicIso)
 open CycleQ2NativeNormalFunctionField (toField toField_native)
@@ -4195,38 +4183,6 @@ variable {R : Type} [CommRing R] (φ : CoeffRing →+* R)
 
 include hg
 
-theorem chartGradient_span :
-    Ideal.span (Set.range (fun j : Fin 4 => chartMap φ i (pderiv j (F φ i)))) = ⊤ := by
-  let J := Ideal.span (Set.range (fun j : Fin 4 => chartMap φ i (pderiv j (F φ i))))
-  have hret (j : Fin 4) : conePartial φ i (i.castSucc.succAbove j) ∈ J := by
-    rw [partial_succAbove]
-    exact Ideal.subset_span (Set.mem_range_self j)
-  have he := radial_equation φ i
-  rw [Fin.sum_univ_succAbove _ i.castSucc, radial_self, mul_one] at he
-  have hall (j : Fin 5) : conePartial φ i j ∈ J := by
-    refine Fin.succAboveCases i.castSucc ?_ hret j
-    rw [eq_neg_of_add_eq_zero_left he]
-    exact J.neg_mem (J.sum_mem fun k _ => J.mul_mem_right _ (hret k))
-  let ρ := (chartMap φ i).toRingHom.comp (dehom (R := R) i).toRingHom
-  have hI : CycleQ2HomogeneousIdealArithmetic.generatorIdeal
-      (fun j => MvPolynomial.map φ (generators j)) ≤ J.comap ρ := by
-    apply Ideal.span_le.mpr
-    rintro _ ⟨j, rfl⟩
-    change ρ (MvPolynomial.map φ (X j * pderiv j universalF)) ∈ J
-    rw [map_mul, map_mul, ← pderiv_map]
-    exact J.mul_mem_left _ (hall j)
-  apply J.eq_top_iff_one.mpr
-  have h := hI (coordinate_power_mem φ hg i.castSucc)
-  change ρ ((X i.castSucc)^coordinatePower i.castSucc) ∈ J at h
-  simpa [ρ] using h
-
-theorem conePartial_span : Ideal.span (Set.range (conePartial φ i)) = ⊤ := by
-  apply top_le_iff.mp
-  rw [← chartGradient_span φ hg i]
-  apply Ideal.span_mono
-  rintro _ ⟨j, rfl⟩
-  exact ⟨i.castSucc.succAbove j, partial_succAbove φ i j⟩
-
 end CycleQ2GeometricHodgeThreefold
 end
 
@@ -4250,178 +4206,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 noncomputable section
-namespace CycleQ2HodgeEulerContractionCharts
-
-open MvPolynomial Module CycleQ2HodgeEulerChartDerivations CycleQ2HodgeEulerContraction
-open CycleQ2LiteralThreefoldResidueContraction CycleQ2LiteralThreefoldResidueMinors
-open scoped KaehlerDifferential
-
-variable {K : Type} [CommRing K]
-
-abbrev gradientEntry (q : Poly K) (j : Fin 4) := mk q (pderiv j q)
-abbrev Patch (q : Poly K) (j : Fin 4) := Localization.Away (gradientEntry q j)
-
-private def presentation (q : Poly K) (j : Fin 4) :
-    Algebra.PreSubmersivePresentation K (Hyp q) (Fin 4) Unit where
-  toPresentation :=
-    { toGenerators := Algebra.Generators.naive (I := Ideal.span ({q} : Set (Poly K)))
-      relation := fun _ => q
-      span_range_relation_eq_ker := by rw [Algebra.Generators.ker_naive, Set.range_const] }
-  map := fun _ => j
-  map_inj := fun _ _ _ => Subsingleton.elim _ _
-
-private theorem jacobian_eq (q : Poly K) (j : Fin 4) :
-    (presentation q j).jacobian = gradientEntry q j := by
-  rw [Algebra.PreSubmersivePresentation.jacobian_eq_jacobiMatrix_det, Matrix.det_unique,
-    Algebra.PreSubmersivePresentation.jacobiMatrix_apply]
-  rfl
-
-private def smoothPresentation (q : Poly K) (j : Fin 4) :
-    Algebra.SubmersivePresentation K (Patch q j) (Unit ⊕ Fin 4) (Unit ⊕ Unit) where
-  toPreSubmersivePresentation :=
-    (Algebra.PreSubmersivePresentation.localizationAway (Patch q j) (gradientEntry q j)).comp (presentation q j)
-  jacobian_isUnit := by
-    rw [Algebra.PreSubmersivePresentation.comp_jacobian_eq_jacobian_smul_jacobian, jacobian_eq,
-      Algebra.PreSubmersivePresentation.localizationAway_jacobian, Algebra.smul_def]
-    exact (IsLocalization.Away.algebraMap_isUnit (S := Patch q j) _).mul
-      (IsLocalization.Away.algebraMap_isUnit (S := Patch q j) _)
-
-theorem patch_standardSmooth (q : Poly K) (j : Fin 4) :
-    Algebra.IsStandardSmoothOfRelativeDimension 3 K (Patch q j) := by
-  apply (smoothPresentation q j).isStandardSmoothOfRelativeDimension
-  change Nat.card (Unit ⊕ Fin 4) - Nat.card (Unit ⊕ Unit) = 3
-  norm_num [Nat.card_eq_fintype_card]
-
-private def omitted (j : Fin 4) (a : Fin 3) : Unit ⊕ Fin 4 := Sum.inr (j.succAbove a)
-
-private theorem omitted_injective (j : Fin 4) : Function.Injective (omitted j) :=
-  Sum.inr_injective.comp j.succAbove_right_injective
-
-private theorem complement (q : Poly K) (j : Fin 4) :
-    IsCompl (Set.range (omitted j)) (Set.range (smoothPresentation q j).map) := by
-  classical
-  have hs : Set.range (smoothPresentation q j).map = {Sum.inl (), Sum.inr j} := by
-    ext x
-    change (∃ u : Unit ⊕ Unit, Sum.elim (fun _ => Sum.inl ()) (fun _ => Sum.inr j) u = x) ↔ _
-    simp [Sum.exists, eq_comm]
-  rw [hs]
-  apply IsCompl.of_eq
-  all_goals
-    ext x
-    cases x with
-    | inl u => simp [omitted]
-    | inr n =>
-        have h : (∃ k, j.succAbove k = n) ↔ n ≠ j := by
-          change n ∈ Set.range j.succAbove ↔ _
-          rw [Fin.range_succAbove]
-          rfl
-        simp [omitted, Set.mem_range, h] <;> exact em _
-
-def basis (q : Poly K) (j : Fin 4) :
-    Basis (Fin 3) (Patch q j) Ω[Patch q j⁄K] :=
-  (smoothPresentation q j).basisKaehlerOfIsCompl (omitted_injective j) (complement q j)
-
-def dx {S : Type} [CommRing S] [Algebra K S] (q : Poly K) (f : Hyp q →ₐ[K] S) (a : Fin 4) :
-    Ω[S⁄K] :=
-  KaehlerDifferential.D K S (f (mk q (X a)))
-
-abbrev patchMap (q : Poly K) (j : Fin 4) : Hyp q →ₐ[K] Patch q j :=
-  IsScalarTower.toAlgHom K (Hyp q) (Patch q j)
-
-theorem basis_apply (q : Poly K) (j : Fin 4) (a : Fin 3) :
-    basis q j a = dx q (patchMap q j) (j.succAbove a) := by
-  rw [basis, Algebra.SubmersivePresentation.basisKaehlerOfIsCompl_apply]
-  rfl
-
-section Residue
-variable {S : Type} [CommRing S] [Algebra K S] (q : Poly K) (f : Hyp q →ₐ[K] S)
-
-theorem gradient_relation : ∑ a : Fin 4, f (gradientEntry q a) • dx q f a = 0 := by
-  have h := CycleQ2PolynomialChainRule.apply (f.comp (mk q)) (KaehlerDifferential.D K S) q
-  change KaehlerDifferential.D K S (f (mk q q)) = _ at h
-  rw [mk_equation, map_zero, map_zero] at h
-  exact h.symm
-
-def residueAlong (j : Fin 4) (h : IsUnit (f (gradientEntry q j))) : ⋀[S]^3 Ω[S⁄K] :=
-  (↑h.unit⁻¹ : S) • signedOmitted S (dx q f) j
-
-theorem partial_smul_residueAlong (j : Fin 4) (h : IsUnit (f (gradientEntry q j))) :
-    f (gradientEntry q j) • residueAlong q f j h = signedOmitted S (dx q f) j := by
-  have hu : f (gradientEntry q j) * (↑h.unit⁻¹ : S) = 1 := by
-    simpa only [h.unit_spec] using h.unit.mul_inv
-  rw [residueAlong, smul_smul, hu, one_smul]
-
-/-- The signed residue agrees on the overlaps of any two gradient opens. -/
-theorem residueAlong_eq (j k : Fin 4) (hj : IsUnit (f (gradientEntry q j))) (hk : IsUnit (f (gradientEntry q k))) :
-    residueAlong q f j hj = residueAlong q f k hk := by
-  apply (IsUnit.smul_left_cancel hj).mp
-  apply (IsUnit.smul_left_cancel hk).mp
-  rw [partial_smul_residueAlong, smul_comm (f (gradientEntry q k)) (f (gradientEntry q j)), partial_smul_residueAlong]
-  exact signedOmitted_cross _ _ (gradient_relation q f) j k
-
-end Residue
-
-def patchUnit (q : Poly K) (j : Fin 4) : (Patch q j)ˣ :=
-  (IsLocalization.Away.algebraMap_isUnit (S := Patch q j) (gradientEntry q j)).unit
-
-def patchResidue (q : Poly K) (j : Fin 4) : ⋀[Patch q j]^3 Ω[Patch q j⁄K] :=
-  residueAlong q (patchMap q j) j (IsLocalization.Away.algebraMap_isUnit (S := Patch q j) (gradientEntry q j))
-
-theorem patchResidue_eq (q : Poly K) (j : Fin 4) :
-    patchResidue q j =
-      ((↑((patchUnit q j)⁻¹ * (-1 : (Patch q j)ˣ)^j.val) : Patch q j)) •
-        exteriorPower.ιMulti (Patch q j) 3 (basis q j) := by
-  have hb : dx q (patchMap q j) ∘ j.succAbove = basis q j :=
-    funext (fun a => (basis_apply q j a).symm)
-  simp only [patchResidue, residueAlong, signedOmitted, hb, Units.val_mul, Units.val_pow_eq_pow_val,
-    Units.val_neg, Units.val_one, patchUnit, mul_smul]
-  rfl
-
-def tangentToTwoForms (q : Poly K) (j : Fin 4) :
-    Derivation K (Patch q j) (Patch q j) ≃ₗ[Patch q j] (⋀[Patch q j]^2 Ω[Patch q j⁄K]) :=
-  (KaehlerDifferential.linearMapEquivDerivation K (Patch q j)).symm.trans
-    (unitContractionEquiv (basis q j) ((patchUnit q j)⁻¹ * (-1 : (Patch q j)ˣ)^j.val))
-
-theorem tangentToTwoForms_apply (q : Poly K) (j : Fin 4) (v : Derivation K (Patch q j) (Patch q j)) :
-    tangentToTwoForms q j v = interior 2 v.liftKaehlerDifferential (patchResidue q j) := by
-  rw [patchResidue_eq]
-  exact unitContractionEquiv_apply _ _ _
-
-/-- In the chart with the degree-one homogeneous coordinate number i set to one,
-the oriented Euler volume has the additional sign from omitting that coordinate. -/
-def projectiveResidue (q : Poly K) (i j : Fin 4) : ⋀[Patch q j]^3 Ω[Patch q j⁄K] :=
-  (-1 : Patch q j)^i.val • patchResidue q j
-
-theorem partial_smul_projectiveResidue (q : Poly K) (i j : Fin 4) :
-    patchMap q j (gradientEntry q j) • projectiveResidue q i j =
-      (-1 : Patch q j)^(i.val + j.val) • exteriorPower.ιMulti (Patch q j) 3 (basis q j) := by
-  have hb : dx q (patchMap q j) ∘ j.succAbove = basis q j :=
-    funext (fun a => (basis_apply q j a).symm)
-  have hc := partial_smul_residueAlong q (patchMap q j) j
-    (IsLocalization.Away.algebraMap_isUnit (S := Patch q j) (gradientEntry q j))
-  change patchMap q j (gradientEntry q j) • patchResidue q j =
-    (-1 : Patch q j)^j.val • exteriorPower.ιMulti (Patch q j) 3 (dx q (patchMap q j) ∘ j.succAbove) at hc
-  rw [hb] at hc
-  calc
-    _ = (-1 : Patch q j)^i.val • (patchMap q j (gradientEntry q j) • patchResidue q j) :=
-      smul_comm _ _ _
-    _ = (-1 : Patch q j)^i.val • ((-1 : Patch q j)^j.val • exteriorPower.ιMulti _ 3 (basis q j)) :=
-      congrArg (fun w : ⋀[Patch q j]^3 Ω[Patch q j⁄K] => (-1 : Patch q j)^i.val • w) hc
-    _ = _ := by rw [pow_add, mul_smul]
-
-def projectiveTangentToTwoForms (q : Poly K) (i j : Fin 4) :
-    Derivation K (Patch q j) (Patch q j) ≃ₗ[Patch q j] (⋀[Patch q j]^2 Ω[Patch q j⁄K]) :=
-  (tangentToTwoForms q j).trans (LinearEquiv.smulOfUnit ((-1 : (Patch q j)ˣ)^i.val))
-
-theorem projectiveTangentToTwoForms_apply (q : Poly K) (i j : Fin 4)
-    (v : Derivation K (Patch q j) (Patch q j)) :
-    projectiveTangentToTwoForms q i j v =
-      interior 2 v.liftKaehlerDifferential (projectiveResidue q i j) := by
-  change ((↑((-1 : (Patch q j)ˣ)^i.val) : Patch q j)) • tangentToTwoForms q j v = _
-  simp only [Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one, tangentToTwoForms_apply,
-    projectiveResidue, map_smul]
-
-end CycleQ2HodgeEulerContractionCharts
 end
 
 #print axioms CycleQ2HodgeEulerContractionCharts.tangentToTwoForms_apply
@@ -4511,51 +4295,6 @@ open CycleQ2IncidenceNormalForm CycleQ2LiteralIncidenceNormalizedSlice
 open CycleQ2GenericSexticGradient CycleQ2GeometricHodgeThreefold
 open CycleQ2MonicGenericAmbientChart
 open CycleQ2HodgeEuler CycleQ2HodgeEulerChartBinding CycleQ2HodgeEulerContractionCharts
-
-theorem seed_vertex : seedEvaluation vertexCoefficient = 1 := by
-  rw [vertexCoefficient, seedEvaluation, eval_X, fermatCoefficients, fullSexticLeadingIndex_exponent]
-  simp [CycleQ2FermatJacobian.fermat, X_pow_eq_monomial, coeff_monomial, Finsupp.single_eq_single_iff]
-
-def fermatMonic : MonicRing →+* ℂ := eval (fun j : FullSexticTailIndex => fermatCoefficients j.val)
-
-theorem fermat_factor : fermatMonic.comp rawToMonic = seedEvaluation := by
-  apply MvPolynomial.ringHom_ext
-  · intro c
-    simp [fermatMonic, seedEvaluation]
-  · intro e
-    change fermatMonic (rawToMonic (X e)) = seedEvaluation (X e)
-    rw [rawToMonic_X]
-    by_cases h : (e.val 4).val < 3
-    · rw [rawCoordinate_tail (⟨e,h⟩ : FullSexticTailIndex)]
-      simp [fermatMonic, seedEvaluation]
-    · have he : e = fullSexticLeadingIndex := by
-        by_contra he
-        exact h ((fullSextic_tail_iff_ne e).mpr he)
-      subst e
-      rw [rawCoordinate_leading, map_one]
-      exact seed_vertex.symm
-
-private theorem rawPoint_identity : (rawPoint : CoeffRing →+* Raw) = RingHom.id _ := by
-  apply MvPolynomial.ringHom_ext
-  · intro c
-    change (aeval _ : CoeffRing →ₐ[ℂ] Raw) (C c) = C c
-    simp
-  · intro c
-    change (aeval _ : CoeffRing →ₐ[ℂ] Raw) (X c) = X c
-    rw [aeval_X]
-    rfl
-
-abbrev coeff : CoeffRing →+* K := genericCoeff.comp rawPoint
-
-theorem gradientOpen_unit : IsUnit (coeff gradientOpen) := by
-  apply isUnit_iff_ne_zero.mpr
-  intro h
-  change algebraMap MonicRing K (rawToMonic (rawPoint gradientOpen)) = 0 at h
-  have h₀ := (IsFractionRing.injective MonicRing K) (h.trans (map_zero (algebraMap MonicRing K)).symm)
-  have hz := congrArg fermatMonic h₀
-  rw [rawPoint_identity, RingHom.id_apply, ← RingHom.comp_apply, fermat_factor, gradientOpen_seed,
-    map_zero] at hz
-  exact one_ne_zero hz
 
 theorem chart_smooth (i : Fin 4) :
     SmoothOfRelativeDimension 3 (Spec.map (CommRingCat.ofHom (algebraMap K (chart coeff i)))) := by
@@ -7022,58 +6761,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 noncomputable section
 
-namespace CycleQ2RelativeSectionPullback
-
-open AlgebraicGeometry CategoryTheory Opposite TopologicalSpace
-open CycleQ2SmoothRelativeFrames CycleQ2RelativeAffineOverlap
-
-variable {K : Type} [Field K] {X Y : Scheme.{0}}
-  (f : X ⟶ Spec (CommRingCat.of K)) (g : Y ⟶ Spec (CommRingCat.of K))
-  (q : Y ⟶ X) (hq : q ≫ f = g)
-
-def sectionPull (U : X.Opens) (V : Y.Opens) (h : V ≤ q ⁻¹ᵁ U) :
-    letI : Algebra K Γ(X, U) := (sectionCoefficients f U).toAlgebra
-    letI : Algebra K Γ(Y, V) := (sectionCoefficients g V).toAlgebra
-    Γ(X, U) →ₐ[K] Γ(Y, V) := by
-  letI : Algebra K Γ(X, U) := (sectionCoefficients f U).toAlgebra
-  letI : Algebra K Γ(Y, V) := (sectionCoefficients g V).toAlgebra
-  refine { toRingHom := (q.appLE U V h).hom, commutes' := ?_ }
-  intro a
-  unfold sectionCoefficients
-  change (((Scheme.ΓSpecIso _).inv ≫ f.appLE ⊤ U _) ≫ q.appLE U V h) a =
-    ((Scheme.ΓSpecIso _).inv ≫ g.appLE ⊤ V _) a
-  rw [Category.assoc, Scheme.Hom.appLE_comp_appLE, hq]
-
-theorem sectionPull_restrict_source {U : X.Opens} {V W : Y.Opens}
-    (h : V ≤ q ⁻¹ᵁ U) (j : W ≤ V) :
-    letI : Algebra K Γ(X, U) := (sectionCoefficients f U).toAlgebra
-    letI : Algebra K Γ(Y, V) := (sectionCoefficients g V).toAlgebra
-    letI : Algebra K Γ(Y, W) := (sectionCoefficients g W).toAlgebra
-    (restrict g j).comp (sectionPull f g q hq U V h) =
-      sectionPull f g q hq U W (j.trans h) := by
-  letI : Algebra K Γ(X, U) := (sectionCoefficients f U).toAlgebra
-  letI : Algebra K Γ(Y, V) := (sectionCoefficients g V).toAlgebra
-  letI : Algebra K Γ(Y, W) := (sectionCoefficients g W).toAlgebra
-  apply AlgHom.ext
-  intro a
-  exact congrArg (fun z : Γ(X,U) ⟶ Γ(Y,W) => z a) (q.appLE_map h (homOfLE j).op)
-
-theorem sectionPull_restrict_target {U U' : X.Opens} {V : Y.Opens}
-    (h : V ≤ q ⁻¹ᵁ U') (j : U' ≤ U) :
-    letI : Algebra K Γ(X, U) := (sectionCoefficients f U).toAlgebra
-    letI : Algebra K Γ(X, U') := (sectionCoefficients f U').toAlgebra
-    letI : Algebra K Γ(Y, V) := (sectionCoefficients g V).toAlgebra
-    (sectionPull f g q hq U' V h).comp (restrict f j) =
-      sectionPull f g q hq U V (h.trans ((Opens.map q.base).map (homOfLE j)).le) := by
-  letI : Algebra K Γ(X, U) := (sectionCoefficients f U).toAlgebra
-  letI : Algebra K Γ(X, U') := (sectionCoefficients f U').toAlgebra
-  letI : Algebra K Γ(Y, V) := (sectionCoefficients g V).toAlgebra
-  apply AlgHom.ext
-  intro a
-  exact congrArg (fun z : Γ(X,U) ⟶ Γ(Y,V) => z a) (q.map_appLE h (homOfLE j).op)
-
-end CycleQ2RelativeSectionPullback
-
 #print axioms CycleQ2RelativeSectionPullback.sectionPull_restrict_source
 #print axioms CycleQ2RelativeSectionPullback.sectionPull_restrict_target
 
@@ -7604,9 +7291,6 @@ theorem pullbackSheaf_on_ambient_basis (p : ℕ) (U : FramedOpen f) :
     (G := inclusion f) (K := Opens.grothendieckTopology X) (ℱ' := target g q p)
     (onAmbientBasis f g q hq p)
   exact NatTrans.congr_app e (op U)
-
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 @[reassoc]
 theorem pullbackSheaf_on_charts (p : ℕ) (U : FramedOpen f)
     (V : CycleQ2SurfaceFramedAffineSite.FramedOpen g) (h : V.1 ≤ q ⁻¹ᵁ U.1) :
@@ -7646,9 +7330,6 @@ on the original schemes.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -7762,9 +7443,6 @@ complexes, hence a map on degree-three hypercohomology classes.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -7968,9 +7646,6 @@ Laurent spectrum.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 noncomputable section
 
 namespace CycleQ2LaurentProjectiveLine
@@ -8071,9 +7746,6 @@ map is smooth of relative dimension one.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -8191,9 +7863,6 @@ sheaf, with its actual restrictions on the original affine opens.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -8351,9 +8020,6 @@ Kähler one-forms by functoriality.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 noncomputable section
 
 namespace CycleQ2NativeChartRestriction
@@ -8418,9 +8084,6 @@ The three frames are transported through the original chart rings.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -8551,9 +8214,6 @@ give the original maps on regular differential sections.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 noncomputable section
 
 namespace CycleQ2ProjectiveLineFormRestrictions
@@ -8654,9 +8314,6 @@ of dT/T is nonzero in derived sheaf cohomology.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 noncomputable section
 
 namespace CycleQ2ProjectiveLineCohomologyResidue
@@ -8749,9 +8406,6 @@ isomorphism with the structure sheaf on all subopens of the chart.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 noncomputable section
 
 namespace CycleQ2RankOneDenseOver
@@ -8805,9 +8459,6 @@ isomorphism with the structure sheaf on all subopens of the chart.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -8908,9 +8559,6 @@ vanishes by affine structure-sheaf acyclicity on the same opens.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -9085,9 +8733,6 @@ cone, with the standard triangle signs.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 noncomputable section
 
 namespace CycleQ2TwoTermTopComparison
@@ -9179,9 +8824,6 @@ exact residue kernel in degree-two derived de Rham cohomology.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -9305,9 +8947,6 @@ field. Its residue field is finite separable over the original field.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -9675,9 +9314,6 @@ of the affine charts over the coefficient field.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 noncomputable section
 
 namespace CycleQ2AffineDiagonalCriterion
@@ -9759,9 +9395,6 @@ its whole coordinate ring, so the mixed diagonals are closed.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -9915,9 +9548,6 @@ glue to a unique regular section on that open.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 noncomputable section
 
 namespace CycleQ2RationalFunctionRegularLocus
@@ -10027,9 +9657,6 @@ one, since their images in the function field are inverse.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 noncomputable section
 
 namespace CycleQ2RationalFunctionInverseCover
@@ -10108,9 +9735,6 @@ polynomial maps, with inverse coordinate on the second chart.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -10220,9 +9844,6 @@ Laurent overlap by the scheme open-cover gluing theorem.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -10347,9 +9968,6 @@ induced coefficient ring homomorphism.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 noncomputable section
 
 namespace CycleQ2RationalFunctionRelativeMap
@@ -10427,9 +10045,6 @@ generic point to a nonclosed point therefore has finite fibers.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -10540,9 +10155,6 @@ fibers finite.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -10678,9 +10290,6 @@ group even when degree one of the function term is nonzero.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 noncomputable section
 
 namespace CycleQ2TwoTermTopQuotient
@@ -10758,9 +10367,6 @@ glued scheme. Reducedness is checked on its affine chart stalks.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 noncomputable section
 
 namespace CycleQ2ProjectiveLineIntegral
@@ -10829,9 +10435,6 @@ native section maps of a finite projection are finite ring maps.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -10902,9 +10505,6 @@ Kähler module.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -11018,9 +10618,6 @@ trace on all affine charts simultaneously.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 noncomputable section
 
 namespace CycleQ2FiniteCurveFractionMap
@@ -11086,9 +10683,6 @@ coefficients.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -11157,9 +10751,6 @@ different cover charts.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -11312,9 +10903,6 @@ and degree identities.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 noncomputable section
 
 namespace CycleQ2NativeTraceRestrictions
@@ -11452,9 +11040,6 @@ identity descends by injectivity of the target regular forms.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 noncomputable section
 
 namespace CycleQ2NativeTraceDegree
@@ -11565,9 +11150,6 @@ rank-one frame and the finite type coefficient algebra.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 noncomputable section
 
 namespace CycleQ2ProjectiveLineTraceCharts
@@ -11659,9 +11241,6 @@ residue zero. The native logarithmic form has residue one.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -11756,9 +11335,6 @@ positive field extension degree.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -11899,9 +11475,6 @@ This allows curves with nonzero first structure-sheaf cohomology.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 noncomputable section
 
 namespace CycleQ2HypercohomologyTraceGluing
@@ -12002,9 +11575,6 @@ zero when the overlap is affine as well.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 noncomputable section
 
 namespace CycleQ2StructureAffineTwoCover
@@ -12071,9 +11641,6 @@ The comparison respects both restriction and the exterior derivative.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -12160,9 +11727,6 @@ of the projection.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -12296,9 +11860,6 @@ on the universal differential from the original affine ring.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2GenericAffineKahlerLocalization
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -12311,37 +11872,13 @@ open scoped KaehlerDifferential
 
 variable (k A : Type) [Field k] [CommRing A] [Algebra k A]
 
-abbrev X := Spec (CommRingCat.of A)
-
-abbrev p : X A ⟶ Spec (CommRingCat.of k) :=
-  Spec.map (CommRingCat.ofHom (algebraMap k A))
-
-abbrev basic (f : A) : (X A).Opens := PrimeSpectrum.basicOpen f
-
-abbrev B (U : (X A).Opens) := Γ(X A,U)
-
-local instance sectionsAlgebra (U : (X A).Opens) : Algebra A (B A U) :=
-  StructureSheaf.openAlgebra A (op U)
-
-local instance coefficientsAlgebra (U : (X A).Opens) : Algebra k (B A U) :=
-  (sectionCoefficients (p k A) U).toAlgebra
+attribute [local instance] sectionsAlgebra coefficientsAlgebra
 
 abbrev formsAt (U : (X A).Opens) := Ω[B A U⁄k]
 
 private abbrev M := ModuleCat.of A Ω[A⁄k]
 
 abbrev sheaf : (X A).Modules := tilde (M k A)
-
-theorem sectionCoefficients_affine (U : (X A).Opens) (c : k) :
-    sectionCoefficients (p k A) U c = algebraMap A (B A U) (algebraMap k A c) := by
-  have e := Scheme.ΓSpecIso_inv_naturality (CommRingCat.ofHom (algebraMap k A))
-  let j := (X A).presheaf.map (homOfLE (show U ≤ ⊤ from le_top)).op
-  change (((Scheme.ΓSpecIso _).inv ≫ (p k A).appTop) ≫ j) c = _
-  rw [← e,Category.assoc]
-  have h : (Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ j =
-      CommRingCat.ofHom (algebraMap A (B A U)) :=
-    StructureSheaf.algebraMap_self_map A (op U) (op ⊤) (homOfLE (show U ≤ ⊤ from le_top)).op
-  exact ConcreteCategory.congr_hom h (algebraMap k A c)
 
 instance sectionTower (U : (X A).Opens) :
     IsScalarTower k A (B A U) :=
@@ -12528,9 +12065,6 @@ The agreement extends to the entire affine scheme.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2GenericAffineKahlerSheaf
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -12642,9 +12176,6 @@ frames in the image.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2RelativeOpenKahler
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite Module
@@ -12753,9 +12284,6 @@ inclusion and the coefficient field fixed.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2RankOneOpenRestriction
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -12848,9 +12376,6 @@ native restriction to an open immersion.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2RankOneRawComparison
 
@@ -12957,9 +12482,6 @@ relative Kähler module for affine acyclicity.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2GenericAffineKahlerSections
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite TopCat
@@ -13052,9 +12574,6 @@ sections with ordinary forms and transports affine acyclicity.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2RankOneAffineForms
 
@@ -13193,9 +12712,6 @@ and dominant on a proper normal curve.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2CurveTranscendentalCoordinate
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -13284,9 +12800,6 @@ affine charts therefore also holds globally.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2CurveTopologicalDimension
 
@@ -13377,9 +12890,6 @@ actual normalized curve.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2NormalizedCurveValuations
 
@@ -13482,9 +12992,6 @@ everywhere.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2SmoothIntegralCurveDimension
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Algebra Module
@@ -13566,9 +13073,6 @@ dimension one everywhere on the model.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2NormalizedCurveProjection
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace
@@ -13621,9 +13125,6 @@ coefficient field.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2GenericGraphFiniteProjection
 
@@ -13748,9 +13249,6 @@ of the projection.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2CurveHypercohomologyClass
 
@@ -13914,9 +13412,6 @@ coefficient field.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2GenericGraphTrace
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -13975,9 +13470,6 @@ where the finite trace is a linear map.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2NativeTraceLinearity
 
@@ -14050,584 +13542,6 @@ end
 noncomputable section
 
 /-!
-# Stalks of the free additive sheaf on an open
-
-The restriction map between free-open sheaves becomes an isomorphism
-at a point lying in both opens or in neither. This is checked using
-the skyscraper adjunction. It is the local comparison needed to
-contract a covering Čech resolution.
-
-Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
--/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
-namespace CycleQ2FreeOpenStalk
-
-open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite TopCat
-open CycleQ2InjectiveCech (AbSheaf freeOpen freeOpenMap freeOpenSections freeOpenSections_naturality)
-
-variable {X : TopCat.{0}} (x : X)
-
-abbrev St := TopCat.Sheaf.forget AddCommGrpCat.{0} X ⋙ TopCat.Presheaf.stalkFunctor AddCommGrpCat.{0} x
-
-variable [∀ U : Opens X, Decidable (x ∈ U)]
-
-private theorem skyscraper_restrict_injective (A : AddCommGrpCat.{0}) {U V : Opens X}
-    (h : U ≤ V) (hx : x ∈ U) :
-    Function.Injective (((skyscraperSheaf x A).obj).map (homOfLE h).op) := by
-  have e : IsIso (((skyscraperSheaf x A).obj).map (homOfLE h).op) := by
-    change IsIso ((skyscraperPresheaf x A).map (homOfLE h).op)
-    rw [skyscraperPresheaf_map, dif_pos hx]
-    infer_instance
-  exact (ConcreteCategory.bijective_of_isIso _).1
-
-/-- The map of generators to a larger open is an isomorphism at all
-points where the two opens have the same membership. -/
-theorem map_isIso {U V : Opens X} (h : U ≤ V) (hx : x ∈ U ↔ x ∈ V) :
-    IsIso ((St x).map (freeOpenMap h)) := by
-  let S := St x
-  let J := stalkSkyscraperSheafAdjunction (C := AddCommGrpCat.{0}) x
-  haveI : PreservesFiniteLimits S :=
-    TopCat.Sheaf.instPreservesFiniteLimitsCompPresheafForgetStalkFunctor x
-  have : Mono (freeOpenMap h) := CycleQ2InjectiveCech.freeOpenMap_mono h
-  haveI : S.PreservesMonomorphisms := by infer_instance
-  haveI : Mono (S.map (freeOpenMap h)) := Functor.map_mono S (freeOpenMap h)
-  haveI : Epi (S.map (freeOpenMap h)) := by
-    constructor
-    intro A p q hpq
-    apply (J.homEquiv (freeOpen V) A).injective
-    let F := skyscraperSheaf x A
-    apply (freeOpenSections F V).injective
-    by_cases hxU : x ∈ U
-    · apply skyscraper_restrict_injective x A h hxU
-      change CycleQ2GeometricSheafLocalIso.res F h (freeOpenSections F V ((J.homEquiv (freeOpen V) A) p)) =
-        CycleQ2GeometricSheafLocalIso.res F h (freeOpenSections F V ((J.homEquiv (freeOpen V) A) q))
-      rw [← freeOpenSections_naturality, ← freeOpenSections_naturality,
-        ← J.homEquiv_naturality_left, ← J.homEquiv_naturality_left, hpq]
-    · have hV : x ∉ V := fun hV => hxU (hx.mpr hV)
-      let e := isTerminalSkyscraperSheafObjObjOfNotMem (p₀ := x) (A := A) (U := op V) hV
-      exact (AddCommGrpCat.isZero_iff_subsingleton.mp e.isZero).elim _ _
-  exact isIso_of_mono_of_epi (S.map (freeOpenMap h))
-
-/-- Intersecting with a neighborhood of the point does not change
-the free-open sheaf's stalk. -/
-theorem intersection_isIso (U V : Opens X) (hx : x ∈ V) :
-    IsIso ((St x).map (freeOpenMap (show U ⊓ V ≤ U from inf_le_left))) :=
-  map_isIso x inf_le_left ⟨fun h => h.1, fun h => ⟨h,hx⟩⟩
-
-end CycleQ2FreeOpenStalk
-
-#print axioms CycleQ2FreeOpenStalk.intersection_isIso
-
-end
-
-noncomputable section
-
-/-!
-# The free-open diagram at a point
-
-At a point outside an open, its free sheaf has zero stalk. At a point
-in the open, the map to the free sheaf on the whole space is an
-isomorphism. These are the two cases of the stalkwise Čech diagram.
-
-Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
--/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
-namespace CycleQ2FreeOpenAtPoint
-
-open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite TopCat
-open CycleQ2InjectiveCech (AbSheaf freeOpen freeOpenMap freeOpenSections)
-open CycleQ2FreeOpenStalk (St map_isIso)
-open CycleQ2MayerVietorisRestriction (freeOpenSheaf)
-
-variable {X : TopCat.{0}} (x : X)
-
-abbrev functorAt : Opens X ⥤ AddCommGrpCat.{0} := freeOpenSheaf ⋙ St x
-abbrev whole : AddCommGrpCat.{0} := (functorAt x).obj ⊤
-
-theorem zero_outside {U : Opens X} (hx : x ∉ U) : IsZero ((functorAt x).obj U) := by
-  classical
-  let E := (functorAt x).obj U
-  let F := skyscraperSheaf x E
-  let J := stalkSkyscraperSheafAdjunction (C := AddCommGrpCat.{0}) x
-  apply (IsZero.iff_id_eq_zero _).mpr
-  apply (J.homEquiv (freeOpen U) E).injective
-  apply (freeOpenSections F U).injective
-  exact (AddCommGrpCat.isZero_iff_subsingleton.mp
-    (isTerminalSkyscraperSheafObjObjOfNotMem (p₀ := x) (A := E) (U := op U) hx).isZero).elim _ _
-
-def intoWhole (U : Opens X) : (functorAt x).obj U ⟶ whole x :=
-  (functorAt x).map (homOfLE le_top)
-
-theorem inside_iso {U : Opens X} (hU : x ∈ U) : IsIso (intoWhole x U) := by
-  classical
-  change IsIso ((St x).map (freeOpenMap (show U ≤ ⊤ from le_top)))
-  exact map_isIso x le_top ⟨fun _ => trivial,fun _ => hU⟩
-
-@[reassoc]
-theorem restrict_intoWhole {U V : Opens X} (h : U ≤ V) :
-    (functorAt x).map (homOfLE h) ≫ intoWhole x V = intoWhole x U := by
-  rw [intoWhole,intoWhole,← Functor.map_comp]
-  exact congrArg (functorAt x).map (Subsingleton.elim _ _)
-
-end CycleQ2FreeOpenAtPoint
-
-#print axioms CycleQ2FreeOpenAtPoint.zero_outside
-#print axioms CycleQ2FreeOpenAtPoint.inside_iso
-
-end
-
-noncomputable section
-
-/-!
-# The Čech diagram at a point
-
-The formal coproduct at a point retains precisely the opens
-containing the point. Finite intersections commute with this
-operation. The resulting augmented Čech object is split by
-any original member of the cover containing the point.
-
-Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
--/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
-namespace CycleQ2CechPointDiagram
-
-open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite Simplicial
-open CategoryTheory.Limits.FormalCoproduct
-
-abbrev One := Discrete PUnit.{1}
-
-abbrev one : One := ⟨PUnit.unit⟩
-
-def oneTerminal : IsTerminal one :=
-  IsTerminal.ofUniqueHom (fun A => eqToHom (Subsingleton.elim A one))
-    (fun _ _ => Subsingleton.elim _ _)
-
-variable {X : TopCat.{0}} (x : X)
-
-abbrev pointIndices (U : FormalCoproduct.{0} (Opens X)) := {i : U.I // x ∈ U.obj i}
-
-def pointFiber : FormalCoproduct.{0} (Opens X) ⥤ FormalCoproduct.{0} One where
-  obj U := ⟨pointIndices x U,fun _ => one⟩
-  map f := {
-    f i := ⟨f.f i.1,(f.φ i.1).le i.2⟩
-    φ _ := 𝟙 one }
-  map_id _ := by rfl
-  map_comp _ _ := by
-    apply FormalCoproduct.hom_ext
-    case h₁ => rfl
-    case h₂ => intro i; exact Subsingleton.elim _ _
-
-theorem mem_product {α : Type} [Finite α] (U : α → Opens X) :
-    x ∈ (∏ᶜ U : Opens X) ↔ ∀ i, x ∈ U i := by
-  have e : (∏ᶜ U : Opens X) = ⨅ i, U i :=
-    le_antisymm (le_iInf fun i => (Pi.π U i).le)
-      (Pi.lift (fun i => homOfLE (iInf_le U i))).le
-  rw [e]
-  change x ∈ (((⨅ i, U i) : Opens X) : Set X) ↔ _
-  rw [Opens.coe_iInf,Set.mem_iInter]
-  rfl
-
-variable (U : FormalCoproduct.{0} (Opens X))
-
-def powerIndices {α : Type} [Finite α] :
-    pointIndices x (U.power α) ≃ (α → pointIndices x U) where
-  toFun i a := ⟨i.1 a,(mem_product x (U.obj ∘ i.1)).mp i.2 a⟩
-  invFun j := ⟨fun a => (j a).1,(mem_product x (fun a => U.obj (j a).1)).mpr (fun a => (j a).2)⟩
-  left_inv i := Subtype.ext (funext (fun _ => rfl))
-  right_inv j := funext fun _ => Subtype.ext rfl
-
-def fiberPowerIso (α : Type) [Finite α] :
-    (pointFiber x).obj (U.power α) ≅ ((pointFiber x).obj U).power α :=
-  FormalCoproduct.isoOfComponents (powerIndices x U) (fun _ =>
-    eqToIso (Subsingleton.elim _ _))
-
-def cechIso : U.cech ⋙ pointFiber x ≅ ((pointFiber x).obj U).cech :=
-  NatIso.ofComponents (fun n => fiberPowerIso x U (ToType n.unop)) (fun f => by
-    apply FormalCoproduct.hom_ext
-    case h₁ => rfl
-    case h₂ => intro i; exact Subsingleton.elim _ _)
-
-abbrev original := U.cech.augmentOfIsTerminal (isTerminalIncl _ (isTerminalTop (α := Opens X)))
-
-abbrev augmentedFiber :=
-  (((SimplicialObject.Augmented.whiskering _ _).obj (pointFiber x)).obj (original U))
-
-abbrev augmentedCech :=
-  ((pointFiber x).obj U).cech.augmentOfIsTerminal (isTerminalIncl _ oneTerminal)
-
-private def terminalIso :
-    (pointFiber x).obj ((incl (Opens X)).obj ⊤) ≅ (incl One).obj one :=
-  FormalCoproduct.isoOfComponents
-    { toFun := fun _ => PUnit.unit
-      invFun := fun _ => ⟨PUnit.unit,trivial⟩
-      left_inv := fun i => Subtype.ext (show (PUnit.unit : PUnit) = (i.1 : PUnit) from Subsingleton.elim _ _)
-      right_inv := fun _ => rfl }
-    (fun _ => Iso.refl one)
-
-def augmentedIso : augmentedFiber x U ≅ augmentedCech x U :=
-  Comma.isoMk (cechIso x U) (terminalIso x) (by
-    ext n : 1
-    apply (isTerminalIncl _ oneTerminal).hom_ext)
-
-def extraDegeneracy (i : U.I) (hi : x ∈ U.obj i) :
-    (augmentedFiber x U).ExtraDegeneracy :=
-  SimplicialObject.Augmented.ExtraDegeneracy.ofIso (augmentedIso x U).symm
-    (((pointFiber x).obj U).extraDegeneracyCech oneTerminal
-      (i₀ := ⟨i,hi⟩) (𝟙 one))
-
-end CycleQ2CechPointDiagram
-
-#print axioms CycleQ2CechPointDiagram.extraDegeneracy
-
-end
-
-noncomputable section
-
-/-!
-# Comparing the actual stalkwise free-open Čech diagram
-
-The stalk preserves the sums of free-open sheaves. Summands from
-opens missing the point vanish. The other summands are identified
-with the free-open stalk of the whole space by the actual
-canonical maps. This comparison is natural in the formal diagram.
-
-Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
--/
-
-set_option maxRecDepth 512
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-set_option synthInstance.maxHeartbeats 2000
-
-namespace CycleQ2CechStalkEvaluation
-
-open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite TopCat
-open CycleQ2InjectiveCech (AbSheaf)
-open CycleQ2FreeOpenStalk (St)
-open CycleQ2FreeOpenAtPoint
-open CycleQ2MayerVietorisRestriction (freeOpenSheaf)
-open CycleQ2CechPointDiagram (One pointIndices pointFiber)
-open CategoryTheory.Limits.FormalCoproduct
-
-variable {X : TopCat.{0}} (x : X)
-
-noncomputable local instance groupColimits : HasCoproducts.{0} AddCommGrpCat.{0} := fun J =>
-  AddCommGrpCat.hasColimitsOfShape (J := Discrete J)
-noncomputable local instance sheafColimits (X : TopCat.{0}) : HasCoproducts.{0} (AbSheaf X) := fun J => by
-  letI : HasColimitsOfShape (Discrete J) AddCommGrpCat.{0} := groupColimits J
-  letI : HasColimitsOfShape (Discrete J) ((Opens X)ᵒᵖ ⥤ AddCommGrpCat.{0}) :=
-    CategoryTheory.Limits.functorCategoryHasColimitsOfShape
-  exact hasColimitsOfShape_of_reflective (sheafToPresheaf (Opens.grothendieckTopology X) AddCommGrpCat.{0})
-
-local instance sheafDiagramHasColimit {X : TopCat.{0}} {I : Type} (G : I → AbSheaf X) :
-    HasColimit (Discrete.functor G) := (sheafColimits X I).has_colimit _
-
-abbrev construct : FormalCoproduct.{0} (Opens X) ⥤ AbSheaf X :=
-  (eval (Opens X) (AbSheaf X)).obj freeOpenSheaf
-
-abbrev atStalk :=
-  (eval (Opens X) AddCommGrpCat.{0}).obj (functorAt x)
-
-abbrev constantFiber : FormalCoproduct.{0} One ⥤ AddCommGrpCat.{0} :=
-  (eval One AddCommGrpCat.{0}).obj ((Functor.const One).obj (whole x))
-
-abbrev filtered := pointFiber x ⋙ constantFiber x
-
-variable (U : FormalCoproduct.{0} (Opens X))
-
-private def toFiber : (atStalk x).obj U ⟶ (filtered x).obj U := by
-  classical
-  exact Sigma.desc fun i => if hi : x ∈ U.obj i then
-    intoWhole x (U.obj i) ≫ Sigma.ι (fun _ : pointIndices x U => whole x) ⟨i,hi⟩
-    else 0
-
-private def fromFiber : (filtered x).obj U ⟶ (atStalk x).obj U :=
-  Sigma.desc fun i : pointIndices x U =>
-    letI := inside_iso x i.2
-    inv (intoWhole x (U.obj i.1)) ≫ Sigma.ι ((functorAt x).obj ∘ U.obj) i.1
-
-private theorem toFiber_mem (i : U.I) (hi : x ∈ U.obj i) :
-    Sigma.ι ((functorAt x).obj ∘ U.obj) i ≫ toFiber x U =
-      intoWhole x (U.obj i) ≫ Sigma.ι (fun _ : pointIndices x U => whole x) ⟨i,hi⟩ := by
-  classical
-  rw [toFiber,Sigma.ι_desc,dif_pos hi]
-
-private theorem toFiber_not_mem (i : U.I) (hi : x ∉ U.obj i) :
-    Sigma.ι ((functorAt x).obj ∘ U.obj) i ≫ toFiber x U = 0 := by
-  classical
-  rw [toFiber,Sigma.ι_desc,dif_neg hi]
-
-private theorem fromFiber_apply (i : pointIndices x U) :
-    letI := inside_iso x i.2
-    Sigma.ι (fun _ : pointIndices x U => whole x) i ≫ fromFiber x U =
-      inv (intoWhole x (U.obj i.1)) ≫ Sigma.ι ((functorAt x).obj ∘ U.obj) i.1 :=
-  Sigma.ι_desc _ _
-
-private def pointIsoApp : (atStalk x).obj U ≅ (filtered x).obj U where
-  hom := toFiber x U
-  inv := fromFiber x U
-  hom_inv_id := by
-    apply Sigma.hom_ext
-    intro i
-    change Sigma.ι ((functorAt x).obj ∘ U.obj) i ≫ toFiber x U ≫ fromFiber x U =
-      Sigma.ι ((functorAt x).obj ∘ U.obj) i ≫ 𝟙 _
-    by_cases h : x ∈ U.obj i
-    · letI := inside_iso x h
-      rw [← Category.assoc,toFiber_mem x U i h,Category.assoc,fromFiber_apply,
-        IsIso.hom_inv_id_assoc,Category.comp_id]
-    · rw [← Category.assoc,toFiber_not_mem x U i h,zero_comp]
-      exact (zero_outside x h).eq_of_src _ _
-  inv_hom_id := by
-    apply Sigma.hom_ext
-    intro i
-    letI := inside_iso x i.2
-    change Sigma.ι (fun _ : pointIndices x U => whole x) i ≫ fromFiber x U ≫ toFiber x U =
-      Sigma.ι (fun _ : pointIndices x U => whole x) i ≫ 𝟙 _
-    rw [← Category.assoc,fromFiber_apply,Category.assoc,toFiber_mem x U i.1 i.2,
-      IsIso.inv_hom_id_assoc,Category.comp_id]
-    rfl
-
-def pointIso : atStalk x ≅ filtered x :=
-  NatIso.ofComponents (pointIsoApp x) (fun {U V} f => by
-    apply Sigma.hom_ext
-    intro i
-    change Sigma.ι ((functorAt x).obj ∘ U.obj) i ≫ (atStalk x).map f ≫ toFiber x V =
-      Sigma.ι ((functorAt x).obj ∘ U.obj) i ≫ toFiber x U ≫ (filtered x).map f
-    by_cases h : x ∈ U.obj i
-    · have hv : x ∈ V.obj (f.f i) := (f.φ i).le h
-      rw [← Category.assoc,← Category.assoc]
-      change (Sigma.ι ((functorAt x).obj ∘ U.obj) i ≫
-        Sigma.desc (fun a => (functorAt x).map (f.φ a) ≫
-          Sigma.ι ((functorAt x).obj ∘ V.obj) (f.f a))) ≫ toFiber x V = _
-      rw [Sigma.ι_desc,Category.assoc,toFiber_mem x V (f.f i) hv,toFiber_mem x U i h]
-      change (functorAt x).map (f.φ i) ≫ intoWhole x (V.obj (f.f i)) ≫
-          Sigma.ι (fun _ : pointIndices x V => whole x) ⟨f.f i,hv⟩ =
-        (intoWhole x (U.obj i) ≫ Sigma.ι (fun _ : pointIndices x U => whole x) ⟨i,h⟩) ≫
-          Sigma.desc (fun a : pointIndices x U =>
-            𝟙 (whole x) ≫ Sigma.ι (fun _ : pointIndices x V => whole x) ⟨f.f a.1,(f.φ a.1).le a.2⟩)
-      have hm : (functorAt x).map (f.φ i) ≫ intoWhole x (V.obj (f.f i)) =
-          intoWhole x (U.obj i) := by
-        have he : f.φ i = homOfLE (f.φ i).le := Subsingleton.elim _ _
-        rw [he]
-        exact restrict_intoWhole x (f.φ i).le
-      rw [← Category.assoc,hm,Category.assoc,Sigma.ι_desc,Category.id_comp]
-    · exact (zero_outside x h).eq_of_src _ _)
-
-local instance : (St x).IsLeftAdjoint := by
-  classical
-  exact (stalkSkyscraperSheafAdjunction (C := AddCommGrpCat.{0}) x).isLeftAdjoint
-
-private def evalStalkIsoApp : (atStalk x).obj U ≅ (construct (X := X) ⋙ St x).obj U := by
-  let G : U.I → AbSheaf X := freeOpenSheaf.obj ∘ U.obj
-  letI : HasColimit (Discrete.functor G) := (sheafColimits X U.I).has_colimit _
-  exact asIso (sigmaComparison (St x) G)
-
-def evalStalkIso : atStalk x ≅ construct (X := X) ⋙ St x :=
-  NatIso.ofComponents (evalStalkIsoApp x) (fun {U V} f => by
-    let G : U.I → AbSheaf X := freeOpenSheaf.obj ∘ U.obj
-    let H : V.I → AbSheaf X := freeOpenSheaf.obj ∘ V.obj
-    let K : AbSheaf X ⥤ AddCommGrpCat.{0} := St x
-    let a (i : U.I) : G i ⟶ H (f.f i) := freeOpenSheaf.map (f.φ i)
-    letI : HasColimit (Discrete.functor G) := (sheafColimits X U.I).has_colimit _
-    letI : HasColimit (Discrete.functor H) := (sheafColimits X V.I).has_colimit _
-    apply Sigma.hom_ext
-    intro i
-    change Sigma.ι (K.obj ∘ G) i ≫
-        (Sigma.desc fun b => K.map (a b) ≫ Sigma.ι (K.obj ∘ H) (f.f b)) ≫ sigmaComparison K H =
-      Sigma.ι (K.obj ∘ G) i ≫ sigmaComparison K G ≫
-        K.map (Sigma.desc fun b => a b ≫ Sigma.ι H (f.f b))
-    have hH : Sigma.ι (K.obj ∘ H) (f.f i) ≫ sigmaComparison K H = K.map (Sigma.ι H (f.f i)) :=
-      ι_comp_sigmaComparison K H (f.f i)
-    have hG : Sigma.ι (K.obj ∘ G) i ≫ sigmaComparison K G = K.map (Sigma.ι G i) :=
-      ι_comp_sigmaComparison K G i
-    calc
-      _ = K.map (a i) ≫ K.map (Sigma.ι H (f.f i)) := by
-        rw [← Category.assoc,Sigma.ι_desc,Category.assoc,hH]
-      _ = _ := by
-        rw [← Category.assoc,hG,← K.map_comp,← K.map_comp,Sigma.ι_desc])
-
-/-- The literal sheaf stalkwise complex has the same diagram as the
-actual cover membership complex. -/
-def comparison : construct (X := X) ⋙ St x ≅ filtered x :=
-  (evalStalkIso x).symm ≪≫ pointIso x
-
-end CycleQ2CechStalkEvaluation
-
-#print axioms CycleQ2CechStalkEvaluation.comparison
-
-end
-
-noncomputable section
-
-/-!
-# Stalks detect quasi-isomorphisms of abelian sheaf complexes
-
-The exact stalk functor commutes with homology. The stalk criterion
-for sheaf isomorphisms therefore detects quasi-isomorphisms degree
-by degree, with no boundedness hypothesis.
-
-Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
--/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
-namespace CycleQ2StalkwiseQuasiIso
-
-open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite TopCat
-open CycleQ2InjectiveCech (AbSheaf)
-open CycleQ2FreeOpenStalk (St)
-
-variable {X : TopCat.{0}}
-
-theorem short_quasiIso_iff {A B : ShortComplex (AbSheaf X)} (f : A ⟶ B) :
-    ShortComplex.QuasiIso f ↔ ∀ x : X, ShortComplex.QuasiIso ((St x).mapShortComplex.map f) := by
-  constructor
-  · intro h x
-    letI := h
-    exact inferInstance
-  · intro h
-    rw [ShortComplex.quasiIso_iff,TopCat.Presheaf.isIso_iff_stalkFunctor_map_iso]
-    intro x
-    let S := St x
-    have e := (((Functor.mapArrowFunctor _ _).mapIso
-      (ShortComplex.homologyFunctorIso S))).app (Arrow.mk f)
-    exact ((MorphismProperty.isomorphisms AddCommGrpCat.{0}).arrow_mk_iso_iff e).1
-      ((ShortComplex.quasiIso_iff _).1 (h x))
-
-variable {ι : Type} {c : ComplexShape ι} {A B : HomologicalComplex (AbSheaf X) c}
-
-theorem quasiIso_iff (f : A ⟶ B) :
-    QuasiIso f ↔ ∀ x : X, QuasiIso (((St x).mapHomologicalComplex c).map f) := by
-  constructor
-  · intro h x
-    letI := h
-    exact inferInstance
-  · intro h
-    apply (_root_.quasiIso_iff f).mpr
-    intro i
-    rw [_root_.quasiIsoAt_iff,short_quasiIso_iff]
-    intro x
-    letI := h x
-    exact (_root_.quasiIsoAt_iff _ _).mp
-      (inferInstance : QuasiIsoAt (((St x).mapHomologicalComplex c).map f) i)
-
-end CycleQ2StalkwiseQuasiIso
-
-#print axioms CycleQ2StalkwiseQuasiIso.quasiIso_iff
-
-end
-
-noncomputable section
-
-/-!
-# The actual free-open Čech resolution
-
-The alternating face complex of the original free-open sheaves
-augments to the free sheaf on the entire space. At each stalk
-a cover member through that point provides an extra degeneracy,
-so the augmentation is a quasi-isomorphism in every degree.
-
-Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
--/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
-namespace CycleQ2CechFreeOpenResolution
-
-open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite TopCat
-open AlgebraicTopology Simplicial
-open CategoryTheory.Limits.FormalCoproduct
-open CycleQ2InjectiveCech (AbSheaf)
-open CycleQ2FreeOpenStalk (St)
-open CycleQ2CechStalkEvaluation (construct filtered constantFiber)
-open CycleQ2CechPointDiagram (original augmentedFiber)
-open SimplicialObject.Augmented
-
-variable {X : TopCat.{0}}
-  (U : FormalCoproduct.{0} (Opens X))
-
-abbrev augmented :=
-  (((whiskering _ _).obj (construct (X := X))).obj (original U))
-
-abbrev chains := AlternatingFaceMapComplex.obj (augmented U).left
-
-abbrev augmentation :=
-  AlternatingFaceMapComplex.ε.app (augmented U)
-
-variable (x : X)
-
-private abbrev allStalk :=
-  (((whiskering _ _).obj (St x)).obj (augmented U))
-
-private abbrev allFiltered :=
-  (((whiskering _ _).obj (constantFiber x)).obj (augmentedFiber x U))
-
-private def diagramIso : allStalk U x ≅ allFiltered U x :=
-  (((whiskering _ _).mapIso (CycleQ2CechStalkEvaluation.comparison x)).app (original U))
-
-private theorem stalk_augmentation_quasiIso (i : U.I) (hi : x ∈ U.obj i) :
-    QuasiIso (AlternatingFaceMapComplex.ε.app (allStalk U x)) := by
-  let ed := (CycleQ2CechPointDiagram.extraDegeneracy x U i hi).map (constantFiber x)
-  let ed' := ExtraDegeneracy.ofIso (diagramIso U x).symm ed
-  change QuasiIso ed'.homotopyEquiv.hom
-  infer_instance
-
-private def mappedChainsIso :
-    ((St x).mapHomologicalComplex (ComplexShape.down ℕ)).obj (chains U) ≅
-      AlternatingFaceMapComplex.obj (allStalk U x).left :=
-  eqToIso (congrArg (fun F => F.obj (augmented U).left)
-    (map_alternatingFaceMapComplex (St x)))
-
-private def mappedSingleIso :
-    ((St x).mapHomologicalComplex (ComplexShape.down ℕ)).obj
-      ((ChainComplex.single₀ (AbSheaf X)).obj (augmented U).right) ≅
-      (ChainComplex.single₀ AddCommGrpCat.{0}).obj (allStalk U x).right :=
-  (HomologicalComplex.singleMapHomologicalComplex (St x) (ComplexShape.down ℕ) 0).app
-    (augmented U).right
-
-private theorem mapped_augmentation :
-    ((St x).mapHomologicalComplex (ComplexShape.down ℕ)).map (augmentation U) ≫
-        (mappedSingleIso U x).hom =
-      (mappedChainsIso U x).hom ≫ AlternatingFaceMapComplex.ε.app (allStalk U x) := by
-  apply HomologicalComplex.to_single_hom_ext
-  simp only [HomologicalComplex.comp_f,Functor.mapHomologicalComplex_map_f,
-    AlternatingFaceMapComplex.ε_app_f_zero,mappedChainsIso,mappedSingleIso,
-    eqToIso.hom,HomologicalComplex.eqToHom_f,eqToHom_refl,Category.id_comp,Category.comp_id,
-    HomologicalComplex.singleMapHomologicalComplex_hom_app_self,HomologicalComplex.singleObjXSelf,
-    eqToIso.inv,eqToHom_refl,Category.comp_id]
-  rfl
-
-/-- The original free-open augmented complex is a resolution. -/
-theorem augmentation_quasiIso (hcover : (⨆ i, U.obj i) = ⊤) : QuasiIso (augmentation U) := by
-  apply (CycleQ2StalkwiseQuasiIso.quasiIso_iff (augmentation U)).2
-  intro x
-  have hv : x ∈ (⨆ i, U.obj i) := by rw [hcover]; trivial
-  obtain ⟨i,hi⟩ := Opens.mem_iSup.mp hv
-  let e : Arrow.mk (((St x).mapHomologicalComplex (ComplexShape.down ℕ)).map (augmentation U)) ≅
-      Arrow.mk (AlternatingFaceMapComplex.ε.app (allStalk U x)) :=
-    Arrow.isoMk (mappedChainsIso U x) (mappedSingleIso U x) (mapped_augmentation U x).symm
-  exact (quasiIso_iff_of_arrow_mk_iso _ _ e).2 (stalk_augmentation_quasiIso U x i hi)
-
-end CycleQ2CechFreeOpenResolution
-
-#print axioms CycleQ2CechFreeOpenResolution.augmentation_quasiIso
-
-end
-
-noncomputable section
-
-/-!
 # From the actual free-open resolution to a derived Čech class
 
 Extending the chain complex to nonpositive cochain degrees preserves
@@ -14636,9 +13550,6 @@ complex gives the canonical roof in the original derived category.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2CechDerivedRoof
 
@@ -14715,9 +13626,6 @@ regular finite trace gives a linear functional on the overlap.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2CurveOverlapLinearTrace
 
@@ -14812,9 +13720,6 @@ in cochain degree two.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2TwoChartTraceComplex
 
@@ -14929,9 +13834,6 @@ normalization from the pulled-back logarithmic class.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2NativeCurveTraceComplex
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -15033,9 +13935,6 @@ on the original horizontal term.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2CurveTensorTrace
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
@@ -15087,9 +13986,6 @@ the original horizontal complex shifted by two degrees.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2CurveTensorDegree
 
@@ -15159,9 +14055,6 @@ cotangent base-change maps.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2ProductCotangent
 
@@ -15423,9 +14316,6 @@ has zero derived connecting class.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2DerivedOverlapClass
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian TopologicalSpace
@@ -15516,9 +14406,6 @@ The class remains zero on closed Čech boundaries.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2DerivedDoubleSupport
 
@@ -15612,9 +14499,6 @@ between the two support quotients.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2DerivedSupportNaturality
 
@@ -15721,9 +14605,6 @@ therefore vanishes after the two connecting maps.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2DerivedSupportAdditivity
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -15790,9 +14671,6 @@ derived boundary whenever it extends to the second chart.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2SupportedChartBoundary
 
@@ -15882,9 +14760,6 @@ by the ordinary restriction of the original section.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2SupportedOpenRefinement
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
@@ -15965,9 +14840,6 @@ isomorphisms of the original abelian sheaves.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2EqualSupportRefinement
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -16009,9 +14881,6 @@ of the union of the two chart opens.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2NativeLogSupportClass
 
@@ -16150,9 +15019,6 @@ shear is computed in the actual scheme by its local rings.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2PrincipalLogSupportClass
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -16270,9 +15136,6 @@ logarithmic form of those same restricted units.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2PrincipalLogRestriction
 
 open CategoryTheory AlgebraicGeometry Opposite
@@ -16327,9 +15190,6 @@ difference of the two original logarithmic forms.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2NativeShearCorrection
 
@@ -16441,9 +15301,6 @@ quotients.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2PrincipalShearInvariant
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -16543,9 +15400,6 @@ Its comparison isomorphism commutes with both projections.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2ProductAffineOpen
 
@@ -16667,9 +15521,6 @@ nor comparison of coordinate rings changes the chosen opens.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2ProductOpenRestrictions
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -16750,9 +15601,6 @@ maps of sections on the ambient product itself.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2ProductSectionRings
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -16801,9 +15649,6 @@ algebras, so it also compares their relative cotangent modules.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2ProductCoefficients
 
@@ -17112,9 +15957,6 @@ single curve direction placed first in every mixed product.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2ProductExteriorComponents
 
 open Algebra KaehlerDifferential Module
@@ -17167,12 +16009,6 @@ theorem cotangentSplit_horizontal (b : Basis (Fin 1) A Ω[A⁄k]) (v : B) :
     rw [CycleQ2ProductCotangent.toLeft_D,Derivation.map_algebraMap,map_zero]
   · exact CycleQ2ProductCotangent.toRight_D k A B _
 
-def extEquiv {R M N : Type} [CommRing R] [AddCommGroup M] [Module R M]
-    [AddCommGroup N] [Module R N] (n : ℕ) (e : M ≃ₗ[R] N) : (⋀[R]^n M) ≃ₗ[R] (⋀[R]^n N) :=
-  LinearEquiv.ofLinearMap (exteriorPower.map n e.toLinearMap) (exteriorPower.map n e.symm.toLinearMap)
-    (by rw [← exteriorPower.map_comp,LinearEquiv.comp_symm,exteriorPower.map_id])
-    (by rw [← exteriorPower.map_comp,LinearEquiv.symm_comp,exteriorPower.map_id])
-
 /-- In positive degree, all forms come from either the horizontal degree or
 one curve form wedged with the preceding horizontal degree. -/
 def exteriorSplit (b : Basis (Fin 1) A Ω[A⁄k]) (n : ℕ) :
@@ -17200,9 +16036,6 @@ wedges on the tensor chart, and respects both restriction maps.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2ProductOpenForms
 
@@ -17671,8 +16504,6 @@ frames of different ranks and constructs the actual cochain map.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-
 namespace CycleQ2FrameDifferentialNaturality
 
 open CategoryTheory Module KaehlerDifferential
@@ -17759,9 +16590,6 @@ the ordinary relative cotangent module of the tensor algebra.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2ProductExactFrame
 
 open Algebra KaehlerDifferential Module
@@ -17847,9 +16675,6 @@ maps are the ordinary Kähler pullbacks in every exterior degree.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2IntrinsicFramedAffineSite
 
@@ -17973,9 +16798,6 @@ restrict as the corresponding ordinary coefficient functions.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2IntrinsicFramedAffineCoordinates
 
 open CategoryTheory AlgebraicGeometry TopologicalSpace Opposite Module
@@ -18056,9 +16878,6 @@ computed affine differential descends to its original Zariski site.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2IntrinsicDeRhamSheaves
 
@@ -18169,9 +16988,6 @@ comparison is a cochain isomorphism on that open.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2ProductFramedOpen
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -18245,9 +17061,6 @@ uses the original Kähler exterior pullback and its inverse.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2ProductAffineComplex
 
@@ -18352,9 +17165,6 @@ morphisms preserve this relation in the derived category.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2DerivedSupportSwap
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
@@ -18456,9 +17266,6 @@ the actual supported degree-four class.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2PrincipalSwapInvariant
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -18545,9 +17352,6 @@ of the union of the two chart opens.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2IntrinsicLogSupportClass
 
@@ -18712,9 +17516,6 @@ restricts to zero on every open of the actual complement.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2SupportedForget
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -18767,9 +17568,6 @@ open, so its supported class vanishes in the actual derived category.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2IntrinsicPrincipalScale
 
@@ -18920,8 +17718,6 @@ by the intrinsic formula on exact two-form symbols.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-
 namespace CycleQ2IntrinsicClosedGeneratorCorrection
 
 open KaehlerDifferential Module
@@ -19050,9 +17846,6 @@ difference of the two original logarithmic forms.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2IntrinsicNativeShearCorrection
 
 open CategoryTheory AlgebraicGeometry TopologicalSpace Opposite
@@ -19163,9 +17956,6 @@ quotients.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2IntrinsicPrincipalShearInvariant
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -19266,9 +18056,6 @@ the actual supported degree-four class.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2IntrinsicPrincipalSwapInvariant
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -19356,9 +18143,6 @@ outside the open itself.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2RelativeOpenSupport
 
@@ -19449,9 +18233,6 @@ supported classes on the original charts.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2RelativeSupportRefinement
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian TopologicalSpace
@@ -19537,9 +18318,6 @@ supported inside that chart on their common zero locus.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2LocalPrincipalGysin
 
@@ -19629,8 +18407,6 @@ opens formed from the corresponding intersections in both factors.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-
 namespace CycleQ2ProductCechCover
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace
@@ -19694,9 +18470,6 @@ second curve differential on a rank-one curve cotangent module.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2ProductDifferentialSigns
 
@@ -19804,47 +18577,6 @@ so the comparison agrees with the usual universal pullback on forms.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
-namespace CycleQ2ExteriorBaseChange
-
-open TensorProduct Module
-open scoped TensorProduct
-
-variable {R S M I : Type} [CommRing R] [CommRing S] [Algebra R S] [AddCommGroup M] [Module R M]
-  [LinearOrder I] (b : Basis I R M) (n : ℕ)
-
-/-- Exterior scalar extension in the source and target exterior bases. -/
-def comparison : (S ⊗[R] (⋀[R]^n M)) ≃ₗ[S] (⋀[S]^n (S ⊗[R] M)) :=
-  ((b.exteriorPower n).baseChange S).repr.trans (((b.baseChange S).exteriorPower n).repr.symm)
-
-theorem comparison_basis (J : Set.powersetCard I n) :
-    comparison (S := S) b n (1 ⊗ₜ[R] b.exteriorPower n J) = (b.baseChange S).exteriorPower n J := by
-  rw [← Basis.baseChange_apply,comparison,LinearEquiv.trans_apply,Basis.repr_self]
-  exact ((b.baseChange S).exteriorPower n).repr_symm_single _ 1 |>.trans (one_smul _ _)
-
-/-- Every wedge, not only an exterior basis element, has the expected image. -/
-theorem comparison_wedge (v : Fin n → M) :
-    comparison (S := S) b n (1 ⊗ₜ[R] exteriorPower.ιMulti R n v) =
-      exteriorPower.ιMulti S n (fun i => (1 : S) ⊗ₜ[R] v i) := by
-  let c := (b.baseChange S).exteriorPower n
-  apply c.repr.injective
-  apply Finsupp.ext
-  intro J
-  change ((c.repr (c.repr.symm (((b.exteriorPower n).baseChange S).repr _))) J) = _
-  rw [LinearEquiv.apply_symm_apply,Basis.baseChange_repr_tmul,Algebra.smul_def,mul_one]
-  change algebraMap R S (((b.exteriorPower n).repr (exteriorPower.ιMulti R n v)) J) =
-    ((b.baseChange S).exteriorPower n).repr (exteriorPower.ιMulti S n (fun i => (1 : S) ⊗ₜ[R] v i)) J
-  rw [exteriorPower.basis_repr_apply,exteriorPower.basis_repr_apply,
-    exteriorPower.ιMultiDual_apply_ιMulti,exteriorPower.ιMultiDual_apply_ιMulti,RingHom.map_det]
-  congr 1
-  ext i j
-  simp only [Matrix.of_apply,Basis.coord_apply,Basis.baseChange_repr_tmul,Algebra.smul_def,mul_one]
-  rfl
-
-end CycleQ2ExteriorBaseChange
-
 #print axioms CycleQ2ExteriorBaseChange.comparison_wedge
 
 end
@@ -19861,9 +18593,6 @@ the coefficient included from the first factor.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2TensorModuleBaseChange
 
@@ -19923,9 +18652,6 @@ included function on the curve.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2HorizontalTensorForms
 
@@ -20048,9 +18774,6 @@ identities are compatible with exterior powers of the pullback.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2TensorComponentPullback
 
@@ -20207,9 +18930,6 @@ pulled-back factors, with the curve form first in the mixed term.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2AffineKunnethComponents
 
 open Algebra KaehlerDifferential Module TensorProduct
@@ -20308,9 +19028,6 @@ as in positive degrees.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2ProductDegreeZero
 
 open Algebra KaehlerDifferential Module TensorProduct
@@ -20387,9 +19104,6 @@ component. The actual affine product comparison intertwines them.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2AffineKunnethDifferential
 
@@ -20540,9 +19254,6 @@ assemble into an isomorphism of coefficient-linear cochain complexes.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2AffineKunnethComplex
 
 open CategoryTheory Algebra KaehlerDifferential Module
@@ -20636,9 +19347,6 @@ the actual sheaf comparison, and they commute with all differentials.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 namespace CycleQ2IntrinsicChartSections
 
 open CategoryTheory AlgebraicGeometry TopologicalSpace Opposite
@@ -20683,9 +19391,6 @@ on the designated open of the original scheme fibre product.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2LiteralProductTensorChart
 

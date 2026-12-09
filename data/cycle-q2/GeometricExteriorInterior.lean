@@ -1,4 +1,4 @@
-import Proposal.GeometricExteriorSheaf
+import Proposal.GenericSemilinearExterior
 import Mathlib.LinearAlgebra.Alternating.Uncurry.Fin
 
 /-! Interior multiplication on exterior powers and its naturality. -/

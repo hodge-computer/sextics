@@ -1,3 +1,4 @@
+import Proposal.GenericMonicGradientCertificate
 import Proposal.GeometricNormalizedCartierClass
 import Proposal.GeometricIncidenceSeedFiber
 import Proposal.GeometricLiteralIncidenceCylinderMap
@@ -29,8 +30,6 @@ open CategoryTheory AlgebraicGeometry MvPolynomial
 
 attribute [local instance] CycleQ2IncidenceTimeCurve.timeParameterCommRing
 
-abbrev MonicRing := MvPolynomial FullSexticTailIndex ℂ
-
 def monicBase : Scheme := Spec (CommRingCat.of MonicRing)
 
 abbrev rawSeedEval : CycleQ2IncidenceTimeCurve.SexticRing →+* ℂ :=
@@ -51,23 +50,6 @@ theorem seed_leading : seedSexticCoefficients (57 : ℂ) Complex.I fullSexticLea
 
 theorem rawSeedEval_leading : rawSeedEval (X fullSexticLeadingIndex) = 1 :=
   (rawSeedEval_X _).trans seed_leading
-
-def rawCoordinate (e : FullInvariantIndex 6) : MonicRing :=
-  if h : (e.val 4).val < 3 then X ⟨e,h⟩ else 1
-
-@[simp] theorem rawCoordinate_tail (e : FullSexticTailIndex) :
-    rawCoordinate e.val = X e := by simp [rawCoordinate, e.property]
-
-@[simp] theorem rawCoordinate_leading : rawCoordinate fullSexticLeadingIndex = 1 := by
-  have h := (fullSextic_tail_iff_ne fullSexticLeadingIndex).not.mpr (not_not.mpr rfl)
-  simp [rawCoordinate, h]
-
-def rawToMonic : CycleQ2IncidenceTimeCurve.SexticRing →+* MonicRing :=
-  eval₂Hom C rawCoordinate
-
-@[simp] theorem rawToMonic_C (a : ℂ) : rawToMonic (C a) = C a := by simp [rawToMonic]
-@[simp] theorem rawToMonic_X (e : FullInvariantIndex 6) : rawToMonic (X e) = rawCoordinate e := by
-  simp [rawToMonic]
 
 def toRaw : monicBase ⟶ sexticBase := Spec.map (CommRingCat.ofHom rawToMonic)
 
