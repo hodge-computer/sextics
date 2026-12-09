@@ -8,8 +8,6 @@ specialized at the finite-field seed. Prepared with OpenAI Codex assistance
 for hodgepodgeconjecture, using fqlx's generic-incidence construction.
 -/
 noncomputable section
-set_option profiler true
-set_option profiler.threshold 100
 namespace DeformedConic
 open HoldoutConstruction Polynomial
 attribute [local instance] fermatCurve_adjoinRoot_isDomain fermat_base_charZero

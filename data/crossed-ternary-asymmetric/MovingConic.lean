@@ -74,8 +74,6 @@ end
 section
 
 noncomputable section
-set_option profiler true
-set_option profiler.threshold 100
 open scoped TensorProduct
 namespace CrossedFixedConic
 open HoldoutConstruction
