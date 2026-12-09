@@ -36,7 +36,7 @@ open CycleQ2SeedSectionSheafLocal (moduleRes moduleRes_comp moduleRes_refl)
 
 attribute [local instance] CycleQ2SharedNativeConormalFaces.structuralModule
 
-variable {K : Type} [Field K] [CharZero K] (φ : CoeffRing →+* K)
+variable {K : Type} [Field K] (φ : CoeffRing →+* K)
     (h : IsUnit (φ vertexCoefficient)) (k : ℤ)
 
 private theorem tupleOpen_eq_face {q : ℕ} (α : Fin (q + 1) → Vertex) :
@@ -131,13 +131,15 @@ theorem coordinates0_equal (c : moduleCochains φ (twist φ k) 0)
   have hz := congrArg (fun v : moduleCochains φ (twist φ k) 1 =>
     tupleRead φ h k α (v α)) hc
   change tupleRead φ h k α (moduleDiff φ (twist φ k) 0 c α) = tupleRead φ h k α 0 at hz
-  rw [tupleRead_differential, map_zero, Fin.sum_univ_two] at hz
+  have hz := (tupleRead_differential φ h k 0 c α).symm.trans
+    (hz.trans (tupleRead φ h k α).map_zero)
+  rw [Fin.sum_univ_two] at hz
   have face (a : Fin 2) (b : Vertex) (he : α ∘ a.succAbove = fun _ : Fin 1 => b) :
       tupleRead φ h k (α ∘ a.succAbove) (c (α ∘ a.succAbove)) =
         tupleRead φ h k (fun _ : Fin 1 => b) (c (fun _ => b)) :=
     read_cochain_congr φ h k c he
-  rw [face 0 j (by funext a; fin_cases a <;> rfl),
-    face 1 i (by funext a; fin_cases a <;> rfl)] at hz
+  rw [face 0 j (by funext a; fin_cases a; rfl),
+    face 1 i (by funext a; fin_cases a; rfl)] at hz
   change (1 : ℤ) • (coordinates0 φ h k c j).val +
     (-1 : ℤ) • (coordinates0 φ h k c i).val = 0 at hz
   simp only [one_zsmul, neg_one_zsmul, ← sub_eq_add_neg] at hz
@@ -169,14 +171,15 @@ theorem zeroCocycleGlobal_restrict (c : moduleCochains φ (twist φ k) 0)
   rw [tupleCoordinates_val, tupleCoordinates_val]
   change read (chart φ h k) (torus_le_tuple φ α)
     (moduleRes (twist φ k) le_top (zeroCocycleGlobal φ h k c hc)) = _
-  rw [read_res]
+  refine (read_res (chart φ h k) (torus_le_tuple φ α) le_top
+    (zeroCocycleGlobal φ h k c hc)).trans ?_
   have he := congrArg Subtype.val
     ((CycleQ2HodgeTwistTorusChart.globalSections φ h k).apply_symm_apply
       (zeroCocycleCoordinates φ h k c hc))
   change read (chart φ h k) le_top (zeroCocycleGlobal φ h k c hc) =
     (zeroCocycleCoordinates φ h k c hc).val at he
   rw [he]
-  have hα : (fun _ : Fin 1 => α 0) = α := by funext a; fin_cases a <;> rfl
+  have hα : (fun _ : Fin 1 => α 0) = α := by funext a; fin_cases a; rfl
   have hj := coordinates0_equal φ h k c hc 0 (α 0)
   change (zeroCocycleCoordinates φ h k c hc).val =
     tupleRead φ h k (fun _ : Fin 1 => α 0) (c (fun _ => α 0)) at hj
@@ -197,16 +200,18 @@ def coordinates2 (c : moduleCochains φ (twist φ k) 2) : C2 K k := fun a b d =>
     change (α : Fin 3 → Fin 4) → Γ(twist φ k,opensInter (coordinateOpen φ) α) at c
     have hp := (tupleCoordinates φ h k ![a,b,d] (c ![a,b,d])).property
     rw [tupleCoordinates_val] at hp
-    simpa only [image_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two] using hp⟩
+    have hs : Finset.univ.image (![a,b,d] : Fin 3 → Vertex) = {a,b,d} :=
+      image_three ![a,b,d]
+    exact hs ▸ hp⟩
 
 def coordinates3 (c : moduleCochains φ (twist φ k) 3) : C3 K k := fun a b d f =>
   ⟨tupleRead φ h k ![a,b,d,f] (c ![a,b,d,f]), by
     change (α : Fin 4 → Fin 4) → Γ(twist φ k,opensInter (coordinateOpen φ) α) at c
     have hp := (tupleCoordinates φ h k ![a,b,d,f] (c ![a,b,d,f])).property
     rw [tupleCoordinates_val] at hp
-    simpa only [image_four, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.cons_val_three] using hp⟩
+    have hs : Finset.univ.image (![a,b,d,f] : Fin 4 → Vertex) = {a,b,d,f} :=
+      image_four ![a,b,d,f]
+    exact hs ▸ hp⟩
 
 theorem coordinates3_closed (c : moduleCochains φ (twist φ k) 3)
     (hc : moduleDiff φ (twist φ k) 3 c = 0) :
@@ -217,7 +222,10 @@ theorem coordinates3_closed (c : moduleCochains φ (twist φ k) 3)
   have hz := congrArg (fun v : moduleCochains φ (twist φ k) 4 =>
     tupleRead φ h k α (v α)) hc
   change tupleRead φ h k α (moduleDiff φ (twist φ k) 3 c α) = tupleRead φ h k α 0 at hz
-  rw [tupleRead_differential, map_zero, Fin.sum_univ_succ, Fin.sum_univ_four] at hz
+  have hz := (tupleRead_differential φ h k 3 c α).symm.trans
+    (hz.trans (tupleRead φ h k α).map_zero)
+  rw [Fin.sum_univ_succ, Fin.sum_univ_four] at hz
+  simp only [Fin.reduceSucc] at hz
   have reduce (j : Fin 5) (r s t u : Vertex) (e : α ∘ j.succAbove = ![r,s,t,u]) :
       tupleRead φ h k (α ∘ j.succAbove) (c (α ∘ j.succAbove)) =
         tupleRead φ h k ![r,s,t,u] (c ![r,s,t,u]) :=
@@ -228,7 +236,7 @@ theorem coordinates3_closed (c : moduleCochains φ (twist φ k) 3)
     reduce 3 a b d g (by funext x; fin_cases x <;> rfl),
     reduce 4 a b d f (by funext x; fin_cases x <;> rfl)] at hz
   change (1 : ℤ) • _ + ((-1 : ℤ) • _ + (1 : ℤ) • _ + (-1 : ℤ) • _ + (1 : ℤ) • _) = 0 at hz
-  simpa only [one_zsmul, neg_one_zsmul, sub_eq_add_neg, add_assoc] using hz
+  simpa only [coordinates3, one_zsmul, neg_one_zsmul, sub_eq_add_neg, add_assoc] using hz
 
 theorem coordinates3_differential (c : moduleCochains φ (twist φ k) 2) :
     coordinates3 φ h k (moduleDiff φ (twist φ k) 2 c) = d2 (coordinates2 φ h k c) := by
@@ -329,6 +337,8 @@ theorem topEvaluation_add (c d : moduleCochains φ (twist φ k) 3) :
 
 theorem topEvaluation_smul (a : K) (c : moduleCochains φ (twist φ k) 3) :
     topEvaluation φ k (a • c) = commonCoefficient φ a • topEvaluation φ k c := by
+  let : Module K Γ(twist φ k,torus φ) :=
+    CycleQ2SharedNativeConormalFaces.structuralModule φ (twist φ k) (torus φ)
   have hc : commonCoefficient φ a =
       CycleQ2SmoothRelativeFrames.sectionCoefficients (toBase φ) (torus φ) a := by
     exact congrArg (fun f : K →+* Γ(threefold φ,torus φ) => f a)

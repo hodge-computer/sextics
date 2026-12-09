@@ -37,6 +37,7 @@ attribute [local instance] CycleQ2SharedNativeConormalFaces.structuralModule
 
 variable {K : Type} [Field K] [CharZero K] (φ : CoeffRing →+* K) (z : K) (hz : z ^ 3 = 1)
 
+omit [CharZero K] in
 private theorem sectionLinear_restrict (n : ℕ) {V W : (threefold φ).Opens} (hWV : W ≤ V)
     (p : PolynomialSpace (K := K) n) :
     moduleRes (twist φ (n : ℤ)) hWV (sectionLinear φ n V p) = sectionLinear φ n W p :=

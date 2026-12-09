@@ -2,6 +2,7 @@ import Proposal.NativeConormalCechConnecting
 import Proposal.NativeOrderedTopComparison
 import Proposal.NativeNegativeTwistPairing
 import Proposal.NativeNegativeGradientAdjointness
+import Proposal.KComplexClassFormulas
 
 /-!
 # The actual conormal image annihilates the degree-six Jacobian generators
@@ -41,7 +42,7 @@ open CycleQ2NativeOrderedTopComparison
 open CycleQ2NativeTwistCoordinatesLinear
 open CycleQ2NativeNegativeTwistPairing
 
-variable {K : Type} [Field K] [CharZero K] (φ : CoeffRing →+* K)
+variable {K : Type} [Field K] (φ : CoeffRing →+* K)
     (h : IsUnit (φ vertexCoefficient))
 
 theorem partial_homogeneous (j : Fin 5) :
@@ -71,7 +72,7 @@ theorem pairedNativeSection_gradient (j : Fin 5)
     (CycleQ2NativeNegativeGradientAdjointness.multiply_jacobianProduct_apply
       φ (torus φ) j P hP s)
 
-variable
+variable [CharZero K]
     (hg : ∀ i : Fin 4, Ideal.span (Set.range (fun j : Fin 4 =>
       CycleQ2HodgeEuler.chartMap φ i
         (MvPolynomial.pderiv j (CycleQ2HodgeEuler.F φ i)))) = ⊤)
@@ -86,27 +87,47 @@ theorem nativePairing_jacobianProduct_delta2 (j : Fin 5)
         (topCohomology φ h (-6) ((delta2 φ hg) x)) = 0 := by
   obtain ⟨c, hc⟩ := ((negativeComplex φ).boundariesInCycles 3).mkQ_surjective
     ((delta2 φ hg) x)
-  have hc' : (negativeComplex φ).mkH 3 c.val c.property = (delta2 φ hg) x := hc
-  have hg0 := gradient_after_delta2 φ hg j x
-  rw [← hc', KChainMap.mapH_mkH] at hg0
+  have hcc : (negativeComplex φ).d 3 c.val = 0 := c.property
+  have hc' : (negativeComplex φ).mkH 3 c.val hcc = (delta2 φ hg) x := hc
   have hclosed : moduleDiff φ (twist φ (-(geometricWeight j : ℤ))) 3
-      (moduleHomCochain φ (normalComponent φ j) 3 c.val) = 0 := by
-    exact ((moduleHomChain φ (normalComponent φ j)).comm_apply 3 c.val).trans
-      (by rw [show (negativeComplex φ).d 3 c.val = 0 from c.property, map_zero])
+      (moduleHomCochain φ (normalComponent φ j) 3 c.val) = 0 :=
+    ((moduleHomChain φ (normalComponent φ j)).comm_apply 3 c.val).trans
+      ((congrArg ((moduleHomChain φ (normalComponent φ j)).f (3 + 1)) hcc).trans
+        ((moduleHomChain φ (normalComponent φ j)).f (3 + 1)).map_zero)
+  have hmap := CycleQ2KComplexClassFormulas.mapH_mkH_of_eq
+    (moduleHomChain φ (normalComponent φ j)) 3 c.val hcc
+    (moduleHomCochain φ (normalComponent φ j) 3 c.val) hclosed rfl
   have hg0' : (moduleComplex φ (twist φ (-(geometricWeight j : ℤ)))).mkH 3
-      (moduleHomCochain φ (normalComponent φ j) 3 c.val) hclosed = 0 := hg0
+      (moduleHomCochain φ (normalComponent φ j) 3 c.val) hclosed = 0 :=
+    hmap.symm.trans ((congrArg ((moduleHomChain φ (normalComponent φ j)).mapH 3) hc').trans
+      (gradient_after_delta2 φ hg j x))
   have ht := congrArg (topCohomology φ h (-(geometricWeight j : ℤ))) hg0'
-  rw [topCohomology_mkH, map_zero, topEvaluation_moduleHom] at ht
+  have hq : (nativeBoundarySubmodule φ h (-(geometricWeight j : ℤ))).mkQ
+      (topEvaluation φ (-(geometricWeight j : ℤ))
+        (moduleHomCochain φ (normalComponent φ j) 3 c.val)) = 0 :=
+    (topCohomology_mkH φ h (-(geometricWeight j : ℤ))
+      (moduleHomCochain φ (normalComponent φ j) 3 c.val) hclosed).symm.trans
+        (ht.trans (topCohomology φ h (-(geometricWeight j : ℤ))).map_zero)
+  have hq' : (nativeBoundarySubmodule φ h (-(geometricWeight j : ℤ))).mkQ
+      ((normalComponent φ j).app (torus φ) (topEvaluation φ (-6) c.val)) = 0 :=
+    (congrArg (nativeBoundarySubmodule φ h (-(geometricWeight j : ℤ))).mkQ
+      (topEvaluation_moduleHom φ (-6) (normalComponent φ j) c.val)).symm.trans hq
   have hb : (normalComponent φ j).app (torus φ) (topEvaluation φ (-6) c.val) ∈
       nativeBoundarySubmodule φ h (-(geometricWeight j : ℤ)) :=
-    (Submodule.Quotient.mk_eq_zero _).mp ht
-  rw [← hc', topCohomology_mkH]
+    (Submodule.Quotient.mk_eq_zero _).mp hq'
+  have heval : topCohomology φ h (-6) ((delta2 φ hg) x) =
+      (nativeBoundarySubmodule φ h (-6)).mkQ (topEvaluation φ (-6) c.val) :=
+    (congrArg (topCohomology φ h (-6)) hc'.symm).trans
+      (topCohomology_mkH φ h (-6) c.val hcc)
+  refine (congrArg (nativeNegativeTwistPairing φ h
+    (quotient φ (P * pderiv j (equation φ)))
+    (quotient_mem_grade φ _ (jacobianProduct_homogeneous φ j P hP))) heval).trans ?_
   change pairedNativeSection φ h (quotient φ (P * pderiv j (equation φ)))
       (quotient_mem_grade φ _ (jacobianProduct_homogeneous φ j P hP))
       (topEvaluation φ (-6) c.val) = 0
-  rw [pairedNativeSection_gradient]
-  exact pairedNativeSection_boundary φ h (quotient φ P)
-    (quotient_mem_grade φ P hP) _ hb
+  exact (pairedNativeSection_gradient φ h j P hP (topEvaluation φ (-6) c.val)).trans
+    (pairedNativeSection_boundary φ h (quotient φ P)
+      (quotient_mem_grade φ P hP) _ hb)
 
 /-- The same annihilation, expressed in the actual bilinear homogeneous
 pairing used for descent to the degree-six Jacobian quotient. -/

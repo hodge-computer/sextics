@@ -63,7 +63,9 @@ theorem toTwoChain_pull (n : ℤ) (v : (normalComplex φ).obj n) :
   | ofNat q =>
     funext α
     exact tupleToTwo_pull φ z hz hg α (v α)
-  | negSucc q => exact Subsingleton.elim _ _
+  | negSucc q =>
+    change (0 : PUnit) = z ^ 2 • (0 : PUnit)
+    exact Subsingleton.elim _ _
 
 theorem toTwoH_pull (n : ℤ) (x : (normalComplex φ).H n) :
     (twoAction φ z hz h).mapH n ((toTwoChain φ hg).mapH n x) =

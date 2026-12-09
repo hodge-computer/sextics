@@ -157,7 +157,6 @@ theorem pairedNativeSection_polynomial_frame {n : ℕ}
     CycleQ2HodgeThreefoldTwist.multiply_frame]
   rw [← CycleQ2WeightedChartTransition.evaluate_eq_normalized φ 0 (torus φ)
     (CycleQ2HodgeTwistAnchor.torus_le φ 0) p hp]
-  rfl
 
 abbrev Homogeneous (n : ℕ) :=
   MvPolynomial.weightedHomogeneousSubmodule R
@@ -190,14 +189,19 @@ def homogeneousPairing (n : ℕ) :
     intro c
     obtain ⟨s, rfl⟩ := (nativeBoundarySubmodule φ h (-(n : ℤ))).mkQ_surjective c
     change pairedNativeSection φ h _ _ s = a * pairedNativeSection φ h _ _ s
-    rw [pairedNativeSection_polynomial_frame, pairedNativeSection_polynomial_frame]
+    rw [pairedNativeSection_polynomial_frame φ h (a • p).val (a • p).property s,
+      pairedNativeSection_polynomial_frame φ h p.val p.property s]
     change CycleQ2HodgeTwistTorusChart.structureTopSectionTrace φ h
         (CycleQ2WeightedChartTransition.evaluate φ 0 (torus φ)
             (CycleQ2HodgeTwistAnchor.torus_le φ 0) (a • p.val) *
           CycleQ2HodgeThreefoldTwist.chartFrame φ (-(n : ℤ)) 0 (torus φ)
             (CycleQ2HodgeTwistAnchor.torus_le φ 0) s) = _
-    rw [MvPolynomial.smul_eq_C_mul, map_mul, CycleQ2WeightedChartTransition.evaluate_C, mul_assoc,
-      CycleQ2HodgeTwistTorusChart.structureTopSectionTrace_mul_constant]
+    have he := (CycleQ2WeightedChartTransition.evaluate φ 0 (torus φ)
+      (CycleQ2HodgeTwistAnchor.torus_le φ 0)).map_mul (MvPolynomial.C a) p.val
+    rw [MvPolynomial.smul_eq_C_mul, he, CycleQ2WeightedChartTransition.evaluate_C, mul_assoc]
+    change CycleQ2HodgeTwistTorusChart.structureTopSectionTrace φ h
+      (commonCoefficient φ a * _) = _
+    exact CycleQ2HodgeTwistTorusChart.structureTopSectionTrace_mul_constant φ h a _
 
 /-- The class-to-functional map uses the original homogeneous polynomial
 space and the actual negative-twist quotient. -/
@@ -215,3 +219,4 @@ def pairingIntoHomogeneousDual (n : ℕ) :
 end CycleQ2NativeNegativeTwistPairing
 
 #print axioms CycleQ2NativeNegativeTwistPairing.homogeneousPairing
+

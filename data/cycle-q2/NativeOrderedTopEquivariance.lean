@@ -34,6 +34,7 @@ attribute [local instance] CycleQ2SharedNativeConormalFaces.structuralModule
 variable {K : Type} [Field K] [CharZero K] (φ : CoeffRing →+* K)
     (h : IsUnit (φ vertexCoefficient)) (z : K) (hz : z ^ 3 = 1)
 
+omit [CharZero K] in
 /-- The full ordered top evaluation commutes with the original negative-sixth action. -/
 theorem topEvaluation_twist (c : moduleCochains φ (twist φ (-6)) 3) :
     topEvaluation φ (-6) (twistCochain φ z hz (-6) 3 c) =
@@ -48,20 +49,31 @@ theorem topEvaluation_twist (c : moduleCochains φ (twist φ (-6)) 3) :
   exact ht.trans (CycleQ2NativeSixTwistAction.twistPull_neg_six φ z hz
     Finset.univ 0 (Finset.mem_univ 0) _)
 
+omit [CharZero K] in
 /-- The comparison on actual H³ has the same action as the original four-face quotient. -/
 theorem topCohomology_equivariant (x : (negativeComplex φ).H 3) :
     topCohomology φ h (-6) ((twistChain φ z hz (-6)).mapH 3 x) =
       negativeQuotientPull φ z hz h (topCohomology φ h (-6) x) := by
   induction x using Submodule.Quotient.induction_on with
   | H c =>
+    have hc : (negativeComplex φ).d 3 c.val = 0 := c.property
     change topCohomology φ h (-6)
-        ((twistChain φ z hz (-6)).mapH 3 ((negativeComplex φ).mkH 3 c.val c.property)) = _
-    rw [KChainMap.mapH_mkH, topCohomology_mkH]
+        ((twistChain φ z hz (-6)).mapH 3 ((negativeComplex φ).mkH 3 c.val hc)) = _
+    refine (congrArg (topCohomology φ h (-6))
+      (KChainMap.mapH_mkH (twistChain φ z hz (-6)) 3 c.val hc)).trans ?_
+    have hc' : moduleDiff φ (twist φ (-6)) 3
+        ((twistChain φ z hz (-6)).f 3 c.val) = 0 :=
+      ((twistChain φ z hz (-6)).comm_apply 3 c.val).trans
+        ((congrArg ((twistChain φ z hz (-6)).f (3 + 1)) hc).trans
+          ((twistChain φ z hz (-6)).f (3 + 1)).map_zero)
+    refine (topCohomology_mkH φ h (-6) ((twistChain φ z hz (-6)).f 3 c.val) hc').trans ?_
     change (nativeBoundarySubmodule φ h (-6)).mkQ
         (topEvaluation φ (-6) (twistCochain φ z hz (-6) 3 c.val)) =
       negativeQuotientPull φ z hz h
         ((nativeBoundarySubmodule φ h (-6)).mkQ (topEvaluation φ (-6) c.val))
-    rw [negativeQuotientPull_mk, topEvaluation_twist]
+    exact (congrArg (nativeBoundarySubmodule φ h (-6)).mkQ
+      (topEvaluation_twist φ z hz c.val)).trans
+        (negativeQuotientPull_mk φ z hz h (topEvaluation φ (-6) c.val)).symm
 
 variable
     (hg : ∀ i : Fin 4, Ideal.span (Set.range (fun j : Fin 4 =>

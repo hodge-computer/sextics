@@ -32,7 +32,7 @@ open CycleQ2NativeTwistCoordinatesLinear
 open CycleQ2NativeNegativeTwistPairing
 open CycleQ2NativeTorusCubicTraceBridge
 
-variable {R : Type} [CommRing R] [Nontrivial R]
+variable {R : Type} [CommRing R]
     (φ : CoeffRing →+* R)
 
 /-- Actual multiplication by the restriction of a fixed global twist section. -/
@@ -43,14 +43,44 @@ def globalMultiplySection (n k m : ℤ) (hm : n + k = m)
   map_add' s t := by
     apply component_injective (cocycle φ m) V
     intro i
-    rw [component_add, product_component, product_component, product_component,
-      component_add, mul_add]
+    let u := moduleRes (twist φ n) (show V ≤ ⊤ from le_top) p
+    calc
+      component (cocycle φ m) i V (product φ n k m hm V u (s + t)) =
+          component (cocycle φ n) i V u * component (cocycle φ k) i V (s + t) :=
+        product_component φ n k m hm i V u (s + t)
+      _ = component (cocycle φ n) i V u *
+          (component (cocycle φ k) i V s + component (cocycle φ k) i V t) :=
+        congrArg (fun x => component (cocycle φ n) i V u * x)
+          (component_add (cocycle φ k) i V s t)
+      _ = component (cocycle φ n) i V u * component (cocycle φ k) i V s +
+          component (cocycle φ n) i V u * component (cocycle φ k) i V t :=
+        mul_add _ _ _
+      _ = component (cocycle φ m) i V (product φ n k m hm V u s) +
+          component (cocycle φ m) i V (product φ n k m hm V u t) :=
+        congrArg₂ (· + ·) (product_component φ n k m hm i V u s).symm
+          (product_component φ n k m hm i V u t).symm
+      _ = component (cocycle φ m) i V
+          (product φ n k m hm V u s + product φ n k m hm V u t) :=
+        (component_add (cocycle φ m) i V _ _).symm
   map_smul' a s := by
     apply component_injective (cocycle φ m) V
     intro i
-    change component _ i V _ = component _ i V (a • _)
-    rw [component_smul, product_component, product_component, component_smul]
-    ring
+    let u := moduleRes (twist φ n) (show V ≤ ⊤ from le_top) p
+    let a₀ := CycleQ2HodgeAtlasLine.restrictRing (X := threefold φ)
+      (show V ⊓ coordinateOpen φ i ≤ V from inf_le_left) a
+    calc
+      component (cocycle φ m) i V (product φ n k m hm V u (a • s)) =
+          component (cocycle φ n) i V u * component (cocycle φ k) i V (a • s) :=
+        product_component φ n k m hm i V u (a • s)
+      _ = component (cocycle φ n) i V u * (a₀ * component (cocycle φ k) i V s) :=
+        congrArg (fun x => component (cocycle φ n) i V u * x)
+          (component_smul (cocycle φ k) i V a s)
+      _ = a₀ * (component (cocycle φ n) i V u * component (cocycle φ k) i V s) :=
+        mul_left_comm _ _ _
+      _ = a₀ * component (cocycle φ m) i V (product φ n k m hm V u s) :=
+        congrArg (fun x => a₀ * x) (product_component φ n k m hm i V u s).symm
+      _ = component (cocycle φ m) i V (a • product φ n k m hm V u s) :=
+        (component_smul (cocycle φ m) i V a _).symm
 
 /-- This multiplication is a morphism of the original sheaves of modules. -/
 def globalMultiply (n k m : ℤ) (hm : n + k = m) (p : Γ(twist φ n,⊤)) :
@@ -60,6 +90,7 @@ def globalMultiply (n k m : ℤ) (hm : n + k = m) (p : Γ(twist φ n,⊤)) :
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro s
+    change Γ(twist φ k, O.unop) at s
     change product φ n k m hm P.unop
         (moduleRes (twist φ n) le_top p)
         (moduleRes (twist φ k) (leOfHom f.unop) s) =
@@ -80,7 +111,7 @@ def globalMultiplyLinear (n k m : ℤ) (hm : n + k = m)
     (p : Γ(twist φ n,⊤)) :
     Γ(twist φ k,torus φ) →ₗ[R] Γ(twist φ m,torus φ) where
   toFun := (globalMultiply φ n k m hm p).app (torus φ)
-  map_add' := ((globalMultiply φ n k m hm p).app (torus φ)).map_add
+  map_add' := ((globalMultiply φ n k m hm p).app (torus φ)).hom.map_add
   map_smul' := by
     intro a s
     change (globalMultiply φ n k m hm p).app (torus φ)
@@ -88,7 +119,7 @@ def globalMultiplyLinear (n k m : ℤ) (hm : n + k = m)
       commonCoefficient φ a • (globalMultiply φ n k m hm p).app (torus φ) s
     exact Scheme.Modules.Hom.app_smul (globalMultiply φ n k m hm p) _ _
 
-variable (h : IsUnit (φ vertexCoefficient))
+variable [Nontrivial R] (h : IsUnit (φ vertexCoefficient))
 
 def globalPairedSection (n : ℤ) (p : Γ(twist φ n,⊤)) :
     Γ(twist φ (-n),torus φ) →ₗ[R] R :=

@@ -36,6 +36,7 @@ open CycleQ2TorusCubicTrace (Cubic powerBasis residueTrace)
 
 variable {R : Type} [CommRing R] [Nontrivial R]
 
+omit [Nontrivial R] in
 /-- Dehomogenizing a homogeneous exponent reads the identical coefficient
 in the actual localization of the polynomial base. -/
 theorem intersectionCoordinates_allowed_coeff
@@ -82,12 +83,9 @@ theorem nativeToCubic_coordinates (k : ℤ)
     (powerBasis φ 0 h fullInverted).repr (nativeToCubic φ h k s) j =
       intersectionCoordinates R 0 Finset.univ k (Finset.mem_univ 0)
         (torusCoordinates φ h k s) j := by
-  change (powerBasis φ 0 h fullInverted).repr (nativeToCubic φ h k s) j =
-    intersectionCoordinates R 0 Finset.univ k (Finset.mem_univ 0)
-      ((intersectionCoordinates R 0 Finset.univ k (Finset.mem_univ 0)).symm
-        ((powerBasis φ 0 h fullInverted).equivFun (nativeToCubic φ h k s))) j
-  rw [AddEquiv.apply_symm_apply]
-  rfl
+  exact (congrFun
+    ((intersectionCoordinates R 0 Finset.univ k (Finset.mem_univ 0)).apply_symm_apply
+      ((powerBasis φ 0 h fullInverted).equivFun (nativeToCubic φ h k s))) j).symm
 
 /-- The actual cubic residue trace equals the original homogeneous native
 top trace, including the three Laurent exponents -1. -/
@@ -111,6 +109,7 @@ theorem nativeToCubic_trace (s : Γ(twist φ 0, torus φ)) :
   rw [← torusCoordinates_eq_nativeTopCoordinates φ h 0 s]
   exact hc
 
+omit [Nontrivial R] in
 /-- Multiplication of native twist sections is multiplication in the same
 localized cubic after the original chart-frame maps. -/
 theorem nativeToCubic_product (k l m : ℤ) (hm : k + l = m)
@@ -130,6 +129,7 @@ def polynomialInCubic {n : ℕ} (p : cone φ) (hp : p ∈ grade φ n) :
   frameToCubic φ h
     (CycleQ2HodgeTwistRatios.normalized φ 0 p hp (torus φ) (torus_le φ 0))
 
+omit [Nontrivial R] in
 theorem nativeToCubic_multiply {n : ℕ} (p : cone φ) (hp : p ∈ grade φ n)
     (s : Γ(twist φ (-(n : ℤ)), torus φ)) :
     nativeToCubic φ h 0
@@ -156,3 +156,4 @@ theorem pairedNativeSection_cubic {n : ℕ} (p : cone φ) (hp : p ∈ grade φ n
   rw [← nativeToCubic_trace, nativeToCubic_multiply]
 
 end CycleQ2NativeTorusCubicTraceBridge
+

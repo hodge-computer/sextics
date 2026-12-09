@@ -39,7 +39,7 @@ open CycleQ2NativeTwistCoordinatesLinear
 open CycleQ2NativeTorusCubicTraceBridge
 open CycleQ2NativeGlobalTwistPairing
 
-variable {R : Type} [CommRing R] [Nontrivial R]
+variable {R : Type} [CommRing R]
 
 /-- One actual homogeneous normal monomial in the original section module. -/
 def monomialSection (t : ℤ) (S : Finset Vertex) (j : Fin 3) (e : Exp)
@@ -49,11 +49,10 @@ def monomialSection (t : ℤ) (S : Finset Vertex) (j : Fin 3) (e : Exp)
   intro l f hf
   by_cases hl : l = j
   · subst l
-    simp only [if_pos rfl]
     by_cases hef : e = f
     · subst f
       exact False.elim (hf he)
-    · simp [Finsupp.single_apply, hef]
+    · simp [hef]
   · simp [hl]
 
 @[simp] theorem monomialSection_val (t : ℤ) (S : Finset Vertex)
@@ -100,9 +99,9 @@ theorem monomialSection_laurent (t : ℤ) (j : Fin 3) (e : Exp)
     · intro h
       have hh : E ⟨e, he⟩ = E d := Subtype.ext (h.trans hd.symm)
       exact congrArg Subtype.val (E.injective hh)
-  simp only [monomialSection_val, if_pos rfl, T,
+  simp only [monomialSection_val, ite_true, T,
     AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
-  rw [heq]
+  simp only [heq]
 
 def monomialCoefficient (t : ℤ) (j : Fin 3) (e : Exp)
     (he : Allowed t Finset.univ j e) : Coefficients (R := R) fullInverted :=
@@ -117,9 +116,9 @@ theorem monomialCoefficient_laurent (t : ℤ) (j : Fin 3) (e : Exp)
 
 private theorem fullAllowed {n : ℤ} {j : Fin 3} {e : Exp}
     (he : Allowed n ∅ j e) : Allowed n Finset.univ j e :=
-  ⟨he.1, fun i hi => Finset.mem_univ i⟩
+  ⟨he.1, fun i _ => Finset.mem_univ i⟩
 
-variable (φ : CoeffRing →+* R) (h : IsUnit (φ vertexCoefficient))
+variable [Nontrivial R] (φ : CoeffRing →+* R) (h : IsUnit (φ vertexCoefficient))
 
 /-- The polynomial normal monomial is glued to an actual global twist section. -/
 def globalMonomial (n : ℤ) (j : Fin 3) (e : Exp) (he : Allowed n ∅ j e) :
@@ -144,9 +143,10 @@ theorem globalMonomial_torus_homogeneous (n : ℕ) (j : Fin 3) (e : Exp)
         (CycleQ2GeometricHodgeThreefold.quotient φ (monomialPolynomial (R := R) j e))
         (CycleQ2GeometricHodgeThreefold.quotient_mem_grade φ _
           (monomialPolynomial_homogeneous n j e he)) (torus φ) := by
+  classical
   apply (CycleQ2HodgeThreefoldTwist.chartFrame φ n 0 (torus φ)
     (CycleQ2HodgeTwistAnchor.torus_le φ 0)).injective
-  rw [torusCoordinates_frame, globalMonomial_coordinates,
+  rw [torusCoordinates_frame φ h n _, globalMonomial_coordinates,
     CycleQ2HodgeThreefoldTwist.homogeneousSection_coordinate]
   rw [← CycleQ2WeightedChartTransition.evaluate_eq_normalized φ 0 (torus φ)
     (CycleQ2HodgeTwistAnchor.torus_le φ 0) _ (monomialPolynomial_homogeneous n j e he)]
@@ -156,7 +156,14 @@ theorem globalMonomial_torus_homogeneous (n : ℕ) (j : Fin 3) (e : Exp)
     CycleQ2WeightedChartTransition.evaluateAlg φ 0 (torus φ)
       (CycleQ2HodgeTwistAnchor.torus_le φ 0) (monomialPolynomial (R := R) j e)
   rw [monomialPolynomial_evaluate φ j e he]
-  simp [CycleQ2HodgeTwistMonomials.evaluate, monomialSection_val]
+  unfold CycleQ2HodgeTwistMonomials.evaluate
+  rw [Finset.sum_eq_single j]
+  · simp only [monomialSection_val, ite_true, Finsupp.sum_single_index,
+      map_zero, zero_mul, map_one, one_mul]
+  · intro l _ hl
+    simp only [monomialSection_val, ite_eq_right hl, Finsupp.sum_zero_index]
+  · intro hj
+    exact (hj (Finset.mem_univ j)).elim
 
 /-- The actual global section has the prescribed coefficient times the
 prescribed root power in the original localized cubic. -/
@@ -177,14 +184,23 @@ theorem globalMonomial_cubic (n : ℤ) (j : Fin 3) (e : Exp)
     rw [nativeToCubic_coordinates, globalMonomial_coordinates]
     by_cases hl : l = j
     · subst l
-      simp only [if_pos rfl]
+      simp only [ite_true]
       rfl
-    · rw [if_neg hl]
+    · rw [ite_eq_right hl]
       exact intersectionCoordinates_slot_zero 0 Finset.univ (Finset.mem_univ 0)
-        n _ l (by simp only [monomialSection_val, if_neg hl])
+        n _ l (by simp only [monomialSection_val, ite_eq_right hl])
   calc
     x = ∑ l : Fin 3, b.repr x l • b l := (b.sum_repr x).symm
-    _ = a • b j := by simp_rw [hx]; simp
+    _ = a • b j := by
+      classical
+      rw [Finset.sum_eq_single j]
+      · rw [hx]
+        simp only [ite_true]
+      · intro l _ hl
+        rw [hx, ite_eq_right hl]
+        exact zero_smul (Coefficients (R := R) fullInverted) (b l)
+      · intro hj
+        exact (hj (Finset.mem_univ j)).elim
     _ = _ := by
       rw [show b j = (root φ 0 h fullInverted)^j.val from powerBasis_apply φ 0 h fullInverted j]
       exact Algebra.smul_def a _
@@ -264,19 +280,30 @@ theorem canonicalNegative_monomial_detects (n : ℤ) (q : Negative R (-n)) (hq :
               (fullAllowed hp)) * (root φ 0 h fullInverted)^(2 - j.val)) *
           nativeToCubic φ h (-n) ((torusCoordinates φ h (-n)).symm q.val)))).coeff
         (fun _ => -1) ≠ 0
-  rw [native_top_scalar_complementaryPower φ 0 h fullInverted _ _ j hx,
-    map_mul, monomialCoefficient_laurent]
-  rw [mul_comm, coeff_mul_T]
+  rw [native_top_scalar_complementaryPower φ 0 h fullInverted _ _ j hx]
   have heq : (fun _ : Fin 3 => (-1 : ℤ)) -
       (fun l => complementaryExponent e ((0 : Vertex).succAbove l)) =
         fun l => e ((0 : Vertex).succAbove l) := by
     funext l
     change -1 - (-e ((0 : Vertex).succAbove l) - 1) = e ((0 : Vertex).succAbove l)
     omega
-  rw [heq, nativeToCubic_coordinates, AddEquiv.apply_symm_apply]
+  suffices heval : (localizationToLaurent R fullInverted
+      (monomialCoefficient n (complementarySlot j) (complementaryExponent e)
+        (fullAllowed hp) *
+        (powerBasis φ 0 h fullInverted).repr
+          (nativeToCubic φ h (-n) ((torusCoordinates φ h (-n)).symm q.val)) j)).coeff
+        (fun _ => -1) = q.val.val j e from
+    fun hz => hcoeff (heval.symm.trans hz)
+  refine (congrArg (fun a => a.coeff (fun _ => (-1 : ℤ)))
+    ((localizationToLaurent R fullInverted).map_mul
+      (monomialCoefficient n (complementarySlot j) (complementaryExponent e)
+        (fullAllowed hp))
+      ((powerBasis φ 0 h fullInverted).repr
+        (nativeToCubic φ h (-n) ((torusCoordinates φ h (-n)).symm q.val)) j))).trans ?_
+  rw [monomialCoefficient_laurent, mul_comm, coeff_mul_T, heq,
+    nativeToCubic_coordinates, AddEquiv.apply_symm_apply]
   rw [intersectionCoordinates_allowed_coeff 0 Finset.univ (Finset.mem_univ 0)
     (-n) q.val j e ha]
-  exact hcoeff
 
 theorem canonicalNegative_detects (n : ℤ) (q : Negative R (-n)) (hq : q ≠ 0) :
     ∃ p : Γ(twist φ n,⊤),

@@ -2,6 +2,7 @@ import Proposal.NativeGlobalTwistPairing
 import Proposal.NativeStructureTraceLinear
 import Proposal.NativeSixTwistAction
 import Proposal.NativeTwistPolynomialAction
+import Proposal.NativeStructureTraceAction
 
 /-!
 # The actual sixth-twist quotient and its trace character
@@ -68,7 +69,7 @@ private theorem faceAnchor_mem (i : Fin 4) : faceAnchor i ∈ Finset.univ.erase 
     decide
   · simp [faceAnchor, hi, Ne.symm hi]
 
-private def boundaryLe (i : Fin 4) :
+private theorem boundaryLe (i : Fin 4) :
     torus φ ≤ (Finset.univ.erase i).inf (coordinateOpen φ) :=
   Finset.le_inf (fun j _ => Finset.inf_le (Finset.mem_univ j))
 
@@ -177,7 +178,7 @@ theorem pairedNativeSection_character
   have ht := positivePull_homogeneous_eigen φ z hz p hp c hc
     Finset.univ 0 (Finset.mem_univ 0)
   change positivePull φ z hz Finset.univ 0 (Finset.mem_univ 0) t =
-    (secStrHom (toBase φ) (torus φ) c : Γ(threefold φ,torus φ)) • t at ht
+    CycleQ2SmoothRelativeFrames.sectionCoefficients (toBase φ) (torus φ) c • t at ht
   rw [← commonCoefficient_eq_structural φ] at ht
   have he := productTrace_pullback φ z hz h t s
   rw [ht, productTrace_smul_left] at he
@@ -253,8 +254,10 @@ theorem globalPairing_homogeneous
       (product φ 6 (-6) 0 (by decide) (torus φ)
         (moduleRes (twist φ 6) le_top
           (homogeneousSection φ (quotient φ p) (quotient_mem_grade φ p hp) ⊤)) s) = _
-  rw [homogeneousSection_restrict]
-  rfl
+  exact congrArg (fun t : Γ(twist φ 6,torus φ) =>
+    nativeTraceLinear φ h (product φ 6 (-6) 0 (by decide) (torus φ) t s))
+      (homogeneousSection_restrict φ (quotient φ p) (quotient_mem_grade φ p hp)
+        (show torus φ ≤ ⊤ from le_top))
 
 end CycleQ2NativeSixTwistPairingEquivariance
 

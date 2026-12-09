@@ -226,3 +226,4 @@ end CycleQ2HodgeTwistLinear
 #print axioms CycleQ2HodgeTwistLinear.topQuotientEquivNegative
 #print axioms CycleQ2HodgeTwistLinear.negative_finite
 #print axioms CycleQ2HodgeTwistLinear.topLinearQuotient_finite
+
