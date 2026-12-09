@@ -15,8 +15,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2LiteralAmbientProjFiberGluing
@@ -94,11 +92,15 @@ private theorem comparison_restrict :
   apply pullback.hom_ext
   · simp only [Category.assoc, comparison, pullback.lift_fst, localIso, Iso.trans_hom,
       chartPullbackIso_fst, IsPullback.isoPullback_hom_fst, awayB, Proj.awayι,
-      Iso.hom_inv_id_assoc, Scheme.isoOfEq_hom_ι_assoc]
+      Iso.hom_inv_id_assoc]
+    exact (Scheme.isoOfEq_hom_ι_assoc (Proj ℬ)
+      (comparison_preimage f hf b π ν w s) ν).symm
   · simp only [Category.assoc, comparison, pullback.lift_snd, localIso, Iso.trans_hom,
       chartPullbackIso_snd, IsPullback.isoPullback_hom_snd_assoc]
     rw [← Proj.awayι_comp_map f hf hd s hs]
-    simp only [Proj.awayι, Category.assoc, Iso.hom_inv_id_assoc, Scheme.isoOfEq_hom_ι_assoc]
+    simp only [Proj.awayι, Category.assoc, Iso.hom_inv_id_assoc]
+    exact (Scheme.isoOfEq_hom_ι_assoc (Proj ℬ)
+      (comparison_preimage f hf b π ν w s) (Proj.map f hf)).symm
 
 /-- Affine Cartesian squares on a cover of the fiber identify the native
 specialized Proj with the entire scheme-theoretic fiber. -/
@@ -132,7 +134,6 @@ theorem isPullback_of_all_away
     IsPullback ν (Proj.map f hf) b π := by
   have comm : ν ≫ b = Proj.map f hf ≫ π := by
     refine (Proj.mapAffineOpenCover f hf).openCover.hom_ext _ _ fun j => ?_
-    simp only [Scheme.AffineOpenCover.openCover_f, Proj.mapAffineOpenCover_f]
     calc
       _ = (awayB f (j.2 : A) j.2.2 j.1.2 ≫ ν) ≫ b := (Category.assoc _ _ _).symm
       _ = _ := (h j.1 j.1.2 j.2 j.2.2).w
@@ -140,10 +141,18 @@ theorem isPullback_of_all_away
   let a (j : Σ n : PNat, 𝒜 n) : A := j.2
   apply isPullback_of_away f hf b π ν comm a (fun j => (j.1 : ℕ))
     (fun j => j.2.2) (fun j => j.1.2)
-  · have hc := (Proj.affineOpenCover 𝒜).openCover.iSup_opensRange
+  · have hc : (⨆ j : Σ n : PNat, 𝒜 n, Proj.basicOpen 𝒜 (j.2 : A)) = ⊤ := by
+      apply Proj.iSup_basicOpen_eq_top
+      classical
+      intro x hx
+      rw [← DirectSum.sum_support_decompose 𝒜 x]
+      refine Ideal.sum_mem _ fun n _ => if hn : n = 0 then ?_ else
+        Ideal.subset_span ⟨⟨⟨n, Nat.pos_iff_ne_zero.mpr hn⟩, _⟩, rfl⟩
+      convert Ideal.zero_mem _
+      subst hn
+      exact hx
     change (⨆ j : Σ n : PNat, 𝒜 n,
-      (Proj.awayι 𝒜 (a j) j.2.2 j.1.2).opensRange) = ⊤ at hc
-    simp only [Proj.opensRange_awayι] at hc
+      pullback.snd b π ⁻¹ᵁ Proj.basicOpen 𝒜 (j.2 : A)) = ⊤
     rw [← Scheme.Hom.preimage_iSup, hc, Scheme.Hom.preimage_top]
   · exact fun j => h j.1 j.1.2 j.2 j.2.2
 
@@ -175,9 +184,9 @@ variable (α : R →+* K) (cA : R →+* 𝒜 0) (cB : K →+* ℬ 0)
 /-- Tensor-product comparison on a degree-zero localization, with the
 algebras induced by the original coefficients in degree zero. -/
 def TensorChart (a : A) : Prop :=
-  letI := α.toAlgebra
-  letI := ((fromZeroRingHom 𝒜 (Submonoid.powers a)).comp cA).toAlgebra
-  letI := ((fromZeroRingHom ℬ (Submonoid.powers (f a))).comp cB).toAlgebra
+  let := α.toAlgebra
+  let := ((fromZeroRingHom 𝒜 (Submonoid.powers a)).comp cA).toAlgebra
+  let := ((fromZeroRingHom ℬ (Submonoid.powers (f a))).comp cB).toAlgebra
   ∃ e : K ⊗[R] Away 𝒜 a ≃ₐ[K] Away ℬ (f a),
     ∀ z, e (1 ⊗ₜ[R] z) = Away.map f a z
 
@@ -190,9 +199,9 @@ theorem projective_isPullback_of_tensorCharts
   apply IsPullback.flip
   apply isPullback_of_all_away
   intro n hn a ha
-  letI := α.toAlgebra
-  letI := ((fromZeroRingHom 𝒜 (Submonoid.powers a)).comp cA).toAlgebra
-  letI := ((fromZeroRingHom ℬ (Submonoid.powers (f a))).comp cB).toAlgebra
+  let := α.toAlgebra
+  let := ((fromZeroRingHom 𝒜 (Submonoid.powers a)).comp cA).toAlgebra
+  let := ((fromZeroRingHom ℬ (Submonoid.powers (f a))).comp cB).toAlgebra
   obtain ⟨e, he⟩ := h n hn a ha
   unfold AwaySquare awayA awayB
   rw [Proj.awayι_toSpecZero_assoc, Proj.awayι_toSpecZero_assoc, ← Spec.map_comp, ← Spec.map_comp]

@@ -1,6 +1,6 @@
 import Proposal.GenericIncidenceParameterDefinitions
 import Proposal.GeometricHodgeThreefold
-import Proposal.GeometricIncidenceFamilyContainment
+import Proposal.GenericIncidenceSexticDefinitions
 
 /-!
 # Binding the full sextic to the original incidence family
@@ -78,8 +78,6 @@ theorem nativeIso_overBase : (nativeIso y).hom ≫ weightedThreefoldToBase y = t
     simp [modelIso]
   exact e (model_eq y)
 
-set_option maxHeartbeats 1000000 in
-set_option maxRecDepth 4500 in
 theorem nativeIso_preimage (i : Fin 4) :
     (nativeIso y).hom ⁻¹ᵁ nativeOpen y i = coordinateOpen (sexticEval y) i := by
   have e {a b : Model R} (h : a = b) : (modelIso h).hom ⁻¹ᵁ b.opens i = a.opens i := by

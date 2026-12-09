@@ -77,6 +77,7 @@ theorem affineChart_overBase (i : Fin 4) :
   rw [Category.assoc,CycleQ2HodgeEulerChartBinding.affineChart_overBase,← Spec.map_comp]
   exact congrArg Spec.map (CommRingCat.hom_ext (RingHom.ext (chartEquiv φ i).commutes))
 
+
 end CycleQ2HodgeNormalFirstChart
 
 namespace CycleQ2HodgeNormalCoordinateChange
@@ -117,6 +118,7 @@ theorem normalDehom_equation (φ : CoeffRing →+* K) (i : Fin 4) :
     rw [Fin.insertNth_apply_succAbove,← hj,CycleQ2HodgeEuler.dehom_X_succAbove,rename_X]
     congr 1
     fin_cases a <;> decide
+
 
 end CycleQ2HodgeNormalCoordinateChange
 end

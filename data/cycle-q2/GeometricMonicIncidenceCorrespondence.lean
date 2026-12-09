@@ -1,3 +1,4 @@
+import Proposal.GenericNativeAmbientDefinitions
 import Proposal.GeometricLiteralIncidenceNormalizedSlice
 import Proposal.GeometricLiteralAbelJacobiTimeFamily
 import Proposal.GeometricLiteralNonzeroSweptRestriction
@@ -314,8 +315,6 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
   CycleQ2GeometricIncidenceProj CycleQ2IncidenceFamilyContainment CycleQ2FirstOrderCurve
 
 variable {B : Scheme} (i : B ⟶ sexticBase) (V : parameterScheme.Opens) (t : Fin 3 → ℂ)
-
-abbrev ambient := pullback i universalAmbientToBase
 
 def toOriginal : Surface i V t ⟶ relativeCurve incidencePoint t :=
   pullback.snd _ ((relativeCurveToBase incidencePoint t) ∣_ V) ≫
@@ -810,9 +809,6 @@ open CycleQ2IncidenceSeedFiberCover (seedBasePoint)
 open CycleQ2LiteralIncidenceNormalizedSlice (toRaw monicBase seedPoint seedPoint_toRaw)
 open CycleQ2LiteralIncidenceCylinderMap (universalAmbientToBase)
 
-abbrev ambientStructure : ambient toRaw ⟶ monicBase :=
-  pullback.fst toRaw universalAmbientToBase
-
 variable (V : parameterScheme.Opens) (t : Fin 3 → ℂ)
 
 private abbrev openGraph := CycleQ2LiteralIncidenceRelativeEmbedding.joint toRaw V t
@@ -1051,11 +1047,6 @@ namespace CycleQ2LiteralIncidenceGenericCorrespondence
 
 noncomputable section
 
-abbrev genericField := FractionRing MonicRing
-
-def genericPoint : Spec (CommRingCat.of genericField) ⟶ monicBase :=
-  Spec.map (CommRingCat.ofHom (algebraMap MonicRing genericField))
-
 variable (V : parameterScheme.Opens) (t : Fin 3 → ℂ)
 
 private theorem fromSurface_over :
@@ -1077,9 +1068,6 @@ abbrev genericCorrespondence :=
 
 abbrev toGenericField : genericCorrespondence V t ⟶ Spec (CommRingCat.of genericField) :=
   pullback.snd _ _
-
-/-- The ambient fibre and the closed graph over the generic normalized coefficients. -/
-abbrev genericAmbient := pullback ambientStructure genericPoint
 
 private theorem ambientProjection_over :
     ambientProjection V t ≫ ambientStructure = timeProjection V t ≫ structureMap V :=

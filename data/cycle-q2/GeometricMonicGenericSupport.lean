@@ -1,3 +1,7 @@
+import Proposal.GenericNativeHodgeComparison
+import Proposal.GenericWeightOneCoverAtPoint
+import Proposal.GenericHypersurfaceBaseChange
+import Proposal.GenericNativeAmbientDefinitions
 import Proposal.GenericMonicGradientCertificate
 import Proposal.GenericRelativeChartSectionAlgebra
 import Proposal.GenericHypersurfaceVolume
@@ -156,98 +160,7 @@ The induced open immersion lies in the scheme-theoretic pullback.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md. -/
 
 noncomputable section
-namespace CycleQ2MonicGenericAmbientChartBaseChange
 
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry MvPolynomial
-  CycleQ2HodgeEuler CycleQ2GenericSexticGradient
-open scoped TensorProduct
-
-variable {R S : Type} [CommRing R] [CommRing S] [Algebra R S]
-
-omit [Algebra R S] in
-private theorem map_dehom (i : Fin 4) (g : R →+* S) (p : MvPolynomial (Fin 5) R) :
-    MvPolynomial.map g (dehom i p) = dehom i (MvPolynomial.map g p) := by
-  induction p using MvPolynomial.induction_on with
-  | C c => simp only [dehom, aeval_C, MvPolynomial.algebraMap_eq, MvPolynomial.map_C]
-  | add p q hp hq => simp only [map_add, hp, hq]
-  | mul_X p j hp =>
-    by_cases h : j = i.castSucc
-    · subst j
-      simp only [map_mul, dehom_X_self, map_one, map_X, hp]
-    · obtain ⟨t, rfl⟩ := Fin.exists_succAbove_eq h
-      simp only [map_mul, dehom_X_succAbove, map_X, hp]
-
-omit [Algebra R S] in
-private theorem map_equation (g : R →+* S) (φ : CoeffRing →+* R) (i : Fin 4) :
-    MvPolynomial.map g (F φ i) = F (g.comp φ) i := by
-  unfold F
-  rw [map_dehom, MvPolynomial.map_map]
-
-private abbrev Poly (R : Type) [CommRing R] := MvPolynomial (Fin 4) R
-
-/-- Ground coefficient extension carries the dehomogenized equation to the
-dehomogenized equation over the new base. -/
-def tensorChartEquiv (φ : CoeffRing →+* R) (i : Fin 4) :
-    S ⊗[R] chart φ i ≃ₐ[S] chart ((algebraMap R S).comp φ) i := by
-  let e : S ⊗[R] Poly R ≃ₐ[S] Poly S := MvPolynomial.algebraTensorAlgEquiv R S
-  let I : Ideal (Poly R) := Ideal.span {F φ i}
-  let J : Ideal (Poly S) := Ideal.span {F ((algebraMap R S).comp φ) i}
-  let u := Algebra.TensorProduct.includeRight (R := R) (A := S) (B := Poly R)
-  have hu : e.toRingHom.comp u.toRingHom = MvPolynomial.map (algebraMap R S) := by
-    apply RingHom.ext
-    intro p
-    change e ((1 : S) ⊗ₜ[R] p) = _
-    rw [show e ((1 : S) ⊗ₜ[R] p) = (1 : S) • MvPolynomial.map (algebraMap R S) p from
-      MvPolynomial.algebraTensorAlgEquiv_tmul R S 1 p, one_smul]
-  have hI : (I.map u.toRingHom).map e.toRingHom = J := by
-    rw [Ideal.map_map, hu]
-    simp only [I, J, Ideal.map_span, Set.image_singleton, map_equation]
-  exact (Algebra.TensorProduct.tensorQuotientEquiv (R := R) S (Poly R) S I).trans
-    (Ideal.quotientEquivAlg _ J e hI.symm)
-
-/-- The chart base-change equivalence carries the actual polynomial
-class to the class obtained by changing its coefficients. -/
-theorem tensorChartEquiv_tmul (φ : CoeffRing →+* R) (i : Fin 4)
-    (p : MvPolynomial (Fin 4) R) :
-    tensorChartEquiv (S := S) φ i (1 ⊗ₜ[R] chartMap φ i p) =
-      chartMap ((algebraMap R S).comp φ) i (MvPolynomial.map (algebraMap R S) p) := by
-  change _ = Ideal.Quotient.mk _ _
-  simp only [tensorChartEquiv, AlgEquiv.trans_apply,
-    Algebra.TensorProduct.tensorQuotientEquiv_apply_tmul]
-  exact congrArg (Ideal.Quotient.mk _)
-    ((MvPolynomial.algebraTensorAlgEquiv_tmul R S 1 p).trans (one_smul S _))
-
-theorem congr_fst {X Y Z : Scheme} {f f' : X ⟶ Z} {g g' : Y ⟶ Z}
-    (ef : f = f') (eg : g = g') :
-    (pullback.congrHom ef eg).hom ≫ pullback.fst f' g' = pullback.fst f g := by
-  rw [pullback.congrHom_hom, pullback.lift_fst, Category.comp_id]
-
-section Geometry
-
-variable {A : Type} [CommRing A] [Algebra R A]
-  {X : Scheme} (p : X ⟶ Spec (CommRingCat.of R)) (j : Spec (CommRingCat.of A) ⟶ X)
-  (h : j ≫ p = Spec.map (CommRingCat.ofHom (algebraMap R A)))
-
-/-- The base change of an affine coordinate chart inside the actual fiber. -/
-def tensorInclusion :
-    Spec (CommRingCat.of (S ⊗[R] A)) ⟶
-      pullback (Spec.map (CommRingCat.ofHom (algebraMap R S))) p :=
-  (pullbackSpecIso R S A).inv ≫
-    (pullback.congrHom (rfl : Spec.map (CommRingCat.ofHom (algebraMap R S)) = _) h.symm).hom ≫
-    (pullbackLeftPullbackSndIso _ p j).inv ≫ pullback.fst _ j
-
-instance [IsOpenImmersion j] : IsOpenImmersion (tensorInclusion (S := S) p j h) := by
-  unfold tensorInclusion
-  infer_instance
-
-theorem tensorInclusion_overBase :
-    tensorInclusion (S := S) p j h ≫ pullback.fst _ _ =
-      Spec.map (CommRingCat.ofHom (algebraMap S (S ⊗[R] A))) := by
-  simp only [tensorInclusion, Category.assoc, pullbackLeftPullbackSndIso_inv_fst,
-    congr_fst, pullbackSpecIso_inv_fst']
-
-end Geometry
-end CycleQ2MonicGenericAmbientChartBaseChange
 
 #print axioms CycleQ2MonicGenericAmbientChartBaseChange.tensorChartEquiv
 
@@ -272,6 +185,7 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry MvPolynomial
 
 open scoped TensorProduct
 
+
 private def rawOpen : Spec (CommRingCat.of (chart rawPoint 0)) ⟶ weightedThreefold universalPoint :=
   (affineChart rawPoint 0).inv ≫ (coordinateOpen rawPoint 0).ι ≫ (nativeIso universalPoint).hom
 
@@ -284,9 +198,6 @@ private theorem rawOpen_over : rawOpen ≫ universalAmbientToBase =
   change ((affineChart rawPoint 0).inv ≫ (coordinateOpen rawPoint 0).ι ≫
     (nativeIso universalPoint).hom) ≫ weightedThreefoldToBase universalPoint = _
   rw [Category.assoc, Category.assoc, nativeIso_overBase, affineChart_overBase]
-
-abbrev basePoint : Spec (CommRingCat.of K) ⟶ monicBase :=
-  Spec.map (CommRingCat.ofHom (algebraMap MonicRing K))
 
 private theorem spec_genericCoeff :
     Spec.map (CommRingCat.ofHom genericCoeff) = basePoint ≫ toRaw := by
@@ -4183,6 +4094,7 @@ variable {R : Type} [CommRing R] (φ : CoeffRing →+* R)
 
 include hg
 
+
 end CycleQ2GeometricHodgeThreefold
 end
 
@@ -4227,48 +4139,7 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 noncomputable section
 
-namespace CycleQ2ProjCoefficientPoint
 
-open AlgebraicGeometry CategoryTheory MvPolynomial
-open CycleQ2GeometricHodgeThreefold CycleQ2GenericSexticGradient
-
-variable {R : Type} [CommRing R] (φ : CoeffRing →+* R)
-
-theorem coefficient_mem (a : R) (q : threefold φ) :
-    (a ∈ (toBase φ q).asIdeal) ↔ quotient φ (C a) ∈ q.asHomogeneousIdeal.toIdeal := by
-  let W : (threefold φ).Opens := Proj.basicOpen (grade φ) 1
-  have hW : W = ⊤ := Proj.basicOpen_one (grade φ)
-  let e : threefold φ ⟶ W.toScheme :=
-    (Scheme.topIso (threefold φ)).inv ≫ (Scheme.isoOfEq (threefold φ) hW).inv
-  let x := e q
-  have hx : W.ι x = q := by
-    change W.ι (e q) = q
-    rw [← Scheme.Hom.comp_apply]
-    have he : e ≫ W.ι = 𝟙 _ := by
-      dsimp only [e]
-      rw [Category.assoc, Scheme.isoOfEq_inv_ι, ← Scheme.topIso_hom, Iso.inv_hom_id]
-    rw [he]
-    rfl
-  have hToSpec : Scheme.forgetToLocallyRingedSpace.map (Proj.basicOpenToSpec (grade φ) 1) =
-      ProjectiveSpectrum.Proj.toSpec (grade φ) 1 := by
-    refine Eq.trans ?_ (ΓSpec.locallyRingedSpaceAdjunction.homEquiv_apply _ _ _).symm
-    dsimp [Proj.basicOpenToSpec, Scheme.Opens.toSpecΓ]
-    simp only [Category.assoc, ← Spec.map_comp]
-    rfl
-  have hr : (Proj.basicOpenToSpec (grade φ) 1) x =
-      (ProjectiveSpectrum.Proj.toSpec (grade φ) 1).base x :=
-    congrArg (fun f => f.base x) hToSpec
-  change (a ∈ (Spec.map (CommRingCat.ofHom (coefficient φ))
-    (Spec.map (CommRingCat.ofHom (HomogeneousLocalization.fromZeroRingHom (grade φ) _))
-      ((Proj.basicOpenToSpec (grade φ) 1) x))).asIdeal) ↔ _
-  rw [hr]
-  change HomogeneousLocalization.fromZeroRingHom (grade φ) _ (coefficient φ a) ∈
-    ((ProjectiveSpectrum.Proj.toSpec (grade φ) 1).base x).asIdeal ↔ _
-  rw [← hx]
-  exact ProjectiveSpectrum.Proj.mk_mem_toSpec_base_apply (grade φ) x
-    ⟨0, coefficient φ a, 1, Submonoid.one_mem _⟩
-
-end CycleQ2ProjCoefficientPoint
 
 #print axioms CycleQ2ProjCoefficientPoint.coefficient_mem
 
@@ -4295,6 +4166,7 @@ open CycleQ2IncidenceNormalForm CycleQ2LiteralIncidenceNormalizedSlice
 open CycleQ2GenericSexticGradient CycleQ2GeometricHodgeThreefold
 open CycleQ2MonicGenericAmbientChart
 open CycleQ2HodgeEuler CycleQ2HodgeEulerChartBinding CycleQ2HodgeEulerContractionCharts
+
 
 theorem chart_smooth (i : Fin 4) :
     SmoothOfRelativeDimension 3 (Spec.map (CommRingCat.ofHom (algebraMap K (chart coeff i)))) := by
@@ -4356,73 +4228,6 @@ open CycleQ2HodgeEuler CycleQ2HodgeEulerChartBinding
 open scoped TensorProduct
 open CycleQ2LiteralIncidenceCylinderMap (universalPoint universalAmbientToBase)
 open CycleQ2GeometricHodgeThreefoldIncidence (nativeIso nativeIso_overBase)
-
-private theorem tail_support (e : FullSexticTailIndex) :
-    ∃ j : Fin 4, fullExponentOf e.val.val j.castSucc ≠ 0 := by
-  by_contra! h
-  have hd := e.val.property.1
-  have h4 := e.property
-  have h0 := h 0
-  have h1 := h 1
-  have h2 := h 2
-  have h3 := h 3
-  simp only [fullExponentOf_apply] at h0 h1 h2 h3
-  change ((e.val.val 0).val = 0) at h0
-  change ((e.val.val 1).val = 0) at h1
-  change ((e.val.val 2).val = 0) at h2
-  change ((e.val.val 3).val = 0) at h3
-  simp only [fullDegree, h0, h1, h2, h3, zero_add] at hd
-  omega
-
-/-- Outside the coefficient vertex hyperplane, the usual four weight-one
-charts cover the original projective scheme, also over a non-field ring. -/
-theorem weightOne_at_point {R : Type} [CommRing R] (φ : CoeffRing →+* R)
-    (q : threefold φ) (hq : φ vertexCoefficient ∉ (toBase φ q).asIdeal) :
-    ∃ i : Fin 4, q ∈ coordinateOpen φ i := by
-  by_contra! h
-  let P := q.asHomogeneousIdeal.toIdeal
-  letI : P.IsPrime := q.isPrime
-  let ρ := (Ideal.Quotient.mk P).comp (quotient φ)
-  have nz : ρ (C (φ vertexCoefficient)) ≠ 0 := by
-    intro he
-    exact hq ((CycleQ2ProjCoefficientPoint.coefficient_mem φ _ q).mpr
-      (Ideal.Quotient.eq_zero_iff_mem.mp he))
-  have hz (j : Fin 4) : ρ (X j.castSucc) = 0 := by
-    apply Ideal.Quotient.eq_zero_iff_mem.mpr
-    have hj := h j
-    change ¬(coord φ j.castSucc ∉ P) at hj
-    exact not_not.mp hj
-  have ht (e : FullSexticTailIndex) :
-      ρ (monomial (fullExponentOf e.val.val) (φ (X e.val))) = 0 := by
-    obtain ⟨j,hj⟩ := tail_support e
-    obtain ⟨p,hp⟩ := (MvPolynomial.X_dvd_monomial (r := φ (X e.val))).mpr (Or.inr hj)
-    rw [hp, map_mul, hz, zero_mul]
-  have he : ρ (equation φ) = 0 := by
-    change Ideal.Quotient.mk P (quotient φ (equation φ)) = 0
-    rw [equation_zero, map_zero]
-  have he' := (congrArg ρ (equation_raw φ)).symm.trans he
-  rw [map_add, map_sum, Finset.sum_eq_zero (fun e _ => ht e), add_zero] at he'
-  have hmul : ρ (C (φ vertexCoefficient)) * ρ (X (4 : Fin 5)) ^ 3 = 0 := by
-    rw [← map_pow, ← map_mul, X_pow_eq_monomial, C_mul_monomial, mul_one]
-    exact he'
-  have h4 : coord φ 4 ∈ P := Ideal.Quotient.eq_zero_iff_mem.mp
-    (eq_zero_of_pow_eq_zero ((mul_eq_zero.mp hmul).resolve_left nz))
-  apply q.not_irrelevant_le
-  refine (irrelevant_le_coordinateIdeal φ).trans (Ideal.span_le.mpr ?_)
-  rintro _ ⟨j,rfl⟩
-  fin_cases j
-  · exact Ideal.Quotient.eq_zero_iff_mem.mp (hz 0)
-  · exact Ideal.Quotient.eq_zero_iff_mem.mp (hz 1)
-  · exact Ideal.Quotient.eq_zero_iff_mem.mp (hz 2)
-  · exact Ideal.Quotient.eq_zero_iff_mem.mp (hz 3)
-  · exact h4
-
-private abbrev base := Spec.map (CommRingCat.ofHom genericCoeff)
-private abbrev rawP := toBase rawPoint
-
-abbrev Fibre := pullback base rawP
-
-abbrev toField : Fibre ⟶ Spec (CommRingCat.of K) := pullback.fst _ _
 
 private abbrev rawChart (i : Fin 4) : Spec (CommRingCat.of (chart rawPoint i)) ⟶ threefold rawPoint :=
   (affineChart rawPoint i).inv ≫ (coordinateOpen rawPoint i).ι
@@ -4509,38 +4314,6 @@ theorem fibre_smooth : SmoothOfRelativeDimension 3 toField := by
   exact @IsZariskiLocalAtSource.of_iSup_eq_top (@SmoothOfRelativeDimension 3) hloc _ _ _ _
     (fun i => (chartIn i).opensRange) chartIn_cover opensRange_smooth
 
-private theorem spec_eq : base = basePoint ≫ toRaw := by
-  change _ = Spec.map (CommRingCat.ofHom (algebraMap MonicRing K)) ≫
-    Spec.map (CommRingCat.ofHom rawToMonic)
-  rw [← Spec.map_comp]
-  rfl
-
-private theorem native_square :
-    IsPullback toField (pullback.snd base rawP ≫ (nativeIso universalPoint).hom)
-      (basePoint ≫ toRaw) universalAmbientToBase := by
-  have h : IsPullback rawP (nativeIso universalPoint).hom (𝟙 _) universalAmbientToBase := by
-    apply IsPullback.of_vert_isIso
-    exact ⟨(Category.comp_id _).trans (nativeIso_overBase universalPoint).symm⟩
-  have e : base ≫ 𝟙 _ = basePoint ≫ toRaw := (Category.comp_id _).trans spec_eq
-  exact e ▸ (IsPullback.of_hasPullback base rawP).paste_vert h
-
-/-- Identify the checked smooth pullback with the generic ambient scheme of the closed graph. -/
-def nativeComparison : Fibre ≅ genericAmbient :=
-  native_square.isoPullback ≪≫
-    (pullbackRightPullbackFstIso toRaw universalAmbientToBase basePoint).symm ≪≫
-    pullbackSymmetry genericPoint ambientStructure
-
-theorem nativeComparison_over :
-    nativeComparison.hom ≫ pullback.snd ambientStructure genericPoint = toField := by
-  have h : ((pullbackRightPullbackFstIso toRaw universalAmbientToBase basePoint).inv ≫
-      (pullbackSymmetry genericPoint ambientStructure).hom) ≫
-      pullback.snd ambientStructure genericPoint =
-        pullback.fst (basePoint ≫ toRaw) universalAmbientToBase := by
-    erw [Category.assoc, pullbackSymmetry_hom_comp_snd, pullbackRightPullbackFstIso_inv_fst]
-  exact (Category.assoc native_square.isoPullback.hom _ _).trans
-    ((congrArg (fun a => native_square.isoPullback.hom ≫ a) h).trans
-      native_square.isoPullback_hom_fst)
-
 theorem ambient_smooth :
     SmoothOfRelativeDimension 3 (pullback.snd ambientStructure genericPoint) := by
   have he := nativeComparison_over
@@ -4569,272 +4342,7 @@ to the generic coefficient field is split or surjective.
 -/
 
 noncomputable section
-namespace CycleQ2GenericHodgeModel
 
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace
-open HomogeneousLocalization MvPolynomial
-open CycleQ2GenericSexticGradient (CoeffRing)
-open CycleQ2GeometricHodgeThreefold
-open CycleQ2HodgeEuler (chart)
-open CycleQ2HodgeEulerChartBinding (chartEquiv fraction)
-open CycleQ2MonicGenericAmbientChartBaseChange (tensorChartEquiv tensorChartEquiv_tmul)
-open scoped TensorProduct
-
-section Coefficients
-
-variable {R S : Type} [CommRing R] [CommRing S] [Algebra R S]
-  (φ : CoeffRing →+* R)
-
-private abbrev changed : CoeffRing →+* S := (algebraMap R S).comp φ
-
-/-- The map of the original dehomogenized hypersurface rings. -/
-def dehomMap (i : Fin 4) : chart φ i →+* chart (changed φ) i :=
-  (tensorChartEquiv (S := S) φ i).toRingHom.comp
-    (Algebra.TensorProduct.includeRight (R := R) (A := S) (B := chart φ i)).toRingHom
-
-theorem dehomMap_polynomial (i : Fin 4) (p : MvPolynomial (Fin 4) R) :
-    dehomMap (S := S) φ i (CycleQ2HodgeEuler.chartMap φ i p) =
-      CycleQ2HodgeEuler.chartMap (changed φ) i (MvPolynomial.map (algebraMap R S) p) :=
-  tensorChartEquiv_tmul φ i p
-
-/-- The affine tensor comparison and the genuine homogeneous-fraction
-map agree, before passing to schemes or cohomology. -/
-theorem chartEquiv_change (i : Fin 4) (z : ChartRing φ i) :
-    dehomMap (S := S) φ i (chartEquiv φ i z) =
-      chartEquiv (changed φ) i
-        (CycleQ2HodgeTwistCoefficientChange.chartMap φ (algebraMap R S) i z) := by
-  obtain ⟨n,a,ha,rfl⟩ := Away.mk_surjective (grade φ) (weightOne_mem_grade φ i) z
-  obtain ⟨p,hp,rfl⟩ := ha
-  have hp' : p.IsWeightedHomogeneous CycleQ2GeometricIncidenceProj.geometricWeight n := by
-    simpa using hp
-  have hps : (MvPolynomial.map (algebraMap R S) p).IsWeightedHomogeneous
-      CycleQ2GeometricIncidenceProj.geometricWeight n := by
-    intro d hd
-    apply hp'
-    intro hz
-    apply hd
-    rw [MvPolynomial.coeff_map,hz,map_zero]
-  have hfrac : CycleQ2HodgeTwistCoefficientChange.chartMap φ (algebraMap R S) i
-      (fraction φ i n p hp') =
-        fraction (changed φ) i n (MvPolynomial.map (algebraMap R S) p) hps := by
-    unfold CycleQ2HodgeTwistCoefficientChange.chartMap fraction
-    rw [CycleQ2GradedAwaySpecialization.awayMapOfEq_mk,
-      CycleQ2HodgeTwistCoefficientChange.gradedMap_quotient]
-  change dehomMap (S := S) φ i (chartEquiv φ i (fraction φ i n p hp')) = _
-  rw [hfrac,CycleQ2HodgeEulerChartBinding.chartEquiv_fraction,
-    CycleQ2HodgeEulerChartBinding.chartEquiv_fraction,dehomMap_polynomial]
-  exact congrArg (CycleQ2HodgeEuler.chartMap (changed φ) i)
-    (CycleQ2MonicGenericAmbientChartBaseChange.map_dehom i (algebraMap R S) p)
-
-theorem morphism_overBase :
-    CycleQ2HodgeTwistCoefficientChange.morphism φ (algebraMap R S) ≫ toBase φ =
-      toBase (changed φ) ≫ Spec.map (CommRingCat.ofHom (algebraMap R S)) := by
-  unfold CycleQ2HodgeTwistCoefficientChange.morphism toBase
-  rw [← Category.assoc,CycleQ2IncidenceFamilyContainment.projectiveMap_toSpecZero]
-  simp only [Category.assoc]
-  rw [← Spec.map_comp,← Spec.map_comp]
-  apply congrArg (fun a => Proj.toSpecZero (grade (changed φ)) ≫ a)
-  apply congrArg Spec.map
-  apply CommRingCat.hom_ext
-  apply RingHom.ext
-  intro a
-  apply Subtype.ext
-  change CycleQ2HodgeTwistCoefficientChange.gradedMap φ (algebraMap R S)
-      (quotient φ (C a)) = quotient (changed φ) (C (algebraMap R S a))
-  rw [CycleQ2HodgeTwistCoefficientChange.gradedMap_quotient,MvPolynomial.map_C]
-
-private theorem affine_tensor_square
-    {A B : Type} [CommRing A] [CommRing B] [Algebra R A] [Algebra S B]
-    (g : A →+* B) (e : S ⊗[R] A ≃ₐ[S] B)
-    (he : ∀ a, e (1 ⊗ₜ[R] a) = g a) :
-    IsPullback (Spec.map (CommRingCat.ofHom (algebraMap S B)))
-      (Spec.map (CommRingCat.ofHom g))
-      (Spec.map (CommRingCat.ofHom (algebraMap R S)))
-      (Spec.map (CommRingCat.ofHom (algebraMap R A))) := by
-  let E := Scheme.Spec.mapIso e.toRingEquiv.toCommRingCatIso.op ≪≫
-    (pullbackSpecIso R S A).symm
-  have h₁ : E.hom ≫ pullback.fst _ _ =
-      Spec.map (CommRingCat.ofHom (algebraMap S B)) := by
-    change (Spec.map (CommRingCat.ofHom e.toRingHom) ≫
-      (pullbackSpecIso R S A).inv) ≫ _ = _
-    rw [Category.assoc,pullbackSpecIso_inv_fst',← Spec.map_comp]
-    exact congrArg Spec.map (CommRingCat.hom_ext (RingHom.ext e.commutes))
-  have h₂ : E.hom ≫ pullback.snd _ _ = Spec.map (CommRingCat.ofHom g) := by
-    change (Spec.map (CommRingCat.ofHom e.toRingHom) ≫
-      (pullbackSpecIso R S A).inv) ≫ _ = _
-    rw [Category.assoc,pullbackSpecIso_inv_snd,← Spec.map_comp]
-    exact congrArg Spec.map (CommRingCat.hom_ext (RingHom.ext he))
-  apply IsPullback.of_iso_pullback _ E h₁ h₂
-  constructor
-  rw [← h₁,← h₂,Category.assoc,Category.assoc,pullback.condition]
-
-theorem coordinate_square (i : Fin 4) :
-    IsPullback
-      (Proj.awayι (grade (changed φ)) (coord (changed φ) i.castSucc)
-        (weightOne_mem_grade (changed φ) i) (by decide) ≫ toBase (changed φ))
-      (Spec.map (CommRingCat.ofHom
-        (CycleQ2HodgeTwistCoefficientChange.chartMap φ (algebraMap R S) i)))
-      (Spec.map (CommRingCat.ofHom (algebraMap R S)))
-      (Proj.awayι (grade φ) (coord φ i.castSucc)
-        (weightOne_mem_grade φ i) (by decide) ≫ toBase φ) := by
-  have H := affine_tensor_square (dehomMap (S := S) φ i)
-    (tensorChartEquiv (S := S) φ i) (fun _ => rfl)
-  have H' : IsPullback
-      (Spec.map (CommRingCat.ofHom (algebraMap S (ChartRing (changed φ) i))))
-      (Spec.map (CommRingCat.ofHom
-        (CycleQ2HodgeTwistCoefficientChange.chartMap φ (algebraMap R S) i)))
-      (Spec.map (CommRingCat.ofHom (algebraMap R S)))
-      (Spec.map (CommRingCat.ofHom (algebraMap R (ChartRing φ i)))) := by
-    refine H.of_iso
-      (Scheme.Spec.mapIso (chartEquiv (changed φ) i).toRingEquiv.toCommRingCatIso.op)
-      (Iso.refl _) (Scheme.Spec.mapIso (chartEquiv φ i).toRingEquiv.toCommRingCatIso.op)
-      (Iso.refl _) ?_ ?_ ?_ ?_
-    · simp only [Iso.refl_hom,Category.comp_id]
-      change Spec.map (CommRingCat.ofHom (algebraMap S (chart (changed φ) i))) =
-        Spec.map (CommRingCat.ofHom (chartEquiv (changed φ) i).toRingHom) ≫ _
-      rw [← Spec.map_comp]
-      exact congrArg Spec.map (CommRingCat.hom_ext
-        (RingHom.ext (fun a => ((chartEquiv (changed φ) i).commutes a).symm)))
-    · change Spec.map (CommRingCat.ofHom (dehomMap (S := S) φ i)) ≫
-          Spec.map (CommRingCat.ofHom (chartEquiv φ i).toRingHom) =
-        Spec.map (CommRingCat.ofHom (chartEquiv (changed φ) i).toRingHom) ≫ _
-      rw [← Spec.map_comp,← Spec.map_comp]
-      exact congrArg Spec.map (CommRingCat.hom_ext (RingHom.ext (chartEquiv_change φ i)))
-    · simp
-    · simp only [Iso.refl_hom,Category.comp_id]
-      change Spec.map (CommRingCat.ofHom (algebraMap R (chart φ i))) =
-        Spec.map (CommRingCat.ofHom (chartEquiv φ i).toRingHom) ≫ _
-      rw [← Spec.map_comp]
-      exact congrArg Spec.map (CommRingCat.hom_ext
-        (RingHom.ext (fun a => ((chartEquiv φ i).commutes a).symm)))
-  convert H' using 1 <;>
-    rw [toBase,Proj.awayι_toSpecZero_assoc,← Spec.map_comp] <;> rfl
-
-theorem coordinate_awaySquare (i : Fin 4) :
-    CycleQ2LiteralAmbientProjFiberGluing.AwaySquare
-      (CycleQ2HodgeTwistCoefficientChange.gradedMap φ (algebraMap R S))
-      (Spec.map (CommRingCat.ofHom (algebraMap R S))) (toBase φ) (toBase (changed φ))
-      (coord φ i.castSucc) (weightOne_mem_grade φ i) (by decide) := by
-  have H := coordinate_square (S := S) φ i
-  have aux (b : cone (changed φ))
-      (hb : CycleQ2HodgeTwistCoefficientChange.gradedMap φ (algebraMap R S)
-        (coord φ i.castSucc) = b)
-      (hb' : b ∈ grade (changed φ) 1)
-      (h : IsPullback
-        (Proj.awayι (grade (changed φ)) b hb' (by decide) ≫ toBase (changed φ))
-        (Spec.map (CommRingCat.ofHom
-          (CycleQ2GradedAwaySpecialization.awayMapOfEq
-            (CycleQ2HodgeTwistCoefficientChange.gradedMap φ (algebraMap R S))
-            (coord φ i.castSucc) b hb)))
-        (Spec.map (CommRingCat.ofHom (algebraMap R S)))
-        (Proj.awayι (grade φ) (coord φ i.castSucc)
-          (weightOne_mem_grade φ i) (by decide) ≫ toBase φ)) :
-      CycleQ2LiteralAmbientProjFiberGluing.AwaySquare
-        (CycleQ2HodgeTwistCoefficientChange.gradedMap φ (algebraMap R S))
-        (Spec.map (CommRingCat.ofHom (algebraMap R S))) (toBase φ) (toBase (changed φ))
-        (coord φ i.castSucc) (weightOne_mem_grade φ i) (by decide) := by
-    subst b
-    exact h
-  exact aux _ (CycleQ2HodgeTwistCoefficientChange.gradedMap_coord φ (algebraMap R S) i.castSucc)
-    (weightOne_mem_grade (changed φ) i) H
-
-end Coefficients
-
-open CycleQ2MonicGenericAmbientChart (Raw K rawPoint genericCoeff genericCoeff_vertex)
-open CycleQ2MonicGenericSmooth (coeff)
-open CycleQ2NativeGenericSmooth (Fibre toField nativeComparison nativeComparison_over)
-open CycleQ2LiteralIncidenceGenericCorrespondence
-open CycleQ2LiteralIncidenceRelativeCorrespondence
-
-local instance : Algebra Raw K := genericCoeff.toAlgebra
-
-private theorem fibre_coordinate_cover :
-    (⨆ i : Fin 4,
-      pullback.snd (Spec.map (CommRingCat.ofHom genericCoeff)) (toBase rawPoint) ⁻¹ᵁ
-        coordinateOpen rawPoint i) = ⊤ := by
-  apply top_unique
-  intro z _
-  let q := pullback.snd (Spec.map (CommRingCat.ofHom genericCoeff)) (toBase rawPoint) z
-  have hq : toBase rawPoint q = Spec.map (CommRingCat.ofHom genericCoeff) (toField z) :=
-    congrArg (fun f : Fibre ⟶ Spec (CommRingCat.of Raw) => f z) pullback.condition.symm
-  have hne : rawPoint vertexCoefficient ∉ (toBase rawPoint q).asIdeal := by
-    rw [hq]
-    change genericCoeff (rawPoint vertexCoefficient) ∉ (toField z).asIdeal
-    rw [genericCoeff_vertex]
-    intro h
-    exact Ideal.IsPrime.ne_top (toField z).isPrime ((Ideal.eq_top_iff_one _).mpr h)
-  obtain ⟨i,hi⟩ := CycleQ2NativeGenericSmooth.weightOne_at_point rawPoint q hne
-  exact Opens.mem_iSup.mpr ⟨i,hi⟩
-
-/-- The explicit generic homogeneous hypersurface is Cartesian over the
-same raw coefficient scheme as the original incidence ambient. -/
-theorem generic_cartesian :
-    IsPullback (toBase coeff)
-      (CycleQ2HodgeTwistCoefficientChange.morphism rawPoint genericCoeff)
-      (Spec.map (CommRingCat.ofHom genericCoeff)) (toBase rawPoint) := by
-  apply CycleQ2LiteralAmbientProjFiberGluing.isPullback_of_away
-    (CycleQ2HodgeTwistCoefficientChange.gradedMap rawPoint genericCoeff)
-    (CycleQ2HodgeTwistCoefficientChange.gradedMap_irrelevant rawPoint genericCoeff)
-    (Spec.map (CommRingCat.ofHom genericCoeff)) (toBase rawPoint) (toBase coeff)
-    (morphism_overBase (S := K) rawPoint).symm
-    (fun i : Fin 4 => coord rawPoint i.castSucc) (fun _ => 1)
-    (weightOne_mem_grade rawPoint) (fun _ => by decide)
-  · exact fibre_coordinate_cover
-  · exact coordinate_awaySquare (S := K) rawPoint
-
-def genericHodgeFibreIso : threefold coeff ≅ Fibre := generic_cartesian.isoPullback
-
-@[reassoc] theorem genericHodgeFibreIso_over :
-    genericHodgeFibreIso.hom ≫ toField = toBase coeff :=
-  generic_cartesian.isoPullback_hom_fst
-
-@[reassoc] theorem genericHodgeFibreIso_toRaw :
-    genericHodgeFibreIso.hom ≫
-      pullback.snd (Spec.map (CommRingCat.ofHom genericCoeff)) (toBase rawPoint) =
-        CycleQ2HodgeTwistCoefficientChange.morphism rawPoint genericCoeff :=
-  generic_cartesian.isoPullback_hom_snd
-
-/-- This isomorphism identifies the explicit Hodge model with the actual
-generic ambient scheme appearing in the marked closed graph. -/
-def genericHodgeIso : threefold coeff ≅ genericAmbient :=
-  genericHodgeFibreIso ≪≫ nativeComparison
-
-@[reassoc] theorem genericHodgeIso_over :
-    genericHodgeIso.hom ≫ pullback.snd ambientStructure genericPoint = toBase coeff := by
-  rw [genericHodgeIso,Iso.trans_hom,Category.assoc,nativeComparison_over,
-    genericHodgeFibreIso_over]
-
-@[reassoc] theorem genericHodgeIso_inv_over :
-    genericHodgeIso.inv ≫ toBase coeff = pullback.snd ambientStructure genericPoint := by
-  rw [← genericHodgeIso_over,Iso.inv_hom_id_assoc]
-
-/-- The original four coefficient-chart opens, viewed on the original
-generic ambient through its already fixed native comparison. -/
-def nativeCoordinateOpen (i : Fin 4) : genericAmbient.Opens :=
-  nativeComparison.inv ⁻¹ᵁ
-    (pullback.snd (Spec.map (CommRingCat.ofHom genericCoeff)) (toBase rawPoint) ⁻¹ᵁ
-      coordinateOpen rawPoint i)
-
-theorem genericHodgeIso_preimage_coordinate (i : Fin 4) :
-    genericHodgeIso.hom ⁻¹ᵁ nativeCoordinateOpen i = coordinateOpen coeff i := by
-  unfold nativeCoordinateOpen
-  rw [← Scheme.Hom.comp_preimage,← Scheme.Hom.comp_preimage]
-  have h : genericHodgeIso.hom ≫ nativeComparison.inv ≫
-      pullback.snd (Spec.map (CommRingCat.ofHom genericCoeff)) (toBase rawPoint) =
-        CycleQ2HodgeTwistCoefficientChange.morphism rawPoint genericCoeff := by
-    rw [genericHodgeIso,Iso.trans_hom,Category.assoc,Iso.hom_inv_id_assoc,
-      genericHodgeFibreIso_toRaw]
-  rw [Category.assoc,h,CycleQ2HodgeTwistCoefficientChange.morphism_preimage_coordinate]
-
-theorem genericHodgeIso_preimage_face (B : Finset (Fin 4)) :
-    genericHodgeIso.hom ⁻¹ᵁ B.inf nativeCoordinateOpen = B.inf (coordinateOpen coeff) := by
-  classical
-  induction B using Finset.induction_on with
-  | empty => simp
-  | insert i B hi ih =>
-    simp only [Finset.inf_insert,Scheme.Hom.preimage_inf,genericHodgeIso_preimage_coordinate,ih]
-
-end CycleQ2GenericHodgeModel
 
 #print axioms CycleQ2GenericHodgeModel.generic_cartesian
 #print axioms CycleQ2GenericHodgeModel.genericHodgeIso_over
@@ -5024,9 +4532,6 @@ open CycleQ2NativeNormalFunctionField CycleQ2FiniteExactAffineAtlas
 open CycleQ2WeightedStalkExactness (RepresentsSource exists_source_scalar_off_graph)
 open CycleQ2MonicGenericAmbientChart (K genericChartRing)
 open CycleQ2IncidenceEtaleParameter (parameterScheme)
-
-abbrev ambientToField : genericAmbient ⟶ Spec (CommRingCat.of K) :=
-  pullback.snd ambientStructure genericPoint
 
 theorem ambient_proper : IsProper ambientToField :=
   IsProper.isStableUnderBaseChange.of_isPullback (IsPullback.of_hasPullback ambientStructure genericPoint)
@@ -6760,6 +6265,7 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 noncomputable section
+
 
 #print axioms CycleQ2RelativeSectionPullback.sectionPull_restrict_source
 #print axioms CycleQ2RelativeSectionPullback.sectionPull_restrict_target
@@ -11880,6 +11386,7 @@ private abbrev M := ModuleCat.of A Ω[A⁄k]
 
 abbrev sheaf : (X A).Modules := tilde (M k A)
 
+
 instance sectionTower (U : (X A).Opens) :
     IsScalarTower k A (B A U) :=
   IsScalarTower.of_algebraMap_eq' (RingHom.ext (sectionCoefficients_affine k A U))
@@ -16009,6 +15516,7 @@ theorem cotangentSplit_horizontal (b : Basis (Fin 1) A Ω[A⁄k]) (v : B) :
     rw [CycleQ2ProductCotangent.toLeft_D,Derivation.map_algebraMap,map_zero]
   · exact CycleQ2ProductCotangent.toRight_D k A B _
 
+
 /-- In positive degree, all forms come from either the horizontal degree or
 one curve form wedged with the preceding horizontal degree. -/
 def exteriorSplit (b : Basis (Fin 1) A Ω[A⁄k]) (n : ℕ) :
@@ -18576,6 +18084,7 @@ so the comparison agrees with the usual universal pullback on forms.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
+
 
 #print axioms CycleQ2ExteriorBaseChange.comparison_wedge
 

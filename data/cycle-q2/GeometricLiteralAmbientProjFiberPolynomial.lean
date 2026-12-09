@@ -1,4 +1,4 @@
-import Proposal.GeometricIncidenceFamilyContainment
+import Proposal.GenericIncidenceAmbient
 import Mathlib.RingTheory.Ideal.Quotient.Operations
 
 /-! Coefficient specialization on a weighted homogeneous quotient. The kernel
@@ -10,8 +10,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -55,7 +53,10 @@ def specialize : (MvPolynomial (Fin 5) R ⧸ I) →+* (MvPolynomial (Fin 5) S �
 quotients is exactly the extended coefficient ideal. -/
 theorem ker_specialize (hφ : Function.Surjective φ) :
     RingHom.ker (specialize φ I J hIJ) = (RingHom.ker φ).map (algebraMap R _) := by
-  rw [specialize, Ideal.quotientMap, Ideal.ker_quotient_lift, ← RingHom.comap_ker, Ideal.mk_ker,
+  have hlift : RingHom.ker (specialize φ I J hIJ) =
+      (RingHom.ker ((Ideal.Quotient.mk J).comp (map φ))).map (Ideal.Quotient.mk I) :=
+    Ideal.ker_quotient_lift ((Ideal.Quotient.mk J).comp (map φ)) _
+  rw [hlift, ← RingHom.comap_ker, Ideal.mk_ker,
     ← hIJ, Ideal.comap_map_of_surjective _ (map_surjective φ hφ), Ideal.map_sup,
     Ideal.map_quotient_self, bot_sup_eq, ← RingHom.ker_eq_comap_bot, ker_map, Ideal.map_map]
   rfl

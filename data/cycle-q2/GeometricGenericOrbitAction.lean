@@ -1,7 +1,6 @@
 import Proposal.GenericOriginalPrimitiveRoot
-import Proposal.GeometricMonicGenericSupport
-import Proposal.GeometricLiteralOrbitAction
-import Proposal.SeedLinkageComponents
+import Proposal.GenericNativeHodgeComparison
+import Proposal.GeometricWeightedSexticAction
 
 /-!
 # The cyclic action on the generic marked threefold
@@ -15,7 +14,6 @@ scheme used by the marked graph.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option maxHeartbeats 280000
 set_option autoImplicit false
 set_option Elab.async false
 

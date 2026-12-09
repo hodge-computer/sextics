@@ -1,3 +1,4 @@
+import Proposal.GenericNativeAmbientDefinitions
 import Proposal.GenericIncidenceParameterDefinitions
 import Proposal.GeometricIncidenceEtaleParameter
 import Mathlib.Algebra.MvPolynomial.Equiv
@@ -142,8 +143,6 @@ instance parameter_standardSmooth_ungraded :
   Algebra.IsStandardSmoothOfRelativeDimension.isStandardSmooth 1
 
 instance parameter_flat_overSextics : Module.Flat SexticRing ParameterAlgebra := inferInstance
-
-def sexticBase : Scheme := Spec (CommRingCat.of SexticRing)
 
 def parameterToSextics : parameterScheme ⟶ sexticBase :=
   Spec.map (CommRingCat.ofHom sexticToParameter)

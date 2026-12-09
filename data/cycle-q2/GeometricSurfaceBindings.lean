@@ -1,3 +1,4 @@
+import Proposal.GenericIncidenceSexticDefinitions
 import Proposal.GenericHomogeneousIdealArithmetic
 import Proposal.GenericIncidenceParameterDefinitions
 import Proposal.GeometricSurfaceAdjunction
@@ -88,7 +89,6 @@ namespace CycleQ2IncidenceUniversalChart
 
 open MvPolynomial CycleQ2IncidenceNormalForm CycleQ2IncidenceMonomials CycleQ2IncidenceEquations
 
-abbrev ParameterPolynomial (R : Type*) [CommRing R] := MvPolynomial ParameterIndex R
 
 section Specialization
 variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
@@ -121,12 +121,9 @@ namespace CycleQ2IncidenceBasepointOpen
 
 open MvPolynomial CycleQ2IncidenceNormalForm CycleQ2IncidenceMonomials CycleQ2IncidenceEquations CycleQ2IncidenceUniversalChart
 
-abbrev Coeff := ParameterPolynomial ℂ
 
 def rawCubicCoefficient (e : FullInvariantIndex 3) : Coeff := X (Sum.inl e)
-def rawSexticCoefficient (e : FullInvariantIndex 6) : Coeff := X (Sum.inr (Sum.inl e))
 def familyH : Poly Coeff := fullInvariantPolynomial 3 rawCubicCoefficient
-def familyF : Poly Coeff := fullInvariantPolynomial 6 rawSexticCoefficient
 
 section SpecializedQuotient
 variable {S : Type} [CommRing S] (g : Coeff →+* S)
@@ -153,7 +150,6 @@ namespace CycleQ2IncidenceImageLine
 open MvPolynomial CycleQ2IncidenceNormalForm CycleQ2IncidenceUniversalChart CycleQ2IncidenceBasepointOpen CycleQ2IncidenceGenericPointSemantics
 variable {S : Type} [CommRing S] [Algebra ℂ S]
 
-def pointMap (y : ParameterIndex → S) : Coeff →+* S := (aeval y).toRingHom
 
 theorem pointMap_familyH (y : ParameterIndex → S) :
     map (pointMap y) familyH=fullInvariantPolynomial 3 (pointCubic y) := by
@@ -163,13 +159,6 @@ theorem pointMap_familyH (y : ParameterIndex → S) :
   simp only [Function.comp_apply,pointMap,rawCubicCoefficient,AlgHom.toRingHom_eq_coe,
     RingHom.coe_coe,aeval_X,pointCubic]
 
-theorem pointMap_familyF (y : ParameterIndex → S) :
-    map (pointMap y) familyF=fullInvariantPolynomial 6 (pointSextic y) := by
-  rw [familyF,map_fullInvariantPolynomial]
-  congr 1
-  funext j
-  simp only [Function.comp_apply,pointMap,rawSexticCoefficient,AlgHom.toRingHom_eq_coe,
-    RingHom.coe_coe,aeval_X,pointSextic]
 abbrev PointSurface (y : ParameterIndex → S) := CurveRing (pointMap y)
 
 end CycleQ2IncidenceImageLine
@@ -227,8 +216,6 @@ variable {S : Type} [CommRing S] [Algebra ℂ S]
 def pointEquationH (y : ParameterIndex → S) : MvPolynomial (Fin 5) S :=
   map (pointMap y) CycleQ2IncidenceBasepointOpen.familyH
 
-def pointEquationF (y : ParameterIndex → S) : MvPolynomial (Fin 5) S :=
-  map (pointMap y) CycleQ2IncidenceBasepointOpen.familyF
 
 def pointEquations (y : ParameterIndex → S) : Ideal (MvPolynomial (Fin 5) S) :=
   equationsIdeal (pointEquationH y) (pointEquationF y)
@@ -238,10 +225,6 @@ theorem pointEquationH_homogeneous (y : ParameterIndex → S) :
   rw [pointEquationH, pointMap_familyH]
   exact homogeneous_of_character (fullInvariantPolynomial_homogeneous 3 (pointCubic y))
 
-theorem pointEquationF_homogeneous (y : ParameterIndex → S) :
-    pointEquationF y ∈ PolynomialGrade S 6 := by
-  rw [pointEquationF, pointMap_familyF]
-  exact homogeneous_of_character (fullInvariantPolynomial_homogeneous 6 (pointSextic y))
 
 theorem pointEquations_homogeneous (y : ParameterIndex → S) :
     (pointEquations y).IsHomogeneous (PolynomialGrade S) := by

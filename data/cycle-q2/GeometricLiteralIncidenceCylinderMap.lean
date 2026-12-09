@@ -1,3 +1,4 @@
+import Proposal.GenericNativeAmbientDefinitions
 import Proposal.GenericMonicGradientCertificate
 import Proposal.GeometricThreefoldCoefficientMap
 import Proposal.GeometricLiteralIncidenceTimeFamily
@@ -27,6 +28,7 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry MvPolynomial
 
 attribute [local instance] CycleQ2IncidenceTimeCurve.timeParameterCommRing
 
+
 theorem universal_to_incidence :
     map sexticToParameter (pointEquationF universalPoint) = pointEquationF incidencePoint := by
   simp only [pointEquationF, pointMap_familyF, map_fullInvariantPolynomial]
@@ -34,8 +36,6 @@ theorem universal_to_incidence :
   funext j
   change sexticToParameter (X j) = incidencePoint (Sum.inr (Sum.inl j))
   rw [sexticToParameter_X, incidence_sextic_fixed]
-
-def universalAmbientToBase := weightedThreefoldToBase universalPoint
 
 /-- The fixed complex fibre with all independent sextic coefficients at
 their literal seed values. -/
