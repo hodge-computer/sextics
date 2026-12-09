@@ -1,5 +1,7 @@
 import Proposal.GeometricCartierGraphResidue
 import Proposal.GeometricProjectiveMarkedCartierCover
+import Proposal.GeometricClosedEmbeddingCechOne
+import Proposal.GeometricMarkedProjectiveTest
 
 /-! The signed comparison in first sheaf cohomology on the marked surface.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md. -/
@@ -71,6 +73,70 @@ theorem movingResidue_class_eq_neg_graph :
     hg (signedResidue_coboundary t ht V hV reg)
   exact ⟨hm, hg, he⟩
 
+open CycleQ2ClosedEmbeddingCohomology (pushHEquiv)
+open CycleQ2FiniteCechOrbitPullback (cover cover_top)
+open CycleQ2FiniteCechHOne (cechOneClass_naturality cechOneClass_refinement)
+open CycleQ2FiniteCechRefinement (restrictOne)
+open CycleQ2LiteralAbelJacobiEvaluationDerived (timeHodge testEvaluation_class testCover_top)
+open CycleQ2LiteralAbelJacobiQPullbackDerived (qHodge)
+open CycleQ2MarkedGradientCover (projectiveTestClass projectiveTestClass_eq)
+
+/-- Refine the curve cocycle to the preimages of the ambient opens, push it
+along the closed embedding and apply adjunction on each overlap. -/
+private theorem chart_image_class {X Y : TopCat.{0}} (f : X ⟶ Y) (hf : Topology.IsClosedEmbedding f)
+    (F : AddSheaf X) (Q : AddSheaf Y) (J : (TopCat.Sheaf.pushforward AddCommGrpCat f).obj F ⟶ Q)
+    {ι κ : Type} [Fintype ι] [Fintype κ] (T : κ → Opens X) (hT : iSup T = ⊤)
+    (c : One F T) (hc : IsOneCocycle F T c)
+    (U : ι → Opens Y) (hU : iSup U = ⊤) (a : ι → κ) (ha : ∀ i, (Opens.map f).obj (U i) ≤ T (a i)) :
+    (pushHEquiv f hf F 1 (cechOneClass T hT c hc)).comp (CategoryTheory.Abelian.Ext.mk₀ J) (add_zero 1) =
+      cechOneClass U hU (fun i j => app J _ (chartEdge f F T c U a ha i j))
+        (chart_image_closed f F Q J T c hc U a ha) := by
+  let V := cover f U
+  let d := restrictOne T V a ha c
+  have hd := restrictOne_closed T V a ha c hc
+  have hs : IsOneCocycle ((TopCat.Sheaf.pushforward AddCommGrpCat f).obj F) U d := by
+    intro i j k W hi hj hk
+    exact hd i j k ((Opens.map f).obj W) (fun _ hx => hi hx) (fun _ hx => hj hx) (fun _ hx => hk hx)
+  rw [← cechOneClass_refinement T V a ha hT (cover_top f U hU) c hc,
+    CycleQ2ClosedEmbeddingCechTwo.pushHEquiv_cechOneClass f hf U hU d hd hs,
+    cechOneClass_naturality U hU J d hs]
+  rfl
+
+private theorem same_one_class {X : TopCat.{0}} (F : AddSheaf X) {ι : Type} [Fintype ι]
+    (U : ι → Opens X) (hU : iSup U = ⊤) {a b : One F U} (ha : IsOneCocycle F U a) (h : a = b) :
+    cechOneClass U hU a ha = cechOneClass U hU b (h ▸ ha) := by
+  subst b
+  rfl
+
+/-- The signed graph class is the marked projective column, evaluated on
+the curve tangent and then carried to the surface by residue adjunction. -/
+theorem signedGraphResidue_class_eq_marked_column :
+    cechOneClass closedOpen closed_cover (signedGraphResidue t ht V hV reg)
+        (signedGraphResidue_closed t ht V hV reg) =
+      (pushHEquiv (curveToSurface t).base (curveToSurface t).isClosedEmbedding (curveForms t) 1
+        (timeHodge t ht V hV (qHodge V t projectiveTestClass))).comp
+          (CategoryTheory.Abelian.Ext.mk₀ (curveResidue t reg)) (add_zero 1) := by
+  rw [projectiveTestClass_eq, testEvaluation_class]
+  have he := chart_image_class (curveToSurface t).base (curveToSurface t).isClosedEmbedding
+    (curveForms t) (residueComplex t).X₃ (curveResidue t reg) (testCover t V hV) (testCover_top t V hV)
+    (evaluatedTest t ht V hV) (evaluatedTest_closed t ht V hV) closedOpen closed_cover
+    nativeChart (withinNative t V hV)
+  exact (same_one_class (residueComplex t).X₃ closedOpen closed_cover
+    (signedGraphResidue_closed t ht V hV reg) (graphResidue_eq_signedNative t ht V hV reg)).trans he.symm
+
+/-- The original moving residue has the opposite of the adjunction image
+of the marked projective column in surface cohomology. -/
+theorem movingResidue_class_eq_neg_marked_column :
+    ∃ hm : IsOneCocycle _ closedOpen (movingResidue t ht V hV reg),
+      cechOneClass closedOpen closed_cover (movingResidue t ht V hV reg) hm =
+        -(pushHEquiv (curveToSurface t).base (curveToSurface t).isClosedEmbedding (curveForms t) 1
+          (timeHodge t ht V hV (qHodge V t projectiveTestClass))).comp
+            (CategoryTheory.Abelian.Ext.mk₀ (curveResidue t reg)) (add_zero 1) := by
+  obtain ⟨hm, _, he⟩ := movingResidue_class_eq_neg_graph t ht V hV reg
+  exact ⟨hm, he.trans (congrArg Neg.neg (signedGraphResidue_class_eq_marked_column t ht V hV reg))⟩
+
 end CycleQ2CartierResidueComparison
 end
 #print axioms CycleQ2CartierResidueComparison.movingResidue_class_eq_neg_graph
+
+#print axioms CycleQ2CartierResidueComparison.movingResidue_class_eq_neg_marked_column

@@ -16,6 +16,11 @@ This is a statement about the existing polynomial-pole quotient. It does
 not construct a comparison with global de Rham cohomology or assert that
 the rational residue kernel is nonzero.
 
+The four Fermat Jacobian degrees have numerator-character multiplicities
+71, 66, and 71 in total. The volume-twisted grading has both nonidentity
+traces equal to −5. Over the generic monic coefficient field the
+character-one Jacobian pieces have total dimension at most 66.
+
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
@@ -161,19 +166,24 @@ open CycleQ2GenericSexticGradient
 open CycleQ2HiggsJacobianFrames (frameDet seed_frameDet)
 open CycleQ2UniversalPoleFrame
 
-/-- The all-degree generic unit statement. Each determinant specializes
-to one at Fermat, so its image in the original generic field is nonzero. -/
-theorem generic_frame_unit_all_degrees (n : ℕ) :
-    IsUnit (genericCoefficientMap (frameDet n 1)) := by
+/-- Every homogeneous frame determinant specializes to one at Fermat, so it
+is a unit over the generic coefficient field in each character. -/
+theorem generic_character_frame_unit (n : ℕ) (χ : ZMod 3) :
+    IsUnit (genericCoefficientMap (frameDet n χ)) := by
   apply isUnit_iff_ne_zero.mpr
   intro h
-  change algebraMap Parameters GenericCoefficients (rawToMonic (frameDet n 1)) = 0 at h
+  change algebraMap Parameters GenericCoefficients (rawToMonic (frameDet n χ)) = 0 at h
   have hz := IsFractionRing.injective Parameters GenericCoefficients
     (h.trans (map_zero (algebraMap Parameters GenericCoefficients)).symm)
-  have hf := congrArg (fun f : CoeffRing →+* ℂ => f (frameDet n 1)) fermat_factor
+  have hf := congrArg (fun f : CoeffRing →+* ℂ => f (frameDet n χ)) fermat_factor
   simp only [RingHom.comp_apply, seed_frameDet] at hf
   rw [hz, map_zero] at hf
   exact zero_ne_one hf
+
+/-- The character-one determinants used in pole reduction. -/
+theorem generic_frame_unit_all_degrees (n : ℕ) :
+    IsUnit (genericCoefficientMap (frameDet n 1)) :=
+  generic_character_frame_unit n 1
 
 /-- Unconditional all-order spanning for the actual generic monic
 coefficient field. -/
@@ -209,6 +219,234 @@ theorem generic_existsUnique_all_pole_vector
     generic_frame_unit_all_degrees k P hP
   exact ⟨v, hv, fun w hw => generic_vectorRealize_injective (hw.trans hv.symm)⟩
 
+section JacobianDimensions
+
+open CycleQ2HiggsJacobianFrames
+open CycleQ2GeometricHiggsGradedIndices (weight_eq_iff)
+
+private abbrev Box := Fin 5 × Fin 5 × Fin 5 × Fin 5 × Fin 2
+
+private def exponents (b : Box) : Fin 5 → ℕ :=
+  ![(b.1 : ℕ), b.2.1, b.2.2.1, b.2.2.2.1, b.2.2.2.2]
+
+private def boxDegree (b : Box) : ℕ :=
+  b.1.val + b.2.1.val + b.2.2.1.val + b.2.2.2.1.val + 2 * b.2.2.2.2.val
+
+private def boxCharacter (b : Box) : ℕ :=
+  (2 * b.1.val + 2 * b.2.1.val + b.2.2.1.val) % 3
+
+private abbrev Entries (n χ : ℕ) := {b : Box // boxDegree b = n ∧ boxCharacter b = χ}
+
+private def toBox {n : ℕ} {χ : ZMod 3} (e : Bounded n χ) : Entries n χ.val :=
+  ⟨(⟨exp e.val 0, e.property 0⟩, ⟨exp e.val 1, e.property 1⟩,
+    ⟨exp e.val 2, e.property 2⟩, ⟨exp e.val 3, e.property 3⟩, ⟨exp e.val 4, e.property 4⟩),
+    (weight_eq_iff _ _ _).mp e.val.property⟩
+
+private theorem exponents_toBox {n : ℕ} {χ : ZMod 3} (e : Bounded n χ) (i : Fin 5) :
+    exponents (toBox e).val i = exp e.val i := by fin_cases i <;> rfl
+
+private def boxEquiv (n : ℕ) (χ : ZMod 3) : Bounded n χ ≃ Entries n χ.val :=
+  Equiv.ofBijective toBox (by
+    constructor
+    · intro a b h
+      apply Subtype.ext
+      apply exp_injective
+      ext i
+      exact (exponents_toBox a i).symm.trans ((congrArg (fun c => exponents c.val i) h).trans
+        (exponents_toBox b i))
+    · rintro ⟨b, hb⟩
+      let x := CycleQ2FermatJacobian.exponent (exponents b)
+      have hw : Finsupp.weight fullGrading x = (n, χ) := (weight_eq_iff x n χ).mpr hb
+      obtain ⟨e, he⟩ := exists_index x hw
+      have hstd : Standard e := by
+        intro i
+        rw [he]
+        fin_cases i
+        · exact b.1.isLt
+        · exact b.2.1.isLt
+        · exact b.2.2.1.isLt
+        · exact b.2.2.2.1.isLt
+        · exact b.2.2.2.2.isLt
+      refine ⟨⟨e, hstd⟩, Subtype.ext ?_⟩
+      apply Prod.ext
+      · exact Fin.ext (congrArg (fun v : Fin 5 →₀ ℕ => v 0) he)
+      apply Prod.ext
+      · exact Fin.ext (congrArg (fun v : Fin 5 →₀ ℕ => v 1) he)
+      apply Prod.ext
+      · exact Fin.ext (congrArg (fun v : Fin 5 →₀ ℕ => v 2) he)
+      apply Prod.ext
+      · exact Fin.ext (congrArg (fun v : Fin 5 →₀ ℕ => v 3) he)
+      · exact Fin.ext (congrArg (fun v : Fin 5 →₀ ℕ => v 4) he))
+
+private def boxCount (n χ : ℕ) : ℕ :=
+  (Finset.univ.filter (fun b : Box => boxDegree b = n ∧ boxCharacter b = χ)).card
+
+private theorem card_bounded (n : ℕ) (χ : ZMod 3) : Nat.card (Bounded n χ) = boxCount n χ.val := by
+  rw [Nat.card_congr (boxEquiv n χ), Nat.card_eq_fintype_card]
+  exact Fintype.card_subtype _
+
+/-- Row k records numerator characters zero, one and two at weighted degree 6k. -/
+def poleCounts : Fin 4 → Fin 3 → ℕ :=
+  ![![1, 0, 0], ![35, 33, 35], ![35, 33, 35], ![0, 0, 1]]
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 2400000 in
+private theorem boxCount_eq (k : Fin 4) (c : Fin 3) :
+    boxCount (6 * k.val) c.val = poleCounts k c := by
+  fin_cases k <;> fin_cases c <;> decide
+
+private def monomialPowers {n : ℕ} {χ : ZMod 3} (e : Bounded n χ) :
+    Fin 5 → ℕ := exp e.val
+
+private def boundedMonomial {n : ℕ} {χ : ZMod 3}
+    (e : Bounded n χ) : CycleQ2FermatJacobian.BoundedExp :=
+  ⟨CycleQ2FermatJacobian.exponent (monomialPowers e), fun i => Nat.le_of_lt_succ (e.property i)⟩
+
+private theorem boundedMonomial_injective (n : ℕ) (χ : ZMod 3) :
+    Function.Injective (boundedMonomial (n := n) (χ := χ)) := by
+  intro e f h
+  apply Subtype.ext
+  apply exp_injective
+  ext i
+  exact congrArg (fun a : CycleQ2FermatJacobian.BoundedExp => a.val i) h
+
+private theorem fermat_monomials_span (n : ℕ) (χ : ZMod 3) :
+    CycleQ2FermatJacobian.gradedPiece n χ.val = Submodule.span ℂ (Set.range
+      (fun e : Bounded n χ => CycleQ2FermatJacobian.monomialClass (monomialPowers e))) := by
+  apply CycleQ2FermatJacobian.gradedPiece_eq_span_of_enumeration
+  · intro e
+    exact (weight_eq_iff _ _ _).mp e.val.property
+  · intro a ha hdeg hchar
+    obtain ⟨e, he⟩ := exists_index a ((weight_eq_iff a n χ).mpr ⟨hdeg, hchar⟩)
+    have hb : Standard e := by
+      intro i
+      rw [he]
+      exact Nat.lt_succ_of_le (ha i)
+    refine ⟨⟨e, hb⟩, ?_⟩
+    rw [← he]
+    apply Finsupp.ext
+    exact CycleQ2FermatJacobian.exponent_apply _
+
+private theorem fermat_monomials_independent (n : ℕ) (χ : ZMod 3) :
+    LinearIndependent ℂ
+      (fun e : Bounded n χ => CycleQ2FermatJacobian.monomialClass (monomialPowers e)) := by
+  let v := fun d : CycleQ2FermatJacobian.BoundedExp =>
+    CycleQ2FermatJacobian.quotientMap (monomial d.val 1)
+  let m := boundedMonomial (n := n) (χ := χ)
+  have h : LinearIndependent ℂ v := CycleQ2FermatJacobian.boundedMonomials_linearIndependent
+  have eq : (fun e : Bounded n χ => CycleQ2FermatJacobian.monomialClass (monomialPowers e)) =
+      v ∘ m := rfl
+  rw [eq]
+  exact h.comp m (boundedMonomial_injective n χ)
+
+/-- Dimensions of the Fermat Jacobian quotient in the four residue degrees
+and all three numerator characters. -/
+theorem fermat_graded_finrank (k : Fin 4) (c : Fin 3) :
+    Module.finrank ℂ (CycleQ2FermatJacobian.gradedPiece (6 * k.val) c.val) = poleCounts k c := by
+  let n := 6 * k.val
+  let χ : ZMod 3 := c
+  let := Fintype.ofEquiv (Entries n c.val) (boxEquiv n χ).symm
+  change Module.finrank ℂ (CycleQ2FermatJacobian.gradedPiece n χ.val) = poleCounts k c
+  rw [fermat_monomials_span n χ]
+  exact (finrank_span_eq_card (fermat_monomials_independent n χ)).trans
+    (Nat.card_eq_fintype_card.symm.trans ((card_bounded n χ).trans (boxCount_eq k c)))
+
+/-- The four numerator degrees for one Fermat Jacobian character. -/
+abbrev fermatSector (c : Fin 3) :=
+  (k : Fin 4) → CycleQ2FermatJacobian.gradedPiece (6 * k.val) c.val
+
+private theorem fermat_piece_finite (k : Fin 4) (c : Fin 3) :
+    Module.Finite ℂ (CycleQ2FermatJacobian.gradedPiece (6 * k.val) c.val) := by
+  let n := 6 * k.val
+  let χ : ZMod 3 := c
+  let := Fintype.ofEquiv (Entries n c.val) (boxEquiv n χ).symm
+  change Module.Finite ℂ (CycleQ2FermatJacobian.gradedPiece n χ.val)
+  rw [fermat_monomials_span n χ]
+  exact Module.Finite.span_of_finite _ (Set.finite_range _)
+
+private instance (c : Fin 3) : Module.Finite ℂ (fermatSector c) := by
+  let (k : Fin 4) := fermat_piece_finite k c
+  unfold fermatSector
+  infer_instance
+
+theorem fermat_sector_finrank (c : Fin 3) :
+    Module.finrank ℂ (fermatSector c) = ![71, 66, 71] c := by
+  let (k : Fin 4) := fermat_piece_finite k c
+  unfold fermatSector
+  rw [Module.finrank_pi_fintype]
+  simp_rw [fermat_graded_finrank]
+  fin_cases c <;> decide
+
+/-- Multiplication by the numerator character times the determinant
+character on the three graded Fermat Jacobian sectors. -/
+def fermatResidueAction (z : ℂ) :
+    Module.End ℂ (fermatSector 0 × fermatSector 1 × fermatSector 2) :=
+  (z ^ 2 • LinearMap.id).prodMap (LinearMap.id.prodMap (z • LinearMap.id))
+
+theorem fermat_residue_finrank :
+    Module.finrank ℂ (fermatSector 0 × fermatSector 1 × fermatSector 2) = 208 := by
+  simp only [Module.finrank_prod, fermat_sector_finrank]
+  decide
+
+private theorem fermat_residue_trace_formula (z : ℂ) :
+    LinearMap.trace ℂ _ (fermatResidueAction z) = 71 * z ^ 2 + 66 + 71 * z := by
+  rw [fermatResidueAction, LinearMap.trace_prodMap', LinearMap.trace_prodMap']
+  simp only [map_smul, LinearMap.trace_id, fermat_sector_finrank, smul_eq_mul]
+  change z ^ 2 * (71 : ℂ) + ((66 : ℂ) + z * 71) = _
+  ring
+
+/-- Both nonidentity traces of the volume-twisted Fermat grading are −5. -/
+theorem fermat_residue_traces (z : ℂ) (hz : z ^ 2 + z + 1 = 0) :
+    LinearMap.trace ℂ _ (fermatResidueAction z) = -5 ∧
+      LinearMap.trace ℂ _ ((fermatResidueAction z).comp (fermatResidueAction z)) = -5 := by
+  have hcube : z ^ 3 = 1 := by linear_combination (z - 1) * hz
+  have hfour : z ^ 2 * z ^ 2 = z := by linear_combination z * hcube
+  have hsquare : (fermatResidueAction z).comp (fermatResidueAction z) = fermatResidueAction (z ^ 2) := by
+    apply LinearMap.ext
+    intro x
+    apply Prod.ext
+    · change z ^ 2 • z ^ 2 • x.1 = (z ^ 2) ^ 2 • x.1
+      rw [smul_smul, pow_two (z ^ 2)]
+    apply Prod.ext
+    · rfl
+    · change z • z • x.2.2 = z ^ 2 • x.2.2
+      rw [smul_smul, pow_two]
+  rw [hsquare, fermat_residue_trace_formula, fermat_residue_trace_formula]
+  constructor
+  · linear_combination 71 * hz
+  · linear_combination 71 * hz + 71 * hfour
+
+/-- The actual Jacobian quotient over the generic monic coefficient field. -/
+abbrev genericJacobianPiece (k : Fin 4) (c : Fin 3) :=
+  gradedPiece genericCoefficientMap (6 * k.val) (show ZMod 3 from c)
+
+theorem generic_graded_finrank_le (k : Fin 4) (c : Fin 3) :
+    Module.Finite GenericCoefficients (genericJacobianPiece k c) ∧
+      Module.finrank GenericCoefficients (genericJacobianPiece k c) ≤ poleCounts k c := by
+  classical
+  let n := 6 * k.val
+  let χ : ZMod 3 := c
+  let := Fintype.ofEquiv (Entries n c.val) (boxEquiv n χ).symm
+  unfold genericJacobianPiece
+  rw [gradedPiece_eq_span _ (generic_character_frame_unit n χ)]
+  refine ⟨Module.Finite.span_of_finite _ (Set.finite_range _), ?_⟩
+  exact (finrank_range_le_card (R := GenericCoefficients) _).trans_eq
+    ((Nat.card_eq_fintype_card (α := Bounded n χ)).symm.trans
+      ((card_bounded n χ).trans (boxCount_eq k c)))
+
+/-- Character one cancels the determinant character of the projective
+volume. Summing its four residue degrees gives at most 66 dimensions. -/
+theorem generic_invariant_jacobian_bound :
+    Module.Finite GenericCoefficients ((k : Fin 4) → genericJacobianPiece k 1) ∧
+      Module.finrank GenericCoefficients ((k : Fin 4) → genericJacobianPiece k 1) ≤ 66 := by
+  let (k : Fin 4) := (generic_graded_finrank_le k 1).1
+  refine ⟨inferInstance, ?_⟩
+  rw [Module.finrank_pi_fintype]
+  apply (Finset.sum_le_sum (fun k _ => (generic_graded_finrank_le k 1).2)).trans_eq
+  decide
+
+end JacobianDimensions
+
 end CycleQ2MonicFermatCoefficientOpen
 
 end
@@ -217,3 +455,7 @@ end
 #print axioms CycleQ2MonicFermatCoefficientOpen.generic_allHomogeneousPoles_eq_frame
 #print axioms CycleQ2MonicFermatCoefficientOpen.generic_existsUnique_vector_of_mem_allHomogeneousPoles
 #print axioms CycleQ2MonicFermatCoefficientOpen.generic_existsUnique_all_pole_vector
+
+#print axioms CycleQ2MonicFermatCoefficientOpen.fermat_residue_finrank
+#print axioms CycleQ2MonicFermatCoefficientOpen.fermat_residue_traces
+#print axioms CycleQ2MonicFermatCoefficientOpen.generic_invariant_jacobian_bound

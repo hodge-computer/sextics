@@ -99,7 +99,9 @@ local instance (Z : TopCat.{0}) : HasExt.{1} (Z.Sheaf AddCommGrpCat.{0}) := HasE
 variable {X Y : TopCat.{0}} (f : X ⟶ Y) (hf : IsClosedEmbedding f)
 variable {ι : Type} [Fintype ι] (U : ι → Opens Y) (hU : (⨆ i, U i) = ⊤)
 
-private theorem push_one {G : AbSheaf X} (c : One G (cover f U))
+/-- The direct image of a Čech one-class along a closed embedding is represented
+by the same sections on the ambient cover. -/
+theorem pushHEquiv_cechOneClass {G : AbSheaf X} (c : One G (cover f U))
     (hc : IsOneCocycle G (cover f U) c)
     (hd : IsOneCocycle ((push f).obj G) U c) :
     pushHEquiv f hf G 1 (cechOneClass (cover f U) (cover_top f U hU) c hc) =
@@ -154,7 +156,7 @@ theorem pushHEquiv_cechTwoClass {G : AbSheaf X} (c : Two G (cover f U))
   refine (pushHEquiv_connecting f hf hS 1 _).trans ?_
   exact (congrArg (fun x : ((S.map P).X₃).H' 1 ⊤ =>
       x.comp hp.extClass (rfl : 1 + 1 = 2))
-    (push_one f hf U hU (mapOne V S.g d.first)
+    (pushHEquiv_cechOneClass f hf U hU (mapOne V S.g d.first)
       (primitive_image_closed V S c d.first d.first_differential)
       (primitive_image_closed U (S.map P) c d.first hb))).trans he'
 

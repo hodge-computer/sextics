@@ -2,12 +2,15 @@ import HodgeComputer.Constructions.CechDeRham.Local
 import Mathlib.AlgebraicGeometry.Morphisms.Flat
 import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 import Mathlib.RingTheory.LocalRing.Module
+import Mathlib.RingTheory.Etale.Kaehler
+import Mathlib.RingTheory.Flat.TorsionFree
 import Mathlib.RingTheory.TensorProduct.IsBaseChangePi
 import Proposal.GeometricRelativeHodgePullback
 
 /-! Localization of the coefficient-relative Čech row over the time base.
-A finite cohomology module is free at the marked point when its marked fiber
-has dimension at most its generic fiber dimension.
+First cohomology localizes on the generic time fibre. A regular differential
+trace extends uniquely to that fibre and detects any class with nonzero
+marked tangent evaluation.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md. -/
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry HodgeComputer.CechDeRham
 namespace CycleQ2MarkedTimeCohomology
@@ -189,6 +192,23 @@ private theorem timePull_differential (p q : ℕ) (z : cechObj s U p q) :
       timePull s t U f p (q+1) (timeDifferential s t U p q z) :=
   differential (f := f) (t := s) rfl (preimageOpen U f) U id (fun _ => le_rfl) p q z
 
+/-- Pullback along the space over the time chart, retaining the time scalars
+on both coefficient-relative Čech complexes. -/
+def pullTimeComplex (p : ℕ) :
+    KChainMap (timeComplex s t U p)
+      (timeComplex (f ≫ s) (f ≫ t) (preimageOpen U f) p) where
+  f
+    | .ofNat q => timePull s t U f p q
+    | .negSucc _ => 0
+  comm
+    | .ofNat q => LinearMap.ext (timePull_differential s t U f p q)
+    | .negSucc 0 => by
+      apply LinearMap.ext
+      intro x
+      change 0 = timePull s t U f p 0 0
+      rw [map_zero]
+    | .negSucc (_ + 1) => LinearMap.ext fun _ => rfl
+
 /-- The rings of sections on the full preimage of a chart localize at the
 time parameters. The induced map on absolute-in-time forms localizes too. -/
 private theorem localizeSection (S : Submonoid B) (p q : ℕ) (α : Fin (q+1) → Fin m)
@@ -229,6 +249,62 @@ private theorem clear_boundary {P Q P' Q' : Type*}
   obtain ⟨u, hu⟩ := IsLocalizedModule.exists_of_eq (S := S) (f := j) eq
   exact ⟨u*r, (u : B) • x, by simpa only [map_smul, Submonoid.smul_def,
     Submonoid.coe_mul, mul_smul] using hu⟩
+
+section CohomologyLocalization
+
+universe v
+variable {C D : KComplex.{u,v} B}
+
+private theorem smul_mkH (D : KComplex.{u,v} B) (r : B) (x : D.obj 1) (hx : D.d 1 x = 0) :
+    r • D.mkH 1 x hx = D.mkH 1 (r • x) (by rw [map_smul, hx, smul_zero]) := rfl
+
+private theorem isUnit_on_H1 (D : KComplex.{u,v} B) (r : B)
+    (unit : ∀ n : ℤ, 0 ≤ n → n ≤ 2 → Function.Bijective (fun x : D.obj n => r • x)) :
+    IsUnit (algebraMap B (Module.End B (D.H 1)) r) := by
+  rw [Module.End.isUnit_iff]
+  constructor
+  · apply (injective_iff_map_eq_zero _).mpr
+    intro y h
+    obtain ⟨⟨z, hz⟩, rfl⟩ := (D.boundariesInCycles 1).mkQ_surjective y
+    change D.d 1 z = 0 at hz
+    change r • D.mkH 1 z hz = 0 at h
+    rw [smul_mkH, D.mkH_eq_zero_iff] at h
+    obtain ⟨w, hw⟩ := (D.mem_boundaries_succ_iff 0 _).mp h
+    obtain ⟨v, rfl⟩ := (unit 0 (by decide) (by decide)).surjective w
+    change D.mkH 1 z hz = 0
+    apply (D.mkH_eq_zero_iff 1 z hz).mpr
+    apply (D.mem_boundaries_succ_iff 0 z).mpr
+    exact ⟨v, (unit 1 (by decide) (by decide)).injective ((map_smul (D.d 0) r v).symm.trans hw)⟩
+  · intro y
+    obtain ⟨⟨z, hz⟩, rfl⟩ := (D.boundariesInCycles 1).mkQ_surjective y
+    obtain ⟨x, rfl⟩ := (unit 1 (by decide) (by decide)).surjective z
+    have hx : D.d 1 x = 0 := (unit 2 (by decide) (by decide)).injective (by
+      change r • D.d 1 x = r • 0
+      rw [← map_smul, smul_zero]
+      exact hz)
+    exact ⟨D.mkH 1 x hx, rfl⟩
+
+private theorem clear_cocycle (S : Submonoid B) (j : KChainMap C D)
+    [IsLocalizedModule S (j.f 1)] [IsLocalizedModule S (j.f 2)] (y : D.H 1) :
+    ∃ x : C.H 1 × S, x.2 • y = j.mapH 1 x.1 := by
+  obtain ⟨⟨z, hz⟩, rfl⟩ := (D.boundariesInCycles 1).mkQ_surjective y
+  change D.d 1 z = 0 at hz
+  obtain ⟨⟨v, r⟩, hr⟩ := IsLocalizedModule.surj S (j.f 1) z
+  have hd : j.f 2 (C.d 1 v) = 0 := by
+    change (r : B) • z = j.f 1 v at hr
+    exact (j.comm_apply 1 v).symm.trans (by rw [← hr, map_smul, hz, smul_zero])
+  obtain ⟨a, ha⟩ := (IsLocalizedModule.eq_zero_iff S (j.f 2)).mp hd
+  have hc : C.d 1 ((a : B) • v) = 0 := (map_smul (C.d 1) (a : B) v).trans ha
+  refine ⟨⟨C.mkH 1 _ hc, a * r⟩, ?_⟩
+  change ((a * r : S) : B) • D.mkH 1 z hz = j.mapH 1 (C.mkH 1 _ hc)
+  rw [smul_mkH, KChainMap.mapH_mkH]
+  apply congrArg (fun c : D.cycles 1 => (D.boundariesInCycles 1).mkQ c)
+  apply Subtype.ext
+  change ((a : B) * r) • z = j.f 1 ((a : B) • v)
+  rw [mul_smul, map_smul]
+  exact congrArg (fun w : D.obj 1 => (a : B) • w) hr
+
+end CohomologyLocalization
 
 variable (L : Type u) [Field L] [Algebra B L] [IsDomain B] [IsFractionRing B L]
     (l : Y ⟶ Spec (CommRingCat.of L))
@@ -299,6 +375,43 @@ theorem generic_boundary_iff (p : ℕ) (z : cechObj s U p 1) :
     map_smul]
 
 include cart in
+/-- The kernel of restriction to the generic time fibre consists exactly of
+the time-torsion classes in the coefficient-relative Čech row. -/
+theorem generic_boundary_iff_torsion (p : ℕ) (z : cechObj s U p 1)
+    (hz : cechDiff s U p 1 z = 0) :
+    (∃ y, cechDiff (f ≫ s) (preimageOpen U f) p 0 y =
+      pull (f := f) (t := s) rfl (preimageOpen U f) U id (fun _ => le_rfl) p 1 z) ↔
+    ∃ r : B, r ≠ 0 ∧ r • (timeComplex s t U p).mkH 1 z hz = 0 := by
+  rw [generic_boundary_iff s t U f L l cart p z]
+  let C := timeComplex s t U p
+  constructor
+  · rintro ⟨r, hr, x, hx⟩
+    refine ⟨r, hr, ?_⟩
+    change (C.boundariesInCycles 1).mkQ (r • (⟨z, hz⟩ : C.cycles 1)) = 0
+    exact (Submodule.Quotient.mk_eq_zero _).mpr
+      ((C.mem_boundaries_succ_iff 0 _).mpr ⟨x, funext hx⟩)
+  · rintro ⟨r, hr, h⟩
+    change (C.boundariesInCycles 1).mkQ (r • (⟨z, hz⟩ : C.cycles 1)) = 0 at h
+    have hb := (Submodule.Quotient.mk_eq_zero (C.boundariesInCycles 1)).mp h
+    obtain ⟨x, hx⟩ := (C.mem_boundaries_succ_iff 0 _).mp hb
+    exact ⟨r, hr, x, congrFun hx⟩
+
+include cart in
+/-- A generic boundary has zero relative trace as a regular one-form on a
+smooth integral time chart, including when the row cohomology has torsion. -/
+theorem trace_eq_zero_of_generic_boundary [Algebra A B] [Algebra.FormallySmooth A B]
+    (tr : (timeComplex s t U 2).H 1 →ₗ[B] Ω[B⁄A])
+    (z : cechObj s U 2 1) (hz : cechDiff s U 2 1 z = 0)
+    (h : ∃ y, cechDiff (f ≫ s) (preimageOpen U f) 2 0 y =
+      pull (f := f) (t := s) rfl (preimageOpen U f) U id (fun _ => le_rfl) 2 1 z) :
+    tr ((timeComplex s t U 2).mkH 1 z hz) = 0 := by
+  obtain ⟨r, hr, hann⟩ := (generic_boundary_iff_torsion s t U f L l cart 2 z hz).mp h
+  have hreg : IsSMulRegular Ω[B⁄A] r :=
+    Module.Flat.isSMulRegular_of_isRegular (isRegular_iff_ne_zero.mpr hr)
+  apply hreg
+  simp only [← map_smul, hann, map_zero, smul_zero]
+
+include cart in
 /-- The two-fiber dimension comparison makes the marked class survive on the
 geometric generic time fiber, with its coefficient-relative differential forms. -/
 theorem generic_pull_not_boundary [IsLocalRing B] (p : ℕ)
@@ -312,15 +425,151 @@ theorem generic_pull_not_boundary [IsLocalRing B] (p : ℕ)
   let C := timeComplex s t U p
   let : Free B (C.H 1) := free_of_marked_finrank_le_generic hdim
   intro h
-  obtain ⟨r, hr, x, hx⟩ := time_boundary_clears s t U f L l cart p z h
-  have hb : r • C.mkH 1 z hz = 0 := by
-    let z' : C.cycles 1 := ⟨z,hz⟩
-    change (C.boundariesInCycles 1).mkQ (r • z') = 0
-    apply (Submodule.Quotient.mk_eq_zero _).mpr
-    exact (C.mem_boundaries_succ_iff 0 _).mpr ⟨x, funext hx⟩
+  obtain ⟨r, hr, hb⟩ := (generic_boundary_iff_torsion s t U f L l cart p z hz).mp h
   have hzero : (timeComplex s t U p).mkH 1 z hz = 0 := (smul_eq_zero_iff_right hr).mp hb
   apply marked
   exact (congrArg (forgetTime s t U p) hzero).trans (map_zero _)
+
+include cart in
+/-- On first cohomology, restriction to the generic time point is localization.
+Every generic class is represented by a fraction of an original class. -/
+theorem generic_cohomology_localized (p : ℕ) :
+    IsLocalizedModule B⁰ ((pullTimeComplex s t U f p).mapH 1) := by
+  let C := timeComplex s t U p
+  let D := timeComplex (f ≫ s) (f ≫ t) (preimageOpen U f) p
+  let j := pullTimeComplex s t U f p
+  have hloc (q : ℕ) : IsLocalizedModule B⁰ (j.f (.ofNat q)) :=
+    generic_timePull_localized s t U f L l cart p q
+  let := hloc 1
+  let := hloc 2
+  refine ⟨fun r => isUnit_on_H1 D r ?_, clear_cocycle B⁰ j, ?_⟩
+  · intro n hn hn'
+    have hu (q : ℕ) : Function.Bijective (fun v : D.obj (.ofNat q) => (r : B) • v) :=
+      let := hloc q
+      (Module.End.isUnit_iff _).mp (IsLocalizedModule.map_units (S := B⁰) (j.f (.ofNat q)) r)
+    interval_cases n <;> exact hu _
+  · intro x y hxy
+    have hzero : j.mapH 1 (x - y) = 0 := by rw [map_sub, hxy, sub_self]
+    obtain ⟨⟨z, hz⟩, he⟩ := (C.boundariesInCycles 1).mkQ_surjective (x - y)
+    change C.d 1 z = 0 at hz
+    change C.mkH 1 z hz = x - y at he
+    rw [← he, KChainMap.mapH_mkH] at hzero
+    have hb := (D.mem_boundaries_succ_iff 0 _).mp ((D.mkH_eq_zero_iff _ _ _).mp hzero)
+    obtain ⟨r, hr, h⟩ := (generic_boundary_iff_torsion s t U f L l cart p z hz).mp hb
+    change r • C.mkH 1 z hz = 0 at h
+    rw [he, smul_sub, sub_eq_zero] at h
+    exact ⟨⟨r, mem_nonZeroDivisors_of_ne_zero hr⟩, h⟩
+
+include cart in
+omit [IsDomain B] [IsFractionRing B L] [NoetherianSpace X] in
+private def timeFieldEquiv (p : ℕ) :
+    letI := Module.compHom ((timeComplex (f ≫ s) l (preimageOpen U f) p).H 1) (algebraMap B L)
+    (timeComplex (f ≫ s) (f ≫ t) (preimageOpen U f) p).H 1 ≃ₗ[B]
+      (timeComplex (f ≫ s) l (preimageOpen U f) p).H 1 := by
+  let E := timeComplex (f ≫ s) l (preimageOpen U f) p
+  let := Module.compHom (E.H 1) (algebraMap B L)
+  let D := timeComplex (f ≫ s) (f ≫ t) (preimageOpen U f) p
+  refine { (AddEquiv.refl (D.H 1)) with map_smul' := ?_ }
+  intro b x
+  obtain ⟨⟨z, hz⟩, rfl⟩ := (D.boundariesInCycles 1).mkQ_surjective x
+  apply congrArg (fun a : E.cycles 1 => (E.boundariesInCycles 1).mkQ a)
+  apply Subtype.ext
+  funext α
+  let W := opensInter (preimageOpen U f) α
+  change timeScalar (f ≫ s) (f ≫ t) W b • z α =
+    timeScalar (f ≫ s) l W (algebraMap B L b) • z α
+  have hscalar : secStrHom (l ≫ Spec.map (CommRingCat.ofHom (algebraMap B L))) W =
+      (secStrHom l W).comp (algebraMap B L) := by
+    apply congrArg CommRingCat.Hom.hom
+    change (Scheme.ΓSpecIso _).inv ≫ _ = CommRingCat.ofHom _ ≫ (Scheme.ΓSpecIso _).inv ≫ _
+    rw [Scheme.ΓSpecIso_inv_naturality_assoc]
+    congr 1
+  rw [cart.w]
+  exact congrArg (fun a : Sec (f ≫ s) W => a • z α) (RingHom.congr_fun hscalar b)
+
+include cart in
+omit [IsDomain B] [IsFractionRing B L] [NoetherianSpace X] in
+/-- Restriction of the coherent row to a time fibre, with the field acting
+through the structure morphism of that fibre. -/
+def fieldTimePull (p : ℕ) :
+    (timeComplex s t U p).H 1 →ₛₗ[algebraMap B L]
+      (timeComplex (f ≫ s) l (preimageOpen U f) p).H 1 := by
+  let := Module.compHom ((timeComplex (f ≫ s) l (preimageOpen U f) p).H 1) (algebraMap B L)
+  let j := (timeFieldEquiv s t U f L l cart p).toLinearMap.comp ((pullTimeComplex s t U f p).mapH 1)
+  exact { toFun := j, map_add' := j.map_add, map_smul' := j.map_smul }
+
+variable [Algebra A B] [Algebra A L] [IsScalarTower A B L]
+
+include cart in
+/-- A regular time-linear trace has a unique field-linear extension to the
+generic time fibre, with values in differentials over the coefficient ring. -/
+theorem existsUnique_generic_trace
+    (tr : (timeComplex s t U 2).H 1 →ₗ[B] Ω[B⁄A]) :
+    ∃! trL : (timeComplex (f ≫ s) l (preimageOpen U f) 2).H 1 →ₗ[L] Ω[L⁄A],
+      ∀ x, trL (fieldTimePull s t U f L l cart 2 x) = KaehlerDifferential.map A A B L (tr x) := by
+  let E := timeComplex (f ≫ s) l (preimageOpen U f) 2
+  let := Module.compHom (E.H 1) (algebraMap B L)
+  let := IsScalarTower.of_compHom B L (E.H 1)
+  let e := timeFieldEquiv s t U f L l cart 2
+  let j := e.toLinearMap.comp ((pullTimeComplex s t U f 2).mapH 1)
+  let g := KaehlerDifferential.map A A B L
+  let := generic_cohomology_localized s t U f L l cart 2
+  let : IsLocalizedModule B⁰ j := IsLocalizedModule.of_linearEquiv _ _ e
+  obtain ⟨trB, ht, hu⟩ := IsLocalizedModule.is_universal B⁰ j (g.comp tr)
+    (IsLocalizedModule.map_units (S := B⁰) g)
+  refine ⟨trB.extendScalarsOfIsLocalization B⁰ L, LinearMap.congr_fun ht, ?_⟩
+  intro other ho
+  apply LinearMap.ext
+  intro x
+  have heq := hu (other.restrictScalars B) (LinearMap.ext ho)
+  exact DFunLike.congr_fun heq x
+
+include cart in
+/-- A nonzero evaluation of the regular trace on a marked tangent detects
+a nonzero differential for the extended trace at the generic time point. -/
+theorem generic_trace_ne_zero_of_marked_tangent [Algebra.FormallySmooth A B]
+    {M : Type*} [AddCommGroup M] [Module A M] [Module B M] [IsScalarTower A B M]
+    (v : Derivation A B M) (tr : (timeComplex s t U 2).H 1 →ₗ[B] Ω[B⁄A])
+    (x : (timeComplex s t U 2).H 1) (marked : v.liftKaehlerDifferential (tr x) ≠ 0) :
+    ∃ trL : (timeComplex (f ≫ s) l (preimageOpen U f) 2).H 1 →ₗ[L] Ω[L⁄A],
+      (∀ y, trL (fieldTimePull s t U f L l cart 2 y) = KaehlerDifferential.map A A B L (tr y)) ∧
+        trL (fieldTimePull s t U f L l cart 2 x) ≠ 0 := by
+  obtain ⟨trL, ht, _⟩ := existsUnique_generic_trace s t U f L l cart tr
+  refine ⟨trL, ht, ?_⟩
+  intro h
+  have inj := (IsLocalizedModule.injective_iff_isRegular B⁰ (KaehlerDifferential.map A A B L)).mpr
+    (fun r => Module.Flat.isSMulRegular_of_isRegular
+      (isRegular_iff_ne_zero.mpr (nonZeroDivisors.ne_zero r.property)))
+  have hform : tr x = 0 := inj (((ht x).symm.trans h).trans (map_zero _).symm)
+  exact marked (by rw [hform, map_zero])
+
+include cart in
+/-- On the generic parameter curve the same trace is nonzero as a
+differential over the coefficient function field K. -/
+theorem generic_curve_trace_ne_zero (K : Type u) [Field K] [Algebra A K] [IsFractionRing A K]
+    [Algebra K L] [IsScalarTower A K L] [Algebra.FormallySmooth A B]
+    {M : Type*} [AddCommGroup M] [Module A M] [Module B M] [IsScalarTower A B M]
+    (v : Derivation A B M) (tr : (timeComplex s t U 2).H 1 →ₗ[B] Ω[B⁄A])
+    (x : (timeComplex s t U 2).H 1) (marked : v.liftKaehlerDifferential (tr x) ≠ 0) :
+    ∃ trK : (timeComplex (f ≫ s) l (preimageOpen U f) 2).H 1 →ₗ[L] Ω[L⁄K],
+      (∀ y, trK (fieldTimePull s t U f L l cart 2 y) = KaehlerDifferential.map A K B L (tr y)) ∧
+        trK (fieldTimePull s t U f L l cart 2 x) ≠ 0 := by
+  let := Algebra.FormallyUnramified.of_isLocalization (Rₘ := K) A⁰
+  let g := KaehlerDifferential.map A K L L
+  have hi : Function.Injective g := by
+    apply LinearMap.ker_eq_bot.mp
+    rw [← KaehlerDifferential.range_mapBaseChange]
+    exact LinearMap.range_eq_bot.mpr (Subsingleton.elim _ _)
+  have hcomp : (g.restrictScalars B).comp (KaehlerDifferential.map A A B L) =
+      KaehlerDifferential.map A K B L := by
+    apply Derivation.liftKaehlerDifferential_unique
+    ext b
+    change g (KaehlerDifferential.map A A B L (KaehlerDifferential.D A B b)) =
+      KaehlerDifferential.map A K B L (KaehlerDifferential.D A B b)
+    simp only [g, KaehlerDifferential.map_D, Algebra.algebraMap_self_apply]
+  obtain ⟨trL, ht, hne⟩ := generic_trace_ne_zero_of_marked_tangent s t U f L l cart v tr x marked
+  refine ⟨g.comp trL, fun y => ?_, fun he => hne (hi (he.trans (map_zero g).symm))⟩
+  exact (congrArg g (ht y)).trans (LinearMap.congr_fun hcomp (tr y))
 
 end Restriction
 
@@ -330,4 +579,10 @@ end CycleQ2MarkedTimeCohomology
 
 #print axioms CycleQ2MarkedTimeCohomology.free_of_marked_finrank_le_generic
 #print axioms CycleQ2MarkedTimeCohomology.generic_boundary_iff
+#print axioms CycleQ2MarkedTimeCohomology.trace_eq_zero_of_generic_boundary
 #print axioms CycleQ2MarkedTimeCohomology.generic_pull_not_boundary
+#print axioms CycleQ2MarkedTimeCohomology.generic_cohomology_localized
+#print axioms CycleQ2MarkedTimeCohomology.existsUnique_generic_trace
+#print axioms CycleQ2MarkedTimeCohomology.generic_trace_ne_zero_of_marked_tangent
+
+#print axioms CycleQ2MarkedTimeCohomology.generic_curve_trace_ne_zero
