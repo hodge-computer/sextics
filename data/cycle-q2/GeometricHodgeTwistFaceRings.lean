@@ -18,8 +18,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 namespace CycleQ2HodgeTwistCubicFaces
 open AlgebraicGeometry CategoryTheory HomogeneousLocalization MvPolynomial
@@ -52,7 +50,7 @@ private theorem polyProduct_homogeneous (B : Finset (Fin 3)) :
   simpa [polyProduct] using
     (MvPolynomial.IsWeightedHomogeneous.prod B (fun q => (X (i.succAbove q).castSucc : MvPolynomial (Fin 5) R))
       (fun _ => 1) (w := CycleQ2GeometricIncidenceProj.geometricWeight) fun q _ => by
-        simpa only [CycleQ2SeedFermatProj.geometricWeight_castSucc] using
+        simpa only [CycleQ2IncidenceDehomogenizedChart.weight_castSucc] using
           (isWeightedHomogeneous_X R CycleQ2GeometricIncidenceProj.geometricWeight (i.succAbove q).castSucc))
 
 theorem stageEquiv_denominator (B : Finset (Fin 3)) :

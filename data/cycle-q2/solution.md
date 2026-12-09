@@ -496,26 +496,80 @@ names. These bounded development checks are separate from protected proposal
 acceptance. Other newly preserved modules include earlier checked support
 and explicitly uncompiled drafts.
 
-The actual global two-form Cech assembly remains unverified after bounded
-180-second attempts. A finite-face section-ring transport mismatch was
-repaired, but a later bottleneck remains. In the conormal connecting draft,
-the cochain restriction proof passes an isolated source-prefix elaboration;
-the `toOneChain` constructor still exceeds a 20-second diagnostic bound.
-Neither full connecting root is claimed checked. The H1 surjection, negative
-trace factorization, and their concrete generic specializations also retain
-unverified prerequisites.
-[Two-form assembly draft](NativeCanonicalTwoCech.lean) ·
-[Conormal connecting draft](NativeConormalCechConnecting.lean) ·
-[H1 draft](NativeCanonicalTwoHOne.lean) ·
-[Jacobian annihilation draft](NativeConormalJacobianAnnihilation.lean)
+The actual ordered two-form assembly, the positive normal connecting map,
+and the H1 surjection have now passed bounded elaboration and independent
+kernel replay. The original homogeneous-polynomial section map is linear
+for the structural coefficient field, is surjective onto H1 of ordinary
+two-forms, and kills every original homogeneous product P times a partial
+derivative of F. The actual negative connecting map is checked and injective.
+[Polynomial class map](NativeCanonicalPolynomialLinear.lean) ·
+[Conormal injection](NativeConormalCechInjection.lean) ·
+[Global sections](NativeModuleGlobalSections.lean)
 
-The actual character comparisons with the degree-six character-one Jacobian
-quotient are still required: a surjection onto fixed first cohomology of
-two-forms and an injection from fixed second cohomology of one-forms into
-the dual quotient. The end-column vanishings and the retained incidence
-family's graph-cup trace comparison remain separate obligations. The desired
-column estimates \((0,33,33,0)\), and hence the fixed-space bound \(66\), are
-not asserted by the local identities alone.
+The original diagonal automorphism has been checked on actual projective
+fractions, all four normalized affine equations, and all four actual residue
+volumes. Its volume character is the square of the original cube root.
+The original structure trace has the complementary character. The actual
+scheme-isomorphism pullbacks give an equivalence of the literal fixed
+kernels. These are calculations on the original scheme and section maps.
+[All-chart volume action](NativeAllChartVolumeAction.lean) ·
+[Structure-trace action](NativeStructureTraceAction.lean) ·
+[Fixed-kernel transport](SchemeIsoFixedDeRham.lean)
+
+### The fixed-space argument
+
+Write S for the weighted polynomial ring in the original five coordinates,
+with weights (1,1,1,1,2). Write z for the original primitive cube root; the
+five coordinate characters are (z squared,z squared,z,1,1). The original
+character-one degree-six polynomial subspace has 42 monomials. At the
+Fermat specialization its nine nonstandard monomials are the five products
+x0^5*x3, x1^5*x3, x2^5*x0, x2^5*x1, x3^5*x2 and the four products of w^2
+with x0^2, x0*x1, x1^2, x2*x3. The remaining 33 are precisely the degree-six,
+character-one monomials with each linear exponent at most four and the
+weight-two exponent at most one. The original generic frame determinant
+is a unit over the original generic coefficient field. Consequently every
+class annihilating the original Jacobian products is spanned, or detected
+dually, by these same 33 standard monomials.
+[Original frame](GenericJacobianFrame.lean) ·
+[Generic-field certificate](NativeGenericJacobianFrameImage.lean)
+
+The positive normal sequence maps actual degree-six sections onto H1 of
+the tangent sheaf, then contraction with the original oriented residue maps
+them onto H1 of ordinary two-forms. Since the residue has character z squared,
+the fixed target is reached from character-one source polynomials by the
+order-three averaging projector. The original Jacobian products vanish.
+The corresponding linear-algebra conclusion is checked without assuming a
+fixed-space dimension. [Twisted fixed image](GenericFixedPolynomialImage.lean)
+
+On the negative side the actual conormal boundary injects H2 of ordinary
+one-forms into the original top quotient for the negative-sixth twist.
+Multiplication and the original structure trace pair it with degree-six
+polynomial sections. Trace separation is reduced to the original Laurent
+coefficient calculation, rather than assumed as an abstract duality theorem.
+The actual trace character forces a fixed class to be detected already by
+character-one polynomials. The original gradient products pair to zero.
+The resulting dual bound is again 33.
+[Character restriction](GenericCharacterDualRestriction.lean) ·
+[Negative assembly draft](NativeNegativeFixedBound.lean)
+
+For the two end columns, the actual structure trace detects H3 of the
+structure sheaf and has nontrivial character z; the actual canonical residue
+generates H0 of ordinary three-forms and has nontrivial character z squared.
+Thus their fixed spaces vanish. Exactness of taking order-three invariants
+in characteristic zero and the original filtered Cech--de Rham dimension
+bound combine the four estimates (0,33,33,0) into 66. No Hodge-to-de Rham
+degeneration theorem or change of the generic base field is used.
+[Top-form generation](NativeTopFormGlobalSections.lean) ·
+[Four-column assembly draft](NativeFixedWeightedH3.lean)
+
+The complete assembly, including the exact original generic fixed-kernel
+statement, is still under development checking. In particular, direct
+annotations comparing a geometric column with the original public column
+map have reached bounded elaboration memory/time limits; a generic carrier
+conversion is being checked to resolve that repeated issue. The conditional
+and source-only endpoint files must not be read as an accepted certificate.
+The retained incidence family's graph-cup trace comparison remains a separate
+obligation, and the original protected admission in Solution.lean is unchanged.
 
 This continuation was prepared for `fqlx` with OpenAI ChatGPT assistance.
 It retains the original mathematical attribution and public declarations.

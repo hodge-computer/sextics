@@ -1,6 +1,6 @@
-import Proposal.GeometricIncidenceTimeCurve
-import Proposal.GeometricIncidenceSexticModel
-import Proposal.GeometricNormalizedCartierClass
+import Proposal.GenericSexticGradientCertificate
+import Proposal.GenericIncidenceParameterDefinitions
+import Proposal.GenericSexticLeadingIndices
 import Proposal.GenericNormalFirstChart
 import Mathlib.RingTheory.Localization.FractionRing
 
@@ -18,11 +18,12 @@ set_option autoImplicit false
 noncomputable section
 
 namespace CycleQ2LiteralIncidenceCylinderMap
-open MvPolynomial CycleQ2IncidenceNormalForm
+open MvPolynomial CycleQ2IncidenceNormalForm CycleQ2IncidenceUniversalChart
 
 /-- Only the sextic variables enter the universal hypersurface. -/
 def universalPoint : ParameterIndex → CycleQ2IncidenceTimeCurve.SexticRing :=
   Sum.elim (fun _ => 0) (Sum.elim X (fun _ => 0))
+
 
 end CycleQ2LiteralIncidenceCylinderMap
 
@@ -48,6 +49,7 @@ def rawToMonic : CycleQ2IncidenceTimeCurve.SexticRing →+* MonicRing :=
 @[simp] theorem rawToMonic_X (e : FullInvariantIndex 6) : rawToMonic (X e) = rawCoordinate e := by
   simp [rawToMonic]
 
+
 end CycleQ2LiteralIncidenceNormalizedSlice
 
 namespace CycleQ2MonicGenericAmbientChart
@@ -70,6 +72,7 @@ theorem genericCoeff_vertex : (genericCoeff.comp rawPoint) vertexCoefficient = 1
   rw [aeval_X]
   change algebraMap MonicRing K (rawToMonic (X fullSexticLeadingIndex)) = 1
   rw [rawToMonic_X, rawCoordinate_leading, map_one]
+
 
 end CycleQ2MonicGenericAmbientChart
 
@@ -110,6 +113,7 @@ theorem conePartial_span : Ideal.span (Set.range (conePartial φ i)) = ⊤ := by
   apply Ideal.span_mono
   rintro _ ⟨j, rfl⟩
   exact ⟨i.castSucc.succAbove j, partial_succAbove φ i j⟩
+
 
 end CycleQ2GeometricHodgeThreefold
 
@@ -164,6 +168,7 @@ theorem gradientOpen_unit : IsUnit (coeff gradientOpen) := by
     map_zero] at hz
   exact one_ne_zero hz
 
+
 end CycleQ2MonicGenericSmooth
 
 namespace CycleQ2GenericHodgeCanonicalTrace
@@ -175,6 +180,7 @@ open CycleQ2HodgeNormalFirstChart (polynomial gradient_span)
 theorem normalGradient_span (i : Fin 4) :
     Ideal.span (Set.range (gradientEntry (polynomial coeff i))) = ⊤ :=
   gradient_span coeff i (chartGradient_span coeff gradientOpen_unit i)
+
 
 end CycleQ2GenericHodgeCanonicalTrace
 end

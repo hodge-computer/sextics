@@ -1,5 +1,5 @@
 import Proposal.LaurentTopLinear
-import Proposal.GeometricHodgeTwistTorusChart
+import Proposal.GenericTwistLaurentSections
 
 /-!
 # Coefficient linearity of the original torus coordinates in every twist
@@ -43,7 +43,10 @@ theorem torusCoordinates_frame (k : ℤ) (s : Γ(twist φ k, torus φ)) :
       evaluate φ (torus φ) (torus_le φ) (commonCoefficient φ) 0
         ((torusCoordinates φ h k s).val) := by
   have he := face_frame_evaluation φ 0 h Finset.univ (Finset.mem_univ 0) k s
-  simpa only [res_self] using he
+  have hs : res (CycleQ2GeometricModuleLocalIso.addSheaf (twist φ k))
+      (show torus φ ≤ torus φ from le_rfl) s = s :=
+    CycleQ2SeedSectionSheafLocal.moduleRes_refl (twist φ k) (torus φ) s
+  exact (congrArg (chartFrame φ k 0 (torus φ) (torus_le φ 0)) hs).symm.trans he
 
 /-- Actual coefficient scalars multiply every Laurent coefficient by the
 same scalar, for arbitrary positive or negative twist. -/
@@ -104,7 +107,9 @@ theorem torusCoordinates_eq_nativeTopCoordinates (k : ℤ)
   change (torusCoordinates φ h k s).val =
     (torusCoordinates φ h k
       (res (CycleQ2HodgeTwistTorusChart.F φ k) le_rfl s)).val
-  rw [res_self]
+  have hs : res (CycleQ2HodgeTwistTorusChart.F φ k) le_rfl s = s :=
+    CycleQ2SeedSectionSheafLocal.moduleRes_refl (twist φ k) (torus φ) s
+  exact (congrArg (fun t => (torusCoordinates φ h k t).val) hs).symm
 
 theorem nativeTopCoordinates_smul (k : ℤ) (a : R)
     (s : Γ(twist φ k, torus φ)) :
@@ -187,7 +192,7 @@ variable {K : Type} [Field K] (φ : CoeffRing →+* K)
 
 theorem nativeTopLinearQuotient_finite (n : ℕ) :
     Module.Finite K (NativeTopLinearQuotient φ h (-(n : ℤ))) := by
-  letI := negative_finite (K := K) n
+  let _ := negative_finite (K := K) n
   exact Module.Finite.of_injective
     (nativeTopQuotientEquivNegative φ h (-(n : ℤ))).toLinearMap
     (nativeTopQuotientEquivNegative φ h (-(n : ℤ))).injective

@@ -1,3 +1,4 @@
+import Proposal.GenericGlobalTwistCoordinates
 import Proposal.NativeTorusCubicTraceBridge
 
 /-!
@@ -85,7 +86,7 @@ def globalMultiplyLinear (n k m : ℤ) (hm : n + k = m)
     change (globalMultiply φ n k m hm p).app (torus φ)
         (commonCoefficient φ a • s) =
       commonCoefficient φ a • (globalMultiply φ n k m hm p).app (torus φ) s
-    exact ((globalMultiply φ n k m hm p).app (torus φ)).map_smul _ _
+    exact Scheme.Modules.Hom.app_smul (globalMultiply φ n k m hm p) _ _
 
 variable (h : IsUnit (φ vertexCoefficient))
 
@@ -135,14 +136,6 @@ theorem globalPairedSection_cubic (n : ℤ) (p : Γ(twist φ n,⊤))
       (product φ n (-n) 0 (by omega) (torus φ)
         (moduleRes (twist φ n) le_top p) s) = _
   rw [← nativeToCubic_trace, nativeToCubic_product]
-
-/-- The original global gluing equivalence restricts to the original torus
-coordinate equivalence; its normal form is unchanged by restriction. -/
-theorem torusCoordinates_global (n : ℤ) (p : Γ(twist φ n,⊤)) :
-    torusCoordinates φ h n (moduleRes (twist φ n) le_top p) =
-      restrict (Finset.empty_subset Finset.univ) (globalSections φ h n p) := by
-  apply Subtype.ext
-  rfl
 
 end CycleQ2NativeGlobalTwistPairing
 

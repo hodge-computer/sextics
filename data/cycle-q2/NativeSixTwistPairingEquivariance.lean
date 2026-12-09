@@ -1,6 +1,7 @@
 import Proposal.NativeGlobalTwistPairing
 import Proposal.NativeStructureTraceLinear
 import Proposal.NativeSixTwistAction
+import Proposal.NativeTwistPolynomialAction
 
 /-!
 # The actual sixth-twist quotient and its trace character
@@ -205,6 +206,40 @@ theorem nativePairing_nonmatching_character
     exact sub_eq_zero.mpr he
   exact (mul_eq_zero.mp hzv).resolve_left (sub_ne_zero.mpr hne)
 
+/-- Covariance for every original weighted homogeneous sextic, using the
+original polynomial substitution and the original section action. -/
+theorem homogeneousPairing_covariant
+    (p : CycleQ2NativeHomogeneousSectionLinear.PolynomialSpace (K := K) 6)
+    (q : NativeTopLinearQuotient φ h (-6)) :
+    homogeneousPairing φ h 6 (CycleQ2NativeTwistPolynomialAction.polynomialLinear z 6 p)
+        (negativeQuotientPull φ z hz h q) =
+      z * homogeneousPairing φ h 6 p q := by
+  obtain ⟨s, rfl⟩ := (nativeBoundarySubmodule φ h (-6)).mkQ_surjective q
+  let t := CycleQ2NativeHomogeneousSectionLinear.sectionLinear φ 6 (torus φ) p
+  have ha : positivePull φ z hz Finset.univ 0 (Finset.mem_univ 0) t =
+      CycleQ2NativeHomogeneousSectionLinear.sectionLinear φ 6 (torus φ)
+        (CycleQ2NativeTwistPolynomialAction.polynomialLinear z 6 p) :=
+    (CycleQ2NativeSixTwistAction.twistPull_six φ z hz Finset.univ 0
+      (Finset.mem_univ 0) t).symm.trans
+        (CycleQ2NativeTwistPolynomialAction.faceLinear_section_action φ z hz 6
+          Finset.univ 0 (Finset.mem_univ 0) p.val p.property)
+  have he := productTrace_pullback φ z hz h t s
+  rw [ha] at he
+  exact he
+
+/-- A fixed original native class gives a functional of character one
+on the actual entire weighted polynomial space. -/
+theorem homogeneousPairing_fixed_covariant
+    (p : CycleQ2NativeHomogeneousSectionLinear.PolynomialSpace (K := K) 6)
+    (q : NativeTopLinearQuotient φ h (-6))
+    (hq : negativeQuotientPull φ z hz h q = q) :
+    pairingIntoHomogeneousDual φ h 6 q
+        (CycleQ2NativeTwistPolynomialAction.polynomialLinear z 6 p) =
+      z • pairingIntoHomogeneousDual φ h 6 q p := by
+  have he := homogeneousPairing_covariant φ z hz h p q
+  rw [hq] at he
+  exact he
+
 /-- The homogeneous specialization is literally the pairing used by the
 native global class-separation construction. -/
 theorem globalPairing_homogeneous
@@ -227,3 +262,4 @@ end CycleQ2NativeSixTwistPairingEquivariance
 #print axioms CycleQ2NativeSixTwistPairingEquivariance.productTrace_pullback
 #print axioms CycleQ2NativeSixTwistPairingEquivariance.nativePairing_nonmatching_character
 #print axioms CycleQ2NativeSixTwistPairingEquivariance.globalPairing_homogeneous
+#print axioms CycleQ2NativeSixTwistPairingEquivariance.homogeneousPairing_covariant

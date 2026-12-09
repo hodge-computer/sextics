@@ -1,3 +1,4 @@
+import Proposal.OriginalComplexCubeRoot
 import Proposal.CurveAndSeedCechCoordinates
 
 /-!
@@ -14,7 +15,6 @@ noncomputable section
 set_option maxHeartbeats 1000000
 set_option Elab.async false
 set_option maxRecDepth 20000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedLinkageIdeals
 
@@ -186,7 +186,6 @@ noncomputable section
 set_option maxHeartbeats 2000000
 set_option maxRecDepth 20000
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2LinkageComponentDecomposition
 
@@ -413,7 +412,6 @@ applied before passing to the actual smooth quotient.
 
 noncomputable section
 set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedFactorHomogeneous
 
@@ -561,7 +559,6 @@ principality uses the checked regularity of the actual denominator.
 
 noncomputable section
 set_option maxHeartbeats 2000000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedLinkagePrincipal
 
@@ -703,7 +700,6 @@ characteristic109; finite computations do not assume any matrix rank. -/
 set_option maxHeartbeats 2000000
 set_option maxRecDepth 20000
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedLinkageReflection
 
@@ -808,7 +804,6 @@ the exact finite-minor criterion for their independence in the seed quotient. -/
 set_option maxHeartbeats 2000000
 set_option maxRecDepth 20000
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedLinkageSections
 
@@ -944,7 +939,6 @@ section
 noncomputable section
 set_option maxHeartbeats 3000000
 set_option maxRecDepth 20000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedQuotientGrading
 
@@ -1273,7 +1267,6 @@ the two factor ideals is assumed. -/
 
 noncomputable section
 set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SegreLinkageDuality
 open Matrix CycleQ2SegreFactorSequence
@@ -1426,7 +1419,6 @@ section
 noncomputable section
 set_option maxHeartbeats 3000000
 set_option maxRecDepth 20000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2CurveQuotientGrading
 
@@ -1694,7 +1686,6 @@ noncomputable section
 set_option maxHeartbeats 500000
 set_option maxRecDepth 20000
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2LinkageComponentAlgebra
 
@@ -1750,11 +1741,6 @@ theorem map_componentIdeal (φ : R →+* S) (z a b c d : R) :
 
 theorem rootValues_eq_pow (z : R) (i : Fin 3) : rootValues z i=z^i.val := by
   fin_cases i <;> simp [rootValues]
-
-def complexRoot : ℂ := Complex.exp (2*(Real.pi:ℂ)*Complex.I/3)
-
-theorem complexRoot_primitive : IsPrimitiveRoot complexRoot 3 :=
-  Complex.isPrimitiveRoot_exp 3 (by decide)
 
 theorem complexRoot_quadratic : complexRoot^2+complexRoot+1=0 := by
   have h := complexRoot_primitive.geom_sum_eq_zero (by decide : 1<3)
@@ -1816,7 +1802,6 @@ actual localized linkage ideals.
 noncomputable section
 set_option maxHeartbeats 300000
 set_option maxRecDepth 20000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2ModularFactorChartExact
 
@@ -1928,8 +1913,6 @@ noncomputable section
 set_option maxHeartbeats 1000000
 set_option maxRecDepth 20000
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2ModularGlobalFactorSpaces
 
@@ -2081,7 +2064,6 @@ set_option maxHeartbeats 200000
 set_option synthInstance.maxHeartbeats 10000
 set_option maxRecDepth 20000
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedCyclicAction
 
@@ -2122,7 +2104,6 @@ set_option maxHeartbeats 100000
 set_option synthInstance.maxHeartbeats 10000
 set_option maxRecDepth 20000
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedLinkageOrbitCover
 
@@ -2269,7 +2250,6 @@ actual localized linkage ideals.
 noncomputable section
 set_option maxHeartbeats 300000
 set_option maxRecDepth 20000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SegreFactorChartExact
 
@@ -2380,7 +2360,6 @@ unit-ideal reconstruction that proved perfect duality. -/
 
 noncomputable section
 set_option maxHeartbeats 700000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SegreLinkageImage
 open Matrix CycleQ2SegreFactorSequence CycleQ2SegreLinkageDuality

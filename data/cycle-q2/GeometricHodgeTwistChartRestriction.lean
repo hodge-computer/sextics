@@ -15,8 +15,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2HodgeTwistAnchor
@@ -91,7 +89,7 @@ private theorem baseRestriction_variable (q : Fin 3) :
   apply congrArg (Proj.awayToSection (grade φ) (coord φ i.castSucc))
   apply HomogeneousLocalization.val_injective
   simp only [CycleQ2HodgeEulerChartBinding.ratio, CycleQ2HodgeEulerChartBinding.fraction,
-    CycleQ2SeedFermatProj.geometricWeight_castSucc, HomogeneousLocalization.Away.val_mk, pow_one]
+    CycleQ2IncidenceDehomogenizedChart.weight_castSucc, HomogeneousLocalization.Away.val_mk, pow_one]
   rfl
 
 variable [Nontrivial R]

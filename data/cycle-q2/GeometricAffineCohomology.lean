@@ -1,3 +1,4 @@
+import Proposal.GenericStructureAdditiveSheaf
 import Mathlib.AlgebraicGeometry.AffineScheme
 import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
 import Mathlib.CategoryTheory.Sites.LeftExact
@@ -38,8 +39,6 @@ the other terms of the short exact sequence is assumed.
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2GeometricAffineCohomology
@@ -476,8 +475,6 @@ It does not assume affine acyclicity or a comparison of derived groups.
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2GeometricSheafCohomologyRestriction
@@ -854,21 +851,12 @@ moving-cycle Abel-Jacobi map is asserted.
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2GeometricProjectiveHOne
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
   CycleQ2GeometricProjectiveCurve CycleQ2GeometricAffineChartSections
-
-abbrev additiveForget : CommRingCat.{0} ⥤ AddCommGrpCat.{0} :=
-  forget₂ CommRingCat RingCat ⋙ forget₂ RingCat AddCommGrpCat
-
-def structureAdditiveSheaf (X : Scheme.{0}) :
-    Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{0} :=
-  (sheafCompose _ additiveForget).obj X.sheaf
 
 def overIsoOfPatchIso {X : TopCat.{0}} {F G : X.Sheaf AddCommGrpCat.{0}}
     {U : Opens X} (e : CycleQ2GeometricSheafLocalIso.PatchIso F G U) :

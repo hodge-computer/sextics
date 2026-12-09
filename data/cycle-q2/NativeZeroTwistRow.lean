@@ -1,5 +1,6 @@
 import Proposal.DeRhamZeroCarrier
 import Proposal.KComplexPointwiseEquiv
+import Proposal.KComplexOfNatChainMap
 import Proposal.NativeModuleCech
 import Proposal.GeometricHodgeThreefoldTwist
 
@@ -98,19 +99,22 @@ theorem toZeroCochain_comm (q : ℕ) (c : moduleCochains φ (twist φ 0) q) :
   rw [map_sum]
   apply Finset.sum_congr rfl
   intro j _
-  rw [map_zsmul, toZeroForm_restrict]
-  congr 1
-  exact toZeroForm_change φ ((α ∘ j.succAbove) 0) (α 0)
-    (opensInter (coordinateOpen φ) α) _ _ _
+  rw [map_zsmul]
+  apply congrArg (fun x => (-1 : ℤ)^j.val • x)
+  exact (toZeroForm_restrict φ ((α ∘ j.succAbove) 0)
+    (opensInter_le (coordinateOpen φ) (α ∘ j.succAbove) 0)
+    (opensInter_le_face (coordinateOpen φ) α j) (c (α ∘ j.succAbove))).trans
+    (toZeroForm_change φ ((α ∘ j.succAbove) 0) (α 0)
+      (opensInter (coordinateOpen φ) α) _ _ _)
 
-def toZeroChain : KChainMap (moduleComplex φ (twist φ 0)) (zeroFormComplex φ) where
-  f n := match n with
-    | .ofNat q => toZeroCochain φ q
-    | .negSucc _ => 0
-  comm n := match n with
-    | .ofNat q => LinearMap.ext (toZeroCochain_comm φ q)
-    | .negSucc 0 => LinearMap.ext fun _ => (toZeroCochain φ 0).map_zero.symm
-    | .negSucc (_ + 1) => LinearMap.ext fun _ => rfl
+def toZeroChain : KChainMap (moduleComplex φ (twist φ 0)) (zeroFormComplex φ) :=
+  CycleQ2KComplexOfNatChainMap.ofNat
+    (X := moduleCochains φ (twist φ 0))
+    (Y := cechObj (toBase φ) (coordinateOpen φ) 0)
+    (moduleDiff φ (twist φ 0)) (cechDiff (toBase φ) (coordinateOpen φ) 0)
+    ((moduleData φ (twist φ 0)).faceDiff_comp_faceDiff (coordinateOpen φ) 0)
+    (cechDiff_comp_cechDiff (toBase φ) (coordinateOpen φ) 0)
+    (toZeroCochain φ) (fun q => LinearMap.ext (toZeroCochain_comm φ q))
 
 theorem toZeroChain_bijective (n : ℤ) : Function.Bijective ((toZeroChain φ).f n) := by
   cases n with
@@ -125,8 +129,10 @@ theorem toZeroChain_bijective (n : ℤ) : Function.Bijective ((toZeroChain φ).f
       refine ⟨fun α => (toZeroForm φ (α 0) (opensInter (coordinateOpen φ) α)
         (opensInter_le (coordinateOpen φ) α 0)).symm (c α), ?_⟩
       funext α
-      exact LinearEquiv.apply_symm_apply _ _
+      exact (toZeroForm φ (α 0) (opensInter (coordinateOpen φ) α)
+        (opensInter_le (coordinateOpen φ) α 0)).apply_symm_apply (c α)
   | negSucc q =>
+    change Function.Bijective (0 : PUnit →ₗ[K] PUnit)
     exact ⟨fun _ _ _ => Subsingleton.elim _ _, fun x => ⟨0, Subsingleton.elim _ _⟩⟩
 
 /-- Actual cohomology equivalence induced by the original zero-twist frames. -/

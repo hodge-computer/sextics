@@ -1,5 +1,5 @@
 import Proposal.SharedNativeConormalFaces
-import Proposal.GeometricMonicGenericSupport
+import Proposal.GenericMonicGradientCertificate
 
 /-!
 # Specialization of the actual conormal presentation to the monic generic field

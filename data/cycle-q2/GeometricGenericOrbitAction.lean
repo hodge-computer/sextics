@@ -1,3 +1,4 @@
+import Proposal.GenericOriginalPrimitiveRoot
 import Proposal.GeometricMonicGenericSupport
 import Proposal.GeometricLiteralOrbitAction
 import Proposal.SeedLinkageComponents
@@ -17,8 +18,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 set_option maxHeartbeats 280000
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2GenericOrbitAction
@@ -70,13 +69,6 @@ theorem ambient_over : (ambientIso w hw).hom ≫ ambientToField = ambientToField
 theorem ambient_cube :
     ((ambientIso w hw).hom ≫ (ambientIso w hw).hom) ≫ (ambientIso w hw).hom = 𝟙 _ :=
   transport_cube coeff w hw genericHodgeIso
-
-/-- The image of the primitive root used by the original marked orbit. -/
-abbrev primitive : K := algebraMap ℂ K CycleQ2LinkageComponentAlgebra.complexRoot
-
-theorem primitive_root : IsPrimitiveRoot primitive 3 :=
-  CycleQ2LinkageComponentAlgebra.complexRoot_primitive.map_of_injective
-    (algebraMap ℂ K).injective
 
 def generator : genericAmbient ≅ genericAmbient := ambientIso primitive primitive_root.pow_eq_one
 

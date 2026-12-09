@@ -1,3 +1,4 @@
+import Proposal.GenericProjectiveCoefficientNaturality
 import Proposal.GeometricProjectiveCurve
 
 /-!
@@ -18,8 +19,6 @@ statements asserts smoothness, flatness, dimension, or a cycle-class map.
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -37,64 +36,7 @@ local instance pointSurfaceCommRing {S : Type} [CommRing S] [Algebra ℂ S]
 local instance genericCurveCommRing {S : Type} [CommRing S] [Algebra ℂ S]
     (y : ParameterIndex → S) : CommRing (GenericCurveRing y) := inferInstance
 
-section ProjectiveCoefficientNaturality
 
-variable {A B σ τ : Type} [CommRing A] [CommRing B]
-  [SetLike σ A] [SetLike τ B] [AddSubgroupClass σ A] [AddSubgroupClass τ B]
-  {𝒜 : ℕ → σ} {ℬ : ℕ → τ} [GradedRing 𝒜] [GradedRing ℬ]
-
-theorem awayMap_fromZero (f : 𝒜 →+*ᵍ ℬ) (s : A) (a : 𝒜 0) :
-    HomogeneousLocalization.Away.map f s
-        (HomogeneousLocalization.fromZeroRingHom 𝒜 (Submonoid.powers s) a) =
-      HomogeneousLocalization.fromZeroRingHom ℬ (Submonoid.powers (f s))
-        (f.gradedZeroRingHom a) := by
-  change HomogeneousLocalization.map f _
-      (HomogeneousLocalization.mk ⟨0,a,1,by simp⟩) =
-    HomogeneousLocalization.mk ⟨0,f.gradedZeroRingHom a,1,by simp⟩
-  rw [HomogeneousLocalization.map_mk]
-  apply congrArg HomogeneousLocalization.mk
-  refine HomogeneousLocalization.NumDenSameDeg.ext _ ?_ ?_ ?_
-  · rfl
-  · rfl
-  · exact map_one f
-
-/-- Naturality of the actual map to the degree-zero affine base. -/
-theorem projectiveMap_toSpecZero (f : 𝒜 →+*ᵍ ℬ)
-    (hf : HomogeneousIdeal.irrelevant ℬ ≤ (HomogeneousIdeal.irrelevant 𝒜).map f) :
-    Proj.map f hf ≫ Proj.toSpecZero 𝒜 =
-      Proj.toSpecZero ℬ ≫ Spec.map (CommRingCat.ofHom f.gradedZeroRingHom) := by
-  refine (Proj.mapAffineOpenCover f hf).openCover.hom_ext _ _ fun s => ?_
-  simp only [Scheme.AffineOpenCover.openCover_f, Proj.mapAffineOpenCover_f,
-    Category.assoc]
-  rw [Proj.awayι_comp_map_assoc f hf s.1.2 _ s.2.2,
-    Proj.awayι_toSpecZero, Proj.awayι_toSpecZero_assoc,
-    ← Spec.map_comp, ← Spec.map_comp]
-  congr 1
-  apply CommRingCat.hom_ext
-  apply RingHom.ext
-  intro a
-  exact awayMap_fromZero f s.2 a
-
-theorem projectiveMap_congr (f g : 𝒜 →+*ᵍ ℬ)
-    (hf : HomogeneousIdeal.irrelevant ℬ ≤ (HomogeneousIdeal.irrelevant 𝒜).map f)
-    (hg : HomogeneousIdeal.irrelevant ℬ ≤ (HomogeneousIdeal.irrelevant 𝒜).map g)
-    (h : f = g) : Proj.map f hf = Proj.map g hg := by
-  subst g
-  rfl
-
-theorem projectiveMap_coefficientBase {R : Type} [CommRing R]
-    (f : 𝒜 →+*ᵍ ℬ)
-    (hf : HomogeneousIdeal.irrelevant ℬ ≤ (HomogeneousIdeal.irrelevant 𝒜).map f)
-    (cA : R →+* 𝒜 0) (cB : R →+* ℬ 0)
-    (hc : f.gradedZeroRingHom.comp cA = cB) :
-    Proj.map f hf ≫ (Proj.toSpecZero 𝒜 ≫ Spec.map (CommRingCat.ofHom cA)) =
-      Proj.toSpecZero ℬ ≫ Spec.map (CommRingCat.ofHom cB) := by
-  rw [← Category.assoc, projectiveMap_toSpecZero, Category.assoc, ← Spec.map_comp]
-  change Proj.toSpecZero ℬ ≫
-      Spec.map (CommRingCat.ofHom (f.gradedZeroRingHom.comp cA)) = _
-  rw [hc]
-
-end ProjectiveCoefficientNaturality
 
 theorem geometricWeight_pos (i : Fin 5) : 0 < geometricWeight i := by
   fin_cases i <;> norm_num [geometricWeight]
@@ -395,7 +337,6 @@ theorem genericCurveToSurface_toAmbient (y : ParameterIndex → S) :
     rfl
   exact projectiveMap_congr _ _ _ _ h
 
-set_option maxHeartbeats 1000000 in
 theorem genericCurveToSurface_toBase (y : ParameterIndex → S) :
     genericCurveToSurface y ≫ surfaceToBase (sectionPoint y) = genericCurveToBase y := by
   apply projectiveMap_coefficientBase (R := SectionBase S)

@@ -1,3 +1,4 @@
+import Proposal.GenericHomogeneousIdealArithmetic
 import Proposal.GeometricNormalizedCartierClass
 import Mathlib.Data.Finsupp.MonomialOrder.DegLex
 import Mathlib.RingTheory.MvPolynomial.Groebner
@@ -5,7 +6,6 @@ import Mathlib.Tactic
 
 /-! # Graded normal forms and dimension counts for the incidence quotient -/
 
-set_option Elab.async false
 
 /- Component: continuation_3/HomogeneousComponentProduct.lean -/
 section
@@ -114,24 +114,14 @@ def exponentEquiv (d xBound wBound : ℕ) :
 
 abbrev FullIndex (d : ℕ) := Index d (d + 1) (d / 2 + 1)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 theorem invariant_cubic_count : Fintype.card (FullIndex 3) = 9 := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 theorem invariant_sextic_count : Fintype.card (FullIndex 6) = 45 := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 theorem standard_degree14_count : Fintype.card (StandardIndex 14) = 239 := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 theorem standard_degree28_count : Fintype.card (StandardIndex 28) = 1058 := by decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 theorem standard_degree42_count : Fintype.card (StandardIndex 42) = 2465 := by decide
 
 /-- There are nine degree-fourteen matrix entries and nine raw cubic-section
@@ -698,35 +688,7 @@ end
 section
 /-! # Homogeneous projection for the actual degree-and-character grading -/
 
-namespace CycleQ2WeightedComponent
 
-open MvPolynomial
-
-variable {σ R M : Type*} [CommSemiring R] [AddCancelCommMonoid M]
-
-theorem component_mul (w : σ → M) (p q : MvPolynomial σ R)
-    (d e : M) (hq : q.IsWeightedHomogeneous w e) :
-    weightedHomogeneousComponent w (d+e) (p*q) =
-      weightedHomogeneousComponent w d p*q := by
-  classical
-  induction p using MvPolynomial.induction_on' with
-  | monomial a c =>
-    have hm : (monomial a c : MvPolynomial σ R).IsWeightedHomogeneous w (Finsupp.weight w a) :=
-      isWeightedHomogeneous_monomial w a c rfl
-    rw [weightedHomogeneousComponent_of_mem (hm.mul hq),
-      weightedHomogeneousComponent_of_mem hm]
-    simp only [add_left_inj]
-    split_ifs <;> simp_all
-  | add p s hp hs =>
-    simp only [add_mul, map_add, hp, hs]
-
-theorem component_mul_left (w : σ → M) (p q : MvPolynomial σ R)
-    (d e : M) (hp : p.IsWeightedHomogeneous w d) :
-    weightedHomogeneousComponent w (d+e) (p*q) =
-      p*weightedHomogeneousComponent w e q := by
-  rw [mul_comm p q, add_comm d e, component_mul w q p e d hp, mul_comm]
-
-end CycleQ2WeightedComponent
 
 #print axioms CycleQ2WeightedComponent.component_mul
 #print axioms CycleQ2WeightedComponent.component_mul_left

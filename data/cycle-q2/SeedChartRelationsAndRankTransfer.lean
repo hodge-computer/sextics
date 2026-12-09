@@ -1,3 +1,4 @@
+import Proposal.GenericHomogeneousIdealArithmetic
 import Mathlib.LinearAlgebra.Dual.Defs
 import Proposal.GeometricCartierOrbit
 import Proposal.GeometricRankRetraction
@@ -9,16 +10,12 @@ import Proposal.PointedIncidenceLifts
 # Exactness on the seed charts and transfer of rank
 -/
 
-set_option Elab.async false
 
 /- Component: continuation_3/cylinder_bridge/SegreRelationsSeedCharts.lean -/
 section
 /-! # Actual linear-map exactness on the smooth seed's nine pivot charts -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 
 namespace CycleQ2SegreRelationsLocal
 
@@ -107,10 +104,6 @@ specialization. No particular pivot list or large inverse is required.
 -/
 
 noncomputable section
-set_option maxHeartbeats 500000
-set_option maxRecDepth 20000
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 namespace CycleQ2ArithmeticRankTransfer
 
@@ -197,8 +190,6 @@ without assuming that a particular modular solution lifts.
 -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2ArithmeticSurjectivity
 
@@ -268,9 +259,6 @@ arbitrary commutative ring; it does not require a chosen invertible entry.
 -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 
 namespace CycleQ2SegreRelationsLocal
 
@@ -452,9 +440,6 @@ section
 /-! A proved nonzero minor of the actual normal-form coefficient map gives
 surjectivity of the actual homogeneous curve restriction. -/
 
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 20000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2CurveRestriction
 
@@ -622,9 +607,6 @@ surjectivity transfer for the complete finite multiplication map.
 -/
 
 noncomputable section
-set_option maxHeartbeats 3000000
-set_option maxRecDepth 20000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2HomogeneousIdealArithmetic
 
@@ -632,121 +614,6 @@ open MvPolynomial Matrix CycleQ2IncidenceNormalForm CycleQ2IncidenceEquations
 open scoped BigOperators
 
 variable {R : Type*} [CommRing R] {ι : Type*} [Fintype ι]
-
-abbrev Column (N : ℕ) (degree : ι → ℕ) := (j : ι) × FullInvariantIndex (N-degree j)
-
-def generatorIdeal (g : ι → Poly R) : Ideal (Poly R) := Ideal.span (Set.range g)
-
-theorem homogeneous_map {S : Type*} [CommRing S] (φ : R →+* S)
-    {p : Poly R} {d : Grade} (hp : HG p d) : HG (MvPolynomial.map φ p) d := by
-  intro e he
-  apply hp
-  intro hz
-  exact he (by rw [coeff_map, hz, map_zero])
-
-theorem homogeneous_membership (g : ι → Poly R) (degree : ι → ℕ)
-    (hgen : ∀ j, HG (g j) (degree j,0)) (N : ℕ) (hle : ∀ j, degree j ≤ N)
-    (p : Poly R) (hp : HG p (N,0)) (hmem : p ∈ generatorIdeal g) :
-    ∃ u : ι → Poly R, (∀ j, HG (u j) (N-degree j,0)) ∧
-      p = ∑ j, g j*u j := by
-  classical
-  obtain ⟨u, hu⟩ := Ideal.mem_span_range_iff_exists_fun.mp hmem
-  let v : ι → Poly R := fun j => weightedHomogeneousComponent fullGrading (N-degree j,0) (u j)
-  refine ⟨v, fun j => weightedHomogeneousComponent_isWeightedHomogeneous _ _, ?_⟩
-  have hh := congrArg (weightedHomogeneousComponent fullGrading (N,0)) hu
-  rw [hp.weightedHomogeneousComponent_same, map_sum] at hh
-  have hc (j : ι) : weightedHomogeneousComponent fullGrading (N,0) (u j*g j) = g j*v j := by
-    have hd : (N, (0 : ZMod 3)) = (N-degree j,0)+(degree j,0) := by
-      apply Prod.ext <;> simp [Nat.sub_add_cancel (hle j)]
-    rw [hd, CycleQ2WeightedComponent.component_mul _ _ _ _ _ (hgen j)]
-    exact mul_comm _ _
-  simpa only [hc] using hh.symm
-
-def multiplicationMatrix (g : ι → Poly R) (degree : ι → ℕ) (N : ℕ) :
-    Matrix (FullInvariantIndex N) (Column N degree) R :=
-  Matrix.of fun e q => (g q.1 * monomial (fullExponentOf q.2.val) 1).coeff
-    (fullExponentOf e.val)
-
-def multiplierPolynomial (g : ι → Poly R) (degree : ι → ℕ) (N : ℕ)
-    (c : Column N degree → R) : Poly R :=
-  ∑ j, g j * fullInvariantPolynomial (N-degree j) (fun e => c ⟨j,e⟩)
-
-theorem coeff_mul_monomial_scalar (p : Poly R) (a e : FullExponent) (c : R) :
-    (p*monomial a c).coeff e = (p*monomial a 1).coeff e*c := by
-  have hm : (monomial a c : Poly R) = C c * monomial a 1 := by
-    simp only [C_mul_monomial, mul_one]
-  rw [hm, ← mul_assoc, mul_comm p (C c), mul_assoc, coeff_C_mul]
-  exact mul_comm _ _
-
-theorem multiplicationMatrix_mulVec (g : ι → Poly R) (degree : ι → ℕ) (N : ℕ)
-    (c : Column N degree → R) (e : FullInvariantIndex N) :
-    (multiplicationMatrix g degree N *ᵥ c) e =
-      (multiplierPolynomial g degree N c).coeff (fullExponentOf e.val) := by
-  classical
-  simp only [Matrix.mulVec, dotProduct, multiplicationMatrix, Matrix.of_apply,
-    Fintype.sum_sigma, multiplierPolynomial, coeff_sum, fullInvariantPolynomial,
-    Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro j _
-  apply Finset.sum_congr rfl
-  intro a _
-  exact (coeff_mul_monomial_scalar _ _ _ _).symm
-
-theorem multiplierPolynomial_homogeneous (g : ι → Poly R) (degree : ι → ℕ)
-    (hgen : ∀ j, HG (g j) (degree j,0)) (N : ℕ) (hle : ∀ j, degree j ≤ N)
-    (c : Column N degree → R) : HG (multiplierPolynomial g degree N c) (N,0) := by
-  apply (weightedHomogeneousSubmodule R fullGrading (N,0)).sum_mem
-  intro j _
-  change HG (g j * fullInvariantPolynomial (N-degree j) (fun e => c ⟨j,e⟩)) (N,0)
-  have h := (hgen j).mul (fullInvariantPolynomial_homogeneous (N-degree j) (fun e => c ⟨j,e⟩))
-  simpa only [Prod.mk_add_mk, add_zero, Nat.add_sub_of_le (hle j)] using h
-
-theorem multiplication_surjective_of_membership (g : ι → Poly R) (degree : ι → ℕ)
-    (hgen : ∀ j, HG (g j) (degree j,0)) (N : ℕ) (hle : ∀ j, degree j ≤ N)
-    (hmem : ∀ p : Poly R, HG p (N,0) → p ∈ generatorIdeal g) :
-    Function.Surjective (multiplicationMatrix g degree N).mulVec := by
-  classical
-  intro b
-  let p := fullInvariantPolynomial N b
-  have hp := fullInvariantPolynomial_homogeneous N b
-  obtain ⟨u, hu, heq⟩ := homogeneous_membership g degree hgen N hle p hp (hmem p hp)
-  let c : Column N degree → R := fun q => (u q.1).coeff (fullExponentOf q.2.val)
-  have hc : multiplierPolynomial g degree N c = p := by
-    rw [heq]
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [fullInvariantPolynomial_of_homogeneous (hu j)]
-  refine ⟨c, ?_⟩
-  funext e
-  rw [multiplicationMatrix_mulVec, hc]
-  exact fullInvariantPolynomial_coeff N b e
-
-theorem membership_of_multiplication_surjective (g : ι → Poly R) (degree : ι → ℕ)
-    (hgen : ∀ j, HG (g j) (degree j,0)) (N : ℕ) (hle : ∀ j, degree j ≤ N)
-    (hs : Function.Surjective (multiplicationMatrix g degree N).mulVec)
-    (p : Poly R) (hp : HG p (N,0)) : p ∈ generatorIdeal g := by
-  classical
-  obtain ⟨c, hc⟩ := hs (fun e => p.coeff (fullExponentOf e.val))
-  have heq : multiplierPolynomial g degree N c = p := by
-    rw [← fullInvariantPolynomial_of_homogeneous
-      (multiplierPolynomial_homogeneous g degree hgen N hle c),
-      ← fullInvariantPolynomial_of_homogeneous hp]
-    congr 1
-    funext e
-    rw [← multiplicationMatrix_mulVec]
-    exact congrFun hc e
-  rw [← heq]
-  apply Ideal.sum_mem
-  intro j _
-  exact Ideal.mul_mem_right _ _ (Ideal.subset_span (Set.mem_range_self j))
-
-theorem multiplicationMatrix_map {S : Type*} [CommRing S] (φ : R →+* S)
-    (g : ι → Poly R) (degree : ι → ℕ) (N : ℕ) :
-    (multiplicationMatrix g degree N).map φ =
-      multiplicationMatrix (fun j => MvPolynomial.map φ (g j)) degree N := by
-  ext e q
-  simp only [multiplicationMatrix, Matrix.map_apply, Matrix.of_apply,
-    ← coeff_map, map_mul, map_monomial, map_one]
 
 /-- Complete homogeneous-piece membership transfers from a proved modular
 surjectivity statement to a faithful characteristic-zero specialization. -/
@@ -784,9 +651,6 @@ commutative rings, without choosing an invertible matrix entry.
 -/
 
 noncomputable section
-set_option maxHeartbeats 3000000
-set_option maxRecDepth 20000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SegreFactorExact
 
@@ -1003,8 +867,6 @@ requires the connecting-obstruction argument.
 -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SegreModularChartExact
 
@@ -1095,10 +957,6 @@ section
 minors come from independently checked modular polynomial identities and
 inverse products, transported through the Gaussian integral family. -/
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 10000000
-set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2CurveRestriction
 
@@ -1199,54 +1057,8 @@ this proof. Concrete large-degree applications use the theorem directly.
 -/
 
 noncomputable section
-set_option maxHeartbeats 500000
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
-namespace CycleQ2HomogeneousIdealOpen
 
-open MvPolynomial Matrix CycleQ2IncidenceNormalForm CycleQ2IncidenceEquations
-  CycleQ2HomogeneousIdealArithmetic
-
-variable {R K : Type*} [CommRing R] [CommRing K]
-  {ι : Type*} [Fintype ι]
-
-theorem exists_multiplication_open (f : R →+* K) (c : K →+* R)
-    (hfc : ∀ x, f (c x)=x) (g : ι → Poly R) (degree : ι → ℕ)
-    (hgen : ∀ j, HG (g j) (degree j,0)) (N : ℕ) (hle : ∀ j, degree j≤N)
-    (hseed : ∀ p : Poly K, HG p (N,0) →
-      p∈generatorIdeal (fun j => map f (g j))) :
-    ∃ s : R, f s=1 ∧
-      ∀ (S : Type*) [CommRing S] (φ : R →+* S), IsUnit (φ s) →
-        Function.Surjective ((multiplicationMatrix g degree N).map φ).mulVec := by
-  classical
-  have hA : Function.Surjective ((multiplicationMatrix g degree N).map f).mulVec := by
-    rw [multiplicationMatrix_map]
-    exact multiplication_surjective_of_membership (fun j => map f (g j)) degree
-      (fun j => homogeneous_map f (hgen j)) N hle hseed
-  obtain ⟨B,s,hsdet,hsseed,hs⟩ :=
-    CycleQ2PolynomialSurjectivityOpen.exists_surjectivity_open
-      (m:=FullInvariantIndex N) (n:=Column N degree) f c hfc
-      (multiplicationMatrix g degree N) hA
-  exact ⟨s,hsseed,hs⟩
-
-theorem exists_homogeneous_open (f : R →+* K) (c : K →+* R)
-    (hfc : ∀ x, f (c x)=x) (g : ι → Poly R) (degree : ι → ℕ)
-    (hgen : ∀ j, HG (g j) (degree j,0)) (N : ℕ) (hle : ∀ j, degree j≤N)
-    (hseed : ∀ p : Poly K, HG p (N,0) →
-      p∈generatorIdeal (fun j => map f (g j))) :
-    ∃ s : R, f s=1 ∧
-      ∀ (S : Type*) [CommRing S] (φ : R →+* S), IsUnit (φ s) →
-        ∀ p : Poly S, HG p (N,0) → p∈generatorIdeal (fun j => map φ (g j)) := by
-  obtain ⟨s,hsseed,hs⟩ := exists_multiplication_open f c hfc g degree hgen N hle hseed
-  refine ⟨s,hsseed,?_⟩
-  intro S _ φ hφ p hp
-  have hsurj := hs S φ hφ
-  rw [multiplicationMatrix_map] at hsurj
-  exact membership_of_multiplication_surjective (fun j => map φ (g j)) degree
-    (fun j => homogeneous_map φ (hgen j)) N hle hsurj p hp
-
-end CycleQ2HomogeneousIdealOpen
 
 #print axioms CycleQ2HomogeneousIdealOpen.exists_multiplication_open
 #print axioms CycleQ2HomogeneousIdealOpen.exists_homogeneous_open
@@ -1268,9 +1080,6 @@ complex seed quotient. No modular solution is asserted to lift individually.
 -/
 
 noncomputable section
-set_option maxHeartbeats 3000000
-set_option maxRecDepth 20000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SegreComplexBasepoint
 
@@ -1487,9 +1296,6 @@ regularity makes the quotient unique and the map linear.
 -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SegreFactorSequence
 
@@ -1663,10 +1469,6 @@ section
 of the original complete-intersection curve, not merely a parametrization. -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option Elab.async false
-set_option maxRecDepth 20000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2CurveRestriction
 open MvPolynomial CycleQ2IncidenceEquations
@@ -1824,8 +1626,6 @@ section
 /-! # Actual complex Segre exactness on the coordinate Čech cover -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SegreComplexChartExact
 

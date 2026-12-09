@@ -40,6 +40,7 @@ variable {K : Type} [Field K] [CharZero K] (φ : CoeffRing →+* K)
       CycleQ2HodgeEuler.chartMap φ i
         (MvPolynomial.pderiv j (CycleQ2HodgeEuler.F φ i)))) = ⊤)
 
+include hg in
 /-- The original affine gradient certificate, transported only by the
 published normal-first coordinate permutation. -/
 theorem normalGradient (i : Fin 4) :
@@ -51,10 +52,11 @@ def contractionHOne : (normalComplex φ).H 1 →ₗ[K] (twoFormComplex φ).H 1 :
 
 variable (h : IsUnit (φ vertexCoefficient))
 
+include h in
 /-- The kernel cohomology vanishing is supplied by the original ordered
 twist primitive theorem, rather than introduced as a new premise. -/
 theorem contractionHOne_surjective : Function.Surjective (contractionHOne φ hg) := by
-  letI : Subsingleton ((radialComplex φ).H 2) :=
+  letI : Subsingleton ((radialComplex φ).H ((1 : ℤ) + 1)) :=
     CycleQ2NativeTwistCechVanishing.hTwo φ h 0
   exact CycleQ2KComplexExactSurjectivity.mapH_surjective
     (radialChain φ) (toTwoChain φ (normalGradient φ hg))
@@ -69,6 +71,7 @@ def fromPositive : (CycleQ2NativePositiveNormalConnecting.positiveComplex φ).H 
   (contractionHOne φ hg).comp
     (CycleQ2NativePositiveNormalConnecting.delta0 φ hg)
 
+include h in
 theorem fromPositive_surjective : Function.Surjective (fromPositive φ hg) :=
   (contractionHOne_surjective φ hg h).comp
     (CycleQ2NativePositiveNormalConnecting.delta0_surjective φ hg h)

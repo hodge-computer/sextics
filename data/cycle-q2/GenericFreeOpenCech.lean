@@ -1,3 +1,4 @@
+import Proposal.GenericAdditiveCechSections
 import Proposal.GeometricSheafHZero
 import Proposal.GeometricSheafLocalIso
 import Proposal.GeometricThreeOpenH2
@@ -49,11 +50,6 @@ open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open CycleQ2GeometricSheafLocalIso CycleQ2GeometricConeCech.HZero
 
 variable {X : TopCat.{0}}
-
-abbrev AbSheaf (X : TopCat.{0}) :=
-  Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{0}
-
-abbrev Sections (F : AbSheaf X) (U : Opens X) := F.obj.obj (op U)
 
 def freeOpen (U : Opens X) : AbSheaf X :=
   (presheafToSheaf (Opens.grothendieckTopology X) AddCommGrpCat).obj
@@ -323,6 +319,7 @@ contract a covering Čech resolution.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
+
 namespace CycleQ2FreeOpenStalk
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite TopCat
@@ -398,6 +395,7 @@ isomorphism. These are the two cases of the stalkwise Čech diagram.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
+
 namespace CycleQ2FreeOpenAtPoint
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite TopCat
@@ -454,6 +452,7 @@ any original member of the cover containing the point.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
+
 
 namespace CycleQ2CechPointDiagram
 
@@ -559,6 +558,7 @@ canonical maps. This comparison is natural in the formal diagram.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
+
 
 namespace CycleQ2CechStalkEvaluation
 
@@ -731,6 +731,7 @@ by degree, with no boundedness hypothesis.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
+
 namespace CycleQ2StalkwiseQuasiIso
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite TopCat
@@ -789,6 +790,7 @@ so the augmentation is a quasi-isomorphism in every degree.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
+
 
 namespace CycleQ2CechFreeOpenResolution
 

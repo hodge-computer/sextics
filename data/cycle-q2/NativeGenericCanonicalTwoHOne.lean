@@ -1,5 +1,5 @@
 import Proposal.NativeCanonicalTwoHOne
-import Proposal.GenericMonicGradientCertificate
+import Proposal.NativeGenericPositiveCertificates
 
 /-!
 # The two-form H¹ surjection on the actual monic generic coefficient field
@@ -24,20 +24,9 @@ open CycleQ2MonicGenericAmbientChart (K)
 open CycleQ2MonicGenericSmooth (coeff gradientOpen_unit)
 open CycleQ2NativeCanonicalTwoCech (normalComplex twoFormComplex)
 
-private theorem chartGradientUnit (i : Fin 4) :
-    Ideal.span (Set.range (fun j : Fin 4 =>
-      CycleQ2HodgeEuler.chartMap coeff i
-        (MvPolynomial.pderiv j (CycleQ2HodgeEuler.F coeff i)))) = ⊤ :=
-  CycleQ2GeometricHodgeThreefold.chartGradient_span coeff gradientOpen_unit i
-
-private theorem vertexUnit :
-    IsUnit (coeff CycleQ2GeometricHodgeThreefold.vertexCoefficient) := by
-  rw [CycleQ2MonicGenericAmbientChart.genericCoeff_vertex]
-  exact isUnit_one
-
 /-- The actual generic normal-kernel H¹ maps onto the actual shared ordinary
 two-form H¹; both geometric certificates are discharged. -/
-def contractionHOne : (normalComplex coeff).H 1 →ₗ[K] (twoFormComplex coeff).H 1 :=
+def contractionHOne :=
   CycleQ2NativeCanonicalTwoHOne.contractionHOne coeff chartGradientUnit
 
 theorem contractionHOne_surjective : Function.Surjective contractionHOne :=
@@ -46,8 +35,7 @@ theorem contractionHOne_surjective : Function.Surjective contractionHOne :=
 
 /-- A closed actual-generic construction, with no added geometric or
 cohomological premises. Its source is the original H⁰(O(6)) ordered row. -/
-def fromPositive : (CycleQ2NativePositiveNormalConnecting.positiveComplex coeff).H 0 →ₗ[K]
-    (twoFormComplex coeff).H 1 :=
+def fromPositive :=
   CycleQ2NativeCanonicalTwoHOne.fromPositive coeff chartGradientUnit
 
 theorem fromPositive_surjective : Function.Surjective fromPositive :=

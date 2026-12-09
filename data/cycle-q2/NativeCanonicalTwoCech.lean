@@ -2,6 +2,7 @@ import Proposal.NativeCanonicalContractionFaces
 import Proposal.NativeRelativeConormalFaces
 import Proposal.NativeRelativeCarrier
 import Proposal.NativeModuleCech
+import Proposal.KComplexOfNatChainMap
 
 /-!
 # The actual positive normal quotient on the ordered ordinary two-form column
@@ -234,16 +235,19 @@ theorem toTwoCochain_comm (q : ℕ) (c : moduleCochains φ (normalKernel φ) q) 
   rw [map_sum]
   apply Finset.sum_congr rfl
   intro j _
-  rw [map_zsmul, tupleToTwo_face]
+  rw [map_zsmul]
+  apply congrArg (fun x => (-1 : ℤ)^j.val • x)
+  exact tupleToTwo_face φ hg α j (c (α ∘ j.succAbove))
 
-def toTwoChain : KChainMap (normalComplex φ) (twoFormComplex φ) where
-  f n := match n with
-    | .ofNat q => toTwoCochain φ hg q
-    | .negSucc _ => 0
-  comm n := match n with
-    | .ofNat q => LinearMap.ext (toTwoCochain_comm φ hg q)
-    | .negSucc 0 => LinearMap.ext fun _ => (toTwoCochain φ hg 0).map_zero.symm
-    | .negSucc (_ + 1) => LinearMap.ext fun _ => rfl
+def toTwoChain : KChainMap (normalComplex φ) (twoFormComplex φ) :=
+  CycleQ2KComplexOfNatChainMap.ofNat
+    (X := moduleCochains φ (normalKernel φ))
+    (Y := cechObj (toBase φ) (coordinateOpen φ) 2)
+    (moduleDiff φ (normalKernel φ))
+    (cechDiff (toBase φ) (coordinateOpen φ) 2)
+    ((moduleData φ (normalKernel φ)).faceDiff_comp_faceDiff (coordinateOpen φ) 0)
+    (cechDiff_comp_cechDiff (toBase φ) (coordinateOpen φ) 2)
+    (toTwoCochain φ hg) (fun q => LinearMap.ext (toTwoCochain_comm φ hg q))
 
 theorem toTwoCochain_surjective (q : ℕ) : Function.Surjective (toTwoCochain φ hg q) := by
   intro c
@@ -281,18 +285,23 @@ theorem radialCochain_injective (q : ℕ) :
 theorem radialChain_injective (n : ℤ) : Function.Injective ((radialChain φ).f n) := by
   cases n with
   | ofNat q => exact radialCochain_injective φ q
-  | negSucc q => exact fun _ _ _ => Subsingleton.elim _ _
+  | negSucc q =>
+    change Function.Injective (0 : PUnit →ₗ[K] PUnit)
+    exact fun _ _ _ => Subsingleton.elim _ _
 
 theorem toTwoChain_surjective (n : ℤ) : Function.Surjective ((toTwoChain φ hg).f n) := by
   cases n with
   | ofNat q => exact toTwoCochain_surjective φ hg q
-  | negSucc q => exact fun x => ⟨PUnit.unit, Subsingleton.elim _ _⟩
+  | negSucc q =>
+    change Function.Surjective (0 : PUnit →ₗ[K] PUnit)
+    exact fun x => ⟨PUnit.unit, Subsingleton.elim _ _⟩
 
 theorem chain_exact (n : ℤ) :
     Function.Exact ((radialChain φ).f n) ((toTwoChain φ hg).f n) := by
   cases n with
   | ofNat q => exact cochain_exact φ hg q
   | negSucc q =>
+    change Function.Exact (0 : PUnit →ₗ[K] PUnit) (0 : PUnit →ₗ[K] PUnit)
     intro x
     exact ⟨fun _ => ⟨PUnit.unit, Subsingleton.elim _ _⟩,
       fun _ => Subsingleton.elim _ _⟩

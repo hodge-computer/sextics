@@ -1,3 +1,4 @@
+import Proposal.GenericIncidenceParameterDefinitions
 import Proposal.GeometricIncidenceEtaleParameter
 import Mathlib.Algebra.MvPolynomial.Equiv
 import Mathlib.RingTheory.Smooth.Flat
@@ -22,9 +23,6 @@ Voisin. Prepared for fqlx with OpenAI ChatGPT assistance.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -35,7 +33,6 @@ open CycleQ2IncidenceNormalForm CycleQ2IncidenceTraceFamily
   CycleQ2IncidenceEtaleParameter
 open scoped TensorProduct
 
-abbrev SexticRing := MvPolynomial (FullInvariantIndex 6) ℂ
 abbrev TimeLineRing := MvPolynomial Unit SexticRing
 abbrev GenericSexticField := FractionRing SexticRing
 

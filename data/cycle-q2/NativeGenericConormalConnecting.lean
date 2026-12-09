@@ -1,4 +1,4 @@
-import Proposal.NativeConormalCechInjective
+import Proposal.NativeConormalCechInjection
 import Proposal.NativeGenericConormalFaces
 
 /-!
@@ -31,8 +31,7 @@ private theorem chartGradientUnit (i : Fin 4) :
         (MvPolynomial.pderiv j (CycleQ2HodgeEuler.F coeff i)))) = ⊤ :=
   CycleQ2GeometricHodgeThreefold.chartGradient_span coeff gradientOpen_unit i
 
-def delta2 : (oneFormComplex coeff).H 2 →ₗ[K] (negativeComplex coeff).H 3 :=
-  CycleQ2SmoothConormalCech.delta2 coeff chartGradientUnit
+def delta2 := CycleQ2SmoothConormalCech.delta2 coeff chartGradientUnit
 
 theorem delta2_kernel :
     LinearMap.ker delta2 = LinearMap.range ((toOneChain coeff).mapH 2) :=

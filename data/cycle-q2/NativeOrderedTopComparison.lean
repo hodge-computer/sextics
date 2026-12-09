@@ -103,6 +103,7 @@ theorem tupleRead_differential (q : ℕ) (c : moduleCochains φ (twist φ k) q)
     tupleRead φ h k α (moduleDiff φ (twist φ k) q c α) =
       ∑ j : Fin (q + 2), (-1 : ℤ)^j.val •
         tupleRead φ h k (α ∘ j.succAbove) (c (α ∘ j.succAbove)) := by
+  change (α : Fin (q + 1) → Fin 4) → Γ(twist φ k,opensInter (coordinateOpen φ) α) at c
   change tupleRead φ h k α
       (∑ j : Fin (q + 2), (-1 : ℤ)^j.val •
         moduleRes (twist φ k) (opensInter_le_face (coordinateOpen φ) α j)
@@ -117,6 +118,7 @@ Laurent coordinates, for an arbitrary integral twist. -/
 def coordinates0 (c : moduleCochains φ (twist φ k) 0) :
     CycleQ2HodgeTwistCech.C0 K k := fun i =>
   ⟨tupleRead φ h k (fun _ : Fin 1 => i) (c (fun _ => i)), by
+    change (α : Fin 1 → Fin 4) → Γ(twist φ k,opensInter (coordinateOpen φ) α) at c
     have hp := (tupleCoordinates φ h k (fun _ : Fin 1 => i) (c (fun _ => i))).property
     rw [tupleCoordinates_val] at hp
     simpa using hp⟩
@@ -124,9 +126,11 @@ def coordinates0 (c : moduleCochains φ (twist φ k) 0) :
 theorem coordinates0_equal (c : moduleCochains φ (twist φ k) 0)
     (hc : moduleDiff φ (twist φ k) 0 c = 0) (i j : Vertex) :
     (coordinates0 φ h k c i).val = (coordinates0 φ h k c j).val := by
+  change (α : Fin 1 → Fin 4) → Γ(twist φ k,opensInter (coordinateOpen φ) α) at c
   let α : Fin 2 → Vertex := ![i,j]
   have hz := congrArg (fun v : moduleCochains φ (twist φ k) 1 =>
     tupleRead φ h k α (v α)) hc
+  change tupleRead φ h k α (moduleDiff φ (twist φ k) 0 c α) = tupleRead φ h k α 0 at hz
   rw [tupleRead_differential, map_zero, Fin.sum_univ_two] at hz
   have face (a : Fin 2) (b : Vertex) (he : α ∘ a.succAbove = fun _ : Fin 1 => b) :
       tupleRead φ h k (α ∘ a.succAbove) (c (α ∘ a.succAbove)) =
@@ -159,6 +163,7 @@ theorem zeroCocycleGlobal_restrict (c : moduleCochains φ (twist φ k) 0)
     (hc : moduleDiff φ (twist φ k) 0 c = 0) (α : Fin 1 → Vertex) :
     moduleRes (twist φ k) (show opensInter (coordinateOpen φ) α ≤ ⊤ from le_top)
       (zeroCocycleGlobal φ h k c hc) = c α := by
+  change (α : Fin 1 → Fin 4) → Γ(twist φ k,opensInter (coordinateOpen φ) α) at c
   apply (tupleCoordinates φ h k α).injective
   apply Subtype.ext
   rw [tupleCoordinates_val, tupleCoordinates_val]
@@ -180,15 +185,16 @@ theorem zeroCocycleGlobal_restrict (c : moduleCochains φ (twist φ k) 0)
 private theorem image_three (α : Fin 3 → Vertex) :
     Finset.univ.image α = {α 0,α 1,α 2} := by
   ext i
-  simp [Finset.mem_image, Fin.exists_fin_succ]
+  simp [Finset.mem_image, Fin.exists_fin_succ, eq_comm]
 
 private theorem image_four (α : Fin 4 → Vertex) :
     Finset.univ.image α = {α 0,α 1,α 2,α 3} := by
   ext i
-  simp [Finset.mem_image, Fin.exists_fin_succ]
+  simp [Finset.mem_image, Fin.exists_fin_succ, eq_comm]
 
 def coordinates2 (c : moduleCochains φ (twist φ k) 2) : C2 K k := fun a b d =>
   ⟨tupleRead φ h k ![a,b,d] (c ![a,b,d]), by
+    change (α : Fin 3 → Fin 4) → Γ(twist φ k,opensInter (coordinateOpen φ) α) at c
     have hp := (tupleCoordinates φ h k ![a,b,d] (c ![a,b,d])).property
     rw [tupleCoordinates_val] at hp
     simpa only [image_three, Matrix.cons_val_zero, Matrix.cons_val_one,
@@ -196,6 +202,7 @@ def coordinates2 (c : moduleCochains φ (twist φ k) 2) : C2 K k := fun a b d =>
 
 def coordinates3 (c : moduleCochains φ (twist φ k) 3) : C3 K k := fun a b d f =>
   ⟨tupleRead φ h k ![a,b,d,f] (c ![a,b,d,f]), by
+    change (α : Fin 4 → Fin 4) → Γ(twist φ k,opensInter (coordinateOpen φ) α) at c
     have hp := (tupleCoordinates φ h k ![a,b,d,f] (c ![a,b,d,f])).property
     rw [tupleCoordinates_val] at hp
     simpa only [image_four, Matrix.cons_val_zero, Matrix.cons_val_one,
@@ -204,10 +211,12 @@ def coordinates3 (c : moduleCochains φ (twist φ k) 3) : C3 K k := fun a b d f 
 theorem coordinates3_closed (c : moduleCochains φ (twist φ k) 3)
     (hc : moduleDiff φ (twist φ k) 3 c = 0) :
     CycleQ2LaurentOrderedTopPrimitive.ClosedThree (coordinates3 φ h k c) := by
+  change (α : Fin 4 → Fin 4) → Γ(twist φ k,opensInter (coordinateOpen φ) α) at c
   intro a b d f g
   let α : Fin 5 → Vertex := ![a,b,d,f,g]
   have hz := congrArg (fun v : moduleCochains φ (twist φ k) 4 =>
     tupleRead φ h k α (v α)) hc
+  change tupleRead φ h k α (moduleDiff φ (twist φ k) 3 c α) = tupleRead φ h k α 0 at hz
   rw [tupleRead_differential, map_zero, Fin.sum_univ_succ, Fin.sum_univ_four] at hz
   have reduce (j : Fin 5) (r s t u : Vertex) (e : α ∘ j.succAbove = ![r,s,t,u]) :
       tupleRead φ h k (α ∘ j.succAbove) (c (α ∘ j.succAbove)) =
@@ -223,8 +232,12 @@ theorem coordinates3_closed (c : moduleCochains φ (twist φ k) 3)
 
 theorem coordinates3_differential (c : moduleCochains φ (twist φ k) 2) :
     coordinates3 φ h k (moduleDiff φ (twist φ k) 2 c) = d2 (coordinates2 φ h k c) := by
+  change (α : Fin 3 → Fin 4) → Γ(twist φ k,opensInter (coordinateOpen φ) α) at c
   funext a b d f
   apply Subtype.ext
+  change tupleRead φ h k ![a,b,d,f] (moduleDiff φ (twist φ k) 2 c ![a,b,d,f]) =
+    tupleRead φ h k ![b,d,f] (c ![b,d,f]) - tupleRead φ h k ![a,d,f] (c ![a,d,f]) +
+      tupleRead φ h k ![a,b,f] (c ![a,b,f]) - tupleRead φ h k ![a,b,d] (c ![a,b,d])
   let α : Fin 4 → Vertex := ![a,b,d,f]
   have hz := tupleRead_differential φ h k 2 c α
   rw [Fin.sum_univ_four] at hz
@@ -241,6 +254,7 @@ theorem coordinates3_differential (c : moduleCochains φ (twist φ k) 2) :
 
 theorem coordinates3_injective : Function.Injective (coordinates3 φ h k) := by
   intro c d he
+  change (α : Fin 4 → Fin 4) → Γ(twist φ k,opensInter (coordinateOpen φ) α) at c d
   funext α
   apply (tupleCoordinates φ h k α).injective
   apply Subtype.ext
@@ -262,6 +276,7 @@ theorem coordinates2_liftTwo (b : C2 K k) : coordinates2 φ h k (liftTwo φ h k 
   apply Subtype.ext
   change tupleRead φ h k ![a,d,f] ((tupleCoordinates φ h k ![a,d,f]).symm _) = _
   rw [← tupleCoordinates_val, AddEquiv.apply_symm_apply]
+  rfl
 
 def topEvaluation (c : moduleCochains φ (twist φ k) 3) : Γ(twist φ k,torus φ) :=
   moduleRes (twist φ k) (torus_le_tuple φ ![0,1,2,3]) (c ![0,1,2,3])
@@ -318,9 +333,12 @@ theorem topEvaluation_smul (a : K) (c : moduleCochains φ (twist φ k) 3) :
       CycleQ2SmoothRelativeFrames.sectionCoefficients (toBase φ) (torus φ) a := by
     exact congrArg (fun f : K →+* Γ(threefold φ,torus φ) => f a)
       (CycleQ2NativeStructureTraceLinear.commonCoefficient_eq_structural φ)
-  rw [hc]
-  exact (moduleRestriction φ (twist φ k) (torus_le_tuple φ ![0,1,2,3])).map_smul
+  have hs := (moduleRestriction φ (twist φ k) (torus_le_tuple φ ![0,1,2,3])).map_smul
     a (c ![0,1,2,3])
+  change topEvaluation φ k (a • c) =
+    CycleQ2SmoothRelativeFrames.sectionCoefficients (toBase φ) (torus φ) a • topEvaluation φ k c at hs
+  rw [hc]
+  exact hs
 
 /-- Evaluation into the original native quotient, with the actual
 structural K-action preserved rather than transported arbitrarily. -/
@@ -328,12 +346,11 @@ def cocyclesToNative :
     (moduleComplex φ (twist φ k)).cycles 3 →ₗ[K] NativeTopLinearQuotient φ h k where
   toFun c := (nativeBoundarySubmodule φ h k).mkQ (topEvaluation φ k c.val)
   map_add' c d := by
-    change (nativeBoundarySubmodule φ h k).mkQ (topEvaluation φ k (c.val + d.val)) = _
-    rw [topEvaluation_add, map_add]
+    exact (congrArg (nativeBoundarySubmodule φ h k).mkQ
+      (topEvaluation_add φ k c.val d.val)).trans ((nativeBoundarySubmodule φ h k).mkQ.map_add _ _)
   map_smul' a c := by
-    change (nativeBoundarySubmodule φ h k).mkQ (topEvaluation φ k (a • c.val)) = _
-    rw [topEvaluation_smul]
-    exact (nativeBoundarySubmodule φ h k).mkQ.map_smul a _
+    exact (congrArg (nativeBoundarySubmodule φ h k).mkQ
+      (topEvaluation_smul φ k a c.val)).trans ((nativeBoundarySubmodule φ h k).mkQ.map_smul a _)
 
 theorem cocyclesToNative_boundary
     (c : (moduleComplex φ (twist φ k)).cycles 3)
@@ -380,11 +397,12 @@ theorem topCohomology_injective : Function.Injective (topCohomology φ h k) := b
   apply topCohomology_eq_zero φ h k (x - y)
   rw [map_sub, he, sub_self]
 
+include h in
 /-- A finite all-negative coordinate space now bounds the actual ordered
 negative-twist H³. This is not yet the character-one Jacobian bound. -/
 theorem negative_hThree_finite (n : ℕ) :
     Module.Finite K ((moduleComplex φ (twist φ (-(n : ℤ)))).H 3) := by
-  letI := nativeTopLinearQuotient_finite φ h n
+  let _ := nativeTopLinearQuotient_finite φ h n
   exact Module.Finite.of_injective (topCohomology φ h (-(n : ℤ)))
     (topCohomology_injective φ h (-(n : ℤ)))
 

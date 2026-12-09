@@ -1,10 +1,10 @@
+import Proposal.GenericHomogeneousIdealArithmetic
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Proposal.ImplicitPolynomialTrace
 import Proposal.SegreGenericLifting
 
 /-! # Pointed generic lifts of the compatible incidence equations -/
 
-set_option Elab.async false
 
 /- Component: continuation_3/PointedEtaleGeneric.lean -/
 section
@@ -19,8 +19,6 @@ choose an unrelated component of the generic fiber.
 -/
 
 noncomputable section
-set_option maxHeartbeats 400000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2PointedEtaleGeneric
 
@@ -112,51 +110,8 @@ seed right inverse. The resulting determinant evaluates to one at the seed.
 No evaluated choice of a maximal minor is required. -/
 
 noncomputable section
-set_option maxHeartbeats 500000
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
-namespace CycleQ2PolynomialSurjectivityOpen
-open Matrix
 
-variable {R K : Type*} [CommRing R] [CommRing K]
-  {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n]
-
-/-- A surjective seed matrix remains surjective after any coefficient map
-on which the chosen determinant is a unit. This holds over arbitrary
-commutative target rings, including actual coordinate localizations. -/
-theorem exists_surjectivity_open (f : R →+* K) (c : K →+* R)
-    (hfc : ∀ x, f (c x) = x) (A : Matrix m n R)
-    (hA : Function.Surjective (A.map f).mulVec) :
-    ∃ (B : Matrix n m R) (s : R),
-      s = (A * B).det ∧ f s = 1 ∧
-      ∀ (S : Type*) [CommRing S] (g : R →+* S), IsUnit (g s) →
-        Function.Surjective (A.map g).mulVec := by
-  classical
-  obtain ⟨B, hB⟩ := mulVec_surjective_iff_exists_right_inverse.mp hA
-  let B₀ : Matrix n m R := B.map c
-  have hmap : B₀.map f = B := by
-    ext i j
-    exact hfc (B i j)
-  have hproduct : f.mapMatrix (A * B₀) = 1 := by
-    change (A * B₀).map f = 1
-    rw [Matrix.map_mul, hmap]
-    exact hB
-  refine ⟨B₀, (A * B₀).det, rfl, ?_, ?_⟩
-  · rw [f.map_det, hproduct, Matrix.det_one]
-  · intro S _ g hs
-    have hdet : IsUnit (g.mapMatrix (A * B₀)).det := by
-      rwa [← g.map_det]
-    have hu : IsUnit (g.mapMatrix (A * B₀)) :=
-      (Matrix.isUnit_iff_isUnit_det _).mpr hdet
-    have hsurj := mulVec_surjective_iff_isUnit.mpr hu
-    intro y
-    obtain ⟨x, hx⟩ := hsurj y
-    refine ⟨B₀.map g *ᵥ x, ?_⟩
-    rw [mulVec_mulVec]
-    simpa only [RingHom.mapMatrix_apply, Matrix.map_mul] using hx
-
-end CycleQ2PolynomialSurjectivityOpen
 
 #print axioms CycleQ2PolynomialSurjectivityOpen.exists_surjectivity_open
 end
@@ -175,8 +130,6 @@ coefficient map may have positive-characteristic image.
 -/
 
 noncomputable section
-set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1000000
 
 namespace CycleQ2SegreGenericLifting
 
@@ -252,8 +205,6 @@ lifting.  This file proves the reconstruction and transformed identities;
 it does not assume an independent minor or a generic solution. -/
 
 noncomputable section
-set_option maxHeartbeats 600000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2CompatibleEquationCoordinates
 open Matrix MvPolynomial CycleQ2PolynomialAffineSlice
@@ -355,8 +306,6 @@ seed.  No map from the entire generic field to the special field is asserted.
 -/
 
 noncomputable section
-set_option maxHeartbeats 400000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2PointedSquareGeneric
 
@@ -436,8 +385,6 @@ coordinates are those of the same Jacobian-localized open-square system
 used by the original lifting construction. -/
 
 noncomputable section
-set_option maxHeartbeats 500000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2PointedOpenLifting
 
@@ -493,8 +440,6 @@ open after an affine parameter slice.  Both seed determinants are exactly
 one whenever the compatible linear splitting has identity seed blocks. -/
 
 noncomputable section
-set_option maxHeartbeats 600000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SlicedCompatibleSystem
 open MvPolynomial Matrix CycleQ2PolynomialAffineSlice CycleQ2CompatibleEquationCoordinates
@@ -617,8 +562,6 @@ system.  The two nonsingular blocks used in lifting are proved to be the
 identity, rather than supplied as additional minor hypotheses. -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2CompatibleAffineGenericLifting
 open MvPolynomial Matrix HoldoutConstruction
@@ -706,8 +649,6 @@ an implication for the original parameter polynomials, obtained from the
 proved containment of prime ideals in the Jacobian-localized algebra. -/
 
 noncomputable section
-set_option maxHeartbeats 600000
-set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2PointedCompatibleAffineLifting
 open MvPolynomial Matrix HoldoutConstruction

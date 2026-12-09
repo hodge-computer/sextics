@@ -1,4 +1,5 @@
 import Proposal.NativeTwistCoordinatesLinear
+import Proposal.GenericTwistTorusChart
 import Proposal.GeometricHodgeTwistMultiplication
 import Proposal.GeometricWeightedChartSectionAlgebra
 
@@ -26,7 +27,7 @@ open CycleQ2SeedSectionSheafLocal (moduleRes moduleRes_app)
 open CycleQ2HodgeTwistLinear
 open CycleQ2NativeTwistCoordinatesLinear
 
-private def boundaryLe {X : Scheme} (U : Vertex → X.Opens) (i : Vertex) :
+private theorem boundaryLe {X : Scheme} (U : Vertex → X.Opens) (i : Vertex) :
     Finset.univ.inf U ≤ (Finset.univ.erase i).inf U :=
   Finset.le_inf (fun j _ => Finset.inf_le (Finset.mem_univ j))
 
@@ -82,14 +83,15 @@ genuine twist sheaf morphism. -/
 def polynomialMultiplyLinear {n : ℕ} (p : cone φ) (hp : p ∈ grade φ n) :
     Γ(twist φ (-(n : ℤ)), torus φ) →ₗ[R] Γ(twist φ 0, torus φ) where
   toFun := (multiply φ p hp (-(n : ℤ)) 0 (by omega)).app (torus φ)
-  map_add' := ((multiply φ p hp (-(n : ℤ)) 0 (by omega)).app (torus φ)).map_add
+  map_add' := ((multiply φ p hp (-(n : ℤ)) 0 (by omega)).app (torus φ)).hom.map_add
   map_smul' := by
     intro a s
     change (multiply φ p hp (-(n : ℤ)) 0 (by omega)).app (torus φ)
         (commonCoefficient φ a • s) =
       commonCoefficient φ a •
         (multiply φ p hp (-(n : ℤ)) 0 (by omega)).app (torus φ) s
-    exact ((multiply φ p hp (-(n : ℤ)) 0 (by omega)).app (torus φ)).map_smul _ _
+    exact Scheme.Modules.Hom.app_smul
+      (multiply φ p hp (-(n : ℤ)) 0 (by omega)) _ _
 
 def pairedNativeSection {n : ℕ} (p : cone φ) (hp : p ∈ grade φ n) :
     Γ(twist φ (-(n : ℤ)), torus φ) →ₗ[R] R :=
@@ -143,7 +145,7 @@ theorem pairedNativeSection_polynomial_frame {n : ℕ}
     pairedNativeSection φ h (CycleQ2GeometricHodgeThreefold.quotient φ p)
         (CycleQ2GeometricHodgeThreefold.quotient_mem_grade φ p hp) s =
       CycleQ2HodgeTwistTorusChart.structureTopSectionTrace φ h
-        (CycleQ2WeightedChartTransition.evaluateAlg φ 0 (torus φ)
+        (CycleQ2WeightedChartTransition.evaluate φ 0 (torus φ)
             (CycleQ2HodgeTwistAnchor.torus_le φ 0) p *
           CycleQ2HodgeThreefoldTwist.chartFrame φ (-(n : ℤ)) 0 (torus φ)
             (CycleQ2HodgeTwistAnchor.torus_le φ 0) s) := by
@@ -176,7 +178,13 @@ def homogeneousPairing (n : ℕ) :
     obtain ⟨s, rfl⟩ := (nativeBoundarySubmodule φ h (-(n : ℤ))).mkQ_surjective c
     change pairedNativeSection φ h _ _ s =
       pairedNativeSection φ h _ _ s + pairedNativeSection φ h _ _ s
-    simp only [pairedNativeSection_polynomial_frame, Submodule.coe_add, map_add, add_mul]
+    rw [pairedNativeSection_polynomial_frame φ h (p + q).val (p + q).property s,
+      pairedNativeSection_polynomial_frame φ h p.val p.property s,
+      pairedNativeSection_polynomial_frame φ h q.val q.property s]
+    change CycleQ2HodgeTwistTorusChart.structureTopSectionTrace φ h
+        (CycleQ2WeightedChartTransition.evaluate φ 0 (torus φ)
+          (CycleQ2HodgeTwistAnchor.torus_le φ 0) (p.val + q.val) * _) = _
+    rw [map_add, add_mul, map_add]
   map_smul' a p := by
     apply LinearMap.ext
     intro c
@@ -184,11 +192,11 @@ def homogeneousPairing (n : ℕ) :
     change pairedNativeSection φ h _ _ s = a * pairedNativeSection φ h _ _ s
     rw [pairedNativeSection_polynomial_frame, pairedNativeSection_polynomial_frame]
     change CycleQ2HodgeTwistTorusChart.structureTopSectionTrace φ h
-        (CycleQ2WeightedChartTransition.evaluateAlg φ 0 (torus φ)
+        (CycleQ2WeightedChartTransition.evaluate φ 0 (torus φ)
             (CycleQ2HodgeTwistAnchor.torus_le φ 0) (a • p.val) *
           CycleQ2HodgeThreefoldTwist.chartFrame φ (-(n : ℤ)) 0 (torus φ)
             (CycleQ2HodgeTwistAnchor.torus_le φ 0) s) = _
-    rw [Algebra.smul_def, map_mul, CycleQ2WeightedChartTransition.evaluate_C, mul_assoc,
+    rw [MvPolynomial.smul_eq_C_mul, map_mul, CycleQ2WeightedChartTransition.evaluate_C, mul_assoc,
       CycleQ2HodgeTwistTorusChart.structureTopSectionTrace_mul_constant]
 
 /-- The class-to-functional map uses the original homogeneous polynomial

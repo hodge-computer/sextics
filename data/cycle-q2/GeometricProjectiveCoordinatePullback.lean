@@ -12,9 +12,6 @@ prime to compute its character on every pair of compatible subopens.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 300000
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 namespace CycleQ2OrbitProjectiveChart
 open CategoryTheory AlgebraicGeometry Opposite HomogeneousLocalization HomogeneousIdeal Graded
@@ -42,12 +39,16 @@ theorem normalized_eigen (s : A) (hs : s ∈ 𝒜 1) {n : ℕ} (p : A) (hp : p �
       normalized s hs (b * p) hbp W hW := by
   apply Subtype.ext
   funext x
+  change {p : ProjectiveSpectrum 𝒜 // p ∈ W} at x
   apply HomogeneousLocalization.val_injective
   let t : x.1.1.toIdeal.primeCompl := ⟨s, hW x.2⟩
   change (localRingHom f _ x.1.1.toIdeal rfl _).val = Localization.mk (b*p) (t^n)
-  rw [val_localRingHom]
+  refine (val_localRingHom (f := f) (I := Ideal.comap f x.1.1.toIdeal)
+    (J := x.1.1.toIdeal) (hIJ := rfl) _).trans ?_
   change Localization.localRingHom _ _ _ _ (Localization.mk p _) = _
-  rw [Localization.localRingHom_mk, Localization.mk_eq_mk_iff, Localization.r_iff_exists]
+  refine (Localization.localRingHom_mk _ _ _ _ p _).trans ?_
+  apply Localization.mk_eq_mk_iff.mpr
+  apply Localization.r_iff_exists.mpr
   refine ⟨1, ?_⟩
   change (1 : A) * (s^n * (f p)) = 1 * (f (s^n) * (b*p))
   rw [map_pow, hfs, hfp, ← hb, mul_pow]
@@ -175,7 +176,7 @@ private theorem pderiv_action (j : Fin 5) (p : MvPolynomial (Fin 5) R) :
       ring
 
 include hz in
-private theorem action_partial (j : Fin 5) :
+theorem action_partial (j : Fin 5) :
     polynomialAction z (pderiv j (equation φ)) = C (coordinateScale z j ^ 2) * pderiv j (equation φ) := by
   have hd := pderiv_action z j (equation φ)
   rw [equation_fixed φ z hz] at hd

@@ -1,4 +1,4 @@
-import Proposal.NativeStructureTraceAction
+import Proposal.NativeCoordinateFaceAction
 import Proposal.GeometricHodgeTwistMultiplication
 
 /-!
@@ -43,6 +43,9 @@ variable {K : Type} [Field K] (φ : CoeffRing →+* K) (z : K) (hz : z ^ 3 = 1)
 
 abbrev Face (S : Finset (Fin 4)) := S.inf (coordinateOpen φ)
 
+private theorem coordinate_weight (j : Fin 4) : geometricWeight j.castSucc = 1 := by
+  fin_cases j <;> rfl
+
 private abbrev coefficient (S : Finset (Fin 4)) : K →+* Γ(threefold φ,Face φ S) :=
   (secToΓ (toBase φ) (Face φ S)).toRingHom.comp
     (secStrHom (toBase φ) (Face φ S))
@@ -65,7 +68,7 @@ private theorem evaluated_ratio (S : Finset (Fin 4)) (i j : Fin 4)
       (unit φ S i j hi hj : Γ(threefold φ,Face φ S)) := by
   have hp : (X j.castSucc : MvPolynomial (Fin 5) K).IsWeightedHomogeneous
       geometricWeight 1 := by
-    simpa only [CycleQ2SeedFermatProj.geometricWeight_castSucc] using
+    simpa only [coordinate_weight] using
       isWeightedHomogeneous_X K geometricWeight j.castSucc
   change CycleQ2WeightedChartTransition.evaluate φ i (Face φ S)
     (Finset.inf_le hi) (X j.castSucc) = _
@@ -85,7 +88,7 @@ theorem transition_pullback (S : Finset (Fin 4)) (i j : Fin 4)
     algebraMap K (Sec (toBase φ) (Face φ S))
         (coordinateScale z j.castSucc * coordinateScale z i.castSucc ^ 2) *
       evaluateAlg φ i (Face φ S) (Finset.inf_le hi) (X j.castSucc)
-  simpa only [CycleQ2SeedFermatProj.geometricWeight_castSucc, pow_one] using
+  simpa only [coordinate_weight, pow_one] using
     normalized_coordinate_pullback φ z hz i j.castSucc (Face φ S) (Face φ S)
       (Finset.inf_le hi) (Finset.inf_le hi) (preimage_face φ z hz S).ge
 
@@ -110,9 +113,9 @@ theorem transition_six_fixed (S : Finset (Fin 4)) (i j : Fin 4)
     (hi : i ∈ S) (hj : j ∈ S) :
     Units.map (facePull φ z hz S).toMonoidHom (unit φ S i j hi hj ^ (6 : ℤ)) =
       unit φ S i j hi hj ^ (6 : ℤ) := by
-  have h := congrArg (fun u : Γ(threefold φ,Face φ S)ˣ => u ^ (2 : ℕ))
-    (transition_cube_fixed φ z hz S i j hi hj)
-  simpa only [← map_pow, ← pow_mul, zpow_natCast] using h
+  change Units.map (facePull φ z hz S).toMonoidHom (unit φ S i j hi hj ^ (6 : ℕ)) =
+    unit φ S i j hi hj ^ (6 : ℕ)
+  rw [show (6 : ℕ) = 3 * 2 by decide, pow_mul, map_pow, transition_cube_fixed]
 
 /-- The inverse-sixth transition power is fixed by the same original pullback. -/
 theorem transition_neg_six_fixed (S : Finset (Fin 4)) (i j : Fin 4)
@@ -274,7 +277,18 @@ theorem positivePull_homogeneous_eigen
     (Face φ S) (Face φ S) (Finset.inf_le hi) (Finset.inf_le hi)
     (preimage_face φ z hz S).ge
   apply (frame φ 6 S i hi).injective
-  rw [positivePull_frame, map_smul, homogeneousSection_coordinate]
+  rw [positivePull_frame, map_smul]
+  change facePull φ z hz S
+      (chartFrame φ 6 i (Face φ S) (Finset.inf_le hi)
+        (homogeneousSection φ (quotient φ p) (quotient_mem_grade φ p hp) (Face φ S))) =
+    coefficient φ S c * chartFrame φ 6 i (Face φ S) (Finset.inf_le hi)
+      (homogeneousSection φ (quotient φ p) (quotient_mem_grade φ p hp) (Face φ S))
+  have heval : chartFrame φ 6 i (Face φ S) (Finset.inf_le hi)
+      (homogeneousSection φ (quotient φ p) (quotient_mem_grade φ p hp) (Face φ S)) =
+    CycleQ2HodgeTwistRatios.normalized φ i (quotient φ p)
+      (quotient_mem_grade φ p hp) (Face φ S) (Finset.inf_le hi) :=
+    homogeneousSection_coordinate φ (quotient φ p) (quotient_mem_grade φ p hp) i (Face φ S) (Finset.inf_le hi)
+  rw [heval]
   change facePull φ z hz S
       (CycleQ2HodgeTwistRatios.normalized φ i (quotient φ p)
         (quotient_mem_grade φ p hp) (Face φ S) (Finset.inf_le hi)) =
@@ -391,8 +405,12 @@ theorem twistPull_independent (n : ℤ) (S : Finset (Fin 4)) (i j : Fin 4)
   rw [chartFrame_transition φ n i j (Face φ S) (Finset.inf_le hi) (Finset.inf_le hj) s,
     chartFrame_transition φ n i j (Face φ S) (Finset.inf_le hi) (Finset.inf_le hj),
     twistPull_frame_units, map_mul, ← mul_assoc]
-  change _ * _ = _ * (_ * _)
-  rw [hp, mul_assoc]
+  change ((sectionUnit φ z hz S i ^ n : Γ(threefold φ,Face φ S)ˣ) : Γ(threefold φ,Face φ S)) *
+      facePull φ z hz S ((unit φ S i j hi hj ^ n : Γ(threefold φ,Face φ S)ˣ) : Γ(threefold φ,Face φ S)) =
+    ((unit φ S i j hi hj ^ n : Γ(threefold φ,Face φ S)ˣ) : Γ(threefold φ,Face φ S)) *
+      ((sectionUnit φ z hz S j ^ n : Γ(threefold φ,Face φ S)ˣ) : Γ(threefold φ,Face φ S)) at hp
+  exact (congrArg (fun r : Γ(threefold φ,Face φ S) =>
+    r * facePull φ z hz S (frame φ n S j hj s)) hp).trans (mul_assoc _ _ _)
 
 /-- Semilinearity is for the original automorphism on the section ring. -/
 theorem twistPull_smul (n : ℤ) (S : Finset (Fin 4)) (i : Fin 4) (hi : i ∈ S)
@@ -416,10 +434,12 @@ private theorem twistPull_restrict_same (n : ℤ) (S T : Finset (Fin 4))
     moduleRes (twist φ n) (face_le φ hST) (twistPull φ z hz n S i hi s) =
       twistPull φ z hz n T i (hST hi) (moduleRes (twist φ n) (face_le φ hST) s) := by
   apply (frame φ n T i (hST hi)).injective
-  rw [frame_restrict, twistPull_frame, twistPull_frame, frame_restrict, map_mul,
-    coefficient_restrict]
-  congr 1
-  exact (facePull_restrict φ z hz S T (face_le φ hST) _).symm
+  rw [frame_restrict φ n S T i hi hST,
+    twistPull_frame φ z hz n S i hi, twistPull_frame φ z hz n T i (hST hi),
+    frame_restrict φ n S T i hi hST, map_mul, coefficient_restrict φ hST]
+  exact congrArg (fun r : Γ(threefold φ,Face φ T) =>
+    coefficient φ T ((coordinateUnit z hz i ^ n : Kˣ) : K) * r)
+    (facePull_restrict φ z hz S T (face_le φ hST) (frame φ n S i hi s)).symm
 
 /-- The actual module restrictions commute with the action, even when
 the two coordinate faces are written with different anchors. -/
@@ -496,8 +516,59 @@ theorem twistPull_homogeneous_eigen (n : ℕ)
     coefficient φ S c *
       CycleQ2HodgeTwistRatios.normalized φ i (quotient φ p)
         (quotient_mem_grade φ p hp) (Face φ S) (Finset.inf_le hi)
-  rw [← evaluate_eq_normalized φ i (Face φ S) (Finset.inf_le hi) p hp, he,
+  have he' : facePull φ z hz S
+      (CycleQ2WeightedChartTransition.evaluate φ i (Face φ S) (Finset.inf_le hi) p) =
+    coefficient φ S d *
+      CycleQ2WeightedChartTransition.evaluate φ i (Face φ S) (Finset.inf_le hi) p := he
+  rw [← evaluate_eq_normalized φ i (Face φ S) (Finset.inf_le hi) p hp, he',
     ← mul_assoc, ← map_mul, hscale]
+
+/-- The original multiplication of twist sections commutes with the actual
+projective pullback, with the original integer degrees and anchor scales. -/
+theorem twistPull_product (n k m : ℤ) (hm : n + k = m)
+    (S : Finset (Fin 4)) (i : Fin 4) (hi : i ∈ S)
+    (s : Γ(twist φ n,Face φ S)) (t : Γ(twist φ k,Face φ S)) :
+    twistPull φ z hz m S i hi (product φ n k m hm (Face φ S) s t) =
+      product φ n k m hm (Face φ S)
+        (twistPull φ z hz n S i hi s) (twistPull φ z hz k S i hi t) := by
+  apply (frame φ m S i hi).injective
+  rw [twistPull_frame_units, product_frame, product_frame,
+    twistPull_frame_units, twistPull_frame_units, map_mul]
+  have he : ((sectionUnit φ z hz S i ^ m : Γ(threefold φ,Face φ S)ˣ) :
+      Γ(threefold φ,Face φ S)) =
+    ((sectionUnit φ z hz S i ^ n : Γ(threefold φ,Face φ S)ˣ) :
+      Γ(threefold φ,Face φ S)) *
+      ((sectionUnit φ z hz S i ^ k : Γ(threefold φ,Face φ S)ˣ) :
+        Γ(threefold φ,Face φ S)) := by rw [← hm, zpow_add, Units.val_mul]
+  rw [he]
+  ring
+
+/-- Multiplication by an original homogeneous eigenpolynomial intertwines
+the actual twist actions with precisely that polynomial's character. -/
+theorem twistPull_multiply_eigen (n : ℕ)
+    (p : MvPolynomial (Fin 5) K) (hp : p.IsWeightedHomogeneous geometricWeight n)
+    (c : K) (hc : CycleQ2SeedCyclicAction.polynomialAction z p = C c * p)
+    (k m : ℤ) (hm : (n : ℤ) + k = m)
+    (S : Finset (Fin 4)) (i : Fin 4) (hi : i ∈ S)
+    (s : Γ(twist φ k,Face φ S)) :
+    twistPull φ z hz m S i hi
+        ((CycleQ2HodgeThreefoldTwist.multiply φ (quotient φ p)
+          (quotient_mem_grade φ p hp) k m hm).app (Face φ S) s) =
+      coefficient φ S c •
+        (CycleQ2HodgeThreefoldTwist.multiply φ (quotient φ p)
+          (quotient_mem_grade φ p hp) k m hm).app (Face φ S)
+            (twistPull φ z hz k S i hi s) := by
+  change twistPull φ z hz m S i hi
+      (product φ n k m hm (Face φ S)
+        (homogeneousSection φ (quotient φ p) (quotient_mem_grade φ p hp) (Face φ S)) s) = _
+  rw [twistPull_product, twistPull_homogeneous_eigen φ z hz n p hp c hc]
+  apply (frame φ m S i hi).injective
+  change chartFrame φ m i (Face φ S) (Finset.inf_le hi)
+      (product φ n k m hm (Face φ S) _ _) =
+    chartFrame φ m i (Face φ S) (Finset.inf_le hi)
+      (coefficient φ S c • product φ n k m hm (Face φ S) _ _)
+  rw [product_frame, map_smul, map_smul, product_frame]
+  exact mul_assoc _ _ _
 
 end CycleQ2NativeSixTwistAction
 end
@@ -514,3 +585,5 @@ end
 #print axioms CycleQ2NativeSixTwistAction.twistPull_six
 #print axioms CycleQ2NativeSixTwistAction.twistPull_neg_six
 #print axioms CycleQ2NativeSixTwistAction.twistPull_homogeneous_eigen
+#print axioms CycleQ2NativeSixTwistAction.twistPull_product
+#print axioms CycleQ2NativeSixTwistAction.twistPull_multiply_eigen

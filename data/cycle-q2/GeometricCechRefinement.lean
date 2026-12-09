@@ -1,10 +1,9 @@
+import Proposal.GenericAdditiveCechSections
 import Proposal.GeometricCartierDerivedClass
 import Proposal.GeometricCartierCoordinateDescent
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -170,8 +169,6 @@ end CycleQ2CechTwoRefinement
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -182,16 +179,6 @@ open CycleQ2InjectiveCech CycleQ2GeometricSheafLocalIso
 
 variable {X : TopCat.{0}} {ι : Type}
 variable (F : AbSheaf X) [Injective F] (U : ι → Opens X)
-
-/-- Ordered pair sections of the actual sheaf. -/
-abbrev One := ∀ i j, Sections F (U i ⊓ U j)
-
-/-- The additive one-cocycle identity, with every value restricted by the
-actual sheaf maps to the same common open. -/
-def IsOneCocycle (c : One F U) : Prop :=
-  ∀ i j k (W : Opens X) (hi : W ≤ U i) (hj : W ≤ U j) (hk : W ≤ U k),
-    res F (le_inf hi hk) (c i k) =
-      res F (le_inf hi hj) (c i j) + res F (le_inf hj hk) (c j k)
 
 variable {F U}
 
@@ -286,37 +273,6 @@ open CycleQ2InjectiveCech CycleQ2GeometricSheafLocalIso
 
 variable {X : TopCat.{0}} {ι : Type}
 variable (F : AbSheaf X) (U : ι → Opens X)
-
-abbrev Two := ∀ i j k, Sections F ((U i ⊓ U j) ⊓ U k)
-
-def edgeValue (b : One F U) (i j : ι) (W : Opens X)
-    (hi : W ≤ U i) (hj : W ≤ U j) : Sections F W :=
-  res F (le_inf hi hj) (b i j)
-
-def faceValue (c : Two F U) (i j k : ι) (W : Opens X)
-    (hi : W ≤ U i) (hj : W ≤ U j) (hk : W ≤ U k) : Sections F W :=
-  res F (le_inf (le_inf hi hj) hk) (c i j k)
-
-def boundaryValue (b : One F U) (i j k : ι) (W : Opens X)
-    (hi : W ≤ U i) (hj : W ≤ U j) (hk : W ≤ U k) : Sections F W :=
-  edgeValue F U b j k W hj hk - edgeValue F U b i k W hi hk +
-    edgeValue F U b i j W hi hj
-
-/-- Alternation and the zero values on repeated vertices are explicit identities
-of actual restricted sections, as in the normalized Cech complex. -/
-structure NormalizedTwo (c : Two F U) : Prop where
-  repeat12 : ∀ i k W hi hk, faceValue F U c i i k W hi hi hk = 0
-  repeat23 : ∀ i j W hi hj, faceValue F U c i j j W hi hj hj = 0
-  swap12 : ∀ i j k W hi hj hk,
-    faceValue F U c i j k W hi hj hk = -faceValue F U c j i k W hj hi hk
-  swap23 : ∀ i j k W hi hj hk,
-    faceValue F U c i j k W hi hj hk = -faceValue F U c i k j W hi hk hj
-
-def IsTwoCocycle (c : Two F U) : Prop :=
-  ∀ i j k l (W : Opens X) (hi : W ≤ U i) (hj : W ≤ U j)
-      (hk : W ≤ U k) (hl : W ≤ U l),
-    faceValue F U c j k l W hj hk hl - faceValue F U c i k l W hi hk hl +
-      faceValue F U c i j l W hi hj hl - faceValue F U c i j k W hi hj hk = 0
 
 variable {F U}
 
@@ -494,8 +450,6 @@ open CycleQ2CechTwoToDerived (presentation presentation_shortExact presentation_
 variable {X : TopCat.{0}} {ι : Type}
 local instance sheafHasExt : HasExt.{1} (AbSheaf X) := HasExt.standard _
 variable {F G H : AbSheaf X} (U : ι → Opens X)
-
-abbrev Zero (F : AbSheaf X) (U : ι → Opens X) := ∀ i, Sections F (U i)
 
 def mapZero (f : F ⟶ G) (q : Zero F U) : Zero G U := fun i => app f (U i) (q i)
 
@@ -1193,7 +1147,6 @@ theorem edgeAt_d0 (q : CycleQ2CechTwoToDerived.Zero F U)
   all_goals simp only [CycleQ2CechTwoToDerived.d0, map_sub, res_comp, sub_self]
   all_goals first | rfl | exact neg_sub (α := Sections F W) _ _
 
-set_option maxHeartbeats 600000 in
 theorem boundaryValue_extendOne (b : CycleQ2CechTwoToDerived.One F U)
     (i j k : Fin 4) (W : Opens X) (hi : W ≤ U i) (hj : W ≤ U j) (hk : W ≤ U k) :
     boundaryValue F U (extendOne U b) i j k W hi hj hk =
@@ -1206,7 +1159,6 @@ theorem boundaryValue_extendOne (b : CycleQ2CechTwoToDerived.One F U)
     neg_add_cancel, add_neg_cancel]
   all_goals abel
 
-set_option maxHeartbeats 600000 in
 theorem extendTwo_normalized (c : CycleQ2CechTwoToDerived.Two F U) :
     NormalizedTwo F U (extendTwo U c) where
   repeat12 i k W hi hk := by
@@ -1330,8 +1282,6 @@ end CycleQ2LiteralCechRefinement
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 
 namespace CycleQ2CechStaircaseSign
@@ -1507,7 +1457,6 @@ theorem evalOne_d0 (D : RestrictionSystem R V) (s : Finset (Fin 4))
     simp only [evalOne, fourCases_zero, fourCases_one, fourCases_two, fourCases_three, evalZero, d0, LinearMap.coe_mk, AddHom.coe_mk,
       map_sub, RestrictionSystem.res_res] <;> abel
 
-set_option maxHeartbeats 600000 in
 theorem evalTwo_d1 (D : RestrictionSystem R V) (s : Finset (Fin 4))
     (i j k : Fin 4) (hi : i ∈ s) (hj : j ∈ s) (hk : k ∈ s) (q : OneCochain V) :
     evalTwo D s i j k hi hj hk (d1 D q) =

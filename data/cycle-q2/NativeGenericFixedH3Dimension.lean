@@ -1,6 +1,7 @@
 import Proposal.NativeFixedDeRham
 import Proposal.SchemeIsoFixedDeRham
 import Proposal.GeometricGenericOrbitAction
+import Proposal.NativeGenericWeightedFixedH3
 
 /-!
 # Transport to the exact generic fixed space used in the submission
@@ -47,6 +48,8 @@ theorem action_intertwines :
   change genericHodgeIso.hom ≫ (genericHodgeIso.inv ≫ _ ≫ genericHodgeIso.hom) = _
   rw [Iso.hom_inv_id_assoc]
 
+section Conditional
+
 variable
   [Module.Finite K (FixedColumn 0 3)]
   [Module.Finite K (FixedColumn 1 2)]
@@ -73,8 +76,30 @@ theorem fixed_H_dR_three_le_sixty_six (coverT : Nonempty (FinAffineCover generic
     coverM coverT (model_over coeff primitive primitive_root.pow_eq_one) generator_over
     action_intertwines 3 66 hbound
 
+end Conditional
+
+/-- The exact original fixed kernel, with its geometric column bounds
+supplied by the native residue, conormal, and trace constructions. -/
+theorem required_fixed_space (coverT : Nonempty (FinAffineCover genericAmbient)) :
+    Module.Finite K (LinearMap.ker
+      (H_dR_pullback generator_over coverT coverT 3 - LinearMap.id)) ∧
+      finrank K (LinearMap.ker
+        (H_dR_pullback generator_over coverT coverT 3 - LinearMap.id)) ≤ 66 := by
+  let coverM : Nonempty (FinAffineCover (threefold coeff)) :=
+    ⟨CycleQ2NativeFixedDeRham.coordinateCover coeff vertex_unit⟩
+  obtain ⟨hfinite, hbound⟩ :=
+    CycleQ2NativeGenericWeightedFixedH3.finite_finrank_le coverM
+  letI : Module.Finite K (LinearMap.ker
+    (H_dR_pullback (model_over coeff primitive primitive_root.pow_eq_one)
+      coverM coverM 3 - LinearMap.id)) := hfinite
+  exact CycleQ2SchemeIsoFixedDeRham.finite_dimension_transfer
+    genericHodgeIso genericHodgeIso_over coverM coverT
+    (model_over coeff primitive primitive_root.pow_eq_one) generator_over
+    action_intertwines 3 66 hbound
+
 end CycleQ2NativeGenericFixedH3Dimension
 end
 
 #print axioms CycleQ2NativeGenericFixedH3Dimension.action_intertwines
 #print axioms CycleQ2NativeGenericFixedH3Dimension.fixed_H_dR_three_le_sixty_six
+#print axioms CycleQ2NativeGenericFixedH3Dimension.required_fixed_space

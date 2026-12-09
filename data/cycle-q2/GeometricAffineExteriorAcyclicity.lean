@@ -1,3 +1,4 @@
+import Proposal.GenericLocalizedHypersurfaceVolume
 import Proposal.GenericCanonicalVolumeOverlap
 import Proposal.GenericMonicGradientCertificate
 import Proposal.GenericNormalChartSectionMap
@@ -3002,51 +3003,7 @@ end
 #print axioms CycleQ2HodgeHypersurfaceVolume.gradient_smul_volume
 #print axioms CycleQ2HodgeHypersurfaceVolume.volume_bijective
 
-noncomputable section
-namespace CycleQ2HodgeHypersurfaceVolume
 
-open Module TensorProduct
-open CycleQ2HodgeEulerChartDerivations (Poly Hyp)
-open CycleQ2HodgeEulerContractionCharts (gradientEntry)
-open CycleQ2ExactFrameThreeDeRham (exteriorPullback)
-open CycleQ2ProjectiveExteriorBaseChange (raw)
-open scoped KaehlerDifferential TensorProduct
-
-variable {K S : Type} [CommRing K] [CommRing S] [Algebra K S]
-  (q : Poly K) (hg : Ideal.span (Set.range (gradientEntry q)) = ⊤)
-  [Algebra (Hyp q) S] [IsScalarTower K (Hyp q) S]
-  [Algebra.FormallyEtale (Hyp q) S]
-  [Module.Finite (Hyp q) Ω[Hyp q⁄K]] [Module.Projective (Hyp q) Ω[Hyp q⁄K]]
-
-private theorem cotangent_baseChange :
-    IsBaseChange S (KaehlerDifferential.map K K (Hyp q) S) :=
-  KaehlerDifferential.isBaseChange_of_formallyEtale K (Hyp q) S
-
-private theorem top_baseChange :
-    IsBaseChange S (raw (S := S) 3 (KaehlerDifferential.map K K (Hyp q) S)) :=
-  CycleQ2ProjectiveExteriorBaseChange.isBaseChange 3 (cotangent_baseChange (S := S) q)
-
-/-- On every formally étale scalar extension, in particular every
-actual chart localization, the same residue remains a basis. -/
-def localizedVolumeEquiv : S ≃ₗ[S] (⋀[S]^3 Ω[S⁄K]) :=
-  (TensorProduct.AlgebraTensorModule.rid (Hyp q) S S).symm.trans
-    (((volumeEquiv q hg).baseChange (Hyp q) S _ _).trans (top_baseChange (S := S) q).equiv)
-
-theorem localizedVolumeEquiv_apply (a : S) :
-    localizedVolumeEquiv (S := S) q hg a =
-      a • exteriorPullback (IsScalarTower.toAlgHom K (Hyp q) S) 3 (volume q hg) := by
-  have ha : (TensorProduct.AlgebraTensorModule.rid (Hyp q) S S).symm a = a ⊗ₜ[Hyp q] (1 : Hyp q) := by
-    apply (TensorProduct.AlgebraTensorModule.rid (Hyp q) S S).injective
-    rw [LinearEquiv.apply_symm_apply,TensorProduct.AlgebraTensorModule.rid_tmul,one_smul]
-  change (top_baseChange (S := S) q).equiv
-    (((volumeEquiv q hg).baseChange (Hyp q) S _ _)
-      ((TensorProduct.AlgebraTensorModule.rid (Hyp q) S S).symm a)) = _
-  rw [ha,LinearEquiv.baseChange_tmul,volumeEquiv_apply,one_smul,IsBaseChange.equiv_tmul] <;> rfl
-
-end CycleQ2HodgeHypersurfaceVolume
-end
-
-#print axioms CycleQ2HodgeHypersurfaceVolume.localizedVolumeEquiv_apply
 
 noncomputable section
 namespace CycleQ2IntrinsicOrdinaryExterior
@@ -3160,6 +3117,7 @@ variable {k A : Type} [Field k] [CommRing A] [Algebra k A]
   (e : U.toScheme ≅ Spec (CommRingCat.of A))
   (f : X ⟶ Spec (CommRingCat.of k))
   (h : e.inv ≫ U.ι ≫ f = p k A)
+
 
 theorem chartAlgHom_restrict {V W : Over U} (a : V ⟶ W) (z : A) :
     X.presheaf.map a.left.op (chartAlgHom e f h W z) = chartAlgHom e f h V z :=
@@ -3486,6 +3444,7 @@ open CycleQ2TorusCubicTrace (Cubic Coefficients root coefficients)
 open CycleQ2TorusLogDerivatives (localizedPartial localizedPartial_algebraMap)
 
 variable {R : Type} [CommRing R] (φ : CoeffRing →+* R)
+
 
 variable [Nontrivial R] (hm : φ vertexCoefficient = 1)
 
@@ -3868,6 +3827,7 @@ variable {k : Type} [Field k] [CharZero k]
   (φ : CoeffRing →+* k) (hm : φ vertexCoefficient = 1)
   (i : Fin 4) (S : Finset (Fin 4)) (hi : i ∈ S)
 
+
 theorem sectionEquiv_chart (a : Hyp (polynomial φ i)) :
     sectionEquiv φ (monicUnit φ hm) i S hi
       (chartSection (affineChart φ i) (Over.mk (homOfLE (Finset.inf_le hi))) a) =
@@ -4122,6 +4082,7 @@ open CycleQ2IntrinsicDeRhamSheaves (sheafForms differential)
 
 local instance : SmoothOfRelativeDimension 3 (toBase coeff) := explicit_projective_smooth
 
+
 def torusSectionTrace :
     (sheafForms (toBase coeff) 3 3).obj.obj (op (Finset.univ.inf (coordinateOpen coeff))) →+ K :=
   CycleQ2HodgeMonicFaceTrace.sectionTrace coeff genericCoeff_vertex 0 Finset.univ
@@ -4151,6 +4112,8 @@ end
 #print axioms CycleQ2HodgeCubicSectionComparison.structure_trace_cubic
 #print axioms CycleQ2GenericHodgeCanonicalTrace.torusSectionTrace_differential
 #print axioms CycleQ2GenericHodgeCanonicalTrace.normalizedSection_one_ne_zero
+
+
 
 noncomputable section
 namespace CycleQ2HodgeCanonicalChartVolumes

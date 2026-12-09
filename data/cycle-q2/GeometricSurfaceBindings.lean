@@ -1,4 +1,5 @@
-import Proposal.GenericInvariantPolynomial
+import Proposal.GenericHomogeneousIdealArithmetic
+import Proposal.GenericIncidenceParameterDefinitions
 import Proposal.GeometricSurfaceAdjunction
 import Proposal.GeometricSurfaceCoordinates
 import Proposal.GeometricNormalConnecting
@@ -24,33 +25,15 @@ set_option Elab.async false
 
 noncomputable section
 
-namespace CycleQ2IncidenceMonomials
 
-open MvPolynomial
 
-abbrev RawIndex (d xBound wBound : ℕ) :=
-  (Fin xBound × Fin wBound) × (Fin (d + 1) × Fin (d + 1))
 
-def Allowed (d xBound wBound : ℕ) (q : RawIndex d xBound wBound) : Prop :=
-  q.1.1.val + q.2.1.val + q.2.2.val + 2 * q.1.2.val ≤ d ∧
-    (2 * q.1.1.val + 2 * q.2.1.val + q.2.2.val) % 3 = 0
-
-instance (d xBound wBound : ℕ) (q : RawIndex d xBound wBound) :
-    Decidable (Allowed d xBound wBound q) := inferInstanceAs (Decidable (_ ∧ _))
-
-abbrev Index (d xBound wBound : ℕ) :=
-  {q : RawIndex d xBound wBound // Allowed d xBound wBound q}
-abbrev StandardIndex (d : ℕ) := Index d 3 3
-
-end CycleQ2IncidenceMonomials
 
 namespace CycleQ2IncidenceEquations
 
 open MvPolynomial CycleQ2IncidenceNormalForm
 variable {R : Type*} [CommRing R]
 
-abbrev Grade := ℕ × ZMod 3
-abbrev HG (p : Poly R) (d : Grade) := p.IsWeightedHomogeneous fullGrading d
 
 private lemma regrade {p : Poly R} {a b : Grade} (hp : HG p a) (h : a = b) : HG p b := h ▸ hp
 private lemma hx0 : HG (X 0 : Poly R) (1, 2) := isWeightedHomogeneous_X R fullGrading 0
@@ -105,8 +88,6 @@ namespace CycleQ2IncidenceUniversalChart
 
 open MvPolynomial CycleQ2IncidenceNormalForm CycleQ2IncidenceMonomials CycleQ2IncidenceEquations
 
-abbrev MatrixParameter := (Fin 3 × Fin 3) × StandardIndex 14
-abbrev ParameterIndex := FullInvariantIndex 3 ⊕ (FullInvariantIndex 6 ⊕ MatrixParameter)
 abbrev ParameterPolynomial (R : Type*) [CommRing R] := MvPolynomial ParameterIndex R
 
 section Specialization
@@ -164,8 +145,6 @@ variable {S : Type*} [CommRing S]
 def pointCubic (y : ParameterIndex → S) : FullInvariantIndex 3 → S :=
   fun j => y (Sum.inl j)
 
-def pointSextic (y : ParameterIndex → S) : FullInvariantIndex 6 → S :=
-  fun j => y (Sum.inr (Sum.inl j))
 
 end CycleQ2IncidenceGenericPointSemantics
 

@@ -1,3 +1,4 @@
+import Proposal.GenericIncidenceParameterDefinitions
 import Proposal.GeometricHodgeThreefold
 import Proposal.GeometricIncidenceFamilyContainment
 
@@ -13,9 +14,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2GeometricHodgeThreefoldIncidence
@@ -30,7 +28,6 @@ attribute [local instance] MvPolynomial.weightedGradedAlgebra
 
 variable {R : Type} [CommRing R] [Algebra ℂ R] (y : ParameterIndex → R)
 
-def sexticEval : CoeffRing →+* R := (aeval (pointSextic y)).toRingHom
 
 theorem equation_eq : equation (sexticEval y) = pointEquationF y := by
   rw [equation, universalF, map_fullInvariantPolynomial, pointEquationF, pointMap_familyF]

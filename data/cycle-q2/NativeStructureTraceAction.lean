@@ -1,6 +1,7 @@
+import Proposal.NativeCoordinateFaceAction
 import Proposal.GeometricProjectiveCoordinatePullback
 import Proposal.GeometricChartSectionPullback
-import Proposal.GeometricHodgeTwistTorusChart
+import Proposal.GenericTwistTorusChart
 
 /-!
 # The actual cyclic action on the native structure trace
@@ -48,38 +49,16 @@ variable {K : Type} [Field K] (φ : CoeffRing →+* K) (z : K) (hz : z^3 = 1)
 private abbrev Face (S : Finset (Fin 4)) := S.inf (coordinateOpen φ)
 private abbrev g := (modelIso φ z hz).hom
 
-/-- Every actual nonempty or empty coordinate intersection is preserved. -/
-theorem preimage_face (S : Finset (Fin 4)) :
-    g φ z hz ⁻¹ᵁ Face φ S = Face φ S := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => simp [Face]
-  | insert i S hi ih =>
-    simpa only [Face,Finset.inf_insert,Scheme.Hom.preimage_inf,
-      model_preimage_coordinate] using congrArg (coordinateOpen φ i ⊓ ·) ih
-
 private theorem stable (S : Finset (Fin 4)) :
     Face φ S ≤ g φ z hz ⁻¹ᵁ Face φ S := (preimage_face φ z hz S).ge
 
-/-- Pullback on the original scheme section rings, with the original
-four-open family. -/
-def facePull (S : Finset (Fin 4)) :
-    Γ(threefold φ,Face φ S) →+* Γ(threefold φ,Face φ S) :=
-  ((g φ z hz).appLE (Face φ S) (Face φ S) (stable φ z hz S)).hom
-
 private theorem commonCoefficient_eq_sec (a : K) :
     commonCoefficient φ a = algebraMap K (Sec (toBase φ) (torus φ)) a := by
-  calc
-    _ = CycleQ2WeightedChartTransition.evaluate φ 0 (torus φ) (torus_le φ 0) (C a) :=
-      (evaluate_C φ 0 (torus φ) (torus_le φ 0) a).symm
-    _ = _ := evaluate_C_sec φ 0 (torus φ) (torus_le φ 0) a
-
-theorem facePull_restrict (S T : Finset (Fin 4)) (h : Face φ T ≤ Face φ S)
-    (s : Γ(threefold φ,Face φ S)) :
-    facePull φ z hz T ((threefold φ).presheaf.map (homOfLE h).op s) =
-      (threefold φ).presheaf.map (homOfLE h).op (facePull φ z hz S s) :=
-  CycleQ2ChartSectionPullback.restriction_square (g φ z hz)
-    h (stable φ z hz S) h (stable φ z hz T) s
+  have he := evaluate_C_sec φ 0 (torus φ) (torus_le φ 0) a
+  change @Eq Γ(threefold φ,torus φ)
+    (CycleQ2WeightedChartTransition.evaluate φ 0 (torus φ) (torus_le φ 0) (C a))
+    (algebraMap K (Sec (toBase φ) (torus φ)) a) at he
+  exact (evaluate_C φ 0 (torus φ) (torus_le φ 0) a).symm.trans he
 
 theorem torusPull_constant (a : K) :
     facePull φ z hz Finset.univ (commonCoefficient φ a) = commonCoefficient φ a := by
@@ -115,13 +94,14 @@ theorem coordinate_pullback (j : Fin 5) :
   have h := normalized_coordinate_pullback φ z hz 0 j (torus φ) (torus φ)
     (torus_le φ 0) (torus_le φ 0) (stable φ z hz Finset.univ)
   rw [character_formula z hz j] at h
-  simpa only [coordinate,facePull,commonCoefficient_eq_sec] using h
+  exact h.trans (congrArg (fun r : Γ(threefold φ,torus φ) => r * coordinate φ j)
+    (commonCoefficient_eq_sec φ (chartCharacter z j)).symm)
 
 private theorem coordinate_ratio (a : Fin 4) :
     coordinate φ a.castSucc =
       (transition φ 0 a (torus φ) (torus_le φ 0) (torus_le φ a) : Γ(threefold φ,torus φ)) := by
   have hp : (X a.castSucc : MvPolynomial (Fin 5) K).IsWeightedHomogeneous geometricWeight 1 := by
-    simpa only [CycleQ2SeedFermatProj.geometricWeight_castSucc] using
+    simpa only [CycleQ2IncidenceDehomogenizedChart.weight_castSucc] using
       isWeightedHomogeneous_X K geometricWeight a.castSucc
   change CycleQ2WeightedChartTransition.evaluate φ 0 (torus φ) (torus_le φ 0) (X a.castSucc) = _
   rw [evaluate_eq_normalized φ 0 (torus φ) (torus_le φ 0) _ hp]
@@ -163,12 +143,18 @@ private theorem denominator_pullback :
 private theorem negative_units :
     units φ (torus φ) (torus_le φ) 0 negativeExponent = (denominator φ)⁻¹ := by
   simp [units,negativeExponent,denominator,u,Fin.prod_univ_succ,mul_assoc,mul_comm,mul_left_comm]
+  have hr (a b c : Γ(threefold φ,torus φ)ˣ) : a * (b * c) = c * (b * a) := by
+    ac_rfl
+  exact hr _ _ _
 
 private theorem denominator_monomial :
     (denominator φ : Γ(threefold φ,torus φ)) *
         monomial φ (torus φ) (torus_le φ) 0 2 negativeExponent =
       weightTwo φ (torus φ) (torus_le φ) 0 ^ 2 := by
-  rw [monomial,negative_units]
+  rw [CycleQ2HodgeTwistMonomials.monomial,negative_units]
+  change (denominator φ : Γ(threefold φ,torus φ)) *
+    ((↑(denominator φ)⁻¹ : Γ(threefold φ,torus φ)) *
+      weightTwo φ (torus φ) (torus_le φ) 0 ^ (2 : ℕ)) = _
   calc
     _ = ((denominator φ * (denominator φ)⁻¹ : Γ(threefold φ,torus φ)ˣ) :
       Γ(threefold φ,torus φ)) * weightTwo φ (torus φ) (torus_le φ) 0 ^ 2 := by
@@ -214,11 +200,25 @@ def pullFaces (c : NativeTopFaces (F := F φ) (U := coordinateOpen φ)) :
 theorem boundary_pullback (c : NativeTopFaces (F := F φ) (U := coordinateOpen φ)) :
     facePull φ z hz Finset.univ (nativeTopBoundary c) =
       nativeTopBoundary (pullFaces φ z hz c) := by
-  change facePull φ z hz Finset.univ (_ - _ + _ - _) = _
-  rw [map_sub,map_add,map_sub]
-  simp only [CycleQ2GeometricSheafLocalIso.res]
-  rw [facePull_restrict,facePull_restrict,facePull_restrict,facePull_restrict]
-  rfl
+  have hm (a b c d : Γ(threefold φ,torus φ)) :
+      facePull φ z hz Finset.univ (a - b + c - d) =
+        facePull φ z hz Finset.univ a - facePull φ z hz Finset.univ b +
+          facePull φ z hz Finset.univ c - facePull φ z hz Finset.univ d := by
+    rw [map_sub,map_add,map_sub]
+  refine (hm _ _ _ _).trans ?_
+  have hr (i : Fin 4) :
+      facePull φ z hz Finset.univ
+        (CycleQ2GeometricSheafLocalIso.res (F φ)
+          (CycleQ2HodgeTwistAnchor.torus_le_face φ (Finset.univ.erase i)) (c i)) =
+      CycleQ2GeometricSheafLocalIso.res (F φ)
+        (CycleQ2HodgeTwistAnchor.torus_le_face φ (Finset.univ.erase i))
+        (facePull φ z hz (Finset.univ.erase i) (c i)) :=
+    facePull_restrict φ z hz (Finset.univ.erase i) Finset.univ
+      (CycleQ2HodgeTwistAnchor.torus_le_face φ (Finset.univ.erase i)) (c i)
+  exact congrArg₂ (fun a b : Γ(threefold φ,torus φ) => a - b)
+    (congrArg₂ (fun a b : Γ(threefold φ,torus φ) => a + b)
+      (congrArg₂ (fun a b : Γ(threefold φ,torus φ) => a - b) (hr 0) (hr 1))
+      (hr 2)) (hr 3)
 
 /-- The trace character on every actual torus section follows from its
 proved boundary kernel and the computed specified generator. -/

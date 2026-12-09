@@ -1,14 +1,12 @@
-import Proposal.GeometricCartierOrbit
+import Proposal.GenericCyclicPolynomialAction
+import Proposal.GenericProjectiveCoefficientNaturality
 import Proposal.GeometricHodgeThreefold
 import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Functor
 
 /-! The diagonal action on any coefficient specialization of the invariant weighted sextic. -/
 
-set_option maxHeartbeats 280000
 set_option autoImplicit false
 set_option Elab.async false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2LiteralOrbitAction
@@ -83,7 +81,7 @@ theorem equation_fixed : polynomialAction z (equation φ) = equation φ := by
     exact fullInvariantPolynomial_homogeneous 6 _
   simpa using polynomialAction_homogeneous z hz (equation φ) 6 0 h
 
-private theorem acts_on_grade {p : MvPolynomial (Fin 5) R} {n : ℕ}
+theorem acts_on_grade {p : MvPolynomial (Fin 5) R} {n : ℕ}
     (hp : p.IsWeightedHomogeneous geometricWeight n) :
     (polynomialAction z p).IsWeightedHomogeneous geometricWeight n := by
   induction hp using IsWeightedHomogeneous.induction_on with
@@ -120,7 +118,7 @@ theorem action_X (j : Fin 5) : polynomialAction z (X j) = C (coordinateScale z j
   fin_cases j <;> simp [actionValues, coordinateScale]
 
 include hz in
-private theorem polynomial_cube (p : MvPolynomial (Fin 5) R) :
+theorem polynomial_cube (p : MvPolynomial (Fin 5) R) :
     polynomialAction z (polynomialAction z (polynomialAction z p)) = p := by
   let f := polynomialAction z
   have he : f.comp (f.comp f) = AlgHom.id R _ := by
