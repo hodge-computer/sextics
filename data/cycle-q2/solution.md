@@ -1,6 +1,6 @@
 # A supported-correspondence approach to cycle-q2
 
-Chapter 3D.5 proves certificate existence for this target on paper. The Lean proof still has one admission in `Submission.genericFrameKernel_ne_bot`. [Target and symmetry calculation](why.md) · [Chapter 3D.5](../../docs/03d-hodge-loci.md#3d5-sextic-fourfolds-with-a-paired-sign-and-an-order-three-symmetry) · [Entry point](Solution.lean)
+Chapter 3D.5 proves certificate existence for this target on paper. The Lean proof still has one admission in `Submission.genericFrameKernel_ne_bot`, now restricted to the graph-cup trace specialization. The original generic fixed third de Rham space is proved finite with rank at most 66 by `CycleQ2NativeGenericFixedH3Dimension.required_fixed_space`. [Target and symmetry calculation](why.md) · [Chapter 3D.5](../../docs/03d-hodge-loci.md#3d5-sextic-fourfolds-with-a-paired-sign-and-an-order-three-symmetry) · [Entry point](Solution.lean)
 
 ## Certificate existence for the protected equation
 
@@ -171,7 +171,7 @@ The order-three action fixes all 66 global residue columns. For the 33 triple-po
 
 Over the geometric generic field, the order-three action has exactly nine fixed orbits of nonzero weighted homogeneous coordinates. Six representatives have the form \([1:a:0:0:0]\) and three have the form \([0:0:0:1:b]\). At Fermat the two line equations are \(a^6+1=0\) and \(b^3+1=0\). Their degrees and their nonzero resultants with their derivatives persist over the generic field. The pure coordinate points miss the sextic, so these representatives exhaust the fixed orbits. On each normalized chart the invariant tangent direction lies along the corresponding line. The derivative of the line equation is nonzero at its root, so the sextic has no nonzero fixed tangent vector there. If the middle Betti number is 208 and the two de Rham Lefschetz identities on the generic threefold give \(4-\operatorname{tr}(g)=4-\operatorname{tr}(g^2)=9\), averaging gives fixed rank 66. The coordinate calculation is formalized. The cohomological identities remain open. [Generic fixed coordinates](GeometricFixedCoordinateLocus.lean) · [Spatial generator](GeometricNativeFrameInvariance.lean) · [Trace to fixed rank](GeometricMovingCurveFrameDetection.lean)
 
-On the marked fiber, the time contraction of upper column zero followed by the curve residue and the surface connecting map equals \(-3\) times the original Chern-cubic class in canonical \(H^2\) of the surface. This class is nonzero. To finish this route one must prove the fixed-space bound for the generic threefold and show that vanishing of its averaged graph cup forces vanishing of this marked boundary. [Marked surface boundary](GeometricMarkedColumnBoundary.lean) · [Certificate entry point](Solution.lean)
+On the marked fiber, the time contraction of upper column zero followed by the curve residue and the surface connecting map equals \(-3\) times the original Chern-cubic class in canonical \(H^2\) of the surface. This class is nonzero. The fixed-space bound is supplied by the native four-column argument below. To finish this route one must show that vanishing of the averaged graph cup forces vanishing of this marked boundary. [Marked surface boundary](GeometricMarkedColumnBoundary.lean) · [Certificate entry point](Solution.lean)
 
 ## Reduction at every polynomial pole order
 
@@ -187,7 +187,7 @@ In the Fermat Jacobian quotient, count the monomials with exponents in the box \
 | 18 | 0 | 0 | 1 |
 | Total | 71 | 66 | 71 |
 
-For a primitive cube root \(z\), the volume factor changes the three eigenvalues to \(z^2,1,z\). On this 208-dimensional Fermat Jacobian model the trace is \(71z^2+66+71z=-5\), and squaring the action gives the same trace. Over the generic monic coefficient field the frame determinants are units in every character, so the same monomials span the corresponding Jacobian pieces. This proves the upper bound of 66 on the four character-one pieces. Applying it to the fixed part of the generic threefold's de Rham cohomology still requires the residue comparison. [`GeometricAllPoleFrame.lean`](GeometricAllPoleFrame.lean#L399)
+For a primitive cube root \(z\), the volume factor changes the three eigenvalues to \(z^2,1,z\). On this 208-dimensional Fermat Jacobian model the trace is \(71z^2+66+71z=-5\), and squaring the action gives the same trace. Over the generic monic coefficient field the frame determinants are units in every character, so the same monomials span the corresponding Jacobian pieces. This proves the upper bound of 66 on the four character-one pieces. The native residue and conormal constructions below supply the geometric comparisons needed to apply the bound to the fixed part of the actual generic threefold's de Rham cohomology. [`GeometricAllPoleFrame.lean`](GeometricAllPoleFrame.lean#L399)
 
 The resulting coordinates are unique in the polynomial-symbol quotient. Transport through `genericFrameEquationEquiv` and `genericResidueRealization` shows that every such homogeneous rational residue belongs to the image of `genericFrameRealization`. This does not assert injectivity after rational residue realization, or construct the comparison with global de Rham cohomology. [Native symbol and residue realization](GeometricWeightedPoleThree.lean)
 
@@ -216,6 +216,53 @@ A nonzero curve-valued cup pairing of \(\xi\) gives a spatial class \(x\in H^3_{
 On the marked fiber, write \(f\) for the original moving cubic and \(g\) for the original row equation. Contraction of \(df\wedge dg\wedge dt\wedge\alpha\) with the time tangent, followed by spatial restriction, gives \(d f_0\wedge d g_0\wedge\alpha_{\mathrm{spatial}}\) on the original chart. Terms with the other three contractions have a remaining \(dt\) factor, which vanishes under that restriction. The calculation applies to the local numerator obtained by clearing both poles in the marked cup and retains its cubic velocity. Identifying its global curve trace with the trace in the certificate still requires a comparison on overlaps. [Marked fiber contraction](GeometricMarkedFiberAdjunction.lean)
 
 The final passage from a nonzero regular time form to a nonzero class is also available in the shared Čech model. A compatible closed family of regular one-forms on a proper integral scheme in characteristic zero is a total boundary only if it is zero: the degree-zero local primitives glue to a global function, and the finite separable field of global functions has zero relative differential. The remaining task is to construct the actual regular time form and prove its equality with the cup trace; nonzero overlap coefficients alone do not establish that equality. [Regular one-form nonvanishing](GeometricCechRegularOneForms.lean)
+
+## The required generic fixed-space bound
+
+Let \(K\) be the original generic monic coefficient field, \(M\) the original weighted sextic `threefold coeff`, and \(T\) the generic incidence ambient `genericAmbient`. The original automorphism of \(T\) is `generator`. For every finite-affine-cover witness used to define its public de Rham cohomology, the checked result is
+\[
+\ker(\tau^*-1:H^3_{\mathrm{dR}}(T/K)\longrightarrow H^3_{\mathrm{dR}}(T/K))
+\text{ is finite dimensional},\qquad
+\dim_K\ker(\tau^*-1)\le 66.
+\]
+This is an upper bound. The proof does not assert equality with 66. [Exact ambient theorem](NativeGenericFixedH3Dimension.lean)
+
+On the original four coordinate opens of \(M\), the actual relative-form pullbacks give the four fixed-column bounds
+
+| Column | Fixed dimension bound | Geometric construction |
+|---|---:|---|
+| \(H^3(M,\mathcal O_M)\) | \(0\) | Injective top-cochain trace, with eigencharacter \(\zeta\) |
+| \(H^2(M,\Omega^1_M)\) | \(33\) | Conormal injection and the original multiplication/trace pairing |
+| \(H^1(M,\Omega^2_M)\) | \(33\) | Surjective native polynomial class map and the original Jacobian frame |
+| \(H^0(M,\Omega^3_M)\) | \(0\) | Surjective canonical class map, with eigencharacter \(\zeta^2\) |
+
+Here \(\zeta^3=1\) and \(\zeta\ne1\), so both outer eigencharacters are nontrivial. In each row the formal statement includes finiteness. [Structure column](NativeFixedStructureColumn.lean) · [Negative middle column](NativeNegativeFixedBound.lean) · [Positive middle column](NativeFixedTwoColumnGeneric.lean) · [Canonical column](NativeFixedTopColumn.lean)
+
+The positive middle class map satisfies
+\[
+\tau^* f(P)=\zeta^2 f(A P),
+\]
+where \(A\) is the original action on homogeneous polynomials. Projecting a preimage to character one therefore gives a preimage of a fixed class. The map annihilates the prescribed products of the original partial derivatives. The universal degree-six, character-one frame expresses its image in the 33 standard monomials. The determinant of this same frame is a unit at the actual generic point, because its original Fermat specialization has determinant one. No replacement coefficient point is used. [Polynomial classes and gradient identities](NativeCanonicalPolynomialLinear.lean) · [Polynomial action](NativeCanonicalPolynomialAction.lean) · [Generic frame certificate](NativeGenericJacobianFrameImage.lean)
+
+For the negative middle column, the actual conormal connecting map is injective into the third cohomology of the negative sextic twist. The original trace pairing identifies a fixed class with a functional satisfying
+\[
+\lambda(A P)=\zeta\lambda(P).
+\]
+It is therefore detected on the same character-one degree-six source. The pairing vanishes on the original gradient columns. Evaluation on the 33 standard frame entries remains injective and proves the required upper bound. [Conormal boundary and Jacobian annihilation](NativeConormalJacobianAnnihilation.lean) · [Original fixed negative-column proof](NativeNegativeFixedRaw.lean)
+
+To pass to total degree three, the Reynolds operator
+\[
+R=\frac{1+\tau+\tau^2}{3}
+\]
+provides invariant representatives of invariant cohomology classes. It also averages a primitive whenever an invariant cocycle is a boundary. Thus cohomology of the invariant complex identifies with the invariant part of cohomology. The explicit finite filtration of the total complex bounds degree three by the sum of the four column bounds. Its boundary calculation removes an exact leading component with the required total-complex sign. This proves
+\[
+\dim_K H^3_{\mathrm{dR}}(M/K)^\tau\le 0+33+33+0=66
+\]
+without a Hodge-to-de Rham degeneration hypothesis. [Averaging](OrderThreeFixedCohomology.lean) · [Finite diagonal filtration](BicomplexFiniteDiagonal.lean) · [Actual four-column assembly](NativeFixedWeightedH3.lean) · [Original generic specialization](NativeGenericWeightedFixedH3.lean)
+
+Finally, the original `genericHodgeIso` is an isomorphism over the same generic base, and the original `generator` is its conjugate of the model action. Pullback along this isomorphism identifies the two literal fixed kernels. The checked ambient theorem uses the original `H_dR_pullback`, `ambientToField`, and `generator_over`. Its explicit scalar-instance argument selects the inherited field ring structure, which is definitionally the original localization ring; it does not change the coefficient field, ambient scheme, structure map, or action. [Original comparison](GenericNativeHodgeComparison.lean) · [Action compatibility](NativeGenericFixedH3Geometry.lean) · [Fixed-kernel transport](SchemeIsoFixedDeRham.lean) · [Composition before specialization](NativeWeightedFixedH3Transport.lean)
+
+The four column endpoints, their generic assembly, and the literal ambient endpoint have bounded Lean 4.36 development elaboration and independent kernel replay, with only `propext`, `Classical.choice`, and `Quot.sound` in their axiom reports. The first two components of `hgeometry` in `Solution.lean` now come from this theorem. The remaining admission supplies the trace and its graph-cup specialization implication. The full aggregate submission and protected acceptance check have not been rerun for this integration. [Certificate entry](Solution.lean)
 
 ## Restriction of one column and the marked pairing
 
@@ -326,7 +373,7 @@ Pullback along the incidence projection and then along the first-order curve com
 
 Inverting every coefficient that is nonzero at the marked point preserves the nonzero class. Indeed, if a coefficient times the column is a boundary, specialization carries the equation to the marked curve. A nonzero value of the coefficient would give a primitive there by division. Thus the annihilator of the column is contained in the kernel of evaluation at the marked point. [Coefficient localization](GeometricColumnLocalization.lean) · [Localization at the marked point](GeometricMarkedGermDetection.lean)
 
-Lean 4.36 compiled and replayed the change of frame, the pullback of the specialized row, and the localization argument. The signed comparison and its application to the moving incidence family compiled with the archived Lean 4.33.1 incidence geometry. The remaining graph-cup implication must show that vanishing of the averaged cup on the generic product forces this class to vanish after localization at the marked point. The fixed third de Rham cohomology must also be proved finite of dimension at most 66. [Certificate entry](Solution.lean)
+Lean 4.36 compiled and replayed the change of frame, the pullback of the specialized row, and the localization argument. The signed comparison and its application to the moving incidence family compiled with the archived Lean 4.33.1 incidence geometry. The remaining graph-cup implication must show that vanishing of the averaged cup on the generic product forces this class to vanish after localization at the marked point. The fixed third de Rham cohomology is now proved finite of dimension at most 66 by the native four-column construction. [Certificate entry](Solution.lean)
 
 ## The sign of the marked residues and the generic graph cup
 
@@ -410,7 +457,7 @@ The signed graph class is the image of the tangent-evaluated projective column o
 
 On every framed affine overlap, `evaluated_affine_eq_projective` identifies the time evaluation of the original moving two-form with the restriction of the marked projective edge. The theorem `poleOn_add_graph` therefore gives the same vertex difference for the quotient of the actual divided pole and the signed graph numerator, for every ordered pair. The theorems `movingResidue_on_affine` and `movingResidue_unique` characterize the global moving cochain by those affine residues. [Time evaluation before adjunction](GeometricCartierAffineResidueComparison.lean) · [Divided poles and the signed graph](GeometricCartierResidueEdges.lean)
 
-The generic cup argument still needs the identifications of relative duality, filtered proper pushforward and the normalized supported class with the branch's cohomology constructions. The generic implication uses the relative trace independently of the marked residue comparison. The fixed-space dimension bound remains a separate obligation. This uses the moving-curve argument of Voisin, the fiber-integration formulation of `benediamond` and collaborators, and the branch computations prepared for `fqlx`, as credited in the [proposal](solution.md#attribution). This note was prepared with OpenAI Codex assistance.
+The generic cup argument still needs the identifications of relative duality, filtered proper pushforward and the normalized supported class with the branch's cohomology constructions. The generic implication uses the relative trace independently of the marked residue comparison. The separate fixed-space dimension bound is supplied by the native four-column construction; the graph-cup implication remains open. This uses the moving-curve argument of Voisin, the fiber-integration formulation of `benediamond` and collaborators, and the branch computations prepared for `fqlx`, as credited in the [proposal](solution.md#attribution). This note was prepared with OpenAI Codex assistance.
 
 ## Verification status
 
@@ -431,149 +478,3 @@ The full polynomial all-pole module, the Fermat pole reduction, and the universa
 The geometric argument comes from `benediamond` and collaborators. It draws on Claire Voisin’s moving-cycle strategy, Griffiths’ residue and Abel–Jacobi formulas, Dolgachev’s weighted residues, Aoki–Shioda-type cycles studied by Braun, Fortin, Lopez Garcia and Villaflor Loyola, and Grothendieck’s affine de Rham comparison. [Chapter 3D](../../docs/03d-hodge-loci.md) · [Instance discussion](https://github.com/hodge-computer/sextics/discussions/61)
 
 The chart formalization draws on prior work by `hodgepodgeconjecture`, `DiamondJM`, `fqlx`, and the Hodge Computer collaborators. The finite-cover Čech–de Rham library was contributed by `benediamond` with the four-plus-two residual solve. This draft was prepared for `fqlx` with OpenAI ChatGPT assistance. [Earlier chart construction](../two-ternary-dense-two-odd-hessian-d48/solution.md) · [Four-plus-two residual solve](../four-plus-two-residual/solution.md)
-
-
-## Native generic cotangent comparisons and Jacobian generators
-
-The December 9 continuation retains the original protected equation and source.
-The admission in `hgeometry` remains open. The following are development
-results; they do not establish the complete certificate or the required bound
-on the actual fixed third cohomology.
-
-The original generic threefold has ordinary relative cotangent frames over
-its structural coefficient field. The actual conormal presentation is exact
-and surjective on genuine principal chart subopens. The positive normal map
-is surjective under its original chart-gradient unit-ideal hypothesis. Its
-kernel acts on ordinary cotangent forms, and the resulting dual map is
-surjective on localized chart sections with kernel exactly the original
-radial image. [Ordinary frames](NativeRelativeCotangentFrames.lean) ·
-[Conormal exactness](NativeRelativeConormalExact.lean) ·
-[Positive normal map](NativePositiveNormalExact.lean) ·
-[Cotangent dual](NativePositiveCotangentDual.lean)
-
-The original oriented canonical volume has its actual overlap identity.
-Contraction is independent of the anchor and respects restrictions with
-different source and target anchors. These statements retain the original
-section maps, volume normalization, and ordinary relative-form carrier.
-[Volume overlap](GenericCanonicalVolumeOverlap.lean) ·
-[Contraction and face restrictions](NativeCanonicalContractionFaces.lean)
-
-Let \(w_j\) be the weight of the j-th coordinate and let \(P\) be homogeneous
-of weight \(w_j\). The original normal morphism satisfies, on every open,
-\[
-N(e_j s_P)=s_{P\,\partial_jF}.
-\]
-The companion negative identity is an equality of the original sheaf
-morphisms
-\[
-m_{P\,\partial_jF}=m_P\circ c_j:
-\mathcal O(-6)\longrightarrow\mathcal O,
-\qquad
-c_j:\mathcal O(-6)\longrightarrow\mathcal O(-w_j).
-\]
-Both hold over any commutative coefficient ring, with no additional
-smoothness, trace, pairing, or cohomological premise. The first identifies
-the actual positive normal generators; the second provides the matching
-multiplication identity before a trace is applied.
-[Homogeneous normal generators](NativePositiveHomogeneousNormal.lean) ·
-[Negative gradient adjointness](NativeNegativeGradientAdjointness.lean)
-
-The full ordered two-open Cech first cohomology, retaining repeated indices,
-is identified with the cokernel of the original signed restriction map.
-This comparison still needs the retained curve's actual coefficient modules
-and specialization maps before it can serve the graph-cup trace argument.
-[Ordered cokernel](OrderedTwoOpenCokernel.lean) ·
-[First cohomology comparison](OrderedTwoOpenHOne.lean)
-
-### Verification and remaining obligations
-
-Twenty-five supporting modules received exact-source independent kernel
-replay during this continuation with pinned Lean 4.36. The principal new
-identities have only `propext`, `Classical.choice`, and `Quot.sound` as axioms.
-The native cotangent dependency graph was reduced from 244 to 58 local
-modules by extracting original pure declarations under their existing public
-names. These bounded development checks are separate from protected proposal
-acceptance. Other newly preserved modules include earlier checked support
-and explicitly uncompiled drafts.
-
-The actual ordered two-form assembly, the positive normal connecting map,
-and the H1 surjection have now passed bounded elaboration and independent
-kernel replay. The original homogeneous-polynomial section map is linear
-for the structural coefficient field, is surjective onto H1 of ordinary
-two-forms, and kills every original homogeneous product P times a partial
-derivative of F. The actual negative connecting map is checked and injective.
-[Polynomial class map](NativeCanonicalPolynomialLinear.lean) ·
-[Conormal injection](NativeConormalCechInjection.lean) ·
-[Global sections](NativeModuleGlobalSections.lean)
-
-The original diagonal automorphism has been checked on actual projective
-fractions, all four normalized affine equations, and all four actual residue
-volumes. Its volume character is the square of the original cube root.
-The original structure trace has the complementary character. The actual
-scheme-isomorphism pullbacks give an equivalence of the literal fixed
-kernels. These are calculations on the original scheme and section maps.
-[All-chart volume action](NativeAllChartVolumeAction.lean) ·
-[Structure-trace action](NativeStructureTraceAction.lean) ·
-[Fixed-kernel transport](SchemeIsoFixedDeRham.lean)
-
-### The fixed-space argument
-
-Write S for the weighted polynomial ring in the original five coordinates,
-with weights (1,1,1,1,2). Write z for the original primitive cube root; the
-five coordinate characters are (z squared,z squared,z,1,1). The original
-character-one degree-six polynomial subspace has 42 monomials. At the
-Fermat specialization its nine nonstandard monomials are the five products
-x0^5*x3, x1^5*x3, x2^5*x0, x2^5*x1, x3^5*x2 and the four products of w^2
-with x0^2, x0*x1, x1^2, x2*x3. The remaining 33 are precisely the degree-six,
-character-one monomials with each linear exponent at most four and the
-weight-two exponent at most one. The original generic frame determinant
-is a unit over the original generic coefficient field. Consequently every
-class annihilating the original Jacobian products is spanned, or detected
-dually, by these same 33 standard monomials.
-[Original frame](GenericJacobianFrame.lean) ·
-[Generic-field certificate](NativeGenericJacobianFrameImage.lean)
-
-The positive normal sequence maps actual degree-six sections onto H1 of
-the tangent sheaf, then contraction with the original oriented residue maps
-them onto H1 of ordinary two-forms. Since the residue has character z squared,
-the fixed target is reached from character-one source polynomials by the
-order-three averaging projector. The original Jacobian products vanish.
-The corresponding linear-algebra conclusion is checked without assuming a
-fixed-space dimension. [Twisted fixed image](GenericFixedPolynomialImage.lean)
-
-On the negative side the actual conormal boundary injects H2 of ordinary
-one-forms into the original top quotient for the negative-sixth twist.
-Multiplication and the original structure trace pair it with degree-six
-polynomial sections. Trace separation is reduced to the original Laurent
-coefficient calculation, rather than assumed as an abstract duality theorem.
-The actual trace character forces a fixed class to be detected already by
-character-one polynomials. The original gradient products pair to zero.
-The resulting dual bound is again 33.
-[Character restriction](GenericCharacterDualRestriction.lean) ·
-[Negative assembly draft](NativeNegativeFixedBound.lean)
-
-For the two end columns, the actual structure trace detects H3 of the
-structure sheaf and has nontrivial character z; the actual canonical residue
-generates H0 of ordinary three-forms and has nontrivial character z squared.
-Thus their fixed spaces vanish. Exactness of taking order-three invariants
-in characteristic zero and the original filtered Cech--de Rham dimension
-bound combine the four estimates (0,33,33,0) into 66. No Hodge-to-de Rham
-degeneration theorem or change of the generic base field is used.
-[Top-form generation](NativeTopFormGlobalSections.lean) ·
-[Four-column assembly draft](NativeFixedWeightedH3.lean)
-
-The complete assembly, including the exact original generic fixed-kernel
-statement, is still under development checking. In particular, direct
-annotations comparing a geometric column with the original public column
-map have reached bounded elaboration memory/time limits; a generic carrier
-conversion is being checked to resolve that repeated issue. The conditional
-and source-only endpoint files must not be read as an accepted certificate.
-The retained incidence family's graph-cup trace comparison remains a separate
-obligation, and the original protected admission in Solution.lean is unchanged.
-
-This continuation was prepared for `fqlx` with OpenAI ChatGPT assistance.
-It retains the original mathematical attribution and public declarations.
-
-Publication also normalizes blank-line formatting. The development archive
-retains the exact source hashes and replay logs from before that formatting;
-no proof tokens are changed by the whitespace cleanup.

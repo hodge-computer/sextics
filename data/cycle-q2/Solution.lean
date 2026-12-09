@@ -17,6 +17,7 @@ import Proposal.GeometricMovingCurveFrameDetection
 import Proposal.GeometricGenericOrbitPoint
 import Proposal.GeometricMarkedCurveEvaluation
 import Proposal.GeometricWeightedPoleThree
+import Proposal.NativeGenericFixedH3Dimension
 
 /-!
 # Certificate from the supported incidence correspondence
@@ -317,6 +318,11 @@ theorem certificate_of_cubic_translation_remainder
     HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A :=
   CycleQ2CubicSheetResidue.certificate_of_translationRemainder h
 
+section NativeFixedSpace
+
+attribute [local instance 2000] Field.toCommRing
+attribute [local instance 2000] CommRing.toCommSemiring CommSemiring.toSemiring
+
 /-- The 66 global residue classes restrict to the native frame on the common orbit patch.
 One nonzero averaged spatial coefficient of the graph in this frame gives a relation after restriction. -/
 theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
@@ -368,18 +374,24 @@ theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
   let onW := H_dR_pullback (f := W.ι) (sY := ambientToField) rfl covW coverT 3
   let f := restrictClass (k * spatialNormal) (mul_ne_zero hk spatialNormal_ne_zero)
   let eval := f.comp (cechPatchEquiv (k * spatialNormal)).toLinearMap
-  let a₃ := H_dR_pullback hτ coverT coverT 3
+  let a₃ := @H_dR_pullback K (Field.toCommRing : CommRing K)
+    genericAmbient genericAmbient (by infer_instance) (by infer_instance)
+    ambientToField ambientToField τ hτ coverT coverT 3
   let frame := CycleQ2SupportedFrame.frameFromColumns (K := K)
     CycleQ2NativeUpperFrame.upperClass CycleQ2NativeLowerFrame.lowerClass
   have hframe : (eval.comp onW).comp frame = f.comp (frameClass k) :=
     congrArg (fun cols => f.comp cols) (cechPatchEquiv_frame k)
   let fixed := LinearMap.ker (a₃ - LinearMap.id)
+  have hfixed : Module.Finite K fixed ∧ Module.finrank K fixed ≤ 66 := by
+    exact CycleQ2NativeGenericFixedH3Dimension.required_fixed_space coverT
   have hgeometry : Module.Finite K fixed ∧ Module.finrank K fixed ≤ 66 ∧
       ∃ tr : H_dR ambientToField coverT 6 →ₗ[K] K,
         kunnethPushforward D coverC coverT covP 1 6
           (tr.comp (CycleQ2SupportedFrame.orderThreeAverage (H_dR_pullback hτ coverT coverT 6)))
           (H_dR_cup q covP 4 3 ξ (H_dR_pullback D.h₂ covP coverT 3
             (CycleQ2NativeUpperFrame.upperClass 0))) = 0 → atSeed = 0 := by
+    refine ⟨hfixed.1, hfixed.2, ?_⟩
+    -- The remaining obligation is the graph-cup trace specialization.
     sorry
   obtain ⟨hfinite, hdim, tr, hspecialize⟩ := hgeometry
   letI := hfinite
@@ -391,6 +403,8 @@ theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
     CycleQ2NativeFrameResidue.generator_comp_frame ?_ (CycleQ2NativeUpperFrame.upperClass 0)
     CycleQ2MarkedUpperInvariance.marked_upper_fixed tr (fun hz => hcolumn (hspecialize hz))
   simpa using hdim
+
+end NativeFixedSpace
 
 theorem missing_geometric_existence :
     CycleQ2Nonconstructive.AffineResidueFormExact :=
