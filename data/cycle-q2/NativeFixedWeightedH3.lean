@@ -33,6 +33,7 @@ local instance modelSeparated : (threefold φ).IsSeparated := by
   infer_instance
 
 include hz hz1 in
+omit [CharZero K] in
 private theorem square_ne_one : z ^ 2 ≠ 1 := by
   intro he
   have h3 : z ^ 3 = z := by rw [pow_succ, he, one_mul]
@@ -59,10 +60,10 @@ theorem finite_finrank_le (coverM : Nonempty (FinAffineCover (threefold φ))) :
   obtain ⟨h₃, b₃⟩ :=
     CycleQ2NativeFixedTopColumn.fixed_finite_and_finrank_zero
       φ hg' h z hz (square_ne_one z hz hz1)
-  letI : Module.Finite K (FixedColumn φ h z hz 0 3) := h₀
-  letI : Module.Finite K (FixedColumn φ h z hz 1 2) := h₁
-  letI : Module.Finite K (FixedColumn φ h z hz 2 1) := h₂
-  letI : Module.Finite K (FixedColumn φ h z hz 3 0) := h₃
+  let : Module.Finite K (FixedColumn φ h z hz 0 3) := h₀
+  let : Module.Finite K (FixedColumn φ h z hz 1 2) := h₁
+  let : Module.Finite K (FixedColumn φ h z hz 2 1) := h₂
+  let : Module.Finite K (FixedColumn φ h z hz 3 0) := h₃
   exact CycleQ2NativeFixedDeRham.fixed_H_dR_three_le_sixty_six
     φ h z hz coverM b₀ b₁ b₂ b₃
 
