@@ -2,7 +2,7 @@
 
 These modules express residue transport, normal changes, first variations and coordinate independence. The Piola and moving-map identities follow `hodgepodgeconjecture`'s [cyclic cubic construction](../../../../../data/cycle-three/solution.md), building on `fqlx` and the Hodge Computer collaborators' residue framework. The original construction acknowledges OpenAI Codex assistance. The balanced-source normal identity was prepared for `benediamond` with OpenAI ChatGPT and Codex assistance for the mixed-polar construction. The scalar source-change identity records the normal correction in `fqlx`'s [shear construction](../../../../../data/mixed-polar/solution.md), prepared with OpenAI Codex assistance.
 
-Import `HodgeComputer.Constructions.ResidueTransport`, or an individual module separately.
+Import the individual modules below as needed.
 
 | Module | Main statements | Application obligations |
 | --- | --- | --- |

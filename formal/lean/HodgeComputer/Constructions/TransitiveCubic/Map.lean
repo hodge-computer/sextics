@@ -1,4 +1,5 @@
 import HodgeComputer.Constructions.TransitiveCubic.Differential
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 
 /-! Passage from the polynomial differential identity to the rational
@@ -48,4 +49,3 @@ theorem differential
     (relative_identity a b c d e f)
 
 end TransitiveCubicMap
-#print axioms TransitiveCubicMap.differential

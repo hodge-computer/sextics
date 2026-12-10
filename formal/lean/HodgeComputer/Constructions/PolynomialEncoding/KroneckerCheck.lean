@@ -1866,6 +1866,401 @@ lemma getPow_poly3_eq (x : P3Z) (n k : ℕ) :
     getPow poly3Ops x (powList poly3Ops x n (poly3Ops.ofInt 1)) k = x ^ k :=
   getPow_ring_eq x n k
 
+/-- Strict `ℤ` let-binding forcing WHNF evaluation before substitution in the Lean kernel,
+preserving sharing without exponential recomputation inside `decide +kernel`. -/
+def bindI {β : Type*} (x : ℤ) (f : ℤ → β) : β :=
+  match x with
+  | .ofNat n => f (.ofNat n)
+  | .negSucc n => f (.negSucc n)
+
+lemma bindI_eq {β : Type*} (x : ℤ) (f : ℤ → β) : bindI x f = f x := by
+  cases x <;> rfl
+
+lemma bind_rel {α₁ α₂ β₁ β₂ : Type*} {Ra : α₁ → α₂ → Prop} {Rb : β₁ → β₂ → Prop}
+    {b₁ : α₁ → (α₁ → β₁) → β₁} {b₂ : α₂ → (α₂ → β₂) → β₂}
+    (hb₁ : ∀ x f, b₁ x f = f x) (hb₂ : ∀ x f, b₂ x f = f x)
+    {x₁ : α₁} {x₂ : α₂} {f₁ : α₁ → β₁} {f₂ : α₂ → β₂}
+    (hx : Ra x₁ x₂) (hf : ∀ {a₁ a₂}, Ra a₁ a₂ → Rb (f₁ a₁) (f₂ a₂)) :
+    Rb (b₁ x₁ f₁) (b₂ x₂ f₂) := by
+  rw [hb₁, hb₂]; exact hf hx
+
+/-- Multivariate Schwartz-Zippel / Cartesian-grid vanishing over any integral domain:
+a polynomial whose degree in each coordinate `j` is strictly less than `(pts j).card`
+and which vanishes on `∏ j, pts j` is identically zero. -/
+lemma mvpoly_zero_of_finset_grid {R : Type*} [CommRing R] [IsDomain R] :
+    ∀ {k : ℕ} (pts : Fin k → Finset R) (p : MvPolynomial (Fin k) R),
+      (∀ m ∈ p.support, ∀ j, m j < (pts j).card) →
+      (∀ g : Fin k → R, (∀ j, g j ∈ pts j) → MvPolynomial.eval g p = 0) →
+      p = 0
+  | 0, _, p, _, hzero => by
+    have hp : ∀ q : MvPolynomial (Fin 0) R,
+        q = MvPolynomial.C (MvPolynomial.eval Fin.elim0 q) := by
+      intro q
+      induction q using MvPolynomial.induction_on with
+      | C c => simp
+      | add a b ha hb => rw [map_add, map_add, ← ha, ← hb]
+      | mul_X _ j _ => exact Fin.elim0 j
+    rw [hp p, hzero Fin.elim0 (fun j => Fin.elim0 j), map_zero]
+  | k + 1, pts, p, hdeg, hzero => by
+    let P : Polynomial (MvPolynomial (Fin k) R) := MvPolynomial.finSuccEquiv R k p
+    by_cases hP0 : P = 0
+    · exact (MvPolynomial.finSuccEquiv R k).injective (by simpa [P] using hP0)
+    have hPdeg : P.natDegree < (pts 0).card := by
+      have hle : ∀ i ∈ P.support, i < (pts 0).card := by
+        intro i hi
+        have hci : P.coeff i ≠ 0 := Polynomial.mem_support_iff.mp hi
+        obtain ⟨m, hm⟩ := MvPolynomial.support_nonempty.mpr hci
+        have hne : (P.coeff i).coeff m ≠ 0 := MvPolynomial.mem_support_iff.mp hm
+        rw [MvPolynomial.finSuccEquiv_coeff_coeff] at hne
+        have hlt := hdeg (Finsupp.cons i m) (MvPolynomial.mem_support_iff.mpr hne) 0
+        simpa only [Finsupp.cons_zero] using hlt
+      exact hle P.natDegree (Polynomial.natDegree_mem_support_of_ne_zero hP0)
+    have hroot (a : R) (ha : a ∈ pts 0) :
+        Polynomial.eval (MvPolynomial.C a) P = 0 := by
+      let q := Polynomial.eval (MvPolynomial.C a) P
+      apply mvpoly_zero_of_finset_grid (fun j => pts j.succ) q
+      · intro m hm j
+        rw [MvPolynomial.mem_support_iff] at hm
+        have hq_coeff : q.coeff m =
+            ∑ i ∈ Finset.range (P.natDegree + 1), (P.coeff i).coeff m * a ^ i := by
+          dsimp only [q]
+          rw [Polynomial.eval_eq_sum_range, MvPolynomial.coeff_sum]
+          apply Finset.sum_congr rfl; intro i _
+          rw [← map_pow, _root_.mul_comm, MvPolynomial.coeff_C_mul, _root_.mul_comm]
+        rw [hq_coeff] at hm
+        have hex : ∃ i ∈ Finset.range (P.natDegree + 1), (P.coeff i).coeff m * a ^ i ≠ 0 := by
+          by_contra hall; push Not at hall; exact hm (Finset.sum_eq_zero hall)
+        obtain ⟨i, _, hi⟩ := hex
+        have hci : (P.coeff i).coeff m ≠ 0 := left_ne_zero_of_mul hi
+        rw [MvPolynomial.finSuccEquiv_coeff_coeff] at hci
+        have hlt := hdeg _ (MvPolynomial.mem_support_iff.mpr hci) j.succ
+        simpa only [Finsupp.cons_succ] using hlt
+      · intro g hg
+        have heval_eq : MvPolynomial.eval g (Polynomial.eval (MvPolynomial.C a) P) =
+            MvPolynomial.eval (Fin.cons a g) p := by
+          let φ₁ : MvPolynomial (Fin (k + 1)) R →+* R :=
+            (MvPolynomial.eval g).comp
+              ((Polynomial.evalRingHom (MvPolynomial.C a)).comp (MvPolynomial.finSuccEquiv R k).toRingHom)
+          let φ₂ : MvPolynomial (Fin (k + 1)) R →+* R := MvPolynomial.eval (Fin.cons a g)
+          have hφ : φ₁ = φ₂ := by
+            apply MvPolynomial.ringHom_ext
+            · intro r; simp [φ₁, φ₂, MvPolynomial.finSuccEquiv_apply]
+            · intro i; refine Fin.cases ?_ (fun j => ?_) i
+              · simp [φ₁, φ₂, MvPolynomial.finSuccEquiv_X_zero]
+              · simp [φ₁, φ₂, MvPolynomial.finSuccEquiv_X_succ]
+          exact congrArg (fun f => f p) hφ
+        rw [heval_eq]
+        exact hzero (Fin.cons a g) (fun j => Fin.cases ha (fun j' => hg j') j)
+    exfalso
+    exact hP0 (by
+      classical
+      let S : Finset (MvPolynomial (Fin k) R) := (pts 0).image MvPolynomial.C
+      apply Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero' P S
+      · intro r hr
+        obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hr
+        exact hroot a ha
+      · rw [Finset.card_image_of_injective _ (MvPolynomial.C_injective (Fin k) R)]
+        exact hPdeg)
+
+/-- Evaluation of `MvPolynomial (Fin (2 + k)) ℤ` into `ℤ[X]` sending `(X 0, X 1) ↦ (X, X^D)`
+and the remaining `k` coordinates to constants `g j`. -/
+def eval2DK {k : ℕ} (D : ℕ) (g : Fin k → ℤ) : MvPolynomial (Fin (2 + k)) ℤ →+* Polynomial ℤ :=
+  MvPolynomial.eval₂Hom Polynomial.C fun i =>
+    if h0 : i.val = 0 then Polynomial.X
+    else if h1 : i.val = 1 then Polynomial.X ^ D
+    else Polynomial.C (g ⟨i.val - 2, by omega⟩)
+
+/-- Pointwise evaluation assignment on `Fin (2 + k)` pairing `(x0, x1)` with grid point `g`. -/
+def v2DK {k : ℕ} (x0 x1 : ℤ) (g : Fin k → ℤ) (i : Fin (2 + k)) : ℤ :=
+  if h0 : i.val = 0 then x0
+  else if h1 : i.val = 1 then x1
+  else g ⟨i.val - 2, by omega⟩
+
+lemma eval_eval2DK {k : ℕ} (D : ℕ) (p : MvPolynomial (Fin (2 + k)) ℤ) (B : ℕ) (g : Fin k → ℤ) :
+    (eval2DK D g p).eval (B : ℤ) =
+      MvPolynomial.eval (v2DK (B : ℤ) ((B ^ D : ℕ) : ℤ) g) p := by
+  let φ₁ : MvPolynomial (Fin (2 + k)) ℤ →+* ℤ :=
+    (Polynomial.evalRingHom (B : ℤ)).comp (eval2DK D g)
+  let φ₂ : MvPolynomial (Fin (2 + k)) ℤ →+* ℤ :=
+    MvPolynomial.eval (v2DK (B : ℤ) ((B ^ D : ℕ) : ℤ) g)
+  have hφ : φ₁ = φ₂ := by
+    apply MvPolynomial.ringHom_ext
+    · intro c; simp [φ₁, φ₂, eval2DK]
+    · intro i
+      simp only [φ₁, φ₂, RingHom.comp_apply, eval2DK, eval₂Hom_X', eval_X, v2DK]
+      split_ifs <;> simp [Nat.cast_pow]
+  exact congrArg (fun f => f p) hφ
+
+/-- General soundness of 2D Kronecker (variables `0, 1` at `(B, B^D)`) × `k`-D Cartesian grid
+(variables `2, ..., 1 + k`) vanishing check in `MvPolynomial (Fin (2 + k)) ℤ`. -/
+theorem mvPoly_eq_zero_of_kronecker2D_grid {k : ℕ}
+    (p : MvPolynomial (Fin (2 + k)) ℤ) (D B : ℕ) (pts : Fin k → Finset ℤ)
+    (hd0 : ∀ m ∈ p.support, m ⟨0, by omega⟩ < D)
+    (hdg : ∀ m ∈ p.support, ∀ j : Fin k, m ⟨2 + j.val, by omega⟩ < (pts j).card)
+    (hM : ∀ g : Fin k → ℤ, (∀ j, g j ∈ pts j) → polyL1 (eval2DK D g p) < B)
+    (hev : ∀ g : Fin k → ℤ, (∀ j, g j ∈ pts j) →
+      MvPolynomial.eval (v2DK (B : ℤ) ((B ^ D : ℕ) : ℤ) g) p = 0) :
+    p = 0 := by
+  have heval_zero : ∀ g : Fin k → ℤ, (∀ j, g j ∈ pts j) → eval2DK D g p = 0 := fun g hg => by
+    apply poly_eq_zero_of_eval_base (eval2DK D g p) B (hM g hg)
+    rw [eval_eval2DK]; exact hev g hg
+  let tailExp (m : Fin (2 + k) →₀ ℕ) : Fin k →₀ ℕ :=
+    Finsupp.equivFunOnFinite.symm fun j => m ⟨2 + j.val, by omega⟩
+  let coeffPoly (i j : ℕ) : MvPolynomial (Fin k) ℤ :=
+    ∑ m ∈ p.support.filter (fun m => m ⟨0, by omega⟩ = i ∧ m ⟨1, by omega⟩ = j),
+      MvPolynomial.monomial (tailExp m) (p.coeff m)
+  have hcoeffPoly_eval (i j : ℕ) (hi : i < D) (g : Fin k → ℤ) :
+      MvPolynomial.eval g (coeffPoly i j) = (eval2DK D g p).coeff (i + D * j) := by
+    conv_rhs => rw [p.as_sum]
+    dsimp only [coeffPoly]
+    rw [Finset.sum_filter, map_sum, map_sum, ← Polynomial.lcoeff_apply, map_sum]
+    apply Finset.sum_congr rfl; intro m hm
+    have hmon_eval :
+        eval2DK D g (MvPolynomial.monomial m (p.coeff m)) =
+          Polynomial.C (p.coeff m * ∏ l : Fin k, g l ^ m ⟨2 + l.val, by omega⟩) *
+            Polynomial.X ^ (m ⟨0, by omega⟩ + D * m ⟨1, by omega⟩) := by
+      rw [eval2DK, MvPolynomial.eval₂Hom_monomial,
+        Finsupp.prod_of_support_subset m (Finset.subset_univ _) _ (fun _ _ => pow_zero _),
+        Fin.prod_univ_add]
+      have h2 : (∏ a : Fin 2,
+          (if h0 : (Fin.castAdd k a).val = 0 then (Polynomial.X : Polynomial ℤ)
+            else if h1 : (Fin.castAdd k a).val = 1 then Polynomial.X ^ D
+            else Polynomial.C (g ⟨(Fin.castAdd k a).val - 2, by omega⟩)) ^ m (Fin.castAdd k a)) =
+          Polynomial.X ^ (m ⟨0, by omega⟩ + D * m ⟨1, by omega⟩) := by
+        rw [Fin.prod_univ_two]
+        simp only [Fin.castAdd, Fin.castLE, Fin.val_zero, Fin.val_one, ↓reduceDIte,
+          one_ne_zero, ← pow_mul, ← pow_add]
+      have hk : (∏ l : Fin k,
+          (if h0 : (Fin.natAdd 2 l).val = 0 then (Polynomial.X : Polynomial ℤ)
+            else if h1 : (Fin.natAdd 2 l).val = 1 then Polynomial.X ^ D
+            else Polynomial.C (g ⟨(Fin.natAdd 2 l).val - 2, by omega⟩)) ^ m (Fin.natAdd 2 l)) =
+          Polynomial.C (∏ l : Fin k, g l ^ m ⟨2 + l.val, by omega⟩) := by
+        rw [map_prod]
+        apply Finset.prod_congr rfl; intro l _
+        have h0 : (Fin.natAdd 2 l).val ≠ 0 := by simp [Fin.natAdd]
+        have h1 : (Fin.natAdd 2 l).val ≠ 1 := by simp [Fin.natAdd]; omega
+        rw [dite_eq_right h0, dite_eq_right h1, map_pow]
+        have hidx1 : (⟨(Fin.natAdd 2 l).val - 2, by omega⟩ : Fin k) = l := by
+          ext; simp [Fin.natAdd]
+        have hidx2 : Fin.natAdd 2 l = ⟨2 + l.val, by omega⟩ := by
+          ext; simp [Fin.natAdd]
+        rw [hidx1, hidx2]
+      rw [h2, hk, map_mul]
+      ring
+    rw [Polynomial.lcoeff_apply, hmon_eval, Polynomial.coeff_C_mul_X_pow]
+    have hlt0 : m ⟨0, by omega⟩ < D := hd0 m hm
+    have hiff : i + D * j = m ⟨0, by omega⟩ + D * m ⟨1, by omega⟩ ↔
+        m ⟨0, by omega⟩ = i ∧ m ⟨1, by omega⟩ = j := by
+      constructor
+      · intro h
+        have h1 : m ⟨1, by omega⟩ = j := by
+          by_contra hne
+          rcases Nat.lt_or_gt_of_ne hne with hlt | hgt <;> nlinarith
+        rw [h1] at h
+        exact ⟨by omega, h1⟩
+      · rintro ⟨h0, h1⟩; rw [h0, h1]
+    by_cases h : m ⟨0, by omega⟩ = i ∧ m ⟨1, by omega⟩ = j
+    · rw [ite_eq_left h, ite_eq_left (hiff.mpr h), MvPolynomial.eval_monomial,
+        Finsupp.prod_of_support_subset _ (Finset.subset_univ _) _ (fun _ _ => pow_zero _)]
+      rfl
+    · rw [ite_eq_right h, ite_eq_right (fun heq => h (hiff.mp heq)), map_zero]
+  have hcoeffPoly_zero (i j : ℕ) (hi : i < D) : coeffPoly i j = 0 := by
+    apply mvpoly_zero_of_finset_grid pts (coeffPoly i j)
+    · intro mon hmon l
+      obtain ⟨m, hm, hmem⟩ := Finset.mem_biUnion.mp (MvPolynomial.support_sum hmon)
+      have hmon_eq : mon = tailExp m := Finset.mem_singleton.mp (MvPolynomial.support_monomial_subset hmem)
+      subst hmon_eq
+      simpa [tailExp] using hdg m (Finset.mem_filter.mp hm).1 l
+    · intro g hg
+      rw [hcoeffPoly_eval i j hi g, heval_zero g hg, Polynomial.coeff_zero]
+  ext m
+  by_cases hm : m ∈ p.support
+  · have hlt0 : m ⟨0, by omega⟩ < D := hd0 m hm
+    have hcm : (coeffPoly (m ⟨0, by omega⟩) (m ⟨1, by omega⟩)).coeff (tailExp m) = p.coeff m := by
+      dsimp only [coeffPoly]
+      rw [Finset.sum_filter, MvPolynomial.coeff_sum]
+      have hterm : ∀ m' : Fin (2 + k) →₀ ℕ,
+          (if m' ⟨0, by omega⟩ = m ⟨0, by omega⟩ ∧ m' ⟨1, by omega⟩ = m ⟨1, by omega⟩
+            then MvPolynomial.monomial (tailExp m') (p.coeff m') else 0).coeff (tailExp m) =
+          if m' = m then p.coeff m' else 0 := fun m' => by
+        by_cases heq : m' = m
+        · subst heq; simp
+        · rw [ite_eq_right heq]
+          by_cases h01 : m' ⟨0, by omega⟩ = m ⟨0, by omega⟩ ∧ m' ⟨1, by omega⟩ = m ⟨1, by omega⟩
+          · rw [ite_eq_left h01, MvPolynomial.coeff_monomial]
+            have htail_ne : tailExp m' ≠ tailExp m := by
+              intro ht; apply heq; ext idx
+              by_cases h0 : idx.val = 0
+              · have : idx = ⟨0, by omega⟩ := Fin.ext h0; rw [this, h01.1]
+              · by_cases h1 : idx.val = 1
+                · have : idx = ⟨1, by omega⟩ := Fin.ext h1; rw [this, h01.2]
+                · have hsub : idx.val - 2 < k := by have := idx.isLt; omega
+                  have hidx : idx = ⟨2 + (idx.val - 2), by omega⟩ := Fin.ext (by dsimp; omega)
+                  have hval := congrArg (fun f : Fin k →₀ ℕ => f ⟨idx.val - 2, hsub⟩) ht
+                  change m' ⟨2 + (idx.val - 2), _⟩ = m ⟨2 + (idx.val - 2), _⟩ at hval
+                  simpa only [← hidx] using hval
+            exact ite_eq_right htail_ne
+          · rw [ite_eq_right h01]; simp
+      simp_rw [hterm]
+      rw [Finset.sum_ite_eq' p.support m p.coeff, ite_eq_left hm]
+    rw [← hcm, hcoeffPoly_zero _ _ hlt0]
+    simp
+  · simp [MvPolynomial.notMem_support_iff.mp hm]
+
+/-- Degree and `ℓ¹`-norm tracker for 5-variable polynomials (2 Kronecker + 3 grid variables). -/
+structure PB5 where
+  d0 : ℕ
+  d1 : ℕ
+  d2 : ℕ
+  d3 : ℕ
+  d4 : ℕ
+  M : ℕ
+  deriving DecidableEq
+
+def pb5Ops : PolyOps PB5 where
+  zero := ⟨0, 0, 0, 0, 0, 0⟩
+  ofInt n := ⟨0, 0, 0, 0, 0, Int.natAbs n⟩
+  add a b := ⟨Nat.max a.d0 b.d0, Nat.max a.d1 b.d1, Nat.max a.d2 b.d2, Nat.max a.d3 b.d3, Nat.max a.d4 b.d4, Nat.add a.M b.M⟩
+  sub a b := ⟨Nat.max a.d0 b.d0, Nat.max a.d1 b.d1, Nat.max a.d2 b.d2, Nat.max a.d3 b.d3, Nat.max a.d4 b.d4, Nat.add a.M b.M⟩
+  neg a := a
+  mul a b := ⟨Nat.add a.d0 b.d0, Nat.add a.d1 b.d1, Nat.add a.d2 b.d2, Nat.add a.d3 b.d3, Nat.add a.d4 b.d4, Nat.mul a.M b.M⟩
+  pow a k := ⟨Nat.mul a.d0 k, Nat.mul a.d1 k, Nat.mul a.d2 k, Nat.mul a.d3 k, Nat.mul a.d4 k, Nat.pow a.M k⟩
+
+abbrev P5Z := MvPolynomial (Fin 5) ℤ
+
+abbrev poly5Ops : PolyOps P5Z := ringOps P5Z
+
+def RespectsBound5 (D M2 M3 M4 : ℕ) (p : P5Z) (b : PB5) : Prop :=
+  (∀ m ∈ p.support, m 0 ≤ b.d0 ∧ m 1 ≤ b.d1 ∧ m 2 ≤ b.d2 ∧ m 3 ≤ b.d3 ∧ m 4 ≤ b.d4) ∧
+  (∀ g : Fin 3 → ℤ, (g 0).natAbs ≤ M2 → (g 1).natAbs ≤ M3 → (g 2).natAbs ≤ M4 →
+    polyL1 (eval2DK D g p) ≤ b.M)
+
+lemma respectsBound5Rel (D M2 M3 M4 : ℕ) :
+    PolyOpsRel poly5Ops pb5Ops (RespectsBound5 D M2 M3 M4) where
+  rel_zero := ⟨fun m hm => by simp [poly5Ops, ringOps] at hm,
+    fun _ _ _ _ => by simp [poly5Ops, ringOps, pb5Ops, polyL1_zero]⟩
+  rel_ofInt n := ⟨fun m hm => by
+      have hm0 : m = 0 := by
+        by_contra hne
+        have hC : (n : P5Z) = MvPolynomial.C n := (map_intCast (MvPolynomial.C : ℤ →+* P5Z) n).symm
+        exact (MvPolynomial.mem_support_iff.mp hm)
+          (by dsimp only [poly5Ops, ringOps]; rw [hC, MvPolynomial.coeff_C, ite_eq_right (Ne.symm hne)])
+      subst hm0; simp [pb5Ops],
+    fun g _ _ _ => by
+      have hC : (n : P5Z) = MvPolynomial.C n := (map_intCast (MvPolynomial.C : ℤ →+* P5Z) n).symm
+      dsimp only [poly5Ops, ringOps, pb5Ops]
+      rw [hC, eval2DK, MvPolynomial.eval₂Hom_C, polyL1_C]⟩
+  rel_add h1 h2 := ⟨fun m hm => by
+      rcases Finset.mem_union.mp (MvPolynomial.support_add hm) with h | h
+      · obtain ⟨a0, a1, a2, a3, a4⟩ := h1.1 m h
+        exact ⟨a0.trans (le_max_left _ _), a1.trans (le_max_left _ _),
+          a2.trans (le_max_left _ _), a3.trans (le_max_left _ _), a4.trans (le_max_left _ _)⟩
+      · obtain ⟨a0, a1, a2, a3, a4⟩ := h2.1 m h
+        exact ⟨a0.trans (le_max_right _ _), a1.trans (le_max_right _ _),
+          a2.trans (le_max_right _ _), a3.trans (le_max_right _ _), a4.trans (le_max_right _ _)⟩,
+    fun g h2g h3g h4g => by
+      simp only [poly5Ops, ringOps, pb5Ops, map_add]
+      exact (polyL1_add _ _).trans (Nat.add_le_add (h1.2 g h2g h3g h4g) (h2.2 g h2g h3g h4g))⟩
+  rel_sub h1 h2 := ⟨fun m hm => by
+      dsimp only [poly5Ops, ringOps] at hm
+      rw [sub_eq_add_neg] at hm
+      rcases Finset.mem_union.mp (MvPolynomial.support_add hm) with h | h
+      · obtain ⟨a0, a1, a2, a3, a4⟩ := h1.1 m h
+        exact ⟨a0.trans (le_max_left _ _), a1.trans (le_max_left _ _),
+          a2.trans (le_max_left _ _), a3.trans (le_max_left _ _), a4.trans (le_max_left _ _)⟩
+      · rw [MvPolynomial.support_neg] at h
+        obtain ⟨a0, a1, a2, a3, a4⟩ := h2.1 m h
+        exact ⟨a0.trans (le_max_right _ _), a1.trans (le_max_right _ _),
+          a2.trans (le_max_right _ _), a3.trans (le_max_right _ _), a4.trans (le_max_right _ _)⟩,
+    fun g h2g h3g h4g => by
+      simp only [poly5Ops, ringOps, pb5Ops, map_sub]
+      rw [sub_eq_add_neg]
+      exact (polyL1_add _ _).trans (by rw [polyL1_neg]; exact Nat.add_le_add (h1.2 g h2g h3g h4g) (h2.2 g h2g h3g h4g))⟩
+  rel_neg h := ⟨fun m hm => h.1 m (by simpa [poly5Ops, ringOps] using hm),
+    fun g h2g h3g h4g => by simp only [poly5Ops, ringOps, pb5Ops, map_neg, polyL1_neg]; exact h.2 g h2g h3g h4g⟩
+  rel_mul h1 h2 := ⟨fun m hm => by
+      rcases Finset.mem_add.mp (MvPolynomial.support_mul _ _ hm) with ⟨m1, hm1, m2, hm2, rfl⟩
+      obtain ⟨a0, a1, a2, a3, a4⟩ := h1.1 m1 hm1
+      obtain ⟨b0, b1, b2, b3, b4⟩ := h2.1 m2 hm2
+      exact ⟨Nat.add_le_add a0 b0, Nat.add_le_add a1 b1, Nat.add_le_add a2 b2,
+        Nat.add_le_add a3 b3, Nat.add_le_add a4 b4⟩,
+    fun g h2g h3g h4g => by
+      simp only [poly5Ops, ringOps, pb5Ops, map_mul]
+      exact (polyL1_mul _ _).trans (Nat.mul_le_mul (h1.2 g h2g h3g h4g) (h2.2 g h2g h3g h4g))⟩
+  rel_pow k h := by
+    induction k with
+    | zero =>
+      refine ⟨fun m hm => by
+        have : m = 0 := by simpa [poly5Ops, ringOps, MvPolynomial.support_one] using hm
+        subst this; simp [pb5Ops],
+        fun g _ _ _ => by simp only [poly5Ops, ringOps, pb5Ops, pow_zero, map_one]; rw [← Polynomial.C_1, polyL1_C]; rfl⟩
+    | succ k ih =>
+      refine ⟨fun m hm => by
+        rw [show poly5Ops.pow _ (k + 1) = _ ^ k * _ from pow_succ _ k] at hm
+        rcases Finset.mem_add.mp (MvPolynomial.support_mul _ _ hm) with ⟨m1, hm1, m2, hm2, rfl⟩
+        obtain ⟨a0, a1, a2, a3, a4⟩ := ih.1 m1 hm1
+        obtain ⟨b0, b1, b2, b3, b4⟩ := h.1 m2 hm2
+        simp only [pb5Ops]
+        exact ⟨Nat.add_le_add a0 b0, Nat.add_le_add a1 b1, Nat.add_le_add a2 b2,
+          Nat.add_le_add a3 b3, Nat.add_le_add a4 b4⟩,
+        fun g h2g h3g h4g => by
+          simp only [poly5Ops, ringOps, pb5Ops, map_pow]
+          exact (polyL1_pow _ _).trans (Nat.pow_le_pow_left (h.2 g h2g h3g h4g) _)⟩
+
+lemma respectsBound5_X0 (D M2 M3 M4 : ℕ) :
+    RespectsBound5 D M2 M3 M4 (MvPolynomial.X 0) ⟨1, 0, 0, 0, 0, 1⟩ := by
+  refine ⟨fun m hm => by
+    have : m = Finsupp.single 0 1 := by simpa [MvPolynomial.support_X] using hm
+    subst this; simp,
+    fun g _ _ _ => by simp [eval2DK, polyL1_X]⟩
+
+lemma respectsBound5_X1 (D M2 M3 M4 : ℕ) :
+    RespectsBound5 D M2 M3 M4 (MvPolynomial.X 1) ⟨0, 1, 0, 0, 0, 1⟩ := by
+  refine ⟨fun m hm => by
+    have : m = Finsupp.single 1 1 := by simpa [MvPolynomial.support_X] using hm
+    subst this; simp,
+    fun g _ _ _ => by
+      have h : eval2DK D g (MvPolynomial.X 1) = (Polynomial.X : Polynomial ℤ) ^ D := by
+        simp [eval2DK]
+      rw [h, ← mul_one ((Polynomial.X : Polynomial ℤ) ^ D), polyL1_X_pow_mul,
+        ← Polynomial.C_1, polyL1_C]
+      exact le_rfl⟩
+
+lemma respectsBound5_X2 (D M2 M3 M4 : ℕ) :
+    RespectsBound5 D M2 M3 M4 (MvPolynomial.X 2) ⟨0, 0, 1, 0, 0, M2⟩ := by
+  refine ⟨fun m hm => by
+    have : m = Finsupp.single 2 1 := by simpa [MvPolynomial.support_X] using hm
+    subst this; simp,
+    fun g h2g _ _ => by
+      have h : eval2DK D g (MvPolynomial.X 2) = Polynomial.C (g 0) := by simp [eval2DK]
+      rw [h, polyL1_C]; exact h2g⟩
+
+lemma respectsBound5_X3 (D M2 M3 M4 : ℕ) :
+    RespectsBound5 D M2 M3 M4 (MvPolynomial.X 3) ⟨0, 0, 0, 1, 0, M3⟩ := by
+  refine ⟨fun m hm => by
+    have : m = Finsupp.single 3 1 := by simpa [MvPolynomial.support_X] using hm
+    subst this; simp,
+    fun g _ h3g _ => by
+      have h : eval2DK D g (MvPolynomial.X 3) = Polynomial.C (g 1) := by simp [eval2DK]
+      rw [h, polyL1_C]; exact h3g⟩
+
+lemma respectsBound5_X4 (D M2 M3 M4 : ℕ) :
+    RespectsBound5 D M2 M3 M4 (MvPolynomial.X 4) ⟨0, 0, 0, 0, 1, M4⟩ := by
+  refine ⟨fun m hm => by
+    have : m = Finsupp.single 4 1 := by simpa [MvPolynomial.support_X] using hm
+    subst this; simp,
+    fun g _ _ h4g => by
+      have h : eval2DK D g (MvPolynomial.X 4) = Polynomial.C (g 2) := by simp [eval2DK]
+      rw [h, polyL1_C]; exact h4g⟩
+
+lemma poly5ToIntRel (x0 x1 : ℤ) (g : Fin 3 → ℤ) :
+    PolyOpsRel poly5Ops intOps (fun p z => MvPolynomial.eval (v2DK x0 x1 g) p = z) where
+  rel_zero := by simp [poly5Ops, ringOps, intOps]
+  rel_ofInt n := by simp [poly5Ops, ringOps, intOps]
+  rel_add h1 h2 := by simp [poly5Ops, ringOps, intOps, h1, h2]
+  rel_sub h1 h2 := by simp [poly5Ops, ringOps, intOps, h1, h2]; rfl
+  rel_neg h := by simp [poly5Ops, ringOps, intOps, h]; rfl
+  rel_mul h1 h2 := by simp [poly5Ops, ringOps, intOps, h1, h2]
+  rel_pow k h := by simp [poly5Ops, ringOps, intOps, h]
+
 end PolynomialEncoding.KroneckerCheck
-#print axioms PolynomialEncoding.KroneckerCheck.identity_of_kronecker
-#print axioms PolynomialEncoding.KroneckerCheck.mvPoly3_eq_zero_of_kronecker2D_gridT
