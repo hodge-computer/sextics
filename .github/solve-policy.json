@@ -5,7 +5,7 @@
   "maxFiles": 996,
   "timeoutSeconds": 19800,
   "memoryMb": 57344,
-  "maxCpus": 2,
+  "maxCpus": 8,
   "largeRunner": "ubuntu-24.04-16core-64gb",
-  "largeRunnerInstances": []
+  "largeRunnerInstances": ["quadric-contact-residual"]
 }
