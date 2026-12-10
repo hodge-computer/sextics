@@ -1,8 +1,8 @@
 import HodgeComputer.Constructions.EllipticCompanions.CompanionAlgebra
 import HodgeComputer.Constructions.EllipticCompanions.Coordinates
 import Proposal.MovingConic
-import HodgeComputer.Constructions.HoldoutCover.ResidueClearing
-import HodgeComputer.Constructions.HoldoutCover.ResiduePiolaPullback
+import HodgeComputer.Constructions.ResidueCalculus.ResidueClearing
+import HodgeComputer.Constructions.ResidueCalculus.ResiduePiolaPullback
 import Mathlib.RingTheory.Trace.Basic
 import Mathlib.Tactic
 
@@ -14,7 +14,7 @@ section
 
 noncomputable section
 namespace CrossedFanoRadial
-open HoldoutConstruction CrossedRadialResidue CrossedConicIncidence
+open ResidueCalculus CrossedRadialResidue CrossedConicIncidence
 open scoped BigOperators
 local instance : Algebra ℤ CrossedFano.FunctionField := Ring.toIntAlgebra _
 local instance : Algebra ℤ AffineField := Ring.toIntAlgebra _
@@ -195,7 +195,7 @@ section
 
 noncomputable section
 namespace CrossedFanoAffineData
-open Polynomial HoldoutConstruction CrossedConicIncidence
+open Polynomial ResidueCalculus CrossedConicIncidence
 open scoped BigOperators
 abbrev Poly := MvPolynomial (Fin 4) ℂ
 abbrev K := CrossedFanoAffine.FunctionField
@@ -357,7 +357,7 @@ section
 
 noncomputable section
 namespace CrossedFanoCubic
-open HoldoutConstruction
+open ResidueCalculus
 abbrev Poly := MvPolynomial (Fin 4) ℂ
 
 def projection : Poly →+* CoordinateRing := (AdjoinRoot.mk equation).comp
@@ -404,7 +404,7 @@ section
 
 noncomputable section
 namespace CrossedFanoElliptic
-open Polynomial HoldoutConstruction CrossedElliptic
+open Polynomial ResidueCalculus CrossedElliptic
 variable {K : Type*} [Field K] [CharZero K]
 
 def basePolynomial : MvPolynomial (Fin 2) ℂ :=

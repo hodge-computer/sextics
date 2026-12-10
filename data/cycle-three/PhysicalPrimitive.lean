@@ -9,7 +9,7 @@ construction credited to fqlx and the Hodge Computer collaborators.
 Prepared with OpenAI Codex assistance. -/
 noncomputable section
 namespace CyclePhysicalPrimitive
-open HoldoutConstruction CyclePhysical CyclePhysicalCoordinates
+open ResidueCalculus CyclePhysical CyclePhysicalCoordinates
 open CyclePhysicalNormalTransport CyclePhysicalCubicTangent
 open CyclePhysicalCubicJets CyclePhysicalCubicVolume
 open CyclePhysicalJacobianCoordinates CyclePhysicalJacobianMap

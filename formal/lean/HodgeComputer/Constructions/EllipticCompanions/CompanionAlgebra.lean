@@ -1,16 +1,16 @@
-import HodgeComputer.Constructions.HoldoutCover.AlgebraicFields
-import HodgeComputer.Constructions.HoldoutCover.EvaluationMatrix
-import HodgeComputer.Constructions.HoldoutCover.FiniteDifferentials
-import HodgeComputer.Constructions.HoldoutCover.FiniteTrace
-import HodgeComputer.Constructions.HoldoutCover.GenericIncidence
-import HodgeComputer.Constructions.HoldoutCover.HypersurfaceDomain
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
-import HodgeComputer.Constructions.HoldoutCover.PolynomialFamilyBridge
-import HodgeComputer.Constructions.HoldoutCover.PolynomialFieldMap
-import HodgeComputer.Constructions.HoldoutCover.PolynomialNormal
-import HodgeComputer.Constructions.HoldoutCover.ResidueClearing
-import HodgeComputer.Constructions.HoldoutCover.ResidueDerivatives
-import HodgeComputer.Constructions.HoldoutCover.ResiduePiolaPullback
+import HodgeComputer.Constructions.ResidueCalculus.AlgebraicFields
+import HodgeComputer.Constructions.ResidueCalculus.EvaluationMatrix
+import HodgeComputer.Constructions.ResidueCalculus.FiniteDifferentials
+import HodgeComputer.Constructions.ResidueCalculus.FiniteTrace
+import HodgeComputer.Constructions.ResidueCalculus.GenericIncidence
+import HodgeComputer.Constructions.ResidueCalculus.HypersurfaceDomain
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialFamilyBridge
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialFieldMap
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialNormal
+import HodgeComputer.Constructions.ResidueCalculus.ResidueClearing
+import HodgeComputer.Constructions.ResidueCalculus.ResidueDerivatives
+import HodgeComputer.Constructions.ResidueCalculus.ResiduePiolaPullback
 import Mathlib.Algebra.MonoidAlgebra.MapDomain
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.Algebra.MvPolynomial.Rename
@@ -97,7 +97,7 @@ section
 
 noncomputable section
 namespace CrossedMonicHypersurface
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 variable {K : Type*} [Field K] [CharZero K] {n : ℕ}
 
 omit [CharZero K] in
@@ -229,7 +229,7 @@ section
 
 noncomputable section
 namespace CrossedImplicitIntertwining
-open HoldoutConstruction
+open ResidueCalculus
 open scoped BigOperators
 variable {R K L : Type*} [CommRing R] [Field K] [Field L] {n : ℕ}
 
@@ -288,7 +288,7 @@ section
 noncomputable section
 open scoped TensorProduct
 namespace CrossedOpenIncidence
-open HoldoutConstruction
+open ResidueCalculus
 variable {R : Type*} [CommRing R]
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
@@ -384,7 +384,7 @@ section
 noncomputable section
 open scoped BigOperators
 namespace CrossedPolynomialNormal
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 variable {R : Type*} [CommRing R]
 
 theorem full_linear_combination_one {n : ℕ} (hn : 0<n)
@@ -443,7 +443,7 @@ section
    identity and zero reduced divergence needed by the elliptic jet calculation. -/
 noncomputable section
 namespace CrossedAffinePrimitiveData
-open HoldoutConstruction
+open ResidueCalculus
 open scoped BigOperators
 variable {R K : Type*} [CommRing R] [Field K]
 

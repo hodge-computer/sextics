@@ -104,7 +104,7 @@ lemma common_denominator {ι : Type*} [Fintype ι] (θ : Poly →+* M) (ρ : Pol
 end SplitCompatibleHomogeneous
 
 namespace SplitTernaryPhysical
-open MvPolynomial Polynomial HoldoutConstruction
+open MvPolynomial Polynomial ResidueCalculus
 open scoped BigOperators
 
 abbrev F4 := BaseField
@@ -303,7 +303,7 @@ theorem homogeneous_vector_data (W : Fin 4 → BaseField) :
 end SplitTernaryPhysical
 
 namespace SplitTernaryPhysical
-open MvPolynomial HoldoutConstruction
+open MvPolynomial ResidueCalculus
 open scoped BigOperators
 local instance : Algebra ℤ M := Ring.toIntAlgebra _
 
@@ -453,7 +453,7 @@ lemma equation_irreducible : Irreducible equation := by
   obtain ⟨a,ha,hda⟩ := exists_simple_seed
   apply equation_monic.irreducible_of_irreducible_map (specialization a)
   rw [equation_specialization]
-  exact HoldoutConstruction.irreducible_power_add_constant (shiftedConstant a)
+  exact ResidueCalculus.irreducible_power_add_constant (shiftedConstant a)
     (shifted_constant_zero a ha) (shifted_linear_nonzero a hda) 6 (by decide)
 
 end SplitTernaryDomain

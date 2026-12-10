@@ -9,7 +9,7 @@ section
 
 noncomputable section
 namespace CrossedProductField
-open Polynomial HoldoutConstruction CrossedFanoElliptic CrossedElliptic
+open Polynomial ResidueCalculus CrossedFanoElliptic CrossedElliptic
 open scoped BigOperators
 
 abbrev Base := MvPolynomial (Fin 4) ℂ
@@ -125,7 +125,7 @@ section
 
 noncomputable section
 namespace CrossedProductField
-open Polynomial HoldoutConstruction CrossedFanoElliptic CrossedElliptic
+open Polynomial ResidueCalculus CrossedFanoElliptic CrossedElliptic
 open scoped BigOperators
 local instance : Algebra ℤ K := Ring.toIntAlgebra _
 
@@ -206,7 +206,7 @@ section
 
 noncomputable section
 namespace CrossedProductField
-open Polynomial HoldoutConstruction CrossedFanoElliptic CrossedElliptic
+open Polynomial ResidueCalculus CrossedFanoElliptic CrossedElliptic
 open scoped BigOperators
 local instance : Algebra ℤ F := Ring.toIntAlgebra _
 local instance : Algebra ℤ K := Ring.toIntAlgebra _

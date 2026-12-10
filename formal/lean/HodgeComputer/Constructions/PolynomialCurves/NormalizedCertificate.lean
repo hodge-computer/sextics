@@ -1,7 +1,7 @@
 import HodgeComputer.Sextic
-import HodgeComputer.Constructions.HoldoutCover.PolynomialFamilyBridge
-import HodgeComputer.Constructions.HoldoutCover.FiniteResidueClearing
-import HodgeComputer.Constructions.HoldoutCover.HomogeneousCertificate
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialFamilyBridge
+import HodgeComputer.Constructions.ResidueCalculus.FiniteResidueClearing
+import HodgeComputer.Constructions.ResidueCalculus.HomogeneousCertificate
 
 /-!
 Extracted from fqlx's accepted reflection-coupled-fano proof. The original declaration namespace
@@ -14,7 +14,7 @@ data and makes no assertion that such data have already been constructed.
 
 noncomputable section
 namespace ReflectionCoupledFano
-open HoldoutConstruction MvPolynomial
+open ResidueCalculus MvPolynomial
 open scoped BigOperators
 
 variable {B K L T : Type*} [CommRing B] [IsDomain B]

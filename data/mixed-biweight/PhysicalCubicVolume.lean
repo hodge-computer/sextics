@@ -7,7 +7,7 @@ Original cycle-three construction prepared with OpenAI Codex assistance.
 Adapted to mixed-biweight for fqlx with OpenAI Codex assistance. -/
 noncomputable section
 namespace CyclePhysicalCubicVolume
-open HoldoutConstruction CyclePhysical CyclePhysicalCoordinates
+open ResidueCalculus CyclePhysical CyclePhysicalCoordinates
 open CyclePhysicalNormalTransport CyclePhysicalCubicTangent
 open scoped BigOperators
 local instance : Algebra ℤ FunctionField := Ring.toIntAlgebra _

@@ -13,7 +13,7 @@ noncomputable section
 
 namespace ReflectionCoupledFano.Target
 
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 abbrev Ring (c : ℂ) := AdjoinRoot (polynomial c 3 1)
 abbrev Field (c : ℂ) := FractionRing (Ring c)

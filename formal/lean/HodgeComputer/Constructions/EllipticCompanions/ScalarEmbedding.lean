@@ -1,5 +1,5 @@
 import HodgeComputer.Constructions.EllipticCompanions.Coordinates
-import HodgeComputer.Constructions.HoldoutCover.AlgebraicFields
+import HodgeComputer.Constructions.ResidueCalculus.AlgebraicFields
 
 /-!
 Parameter-dependent version of the monic cubic/elliptic embedding in
@@ -12,7 +12,7 @@ is retained in the library README and the accepted source explanation.
 
 noncomputable section
 namespace EllipticCompanion
-open Polynomial HoldoutConstruction CrossedElliptic
+open Polynomial ResidueCalculus CrossedElliptic
 abbrev P2 := MvPolynomial (Fin 2) ℂ
 abbrev Coeff := MvPolynomial (Fin 3) ℂ
 

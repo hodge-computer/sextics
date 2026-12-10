@@ -65,7 +65,7 @@ The homogeneous-extraction theorem preserves these identities and denominator ad
 
 ## Formal correspondence and attribution
 
-[`Solution.lean`](Solution.lean) defines `target`, `reflected`, and `quotientSource`, proves `source_binding` and `partial_binding`, and applies `HoldoutGeneralization.certificate_of_source_pair` to close `Submission.certificate` against the protected target. The reusable implementation is in the shared [`HoldoutCover`](../../formal/lean/HodgeComputer/Constructions/HoldoutCover/README.md) library.
+[`Solution.lean`](Solution.lean) defines `target`, `reflected`, and `quotientSource`, proves `source_binding` and `partial_binding`, and applies `FermatCover.certificate_of_source_pair` to close `Submission.certificate` against the protected target. The reusable implementation is in the shared [`FermatCover`](../../formal/lean/HodgeComputer/Constructions/FermatCover/README.md) library.
 
 The essential Fermat-cover and moving-conic construction is `fqlx`'s work, with the prior mathematical results, collaborators, and AI assistance credited in [the accepted explanation](../holdout/solution.md#12-context-and-attribution). Those acknowledgments include Benjamin E. Diamond's certificate framework, `fringewidth`'s reflection observations, `HeadOfNaps`'s fraction-derivation construction, and the Lean/mathlib contributors. The specialization to this target, its source identities, and the shared target-parameterized assembly were prepared with OpenAI Codex assistance for `benediamond`. This application makes no claim to a new conic construction or to an optimized explicit witness.
 

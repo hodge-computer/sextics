@@ -1,4 +1,4 @@
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
 import Mathlib.Algebra.MvPolynomial.Degrees
 
 /-! A characteristic-zero coordinate criterion for dominance.
@@ -84,7 +84,7 @@ theorem injective_of_coordinate_derivations
   apply injective_of_compatible φ _ D
   · intro c; exact MvPolynomial.eval₂_C φ x c
   · intro i p
-    rw [HoldoutConstruction.derivation_eval₂_chain (D i) φ x (hC i) p]
+    rw [ResidueCalculus.derivation_eval₂_chain (D i) φ x (hC i) p]
     simp [hx]
 
 end ResidueCoordinateIndependence

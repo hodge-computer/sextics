@@ -11,7 +11,7 @@ inside this theorem.
 
 noncomputable section
 namespace ReflectionCoupledFano.Arithmetic
-open HoldoutConstruction
+open ResidueCalculus
 
 theorem exists_generic_field :
     ∃ I : Ideal GenericIncidence, I.IsMaximal ∧

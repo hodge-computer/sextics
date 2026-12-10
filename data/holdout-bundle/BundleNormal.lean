@@ -1,5 +1,5 @@
 import Proposal.BundleConic
-import HodgeComputer.Constructions.HoldoutCover.PolynomialNormal
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialNormal
 
 /-!
 The exact positive-coefficient Jacobian gives a polynomial normal along the
@@ -11,7 +11,7 @@ certificate denominator is imposed. Developed with ChatGPT assistance.
 noncomputable section
 
 namespace HoldoutBundle
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 open scoped BigOperators
 
 variable {R : Type*} [Field R]

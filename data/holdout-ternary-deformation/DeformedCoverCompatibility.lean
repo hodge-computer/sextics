@@ -1,5 +1,5 @@
 import Proposal.DeformedCoverDifferentials
-import HodgeComputer.Constructions.HoldoutCover.FermatCoefficientDerivations
+import HodgeComputer.Constructions.FermatCover.CoverDifferentials
 
 /-!
 Compatibility of inverse-Jacobian derivations with the exact deformed
@@ -9,7 +9,7 @@ Prepared with OpenAI Codex assistance for hodgepodgeconjecture.
 -/
 noncomputable section
 namespace DeformedCover
-open HoldoutConstruction
+open ResidueCalculus FermatCover
 open DeformedConic (BaseField TargetField targetProjection targetResidueMap targetTangent quotientEquation)
 local instance deformedCoverCompatibility_local_1 : Algebra ℤ CoverField := Ring.toIntAlgebra _
 local instance deformedCoverCompatibility_local_2 : Algebra ℤ TargetField := Ring.toIntAlgebra _

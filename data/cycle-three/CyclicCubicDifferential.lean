@@ -1,5 +1,5 @@
 import Proposal.CyclicCubicCovariants
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
 
 /-! The universal relative differential identity on the affine cubic chart.
 The integer covariants use the classical Fisher/SageMath normalization credited

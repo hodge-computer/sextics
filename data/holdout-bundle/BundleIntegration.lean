@@ -1,7 +1,7 @@
 import Proposal.BundleCalculus
 import Proposal.BundleFlow
-import HodgeComputer.Constructions.HoldoutCover.PolynomialFamilyBridge
-import HodgeComputer.Constructions.HoldoutCover.FiniteTrace
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialFamilyBridge
+import HodgeComputer.Constructions.ResidueCalculus.FiniteTrace
 
 /-!
 Effective integration on the actual conic and normalized trace back to the
@@ -15,7 +15,7 @@ arguments until the concrete field construction is inserted.
 noncomputable section
 
 namespace HoldoutBundle.ConicFamily
-open Polynomial HoldoutConstruction MvPolynomial
+open Polynomial ResidueCalculus MvPolynomial
 open scoped BigOperators
 
 variable {R B K E : Type*}

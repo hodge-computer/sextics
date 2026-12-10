@@ -1,5 +1,5 @@
 import Proposal.JacobianModel
-import HodgeComputer.Constructions.HoldoutCover.HypersurfaceDomain
+import HodgeComputer.Constructions.ResidueCalculus.HypersurfaceDomain
 import HodgeComputer.Constructions.PolynomialCurves.WeierstrassJacobian
 import Mathlib.Analysis.Complex.Polynomial.Basic
 
@@ -42,7 +42,7 @@ lemma equation_specialization : equation.map specialization=X^2+C eisensteinCons
 lemma equation_irreducible : Irreducible equation := by
   apply equation_monic.irreducible_of_irreducible_map specialization
   rw [equation_specialization]
-  exact HoldoutConstruction.irreducible_power_add_constant eisensteinConstant
+  exact ResidueCalculus.irreducible_power_add_constant eisensteinConstant
     (by simp [eisensteinConstant]) (by norm_num [eisensteinConstant]) 2 (by decide)
 instance equation_domain : IsDomain (AdjoinRoot equation) :=
   AdjoinRoot.isDomain_of_prime equation_irreducible.prime

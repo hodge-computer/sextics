@@ -1,6 +1,6 @@
 import Proposal.PhysicalField
-import HodgeComputer.Constructions.HoldoutCover.ResidueClearing
-import HodgeComputer.Constructions.HoldoutCover.ResiduePiolaPullback
+import HodgeComputer.Constructions.ResidueCalculus.ResidueClearing
+import HodgeComputer.Constructions.ResidueCalculus.ResiduePiolaPullback
 
 /-! The final reduction on the exact cycle-three field. A solution of its
 specified residue-divergence equation suffices for the protected certificate;
@@ -10,7 +10,7 @@ solution and does not assert that the covariant transport is finished.
 Prepared with OpenAI Codex assistance for hodgepodgeconjecture. -/
 noncomputable section
 namespace CyclePhysical
-open HoldoutConstruction
+open ResidueCalculus
 open scoped BigOperators
 local instance : Algebra ℤ FunctionField := Ring.toIntAlgebra _
 

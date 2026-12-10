@@ -14,7 +14,7 @@ import Proposal.LocalResidueQ5
 2. Combine with the 34 moving horizontal sheets (`CoverResidue.sum_R34_eq_sheet_div`) and the
    7-term vertical identity (`VerticalIdentity.vertical_K5_identity`) to solve
    `resDivW_L w_tot_L = ιL_K5 (toK5 NA_Q5 / (2 * W2_K * H0_K))` on the finite extension `CoverL / K5`.
-3. Descend from `CoverL` to `K5` via `HoldoutConstruction.finiteNormalizedTrace_firstOrder`.
+3. Descend from `CoverL` to `K5` via `ResidueCalculus.finiteNormalizedTrace_firstOrder`.
 4. Combine with `K5Field.radial_normal_chart_identity` and lift to a complex certificate on the
    sextic via `SymmetricPiola.certificate_of_K5_pde`. -/
 
@@ -122,7 +122,7 @@ theorem exists_K5_pde_solution : ∃ w : Fin 4 → K5, srcX + resDivW w = 0 := b
     have hW2 : δL (L := CoverL) i (ιL (L := CoverL) W2_K) = ιL_K5 (δ i W2_K) := δL_apply i W2_K
     simp only [coeff, map_sub, map_neg, map_div₀, map_mul, map_ofNat]
     rw [hFx, hW2]; ring
-  have hdesc := HoldoutConstruction.finiteNormalizedTrace_firstOrder
+  have hdesc := ResidueCalculus.finiteNormalizedTrace_firstOrder
     δ (δL (L := CoverL)) (fun i x => δL_apply (L := CoverL) i x)
     coeff (toK5 NA_Q5 / (2 * W2_K * H0_K)) w_tot_L heq_firstOrder
   let w_tot : Fin 4 → K5 := fun i => Algebra.normalizedTrace K5 CoverL (w_tot_L i)

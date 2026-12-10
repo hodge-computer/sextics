@@ -1,8 +1,8 @@
 import Proposal.BundleBase
 import Proposal.BundleCalculus
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
-import HodgeComputer.Constructions.HoldoutCover.ResidueClearing
-import HodgeComputer.Constructions.HoldoutCover.ResidueDerivatives
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.ResidueClearing
+import HodgeComputer.Constructions.ResidueCalculus.ResidueDerivatives
 
 /-! The actual quotient coordinate domain, fraction field, and four canonical
 relative tangent derivations. The parameter direction is restored by the
@@ -11,7 +11,7 @@ full physical Jacobian. -/
 noncomputable section
 
 namespace HoldoutBundle
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 instance quotientRing_charZero : CharZero QuotientRing :=
   charZero_of_injective_ringHom (f := algebraMap BaseField QuotientRing)

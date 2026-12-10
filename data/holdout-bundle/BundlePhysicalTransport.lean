@@ -1,7 +1,7 @@
 import Proposal.BundlePhysicalCoordinates
 import Proposal.BundleResidueClosure
-import HodgeComputer.Constructions.HoldoutCover.PolynomialFamilyBridge
-import HodgeComputer.Constructions.HoldoutCover.CoverSourceBinding
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialFamilyBridge
+import HodgeComputer.Constructions.FermatCover.CoverQuotientCompatibility
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
@@ -15,15 +15,15 @@ noncomputable section
 
 namespace HoldoutBundle
 
-open HoldoutConstruction MvPolynomial
+open ResidueCalculus FermatCover MvPolynomial
 open scoped BigOperators Matrix
 
-attribute [local instance] holdoutCoordinateRing_isDomain
+attribute [local instance] physicalCoordinateRing_isDomain
 
-local instance : Algebra ℤ HoldoutFunctionField := Ring.toIntAlgebra _
-local instance : CharZero HoldoutFunctionField :=
-  charZero_of_injective_ringHom (f := algebraMap ℂ HoldoutFunctionField)
-    (algebraMap ℂ HoldoutFunctionField).injective
+local instance : Algebra ℤ (PhysicalFunctionField .split) := Ring.toIntAlgebra _
+local instance : CharZero (PhysicalFunctionField .split) :=
+  charZero_of_injective_ringHom (f := algebraMap ℂ (PhysicalFunctionField .split))
+    (algebraMap ℂ (PhysicalFunctionField .split)).injective
 
 section Block
 
@@ -50,8 +50,8 @@ theorem diagonalTangentBlock_explicit (A : Matrix (Fin 3) (Fin 3) R) :
 
 end Block
 
-def physicalDiagonalJacobian : Matrix (Fin 5) (Fin 5) HoldoutFunctionField :=
-  fun j i => physicalTangent i (physicalQuotientTail j)
+def physicalDiagonalJacobian : Matrix (Fin 5) (Fin 5) (PhysicalFunctionField .split) :=
+  fun j i => (physicalTangent .split) i (physicalQuotientTail j)
 
 theorem physicalDiagonalJacobian_eq :
     physicalDiagonalJacobian = diagonalTangentBlock
@@ -66,7 +66,7 @@ theorem physicalDiagonalJacobian_eq :
       Matrix.cons_val_fin_one, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.cons_val_three, Matrix.cons_val_four, Matrix.head_cons,
       Matrix.tail_cons, Matrix.cons_val] <;>
-    try field_simp [physicalY4_ne_zero, physicalBranch_ne_zero] <;> ring
+    field_simp [physicalY4_ne_zero, physicalBranch_ne_zero]
 
 theorem physicalDiagonalJacobian_det :
     physicalDiagonalJacobian.det = -6*physicalLambda*physicalY 4 := by
@@ -79,9 +79,9 @@ theorem physicalDiagonalJacobian_det_ne_zero : physicalDiagonalJacobian.det ≠ 
   exact diagonalJacobian_det_ne_zero _ _ _ _ physicalY4_ne_zero physicalBranch_ne_zero
 
 theorem physicalDiagonalJacobian_mixed (i j k : Fin 5) :
-    physicalTangent k (physicalDiagonalJacobian j i) =
-      physicalTangent i (physicalDiagonalJacobian j k) :=
-  physicalTangents_commute k i (physicalQuotientTail j)
+    (physicalTangent .split) k (physicalDiagonalJacobian j i) =
+      (physicalTangent .split) i (physicalDiagonalJacobian j k) :=
+  (physicalTangents_commute .split) k i (physicalQuotientTail j)
 
 def inversePhysicalDiagonalJacobian := physicalDiagonalJacobian⁻¹
 
@@ -96,13 +96,13 @@ theorem inversePhysicalDiagonalJacobian_mul_actual :
     (isUnit_iff_ne_zero.mpr physicalDiagonalJacobian_det_ne_zero)
 
 def physicalDiagonalTangent (j : Fin 5) :
-    Derivation ℤ HoldoutFunctionField HoldoutFunctionField :=
-  derivationLinearCombination physicalTangent
+    Derivation ℤ (PhysicalFunctionField .split) (PhysicalFunctionField .split) :=
+  derivationLinearCombination (physicalTangent .split)
     (fun i => inversePhysicalDiagonalJacobian i j)
 
-theorem physicalDiagonalTangent_apply (j : Fin 5) (x : HoldoutFunctionField) :
+theorem physicalDiagonalTangent_apply (j : Fin 5) (x : (PhysicalFunctionField .split)) :
     physicalDiagonalTangent j x =
-      ∑ i, inversePhysicalDiagonalJacobian i j*physicalTangent i x :=
+      ∑ i, inversePhysicalDiagonalJacobian i j*(physicalTangent .split) i x :=
   derivationLinearCombination_apply _ _ _
 
 theorem physicalDiagonalTangent_coordinate (j k : Fin 5) :
@@ -113,7 +113,7 @@ theorem physicalDiagonalTangent_coordinate (j k : Fin 5) :
   simpa only [Matrix.mul_apply, Matrix.one_apply, mul_comm] using h
 
 @[simp] theorem physicalDiagonalTangent_constant (j : Fin 5) (c : ℂ) :
-    physicalDiagonalTangent j (algebraMap ℂ HoldoutFunctionField c) = 0 := by
+    physicalDiagonalTangent j (algebraMap ℂ (PhysicalFunctionField .split) c) = 0 := by
   rw [physicalDiagonalTangent_apply]
   simp
 
@@ -124,10 +124,10 @@ theorem physicalDiagonalTangent_lambda (j : Fin 4) :
   rw [show physicalQuotientTail (Fin.last 4) = physicalLambda by rfl, ite_eq_right hj] at h
   exact h
 
-def physicalDiagonalDensity : HoldoutFunctionField :=
+def physicalDiagonalDensity : (PhysicalFunctionField .split) :=
   densityValue physicalLambda (physicalY 0) physicalP
 
-def physicalDiagonalDensityNormal : HoldoutFunctionField :=
+def physicalDiagonalDensityNormal : (PhysicalFunctionField .split) :=
   -(3*physicalY 0^2*physicalP)/(6*physicalLambda)
 
 theorem Astar_partial : integerPartial 0 Astar = 3*X 0^2*X 3*X 4^2 := by
@@ -136,46 +136,46 @@ theorem Astar_partial : integerPartial 0 Astar = 3*X 0^2*X 3*X 4^2 := by
   ring
 
 theorem physical_Astar_value :
-    physicalResidueMap Astar = physicalY 0^3*physicalY 3*physicalY 4^2 := by
+    (physicalResidueMap .split) Astar = physicalY 0^3*physicalY 3*physicalY 4^2 := by
   simp only [Astar, map_mul, map_pow, physicalY]
 
 theorem physical_Astar_partial_value :
-    physicalResidueMap (integerPartial 0 Astar) =
+    (physicalResidueMap .split) (integerPartial 0 Astar) =
       3*physicalY 0^2*physicalY 3*physicalY 4^2 := by
   rw [Astar_partial]
   simp only [map_mul, map_pow, map_ofNat, physicalY]
 
 theorem physical_diagonal_density_binding :
-    physicalDiagonalJacobian.det * physicalDiagonalDensity = physicalResidueMap Astar := by
+    physicalDiagonalJacobian.det * physicalDiagonalDensity = (physicalResidueMap .split) Astar := by
   rw [physicalDiagonalJacobian_det, physical_Astar_value]
   exact density_binding physicalI (physicalY 0) (physicalY 3) (physicalY 4) (physicalY 5)
     physicalY4_ne_zero physicalBranch_ne_zero
 
 theorem physical_diagonal_density_normal_binding :
     physicalDiagonalJacobian.det * physicalDiagonalDensityNormal =
-      physicalResidueMap (integerPartial 0 Astar) := by
+      (physicalResidueMap .split) (integerPartial 0 Astar) := by
   rw [physicalDiagonalJacobian_det, physical_Astar_partial_value]
   unfold physicalDiagonalDensityNormal physicalP
-  field_simp [physicalLambda_ne_zero] <;> ring
+  field_simp [physicalLambda_ne_zero]
 
 theorem physical_normal_value :
-    physicalNormal = 6*physicalY 0^5+3*physicalY 0^2*physicalY 1*physicalP := by
-  rw [physicalNormal, cover_holdout_normal_polynomial]
+    (physicalNormal .split) = 6*physicalY 0^5+3*physicalY 0^2*physicalY 1*physicalP := by
+  rw [physicalNormal, cover_physical_normal_polynomial .split]
   simp only [map_add, map_mul, map_pow, map_ofNat, physicalY, physicalP]
   ring
 
 theorem physical_second_normal_value :
-    physicalResidueMap (integerPartial 0 (integerPartial 0 holdoutSextic)) =
+    (physicalResidueMap .split) (integerPartial 0 (integerPartial 0 (physicalSextic .split))) =
       30*physicalY 0^4+6*physicalY 0*physicalY 1*physicalP := by
-  rw [cover_holdout_second_normal_polynomial]
+  rw [cover_physical_second_normal_polynomial .split]
   simp only [map_add, map_mul, map_pow, map_ofNat, physicalY, physicalP]
   ring
 
 theorem physical_diagonal_normal_source_binding :
     physicalDiagonalJacobian.det *
-      ((physicalDiagonalDensityNormal*physicalNormal-physicalDiagonalDensity*
-        physicalResidueMap (integerPartial 0 (integerPartial 0 holdoutSextic)))) /
-        physicalNormal^2 = physicalSourceFor Astar := by
+      ((physicalDiagonalDensityNormal*(physicalNormal .split)-physicalDiagonalDensity*
+        (physicalResidueMap .split) (integerPartial 0 (integerPartial 0 (physicalSextic .split))))) /
+        (physicalNormal .split)^2 = physicalSourceFor Astar := by
   rw [mul_div_assoc]
   exact normal_source_binding_of_pair _ _ _ _ _ _ _
     physical_diagonal_density_binding physical_diagonal_density_normal_binding

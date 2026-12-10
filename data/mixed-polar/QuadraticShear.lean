@@ -1,5 +1,5 @@
-import HodgeComputer.Constructions.HoldoutCover.FiniteDifferentials
-import HodgeComputer.Constructions.HoldoutCover.FiniteTrace
+import HodgeComputer.Constructions.ResidueCalculus.FiniteDifferentials
+import HodgeComputer.Constructions.ResidueCalculus.FiniteTrace
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 
@@ -9,7 +9,7 @@ All physical derivations can instead be extended by the shared construction;
 their normalized trace is the existing finite-trace descent interface. -/
 noncomputable section
 namespace MixedPolarShear
-open HoldoutConstruction IntermediateField
+open ResidueCalculus IntermediateField
 universe u
 variable (K : Type u) [Field K] [CharZero K]
 

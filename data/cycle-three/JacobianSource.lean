@@ -12,7 +12,7 @@ classical cubic invariant credit to Tom Fisher and the sources cited there.
 Prepared with OpenAI Codex assistance for hodgepodgeconjecture. -/
 noncomputable section
 namespace CycleJacobianSource
-open HoldoutConstruction CycleJacobianDomain CycleJacobianIncidence CycleJacobianSeedBinding
+open ResidueCalculus CycleJacobianDomain CycleJacobianIncidence CycleJacobianSeedBinding
 open WeierstrassJacobian Polynomial
 
 local instance : Fact (Nat.Prime 5) := ⟨by decide⟩

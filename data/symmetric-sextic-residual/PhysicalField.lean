@@ -1,7 +1,7 @@
 import HodgeTarget
-import HodgeComputer.Constructions.HoldoutCover.HomogeneousCertificate
-import HodgeComputer.Constructions.HoldoutCover.HypersurfaceDomain
-import HodgeComputer.Constructions.HoldoutCover.ResidueClearing
+import HodgeComputer.Constructions.ResidueCalculus.HomogeneousCertificate
+import HodgeComputer.Constructions.ResidueCalculus.HypersurfaceDomain
+import HodgeComputer.Constructions.ResidueCalculus.ResidueClearing
 import Mathlib.Analysis.Complex.Basic
 
 /-! Physical sextic hypersurface, irreducibility, residue function field,
@@ -9,7 +9,7 @@ and homogeneous certificate bridge for `symmetric-sextic-residual`. -/
 
 noncomputable section
 namespace SymmetricSexticResidual
-open MvPolynomial HoldoutConstruction
+open MvPolynomial ResidueCalculus
 open scoped Polynomial
 
 abbrev Poly6 := MvPolynomial (Fin 6) ℂ
@@ -152,7 +152,7 @@ theorem sextic_irreducible : Irreducible sextic := by
   rw [finSuccEquiv_sextic]
   apply sexticUni_monic.irreducible_of_irreducible_map irredSpec
   rw [sexticUni_map_irredSpec]
-  exact HoldoutConstruction.irreducible_power_add_constant ((Polynomial.X + 1) ^ 6 - 1 : ℂ[X])
+  exact ResidueCalculus.irreducible_power_add_constant ((Polynomial.X + 1) ^ 6 - 1 : ℂ[X])
     (by simp [Polynomial.coeff_X_add_one_pow])
     (by norm_num [Polynomial.coeff_X_add_one_pow, Polynomial.coeff_one])
     6 (by decide)
@@ -191,7 +191,7 @@ theorem quotientMap_eq_zero_iff (p : Poly6) : quotientMap p = 0 ↔ sextic ∣ p
   rw [Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton]
 
 theorem residueMap_eq_zero_iff (p : Poly6) : residueMap p = 0 ↔ sextic ∣ p :=
-  HoldoutConstruction.residue_fractionMap_kernel quotientMap sextic quotientMap_eq_zero_iff p
+  ResidueCalculus.residue_fractionMap_kernel quotientMap sextic quotientMap_eq_zero_iff p
 
 theorem certificate_of_normalized
     (D : Poly6) (N : Fin 6 → Poly6) (Q : Poly6)
@@ -202,9 +202,9 @@ theorem certificate_of_normalized
   rw [← sextic_eq_target, ← source_eq_target]
   change HodgeComputer.HasCertificate sextic 1 source
   have hrel : IsRelPrime sextic D :=
-    (HoldoutConstruction.legal_of_residue_ne_zero residueMap sextic D
+    (ResidueCalculus.legal_of_residue_ne_zero residueMap sextic D
       sextic_irreducible residueMap_eq_zero_iff hlegal).2
-  exact HoldoutConstruction.hasCertificate_of_normalized sextic source D N Q
+  exact ResidueCalculus.hasCertificate_of_normalized sextic source D N Q
     sextic_isHomogeneous source_isHomogeneous sextic_prime hrel
     normal divergence 0 sextic_not_dvd_pderiv_zero
 

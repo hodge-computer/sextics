@@ -1,6 +1,6 @@
 import Proposal.BundleFamily
-import HodgeComputer.Constructions.HoldoutCover.FiniteDifferentials
-import HodgeComputer.Constructions.HoldoutCover.EvaluationMatrix
+import HodgeComputer.Constructions.ResidueCalculus.FiniteDifferentials
+import HodgeComputer.Constructions.ResidueCalculus.EvaluationMatrix
 
 /-! The commuting source derivatives and the full normal-and-tangent
 determinant. Endpoint coefficient derivatives remain explicit until they
@@ -10,7 +10,7 @@ three endpoint directions preserve polynomial dependence on time. -/
 noncomputable section
 
 namespace HoldoutBundle.ConicFamily
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 open scoped BigOperators
 
 variable {E : Type*} [Field E] [CharZero E]

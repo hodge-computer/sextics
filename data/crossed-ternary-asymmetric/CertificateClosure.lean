@@ -1,7 +1,7 @@
 import Proposal.PhysicalTransport
-import HodgeComputer.Constructions.HoldoutCover.HomogeneousCertificate
-import HodgeComputer.Constructions.HoldoutCover.HomogeneousField
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.HomogeneousCertificate
+import HodgeComputer.Constructions.ResidueCalculus.HomogeneousField
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
 
 /- Prepared with OpenAI Codex assistance for contributor 1337isnot1337.
 See solution.md for the construction, provenance, and prior-work credit. -/
@@ -92,7 +92,7 @@ section
 
 noncomputable section
 namespace CrossedPhysicalChart
-open MvPolynomial Polynomial HoldoutConstruction
+open MvPolynomial Polynomial ResidueCalculus
 open scoped BigOperators
 
 abbrev B := CrossedProductField.Base
@@ -300,7 +300,7 @@ section
 
 noncomputable section
 namespace CrossedCompatibleFractions
-open MvPolynomial HoldoutConstruction
+open MvPolynomial ResidueCalculus
 open scoped BigOperators
 variable {C M N σ : Type*} [CommRing C] [IsDomain C] [Field M] [Field N] [Fintype σ]
 
@@ -373,7 +373,7 @@ section
 
 noncomputable section
 namespace CrossedPhysicalChart
-open HoldoutConstruction CrossedCompatibleFractions
+open ResidueCalculus CrossedCompatibleFractions
 
 /-- Legal normalized polynomial data for the exact fixed sextic and numerator. -/
 theorem normalized_data : ∃ D : Poly,∃ W : Fin 6 → Poly,∃ Q : Poly,

@@ -11,7 +11,7 @@ Original cycle-three construction prepared with OpenAI Codex assistance.
 The transitive-cubic adaptation is due to fqlx. Adapted here to holdout-moving-branch for benediamond with OpenAI Codex assistance. -/
 noncomputable section
 namespace CyclePhysicalJacobianMap
-open HoldoutConstruction CyclePhysical CyclePhysicalCoordinates
+open ResidueCalculus CyclePhysical CyclePhysicalCoordinates
 open CyclePhysicalJacobianCoordinates CyclePhysicalCubicJets
 open CycleCubicFieldDifferential.Physical
 local instance : Algebra ℤ FunctionField := Ring.toIntAlgebra _

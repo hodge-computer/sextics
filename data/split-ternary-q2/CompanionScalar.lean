@@ -151,7 +151,7 @@ end SplitCompanionScalar
 #print axioms SplitCompanionScalar.theta_primitive_of_jets
 
 namespace SplitCompanionScalar
-open CrossedElliptic CrossedEvaluatedJets HoldoutConstruction
+open CrossedElliptic CrossedEvaluatedJets ResidueCalculus
 open scoped BigOperators
 variable {K R : Type*} [Field K] [CharZero K] [CommRing R]
 local instance : Algebra ℤ (E K) := Ring.toIntAlgebra _
@@ -243,7 +243,7 @@ end SplitCompanionScalar
 #print axioms SplitCompanionScalar.jetData_of_ambient
 
 namespace SplitCompanionScalar
-open CrossedEvaluatedJets HoldoutConstruction
+open CrossedEvaluatedJets ResidueCalculus
 open scoped BigOperators
 variable {R L : Type*} [CommRing R] [Field L]
 
@@ -272,7 +272,7 @@ lemma rational_normal_jets (ρ : R →+* L) (Δ : Fin 4 → Derivation ℤ R R)
 end SplitCompanionScalar
 
 namespace SplitCompanionScalar
-open CrossedElliptic CrossedEvaluatedJets HoldoutConstruction
+open CrossedElliptic CrossedEvaluatedJets ResidueCalculus
 open scoped BigOperators
 variable {K R : Type*} [Field K] [CharZero K] [CommRing R]
 local instance : Algebra ℤ (E K) := Ring.toIntAlgebra _

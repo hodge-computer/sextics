@@ -1,5 +1,5 @@
 import Proposal.ConicDimension
-import HodgeComputer.Constructions.HoldoutCover.PolynomialFamilyBridge
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialFamilyBridge
 
 /-!
 Bind the polynomial family and its scaled normal vector to the deformed
@@ -9,7 +9,7 @@ building on fqlx's shared polynomial-family residue bridge.
 -/
 noncomputable section
 namespace DeformedConic
-open HoldoutConstruction Polynomial
+open ResidueCalculus FermatCover Polynomial
 open scoped BigOperators
 local instance conicTransport_local_1 : Algebra ℤ FunctionField := Ring.toIntAlgebra _
 

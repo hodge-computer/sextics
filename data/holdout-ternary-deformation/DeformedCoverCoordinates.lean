@@ -10,7 +10,7 @@ for hodgepodgeconjecture.
 -/
 noncomputable section
 namespace DeformedCover
-open HoldoutConstruction Polynomial
+open ResidueCalculus FermatCover Polynomial
 open DeformedConic (BaseField FermatRing baseFieldAlpha baseFieldBeta TargetRing TargetField)
 
 def coverCoefficientMap : MvPolynomial (Fin 4) BaseField →+* CoverField :=

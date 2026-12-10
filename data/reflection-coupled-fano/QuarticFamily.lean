@@ -1,6 +1,6 @@
 import Proposal.EndpointDomain
 import Proposal.QuarticNormal
-import HodgeComputer.Constructions.HoldoutCover.FiniteDifferentials
+import HodgeComputer.Constructions.ResidueCalculus.FiniteDifferentials
 
 /-!
 The exact quartic family over a finite extension of the generic transverse
@@ -11,7 +11,7 @@ the resulting equations, invertible Jacobian, and transversality.
 
 noncomputable section
 namespace ReflectionCoupledFano
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 attribute [local irreducible] Endpoint.polynomial
 

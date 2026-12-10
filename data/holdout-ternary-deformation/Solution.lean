@@ -3,7 +3,7 @@ import Proposal.DeformedCoverCompatibility
 import Proposal.DeformedSourceBinding
 import Proposal.DeformedDeck
 import Proposal.DeformedCertificateClosure
-import HodgeComputer.Constructions.HoldoutCover.ResiduePiolaPullback
+import HodgeComputer.Constructions.ResidueCalculus.ResiduePiolaPullback
 
 /-!
 The exact holdout-ternary-deformation certificate. A nonsingular conic
@@ -17,7 +17,7 @@ hodgepodgeconjecture. See solution.md for the full mathematical argument.
 -/
 noncomputable section
 namespace DeformedCover
-open HoldoutConstruction
+open ResidueCalculus FermatCover
 open DeformedConic (BaseField TargetField targetResidueMap targetTangent quotientEquation)
 local instance solution_local_1 : Algebra ℤ TargetField := Ring.toIntAlgebra _
 local instance solution_local_2 : Algebra ℤ PhysicalField := Ring.toIntAlgebra _

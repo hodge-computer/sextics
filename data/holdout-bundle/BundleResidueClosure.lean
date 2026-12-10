@@ -1,7 +1,7 @@
 import HodgeComputer.Sextic
 import Proposal.BundleAssembly
-import HodgeComputer.Constructions.HoldoutCover.ResiduePiolaPullback
-import HodgeComputer.Constructions.HoldoutCover.ResidueClearing
+import HodgeComputer.Constructions.ResidueCalculus.ResiduePiolaPullback
+import HodgeComputer.Constructions.ResidueCalculus.ResidueClearing
 
 /-!
 Close the protected physical certificate from its actual rational residue
@@ -14,59 +14,59 @@ noncomputable section
 
 namespace HoldoutBundle
 
-open HoldoutConstruction MvPolynomial
+open ResidueCalculus FermatCover MvPolynomial
 open scoped BigOperators
 
-attribute [local instance] holdoutCoordinateRing_isDomain
+attribute [local instance] physicalCoordinateRing_isDomain
 
-local instance : Algebra ℤ HoldoutFunctionField := Ring.toIntAlgebra _
+local instance : Algebra ℤ (PhysicalFunctionField .split) := Ring.toIntAlgebra _
 
-local instance : CharZero HoldoutFunctionField :=
-  charZero_of_injective_ringHom (f := algebraMap ℂ HoldoutFunctionField)
-    (algebraMap ℂ HoldoutFunctionField).injective
+local instance : CharZero (PhysicalFunctionField .split) :=
+  charZero_of_injective_ringHom (f := algebraMap ℂ (PhysicalFunctionField .split))
+    (algebraMap ℂ (PhysicalFunctionField .split)).injective
 
-def physicalSourceFor (A : HodgeComputer.Sextic.Poly) : HoldoutFunctionField :=
-  (physicalResidueMap (integerPartial 0 A) * physicalNormal -
-    physicalResidueMap A *
-      physicalResidueMap (integerPartial 0 (integerPartial 0 holdoutSextic))) /
-        physicalNormal^2
+def physicalSourceFor (A : HodgeComputer.Sextic.Poly) : (PhysicalFunctionField .split) :=
+  ((physicalResidueMap .split) (integerPartial 0 A) * (physicalNormal .split) -
+    (physicalResidueMap .split) A *
+      (physicalResidueMap .split) (integerPartial 0 (integerPartial 0 (physicalSextic .split)))) /
+        (physicalNormal .split)^2
 
 theorem physical_certificate_of_residue
     (A : HodgeComputer.Sextic.Poly) (hA : A.IsHomogeneous 6)
-    (w : Fin 5 → HoldoutFunctionField)
+    (w : Fin 5 → (PhysicalFunctionField .split))
     (equation : physicalSourceFor A +
-      residueDivergence physicalTangent physicalNormal w = 0) :
-    HodgeComputer.HasCertificate holdoutSextic 1 A := by
+      residueDivergence (physicalTangent .split) (physicalNormal .split) w = 0) :
+    HodgeComputer.HasCertificate (physicalSextic .split) 1 A := by
   have hi : (Complex.I : ℂ)^6 = -1 := by
     rw [show (6 : ℕ) = 2*3 by decide, pow_mul, Complex.I_sq]
     norm_num
   have heq :
-      (physicalResidueMap (integerPartial 0 A) *
-          physicalResidueMap (integerPartial 0 holdoutSextic) -
-        physicalResidueMap A *
-          physicalResidueMap (integerPartial 0 (integerPartial 0 holdoutSextic))) /
-          (physicalResidueMap (integerPartial 0 holdoutSextic))^2 +
-        ∑ i, (physicalTangent i (w i) - w i *
-          physicalTangent i (physicalResidueMap (integerPartial 0 holdoutSextic)) /
-            physicalResidueMap (integerPartial 0 holdoutSextic)) = 0 := by
+      ((physicalResidueMap .split) (integerPartial 0 A) *
+          (physicalResidueMap .split) (integerPartial 0 (physicalSextic .split)) -
+        (physicalResidueMap .split) A *
+          (physicalResidueMap .split) (integerPartial 0 (integerPartial 0 (physicalSextic .split)))) /
+          ((physicalResidueMap .split) (integerPartial 0 (physicalSextic .split)))^2 +
+        ∑ i, ((physicalTangent .split) i (w i) - w i *
+          (physicalTangent .split) i ((physicalResidueMap .split) (integerPartial 0 (physicalSextic .split))) /
+            (physicalResidueMap .split) (integerPartial 0 (physicalSextic .split))) = 0 := by
     simpa only [physicalSourceFor, physicalNormal, residueDivergence,
       fieldDivergence, Finset.sum_sub_distrib, div_eq_mul_inv, Finset.sum_mul]
       using equation
   have hreps : ∃ d : HodgeComputer.Sextic.Poly, ∃ n : Fin 5 → HodgeComputer.Sextic.Poly,
-      physicalResidueMap d ≠ 0 ∧
-      ∀ i, physicalResidueMap (n i) = physicalResidueMap d * w i := by
-    exact residue_common_representatives physicalProjection
-      physicalProjection_surjective w
+      (physicalResidueMap .split) d ≠ 0 ∧
+      ∀ i, (physicalResidueMap .split) (n i) = (physicalResidueMap .split) d * w i := by
+    exact residue_common_representatives (physicalProjection .split)
+      (physicalProjection_surjective .split) w
   obtain ⟨D, N₀, N, Q, _hD, hlegal, hnormal, hdiv, _hdefect⟩ :=
-    residue_solution_clearing physicalResidueMap
+    residue_solution_clearing (physicalResidueMap .split)
       (integerPartial 0) (fun i : Fin 5 => integerPartial i.succ)
-      physicalTangent holdoutSextic A w
-      (holdoutSextic_irreducible Complex.I hi) physicalResidueMap_kernel
-      physical_normal_ne_zero (fun i => integerPartial_commute i.succ 0 _)
-      physicalTangent_apply hreps heq
-  apply hasCertificate_of_normalized holdoutSextic A D (Fin.cases N₀ N) Q
-    holdoutSextic_isHomogeneous hA (holdoutSextic_irreducible Complex.I hi).prime
-    hlegal ?_ ?_ 0 holdoutSextic_not_dvd_pderiv_zero
+      (physicalTangent .split) (physicalSextic .split) A w
+      (physicalSextic_irreducible .split Complex.I hi) (physicalResidueMap_kernel .split)
+      (physical_normal_ne_zero .split) (fun i => integerPartial_commute i.succ 0 _)
+      (physicalTangent_apply .split) hreps heq
+  apply hasCertificate_of_normalized (physicalSextic .split) A D (Fin.cases N₀ N) Q
+    (physicalSextic_isHomogeneous .split) hA (physicalSextic_irreducible .split Complex.I hi).prime
+    hlegal ?_ ?_ 0 (physicalSextic_not_dvd_pderiv_zero .split)
   · simp only [HodgeTestbed.directional, Fin.sum_univ_succ,
       Fin.cases_zero, Fin.cases_succ, integerPartial, Derivation.restrictScalars_apply,
       Derivation.coeFn_coe, mul_comm] at hnormal ⊢
@@ -134,23 +134,23 @@ and the legal homogeneous certificate extraction. -/
 theorem physical_certificate_of_diagonal_residue
     {R : Type*} [Field R]
     (A : HodgeComputer.Sextic.Poly) (hA : A.IsHomogeneous 6)
-    (φ : R →+* HoldoutFunctionField)
+    (φ : R →+* (PhysicalFunctionField .split))
     (Dq : Fin 4 → Derivation ℤ R R)
-    (E : Fin 5 → Derivation ℤ HoldoutFunctionField HoldoutFunctionField)
-    (M N : Matrix (Fin 5) (Fin 5) HoldoutFunctionField)
+    (E : Fin 5 → Derivation ℤ (PhysicalFunctionField .split) (PhysicalFunctionField .split))
+    (M N : Matrix (Fin 5) (Fin 5) (PhysicalFunctionField .split))
     (hMN : M*N = 1) (hNM : N*M = 1) (hdet : M.det ≠ 0)
-    (chain : ∀ j x, E j x = ∑ k, N k j * physicalTangent k x)
-    (mixed : ∀ i j k, physicalTangent k (M j i) = physicalTangent i (M j k))
+    (chain : ∀ j x, E j x = ∑ k, N k j * (physicalTangent .split) k x)
+    (mixed : ∀ i j k, (physicalTangent .split) k (M j i) = (physicalTangent .split) i (M j k))
     (compatible : ∀ i x, E i.castSucc (φ x) = φ (Dq i x))
     (gq rq : R) (wq : Fin 4 → R)
     (equation : rq + residueDivergence Dq gq wq = 0)
-    (normal : φ gq = physicalNormal)
+    (normal : φ gq = (physicalNormal .split))
     (source : M.det * φ rq = physicalSourceFor A) :
-    HodgeComputer.HasCertificate holdoutSextic 1 A := by
-  let w : Fin 5 → HoldoutFunctionField := Fin.lastCases 0 (fun i => φ (wq i))
+    HodgeComputer.HasCertificate (physicalSextic .split) 1 A := by
+  let w : Fin 5 → (PhysicalFunctionField .split) := Fin.lastCases 0 (fun i => φ (wq i))
   have hw : φ rq + residueDivergence E (φ gq) w = 0 :=
     residue_source_map_append_zero φ Dq E compatible gq rq wq equation
-  have hp := residue_solution_piola_pullback physicalTangent E M N
+  have hp := residue_solution_piola_pullback (physicalTangent .split) E M N
     hMN hNM hdet chain mixed (φ gq) (φ rq) w hw
   rw [normal, source] at hp
   exact physical_certificate_of_residue A hA

@@ -12,7 +12,7 @@ No primitive existence is asserted by this conditional assembly.
 
 noncomputable section
 namespace SplitTernaryProduct
-open Polynomial HoldoutConstruction CrossedElliptic
+open Polynomial ResidueCalculus CrossedElliptic
 open scoped BigOperators
 
 abbrev Base := SplitTernaryPhysical.Base
@@ -113,7 +113,7 @@ end
 
 noncomputable section
 namespace SplitTernaryProduct
-open Polynomial HoldoutConstruction CrossedElliptic
+open Polynomial ResidueCalculus CrossedElliptic
 open scoped BigOperators
 local instance : Algebra ℤ K := Ring.toIntAlgebra _
 
@@ -231,7 +231,7 @@ end
 
 noncomputable section
 namespace SplitTernaryProduct
-open Polynomial HoldoutConstruction CrossedElliptic
+open Polynomial ResidueCalculus CrossedElliptic
 open scoped BigOperators
 local instance : Algebra ℤ F := Ring.toIntAlgebra _
 local instance : Algebra ℤ K := Ring.toIntAlgebra _

@@ -1,6 +1,6 @@
 import HodgeComputer.Sextic
 import Proposal.DeformedCoverCoordinates
-import HodgeComputer.Constructions.HoldoutCover.CoverSourceBinding
+import HodgeComputer.Constructions.FermatCover.CoverQuotientCompatibility
 
 /-!
 Exact numerator and normal-derivative bindings for the deformed sextic.
@@ -11,7 +11,7 @@ assistance for hodgepodgeconjecture.
 -/
 noncomputable section
 namespace DeformedCover
-open HoldoutConstruction MvPolynomial
+open ResidueCalculus FermatCover MvPolynomial
 open DeformedConic (BaseField baseFieldAlpha baseFieldBeta targetResidueMap quotientEquation)
 
 lemma physical_normal_polynomial : integerPartial 0 HodgeSubmission.F=
@@ -60,20 +60,52 @@ lemma quotient_second_normal_polynomial : integerPartial 0 (integerPartial 0 quo
   norm_num [integerPartial_apply,MvPolynomial.pderiv_pow,MvPolynomial.pderiv_mul,
     Pi.single_apply,Fin.ext_iff,h2,h3,h5,h6]
   ring
+
+def coverQuotientSource : MvPolynomial (Fin 5) BaseField :=
+  C (1 / (2 * baseFieldAlpha ^ 2)) * X 0 ^ 3 * X 3
+
+private theorem coverQuotientSource_partial :
+    integerPartial 0 coverQuotientSource =
+      3 * C (1 / (2 * baseFieldAlpha ^ 2)) * X 0 ^ 2 * X 3 := by
+  norm_num [integerPartial_apply, coverQuotientSource, MvPolynomial.pderiv_pow,
+    MvPolynomial.pderiv_mul, Pi.single_apply, Fin.ext_iff]
+  ring
+
+private theorem deformed_target_partial :
+    integerPartial 0 HodgeSubmission.A = 3 * X 0 ^ 2 * X 3 ^ 3 := by
+  norm_num [integerPartial_apply, HodgeSubmission.A, MvPolynomial.pderiv_pow,
+    MvPolynomial.pderiv_mul, Pi.single_apply, Fin.ext_iff]
+  ring
+
+private theorem local_cover_source_identity {K : Type*} [Field K] [CharZero K] (a x y t : K)
+    (ha : a ≠ 0) (ht : t ≠ 0) :
+    (2 * a ^ 5 * (t ^ 2 - y ^ 2) / t) * (x ^ 3 * (y ^ 2 + t ^ 2) / (2 * a ^ 2)) =
+      x ^ 3 * (a * t) ^ 3 * (1 - y ^ 4 / t ^ 4) := by
+  field_simp
+  ring
+
+private theorem local_cover_normal_source_identity {K : Type*} [Field K] [CharZero K] (a x y t g h : K)
+    (ha : a ≠ 0) (ht : t ≠ 0) :
+    (2 * a ^ 5 * (t ^ 2 - y ^ 2) / t) *
+      (((3 * x ^ 2 * (y ^ 2 + t ^ 2) / (2 * a ^ 2)) * g -
+        (x ^ 3 * (y ^ 2 + t ^ 2) / (2 * a ^ 2)) * h) / g ^ 2) =
+      ((3 * x ^ 2 * (a * t) ^ 3 * g - x ^ 3 * (a * t) ^ 3 * h) / g ^ 2) * (1 - y ^ 4 / t ^ 4) := by
+  by_cases hg : g = 0
+  · simp [hg]
+  · field_simp
+    ring
+
 local notation "ρq" => targetResidueMap
 local notation "G" => quotientEquation
 local notation "ρp" => physicalResidueMap
 local notation "F" => HodgeSubmission.F
-
-def coverQuotientSource : MvPolynomial (Fin 5) BaseField :=
-  scaledCoverQuotientSource (1/(2*baseFieldAlpha^2))
 
 theorem cover_physical_normal_value :
     physicalFieldMap (ρp (integerPartial 0 F)) =
       6*coverX0^5+3*coverX0^2*coverX1*(coverAlpha*coverT)*coverY+
         (14⁻¹ : CoverField)*(5*coverX0^4*coverX1+coverX2^5) := by
   rw [physical_normal_polynomial]
-  simp only [map_add, map_mul, map_pow, map_ofNat, physicalFieldMap_residue_X,physicalResidueMap_C,physicalFieldMap_base,map_div₀,map_one]
+  simp only [map_add, map_mul, map_pow, map_ofNat, physicalFieldMap_residue_X,physicalResidueMap_C,map_div₀,map_one]
   norm_num [coverAlpha,Matrix.cons_val_two,Matrix.cons_val_three,Matrix.cons_val_four,Matrix.head_cons,Matrix.tail_cons]
 
 theorem cover_physical_second_normal_value :
@@ -81,7 +113,7 @@ theorem cover_physical_second_normal_value :
       30*coverX0^4+6*coverX0*coverX1*(coverAlpha*coverT)*coverY+
         (14⁻¹ : CoverField)*(20*coverX0^3*coverX1) := by
   rw [physical_second_normal_polynomial]
-  simp only [map_add, map_mul, map_pow, map_ofNat, physicalFieldMap_residue_X,physicalResidueMap_C,physicalFieldMap_base,map_div₀,map_one]
+  simp only [map_add, map_mul, map_pow, map_ofNat, physicalFieldMap_residue_X,physicalResidueMap_C,map_div₀,map_one]
   norm_num [coverAlpha,Matrix.cons_val_two,Matrix.cons_val_three,Matrix.cons_val_four,Matrix.head_cons,Matrix.tail_cons]
 
 theorem cover_quotient_normal_value :
@@ -121,21 +153,20 @@ theorem cover_physical_normal_ne_zero :
 
 theorem cover_physical_source_value :
     physicalFieldMap (ρp HodgeSubmission.A) = coverX0^3*(coverAlpha*coverT)^3 := by
-  simp only [HodgeSubmission.A, map_mul, map_pow, physicalFieldMap_residue_X,physicalResidueMap_C,physicalFieldMap_base,map_div₀,map_one]
+  simp only [HodgeSubmission.A, map_mul, map_pow, physicalFieldMap_residue_X]
   norm_num [coverAlpha,Matrix.cons_val_two,Matrix.cons_val_three,Matrix.cons_val_four,Matrix.head_cons,Matrix.tail_cons]
 
 theorem cover_physical_source_partial_value :
     physicalFieldMap (ρp (integerPartial 0 HodgeSubmission.A)) =
       3*coverX0^2*(coverAlpha*coverT)^3 := by
-  change physicalFieldMap (ρp (integerPartial 0 holdoutSource))=_
-  rw [cover_holdoutSource_partial]
-  simp only [map_mul, map_pow, map_ofNat, physicalFieldMap_residue_X,physicalResidueMap_C,physicalFieldMap_base,map_div₀,map_one]
+  rw [deformed_target_partial]
+  simp only [map_mul, map_pow, map_ofNat, physicalFieldMap_residue_X]
   norm_num [coverAlpha,Matrix.cons_val_two,Matrix.cons_val_three,Matrix.cons_val_four,Matrix.head_cons,Matrix.tail_cons]
 
 theorem cover_quotient_source_value :
     quotientFieldMap (ρq coverQuotientSource) =
       coverX0^3*(coverY^2+coverT^2)/(2*coverAlpha^2) := by
-  simp only [coverQuotientSource, scaledCoverQuotientSource, map_mul, map_pow,
+  simp only [coverQuotientSource, map_mul, map_pow,
     quotientFieldMap_residue_X, quotientFieldMap_residue_C,
     map_div₀, map_one, map_ofNat]
   change (1/(2*coverAlpha^2))*coverX0^3*(coverY^2+coverT^2) = _
@@ -144,8 +175,7 @@ theorem cover_quotient_source_value :
 theorem cover_quotient_source_partial_value :
     quotientFieldMap (ρq (integerPartial 0 coverQuotientSource)) =
       3*coverX0^2*(coverY^2+coverT^2)/(2*coverAlpha^2) := by
-  unfold coverQuotientSource
-  rw [scaledCoverQuotientSource_partial]
+  rw [coverQuotientSource_partial]
   simp only [map_mul, map_pow, map_ofNat, quotientFieldMap_residue_X,
     quotientFieldMap_residue_C, map_div₀, map_one]
   change 3*(1/(2*coverAlpha^2))*coverX0^2*(coverY^2+coverT^2) = _
@@ -163,7 +193,7 @@ theorem cover_source_binding :
   have hy : physicalFieldMap (ρp (X 4)) = coverY := physicalFieldMap_residue_X 4
   rw [hy]
   simpa only [div_eq_mul_inv] using
-    cover_source_identity coverAlpha coverX0 coverY coverT coverAlpha_ne_zero coverT_ne_zero
+    local_cover_source_identity coverAlpha coverX0 coverY coverT coverAlpha_ne_zero coverT_ne_zero
 
 /-- The exact normal-divergence source required by finite residue clearing,
 with the same physical numerator and the same physical normal derivative. -/
@@ -185,7 +215,7 @@ theorem cover_normal_source_binding :
   have hy : physicalFieldMap (ρp (X 4)) = coverY := physicalFieldMap_residue_X 4
   rw [hy]
   simpa only [div_eq_mul_inv] using
-    cover_normal_source_identity coverAlpha coverX0 coverY coverT
+    local_cover_normal_source_identity coverAlpha coverX0 coverY coverT
       (physicalFieldMap (ρp (integerPartial 0 F)))
       (physicalFieldMap (ρp (integerPartial 0 (integerPartial 0 F))))
       coverAlpha_ne_zero coverT_ne_zero

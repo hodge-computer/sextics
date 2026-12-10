@@ -1,4 +1,4 @@
-import HodgeComputer.Constructions.HoldoutCover.ResiduePiolaPullback
+import HodgeComputer.Constructions.ResidueCalculus.ResiduePiolaPullback
 import Mathlib.Tactic.LinearCombination
 
 /-! First variation of a map to a Weierstrass cubic.

@@ -4,7 +4,7 @@ These modules extract target-independent steps from the constructions of
 `fqlx` in [reflection-coupled-fano](../../../../../data/reflection-coupled-fano/solution.md) and
 `hodgepodgeconjecture` in [holdout-ternary-deformation](../../../../../data/holdout-ternary-deformation/solution.md).
 They build on the maintained
-[HoldoutCover library](../HoldoutCover/README.md), with its attribution to
+[ResidueCalculus library](../ResidueCalculus/README.md), with its attribution to
 `fqlx`, `HeadOfNaps`, and the Lean/mathlib contributors. The original submissions
 disclose AI assistance; this extraction was prepared with Codex assistance for
 `benediamond`.

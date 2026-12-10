@@ -1,7 +1,7 @@
 import Proposal.PhysicalJacobianMap
 import Proposal.BalancedNormal
 import HodgeComputer.Constructions.ResidueTransport.Density
-import HodgeComputer.Constructions.HoldoutCover.FiniteTrace
+import HodgeComputer.Constructions.ResidueCalculus.FiniteTrace
 
 /-! Assemble the exact balanced-source primitive, descend its finite
 quadratic coefficient extension, and apply the shared legal clearing and
@@ -10,7 +10,7 @@ Jacobian primitive architecture of fqlx and hodgepodgeconjecture, including
 both moving-map and normal-chart corrections. Prepared with Codex assistance. -/
 noncomputable section
 namespace MixedPolarPhysicalPrimitive
-open HoldoutConstruction MixedPolarPhysical MixedPolarPhysicalCoordinates
+open ResidueCalculus MixedPolarPhysical MixedPolarPhysicalCoordinates
 open MixedPolarPhysicalShear MixedPolarPhysicalTangent MixedPolarPhysicalCubicJets
 open MixedPolarExtendedVolume MixedPolarPhysicalJacobianCoordinates MixedPolarPhysicalJacobianMap
 open scoped BigOperators

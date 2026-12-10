@@ -4,7 +4,7 @@ import HodgeComputer.Constructions.HigherResidues.HigherResidue
 Prepared with OpenAI Codex assistance for fqlx. -/
 noncomputable section
 namespace SplitHigherResidue
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 open scoped BigOperators
 variable {K : Type*} [Field K] [CharZero K]
 

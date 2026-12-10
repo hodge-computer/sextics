@@ -71,19 +71,17 @@ J_c\,B=A-\bigl(X_0^3Y_0Y_1^3Y_2\bigr)\,T^{-2},\qquad J_c=\frac{2\alpha^5(T^2-y^2
 
 The reflected companion is \(A(y/T)^2\); under the deck automorphism \(T\mapsto\zeta T\) fixing
 the physical field it is a \(\zeta^{-2}\)-eigenvector, so for a primitive cube root \(\zeta\) its
-normalized trace vanishes (`commonCover_trace_inverse_square`). The closure then recovers the
-exact source \(A\) and the remaining steps are the accepted ones. The scalar identities are
-`cover_source_identity` and `cover_normal_source_identity`; their bindings to the residue fields
-are `cover_source_binding` and `cover_normal_source_binding`.
+normalized trace vanishes (`commonCover_trace_inverse_square`). The closure then recovers the exact source \(A\) and the remaining steps are the accepted ones. The source and normal-derivative bindings to the cover residue fields are `source_binding` and `partial_binding` in [`Solution.lean`](Solution.lean).
 
 ## 4. Correspondence with the Lean sources
 
+The equal-coefficient Fermat cover, moving-conic family, deck trace, and certificate assembly live in the shared [`FermatCover`](../../formal/lean/HodgeComputer/Constructions/FermatCover/README.md) library (parameterized by `FermatCover.Coupling.paired`) and [`ResidueCalculus`](../../formal/lean/HodgeComputer/Constructions/ResidueCalculus/README.md); this instance supplies only the paired conic seed and target bindings:
+
 | Step | Declarations |
 | --- | --- |
-| Protected sextic and numerator | [`HypersurfaceCoordinates.lean`](HypersurfaceCoordinates.lean): `holdoutSextic` (the one-reflection sextic, name kept), `holdoutSextic_irreducible`; [`HomogeneousCertificate.lean`](HomogeneousCertificate.lean): `holdoutSource`, `holdoutCompanion` |
-| Equal-coefficient quotient and cover | [`PhysicalCoverEmbedding.lean`](PhysicalCoverEmbedding.lean): `holdoutPolynomial_commonCover`; [`QuotientCoverField.lean`](QuotientCoverField.lean), [`CoverQuotientCompatibility.lean`](CoverQuotientCompatibility.lean) with `weightedHypersurface alpha alpha`; [`FermatIncidenceSeed.lean`](FermatIncidenceSeed.lean) and [`ConicEmbedding.lean`](ConicEmbedding.lean): `fermatBeta`, `genericBeta` aliased to the alpha coefficient |
-| Seed, Section 2 | [`CurveSeed.lean`](CurveSeed.lean): `g`, `exists_parameter`, `gEven_neg`, `gOdd_neg`, `parameter_relation`, `Seed`, `Seed.beta_eq_alpha`, `Seed.base_relation`, `Seed.curve`; [`CurveSeedIncidence.lean`](CurveSeedIncidence.lean): `seedJacobian_nonsingular` |
-| Target data, Section 3 | [`CoverScalars.lean`](CoverScalars.lean), [`CoverSourceBinding.lean`](CoverSourceBinding.lean), [`CoverDeckField.lean`](CoverDeckField.lean), [`HoldoutCertificateClosure.lean`](HoldoutCertificateClosure.lean), [`CoverCertificate.lean`](CoverCertificate.lean) |
+| Protected sextic and equal-coefficient cover | [`FermatBase.lean`](../../formal/lean/HodgeComputer/Constructions/FermatCover/FermatBase.lean): `physicalSextic .paired`, `physicalSextic_irreducible`; [`CoverEmbeddings.lean`](../../formal/lean/HodgeComputer/Constructions/FermatCover/CoverEmbeddings.lean), [`CoverFields.lean`](../../formal/lean/HodgeComputer/Constructions/FermatCover/CoverFields.lean), [`CoverQuotientCompatibility.lean`](../../formal/lean/HodgeComputer/Constructions/FermatCover/CoverQuotientCompatibility.lean) |
+| Seed, Section 2 | [`CurveSeed.lean`](CurveSeed.lean): `g`, `OneReflectionSeed.exists_paired_seed` (producing `FermatCover.Seed.ConicSeed .paired`); [`ConicIncidence.lean`](../../formal/lean/HodgeComputer/Constructions/FermatCover/ConicIncidence.lean): `seedJacobian_nonsingular` |
+| Target data and assembly, Section 3 | [`Solution.lean`](Solution.lean): `target`, `companion`, `quotientSource`, `source_binding`, `partial_binding`; [`CoverDeck.lean`](../../formal/lean/HodgeComputer/Constructions/FermatCover/CoverDeck.lean): `commonCover_trace_inverse_square`; [`GeneralizedCover.lean`](../../formal/lean/HodgeComputer/Constructions/FermatCover/GeneralizedCover.lean): `FermatCover.certificate_of_source_pair` |
 
 The closed wrapper [`Solution.lean`](Solution.lean) proves
 

@@ -1,6 +1,6 @@
 import Proposal.ProductDivergence
-import HodgeComputer.Constructions.HoldoutCover.HomogeneousField
-import HodgeComputer.Constructions.HoldoutCover.HypersurfaceDomain
+import HodgeComputer.Constructions.ResidueCalculus.HomogeneousField
+import HodgeComputer.Constructions.ResidueCalculus.HypersurfaceDomain
 import Mathlib.Algebra.MonoidAlgebra.MapDomain
 import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
 import Mathlib.Basic.Complex.Basic
@@ -13,7 +13,7 @@ section
 
 noncomputable section
 namespace CrossedPhysicalChart
-open MvPolynomial HoldoutConstruction
+open MvPolynomial ResidueCalculus
 
 abbrev Poly := MvPolynomial (Fin 6) ℂ
 abbrev M := FractionRing Poly
@@ -109,7 +109,7 @@ section
 
 noncomputable section
 namespace CrossedPhysicalChart
-open MvPolynomial HoldoutConstruction
+open MvPolynomial ResidueCalculus
 open scoped BigOperators
 local instance : Algebra ℤ M := Ring.toIntAlgebra _
 local instance : Algebra ℤ CrossedProductField.F := Ring.toIntAlgebra _
@@ -224,7 +224,7 @@ lemma equation_irreducible : Irreducible equation := by
   rw [equation_specialization]
   have he : (X-1)^6-1 = (X^6-6*X^5+15*X^4-20*X^3+15*X^2-6*X : ℂ[X]) := by ring
   rw [he]
-  exact HoldoutConstruction.irreducible_power_add_constant
+  exact ResidueCalculus.irreducible_power_add_constant
     (X^6-6*X^5+15*X^4-20*X^3+15*X^2-6*X : ℂ[X])
     (by simp) (by norm_num) 6 (by decide)
 
@@ -237,7 +237,7 @@ section
 
 noncomputable section
 namespace CrossedPhysicalChart
-open MvPolynomial Polynomial HoldoutConstruction
+open MvPolynomial Polynomial ResidueCalculus
 
 def ternary {R : Type*} [CommRing R] (k x a y : R) : R :=
   x^6+a^6+y^6+k*(x^5*a+x^3*a*y^2+x*a*y^4+2*x*a^5)
@@ -338,7 +338,7 @@ section
 
 noncomputable section
 namespace CrossedPhysicalChart
-open MvPolynomial HoldoutConstruction
+open MvPolynomial ResidueCalculus
 open scoped BigOperators
 local instance : Algebra ℤ M := Ring.toIntAlgebra _
 
@@ -385,7 +385,7 @@ section
 
 noncomputable section
 namespace CrossedPhysicalChart
-open MvPolynomial HoldoutConstruction
+open MvPolynomial ResidueCalculus
 open scoped BigOperators
 local instance : Algebra ℤ M := Ring.toIntAlgebra _
 abbrev Field4 := CrossedProductField.F

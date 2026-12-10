@@ -33,7 +33,7 @@ open MvPolynomial
 open scoped BigOperators
 
 /-- The shared polynomial chain rule, extended from fields to commutative rings.
-The proof follows HoldoutConstruction.derivation_eval₂_chain (fqlx/project).
+The proof follows ResidueCalculus.derivation_eval₂_chain (fqlx/project).
 The extension is needed because dual numbers have zero divisors. -/
 lemma ring_chain {R L σ : Type*} [CommRing R] [CommRing L] [Fintype σ] [DecidableEq σ]
     (D : Derivation ℤ L L) (φ : R →+* L) (x : σ → L)

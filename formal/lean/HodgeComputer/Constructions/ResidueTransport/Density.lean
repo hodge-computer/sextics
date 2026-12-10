@@ -1,4 +1,4 @@
-import HodgeComputer.Constructions.HoldoutCover.ResiduePiolaPullback
+import HodgeComputer.Constructions.ResidueCalculus.ResiduePiolaPullback
 
 /-! Residue divergence under a change of normal density and coordinates.
 
@@ -13,7 +13,7 @@ namespaces are retained; do not import the accepted copy alongside this
 module. -/
 noncomputable section
 namespace CycleResidueTransport
-open HoldoutConstruction
+open ResidueCalculus
 open scoped BigOperators
 variable {K ι : Type*} [Field K] [Fintype ι]
 

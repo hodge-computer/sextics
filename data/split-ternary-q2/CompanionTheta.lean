@@ -15,7 +15,7 @@ noncomputable section
 open scoped BigOperators
 
 namespace SplitThetaRadial
-open CrossedElliptic HoldoutConstruction CrossedRationalResidue
+open CrossedElliptic ResidueCalculus CrossedRationalResidue
 variable {K : Type*} [Field K] [CharZero K]
 local instance : Algebra ℤ (RatFunc K) := Ring.toIntAlgebra _
 
@@ -88,7 +88,7 @@ theorem residue_solution_descends_radial (D : Fin 3 → Derivation ℤ K K)
 end SplitThetaRadial
 
 namespace SplitFCompanion
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 abbrev P2 := MvPolynomial (Fin 2) ℂ
 abbrev Poly := MvPolynomial (Fin 4) ℂ
 abbrev Coeff := MvPolynomial (Fin 3) ℂ
@@ -189,7 +189,7 @@ end SplitFCompanion
 #print axioms SplitFCompanion.clearNormal_ne_zero
 
 namespace SplitFCompanion
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 abbrev ConeCoeff := MvPolynomial (Fin 4) ℂ
 abbrev ConePoly := MvPolynomial (Fin 5) ℂ
 
@@ -381,7 +381,7 @@ lemma descend_injective (f : R →+* S) (g : R →+* L) (hf : Function.Surjectiv
 end SplitThetaFactor
 
 namespace SplitFCompanion
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 local instance : Algebra ℤ AffineField := Ring.toIntAlgebra _
 
 lemma cleared_eq : clearedAffineEquation=7*CrossedMonicHypersurface.equation equation := by

@@ -1,5 +1,5 @@
 import Proposal.BundlePhysicalCoordinates
-import HodgeComputer.Constructions.HoldoutCover.AlgebraicFields
+import HodgeComputer.Constructions.ResidueCalculus.AlgebraicFields
 import Mathlib.RingTheory.MvPolynomial.Localization
 
 /-! Algebraic spanning proves that the diagonal quotient has the full generic
@@ -9,10 +9,10 @@ the five parameter coordinates have been proved algebraically independent. -/
 noncomputable section
 
 namespace HoldoutBundle
-open HoldoutConstruction
+open ResidueCalculus FermatCover
 open scoped IntermediateField.algebraAdjoinAdjoin
 
-attribute [local instance] holdoutCoordinateRing_isDomain
+attribute [local instance] physicalCoordinateRing_isDomain
 
 theorem coordinates_independent_of_spanning
     {K L : Type*} [Field K] [Field L] [Algebra K L]
@@ -25,15 +25,15 @@ theorem coordinates_independent_of_spanning
   exact (Algebra.IsAlgebraic.isTranscendenceBasis_of_lift_le_trdeg_of_finite K x
     (by simp [htrdeg])).1
 
-theorem physical_trdeg : Algebra.trdeg ℂ HoldoutFunctionField=5 := by
-  apply monic_hypersurface_field_trdeg (holdoutPolynomial (R := ℂ)) holdoutPolynomial_monic
+theorem physical_trdeg : Algebra.trdeg ℂ (PhysicalFunctionField .split)=5 := by
+  apply monic_hypersurface_field_trdeg (physicalPolynomial (R := ℂ) .split) (physicalPolynomial_monic .split)
   have hi : (Complex.I : ℂ)^6 = -1 := by
     rw [show (6 : ℕ)=2*3 by decide,pow_mul,Complex.I_sq]
     norm_num
-  exact ne_of_gt (holdoutPolynomial_monic.degree_pos_of_not_isUnit
-    (holdoutPolynomial_irreducible Complex.I hi).not_isUnit)
+  exact ne_of_gt ((physicalPolynomial_monic .split).degree_pos_of_not_isUnit
+    (physicalPolynomial_irreducible .split Complex.I hi).not_isUnit)
 
-def physicalParameters : Fin 5 → HoldoutFunctionField :=
+def physicalParameters : Fin 5 → (PhysicalFunctionField .split) :=
   ![physicalLambda,physicalY 1,physicalY 2,physicalP,physicalQ]
 
 abbrev PhysicalParameterField := IntermediateField.adjoin ℂ (Set.range physicalParameters)
@@ -80,19 +80,19 @@ theorem physical_remaining_algebraic (j : Fin 5) :
     exact (physicalParameter_algebraic 4).mul physicalY1_algebraic.inv
 
 private def physicalAlgebraicCoefficientMap :
-    MvPolynomial (Fin 5) ℂ →+* algebraicClosure PhysicalParameterField HoldoutFunctionField :=
+    MvPolynomial (Fin 5) ℂ →+* algebraicClosure PhysicalParameterField (PhysicalFunctionField .split) :=
   MvPolynomial.eval₂Hom
-    (algebraMap ℂ (algebraicClosure PhysicalParameterField HoldoutFunctionField))
+    (algebraMap ℂ (algebraicClosure PhysicalParameterField (PhysicalFunctionField .split)))
     (fun j => ⟨physicalY j.succ,mem_algebraicClosure_iff.mpr (physical_remaining_algebraic j)⟩)
 
 theorem physical_root_algebraic : IsAlgebraic PhysicalParameterField (physicalY 0) := by
   apply IsAlgebraic.restrictScalars PhysicalParameterField
-    (S := algebraicClosure PhysicalParameterField HoldoutFunctionField)
+    (S := algebraicClosure PhysicalParameterField (PhysicalFunctionField .split))
   apply IsIntegral.isAlgebraic
-  refine ⟨(holdoutPolynomial (R := ℂ)).map physicalAlgebraicCoefficientMap,
-    holdoutPolynomial_monic.map _,?_⟩
+  refine ⟨(physicalPolynomial (R := ℂ) .split).map physicalAlgebraicCoefficientMap,
+    (physicalPolynomial_monic .split).map _,?_⟩
   have h := physicalY_equation
-  simp only [Polynomial.aeval_def,Polynomial.eval₂_map,holdoutPolynomial,
+  simp only [Polynomial.aeval_def,Polynomial.eval₂_map,physicalPolynomial,
     Polynomial.eval₂_add,Polynomial.eval₂_pow,Polynomial.eval₂_X,
     Polynomial.eval₂_mul,Polynomial.eval₂_C,RingHom.comp_apply,
     physicalAlgebraicCoefficientMap,MvPolynomial.eval₂Hom_X',map_add,map_mul,map_pow]
@@ -106,26 +106,26 @@ theorem physical_all_coordinates_algebraic (j : Fin 6) :
   Fin.cases physical_root_algebraic physical_remaining_algebraic j
 
 theorem physical_residue_polynomial_algebraic (p : MvPolynomial (Fin 6) ℂ) :
-    IsAlgebraic PhysicalParameterField (physicalResidueMap p) := by
+    IsAlgebraic PhysicalParameterField ((physicalResidueMap .split) p) := by
   induction p using MvPolynomial.induction_on with
   | C c =>
-    rw [physicalResidueMap_C]
+    rw [(physicalResidueMap_C .split)]
     exact isAlgebraic_algebraMap (algebraMap ℂ PhysicalParameterField c)
   | add p q hp hq => simpa only [map_add] using hp.add hq
   | mul_X p j hp =>
     simpa only [map_mul,physicalY] using hp.mul (physical_all_coordinates_algebraic j)
 
-theorem physical_field_algebraic (z : HoldoutFunctionField) :
+theorem physical_field_algebraic (z : (PhysicalFunctionField .split)) :
     IsAlgebraic PhysicalParameterField z := by
-  obtain ⟨a,b,_hb,rfl⟩ := IsFractionRing.div_surjective HoldoutCoordinateRing z
-  obtain ⟨p,rfl⟩ := physicalProjection_surjective a
-  obtain ⟨q,rfl⟩ := physicalProjection_surjective b
+  obtain ⟨a,b,_hb,rfl⟩ := IsFractionRing.div_surjective (PhysicalCoordinateRing .split) z
+  obtain ⟨p,rfl⟩ := (physicalProjection_surjective .split) a
+  obtain ⟨q,rfl⟩ := (physicalProjection_surjective .split) b
   rw [div_eq_mul_inv]
   exact (physical_residue_polynomial_algebraic p).mul
     (physical_residue_polynomial_algebraic q).inv
 
 theorem physical_algebraic_over_parameters :
-    Algebra.IsAlgebraic PhysicalParameterField HoldoutFunctionField :=
+    Algebra.IsAlgebraic PhysicalParameterField (PhysicalFunctionField .split) :=
   ⟨physical_field_algebraic⟩
 
 theorem physicalParameters_independent : AlgebraicIndependent ℂ physicalParameters := by

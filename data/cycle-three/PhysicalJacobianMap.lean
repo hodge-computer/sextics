@@ -9,7 +9,7 @@ credited to fqlx and collaborators.
 Prepared with OpenAI Codex assistance. -/
 noncomputable section
 namespace CyclePhysicalJacobianMap
-open HoldoutConstruction CyclePhysical CyclePhysicalCoordinates
+open ResidueCalculus CyclePhysical CyclePhysicalCoordinates
 open CyclePhysicalJacobianCoordinates CyclePhysicalCubicJets
 open CycleCubicFieldDifferential.Physical
 local instance : Algebra ℤ FunctionField := Ring.toIntAlgebra _

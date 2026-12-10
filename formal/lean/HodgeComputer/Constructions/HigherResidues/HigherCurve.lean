@@ -5,7 +5,7 @@ import HodgeComputer.Constructions.HigherResidues.SourceDensityAlgebra
 Prepared with OpenAI Codex assistance for fqlx. -/
 noncomputable section
 namespace SplitHigherResidue
-open Polynomial HoldoutConstruction SplitNormalJetBinding
+open Polynomial ResidueCalculus SplitNormalJetBinding
 open scoped BigOperators
 variable {K : Type*} [Field K] [CharZero K]
 

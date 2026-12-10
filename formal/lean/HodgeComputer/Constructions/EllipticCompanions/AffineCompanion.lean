@@ -1,5 +1,5 @@
 import HodgeComputer.Constructions.EllipticCompanions.ScalarEmbedding
-import HodgeComputer.Constructions.HoldoutCover.HypersurfaceDomain
+import HodgeComputer.Constructions.ResidueCalculus.HypersurfaceDomain
 
 /-!
 The affine companion `T^3+S^3+p(x,a)` is irreducible when `p(0,0)=1`.
@@ -10,7 +10,7 @@ Prepared with OpenAI Codex assistance for fqlx.
 
 noncomputable section
 namespace EllipticCompanion
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 def zeroEvaluation : P2 →+* ℂ := MvPolynomial.eval (fun _ => 0)
 

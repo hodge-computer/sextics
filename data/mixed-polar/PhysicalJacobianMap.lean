@@ -11,7 +11,7 @@ Adapted to the actual mixed-polar quadratic extension with Codex assistance.
 Every coefficient and source is bound to the exact fixed target. -/
 noncomputable section
 namespace MixedPolarPhysicalJacobianMap
-open HoldoutConstruction MixedPolarPhysical MixedPolarPhysicalCoordinates
+open ResidueCalculus MixedPolarPhysical MixedPolarPhysicalCoordinates
 open MixedPolarPhysicalJacobianCoordinates MixedPolarPhysicalCubicJets
 open MixedPolarPhysicalShear MixedPolarPhysicalTangent
 local instance : Algebra ℤ Extension := Ring.toIntAlgebra _

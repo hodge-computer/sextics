@@ -1,6 +1,6 @@
 import Proposal.DeformedCoverDomains
 import Proposal.ConicDimension
-import HodgeComputer.Constructions.HoldoutCover.CoverFields
+import HodgeComputer.Constructions.FermatCover.CoverFields
 
 /-!
 The common cover of the exact deformed physical sextic and weighted
@@ -11,7 +11,7 @@ Prepared with OpenAI Codex assistance for hodgepodgeconjecture.
 -/
 noncomputable section
 namespace DeformedCover
-open HoldoutConstruction Polynomial Algebra
+open ResidueCalculus FermatCover Polynomial Algebra
 open DeformedConic (FermatRing BaseField baseFieldAlpha baseFieldBeta TargetRing TargetField)
 
 lemma complex_I_six : Complex.I^6=(-1 : ℂ) := by

@@ -8,7 +8,7 @@ noncomputable section
 open scoped BigOperators
 
 namespace SplitFCompanion
-open HoldoutConstruction SplitCompanionPoleTwo
+open ResidueCalculus SplitCompanionPoleTwo
 local instance : Algebra ℤ (FunctionField true) := Ring.toIntAlgebra _
 
 theorem cone_density_primitive : ConeDensityPrimitive := by
@@ -21,7 +21,7 @@ theorem cone_density_primitive : ConeDensityPrimitive := by
 end SplitFCompanion
 
 namespace SplitFElliptic
-open HoldoutConstruction CrossedElliptic SplitFCompanion
+open ResidueCalculus CrossedElliptic SplitFCompanion
 variable {K : Type*} [Field K] [CharZero K]
 local instance : Algebra ℤ (E K) := Ring.toIntAlgebra _
 

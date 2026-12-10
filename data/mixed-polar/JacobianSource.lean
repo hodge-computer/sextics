@@ -10,7 +10,7 @@ bound. Adapted from the accepted constructions of fqlx and hodgepodgeconjecture.
 Prepared for benediamond with Codex assistance. -/
 noncomputable section
 namespace MixedPolarJacobianSource
-open HoldoutConstruction MixedPolarJacobianDomain MixedPolarJacobianIncidence
+open ResidueCalculus MixedPolarJacobianDomain MixedPolarJacobianIncidence
   MixedPolarJacobianSeedBinding WeierstrassJacobian Polynomial
 
 local instance : Fact (Nat.Prime 5) := ⟨by decide⟩

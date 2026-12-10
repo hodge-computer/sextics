@@ -7,7 +7,7 @@ residue-divergence construction of fqlx and collaborators. Prepared with
 OpenAI Codex assistance. -/
 noncomputable section
 namespace MixedPolarPhysicalNormalTransport
-open HoldoutConstruction MixedPolarPhysical MixedPolarPhysicalCoordinates
+open ResidueCalculus MixedPolarPhysical MixedPolarPhysicalCoordinates
 open scoped BigOperators
 local instance : Algebra ℤ FunctionField := Ring.toIntAlgebra _
 local notation "p" => coordinate
@@ -35,7 +35,7 @@ lemma tangent_gradient (j : Fin 6) :
   tangent_apply 2 _
 lemma hessian_commute (i j : Fin 6) : hessian i j=hessian j i := by
   unfold hessian
-  rw [HoldoutConstruction.pderiv_commute]
+  rw [ResidueCalculus.pderiv_commute]
 
 lemma correction_divergence :
     residueDivergence tangent (gradient 0) correctionVector =

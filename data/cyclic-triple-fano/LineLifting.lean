@@ -6,7 +6,7 @@ import HodgeComputer.Constructions.PolynomialCurves.ArithmeticLifting
 The nonsingular-incidence/flatness argument is due to fqlx's reflection-coupled-fano proof. -/
 noncomputable section
 namespace CyclicTriple.Lifting
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 abbrev Base := Endpoint.Ring coupling
 abbrev GenericEndpoint := Endpoint.Field coupling

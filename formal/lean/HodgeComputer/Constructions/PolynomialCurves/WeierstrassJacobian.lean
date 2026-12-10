@@ -1,15 +1,15 @@
 import HodgeComputer.Constructions.PolynomialCurves.WeierstrassConic
 import HodgeComputer.Constructions.PolynomialCurves.ArithmeticLifting
-import HodgeComputer.Constructions.HoldoutCover.AlgebraicFields
-import HodgeComputer.Constructions.HoldoutCover.EvaluationMatrix
-import HodgeComputer.Constructions.HoldoutCover.FiniteDifferentials
-import HodgeComputer.Constructions.HoldoutCover.FiniteTrace
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
-import HodgeComputer.Constructions.HoldoutCover.PolynomialFieldMap
-import HodgeComputer.Constructions.HoldoutCover.PolynomialFamilyBridge
-import HodgeComputer.Constructions.HoldoutCover.PolynomialNormal
-import HodgeComputer.Constructions.HoldoutCover.ResidueDerivatives
-import HodgeComputer.Constructions.HoldoutCover.ResiduePiolaPullback
+import HodgeComputer.Constructions.ResidueCalculus.AlgebraicFields
+import HodgeComputer.Constructions.ResidueCalculus.EvaluationMatrix
+import HodgeComputer.Constructions.ResidueCalculus.FiniteDifferentials
+import HodgeComputer.Constructions.ResidueCalculus.FiniteTrace
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialFieldMap
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialFamilyBridge
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialNormal
+import HodgeComputer.Constructions.ResidueCalculus.ResidueDerivatives
+import HodgeComputer.Constructions.ResidueCalculus.ResiduePiolaPullback
 import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
@@ -34,7 +34,7 @@ noncomputable section
 
 namespace WeierstrassJacobian
 
-open HoldoutConstruction WeierstrassConic Polynomial
+open ResidueCalculus WeierstrassConic Polynomial
 open scoped BigOperators
 
 /-- Coefficient ring in coordinates `(T, c₁, c₂, R, X)`. -/

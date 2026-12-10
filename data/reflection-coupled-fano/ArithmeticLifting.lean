@@ -12,7 +12,7 @@ coefficient survive in that field factor.
 
 noncomputable section
 namespace ReflectionCoupledFano.Arithmetic
-open HoldoutConstruction
+open ResidueCalculus
 
 instance genericAlgebra : Algebra EndpointBase GenericEndpoint := genericMap.toAlgebra
 

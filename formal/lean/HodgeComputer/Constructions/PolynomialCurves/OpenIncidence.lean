@@ -12,7 +12,7 @@ Jacobian condition; transversality is not inferred from rank alone.
 
 noncomputable section
 namespace ReflectionCoupledFano
-open HoldoutConstruction
+open ResidueCalculus
 open scoped TensorProduct
 
 variable {R K T : Type*} [CommRing R] [Field K] [CommRing T]

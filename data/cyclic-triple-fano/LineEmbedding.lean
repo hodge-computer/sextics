@@ -13,7 +13,7 @@ noncomputable section
 
 namespace CyclicTriple.Target
 
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 abbrev Ring (c : ℂ) := AdjoinRoot (polynomial c 2 1)
 abbrev Field (c : ℂ) := FractionRing (Ring c)

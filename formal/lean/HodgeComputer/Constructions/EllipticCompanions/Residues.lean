@@ -1,7 +1,7 @@
 import HodgeComputer.Constructions.EllipticCompanions.CompanionAlgebra
-import HodgeComputer.Constructions.HoldoutCover.FiniteDifferentials
-import HodgeComputer.Constructions.HoldoutCover.FiniteTrace
-import HodgeComputer.Constructions.HoldoutCover.Piola
+import HodgeComputer.Constructions.ResidueCalculus.FiniteDifferentials
+import HodgeComputer.Constructions.ResidueCalculus.FiniteTrace
+import HodgeComputer.Constructions.ResidueCalculus.Piola
 import Mathlib.Algebra.Polynomial.AlgebraMap
 import Mathlib.Algebra.Polynomial.PartialFractions
 import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Basic
@@ -527,7 +527,7 @@ section
 
 noncomputable section
 namespace CrossedElliptic
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 variable {K : Type*} [Field K] [CharZero K]
 
 local instance : Algebra ℤ (RatFunc K) := Ring.toIntAlgebra _
@@ -788,7 +788,7 @@ section
 
 noncomputable section
 namespace CrossedElliptic
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 open scoped BigOperators
 variable {K : Type*} [Field K] [CharZero K]
 local instance : Algebra ℤ (RatFunc K) := Ring.toIntAlgebra _
@@ -958,7 +958,7 @@ section
 
 noncomputable section
 namespace CrossedElliptic
-open HoldoutConstruction CrossedRationalResidue Polynomial
+open ResidueCalculus CrossedRationalResidue Polynomial
 open scoped BigOperators
 variable {K : Type*} [Field K] [CharZero K]
 local instance : Algebra ℤ (RatFunc K) := Ring.toIntAlgebra _
@@ -1039,7 +1039,7 @@ section
 
 noncomputable section
 namespace CrossedRadialResidue
-open CrossedElliptic HoldoutConstruction CrossedRationalResidue
+open CrossedElliptic ResidueCalculus CrossedRationalResidue
 open scoped BigOperators
 variable {K : Type*} [Field K] [CharZero K]
 local instance : Algebra ℤ (RatFunc K) := Ring.toIntAlgebra _

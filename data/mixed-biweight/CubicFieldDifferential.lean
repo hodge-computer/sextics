@@ -88,7 +88,7 @@ theorem differential_of_constants (D : Derivation ℤ K K)
         ρ (pderiv 0 (Upoly a' b' c' d' e' f'))*ρ (pderiv 0 p) := by
     rw [hPx,hPy]
     change D (MvPolynomial.eval₂Hom φ ![x,y] p)=_
-    rw [HoldoutConstruction.derivation_eval₂_chain D φ ![x,y] (fun r=>r.property) p]
+    rw [ResidueCalculus.derivation_eval₂_chain D φ ![x,y] (fun r=>r.property) p]
     simp only [Fin.sum_univ_succ,Matrix.cons_val_zero,Matrix.cons_val_succ,Fin.reduceSucc,Matrix.cons_val_one,
       Finset.univ_eq_empty,Finset.sum_empty,hx,hy,mul_one,add_zero]
     change ρ (pderiv 0 p)*(-(3*b*y^2+d*x^2+2*e*y)/(3*a*x^2+2*d*x*y+2*f*x))+

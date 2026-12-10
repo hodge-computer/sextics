@@ -12,7 +12,7 @@ prepared with OpenAI ChatGPT assistance.
 -/
 noncomputable section
 namespace HoldoutBundle
-open HoldoutConstruction Polynomial
+open ResidueCalculus Polynomial
 
 local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
 def integerEndpoint : Fin 4 → ℤ := ![1,1,4,1]

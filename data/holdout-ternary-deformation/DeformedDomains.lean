@@ -1,4 +1,5 @@
-import HodgeComputer.Constructions.HoldoutCover.HypersurfaceDomain
+import HodgeComputer.Constructions.ResidueCalculus.HypersurfaceDomain
+import HodgeComputer.Constructions.FermatCover.FermatBase
 
 /-!
 The ternary deformation preserves the Eisenstein specializations of the
@@ -8,7 +9,7 @@ Prepared with OpenAI Codex assistance for hodgepodgeconjecture.
 -/
 noncomputable section
 namespace DeformedGeometry
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus FermatCover
 variable {R : Type*} [CommRing R]
 
 /-- The four coefficient variables are x1,x2,S,P. The physical specialization
@@ -27,14 +28,14 @@ lemma quotientPolynomial_monic (d a b : R) : (quotientPolynomial d a b).Monic :=
   compute_degree <;> norm_num
 
 lemma quotientPolynomial_specialization (d a b : R) :
-    (quotientPolynomial d a b).map HoldoutConstruction.quotientSpecialization =
+    (quotientPolynomial d a b).map FermatCover.quotientSpecialization =
       (X : (R[X])[X])^6+C (X^3-3*X) := by
-  simp [quotientPolynomial,HoldoutConstruction.quotientSpecialization]
+  simp [quotientPolynomial,FermatCover.quotientSpecialization]
 
 lemma quotientPolynomial_irreducible [IsDomain R] [CharZero R] (d a b : R) :
     Irreducible (quotientPolynomial d a b) := by
   apply (quotientPolynomial_monic d a b).irreducible_of_irreducible_map
-    HoldoutConstruction.quotientSpecialization
+    FermatCover.quotientSpecialization
   rw [quotientPolynomial_specialization]
   exact irreducible_power_add_constant (X^3-3*X : R[X])
     (by simp) (by norm_num) 6 (by decide)

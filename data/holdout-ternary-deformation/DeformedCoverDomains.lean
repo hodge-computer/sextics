@@ -1,6 +1,6 @@
 import Proposal.DeformedQuotient
-import HodgeComputer.Constructions.HoldoutCover.QuotientCoverEmbedding
-import HodgeComputer.Constructions.HoldoutCover.PhysicalCoverEmbedding
+import HodgeComputer.Constructions.FermatCover.CommonCoverDomain
+import HodgeComputer.Constructions.FermatCover.CoverEmbeddings
 
 /-!
 Integral models for the physical sextic and its common Fermat cover.
@@ -11,7 +11,7 @@ Prepared with OpenAI Codex assistance for hodgepodgeconjecture.
 -/
 noncomputable section
 namespace DeformedGeometry
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus FermatCover
 variable {R : Type*} [CommRing R]
 
 def ternaryCorrection {n : ℕ} (d : R) (x1 x2 : MvPolynomial (Fin n) R) :
@@ -19,29 +19,29 @@ def ternaryCorrection {n : ℕ} (d : R) (x1 x2 : MvPolynomial (Fin n) R) :
   C (MvPolynomial.C d*x1)*X^5+C (MvPolynomial.C d*x2^5)*X+
     C (2*MvPolynomial.C d*x1^5*x2)
 def physicalPolynomial (d : R) : Polynomial (MvPolynomial (Fin 5) R) :=
-  HoldoutConstruction.holdoutPolynomial+ternaryCorrection d (MvPolynomial.X 0) (MvPolynomial.X 1)
+  FermatCover.physicalPolynomial .split+ternaryCorrection d (MvPolynomial.X 0) (MvPolynomial.X 1)
 def coverPolynomial (d a b : R) : Polynomial (MvPolynomial (Fin 4) R) :=
-  HoldoutConstruction.commonCoverPolynomial a b+
+  FermatCover.commonCoverPolynomial a b+
     ternaryCorrection d (MvPolynomial.X 0) (MvPolynomial.X 1)
 
 lemma physicalPolynomial_monic (d : R) : (physicalPolynomial d).Monic := by
-  unfold physicalPolynomial HoldoutConstruction.holdoutPolynomial ternaryCorrection
+  unfold physicalPolynomial FermatCover.physicalPolynomial ternaryCorrection
   rw [add_assoc]
   apply monic_X_pow_add
-  compute_degree <;> norm_num
+  compute_degree; norm_num
 lemma coverPolynomial_monic (d a b : R) : (coverPolynomial d a b).Monic := by
-  unfold coverPolynomial HoldoutConstruction.commonCoverPolynomial ternaryCorrection
+  unfold coverPolynomial FermatCover.commonCoverPolynomial ternaryCorrection
   rw [add_assoc]
   apply monic_X_pow_add
-  compute_degree <;> norm_num
+  compute_degree; norm_num
 
 lemma physicalPolynomial_specialization (d η : R) (hη : η^6 = -1) :
-    (physicalPolynomial d).map (holdoutSpecialization η)=X^6+C ((X+1)^6-1) := by
-  rw [physicalPolynomial,Polynomial.map_add,holdoutPolynomial_specialization η hη]
-  simp [ternaryCorrection,holdoutSpecialization,map_ofNat]
+    (physicalPolynomial d).map (eisensteinSixthSpecialization η)=X^6+C ((X+1)^6-1) := by
+  rw [physicalPolynomial,Polynomial.map_add,FermatCover.physicalPolynomial_specialization .split η hη]
+  simp [ternaryCorrection,eisensteinSixthSpecialization,map_ofNat]
 lemma physicalPolynomial_irreducible [IsDomain R] [CharZero R] (d η : R) (hη : η^6 = -1) :
     Irreducible (physicalPolynomial d) := by
-  apply (physicalPolynomial_monic d).irreducible_of_irreducible_map (holdoutSpecialization η)
+  apply (physicalPolynomial_monic d).irreducible_of_irreducible_map (eisensteinSixthSpecialization η)
   rw [physicalPolynomial_specialization d η hη]
   exact irreducible_power_add_constant ((X+1)^6-1 : R[X])
     (by simp [coeff_X_add_one_pow]) (by norm_num [coeff_X_add_one_pow,coeff_one]) 6 (by decide)
@@ -64,14 +64,14 @@ lemma coverPolynomial_irreducible [IsDomain R] [CharZero R] (d a b η : R) (hη 
 
 lemma quotientPolynomial_cover (d a b : R) :
     (quotientPolynomial d a b).map quotientCoverCoefficientMap=coverPolynomial d a b := by
-  simp [quotientPolynomial,coverPolynomial,HoldoutConstruction.commonCoverPolynomial,
+  simp [quotientPolynomial,coverPolynomial,FermatCover.commonCoverPolynomial,
     ternaryCorrection,quotientCoverCoefficientMap,-MvPolynomial.eval₂Hom_C_eq_bind₁,map_ofNat]
   ring
 lemma physicalPolynomial_cover (d : R) :
     (physicalPolynomial d).map physicalCoverCoefficientMap=
       coverPolynomial (algebraMap R (FermatBaseRing R) d) baseAlpha baseBeta := by
-  rw [physicalPolynomial,Polynomial.map_add,holdoutPolynomial_commonCover]
-  simp [coverPolynomial,ternaryCorrection,physicalCoverCoefficientMap,map_ofNat]
+  rw [physicalPolynomial,Polynomial.map_add,physicalPolynomial_commonCover .split]
+  simp [coverPolynomial,ternaryCorrection,physicalCoverCoefficientMap,baseSecond,map_ofNat]
 
 lemma coverPolynomial_map {S : Type*} [CommRing S] (f : R →+* S) (d a b : R) :
     (coverPolynomial d a b).map (MvPolynomial.map f)=coverPolynomial (f d) (f a) (f b) := by

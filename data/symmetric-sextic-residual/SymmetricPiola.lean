@@ -1,7 +1,6 @@
 import Proposal.PhysicalField
 import Proposal.K5Field
-import HodgeComputer.Constructions.HoldoutCover.Piola
-import HodgeComputer.Constructions.ResidueTransport.PiolaContraction
+import HodgeComputer.Constructions.ResidueCalculus.Piola
 import HodgeComputer.Constructions.ResidueTransport.CoordinateIndependence
 import Mathlib.LinearAlgebra.Matrix.Block
 
@@ -12,7 +11,7 @@ without any normal-change correction. -/
 noncomputable section
 namespace SymmetricSexticResidual.SymmetricPiola
 open SymmetricSexticResidual SymmetricSexticResidual.K5Field
-open MvPolynomial HoldoutConstruction
+open MvPolynomial ResidueCalculus
 open scoped BigOperators Matrix
 
 instance : CharZero AmbientField :=
@@ -300,15 +299,15 @@ section AmbientCalculus
 local instance : Algebra ℤ AmbientField := Ring.toIntAlgebra AmbientField
 
 def D_amb (k : Fin 6) : Derivation ℤ AmbientField AmbientField :=
-  HoldoutConstruction.extendRingDerivation (P := Poly6) (L := AmbientField)
+  ResidueCalculus.extendRingDerivation (P := Poly6) (L := AmbientField)
     ((MvPolynomial.pderiv k : Derivation ℂ Poly6 Poly6).restrictScalars ℤ)
 
 lemma D_amb_toAmb (k : Fin 6) (p : Poly6) :
     D_amb k (toAmb p) = toAmb (pderiv k p) :=
-  HoldoutConstruction.extendRingDerivation_apply _ p
+  ResidueCalculus.extendRingDerivation_apply _ p
 
 lemma D_amb_commute (i j : Fin 6) : Function.Commute (D_amb i) (D_amb j) := by
-  apply HoldoutConstruction.extendRingDerivation_commute
+  apply ResidueCalculus.extendRingDerivation_commute
   intro p
   change pderiv i (pderiv j p) = pderiv j (pderiv i p)
   induction p using MvPolynomial.induction_on with
@@ -777,7 +776,7 @@ lemma E_amb_const (j : Fin 6) (c : ℂ) : E_amb j (toAmb (C c)) = 0 := by
   apply Finset.sum_eq_zero; intro k _; rw [D_amb_const, mul_zero]
 
 lemma E_amb_zero_eval5 (p : Poly5) : E_amb 0 (eval5_amb p) = 0 := by
-  have hc := HoldoutConstruction.derivation_eval₂_chain (E_amb 0)
+  have hc := ResidueCalculus.derivation_eval₂_chain (E_amb 0)
     (toAmb.comp MvPolynomial.C) coord5 (fun c => E_amb_const 0 c) p
   change E_amb 0 (eval5_amb p) = ∑ i : Fin 5, eval5_amb (pderiv i p) * E_amb 0 (coord5 i) at hc
   rw [hc]
@@ -787,7 +786,7 @@ lemma E_amb_zero_eval5 (p : Poly5) : E_amb 0 (eval5_amb p) = 0 := by
 
 lemma E_amb_succ_eval5 (j : Fin 5) (p : Poly5) :
     E_amb j.succ (eval5_amb p) = eval5_amb (pderiv j p) := by
-  have hc := HoldoutConstruction.derivation_eval₂_chain (E_amb j.succ)
+  have hc := ResidueCalculus.derivation_eval₂_chain (E_amb j.succ)
     (toAmb.comp MvPolynomial.C) coord5 (fun c => E_amb_const j.succ c) p
   change E_amb j.succ (eval5_amb p) = ∑ i : Fin 5, eval5_amb (pderiv i p) * E_amb j.succ (coord5 i) at hc
   rw [hc, Finset.sum_eq_single j]
@@ -1104,13 +1103,13 @@ private def T_quot (i : Fin 4) : Derivation ℤ QuotientRing FunctionField :=
     simp only [Subring.coe_add, Subring.coe_mul, map_mul, Derivation.leibniz, smul_eq_mul])
 
 def T_X (i : Fin 4) : Derivation ℤ FunctionField FunctionField :=
-  HoldoutConstruction.FieldValuedFraction.extend (P := QuotientRing) (F := FunctionField) (T_quot i)
+  ResidueCalculus.FieldValuedFraction.extend (P := QuotientRing) (F := FunctionField) (T_quot i)
 
 lemma T_X_residueMap (i : Fin 4) (p : Poly6) :
     T_X i (residueMap p) = specX ⟨T_amb i (toAmb p), T_amb_isLegal i (isLegal_toAmb p)⟩ := by
-  change HoldoutConstruction.FieldValuedFraction.extend (T_quot i)
+  change ResidueCalculus.FieldValuedFraction.extend (T_quot i)
     (algebraMap QuotientRing FunctionField (quotientMap p)) = _
-  rw [HoldoutConstruction.FieldValuedFraction.extend_map]
+  rw [ResidueCalculus.FieldValuedFraction.extend_map]
   change specX ⟨T_amb i (toAmb (Classical.choose (quotientMap_surjective (quotientMap p)))), _⟩ = _
   let q := Classical.choose (quotientMap_surjective (quotientMap p))
   have hdiff : sextic ∣ q - p := by
@@ -1352,7 +1351,7 @@ theorem certificate_of_K5_pde (w : Fin 4 → K5) (heq : srcX + resDivW w = 0) :
       Fin.sum_univ_four, tanIdx]
     field
   have hnorm_phys : ∑ k : Fin 6, v_phys k * D_amb k (toAmb sextic) = toAmb source := by
-    have hpc := HoldoutConstruction.piola_contraction D_amb E_amb M_jac N_jac N_mul_M
+    have hpc := ResidueCalculus.piola_contraction D_amb E_amb M_jac N_jac N_mul_M
       E_amb_apply v_phys (toAmb sextic)
     simp_rw [hpush] at hpc
     have hLHS : ∑ j : Fin 6, v_new j * E_amb j (toAmb sextic) =
@@ -1378,14 +1377,14 @@ theorem certificate_of_K5_pde (w : Fin 4 → K5) (heq : srcX + resDivW w = 0) :
   -- 3. Ambient Piola divergence identity: ∑ k, D_amb k (v_phys k) = -(1/4) * QY^2 * det M * div5(v5)
   have hdiv_phys : ∑ k : Fin 6, D_amb k (v_phys k) =
       -(1 / 4 : AmbientField) * QY_A ^ 2 * M_jac.det * ∑ j : Fin 5, E_amb j.succ (v5 j) := by
-    have hpd := HoldoutConstruction.piola_divergence D_amb E_amb M_jac N_jac
+    have hpd := ResidueCalculus.piola_divergence D_amb E_amb M_jac N_jac
       M_mul_N N_mul_M M_jac_det_ne E_amb_apply M_jac_mixed v_phys
     have hpush_fn : (fun j => ∑ k : Fin 6, (v_phys k / M_jac.det) * M_jac j k) = v_new := funext hpush
     rw [hpush_fn] at hpd
     have h1 := (eq_div_iff M_jac_det_ne).mp hpd
-    have hdiv_new : HoldoutConstruction.fieldDivergence E_amb v_new =
+    have hdiv_new : ResidueCalculus.fieldDivergence E_amb v_new =
         -(1 / 4 : AmbientField) * QY_A ^ 2 * ∑ j : Fin 5, E_amb j.succ (v5 j) := by
-      rw [HoldoutConstruction.fieldDivergence, Fin.sum_univ_succ]
+      rw [ResidueCalculus.fieldDivergence, Fin.sum_univ_succ]
       simp only [v_new, Fin.cases_zero, Fin.cases_succ, map_zero, zero_add]
       rw [Finset.mul_sum]
       apply Finset.sum_congr rfl; intro j _
@@ -1403,7 +1402,7 @@ theorem certificate_of_K5_pde (w : Fin 4 → K5) (heq : srcX + resDivW w = 0) :
         rw [h4]; exact E_amb_const j.succ _
       rw [Derivation.leibniz, Derivation.leibniz, Derivation.leibniz_pow, hQY0, hC0]
       simp [smul_eq_mul]
-    change HoldoutConstruction.fieldDivergence D_amb v_phys = _
+    change ResidueCalculus.fieldDivergence D_amb v_phys = _
     rw [← h1, hdiv_new]; ring
   -- 4. Legality of v5, v_new, v_phys!
   have hdW_legal : IsLegal (eval5_amb (poly4ToPoly5 d) * W_A) :=

@@ -1,13 +1,13 @@
 import HodgeComputer.Constructions.EllipticCompanions.CompanionAlgebra
 import Proposal.ConicSeed
-import HodgeComputer.Constructions.HoldoutCover.AlgebraicFields
-import HodgeComputer.Constructions.HoldoutCover.FiniteDifferentials
-import HodgeComputer.Constructions.HoldoutCover.FiniteTrace
-import HodgeComputer.Constructions.HoldoutCover.GenericIncidence
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
-import HodgeComputer.Constructions.HoldoutCover.PolynomialFamilyBridge
-import HodgeComputer.Constructions.HoldoutCover.PolynomialFieldMap
-import HodgeComputer.Constructions.HoldoutCover.PolynomialNormal
+import HodgeComputer.Constructions.ResidueCalculus.AlgebraicFields
+import HodgeComputer.Constructions.ResidueCalculus.FiniteDifferentials
+import HodgeComputer.Constructions.ResidueCalculus.FiniteTrace
+import HodgeComputer.Constructions.ResidueCalculus.GenericIncidence
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialFamilyBridge
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialFieldMap
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialNormal
 import Mathlib.Basic.Complex.Basic
 
 /- Prepared with OpenAI Codex assistance for contributor 1337isnot1337.
@@ -76,7 +76,7 @@ section
 noncomputable section
 open scoped TensorProduct
 namespace CrossedFixedConic
-open HoldoutConstruction
+open ResidueCalculus
 abbrev ComplexParamRing := MvPolynomial (Fin 3) ℂ
 abbrev ParamField := FractionRing ComplexParamRing
 
@@ -231,7 +231,7 @@ section
 
 noncomputable section
 namespace CrossedFixedConic
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 open CrossedConicIncidence (H gradient)
 open scoped BigOperators
 
@@ -318,7 +318,7 @@ section
 
 noncomputable section
 namespace CrossedFixedConic
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 def remainingCoefficientMap : ComplexParamRing →+* Polynomial CoefficientField :=
   MvPolynomial.eval₂Hom (Polynomial.C.comp (algebraMap ℂ CoefficientField))
@@ -409,7 +409,7 @@ section
 
 noncomputable section
 namespace CrossedFixedConic
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 lemma conicField_equation : CrossedConicIncidence.H conicFieldCoordinate=0 := by
   have h := congrArg (algebraMap (Polynomial CoefficientField) ConicFunctionField)
@@ -501,7 +501,7 @@ section
 
 noncomputable section
 namespace CrossedFixedConic
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 local instance : Algebra ℤ ParamField := Ring.toIntAlgebra _
 local instance : Algebra ℤ CoefficientField := Ring.toIntAlgebra _
@@ -600,7 +600,7 @@ section
 
 noncomputable section
 namespace CrossedFixedConic
-open Polynomial HoldoutConstruction CrossedConicIncidence
+open Polynomial ResidueCalculus CrossedConicIncidence
 open scoped BigOperators
 local instance : Algebra ℤ CoefficientField := Ring.toIntAlgebra _
 local instance : Algebra ℤ ConicFunctionField := Ring.toIntAlgebra _
@@ -710,7 +710,7 @@ section
 
 noncomputable section
 namespace CrossedFixedConic
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 open scoped BigOperators
 local instance : Algebra ℤ CrossedFano.FunctionField := Ring.toIntAlgebra _
 local instance : Algebra ℤ ConicFunctionField := Ring.toIntAlgebra _

@@ -1,5 +1,5 @@
 import HodgeComputer.Constructions.EllipticCompanions.Infinity
-import HodgeComputer.Constructions.HoldoutCover.FiniteTrace
+import HodgeComputer.Constructions.ResidueCalculus.FiniteTrace
 import Mathlib.FieldTheory.SplittingField.Construction
 import Mathlib.RingTheory.Derivation.Basic
 import Mathlib.Tactic
@@ -385,7 +385,7 @@ section
 
 noncomputable section
 namespace CrossedDivergenceDescent
-open HoldoutConstruction CrossedElliptic
+open ResidueCalculus CrossedElliptic
 open scoped BigOperators
 variable {K L I J : Type*} [Field K] [Field L] [Algebra K L] [Fintype I] [Fintype J]
 
@@ -432,7 +432,7 @@ section
 
 noncomputable section
 namespace CrossedElliptic
-open Polynomial HoldoutConstruction CrossedRationalResidue CrossedDivergenceDescent
+open Polynomial ResidueCalculus CrossedRationalResidue CrossedDivergenceDescent
 open scoped BigOperators
 variable {K I J : Type*} [Field K] [CharZero K] [Fintype I] [Fintype J]
 local instance : Algebra ℤ (E K) := Ring.toIntAlgebra _
@@ -551,7 +551,7 @@ section
 
 noncomputable section
 namespace CrossedElliptic
-open Polynomial HoldoutConstruction CrossedRationalResidue CrossedDivergenceDescent
+open Polynomial ResidueCalculus CrossedRationalResidue CrossedDivergenceDescent
 open scoped BigOperators
 variable {K I J : Type*} [Field K] [CharZero K] [Fintype I] [Fintype J]
 

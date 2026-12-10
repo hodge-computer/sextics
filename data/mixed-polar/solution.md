@@ -8,7 +8,7 @@ explicit denominator or numerator polynomials.
 
 The proof uses the
 maintained [`TransitiveCubic`](../../formal/lean/HodgeComputer/Constructions/TransitiveCubic/README.md), [`PolynomialCurves`](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/README.md), [`ResidueTransport`](../../formal/lean/HodgeComputer/Constructions/ResidueTransport/README.md), and
-[`HoldoutCover`](../../formal/lean/HodgeComputer/Constructions/HoldoutCover/README.md) libraries. Their attribution to `fqlx`,
+[`ResidueCalculus`](../../formal/lean/HodgeComputer/Constructions/ResidueCalculus/README.md) libraries. Their attribution to `fqlx`,
 `hodgepodgeconjecture`, `HeadOfNaps`, and the Lean/mathlib contributors is
 retained. The accepted mixed-biweight and cycle-three constructions supply
 the polynomial-family and residue-transport architecture. The new inputs

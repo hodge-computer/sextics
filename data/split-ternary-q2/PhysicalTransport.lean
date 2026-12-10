@@ -1,8 +1,8 @@
 import Proposal.HigherPoleTransport
-import HodgeComputer.Constructions.HoldoutCover.HomogeneousField
-import HodgeComputer.Constructions.HoldoutCover.HypersurfaceDomain
-import HodgeComputer.Constructions.HoldoutCover.FiniteDifferentials
-import HodgeComputer.Constructions.HoldoutCover.PolynomialFamilyBridge
+import HodgeComputer.Constructions.ResidueCalculus.HomogeneousField
+import HodgeComputer.Constructions.ResidueCalculus.HypersurfaceDomain
+import HodgeComputer.Constructions.ResidueCalculus.FiniteDifferentials
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialFamilyBridge
 import Mathlib.Algebra.MonoidAlgebra.MapDomain
 import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
 
@@ -18,7 +18,7 @@ No certificate existence is asserted without the weighted-divergence input.
 
 noncomputable section
 namespace SplitTernaryPhysical
-open MvPolynomial HoldoutConstruction
+open MvPolynomial ResidueCalculus
 
 abbrev Poly := MvPolynomial (Fin 6) ℂ
 abbrev M := FractionRing Poly
@@ -119,7 +119,7 @@ section
 
 noncomputable section
 namespace SplitTernaryPhysical
-open MvPolynomial HoldoutConstruction
+open MvPolynomial ResidueCalculus
 open scoped BigOperators
 local instance : Algebra ℤ M := Ring.toIntAlgebra _
 local instance : Algebra ℤ BaseField := Ring.toIntAlgebra _
@@ -187,7 +187,7 @@ end
 
 noncomputable section
 namespace SplitTernaryPhysical
-open MvPolynomial HoldoutConstruction
+open MvPolynomial ResidueCalculus
 open scoped BigOperators
 local instance : Algebra ℤ M := Ring.toIntAlgebra _
 
@@ -260,7 +260,7 @@ lemma baseIndex_ne_radial (i : Fin 4) : baseIndex i≠(5 : Fin 6) := by fin_case
 end SplitTernaryPhysical
 
 namespace SplitTernaryPhysical
-open MvPolynomial HoldoutConstruction
+open MvPolynomial ResidueCalculus
 open scoped BigOperators
 local instance : Algebra ℤ M := Ring.toIntAlgebra _
 

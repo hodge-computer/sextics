@@ -1,6 +1,7 @@
-import HodgeComputer.Constructions.HoldoutCover.HomogeneousCertificate
-import HodgeComputer.Constructions.HoldoutCover.ResidueDerivatives
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.HomogeneousCertificate
+import HodgeComputer.Constructions.ResidueCalculus.HypersurfaceDomain
+import HodgeComputer.Constructions.ResidueCalculus.ResidueDerivatives
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
 import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-! The immutable mixed-biweight equation, its residue field and normal chart.
@@ -12,7 +13,7 @@ Original cycle-three work prepared with OpenAI Codex assistance for hodgepodgeco
 Adapted to mixed-biweight for fqlx with OpenAI Codex assistance. -/
 noncomputable section
 namespace CyclePhysical
-open HoldoutConstruction Polynomial
+open ResidueCalculus Polynomial
 abbrev Ambient := MvPolynomial (Fin 6) ℂ
 abbrev Coeff := MvPolynomial (Fin 5) ℂ
 local notation "v" => (MvPolynomial.X : Fin 6 → Ambient)
@@ -40,14 +41,14 @@ lemma equation_monic : equation.Monic := by
   · exact lt_of_le_of_lt degree_C_le (by decide)
 
 lemma equation_specialization :
-    equation.map (holdoutSpecialization Complex.I)=X^6+C ((X+1)^6-1) := by
+    equation.map (eisensteinSixthSpecialization Complex.I)=X^6+C ((X+1)^6-1) := by
   have hi : (Complex.I : ℂ)^6 = -1 := by
     rw [show (6:ℕ)=2*3 by decide,pow_mul,Complex.I_sq]
     norm_num
-  simp [equation,holdoutSpecialization,← map_pow,hi,sub_eq_add_neg]
+  simp [equation,eisensteinSixthSpecialization,← map_pow,hi,sub_eq_add_neg]
 
 lemma equation_irreducible : Irreducible equation := by
-  apply equation_monic.irreducible_of_irreducible_map (holdoutSpecialization Complex.I)
+  apply equation_monic.irreducible_of_irreducible_map (eisensteinSixthSpecialization Complex.I)
   rw [equation_specialization]
   exact irreducible_power_add_constant ((X+1)^6-1 : Polynomial ℂ)
     (by simp [coeff_X_add_one_pow]) (by norm_num [coeff_X_add_one_pow,coeff_one])

@@ -14,7 +14,7 @@ noncomputable section
 open scoped BigOperators TensorProduct
 
 namespace SplitCompanion
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
 
 lemma curve_map {R S : Type*} [CommRing R] [CommRing S]
@@ -313,7 +313,7 @@ lemma equation_irreducible (which : Bool) : Irreducible (equation which) := by
   rw [equation_specialization]
   have he : (X-1)^3+1=(X^3-3*X^2+3*X : ℂ[X]) := by ring
   rw [he]
-  exact HoldoutConstruction.irreducible_power_add_constant
+  exact ResidueCalculus.irreducible_power_add_constant
     (X^3-3*X^2+3*X : ℂ[X]) (by simp) (by norm_num) 6 (by decide)
 abbrev CoordinateRing (which : Bool) := AdjoinRoot (equation which)
 instance (which : Bool) : IsDomain (CoordinateRing which) :=
@@ -323,7 +323,7 @@ abbrev FunctionField (which : Bool) := FractionRing (CoordinateRing which)
 end SplitCompanionDomain
 
 namespace SplitCompanion
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 def remainingCoefficientMap (which : Bool) : ComplexParamRing →+* Polynomial (CoefficientField which) :=
   MvPolynomial.eval₂Hom (Polynomial.C.comp (algebraMap ℂ (CoefficientField which)))
@@ -468,7 +468,7 @@ instance conicFunctionField_finite (which : Bool) :
 end SplitCompanion
 
 namespace SplitCompanion
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 lemma conicNormal_distinguished_constant_ne_zero (which : Bool) :
     (conicNormal which 1).coeff 0 ≠ 0 := by

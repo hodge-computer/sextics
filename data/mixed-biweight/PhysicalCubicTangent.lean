@@ -10,7 +10,7 @@ Original cycle-three work prepared with OpenAI Codex assistance for hodgepodgeco
 Adapted to mixed-biweight for fqlx with OpenAI Codex assistance. -/
 noncomputable section
 namespace CyclePhysicalCubicTangent
-open HoldoutConstruction CyclePhysical CyclePhysicalCoordinates CyclePhysicalNormalTransport
+open ResidueCalculus CyclePhysical CyclePhysicalCoordinates CyclePhysicalNormalTransport
 open scoped BigOperators
 local notation "p" => coordinate
 local instance : Algebra ℤ FunctionField := Ring.toIntAlgebra _

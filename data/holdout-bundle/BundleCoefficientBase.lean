@@ -5,7 +5,7 @@ import Proposal.BundleIncidence
 noncomputable section
 
 namespace HoldoutBundle
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 instance coefficientField_baseAlgebra : Algebra BaseField CoefficientField := inferInstance
 instance coefficientField_baseTower : IsScalarTower BaseField EndpointField CoefficientField :=

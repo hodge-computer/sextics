@@ -1,6 +1,6 @@
 import HodgeComputer.Sextic
 import Proposal.DeformedCoverCoordinates
-import HodgeComputer.Constructions.HoldoutCover.CoverDeckField
+import HodgeComputer.Constructions.FermatCover.CoverDeck
 
 /-!
 The sixth-root deck action preserves the added ternary deformation because
@@ -11,7 +11,7 @@ Prepared with OpenAI Codex assistance for hodgepodgeconjecture.
 -/
 noncomputable section
 namespace DeformedCover
-open HoldoutConstruction Polynomial
+open ResidueCalculus FermatCover Polynomial
 open DeformedConic (BaseField)
 local instance deformedDeck_local_1 : Module.Finite PhysicalField CoverField := coverField_physicalFinite
 local instance deformedDeck_local_2 : Algebra.IsIntegral PhysicalField CoverField := Algebra.IsIntegral.of_finite PhysicalField CoverField
@@ -22,7 +22,7 @@ private lemma beta_eq : DeformedConic.baseFieldBeta=genericBaseBeta ℂ := rfl
 lemma deck_polynomial (z : ℂ) (hz : z^6=1) (hz0 : z ≠ 0) :
     coverPolynomial.map (commonDeckCoefficientEquiv z hz hz0)=coverPolynomial := by
   unfold coverPolynomial DeformedGeometry.coverPolynomial
-  rw [alpha_eq,beta_eq,Polynomial.map_add,commonDeck_polynomial]
+  rw [alpha_eq,beta_eq,Polynomial.map_add,← genericSecond_split,commonDeck_polynomial .split]
   congr 1
   simp only [DeformedGeometry.ternaryCorrection,Polynomial.map_add,Polynomial.map_mul,
     Polynomial.map_pow,Polynomial.map_C,Polynomial.map_X,Polynomial.map_ofNat,map_mul,map_pow,map_ofNat,
@@ -125,7 +125,7 @@ def physicalDeckAlgHom (z : ℂ) (hz : z^6=1) (hz0 : z ≠ 0) : CoverField →�
   { (deckFieldEquiv z hz hz0).toRingHom with commutes' := deckFieldEquiv_fixes_physical z hz hz0 }
 lemma cover_trace_inverse_fourth :
     Algebra.normalizedTrace PhysicalField CoverField ((coverT^4)⁻¹)=0 := by
-  obtain ⟨z,hz,hz0,hz4⟩ := exists_nontrivial_sixth_root
+  obtain ⟨z,hz,hz0,hz4,_⟩ := exists_nontrivial_sixth_root
   apply normalizedTrace_inv_fourth_zero (physicalDeckAlgHom z hz hz0)
     (algebraMap ℂ PhysicalField z) ?_ coverT ?_
   · intro h

@@ -1,4 +1,4 @@
-import HodgeComputer.Constructions.HoldoutCover.HypersurfaceDomain
+import HodgeComputer.Constructions.ResidueCalculus.HypersurfaceDomain
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.RingTheory.MvPolynomial.Homogeneous
@@ -48,7 +48,7 @@ theorem polynomial_irreducible [IsDomain R] [CharZero R]
     Irreducible (polynomial k n m) := by
   apply (polynomial_monic k n m).irreducible_of_irreducible_map (specialization eta)
   rw [polynomial_specialization k eta n m heta]
-  exact HoldoutConstruction.irreducible_power_add_constant ((X+1)^6 - 1 : R[X])
+  exact ResidueCalculus.irreducible_power_add_constant ((X+1)^6 - 1 : R[X])
     (by simp [coeff_X_add_one_pow]) (by norm_num [coeff_X_add_one_pow, coeff_one])
     6 (by decide)
 
@@ -106,7 +106,7 @@ theorem weighted_polynomial_adjoinRoot_isDomain [IsDomain R] [CharZero R]
     exact AdjoinRoot.isDomain_of_prime
       (polynomial_irreducible (phi k) (-1) 3 1 (by norm_num)).prime
   let := hmap
-  exact HoldoutConstruction.adjoinRoot_isDomain_of_monic_map (MvPolynomial.map phi)
+  exact ResidueCalculus.adjoinRoot_isDomain_of_monic_map (MvPolynomial.map phi)
     (MvPolynomial.map_injective phi hphi) _ (polynomial_monic k 3 1)
 
 abbrev QuotientRing (k : R) :=

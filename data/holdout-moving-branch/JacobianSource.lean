@@ -12,7 +12,7 @@ The accepted cyclic construction supplies the architecture; transitive cubic
 adaptation by fqlx, specialized here for benediamond with Codex assistance. -/
 noncomputable section
 namespace CycleJacobianSource
-open HoldoutConstruction CycleJacobianDomain CycleJacobianIncidence CycleJacobianSeedBinding
+open ResidueCalculus CycleJacobianDomain CycleJacobianIncidence CycleJacobianSeedBinding
 open WeierstrassJacobian Polynomial
 
 local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
