@@ -38,6 +38,20 @@ The 41 small explicit witnesses now share their assembly and legality interface.
 
 General-purpose residue calculus, polynomial normals (`PolynomialNormal`), finite-extension trace descent (`FiniteTrace`), legal denominator clearing (`ResidueClearing`, `FiniteResidueClearing`), and homogeneous extraction (`HomogeneousField`, `HomogeneousCertificate`) live in [`ResidueCalculus`](lean/HodgeComputer/Constructions/ResidueCalculus/README.md) with explicit hypotheses and no fixed hypersurface. The sixth-root Fermat cover and moving-conic family live separately in [`FermatCover`](lean/HodgeComputer/Constructions/FermatCover/README.md), parameterized over `Coupling.split` and `Coupling.paired`.
 
+## Cartier–Trace and supported Gysin classes
+
+The [`CechDeRham`](lean/HodgeComputer/Constructions/CechDeRham/README.md) extensions used by [quadric-contact-residual](../data/quadric-contact-residual/solution.md) supply ten shared modules independently replayed with `leanchecker`:
+
+| Construction | Import and entry point | Obligations retained |
+| --- | --- | --- |
+| Čech cohomology and Cartier lifts | `CechHodge` (`H_cech`), `CartierPolynomial`, `CartierEtale`, `CechCartier` | Prime characteristic, compatible étale Frobenius-square charts and restrictions. The all-degree polynomial homotopy gives the Cartier equivalence; Čech lifts give primitive-independent action on \(H^1\). |
+| Differential trace and Cartier–Trace \((\mathrm{CT})\) | `FiniteTraceResidue` (`finiteDiffTrace`), `CurveTrace` (`TwoOpenResidue`, `curveTrace`), `CartierTrace` | Actual finite separable extensions, Laurent expansions and regularity on both opens, compatible Frobenius base change, and the relation-space hypotheses for invertible-matrix non-exactness. |
+| Artinian projective trace | `ProjectiveResidue` (`ProjectiveRegularPair`) | Two homogeneous parameters with the stated nonzerodivisor conditions, finite graded pieces, a normalized top functional, and an exact step-down identity establishing nonvanishing. |
+| Glued codimension-\(c\) fundamental class | `RegularImmersionClass` (`RegularImmersionTransitionData`, `gluedFundamentalClass_of_transitionMatrices`) | Characteristic zero, local regular generators, invertible transition matrices, excision and support purity. The local logarithmic class is invariant under \(\mathrm{GL}_c\) and glues in supported degree \(2c\). |
+| Künneth trace–residue binding \((\mathrm{BT})\) and supported eigenvectors | `ResidueTraceBinding` (`TraceResidueCompatibility`, `exists_nonzero_supported_eigenvector_of_traceResidueCompatibility`) | The actual immersion and residue comparison, compatible top trace, nonzero trace pairing, and a character idempotent preserving support and the pairing. |
+
+The shared results perform Cartier descent, trace comparison, Gysin gluing, and tensor extraction. The application supplies its Pfaffian incidence family, arithmetic seed, support divisor, and hypersurface Poincaré residue bridge; these inputs are not consequences of an abstract invertible matrix alone.
+
 ## Exact polynomial verification
 
 Large exact polynomial identities are verified without expanding symbolic normal forms by encoding them through [PolynomialEncoding](lean/HodgeComputer/Constructions/PolynomialEncoding/README.md):
@@ -115,6 +129,7 @@ The following index covers every accepted solve. The construction column describ
 | [polarized-contact-coupled-d2](../data/polarized-contact-coupled-d2/solution.md) | A contact field with two first integrals | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
 | [polarized-contact-deformation-d2](../data/polarized-contact-deformation-d2/solution.md) | Deform by a multiple of the preserved divisor | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
 | [quadric-contact-broken](../data/quadric-contact-broken/solution.md) | A finite-algebra contact certificate for `quadric-contact-broken` | [FiniteAlgebra](lean/HodgeComputer/Constructions/FiniteAlgebra/README.md) |
+| [quadric-contact-residual](../data/quadric-contact-residual/solution.md) | Three-layer \(p\)-curvature simplicity, Pfaffian curve Cartier–Trace non-exactness, and algebraic Bott–Tu Gysin trace–residue binding | [CechDeRham and ResidueCalculus](lean/HodgeComputer/Constructions/CechDeRham/README.md) |
 | [reflection-coupled-fano](../data/reflection-coupled-fano/solution.md) | A modular quartic, finite trace, and the reflection certificate | [PolynomialCurves](lean/HodgeComputer/Constructions/PolynomialCurves/README.md) |
 | [split-ternary-q2](../data/split-ternary-q2/solution.md) | Polynomial companions and higher residues for split ternaries | [HigherResidues and EllipticCompanions](lean/HodgeComputer/Constructions/HigherResidues/README.md) |
 | [symmetric-sextic-residual](../data/symmetric-sextic-residual/solution.md) | Moving lines on an auxiliary cubic threefold, quadratic cover trace, and global residue cancellation | [QuadraticCovers and PolynomialEncoding](lean/HodgeComputer/Constructions/QuadraticCovers/README.md) |
