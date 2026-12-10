@@ -1,4 +1,4 @@
-import Proposal.QcrSeedTraceSealed28
+import Proposal.QcrSeedTraceKernelCert
 
 /-!
 The Jacobian table is identified using its cyclic column recurrence. A

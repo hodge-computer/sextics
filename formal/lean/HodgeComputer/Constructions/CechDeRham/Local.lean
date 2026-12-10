@@ -600,14 +600,14 @@ def cechDiff {m : ℕ} (V : Fin m → X.Opens) (p q : ℕ) :
     rw [map_smul, smul_comm]
 
 /-- Helper: `predAbove (j.succAbove i)` recovers `i`. -/
-private lemma predAbove_succAbove_swap {n : ℕ} (j : Fin (n + 2)) (i : Fin (n + 1)) :
+lemma predAbove_succAbove_swap {n : ℕ} (j : Fin (n + 2)) (i : Fin (n + 1)) :
     (i.predAbove j).predAbove (j.succAbove i) = i := by
   ext
   simp only [Fin.succAbove, Fin.predAbove, Fin.lt_def, Fin.val_castSucc, apply_dite Fin.val,
     Fin.val_pred, Fin.coe_castPred, dite_eq_ite, apply_ite Fin.val, Fin.val_succ]
   split_ifs <;> omega
 
-private lemma parity_swap_succAbove_predAbove {n : ℕ} (j : Fin (n + 2)) (i : Fin (n + 1)) :
+lemma parity_swap_succAbove_predAbove {n : ℕ} (j : Fin (n + 2)) (i : Fin (n + 1)) :
     (-1 : ℤ) ^ ((j.succAbove i).1 + (i.predAbove j).1) = -(-1 : ℤ) ^ (j.1 + i.1) := by
   by_cases h : i.castSucc < j
   · have h1 : (j.succAbove i).1 = i.1 := by rw [Fin.succAbove_of_castSucc_lt _ _ h]; rfl

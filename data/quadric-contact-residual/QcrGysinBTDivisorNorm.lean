@@ -1,5 +1,5 @@
 import Proposal.QcrGysinBTMVSourceFactor
-import Proposal.QcrGysinBTMVImageEnd
+import Proposal.QcrGysinBTMVImageComplete
 
 /-!
 # Divisor residue normalization and Mayer–Vietoris certificates

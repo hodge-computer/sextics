@@ -1,7 +1,7 @@
 import Proposal.QcrGysinBTCoherentOverlapLift
 import Proposal.QcrGysinBTMonicTraceEval
 import Proposal.QcrGysinBTStdSeal
-import Proposal.QcrAlphaFrameChart
+import Proposal.QcrAlphaFrame
 import Proposal.QcrCartierHrel
 import Proposal.QcrHypersurfaceFinal
 import Proposal.QcrSeedTraceClose28

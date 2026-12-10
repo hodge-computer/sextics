@@ -327,7 +327,7 @@ section Aug
 variable {K : Type u} [CommRing K] {Z : Scheme.{u}} (sZ : Z ⟶ Spec (CommRingCat.of K))
   (W : FinAffineCover Z)
 
-private lemma opensInter_finCongr' {m q₁ q₂ : ℕ} (V : Fin m → Z.Opens)
+lemma opensInter_finCongr' {m q₁ q₂ : ℕ} (V : Fin m → Z.Opens)
     (α : Fin (q₂ + 1) → Fin m) (h : q₁ + 1 = q₂ + 1) :
     opensInter V α = opensInter V (α ∘ finCongr h) := by
   apply Opens.ext; ext z
@@ -338,15 +338,15 @@ private lemma opensInter_finCongr' {m q₁ q₂ : ℕ} (V : Fin m → Z.Opens)
     simpa [Function.comp_apply] using this⟩
 
 /-- Transport a `p₁`-form to a `p₂`-form along `h : p₁ = p₂`. -/
-private def castForm' {A : Type u} [CommRing A] [Algebra K A] {p₁ p₂ : ℕ} (h : p₁ = p₂) :
+def castForm' {A : Type u} [CommRing A] [Algebra K A] {p₁ p₂ : ℕ} (h : p₁ = p₂) :
     deRhamModule K A p₁ →ₗ[K] deRhamModule K A p₂ :=
   h ▸ LinearMap.id
 
-private lemma castForm'_rfl {A : Type u} [CommRing A] [Algebra K A] {p : ℕ}
+lemma castForm'_rfl {A : Type u} [CommRing A] [Algebra K A] {p : ℕ}
     (ω : deRhamModule K A p) : castForm' (K := K) (rfl : p = p) ω = ω := rfl
 
 /-- Single summand of `cechCup` (a public-file copy of the Alexander–Whitney piece). -/
-private def cupPiece' {p₁ q₁ p₂ q₂ p q : ℕ}
+def cupPiece' {p₁ q₁ p₂ q₂ p q : ℕ}
     (hp : p₁ + p₂ = p) (hq : q₁ + q₂ = q)
     (x : cechObj sZ W.open_ p₁ q₁) (y : cechObj sZ W.open_ p₂ q₂)
     (α : Fin (q + 1) → Fin W.m) : deRhamSec sZ (W.inter α) p :=
@@ -358,7 +358,7 @@ private def cupPiece' {p₁ q₁ p₂ q₂ p q : ℕ}
           (deRhamSecRes sZ (opensInter_le_awFront W.open_ γ) p₁ (x (γ ∘ awFront q₁ q₂)))
           (deRhamSecRes sZ (opensInter_le_awBack W.open_ γ) p₂ (y (γ ∘ awBack q₁ q₂)))))
 
-private lemma cechCup_apply' (a b : ℕ) (x : (cechDeRhamBicomplex sZ W).totObj a)
+lemma cechCup_apply' (a b : ℕ) (x : (cechDeRhamBicomplex sZ W).totObj a)
     (y : (cechDeRhamBicomplex sZ W).totObj b) (p q : ℕ) (h : PLift (p + q = a + b))
     (α : Fin (q + 1) → Fin W.m) :
     cechCup sZ W a b x y p q h α =
@@ -370,7 +370,7 @@ private lemma cechCup_apply' (a b : ℕ) (x : (cechDeRhamBicomplex sZ W).totObj 
             (y (p - p₁.1) (q - (a - p₁.1)) ⟨by have := h.down; omega⟩) α
         else 0 := rfl
 
-private lemma cupPiece'_zero_left {p₁ q₁ p₂ q₂ p q : ℕ} (hp : p₁ + p₂ = p) (hq : q₁ + q₂ = q)
+lemma cupPiece'_zero_left {p₁ q₁ p₂ q₂ p q : ℕ} (hp : p₁ + p₂ = p) (hq : q₁ + q₂ = q)
     (y : cechObj sZ W.open_ p₂ q₂) (α : Fin (q + 1) → Fin W.m) :
     cupPiece' sZ W hp hq 0 y α = 0 := by
   let γ : Fin (q₁ + q₂ + 1) → Fin W.m := α ∘ finCongr (by omega)
@@ -382,7 +382,7 @@ private lemma cupPiece'_zero_left {p₁ q₁ p₂ q₂ p q : ℕ} (hp : p₁ + p
             (deRhamSecRes sZ (opensInter_le_awBack W.open_ γ) p₂ (y (γ ∘ awBack q₁ q₂))))) = 0
   simp only [map_zero, LinearMap.zero_apply, smul_zero]
 
-private lemma cupPiece'_zero_right {p₁ q₁ p₂ q₂ p q : ℕ} (hp : p₁ + p₂ = p) (hq : q₁ + q₂ = q)
+lemma cupPiece'_zero_right {p₁ q₁ p₂ q₂ p q : ℕ} (hp : p₁ + p₂ = p) (hq : q₁ + q₂ = q)
     (x : cechObj sZ W.open_ p₁ q₁) (α : Fin (q + 1) → Fin W.m) :
     cupPiece' sZ W hp hq x 0 α = 0 := by
   let γ : Fin (q₁ + q₂ + 1) → Fin W.m := α ∘ finCongr (by omega)
@@ -395,16 +395,16 @@ private lemma cupPiece'_zero_right {p₁ q₁ p₂ q₂ p q : ℕ} (hp : p₁ + 
   simp only [map_zero, smul_zero]
 
 /-- The augmentation `Ω^a(Z) → Tot^a` as a total cochain. -/
-private def cechAugTot (a : ℕ) (α : deRhamSec sZ ⊤ a) : (cechDeRhamBicomplex sZ W).totObj a :=
+def cechAugTot (a : ℕ) (α : deRhamSec sZ ⊤ a) : (cechDeRhamBicomplex sZ W).totObj a :=
   (cechDeRhamAug sZ W).f (Int.ofNat a) α
 
-private lemma cechAugTot_zero_apply (a : ℕ) (α : deRhamSec sZ ⊤ a) (h : PLift (a + 0 = a))
+lemma cechAugTot_zero_apply (a : ℕ) (α : deRhamSec sZ ⊤ a) (h : PLift (a + 0 = a))
     (γ : Fin (0 + 1) → Fin W.m) :
     cechAugTot sZ W a α a 0 h γ =
       deRhamSecRes sZ (opensInter_le_of_le (V := W.open_) (W := ⊤) (fun _ => le_top) γ) a α :=
   rfl
 
-private lemma deRhamAlgMap_secRes_comp {U V V' : Z.Opens} (h1 : U ≤ V) (h2 : V ≤ V')
+lemma deRhamAlgMap_secRes_comp {U V V' : Z.Opens} (h1 : U ≤ V) (h2 : V ≤ V')
     (x : DeRhamAlg K (Sec sZ V')) :
     deRhamAlgMap (secRes sZ h1) (deRhamAlgMap (secRes sZ h2) x) =
       deRhamAlgMap (secRes sZ (h1.trans h2)) x := by

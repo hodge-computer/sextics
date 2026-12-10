@@ -1,5 +1,5 @@
 import Proposal.QcrGysinBTGlobalOuterMV
-import Proposal.QcrGysinBTGlobalNormalInst
+import Proposal.QcrGysinBTGlobalOuterNormal
 
 /-!
 # Intersection normal maps on the projection Mayer–Vietoris square
@@ -147,12 +147,6 @@ variable {f : B ⟶ A} {g : C ⟶ B} {k : C ⟶ A}
 variable (hf : f ≫ sA = sB) (hg : g ≫ sB = sC) (hk : k ≫ sA = sC)
 variable (hcomp : g ≫ f = k)
 
-private theorem appLE_congr {X Y : Scheme} {f g : X ⟶ Y} (h : f = g)
-    (U : Y.Opens) (V : X.Opens) (hf : V ≤ f ⁻¹ᵁ U) (hg : V ≤ g ⁻¹ᵁ U)
-    (x : Γ(Y, U)) : (f.appLE U V hf).hom x = (g.appLE U V hg).hom x := by
-  subst g
-  rfl
-
 include hcomp in
 attribute [local semireducible] Sec Sec.commRing Sec.algebra in
 private theorem formsPullback_comp_res {U U' : A.Opens} {T : B.Opens} {R : C.Opens}
@@ -168,7 +162,7 @@ private theorem formsPullback_comp_res {U U' : A.Opens} {T : B.Opens} {R : C.Ope
     intro a
     change (f.appLE _ _ _ ≫ g.appLE _ _ _).hom a = (k.appLE _ _ _).hom a
     rw [Scheme.Hom.appLE_comp_appLE]
-    exact appLE_congr hcomp _ _ _ _ a
+    exact appLE_eq_of_hom_eq hcomp _ _ _ _ a
   exact hc.trans (by
     simpa only [deRhamSecRes_id, LinearMap.id_apply] using
       deRhamSecRes_secPullback hk hU (le_refl R) hR'

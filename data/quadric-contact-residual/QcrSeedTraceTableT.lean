@@ -1,4 +1,4 @@
-import Proposal.QcrSeedTraceSealed28
+import Proposal.QcrSeedTraceKernelCert
 
 /-!
 # Identification of the frozen basis traces
@@ -340,70 +340,7 @@ private theorem evalCode_sound (W L v b : Nat) :
 private noncomputable def nEntry (k : Fin 17) (r c : Fin 80) : Polynomial Nat := decode 36 13 (entry k r c)
 private noncomputable def mat (k : Fin 17) : Matrix (Fin 80) (Fin 80) Poly :=
   fun r c ↦ (nEntry k r c).map (Nat.castRingHom SeedField)
-open QcrSeedTraceCert (limbMask)
-
-private theorem limbMask_zero (W U : Nat) : limbMask W U 0 = 0 := by
-  change (2 ^ W - 2 ^ U) * ((2 ^ (W * 0) - 1) / (2 ^ W - 1)) = 0
-  simp
-
-private theorem limbMask_succ (W U L : Nat) (hW : 1 ≤ W) :
-    limbMask W U (L + 1) = limbMask W U L + (2 ^ W - 2 ^ U) * 2 ^ (W * L) := by
-  have hb : 2 ≤ 2 ^ W := (Nat.pow_le_pow_right (by decide) hW : 2 ^ 1 ≤ 2 ^ W)
-  change (2 ^ W - 2 ^ U) * ((2 ^ (W * (L + 1)) - 1) / (2 ^ W - 1)) =
-    (2 ^ W - 2 ^ U) * ((2 ^ (W * L) - 1) / (2 ^ W - 1)) +
-      (2 ^ W - 2 ^ U) * 2 ^ (W * L)
-  simp only [pow_mul]
-  rw [← Nat.geomSum_eq hb (L + 1), ← Nat.geomSum_eq hb L,
-    Finset.sum_range_succ, Nat.mul_add]
-
-private theorem limbMask_lt (W U L : Nat) (hW : 1 ≤ W) (_hU : U ≤ W) :
-    limbMask W U L < 2 ^ (W * L) := by
-  have hb : 2 ≤ 2 ^ W := (Nat.pow_le_pow_right (by decide) hW : 2 ^ 1 ≤ 2 ^ W)
-  have hu : 1 ≤ 2 ^ U := Nat.one_le_two_pow
-  change (2 ^ W - 2 ^ U) * ((2 ^ (W * L) - 1) / (2 ^ W - 1)) < 2 ^ (W * L)
-  calc
-    _ ≤ (2 ^ W - 1) * ((2 ^ (W * L) - 1) / (2 ^ W - 1)) :=
-      Nat.mul_le_mul_right _ (by omega)
-    _ = 2 ^ (W * L) - 1 := by
-      rw [pow_mul, ← Nat.geomSum_eq hb L, mul_comm]
-      exact geom_sum_mul_of_one_le (by omega) L
-    _ < 2 ^ (W * L) := Nat.sub_lt (Nat.two_pow_pos _) (by decide)
-
-private theorem testBit_add_mul_pow2 {a b k n : Nat} (ha : a < 2 ^ k) :
-    (a + b * 2 ^ k).testBit n = if n < k then a.testBit n else b.testBit (n - k) := by
-  simpa only [Nat.add_comm, Nat.mul_comm] using Nat.testBit_two_pow_mul_add b ha n
-
-private theorem bit_pow_sub_pow_eq (W U n : Nat) (hU : U ≤ W) :
-    (2 ^ W - 2 ^ U).testBit n = decide (U ≤ n ∧ n < W) := by
-  have he : 2 ^ W - 2 ^ U = (2 ^ (W - U) - 1) <<< U := by
-    rw [Nat.shiftLeft_eq, Nat.sub_mul, one_mul, ← pow_add, Nat.sub_add_cancel hU]
-  rw [he, Nat.testBit_shiftLeft, Nat.testBit_two_pow_sub_one, ← Bool.decide_and]
-  apply Bool.decide_congr
-  omega
-
-private theorem testBit_pow_sub_pow {W U b : Nat} (hUb : U ≤ b) (hbW : b < W) :
-    (2 ^ W - 2 ^ U).testBit b = true := by
-  rw [bit_pow_sub_pow_eq W U b (by omega)]
-  simp only [hUb, hbW, and_self, decide_true]
-
-private theorem limbMask_testBit (W U L : Nat) (hW : 1 ≤ W) (hU : U ≤ W)
-    {j b : Nat} (hj : j < L) (hUb : U ≤ b) (hbW : b < W) :
-    (limbMask W U L).testBit (W * j + b) = true := by
-  induction L with
-  | zero => omega
-  | succ L ih =>
-    rw [limbMask_succ W U L hW, testBit_add_mul_pow2 (limbMask_lt W U L hW hU)]
-    by_cases hjL : j < L
-    · have hlt : W * j + b < W * L := by
-        have : W * (j + 1) ≤ W * L := Nat.mul_le_mul_left W (by omega)
-        linarith
-      simp only [hlt, ↓reduceIte]
-      exact ih hjL
-    · have hjEq : j = L := by omega
-      subst hjEq
-      have hge : ¬ (W * j + b < W * j) := by omega
-      simp only [hge, ↓reduceIte, Nat.add_sub_cancel_left]
-      exact testBit_pow_sub_pow hUb hbW
+open QcrSeedTraceCert (limbMask limbMask_zero limbMask_succ limbMask_lt testBit_add_mul_pow2 testBit_pow_sub_pow limbMask_testBit nat_eq_sum_limbs sum_range_limb_lt_gen limb_extract_gen)
 
 private noncomputable def canonicalMask : Nat := nat_lit 0xfffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80fffffff80
 private theorem canonicalMask_eq : canonicalMask = limbMask 36 7 1040 := by decide +kernel
@@ -959,6 +896,14 @@ private theorem numeric_cert :
   decide +kernel
 
 attribute [local irreducible] nEntry
+
+private theorem bit_pow_sub_pow_eq (W U n : Nat) (hU : U ≤ W) :
+    (2 ^ W - 2 ^ U).testBit n = decide (U ≤ n ∧ n < W) := by
+  have he : 2 ^ W - 2 ^ U = (2 ^ (W - U) - 1) <<< U := by
+    rw [Nat.shiftLeft_eq, Nat.sub_mul, one_mul, ← pow_add, Nat.sub_add_cancel hU]
+  rw [he, Nat.testBit_shiftLeft, Nat.testBit_two_pow_sub_one, ← Bool.decide_and]
+  apply Bool.decide_congr
+  omega
 
 private theorem mask_bit_eq (W U L n : Nat) (hW : 1 ≤ W) (hU : U ≤ W) :
     (limbMask W U L).testBit n = decide (n < W * L ∧ U ≤ n % W) := by
@@ -1565,45 +1510,6 @@ private theorem pair_grid_coeff (N : Nat) (hN : N = 16384) (hs : Shape) (hc : Co
     have := u.isLt
     omega
   rw [he, hr, ite_eq_left (by omega), show 13 * 16383 + j - 13 * 16383 = j by omega]
-private theorem sum_range_limb_lt_gen (W N : Nat) (f : Nat → Nat) (hf : ∀ j < N, f j < 2 ^ W) :
-    ∑ j ∈ Finset.range N, f j * 2 ^ (W * j) < 2 ^ (W * N) := by
-  calc
-    _ ≤ (2 ^ W - 1) * ∑ j ∈ Finset.range N, (2 ^ W) ^ j := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_le_sum
-      intro j hj
-      rw [pow_mul]
-      exact Nat.mul_le_mul_right _ (by have := hf j (Finset.mem_range.mp hj); omega)
-    _ = 2 ^ (W * N) - 1 := by
-      rw [pow_mul, mul_comm]
-      exact geom_sum_mul_of_one_le Nat.one_le_two_pow N
-    _ < 2 ^ (W * N) := Nat.sub_lt (Nat.two_pow_pos _) (by decide)
-
-private theorem limb_extract_gen (W N : Nat) (f : Nat → Nat) (hf : ∀ j < N, f j < 2 ^ W)
-    (j : Nat) (hj : j < N) :
-    ((∑ i ∈ Finset.range N, f i * 2 ^ (W * i)) / 2 ^ (W * j)) % 2 ^ W = f j := by
-  have hsplit : ∑ i ∈ Finset.range N, f i * 2 ^ (W * i) =
-      (∑ i ∈ Finset.range j, f i * 2 ^ (W * i)) +
-      (f j + (∑ i ∈ Finset.range (N - (j + 1)), f (j + 1 + i) * 2 ^ (W * i)) * 2 ^ W) * 2 ^ (W * j) := by
-    have h1 : N = j + (N - j) := by omega
-    conv_lhs => rw [h1, Finset.sum_range_add]
-    have h2 : N - j = 1 + (N - (j + 1)) := by omega
-    rw [h2, Finset.sum_range_add]
-    simp only [Finset.sum_range_one, add_zero]
-    have h3 : ∑ x ∈ Finset.range (N - (j + 1)), f (j + (1 + x)) * 2 ^ (W * (j + (1 + x))) =
-        (∑ x ∈ Finset.range (N - (j + 1)), f (j + 1 + x) * 2 ^ (W * x)) * 2 ^ W * 2 ^ (W * j) := by
-      rw [Finset.sum_mul, Finset.sum_mul]
-      apply Finset.sum_congr rfl
-      intro x _
-      have he1 : j + (1 + x) = j + 1 + x := by omega
-      have he2 : W * (j + 1 + x) = W * x + W + W * j := by ring
-      rw [he1, he2, pow_add, pow_add]; ring
-    rw [h3]; ring
-  have hlo : ∑ i ∈ Finset.range j, f i * 2 ^ (W * i) < 2 ^ (W * j) :=
-    sum_range_limb_lt_gen W j f (fun i hi => hf i (by omega))
-  rw [hsplit, Nat.add_mul_div_right _ _ (by positivity), Nat.div_eq_of_lt hlo, zero_add,
-      Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (hf j hj)]
-
 private theorem coeff_le_mass (p : Polynomial Nat) (j : Nat) : p.coeff j ≤ p.eval 1 := by
   classical
   rw [Polynomial.eval_eq_sum]

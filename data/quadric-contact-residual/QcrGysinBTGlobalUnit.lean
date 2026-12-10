@@ -1401,66 +1401,12 @@ end CoherentTheta
 
 section OpenPullbackInj
 
-attribute [local semireducible] Sec Sec.commRing Sec.algebra
-
-private def openImmersionSecEquivLocal {K : Type} [CommRing K] {X : Scheme}
-    (sX : X ⟶ Spec (CommRingCat.of K)) (U W : X.Opens) (hWU : W ≤ U) :
-    Sec sX W ≃ₐ[K] Sec (U.ι ≫ sX) (U.ι ⁻¹ᵁ W) :=
-  let hImg : U.ι ''ᵁ (U.ι ⁻¹ᵁ W) = W := by
-    rw [Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι,
-      inf_eq_right.mpr hWU]
-  have hcomp : ∀ a : Sec sX W,
-      (U.ι.appLE W (U.ι ⁻¹ᵁ W) (le_refl _)).hom a = (X.presheaf.map (eqToHom hImg).op).hom a := by
-    intro a; rw [Scheme.Opens.ι_appLE]; rfl
-  have hinvL : X.presheaf.map (eqToHom hImg).op ≫ X.presheaf.map (eqToHom hImg.symm).op = 𝟙 _ := by
-    rw [← CategoryTheory.Functor.map_comp, ← op_comp, eqToHom_trans, eqToHom_refl,
-      op_id, CategoryTheory.Functor.map_id]
-  have hinvR : X.presheaf.map (eqToHom hImg.symm).op ≫ X.presheaf.map (eqToHom hImg).op = 𝟙 _ := by
-    rw [← CategoryTheory.Functor.map_comp, ← op_comp, eqToHom_trans, eqToHom_refl,
-      op_id, CategoryTheory.Functor.map_id]
-  AlgEquiv.ofAlgHom
-    (secPullback (f := U.ι) rfl (le_refl (U.ι ⁻¹ᵁ W)))
-    { toRingHom := (X.presheaf.map (eqToHom hImg.symm).op).hom
-      commutes' := fun k ↦ by
-        have hc := (secPullback (f := U.ι) (sY := sX) rfl (le_refl (U.ι ⁻¹ᵁ W))).commutes k
-        have h1 := congrArg (X.presheaf.map (eqToHom hImg.symm).op).hom hc
-        have h2 : (X.presheaf.map (eqToHom hImg.symm).op).hom
-            ((U.ι.appLE W (U.ι ⁻¹ᵁ W) (le_refl _)).hom (algebraMap K (Sec sX W) k)) =
-            algebraMap K (Sec sX W) k := by
-          rw [hcomp]
-          change (X.presheaf.map (eqToHom hImg).op ≫
-            X.presheaf.map (eqToHom hImg.symm).op).hom _ = _
-          rw [hinvL]; rfl
-        exact h1.symm.trans h2 }
-    (by
-      ext a
-      let a' : Sec sX W := (X.presheaf.map (eqToHom hImg.symm).op).hom a
-      change (U.ι.appLE W (U.ι ⁻¹ᵁ W) (le_refl _)).hom a' = a
-      rw [hcomp a']
-      change (X.presheaf.map (eqToHom hImg.symm).op ≫
-        X.presheaf.map (eqToHom hImg).op).hom a = a
-      rw [hinvR]; rfl)
-    (by
-      ext a
-      change (X.presheaf.map (eqToHom hImg.symm).op).hom
-          ((U.ι.appLE W (U.ι ⁻¹ᵁ W) (le_refl _)).hom a) = a
-      rw [hcomp]
-      change (X.presheaf.map (eqToHom hImg).op ≫
-        X.presheaf.map (eqToHom hImg.symm).op).hom a = a
-      rw [hinvL]; rfl)
-
 private theorem openPullback_injective {K : Type} [CommRing K] {X : Scheme}
     (s : X ⟶ Spec (CommRingCat.of K)) (U W : X.Opens) (hWU : W ≤ U)
     {T : U.toScheme.Opens} (e : T = U.ι ⁻¹ᵁ W) (h : T ≤ U.ι ⁻¹ᵁ W) (p : ℕ) :
     Function.Injective (deRhamMap (secPullback (f := U.ι) (sY := s) rfl h) p) := by
   subst T
-  let eqv := openImmersionSecEquivLocal s U W hWU
-  intro x₁ x₂ hEq
-  have h1 := congrArg (deRhamMap eqv.symm.toAlgHom p) hEq
-  change ((deRhamMap eqv.symm.toAlgHom p).comp (deRhamMap eqv.toAlgHom p)) x₁ =
-    ((deRhamMap eqv.symm.toAlgHom p).comp (deRhamMap eqv.toAlgHom p)) x₂ at h1
-  rw [← deRhamMap_comp, AlgEquiv.symm_comp, deRhamMap_id] at h1
-  exact h1
+  exact (deRhamMap_openImmersion_bijective s U W hWU p).1
 
 end OpenPullbackInj
 

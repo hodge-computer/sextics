@@ -1,6 +1,6 @@
 import Proposal.QcrGysinBTGlobalOuterRowCup
 import Proposal.QcrGysinBTGlobalOuterPrismCup
-import Proposal.QcrGysinBTGlobalNormalInst
+import Proposal.QcrGysinBTGlobalOuterNormal
 import Proposal.QcrGysinBTGlobalOuterUnit
 
 /-! Positive right-cup projection formulas for the global supported Gysin map. -/

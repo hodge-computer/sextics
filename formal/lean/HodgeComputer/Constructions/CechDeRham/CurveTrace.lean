@@ -30,7 +30,7 @@ universe u
 
 variable {K : Type u} [CommRing K]
 
-private lemma opensInter_mono {X : Scheme.{u}} {m : ℕ} {V V' : Fin m → X.Opens}
+lemma opensInter_mono {X : Scheme.{u}} {m : ℕ} {V V' : Fin m → X.Opens}
     (h : ∀ i, V i ≤ V' i) {q : ℕ} (α : Fin (q + 1) → Fin m) :
     opensInter V α ≤ opensInter V' α :=
   iInf_mono fun k ↦ h (α k)
@@ -97,7 +97,7 @@ lemma deRhamSecRes_secPullback {X' X : Scheme.{u}}
   rw [deRhamSecRes, deRhamSecRes, ← LinearMap.comp_apply, ← deRhamMap_comp,
     ← LinearMap.comp_apply, ← deRhamMap_comp, secRes_comp_secPullback hf hU hV h₁ h₂]
 
-private lemma opensInter_preimage_le {X' X : Scheme.{u}} (f : X' ⟶ X)
+lemma opensInter_preimage_le {X' X : Scheme.{u}} (f : X' ⟶ X)
     {m : ℕ} {V : Fin m → X'.Opens} {W : Fin m → X.Opens} (hVW : ∀ i, V i ≤ f ⁻¹ᵁ W i)
     {q : ℕ} (α : Fin (q + 1) → Fin m) :
     opensInter V α ≤ f ⁻¹ᵁ opensInter W α := by
@@ -187,7 +187,7 @@ structure TwoOpenLift {X : Scheme.{u}} (sX : X ⟶ Spec (CommRingCat.of K))
     cechRes sX (fun _ ↦ inf_le_inf_left _ inf_le_left) p 0 b₀ -
     cechRes sX (fun _ ↦ inf_le_inf_left _ inf_le_right) p 0 binf
 
-private lemma iSup_inf_eq {X : Scheme.{u}} {m : ℕ} (W : Fin m → X.Opens) (U : X.Opens)
+lemma iSup_inf_eq_of_iSup_eq_top {X : Scheme.{u}} {m : ℕ} (W : Fin m → X.Opens) (U : X.Opens)
     (hWcov : ⨆ i : Fin m, W i = ⊤) :
     ⨆ i : Fin m, W i ⊓ U = U := by
   apply Opens.ext; ext x
@@ -211,12 +211,12 @@ theorem exists_twoOpen_overlap_form {X : Scheme.{u}} [X.IsSeparated]
     (c : cechObj sX W p 1) (hc : cechDiff sX W p 1 c = 0) :
     Nonempty (TwoOpenLift sX U₀ Uinf W p c) := by
   have hEx₀ := cechAugExact_of_affine sX hU₀ (fun i ↦ W i ⊓ U₀)
-    (fun i ↦ IsAffineOpen.inf (hWaff i) hU₀) (iSup_inf_eq W U₀ hWcov) p
+    (fun i ↦ IsAffineOpen.inf (hWaff i) hU₀) (iSup_inf_eq_of_iSup_eq_top W U₀ hWcov) p
   have hExInf := cechAugExact_of_affine sX hUinf (fun i ↦ W i ⊓ Uinf)
-    (fun i ↦ IsAffineOpen.inf (hWaff i) hUinf) (iSup_inf_eq W Uinf hWcov) p
+    (fun i ↦ IsAffineOpen.inf (hWaff i) hUinf) (iSup_inf_eq_of_iSup_eq_top W Uinf hWcov) p
   have hEx0Inf := cechAugExact_of_affine sX (IsAffineOpen.inf hU₀ hUinf)
     (fun i ↦ W i ⊓ (U₀ ⊓ Uinf)) (fun i ↦ IsAffineOpen.inf (hWaff i) (IsAffineOpen.inf hU₀ hUinf))
-    (iSup_inf_eq W (U₀ ⊓ Uinf) hWcov) p
+    (iSup_inf_eq_of_iSup_eq_top W (U₀ ⊓ Uinf) hWcov) p
   have hc₀ : cechDiff sX (fun i ↦ W i ⊓ U₀) p 1 (cechRes sX (fun _ ↦ inf_le_left) p 1 c) = 0 := by
     rw [cechDiff_cechRes, hc, map_zero]
   have hcInf : cechDiff sX (fun i ↦ W i ⊓ Uinf) p 1 (cechRes sX (fun _ ↦ inf_le_left) p 1 c) = 0 := by
@@ -249,12 +249,12 @@ theorem twoOpen_overlap_form_unique_mod {X : Scheme.{u}} [X.IsSeparated]
       L₂.θ₀inf - L₁.θ₀inf =
         deRhamSecRes sX inf_le_left p η₀ - deRhamSecRes sX inf_le_right p ηinf := by
   have hEx₀ := cechAugExact_of_affine sX hU₀ (fun i ↦ W i ⊓ U₀)
-    (fun i ↦ IsAffineOpen.inf (hWaff i) hU₀) (iSup_inf_eq W U₀ hWcov) p
+    (fun i ↦ IsAffineOpen.inf (hWaff i) hU₀) (iSup_inf_eq_of_iSup_eq_top W U₀ hWcov) p
   have hExInf := cechAugExact_of_affine sX hUinf (fun i ↦ W i ⊓ Uinf)
-    (fun i ↦ IsAffineOpen.inf (hWaff i) hUinf) (iSup_inf_eq W Uinf hWcov) p
+    (fun i ↦ IsAffineOpen.inf (hWaff i) hUinf) (iSup_inf_eq_of_iSup_eq_top W Uinf hWcov) p
   have hEx0Inf := cechAugExact_of_affine sX (IsAffineOpen.inf hU₀ hUinf)
     (fun i ↦ W i ⊓ (U₀ ⊓ Uinf)) (fun i ↦ IsAffineOpen.inf (hWaff i) (IsAffineOpen.inf hU₀ hUinf))
-    (iSup_inf_eq W (U₀ ⊓ Uinf) hWcov) p
+    (iSup_inf_eq_of_iSup_eq_top W (U₀ ⊓ Uinf) hWcov) p
   let d₀ := L₂.b₀ - L₁.b₀ - cechRes sX (fun _ ↦ inf_le_left) p 0 e
   have hd₀ : cechDiff sX (fun i ↦ W i ⊓ U₀) p 0 d₀ = 0 := by
     dsimp only [d₀]

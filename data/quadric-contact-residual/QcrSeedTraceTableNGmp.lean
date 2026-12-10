@@ -1,4 +1,4 @@
-import Proposal.QcrSeedTraceTableNAlg
+import Proposal.QcrSeedTraceTableN
 
 /-!
 # Univariate quotient models for the scalar numerator checks
@@ -14,6 +14,8 @@ set_option autoImplicit false
 noncomputable section
 
 namespace QcrSeedTraceTableNGmp
+
+open QcrSeedTraceCert (limbMask limbMask_zero limbMask_succ limbMask_lt testBit_add_mul_pow2 testBit_pow_sub_pow limbMask_testBit nat_eq_sum_limbs sum_range_limb_lt_gen limb_extract_gen)
 
 open QcrSeedSpecialization QcrSeedTraceKernelCert QcrSeedTraceKernelCert.Model
 open QcrSeedTraceBinding QcrSeedTraceFinal QcrSeedTraceTheorem QcrSeedRegularPair
@@ -1151,44 +1153,6 @@ theorem linearCheck_sound (ts : List (Nat × Nat)) (r : Nat)
     Polynomial.C (108 : K) * decode 80 r = 0 at hz
   rw [h108, Polynomial.C_neg, Polynomial.C_1, neg_one_mul] at hz
   exact sub_eq_zero.mp (by simpa only [sub_eq_add_neg] using hz)
-private theorem sum_range_limb_lt_gen (W N : Nat) (f : Nat → Nat) (hf : ∀ j < N, f j < 2 ^ W) :
-    ∑ j ∈ Finset.range N, f j * 2 ^ (W * j) < 2 ^ (W * N) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    rw [Finset.sum_range_succ]
-    have h1 := ih (fun j hj => hf j (by omega))
-    have h2 := hf N (by omega)
-    have hpow : 2 ^ (W * (N + 1)) = 2 ^ W * 2 ^ (W * N) := by
-      rw [Nat.mul_add, mul_one, pow_add, mul_comm]
-    have hle : (f N + 1) * 2 ^ (W * N) ≤ 2 ^ W * 2 ^ (W * N) := Nat.mul_le_mul_right _ h2
-    linarith
-
-private theorem limb_extract_gen (W N : Nat) (f : Nat → Nat) (hf : ∀ j < N, f j < 2 ^ W)
-    (j : Nat) (hj : j < N) :
-    ((∑ i ∈ Finset.range N, f i * 2 ^ (W * i)) / 2 ^ (W * j)) % 2 ^ W = f j := by
-  have hsplit : ∑ i ∈ Finset.range N, f i * 2 ^ (W * i) =
-      (∑ i ∈ Finset.range j, f i * 2 ^ (W * i)) +
-      (f j + (∑ i ∈ Finset.range (N - (j + 1)), f (j + 1 + i) * 2 ^ (W * i)) * 2 ^ W) * 2 ^ (W * j) := by
-    have h1 : N = j + (N - j) := by omega
-    conv_lhs => rw [h1, Finset.sum_range_add]
-    have h2 : N - j = 1 + (N - (j + 1)) := by omega
-    rw [h2, Finset.sum_range_add]
-    simp only [Finset.sum_range_one, add_zero]
-    have h3 : ∑ x ∈ Finset.range (N - (j + 1)), f (j + (1 + x)) * 2 ^ (W * (j + (1 + x))) =
-        (∑ x ∈ Finset.range (N - (j + 1)), f (j + 1 + x) * 2 ^ (W * x)) * 2 ^ W * 2 ^ (W * j) := by
-      rw [Finset.sum_mul, Finset.sum_mul]
-      apply Finset.sum_congr rfl
-      intro x _
-      have he1 : j + (1 + x) = j + 1 + x := by omega
-      have he2 : W * (j + 1 + x) = W * x + W + W * j := by ring
-      rw [he1, he2, pow_add, pow_add]; ring
-    rw [h3]; ring
-  have hlo : ∑ i ∈ Finset.range j, f i * 2 ^ (W * i) < 2 ^ (W * j) :=
-    sum_range_limb_lt_gen W j f (fun i hi => hf i (by omega))
-  rw [hsplit, Nat.add_mul_div_right _ _ (by positivity), Nat.div_eq_of_lt hlo, zero_add,
-      Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (hf j hj)]
-
 private theorem coeff_le_mass (p : Polynomial Nat) (j : Nat) : p.coeff j ≤ p.eval 1 := by
   classical
   rw [Polynomial.eval_eq_sum]
@@ -1200,108 +1164,6 @@ private theorem coeff_le_mass (p : Polynomial Nat) (j : Nat) : p.coeff j ≤ p.e
 private theorem numerator_short : ∀ r : Fin 80,
     (QcrSeedTraceKernelData.numerator r).large < 2 ^ (40 * (46 + 1)) := by
   decide +kernel
-
-private theorem limbMask_zero (W U : Nat) : QcrSeedTraceCert.limbMask W U 0 = 0 := by
-  change (2 ^ W - 2 ^ U) * ((2 ^ (W * 0) - 1) / (2 ^ W - 1)) = 0
-  simp
-
-private theorem limbMask_succ (W U L : Nat) (hW : 1 ≤ W) :
-    QcrSeedTraceCert.limbMask W U (L + 1) =
-      QcrSeedTraceCert.limbMask W U L + (2 ^ W - 2 ^ U) * 2 ^ (W * L) := by
-  unfold QcrSeedTraceCert.limbMask
-  change (2 ^ W - 2 ^ U) * ((2 ^ (W * (L + 1)) - 1) / (2 ^ W - 1)) =
-    (2 ^ W - 2 ^ U) * ((2 ^ (W * L) - 1) / (2 ^ W - 1)) + (2 ^ W - 2 ^ U) * 2 ^ (W * L)
-  rw [← mul_add]
-  congr 1
-  have h1 : 1 ≤ 2 ^ (W * L) := Nat.one_le_pow _ _ (by decide)
-  have h2 : 2 ≤ 2 ^ W := by
-    calc 2 = 2 ^ 1 := rfl
-    _ ≤ 2 ^ W := Nat.pow_le_pow_right (by decide) hW
-  have hpos : 0 < 2 ^ W - 1 := by omega
-  have heq : 2 ^ (W * (L + 1)) - 1 = (2 ^ (W * L) - 1) + 2 ^ (W * L) * (2 ^ W - 1) := by
-    have hm : 2 ^ (W * (L + 1)) = 2 ^ (W * L) * 2 ^ W := by rw [Nat.mul_add, mul_one, pow_add]
-    have hsub : 2 ^ (W * L) * (2 ^ W - 1) = 2 ^ (W * L) * 2 ^ W - 2 ^ (W * L) := by
-      rw [Nat.mul_sub, mul_one]
-    have hle : 2 ^ (W * L) ≤ 2 ^ (W * L) * 2 ^ W := Nat.le_mul_of_pos_right _ (by omega)
-    omega
-  rw [heq, Nat.add_mul_div_right _ _ hpos]
-
-private theorem limbMask_lt (W U L : Nat) (hW : 1 ≤ W) (hU : U ≤ W) :
-    QcrSeedTraceCert.limbMask W U L < 2 ^ (W * L) := by
-  induction L with
-  | zero => simp [limbMask_zero]
-  | succ L ih =>
-    rw [limbMask_succ W U L hW]
-    have hpow : 2 ^ (W * (L + 1)) = 2 ^ W * 2 ^ (W * L) := by
-      rw [Nat.mul_add, mul_one, pow_add, mul_comm]
-    have h1 : 1 ≤ 2 ^ U := Nat.one_le_pow _ _ (by decide)
-    have hle : 2 ^ U ≤ 2 ^ W := Nat.pow_le_pow_right (by decide) hU
-    have h2 : (2 ^ W - 2 ^ U) * 2 ^ (W * L) + 2 ^ (W * L) ≤ 2 ^ W * 2 ^ (W * L) := by
-      have : (2 ^ W - 2 ^ U + 1) * 2 ^ (W * L) ≤ 2 ^ W * 2 ^ (W * L) :=
-        Nat.mul_le_mul_right _ (by omega)
-      linarith
-    omega
-
-private theorem testBit_add_mul_pow2 {a b k n : Nat} (ha : a < 2 ^ k) :
-    (a + b * 2 ^ k).testBit n = if n < k then a.testBit n else b.testBit (n - k) := by
-  simp only [Nat.testBit_eq_decide_div_mod_eq]
-  by_cases hn : n < k
-  · simp only [hn, ↓reduceIte]
-    have hk : 2 ^ k = 2 ^ n * 2 ^ (k - n) := by rw [← pow_add, Nat.add_sub_of_le (by omega)]
-    have hdiv : (a + b * 2 ^ k) / 2 ^ n = a / 2 ^ n + b * 2 ^ (k - n) := by
-      rw [hk, show b * (2 ^ n * 2 ^ (k - n)) = b * 2 ^ (k - n) * 2 ^ n by ring,
-          Nat.add_mul_div_right _ _ (by positivity)]
-    have h2 : 2 ∣ 2 ^ (k - n) := dvd_pow_self 2 (by omega)
-    obtain ⟨m, hm⟩ := h2
-    rw [hdiv, hm, show b * (2 * m) = b * m * 2 by ring, Nat.add_mul_mod_self_right]
-  · simp only [hn, ↓reduceIte]
-    have hn' : 2 ^ n = 2 ^ k * 2 ^ (n - k) := by rw [← pow_add, Nat.add_sub_of_le (by omega)]
-    rw [hn', ← Nat.div_div_eq_div_mul, Nat.add_mul_div_right _ _ (by positivity),
-        Nat.div_eq_of_lt ha, zero_add]
-
-private theorem testBit_pow_sub_pow {W U b : Nat} (hUb : U ≤ b) (hbW : b < W) :
-    (2 ^ W - 2 ^ U).testBit b = true := by
-  rw [Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_eq]
-  have h1 : 2 ^ W = 2 ^ b * 2 ^ (W - b) := by rw [← pow_add, Nat.add_sub_of_le (by omega)]
-  have hle : 2 ^ U ≤ 2 ^ W := Nat.pow_le_pow_right (by decide) (by omega)
-  have hpos : 0 < 2 ^ b := by positivity
-  have hsub : 2 ^ W - 2 ^ U = (2 ^ b - 2 ^ U) + (2 ^ (W - b) - 1) * 2 ^ b := by
-    have h3 : 1 ≤ 2 ^ (W - b) := Nat.one_le_pow _ _ (by decide)
-    have h4 : 2 ^ U ≤ 2 ^ b := Nat.pow_le_pow_right (by decide) hUb
-    have h5 : (2 ^ (W - b) - 1) * 2 ^ b = 2 ^ (W - b) * 2 ^ b - 2 ^ b := by rw [Nat.sub_mul, one_mul]
-    rw [h1, mul_comm (2 ^ b)] at *
-    have h6 : 2 ^ b ≤ 2 ^ (W - b) * 2 ^ b := Nat.le_mul_of_pos_left _ (by omega)
-    omega
-  rw [hsub, Nat.add_mul_div_right _ _ hpos]
-  have hlt : 2 ^ b - 2 ^ U < 2 ^ b := by
-    have hUpos : 0 < 2 ^ U := by positivity
-    omega
-  rw [Nat.div_eq_of_lt hlt, zero_add]
-  have h2dvd : 2 ∣ 2 ^ (W - b) := dvd_pow_self 2 (by omega)
-  obtain ⟨m, hm⟩ := h2dvd
-  have hmpos : 0 < m := by
-    have hWpos : 0 < 2 ^ (W - b) := by positivity
-    omega
-  rw [hm]; omega
-
-private theorem limbMask_testBit (W U L : Nat) (hW : 1 ≤ W) (hU : U ≤ W)
-    {j b : Nat} (hj : j < L) (hUb : U ≤ b) (hbW : b < W) :
-    (QcrSeedTraceCert.limbMask W U L).testBit (W * j + b) = true := by
-  induction L with
-  | zero => omega
-  | succ L ih =>
-    rw [limbMask_succ W U L hW, testBit_add_mul_pow2 (limbMask_lt W U L hW hU)]
-    by_cases hjL : j < L
-    · have hlt : W * j + b < W * L := by
-        have : W * (j + 1) ≤ W * L := Nat.mul_le_mul_left W (by omega)
-        linarith
-      simp only [hlt, ↓reduceIte]
-      exact ih hjL
-    · have hjEq : j = L := by omega
-      subst hjEq
-      have hge : ¬ (W * j + b < W * j) := by omega
-      simp only [hge, ↓reduceIte, Nat.add_sub_cancel_left]
-      exact testBit_pow_sub_pow hUb hbW
 
 private theorem raw_bounds (r : QcrSeedTraceKernelData.Raw) (h : r.valid = true) :
     r.large < 2 ^ (40 * 200) ∧ (rawNatural r).eval 1 ≤ 25400 := by

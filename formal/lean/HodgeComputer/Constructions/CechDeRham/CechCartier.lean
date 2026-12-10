@@ -369,30 +369,6 @@ lemma frobDeRhamSecRes_cech_congr (V : FinAffineCover X) {r q : ℕ}
   subst hα
   rfl
 
-private lemma frob_predAbove_succAbove_swap {n : ℕ} (j : Fin (n + 2)) (i : Fin (n + 1)) :
-    (i.predAbove j).predAbove (j.succAbove i) = i := by
-  ext
-  simp only [Fin.succAbove, Fin.predAbove, Fin.lt_def, Fin.val_castSucc, apply_dite Fin.val,
-    Fin.val_pred, Fin.coe_castPred, dite_eq_ite, apply_ite Fin.val, Fin.val_succ]
-  split_ifs <;> omega
-
-private lemma frob_parity_swap_succAbove_predAbove {n : ℕ} (j : Fin (n + 2)) (i : Fin (n + 1)) :
-    (-1 : ℤ) ^ ((j.succAbove i).1 + (i.predAbove j).1) = -(-1 : ℤ) ^ (j.1 + i.1) := by
-  by_cases h : i.castSucc < j
-  · have h1 : (j.succAbove i).1 = i.1 := by rw [Fin.succAbove_of_castSucc_lt _ _ h]; rfl
-    have h2 : (i.predAbove j).1 = j.1 - 1 := by
-      rw [Fin.predAbove_of_castSucc_lt _ _ h]; rfl
-    have hlt : i.1 < j.1 := h
-    rw [h1, h2]
-    have hsum : j.1 + i.1 = (i.1 + (j.1 - 1)) + 1 := by omega
-    rw [hsum, pow_succ, mul_neg_one, neg_neg]
-  · have hle : j ≤ i.castSucc := not_lt.mp h
-    have h1 : (j.succAbove i).1 = i.1 + 1 := by rw [Fin.succAbove_of_le_castSucc _ _ hle]; rfl
-    have h2 : (i.predAbove j).1 = j.1 := by rw [Fin.predAbove_of_le_castSucc _ _ hle]; rfl
-    rw [h1, h2]
-    have hsum : i.1 + 1 + j.1 = (j.1 + i.1) + 1 := by omega
-    rw [hsum, pow_succ, mul_neg_one]
-
 /-- The twisted Čech differential squares to zero. -/
 lemma frobCechDiff_comp (V : FinAffineCover X) (r q : ℕ) :
     (frobCechDiff sX p V r (q + 1)).comp (frobCechDiff sX p V r q) = 0 := by
@@ -447,7 +423,7 @@ lemma frobCechDiff_comp (V : FinAffineCover X) (r q : ℕ) :
       · have := congrArg₂ Fin.succAbove h1 h2
         simpa [Fin.succAbove_succAbove_predAbove] using congrArg Fin.val this
       · have := congrArg₂ Fin.predAbove h2 h1
-        simpa [frob_predAbove_succAbove_swap] using congrArg Fin.val this
+        simpa [predAbove_succAbove_swap] using congrArg Fin.val this
     · intro ji hji
       refine ⟨(ji.1.succAbove ji.2, ji.2.predAbove ji.1), ?_, ?_⟩
       · simp only [sA, sB, Finset.mem_filter, Finset.mem_univ, true_and] at hji ⊢
@@ -459,7 +435,7 @@ lemma frobCechDiff_comp (V : FinAffineCover X) (r q : ℕ) :
         change (ji.2.predAbove ji.1).1 < (ji.1.succAbove ji.2).1
         have hle' : ji.1.1 ≤ ji.2.1 := hle
         omega
-      · exact Prod.ext (Fin.succAbove_succAbove_predAbove _ _) (frob_predAbove_succAbove_swap _ _)
+      · exact Prod.ext (Fin.succAbove_succAbove_predAbove _ _) (predAbove_succAbove_swap _ _)
     · intro _ _; rfl
   rw [hbij, ← Finset.sum_add_distrib]
   refine Finset.sum_eq_zero fun ji _ => ?_
@@ -477,7 +453,7 @@ lemma frobCechDiff_comp (V : FinAffineCover X) (r q : ℕ) :
           ((opensInter_le_face V.open_ α ji.1).trans (opensInter_le_face V.open_ (α ∘ ji.1.succAbove) ji.2)) r
           (c (α ∘ ji.1.succAbove ∘ ji.2.succAbove)) :=
     frobDeRhamSecRes_cech_congr sX p V c hcomp _ _
-  rw [hres, frob_parity_swap_succAbove_predAbove, neg_smul, add_neg_cancel]
+  rw [hres, parity_swap_succAbove_predAbove, neg_smul, add_neg_cancel]
 
 /-- Čech complex of forms on the Frobenius-twisted section rings. -/
 def frobCechComplex (V : FinAffineCover X) (r : ℕ) : KComplex.{u, u} R :=

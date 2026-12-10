@@ -1,4 +1,4 @@
-import Proposal.QcrGysinBTGlobalOuterConcentrated
+import Proposal.QcrGysinBTGlobalCurveGysinQuasiIso
 import Proposal.QcrGysinBTGlobalOuterPrism
 import Proposal.QcrGysinBTMatrixUnionDet
 import Proposal.QcrGysinClassClosing

@@ -1,5 +1,16 @@
-import Proposal.QcrGysinBTGlobalEnlargeDet
-import Proposal.QcrGysinBTRegularNumeratorEnd
+import Proposal.QcrGysinBTGlobalSupportEnlarge
+import Proposal.QcrGysinBTRegularNumerator
+import Proposal.QcrGysinBTMVImage
+
+/-!
+# QcrGysinBTMVSource
+
+Consolidated module combining: `QcrGysinBTMVSource`, `QcrGysinBTMVSourceClose`.
+-/
+
+set_option autoImplicit false
+
+section
 
 /-!
 # Foundations for the supported Mayer–Vietoris source comparison
@@ -16,7 +27,6 @@ comparison remain open. This module does not export
 `ambientIncidenceClass_eq_δ_MV`.
 -/
 
-set_option autoImplicit false
 set_option Elab.async false
 
 noncomputable section
@@ -211,7 +221,207 @@ end SupportedSource
 
 end QcrGysinBTMVSource
 
-#print axioms QcrGysinBTMVSource.mayerVietorisConnecting_natural
-#print axioms QcrGysinBTMVSource.overlapTopFraction_eq_genFrac
-#print axioms QcrGysinBTMVSource.regularNumerator_eq_of_local_formula
-#print axioms QcrGysinBTMVSource.ambientIncidenceClass_eq_δ_MV_iff
+end
+
+end
+
+section
+
+/-!
+# Concrete principal presentation on the projection overlap
+
+The inverse coordinate transport gives an algebra map from the regular Laurent
+polynomial ring to sections of the actual affine projection overlap. Transporting
+`overlapVolume` along this map gives a positive first-power supported fraction,
+independent of its polynomial representative.
+
+The coordinate construction follows the parallel `QcrGysinBTMVImageClose`
+development. This module imports only the two frozen source and image modules.
+
+The identification of the principal complement with the coherent
+`MonicOverlapSupport` presentation, the comparison with the actual restricted
+divisor Gysin, and the transport of the two-open primitives through that
+comparison remain unproved. In particular, this module does not export
+`ambientIncidenceClass_eq_δ_MV`.
+-/
+
+noncomputable section
+
+open CategoryTheory AlgebraicGeometry
+open scoped BigOperators
+open HodgeComputer.CechDeRham
+open QcrSymbols QcrPfaffianFamily QcrCurveIncidence
+open QcrTraceForm QcrTraceFormInstance
+open QcrGysinBT QcrGysinBTFinal QcrGysinBTTheorem
+open QcrGysinBTGlobalBridge QcrGysinBTGlobalBridgeClose QcrGysinBTGlobalBridgeSeal
+open QcrGysinBTGlobalSupportEnlarge QcrGysinBTGlobalEnlargeDet
+open QcrGysinBTMonicCover QcrGysinBTRegularNumerator QcrGysinBTNumeratorBridge
+open QcrGysinBTMonicProjectiveTrace QcrGysinBTMonicProjectiveTraceSeal
+open QcrGysinBTMonicProjectiveTraceFinal QcrGysinBTMonicProjectiveTraceComplete
+open QcrGysinBTMonicTraceEval QcrGysinBTProductEval
+open QcrHypersurfaceResidue
+
+attribute [local irreducible] H_dR H_dR_support H_dR_pullback H_dR_support_to_H_dR
+attribute [local irreducible] H_dR.addCommGroup H_dR.module
+attribute [local irreducible] instAddCommGroupH_dR_support instModuleH_dR_support
+attribute [local irreducible] KComplex.fib cechDeRhamComplex cechDeRhamBicomplex
+attribute [local irreducible] KChainMap.mapH KComplex.fibMap KComplex.fibProj
+attribute [local irreducible] H_dR_support_equiv H_dR_equiv pullbackChainMap
+attribute [local irreducible] sAmbientP5L ambientToProjective
+attribute [local irreducible] projectiveCurveComplement projectiveHypersurfaceComplement
+
+open QcrGysinBTRegularNumeratorEnd QcrGysinBTRegularNumeratorSeal
+open QcrGysinBTMVImage QcrGysinBTMVSource
+
+attribute [local irreducible] m_R regularNumerator
+attribute [local irreducible] QcrGysinBTMVSource.regularNormalForm
+
+namespace QcrGysinBTMVSourceClose
+
+open QcrGysinBTMVImageClose hiding overlapRingHom
+
+section OverlapRing
+
+attribute [local irreducible] Sec.commRing Sec.algebra
+
+/-- The exact affine presentation map on the projection overlap: the Laurent
+parameter is `ℓ₁/ℓ₀` and the four variables are the remaining chart-zero ratios. -/
+def overlapRingHom : S →ₐ[GenericField]
+    Sec (monicOverlapOpen.ι ≫ sAmbientP5L) ⊤ where
+  toRingHom := MvPolynomial.eval₂Hom overlapParameterHom.toRingHom
+    (fun k ↦ overlapChartPolynomial (MvPolynomial.X k.succ))
+  commutes' a :=
+    (MvPolynomial.eval₂_C _ _ _).trans (overlapParameterHom.commutes a)
+
+@[simp] theorem overlapRingHom_C (r : R) :
+    overlapRingHom (MvPolynomial.C r) = overlapParameterHom r :=
+  MvPolynomial.eval₂_C _ _ _
+
+@[simp] theorem overlapRingHom_X (k : Fin 4) :
+    overlapRingHom (MvPolynomial.X k) = overlapChartPolynomial (MvPolynomial.X k.succ) :=
+  MvPolynomial.eval₂_X _ _ _
+
+@[simp] theorem overlapParameterHom_algebraMap (p : Polynomial PfaffianField) :
+    overlapParameterHom (algebraMap (Polynomial PfaffianField) R p) =
+      overlapPolynomialParameterHom p := by
+  rw [overlapParameterHom, IsLocalization.Away.liftAlgHom_apply, IsLocalization.Away.lift_eq]
+  rfl
+
+@[simp] theorem overlapRingHom_parameter :
+    overlapRingHom (MvPolynomial.C (regularParameterUnit : R)) =
+      overlapChartPolynomial (MvPolynomial.X 0) := by
+  rw [overlapRingHom_C, regularParameterUnit_val, overlapParameterHom_algebraMap]
+  simp only [overlapPolynomialParameterHom, Polynomial.eval₂AlgHom_apply, Polynomial.eval₂_X]
+
+end OverlapRing
+
+section PrincipalOverlap
+
+/-- Structure map on the actual projection overlap. -/
+abbrev overlapStructure := monicOverlapOpen.ι ≫ sAmbientP5L
+
+/-- Affineness of the top open of the overlap scheme. -/
+theorem overlapTop_isAffine : IsAffineOpen (⊤ : monicOverlapOpen.toScheme.Opens) := by
+  let : IsAffine monicOverlapOpen.toScheme := monicOverlapOpen_isAffine
+  exact isAffineOpen_top _
+
+/-- The ordered seven-form transported from the regular polynomial presentation. -/
+def overlapVolumeSection : deRhamSec overlapStructure ⊤ 7 :=
+  deRhamMap overlapRingHom 7 QcrGysinBTMVSource.overlapVolume
+
+/-- The principal complement defined by the four mapped regular monic equations. -/
+abbrev overlapPrincipalComplement : monicOverlapOpen.toScheme.Opens :=
+  basicOpenSup overlapStructure (mappedOverlapMonics overlapStructure overlapRingHom)
+
+/-- The supported group of the concrete principal presentation. -/
+abbrev OverlapPrincipalSupport :=
+  H_dR_support (j := overlapPrincipalComplement.ι) (sX := overlapStructure) rfl
+    ⟨singleOpenCover overlapTop_isAffine⟩
+    ⟨basicOpenCover overlapStructure overlapTop_isAffine
+      (mappedOverlapMonics overlapStructure overlapRingHom)⟩ 11
+
+/-- The first-power supported fraction on the actual affine overlap.
+Transport to the coherent `MonicOverlapSupport` presentation is separate. -/
+def overlapPrincipalClass (u : B) : OverlapPrincipalSupport :=
+  mappedMonicFractionClass overlapStructure overlapRingHom overlapTop_isAffine
+    (ambientChart_topZero monicOverlapOpen) _ _ overlapVolumeSection u
+
+/-- Every polynomial representative gives the same principal supported fraction. -/
+theorem overlapPrincipalClass_eq_of_mk (u : B) (p : S)
+    (hp : monicQuotient m_R p = u) :
+    firstPowerSupportClass overlapStructure (ambientChart_topZero monicOverlapOpen)
+      overlapTop_isAffine (mappedOverlapMonics overlapStructure overlapRingHom) _ _
+      (overlapRingHom p • overlapVolumeSection) = overlapPrincipalClass u := by
+  exact mappedMonicFractionClass_eq_of_mk overlapStructure overlapRingHom
+    overlapTop_isAffine (ambientChart_topZero monicOverlapOpen) _ _ overlapVolumeSection u p hp
+
+/-- The source module's normal form gives the identical supported fraction. -/
+theorem overlapPrincipalClass_eq_regularNormalForm (u : B) :
+    firstPowerSupportClass overlapStructure (ambientChart_topZero monicOverlapOpen)
+      overlapTop_isAffine (mappedOverlapMonics overlapStructure overlapRingHom) _ _
+      (overlapRingHom (QcrGysinBTMVSource.regularNormalForm u) • overlapVolumeSection) =
+        overlapPrincipalClass u :=
+  overlapPrincipalClass_eq_of_mk u (QcrGysinBTMVSource.regularNormalForm u)
+    (QcrGysinBTMVSource.monicQuotient_regularNormalForm u)
+
+end PrincipalOverlap
+
+section CurveComplement
+
+attribute [local irreducible] Sec.commRing Sec.algebra overlapCurveIdeal
+
+/-- An annihilating scalar times the bounded lift lies in the monic ideal. -/
+theorem regularNormalForm_mul_mem_span (g : S) (u : B)
+    (hu : monicQuotient m_R g * u = 0) :
+    g * QcrGysinBTMVSource.regularNormalForm u ∈
+      Ideal.span (Set.range (mPoly m_R)) := by
+  apply (Ideal.Quotient.eq_zero_iff_mem (I := Ideal.span (Set.range (mPoly m_R)))).mp
+  change monicQuotient m_R (g * QcrGysinBTMVSource.regularNormalForm u) = 0
+  rw [map_mul, QcrGysinBTMVSource.monicQuotient_regularNormalForm, hu]
+
+/-- Where an annihilator becomes a unit, the mapped numerator lies in the monic ideal. -/
+theorem regularNormalForm_map_mem_span_of_isUnit {A : Type} [CommRing A]
+    (φ : S →+* A) (g : S) (u : B) (hu : monicQuotient m_R g * u = 0)
+    (hg : IsUnit (φ g)) :
+    φ (QcrGysinBTMVSource.regularNormalForm u) ∈
+      Ideal.span (Set.range (fun k : Fin 4 ↦ φ (mPoly m_R k))) := by
+  have h := Ideal.mem_map_of_mem φ (regularNormalForm_mul_mem_span g u hu)
+  rw [Ideal.map_span, ← Set.range_comp, map_mul] at h
+  exact (Ideal.unit_mul_mem_iff_mem _ hg).mp h
+
+/-- A principal presentation has zero fraction class wherever an annihilator is a unit. -/
+theorem mappedMonicFractionClass_zero_of_isUnit {X : Scheme} [X.IsSeparated]
+    (s : X ⟶ Spec (CommRingCat.of GenericField)) (φ : S →ₐ[GenericField] Sec s ⊤)
+    (hTop : IsAffineOpen (⊤ : X.Opens))
+    (hTopZero : ∀ U : X.Opens, IsAffineOpen U → Subsingleton (deRhamSec s U 8))
+    (hX : Nonempty (FinAffineCover X))
+    (hF : Nonempty (FinAffineCover (basicOpenSup s (mappedOverlapMonics s φ)).toScheme))
+    (ω : deRhamSec s ⊤ 7) (g : S) (u : B)
+    (hu : monicQuotient m_R g * u = 0) (hg : IsUnit (φ g)) :
+    mappedMonicFractionClass s φ hTop hTopZero hX hF ω u = 0 := by
+  exact (mappedMonicFractionClass_eq_of_mk s φ hTop hTopZero hX hF ω u
+    (QcrGysinBTMVSource.regularNormalForm u)
+    (QcrGysinBTMVSource.monicQuotient_regularNormalForm u)).symm.trans
+      (firstPowerSupportClass_smul_mem_span s hTop hTopZero (mappedOverlapMonics s φ)
+        hX hF _ (regularNormalForm_map_mem_span_of_isUnit φ.toRingHom g u hu hg) ω)
+
+/-- The regular numerator's fraction vanishes on every affine presentation of a curve-complement open. -/
+theorem mappedRegularNumeratorClass_zero_of_isUnit {X : Scheme} [X.IsSeparated]
+    (s : X ⟶ Spec (CommRingCat.of GenericField)) (φ : S →ₐ[GenericField] Sec s ⊤)
+    (hTop : IsAffineOpen (⊤ : X.Opens))
+    (hTopZero : ∀ U : X.Opens, IsAffineOpen U → Subsingleton (deRhamSec s U 8))
+    (hX : Nonempty (FinAffineCover X))
+    (hF : Nonempty (FinAffineCover (basicOpenSup s (mappedOverlapMonics s φ)).toScheme))
+    (ω : deRhamSec s ⊤ 7) (g : S) (hg : g ∈ overlapCurveIdeal) (hunit : IsUnit (φ g))
+    (θ : deRhamModule GenericField (Sec curveToK (curveOpen0 ⊓ curveOpen1)) 3) :
+    mappedMonicFractionClass s φ hTop hTopZero hX hF ω (regularNumerator θ) = 0 :=
+  mappedMonicFractionClass_zero_of_isUnit s φ hTop hTopZero hX hF ω g (regularNumerator θ)
+    (regularNumerator_annihilated g hg θ) hunit
+
+end CurveComplement
+
+end QcrGysinBTMVSourceClose
+
+end
+
+end

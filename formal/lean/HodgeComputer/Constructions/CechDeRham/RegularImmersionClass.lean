@@ -61,7 +61,7 @@ variable {A : Type v} [CommRing A] [Algebra K A]
 def regularImmersionDLog (t : Aˣ) : KaehlerDifferential K A :=
   (↑t⁻¹ : A) • KaehlerDifferential.D K A (t : A)
 
-private lemma differential_inv_unit (t : Aˣ) :
+lemma differential_inv_unit (t : Aˣ) :
     KaehlerDifferential.D K A (↑t⁻¹ : A) =
       -((↑t⁻¹ : A) ^ 2) • KaehlerDifferential.D K A (t : A) := by
   have h := (KaehlerDifferential.D K A).leibniz (t : A) (↑t⁻¹ : A)
@@ -81,7 +81,7 @@ theorem regularImmersionDLog_closed (t : Aˣ) :
 def regularImmersionTheta {c : ℕ} (t : Fin c → Aˣ) : deRhamModule K A c :=
   exteriorPower.ιMulti A c (fun i ↦ regularImmersionDLog (K := K) (t i))
 
-private lemma logarithmic_product_closed {c : ℕ} (t : Fin c → Aˣ) :
+lemma logarithmic_product_closed {c : ℕ} (t : Fin c → Aˣ) :
     deRhamTotalDiff K A
       (ExteriorAlgebra.ιMulti A c (fun i ↦ regularImmersionDLog (K := K) (t i))) = 0 := by
   induction c with
@@ -110,7 +110,7 @@ theorem regularImmersionDLog_map (f : A →ₐ[K] B) (t : Aˣ) :
       regularImmersionDLog (K := K) (Units.map f.toMonoidHom t) := by
   simp [regularImmersionDLog, kaehlerMap_smul, kaehlerMap_D]
 
-private lemma logarithmic_product_map (f : A →ₐ[K] B) {c : ℕ} (t : Fin c → Aˣ) :
+lemma logarithmic_product_map (f : A →ₐ[K] B) {c : ℕ} (t : Fin c → Aˣ) :
     deRhamAlgMap f
       (ExteriorAlgebra.ιMulti A c (fun i ↦ regularImmersionDLog (K := K) (t i))) =
       ExteriorAlgebra.ιMulti B c
@@ -175,7 +175,7 @@ lemma logarithmicCechUnit_val {q : ℕ} (α : Fin (q + 1) → Fin V.m) (i : Fin 
 def logarithmicCech (q : ℕ) : cechObj sX V.open_ (q + 1) q :=
   fun α ↦ regularImmersionTheta (K := K) (logarithmicCechUnit sX V t ht α)
 
-private lemma logarithmicCechUnit_res {q : ℕ}
+lemma logarithmicCechUnit_res {q : ℕ}
     (α β : Fin (q + 1) → Fin V.m) (h : V.inter β ≤ V.inter α)
     (i j : Fin (q + 1)) (hij : α i = β j) :
     Units.map (secRes sX h).toMonoidHom (logarithmicCechUnit sX V t ht α i) =
@@ -611,7 +611,7 @@ end SupportedNaturality
 
 section LocalPullback
 
-private lemma appLE_eq_of_hom_eq {S T : Scheme.{u}} {g₁ g₂ : S ⟶ T} (h : g₁ = g₂)
+lemma appLE_eq_of_hom_eq {S T : Scheme.{u}} {g₁ g₂ : S ⟶ T} (h : g₁ = g₂)
     (V : T.Opens) (U : S.Opens) (h₁ : U ≤ g₁ ⁻¹ᵁ V) (h₂ : U ≤ g₂ ⁻¹ᵁ V)
     (a : Γ(T, V)) : (g₁.appLE V U h₁).hom a = (g₂.appLE V U h₂).hom a := by
   subst g₂
@@ -2802,7 +2802,7 @@ theorem cover_restrict_le {U V : L} (h : V ≤ U) (i : Fin D.m) :
 
 variable {K : Type u} [CommRing K] (sX : X ⟶ Spec (CommRingCat.of K))
 
-private theorem pullback_eq_of_hom_eq {A B : Scheme.{u}}
+theorem pullback_eq_of_hom_eq {A B : Scheme.{u}}
     {sA : A ⟶ Spec (CommRingCat.of K)} {sB : B ⟶ Spec (CommRingCat.of K)}
     {f g : A ⟶ B} (hfg : f = g) (hf : f ≫ sB = sA) (hg : g ≫ sB = sA)
     (CA : FinAffineCover A) (CB : FinAffineCover B)

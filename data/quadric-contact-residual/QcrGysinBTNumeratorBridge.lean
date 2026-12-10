@@ -1,6 +1,5 @@
-import Proposal.QcrGysinBTRegularNumeratorEnd
+import Proposal.QcrGysinBTRegularNumerator
 import Proposal.QcrGysinBTMonicProjectiveTrace
-import Proposal.QcrGysinBTMonicProjectiveTraceSeal
 import Mathlib.Algebra.Polynomial.Laurent
 
 /-!

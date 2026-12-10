@@ -452,7 +452,7 @@ theorem tangent_determinant_coefficient_two
     ext i j
     simp only [Matrix.add_apply,Matrix.one_apply,Matrix.smul_apply,Matrix.map_apply,smul_eq_mul]
     simp only [apply_ite,map_one,map_zero]
-    ring
+    ring_nf
   have h := determinant_linear_coeff_two_four W
   rw [heq] at h
   rw [Matrix.det_mul,hmap,Polynomial.coeff_mul_C]

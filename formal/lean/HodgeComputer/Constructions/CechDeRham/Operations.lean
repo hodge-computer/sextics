@@ -1941,176 +1941,195 @@ lemma isAltCech_zero {m : ℕ} (V : Fin m → X.Opens) (p : ℕ) (c : cechObj sX
   rw [← cechAltProj_zero_eq_id sX V p c]
   exact cechAltProj_isAlt sX V p 0 c
 
-/-- Pure alternating Čech complex `C•_alt(U, Ω^p)` in fixed form degree `p`. -/
-private def cechAltPureComplex (U : FinAffineCover X) (p : ℕ) : KComplex.{u, u} K :=
-  KComplex.ofNat (fun q => cechAltSubmodule sX U.open_ p q)
-    (fun q => (cechAltBicomplex sX U).dV p q)
-    (fun q => (cechAltBicomplex sX U).dV_dV p q)
+private lemma cechAltDiff_mem {m : ℕ} (V : Fin m → X.Opens) (p q : ℕ)
+    (c : cechAltSubmodule sX V p q) :
+    cechDiff sX V p q c.1 ∈ cechAltSubmodule sX V p (q + 1) := by
+  have h := LinearMap.congr_fun (cechAltProj_comm_cechDiff sX V p q) c.1
+  change cechAltProj sX V p (q + 1) (cechDiff sX V p q c.1) =
+    cechDiff sX V p q (cechAltProj sX V p q c.1) at h
+  rw [cechAltProj_of_isAlt sX V p q c.1 c.2] at h
+  exact h ▸ cechAltProj_isAlt sX V p (q + 1) (cechDiff sX V p q c.1)
 
-private def cechAltPureIncl (U : FinAffineCover X) (p : ℕ) :
-    KChainMap (cechAltPureComplex sX U p) (cechCohomComplex sX U.open_ p) where
+private def cechAltDiff {m : ℕ} (V : Fin m → X.Opens) (p q : ℕ) :
+    cechAltSubmodule sX V p q →ₗ[K] cechAltSubmodule sX V p (q + 1) :=
+  (cechDiff sX V p q).restrict fun _ hc => cechAltDiff_mem sX V p q ⟨_, hc⟩
+
+private lemma cechAltDiff_comp {m : ℕ} (V : Fin m → X.Opens) (p q : ℕ) :
+    (cechAltDiff sX V p (q + 1)).comp (cechAltDiff sX V p q) = 0 :=
+  LinearMap.ext fun c => Subtype.ext
+    (LinearMap.congr_fun (cechDiff_comp_cechDiff sX V p q) c.1)
+
+/-- Pure alternating Čech complex `C•_alt(V, Ω^p)` in fixed form degree `p`, for any finite open
+family `V`. -/
+def cechAltPureComplex {m : ℕ} (V : Fin m → X.Opens) (p : ℕ) : KComplex.{u, u} K :=
+  KComplex.ofNat (fun q => cechAltSubmodule sX V p q)
+    (fun q => cechAltDiff sX V p q)
+    (fun q => cechAltDiff_comp sX V p q)
+
+def cechAltPureIncl {m : ℕ} (V : Fin m → X.Opens) (p : ℕ) :
+    KChainMap (cechAltPureComplex sX V p) (cechCohomComplex sX V p) where
   f := fun n => match n with
-    | Int.ofNat q => (cechAltSubmodule sX U.open_ p q).subtype
+    | Int.ofNat q => (cechAltSubmodule sX V p q).subtype
     | Int.negSucc _ => 0
   comm := fun n => match n with
     | Int.ofNat _ => LinearMap.ext fun _ => rfl
     | Int.negSucc 0 => LinearMap.ext fun _ => rfl
     | Int.negSucc (_ + 1) => LinearMap.ext fun _ => rfl
 
-private def cechAltPureRetract (U : FinAffineCover X) (p : ℕ) :
-    KChainMap (cechCohomComplex sX U.open_ p) (cechAltPureComplex sX U p) where
+def cechAltPureRetract {m : ℕ} (V : Fin m → X.Opens) (p : ℕ) :
+    KChainMap (cechCohomComplex sX V p) (cechAltPureComplex sX V p) where
   f := fun n => match n with
     | Int.ofNat q =>
-      { toFun := fun c => ⟨cechAltProj sX U.open_ p q c, cechAltProj_isAlt sX U.open_ p q c⟩
-        map_add' := fun _ _ => Subtype.ext (map_add (cechAltProj sX U.open_ p q) _ _)
-        map_smul' := fun r c => Subtype.ext (map_smul (cechAltProj sX U.open_ p q) r c) }
+      { toFun := fun c => ⟨cechAltProj sX V p q c, cechAltProj_isAlt sX V p q c⟩
+        map_add' := fun _ _ => Subtype.ext (map_add (cechAltProj sX V p q) _ _)
+        map_smul' := fun r c => Subtype.ext (map_smul (cechAltProj sX V p q) r c) }
     | Int.negSucc _ => 0
   comm := fun n => match n with
     | Int.ofNat q => LinearMap.ext fun c => Subtype.ext
-        (LinearMap.congr_fun (cechAltProj_comm_cechDiff sX U.open_ p q) c).symm
+        (LinearMap.congr_fun (cechAltProj_comm_cechDiff sX V p q) c).symm
     | Int.negSucc 0 => LinearMap.ext fun _ => Subtype.ext (by
-        change (0 : cechObj sX U.open_ p 0) = cechAltProj sX U.open_ p 0 0; exact (map_zero _).symm)
+        change (0 : cechObj sX V p 0) = cechAltProj sX V p 0 0; exact (map_zero _).symm)
     | Int.negSucc (_ + 1) => LinearMap.ext fun _ => rfl
 
-private lemma cechAltPureRetract_comp_incl (U : FinAffineCover X) (p : ℕ) :
-    (cechAltPureRetract sX U p).comp (cechAltPureIncl sX U p) =
-      KChainMap.id (cechAltPureComplex sX U p) := by
+lemma cechAltPureRetract_comp_incl {m : ℕ} (V : Fin m → X.Opens) (p : ℕ) :
+    (cechAltPureRetract sX V p).comp (cechAltPureIncl sX V p) =
+      KChainMap.id (cechAltPureComplex sX V p) := by
   apply KChainMap.ext; intro n; cases n with
   | negSucc _ => exact LinearMap.ext fun _ => rfl
   | ofNat q =>
     refine LinearMap.ext fun c => Subtype.ext ?_
-    exact cechAltProj_of_isAlt sX U.open_ p q c.1 c.2
+    exact cechAltProj_of_isAlt sX V p q c.1 c.2
 
-/-- Antisymmetrization along the first (`α`) index on `pureDoubleCechObj sX U.open_ U.open_ p a b`. -/
-private def pureDoubleAltProj (U : FinAffineCover X) (p a b : ℕ) :
-    pureDoubleCechObj sX U.open_ U.open_ p a b →ₗ[K] pureDoubleCechObj sX U.open_ U.open_ p a b where
+/-- Antisymmetrization along the first (`α`) index on `pureDoubleCechObj sX V V p a b`. -/
+private def pureDoubleAltProj {m : ℕ} (V : Fin m → X.Opens) (p a b : ℕ) :
+    pureDoubleCechObj sX V V p a b →ₗ[K] pureDoubleCechObj sX V V p a b where
   toFun c α β :=
     (((a + 1).factorial : K)⁻¹) •
       ∑ σ : Equiv.Perm (Fin (a + 1)), (Equiv.Perm.sign σ : ℤ) •
-        deRhamSecRes sX (inf_le_inf_right (U.inter β)
-          (le_of_eq (opensInter_comp_perm U.open_ α σ).symm)) p (c (α ∘ σ) β)
+        deRhamSecRes sX (inf_le_inf_right (opensInter V β)
+          (le_of_eq (opensInter_comp_perm V α σ).symm)) p (c (α ∘ σ) β)
   map_add' c₁ c₂ := by
     funext α β
     change (((a + 1).factorial : K)⁻¹) • ∑ σ : Equiv.Perm (Fin (a + 1)), (Equiv.Perm.sign σ : ℤ) •
-        deRhamSecRes sX (inf_le_inf_right (U.inter β)
-          (le_of_eq (opensInter_comp_perm U.open_ α σ).symm)) p (c₁ (α ∘ σ) β + c₂ (α ∘ σ) β) =
+        deRhamSecRes sX (inf_le_inf_right (opensInter V β)
+          (le_of_eq (opensInter_comp_perm V α σ).symm)) p (c₁ (α ∘ σ) β + c₂ (α ∘ σ) β) =
       (((a + 1).factorial : K)⁻¹) • ∑ σ : Equiv.Perm (Fin (a + 1)), (Equiv.Perm.sign σ : ℤ) •
-        deRhamSecRes sX (inf_le_inf_right (U.inter β)
-          (le_of_eq (opensInter_comp_perm U.open_ α σ).symm)) p (c₁ (α ∘ σ) β) +
+        deRhamSecRes sX (inf_le_inf_right (opensInter V β)
+          (le_of_eq (opensInter_comp_perm V α σ).symm)) p (c₁ (α ∘ σ) β) +
       (((a + 1).factorial : K)⁻¹) • ∑ σ : Equiv.Perm (Fin (a + 1)), (Equiv.Perm.sign σ : ℤ) •
-        deRhamSecRes sX (inf_le_inf_right (U.inter β)
-          (le_of_eq (opensInter_comp_perm U.open_ α σ).symm)) p (c₂ (α ∘ σ) β)
+        deRhamSecRes sX (inf_le_inf_right (opensInter V β)
+          (le_of_eq (opensInter_comp_perm V α σ).symm)) p (c₂ (α ∘ σ) β)
     simp_rw [map_add, smul_add, Finset.sum_add_distrib, smul_add]
   map_smul' r c := by
     funext α β
     change (((a + 1).factorial : K)⁻¹) • ∑ σ : Equiv.Perm (Fin (a + 1)), (Equiv.Perm.sign σ : ℤ) •
-        deRhamSecRes sX (inf_le_inf_right (U.inter β)
-          (le_of_eq (opensInter_comp_perm U.open_ α σ).symm)) p (r • c (α ∘ σ) β) =
+        deRhamSecRes sX (inf_le_inf_right (opensInter V β)
+          (le_of_eq (opensInter_comp_perm V α σ).symm)) p (r • c (α ∘ σ) β) =
       r • ((((a + 1).factorial : K)⁻¹) • ∑ σ : Equiv.Perm (Fin (a + 1)), (Equiv.Perm.sign σ : ℤ) •
-        deRhamSecRes sX (inf_le_inf_right (U.inter β)
-          (le_of_eq (opensInter_comp_perm U.open_ α σ).symm)) p (c (α ∘ σ) β))
+        deRhamSecRes sX (inf_le_inf_right (opensInter V β)
+          (le_of_eq (opensInter_comp_perm V α σ).symm)) p (c (α ∘ σ) β))
     rw [smul_comm r (((a + 1).factorial : K)⁻¹)]
     congr 1
     rw [Finset.smul_sum]
     refine Finset.sum_congr rfl fun σ _ => by rw [map_smul, smul_comm]
 
 omit [CharZero K] in
-private lemma pureDoubleAltProj_eq_row (U : FinAffineCover X) (p a b : ℕ)
-    (c : pureDoubleCechObj sX U.open_ U.open_ p a b)
-    (α : Fin (a + 1) → Fin U.m) (β : Fin (b + 1) → Fin U.m) :
-    deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p
-        (pureDoubleAltProj sX U p a b c α β) =
-      cechAltProj sX (fun i => U.open_ i ⊓ U.inter β) p a
-        (fun α' => deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α')) p
+private lemma pureDoubleAltProj_eq_row {m : ℕ} (V : Fin m → X.Opens) (p a b : ℕ)
+    (c : pureDoubleCechObj sX V V p a b)
+    (α : Fin (a + 1) → Fin m) (β : Fin (b + 1) → Fin m) :
+    deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p
+        (pureDoubleAltProj sX V p a b c α β) =
+      cechAltProj sX (fun i => V i ⊓ opensInter V β) p a
+        (fun α' => deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α')) p
           (c α' β)) α := by
-  change deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p
+  change deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p
       ((((a + 1).factorial : K)⁻¹) • ∑ σ : Equiv.Perm (Fin (a + 1)), (Equiv.Perm.sign σ : ℤ) •
-        deRhamSecRes sX (inf_le_inf_right (U.inter β)
-          (le_of_eq (opensInter_comp_perm U.open_ α σ).symm)) p (c (α ∘ σ) β)) =
+        deRhamSecRes sX (inf_le_inf_right (opensInter V β)
+          (le_of_eq (opensInter_comp_perm V α σ).symm)) p (c (α ∘ σ) β)) =
     (((a + 1).factorial : K)⁻¹) • ∑ σ : Equiv.Perm (Fin (a + 1)), (Equiv.Perm.sign σ : ℤ) •
-      deRhamSecRes sX (le_of_eq (opensInter_comp_perm (fun i => U.open_ i ⊓ U.inter β) α σ).symm) p
-        (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) (α ∘ σ))) p
+      deRhamSecRes sX (le_of_eq (opensInter_comp_perm (fun i => V i ⊓ opensInter V β) α σ).symm) p
+        (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) (α ∘ σ))) p
           (c (α ∘ σ) β))
   rw [map_smul, map_sum]
   congr 1
   refine Finset.sum_congr rfl fun σ _ => by
     rw [map_zsmul, deRhamSecRes_comp_apply, deRhamSecRes_comp_apply]
 
-private lemma pureDoubleAltProj_comm_dH (U : FinAffineCover X) (p a b : ℕ)
-    (c : pureDoubleCechObj sX U.open_ U.open_ p a b) :
-    pureDoubleAltProj sX U p (a + 1) b (pureDoubleCechDH sX U.open_ U.open_ p a b c) =
-      pureDoubleCechDH sX U.open_ U.open_ p a b (pureDoubleAltProj sX U p a b c) := by
+private lemma pureDoubleAltProj_comm_dH {m : ℕ} (V : Fin m → X.Opens) (p a b : ℕ)
+    (c : pureDoubleCechObj sX V V p a b) :
+    pureDoubleAltProj sX V p (a + 1) b (pureDoubleCechDH sX V V p a b c) =
+      pureDoubleCechDH sX V V p a b (pureDoubleAltProj sX V p a b c) := by
   funext α β
-  let rowFam : Fin U.m → X.Opens := fun i => U.open_ i ⊓ U.inter β
+  let rowFam : Fin m → X.Opens := fun i => V i ⊓ opensInter V β
   let cβ : cechObj sX rowFam p a := fun α' =>
-    deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α')) p (c α' β)
+    deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α')) p (c α' β)
   have hcomm := congrFun (LinearMap.congr_fun (cechAltProj_comm_cechDiff sX rowFam p a) cβ) α
   have htr := congrArg
-    (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α).symm) p) hcomm
-  have hL : deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α).symm) p
+    (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α).symm) p) hcomm
+  have hL : deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α).symm) p
       (cechAltProj sX rowFam p (a + 1) (cechDiff sX rowFam p a cβ) α) =
-      pureDoubleAltProj sX U p (a + 1) b (pureDoubleCechDH sX U.open_ U.open_ p a b c) α β := by
+      pureDoubleAltProj sX V p (a + 1) b (pureDoubleCechDH sX V V p a b c) α β := by
     have hdh : cechDiff sX rowFam p a cβ = fun α' =>
-        deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α')) p
-          (pureDoubleCechDH sX U.open_ U.open_ p a b c α' β) := by
+        deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α')) p
+          (pureDoubleCechDH sX V V p a b c α' β) := by
       funext α'
       change ∑ i : Fin (a + 2), (-1 : ℤ) ^ i.1 • deRhamSecRes sX (opensInter_le_face rowFam α' i) p
-          (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) (α' ∘ i.succAbove))) p
+          (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) (α' ∘ i.succAbove))) p
             (c (α' ∘ i.succAbove) β)) =
-        deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α')) p
+        deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α')) p
           (∑ i : Fin (a + 2), (-1 : ℤ) ^ i.1 •
-            deRhamSecRes sX (inf_le_inf_right (U.inter β) (opensInter_le_face U.open_ α' i)) p
+            deRhamSecRes sX (inf_le_inf_right (opensInter V β) (opensInter_le_face V α' i)) p
               (c (α' ∘ i.succAbove) β))
       simp_rw [map_sum, map_zsmul, deRhamSecRes_comp_apply]
     rw [hdh, ← pureDoubleAltProj_eq_row, deRhamSecRes_comp_apply, deRhamSecRes_id,
         LinearMap.id_apply]
-  have hR : deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α).symm) p
+  have hR : deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α).symm) p
       (cechDiff sX rowFam p a (cechAltProj sX rowFam p a cβ) α) =
-      pureDoubleCechDH sX U.open_ U.open_ p a b (pureDoubleAltProj sX U p a b c) α β := by
+      pureDoubleCechDH sX V V p a b (pureDoubleAltProj sX V p a b c) α β := by
     have halt : cechAltProj sX rowFam p a cβ = fun α' =>
-        deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α')) p
-          (pureDoubleAltProj sX U p a b c α' β) := by
-      funext α'; exact (pureDoubleAltProj_eq_row sX U p a b c α' β).symm
+        deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α')) p
+          (pureDoubleAltProj sX V p a b c α' β) := by
+      funext α'; exact (pureDoubleAltProj_eq_row sX V p a b c α' β).symm
     rw [halt]
-    change deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α).symm) p
+    change deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α).symm) p
         (∑ i : Fin (a + 2), (-1 : ℤ) ^ i.1 • deRhamSecRes sX (opensInter_le_face rowFam α i) p
-          (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) (α ∘ i.succAbove))) p
-            (pureDoubleAltProj sX U p a b c (α ∘ i.succAbove) β))) =
+          (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) (α ∘ i.succAbove))) p
+            (pureDoubleAltProj sX V p a b c (α ∘ i.succAbove) β))) =
       ∑ i : Fin (a + 2), (-1 : ℤ) ^ i.1 •
-        deRhamSecRes sX (inf_le_inf_right (U.inter β) (opensInter_le_face U.open_ α i)) p
-          (pureDoubleAltProj sX U p a b c (α ∘ i.succAbove) β)
+        deRhamSecRes sX (inf_le_inf_right (opensInter V β) (opensInter_le_face V α i)) p
+          (pureDoubleAltProj sX V p a b c (α ∘ i.succAbove) β)
     simp_rw [map_sum, map_zsmul, deRhamSecRes_comp_apply]
   exact hL.symm.trans (htr.trans hR)
 
 omit [CharZero K] in
-private lemma pureDoubleAltProj_comm_dV (U : FinAffineCover X) (p a b : ℕ)
-    (c : pureDoubleCechObj sX U.open_ U.open_ p a b) :
-    pureDoubleAltProj sX U p a (b + 1) (pureDoubleCechDV sX U.open_ U.open_ p a b c) =
-      pureDoubleCechDV sX U.open_ U.open_ p a b (pureDoubleAltProj sX U p a b c) := by
+private lemma pureDoubleAltProj_comm_dV {m : ℕ} (V : Fin m → X.Opens) (p a b : ℕ)
+    (c : pureDoubleCechObj sX V V p a b) :
+    pureDoubleAltProj sX V p a (b + 1) (pureDoubleCechDV sX V V p a b c) =
+      pureDoubleCechDV sX V V p a b (pureDoubleAltProj sX V p a b c) := by
   funext α β
   change (((a + 1).factorial : K)⁻¹) • ∑ σ : Equiv.Perm (Fin (a + 1)), (Equiv.Perm.sign σ : ℤ) •
-      deRhamSecRes sX (inf_le_inf_right (U.inter β)
-        (le_of_eq (opensInter_comp_perm U.open_ α σ).symm)) p
+      deRhamSecRes sX (inf_le_inf_right (opensInter V β)
+        (le_of_eq (opensInter_comp_perm V α σ).symm)) p
         (∑ j : Fin (b + 2), (-1 : ℤ) ^ j.1 •
-          deRhamSecRes sX (inf_le_inf_left (U.inter (α ∘ σ)) (opensInter_le_face U.open_ β j)) p
+          deRhamSecRes sX (inf_le_inf_left (opensInter V (α ∘ σ)) (opensInter_le_face V β j)) p
             (c (α ∘ σ) (β ∘ j.succAbove))) =
     ∑ j : Fin (b + 2), (-1 : ℤ) ^ j.1 •
-      deRhamSecRes sX (inf_le_inf_left (U.inter α) (opensInter_le_face U.open_ β j)) p
+      deRhamSecRes sX (inf_le_inf_left (opensInter V α) (opensInter_le_face V β j)) p
         ((((a + 1).factorial : K)⁻¹) • ∑ σ : Equiv.Perm (Fin (a + 1)), (Equiv.Perm.sign σ : ℤ) •
-          deRhamSecRes sX (inf_le_inf_right (U.inter (β ∘ j.succAbove))
-            (le_of_eq (opensInter_comp_perm U.open_ α σ).symm)) p
+          deRhamSecRes sX (inf_le_inf_right (opensInter V (β ∘ j.succAbove))
+            (le_of_eq (opensInter_comp_perm V α σ).symm)) p
               (c (α ∘ σ) (β ∘ j.succAbove)))
   have hLHS : ∑ σ : Equiv.Perm (Fin (a + 1)), (Equiv.Perm.sign σ : ℤ) •
-        deRhamSecRes sX (inf_le_inf_right (U.inter β)
-          (le_of_eq (opensInter_comp_perm U.open_ α σ).symm)) p
+        deRhamSecRes sX (inf_le_inf_right (opensInter V β)
+          (le_of_eq (opensInter_comp_perm V α σ).symm)) p
           (∑ j : Fin (b + 2), (-1 : ℤ) ^ j.1 •
-            deRhamSecRes sX (inf_le_inf_left (U.inter (α ∘ σ)) (opensInter_le_face U.open_ β j)) p
+            deRhamSecRes sX (inf_le_inf_left (opensInter V (α ∘ σ)) (opensInter_le_face V β j)) p
               (c (α ∘ σ) (β ∘ j.succAbove))) =
       ∑ σ : Equiv.Perm (Fin (a + 1)), ∑ j : Fin (b + 2),
         (Equiv.Perm.sign σ : ℤ) • (-1 : ℤ) ^ j.1 •
-          deRhamSecRes sX ((inf_le_inf_right (U.inter β)
-            (le_of_eq (opensInter_comp_perm U.open_ α σ).symm)).trans
-              (inf_le_inf_left (U.inter (α ∘ σ)) (opensInter_le_face U.open_ β j))) p
+          deRhamSecRes sX ((inf_le_inf_right (opensInter V β)
+            (le_of_eq (opensInter_comp_perm V α σ).symm)).trans
+              (inf_le_inf_left (opensInter V (α ∘ σ)) (opensInter_le_face V β j))) p
             (c (α ∘ σ) (β ∘ j.succAbove)) := by
     refine Finset.sum_congr rfl fun σ _ => ?_
     rw [map_sum, Finset.smul_sum]
@@ -2124,96 +2143,96 @@ private lemma pureDoubleAltProj_comm_dV (U : FinAffineCover X) (p a b : ℕ)
   refine Finset.sum_congr rfl fun σ _ => by
     rw [map_zsmul, deRhamSecRes_comp_apply, smul_comm ((-1 : ℤ) ^ j.1)]
 
-private def altDoubleSubmodule (U : FinAffineCover X) (p a b : ℕ) :
-    Submodule K (pureDoubleCechObj sX U.open_ U.open_ p a b) where
-  carrier := {c | ∀ β, IsAltCech sX (fun i => U.open_ i ⊓ U.inter β)
-    (fun α => deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p
+private def altDoubleSubmodule {m : ℕ} (V : Fin m → X.Opens) (p a b : ℕ) :
+    Submodule K (pureDoubleCechObj sX V V p a b) where
+  carrier := {c | ∀ β, IsAltCech sX (fun i => V i ⊓ opensInter V β)
+    (fun α => deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p
       (c α β))}
   zero_mem' := fun β => ⟨fun _ _ => map_zero _, fun α σ => by
-    change deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) (α ∘ σ))) p 0 =
+    change deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) (α ∘ σ))) p 0 =
       (Equiv.Perm.sign σ : ℤ) •
-        deRhamSecRes sX (le_of_eq (opensInter_comp_perm (fun i => U.open_ i ⊓ U.inter β) α σ)) p
-          (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p 0)
+        deRhamSecRes sX (le_of_eq (opensInter_comp_perm (fun i => V i ⊓ opensInter V β) α σ)) p
+          (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p 0)
     simp only [map_zero, smul_zero]⟩
   add_mem' := fun {c₁ c₂} h₁ h₂ β =>
     ⟨fun α hni => by
       have ha₁ := (h₁ β).1 α hni; dsimp only at ha₁
       have ha₂ := (h₂ β).1 α hni; dsimp only at ha₂
-      change deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p
+      change deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p
         (c₁ α β + c₂ α β) = 0
       rw [map_add, ha₁, ha₂, add_zero],
      fun α σ => by
       have ha₁ := (h₁ β).2 α σ; dsimp only at ha₁
       have ha₂ := (h₂ β).2 α σ; dsimp only at ha₂
-      change deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) (α ∘ σ))) p
+      change deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) (α ∘ σ))) p
           (c₁ (α ∘ σ) β + c₂ (α ∘ σ) β) =
         (Equiv.Perm.sign σ : ℤ) •
-          deRhamSecRes sX (le_of_eq (opensInter_comp_perm (fun i => U.open_ i ⊓ U.inter β) α σ)) p
-            (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p
+          deRhamSecRes sX (le_of_eq (opensInter_comp_perm (fun i => V i ⊓ opensInter V β) α σ)) p
+            (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p
               (c₁ α β + c₂ α β))
       rw [map_add, map_add, map_add, smul_add, ha₁, ha₂]⟩
   smul_mem' := fun r {c} hc β =>
     ⟨fun α hni => by
       have ha := (hc β).1 α hni; dsimp only at ha
-      change deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p
+      change deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p
         (r • c α β) = 0
       rw [map_smul, ha, smul_zero],
      fun α σ => by
       have ha := (hc β).2 α σ; dsimp only at ha
-      change deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) (α ∘ σ))) p
+      change deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) (α ∘ σ))) p
           (r • c (α ∘ σ) β) =
         (Equiv.Perm.sign σ : ℤ) •
-          deRhamSecRes sX (le_of_eq (opensInter_comp_perm (fun i => U.open_ i ⊓ U.inter β) α σ)) p
-            (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p
+          deRhamSecRes sX (le_of_eq (opensInter_comp_perm (fun i => V i ⊓ opensInter V β) α σ)) p
+            (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p
               (r • c α β))
       rw [map_smul, map_smul, map_smul, ha, smul_comm]⟩
 
-private lemma pureDoubleAltProj_mem (U : FinAffineCover X) (p a b : ℕ)
-    (c : pureDoubleCechObj sX U.open_ U.open_ p a b) :
-    pureDoubleAltProj sX U p a b c ∈ altDoubleSubmodule sX U p a b := by
+private lemma pureDoubleAltProj_mem {m : ℕ} (V : Fin m → X.Opens) (p a b : ℕ)
+    (c : pureDoubleCechObj sX V V p a b) :
+    pureDoubleAltProj sX V p a b c ∈ altDoubleSubmodule sX V p a b := by
   intro β
-  have heq : (fun α => deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p
-      (pureDoubleAltProj sX U p a b c α β)) =
-      cechAltProj sX (fun i => U.open_ i ⊓ U.inter β) p a
-        (fun α' => deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α')) p
-          (c α' β)) := funext fun α => pureDoubleAltProj_eq_row sX U p a b c α β
+  have heq : (fun α => deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p
+      (pureDoubleAltProj sX V p a b c α β)) =
+      cechAltProj sX (fun i => V i ⊓ opensInter V β) p a
+        (fun α' => deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α')) p
+          (c α' β)) := funext fun α => pureDoubleAltProj_eq_row sX V p a b c α β
   rw [heq]
   exact cechAltProj_isAlt sX _ p a _
 
-private lemma pureDoubleAltProj_of_mem (U : FinAffineCover X) (p a b : ℕ)
-    {c : pureDoubleCechObj sX U.open_ U.open_ p a b}
-    (hc : c ∈ altDoubleSubmodule sX U p a b) :
-    pureDoubleAltProj sX U p a b c = c := by
+private lemma pureDoubleAltProj_of_mem {m : ℕ} (V : Fin m → X.Opens) (p a b : ℕ)
+    {c : pureDoubleCechObj sX V V p a b}
+    (hc : c ∈ altDoubleSubmodule sX V p a b) :
+    pureDoubleAltProj sX V p a b c = c := by
   funext α β
-  have h1 := pureDoubleAltProj_eq_row sX U p a b c α β
+  have h1 := pureDoubleAltProj_eq_row sX V p a b c α β
   rw [cechAltProj_of_isAlt sX _ p a _ (hc β)] at h1
   have h2 := congrArg
-    (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α).symm) p) h1
+    (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α).symm) p) h1
   simpa [deRhamSecRes_comp_apply, deRhamSecRes_id] using h2
 
 /-- Sub-bicomplex of `pureDoubleCech U U p` alternating in the first (`α`) index. -/
-private def altDoubleCech (U : FinAffineCover X) (p : ℕ) : KBicomplex.{u, u} K where
-  obj a b := altDoubleSubmodule sX U p a b
+private def altDoubleCech {m : ℕ} (V : Fin m → X.Opens) (p : ℕ) : KBicomplex.{u, u} K where
+  obj a b := altDoubleSubmodule sX V p a b
   dH a b :=
-    ((pureDoubleCechDH sX U.open_ U.open_ p a b).comp
-      (altDoubleSubmodule sX U p a b).subtype).codRestrict
-      (altDoubleSubmodule sX U p (a + 1) b) fun c => by
-        change pureDoubleCechDH sX U.open_ U.open_ p a b c.1 ∈ _
-        rw [← pureDoubleAltProj_of_mem sX U p a b c.2, ← pureDoubleAltProj_comm_dH]
-        exact pureDoubleAltProj_mem sX U p (a + 1) b _
+    ((pureDoubleCechDH sX V V p a b).comp
+      (altDoubleSubmodule sX V p a b).subtype).codRestrict
+      (altDoubleSubmodule sX V p (a + 1) b) fun c => by
+        change pureDoubleCechDH sX V V p a b c.1 ∈ _
+        rw [← pureDoubleAltProj_of_mem sX V p a b c.2, ← pureDoubleAltProj_comm_dH]
+        exact pureDoubleAltProj_mem sX V p (a + 1) b _
   dV a b :=
-    ((pureDoubleCechDV sX U.open_ U.open_ p a b).comp
-      (altDoubleSubmodule sX U p a b).subtype).codRestrict
-      (altDoubleSubmodule sX U p a (b + 1)) fun c => by
-        change pureDoubleCechDV sX U.open_ U.open_ p a b c.1 ∈ _
-        rw [← pureDoubleAltProj_of_mem sX U p a b c.2, ← pureDoubleAltProj_comm_dV]
-        exact pureDoubleAltProj_mem sX U p a (b + 1) _
+    ((pureDoubleCechDV sX V V p a b).comp
+      (altDoubleSubmodule sX V p a b).subtype).codRestrict
+      (altDoubleSubmodule sX V p a (b + 1)) fun c => by
+        change pureDoubleCechDV sX V V p a b c.1 ∈ _
+        rw [← pureDoubleAltProj_of_mem sX V p a b c.2, ← pureDoubleAltProj_comm_dV]
+        exact pureDoubleAltProj_mem sX V p a (b + 1) _
   dH_dH a b := LinearMap.ext fun c => Subtype.ext
-    (LinearMap.congr_fun ((pureDoubleCech sX U.open_ U.open_ p).dH_dH a b) c.1)
+    (LinearMap.congr_fun ((pureDoubleCech sX V V p).dH_dH a b) c.1)
   dV_dV a b := LinearMap.ext fun c => Subtype.ext
-    (LinearMap.congr_fun ((pureDoubleCech sX U.open_ U.open_ p).dV_dV a b) c.1)
+    (LinearMap.congr_fun ((pureDoubleCech sX V V p).dV_dV a b) c.1)
   comm a b := LinearMap.ext fun c => Subtype.ext
-    (LinearMap.congr_fun ((pureDoubleCech sX U.open_ U.open_ p).comm a b) c.1)
+    (LinearMap.congr_fun ((pureDoubleCech sX V V p).comm a b) c.1)
 
 private lemma augToTot_comp_map {K' : Type u} [CommRing K']
     (B₁ B₂ : KBicomplex.{u, u} K')
@@ -2272,41 +2291,54 @@ private lemma isQuasiIso_comp_map {K' : Type u} [CommRing K']
 
 /-- Pure fixed-`p` quasi-isomorphism `C•_alt(U, Ω^p) ↪ C•(U, Ω^p)` via 2-out-of-3 on
 `altDoubleCech U p ↪ pureDoubleCech U U p`! -/
-private theorem cechAltPureIncl_isQuasiIso [X.IsSeparated] (U : FinAffineCover X) (p : ℕ) :
-    (cechAltPureIncl sX U p).IsQuasiIso := by
-  -- Affine cover exactness for columns and rows of `pureDoubleCech U U p`:
-  have hcolExact : ∀ (a : ℕ) (α : Fin (a + 1) → Fin U.m),
-      CechAugExact sX (fun j => U.inter α ⊓ U.open_ j) (U.inter α) (fun _ => inf_le_left) p := by
+theorem cechAltPureIncl_isQuasiIso [X.IsSeparated] {m : ℕ} (V : Fin m → X.Opens)
+    (hV : ∀ i, IsAffineOpen (V i)) (p : ℕ) :
+    (cechAltPureIncl sX V p).IsQuasiIso := by
+  have hinter : ∀ {q : ℕ} (α : Fin (q + 1) → Fin m), IsAffineOpen (opensInter V α) := by
+    intro q
+    induction q with
+    | zero =>
+      intro α
+      have h : opensInter V α = V (α 0) := by
+        apply Opens.ext; ext x
+        change x ∈ opensInter V α ↔ x ∈ V (α 0)
+        simp only [mem_opensInter]
+        exact ⟨fun hx => hx 0, fun hx k => by rw [Fin.eq_zero k]; exact hx⟩
+      rw [h]; exact hV (α 0)
+    | succ q ih =>
+      intro α
+      have h : opensInter V α = V (α 0) ⊓ opensInter V (fun k : Fin (q + 1) => α k.succ) := by
+        apply Opens.ext; ext x
+        change x ∈ opensInter V α ↔ x ∈ V (α 0) ⊓ opensInter V (fun k : Fin (q + 1) => α k.succ)
+        simp only [Opens.mem_inf, mem_opensInter]
+        exact ⟨fun hx => ⟨hx 0, fun k => hx k.succ⟩,
+               fun ⟨h0, hs⟩ k => Fin.cases h0 (fun j => hs j) k⟩
+      rw [h]; exact (hV (α 0)).inf (ih _)
+  -- Affine cover exactness for columns and rows of `pureDoubleCech V V p`:
+  have hcolExact : ∀ (a : ℕ) (α : Fin (a + 1) → Fin m),
+      CechAugExact sX (fun j => opensInter V α ⊓ V j) (opensInter V α) (fun _ => inf_le_left) p := by
     intro a α
-    have hcov : ⨆ j : Fin U.m, (U.inter α ⊓ U.open_ j) = U.inter α := by
+    have hcov : ⨆ j : Fin m, (opensInter V α ⊓ V j) = opensInter V α := by
       apply Opens.ext; ext x
-      change x ∈ (⨆ j : Fin U.m, U.inter α ⊓ U.open_ j) ↔ x ∈ U.inter α
+      change x ∈ (⨆ j : Fin m, opensInter V α ⊓ V j) ↔ x ∈ opensInter V α
       simp only [Opens.mem_iSup, Opens.mem_inf]
-      refine ⟨fun ⟨_, h1, _⟩ => h1, fun hx => ?_⟩
-      have hxU : x ∈ ⨆ j : Fin U.m, U.open_ j := by rw [U.covers]; trivial
-      rw [Opens.mem_iSup] at hxU
-      obtain ⟨j, hj⟩ := hxU
-      exact ⟨j, hx, hj⟩
-    exact cechAugExact_of_affine sX (U.inter_isAffine α) (fun j => U.inter α ⊓ U.open_ j)
-      (fun j => (U.inter_isAffine α).inf (U.isAffine j)) hcov p
-  have hrowExact : ∀ (b : ℕ) (β : Fin (b + 1) → Fin U.m),
-      CechAugExact sX (fun i => U.open_ i ⊓ U.inter β) (U.inter β) (fun _ => inf_le_right) p := by
+      exact ⟨fun ⟨_, h1, _⟩ => h1, fun hx => ⟨α 0, hx, opensInter_le V α 0 hx⟩⟩
+    exact cechAugExact_of_affine sX (hinter α) (fun j => opensInter V α ⊓ V j)
+      (fun j => (hinter α).inf (hV j)) hcov p
+  have hrowExact : ∀ (b : ℕ) (β : Fin (b + 1) → Fin m),
+      CechAugExact sX (fun i => V i ⊓ opensInter V β) (opensInter V β) (fun _ => inf_le_right) p := by
     intro b β
-    have hcov : ⨆ i : Fin U.m, (U.open_ i ⊓ U.inter β) = U.inter β := by
+    have hcov : ⨆ i : Fin m, (V i ⊓ opensInter V β) = opensInter V β := by
       apply Opens.ext; ext x
-      change x ∈ (⨆ i : Fin U.m, U.open_ i ⊓ U.inter β) ↔ x ∈ U.inter β
+      change x ∈ (⨆ i : Fin m, V i ⊓ opensInter V β) ↔ x ∈ opensInter V β
       simp only [Opens.mem_iSup, Opens.mem_inf]
-      refine ⟨fun ⟨_, _, h2⟩ => h2, fun hx => ?_⟩
-      have hxU : x ∈ ⨆ i : Fin U.m, U.open_ i := by rw [U.covers]; trivial
-      rw [Opens.mem_iSup] at hxU
-      obtain ⟨i, hi⟩ := hxU
-      exact ⟨i, hi, hx⟩
-    exact cechAugExact_of_affine sX (U.inter_isAffine β) (fun i => U.open_ i ⊓ U.inter β)
-      (fun i => (U.isAffine i).inf (U.inter_isAffine β)) hcov p
-  have hqisColFull := pureDoubleCechColMap_isQuasiIso sX U.open_ U.open_ p hcolExact
-  have hqisRowFull := pureDoubleCechRowMap_isQuasiIso sX U.open_ U.open_ p hrowExact
+      exact ⟨fun ⟨_, _, h2⟩ => h2, fun hx => ⟨β 0, opensInter_le V β 0 hx, hx⟩⟩
+    exact cechAugExact_of_affine sX (hinter β) (fun i => V i ⊓ opensInter V β)
+      (fun i => (hV i).inf (hinter β)) hcov p
+  have hqisColFull := pureDoubleCechColMap_isQuasiIso sX V V p hcolExact
+  have hqisRowFull := pureDoubleCechRowMap_isQuasiIso sX V V p hrowExact
   -- Inclusion `inclD : (altDoubleCech U p).tot → (pureDoubleCech U U p).tot`
-  let inclD : KChainMap (altDoubleCech sX U p).tot (pureDoubleCech sX U.open_ U.open_ p).tot :=
+  let inclD : KChainMap (altDoubleCech sX V p).tot (pureDoubleCech sX V V p).tot :=
     { f := fun n => match n with
         | Int.ofNat m =>
           { toFun := fun c a b h => (c a b h).1
@@ -2318,48 +2350,48 @@ private theorem cechAltPureIncl_isQuasiIso [X.IsSeparated] (U : FinAffineCover X
         | Int.negSucc 0 => LinearMap.ext fun _ => rfl
         | Int.negSucc (_ + 1) => LinearMap.ext fun _ => rfl }
   -- Column augmentation `εCol : cechAltSubmodule U p a →ₗ[K] (altDoubleCech U p).obj a 0`
-  let εCol : ∀ a, cechAltSubmodule sX U.open_ p a →ₗ[K] (altDoubleCech sX U p).obj a 0 := fun a =>
-    { toFun := fun c => ⟨pureDoubleCechAugV sX U.open_ U.open_ p a c.1, fun β =>
+  let εCol : ∀ a, cechAltSubmodule sX V p a →ₗ[K] (altDoubleCech sX V p).obj a 0 := fun a =>
+    { toFun := fun c => ⟨pureDoubleCechAugV sX V V p a c.1, fun β =>
         ⟨fun α hni => by
-          change deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p
+          change deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p
             (deRhamSecRes sX inf_le_left p (c.1 α)) = 0
           rw [c.2.1 α hni, map_zero, map_zero],
          fun α σ => by
-          change deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) (α ∘ σ))) p
+          change deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) (α ∘ σ))) p
               (deRhamSecRes sX inf_le_left p (c.1 (α ∘ σ))) =
             (Equiv.Perm.sign σ : ℤ) •
-              deRhamSecRes sX (le_of_eq (opensInter_comp_perm (fun i => U.open_ i ⊓ U.inter β) α σ)) p
-                (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p
+              deRhamSecRes sX (le_of_eq (opensInter_comp_perm (fun i => V i ⊓ opensInter V β) α σ)) p
+                (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p
                   (deRhamSecRes sX inf_le_left p (c.1 α)))
           rw [c.2.2 α σ, map_zsmul, map_zsmul, deRhamSecRes_comp_apply, deRhamSecRes_comp_apply,
               deRhamSecRes_comp_apply, deRhamSecRes_comp_apply]⟩⟩
-      map_add' := fun _ _ => Subtype.ext (map_add (pureDoubleCechAugV sX U.open_ U.open_ p a) _ _)
-      map_smul' := fun r c => Subtype.ext (map_smul (pureDoubleCechAugV sX U.open_ U.open_ p a) r c.1) }
-  let jL' : KChainMap (cechAltPureComplex sX U p) (altDoubleCech sX U p).tot :=
-    (altDoubleCech sX U p).augToTot
-      (fun a => cechAltSubmodule sX U.open_ p a)
-      (fun a => (cechAltBicomplex sX U).dV p a)
-      (fun a => (cechAltBicomplex sX U).dV_dV p a)
+      map_add' := fun _ _ => Subtype.ext (map_add (pureDoubleCechAugV sX V V p a) _ _)
+      map_smul' := fun r c => Subtype.ext (map_smul (pureDoubleCechAugV sX V V p a) r c.1) }
+  let jL' : KChainMap (cechAltPureComplex sX V p) (altDoubleCech sX V p).tot :=
+    (altDoubleCech sX V p).augToTot
+      (fun a => cechAltSubmodule sX V p a)
+      (fun a => cechAltDiff sX V p a)
+      (fun a => cechAltDiff_comp sX V p a)
       εCol
       (fun a => LinearMap.ext fun c => Subtype.ext (by
         funext α β
         change ∑ i : Fin (a + 2), (-1 : ℤ) ^ i.1 •
-            deRhamSecRes sX (inf_le_inf_right (U.inter β) (opensInter_le_face U.open_ α i)) p
+            deRhamSecRes sX (inf_le_inf_right (opensInter V β) (opensInter_le_face V α i)) p
               (deRhamSecRes sX inf_le_left p (c.1 (α ∘ i.succAbove))) =
           deRhamSecRes sX inf_le_left p
             (∑ i : Fin (a + 2), (-1 : ℤ) ^ i.1 •
-              deRhamSecRes sX (opensInter_le_face U.open_ α i) p (c.1 (α ∘ i.succAbove)))
+              deRhamSecRes sX (opensInter_le_face V α i) p (c.1 (α ∘ i.succAbove)))
         simp_rw [map_sum, map_zsmul, deRhamSecRes_comp_apply]))
       (fun a => LinearMap.ext fun c => Subtype.ext (by
         funext α β
         change ∑ j : Fin 2, (-1 : ℤ) ^ j.1 •
-            deRhamSecRes sX (inf_le_inf_left (U.inter α) (opensInter_le_face U.open_ β j)) p
+            deRhamSecRes sX (inf_le_inf_left (opensInter V α) (opensInter_le_face V β j)) p
               (deRhamSecRes sX inf_le_left p (c.1 α)) = 0
         rw [Fin.sum_univ_two]
         simp only [Fin.val_zero, pow_zero, one_zsmul, Fin.val_one, pow_one, neg_smul, one_zsmul,
           deRhamSecRes_comp_apply, add_neg_cancel]))
   have hjL' : jL'.IsQuasiIso := by
-    refine (altDoubleCech sX U p).augToTot_isQuasiIso _ _ _ εCol _ _ ?_ ?_ ?_
+    refine (altDoubleCech sX V p).augToTot_isQuasiIso _ _ _ εCol _ _ ?_ ?_ ?_
     · intro a c₁ c₂ hEq
       apply Subtype.ext
       funext α
@@ -2367,268 +2399,268 @@ private theorem cechAltPureIncl_isQuasiIso [X.IsSeparated] (U : FinAffineCover X
       funext β
       have h0 := congrFun (congrFun (congrArg Subtype.val hEq) α) β
       have h1 := congrArg
-        (deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (U.inter α) U.open_ β)) p) h0
-      change deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (U.inter α) U.open_ β)) p
+        (deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (opensInter V α) V β)) p) h0
+      change deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (opensInter V α) V β)) p
           (deRhamSecRes sX inf_le_left p (c₁.1 α)) =
-        deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (U.inter α) U.open_ β)) p
+        deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (opensInter V α) V β)) p
           (deRhamSecRes sX inf_le_left p (c₂.1 α)) at h1
       rw [deRhamSecRes_comp_apply, deRhamSecRes_comp_apply] at h1
       exact h1
     · intro a y hy
-      have hpt : ∀ α : Fin (a + 1) → Fin U.m, ∃ x : deRhamSec sX (U.inter α) p,
-          ∀ β : Fin 1 → Fin U.m, deRhamSecRes sX inf_le_left p x = y.1 α β := by
+      have hpt : ∀ α : Fin (a + 1) → Fin m, ∃ x : deRhamSec sX (opensInter V α) p,
+          ∀ β : Fin 1 → Fin m, deRhamSecRes sX inf_le_left p x = y.1 α β := by
         intro α
-        let colFam : Fin U.m → X.Opens := fun j => U.inter α ⊓ U.open_ j
+        let colFam : Fin m → X.Opens := fun j => opensInter V α ⊓ V j
         let yα : cechObj sX colFam p 0 := fun β =>
-          deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (U.inter α) U.open_ β)) p (y.1 α β)
+          deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (opensInter V α) V β)) p (y.1 α β)
         have hyα : cechDiff sX colFam p 0 yα = 0 := by
           funext β
           have h0 := congrFun (congrFun (congrArg Subtype.val hy) α) β
           have h1 := congrArg
-            (deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (U.inter α) U.open_ β)) p) h0
-          change _ = deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (U.inter α) U.open_ β)) p 0 at h1
+            (deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (opensInter V α) V β)) p) h0
+          change _ = deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (opensInter V α) V β)) p 0 at h1
           rw [map_zero] at h1
           change _ = (0 : deRhamSec sX (opensInter colFam β) p)
           rw [← h1]
           change ∑ j : Fin 2, (-1 : ℤ) ^ j.1 •
               deRhamSecRes sX (opensInter_le_face colFam β j) p
                 (deRhamSecRes sX
-                  (le_of_eq (opensInter_inf_left_fam (U.inter α) U.open_ (β ∘ j.succAbove))) p
+                  (le_of_eq (opensInter_inf_left_fam (opensInter V α) V (β ∘ j.succAbove))) p
                   (y.1 α (β ∘ j.succAbove))) =
-            deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (U.inter α) U.open_ β)) p
+            deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (opensInter V α) V β)) p
               (∑ j : Fin 2, (-1 : ℤ) ^ j.1 •
-                deRhamSecRes sX (inf_le_inf_left (U.inter α) (opensInter_le_face U.open_ β j)) p
+                deRhamSecRes sX (inf_le_inf_left (opensInter V α) (opensInter_le_face V β j)) p
                   (y.1 α (β ∘ j.succAbove)))
           simp_rw [map_sum, map_zsmul, deRhamSecRes_comp_apply]
         obtain ⟨x, hx⟩ := (hcolExact a α).exact0 yα hyα
         refine ⟨x, fun β => ?_⟩
         have hβ := congrArg
-          (deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (U.inter α) U.open_ β).symm) p)
+          (deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (opensInter V α) V β).symm) p)
           (congrFun hx β)
-        change deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (U.inter α) U.open_ β).symm) p
+        change deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (opensInter V α) V β).symm) p
             (deRhamSecRes sX (opensInter_le_of_le (fun _ => inf_le_left) β) p x) =
-          deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (U.inter α) U.open_ β).symm) p
-            (deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (U.inter α) U.open_ β)) p
+          deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (opensInter V α) V β).symm) p
+            (deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (opensInter V α) V β)) p
               (y.1 α β)) at hβ
         simpa [deRhamSecRes_comp_apply, deRhamSecRes_id] using hβ
       choose c hc using hpt
-      refine ⟨⟨cechAltProj sX U.open_ p a c, cechAltProj_isAlt sX U.open_ p a c⟩, Subtype.ext ?_⟩
+      refine ⟨⟨cechAltProj sX V p a c, cechAltProj_isAlt sX V p a c⟩, Subtype.ext ?_⟩
       funext α β
-      have haug_comm : pureDoubleCechAugV sX U.open_ U.open_ p a (cechAltProj sX U.open_ p a c) =
-          pureDoubleAltProj sX U p a 0 (pureDoubleCechAugV sX U.open_ U.open_ p a c) := by
+      have haug_comm : pureDoubleCechAugV sX V V p a (cechAltProj sX V p a c) =
+          pureDoubleAltProj sX V p a 0 (pureDoubleCechAugV sX V V p a c) := by
         funext α' β'
         change deRhamSecRes sX inf_le_left p
             ((((a + 1).factorial : K)⁻¹) • ∑ σ : Equiv.Perm (Fin (a + 1)), (Equiv.Perm.sign σ : ℤ) •
-              deRhamSecRes sX (le_of_eq (opensInter_comp_perm U.open_ α' σ).symm) p (c (α' ∘ σ))) =
+              deRhamSecRes sX (le_of_eq (opensInter_comp_perm V α' σ).symm) p (c (α' ∘ σ))) =
           (((a + 1).factorial : K)⁻¹) • ∑ σ : Equiv.Perm (Fin (a + 1)), (Equiv.Perm.sign σ : ℤ) •
-            deRhamSecRes sX (inf_le_inf_right (U.inter β')
-              (le_of_eq (opensInter_comp_perm U.open_ α' σ).symm)) p
+            deRhamSecRes sX (inf_le_inf_right (opensInter V β')
+              (le_of_eq (opensInter_comp_perm V α' σ).symm)) p
                 (deRhamSecRes sX inf_le_left p (c (α' ∘ σ)))
         rw [map_smul, map_sum]
         congr 1
         refine Finset.sum_congr rfl fun σ _ => by
           rw [map_zsmul, deRhamSecRes_comp_apply, deRhamSecRes_comp_apply]
-      have hce : pureDoubleCechAugV sX U.open_ U.open_ p a c = y.1 := by
+      have hce : pureDoubleCechAugV sX V V p a c = y.1 := by
         funext α' β'; exact hc α' β'
-      change pureDoubleCechAugV sX U.open_ U.open_ p a (cechAltProj sX U.open_ p a c) α β = y.1 α β
-      rw [haug_comm, hce, pureDoubleAltProj_of_mem sX U p a 0 y.2]
+      change pureDoubleCechAugV sX V V p a (cechAltProj sX V p a c) α β = y.1 α β
+      rw [haug_comm, hce, pureDoubleAltProj_of_mem sX V p a 0 y.2]
     · intro a b y hy
-      have hpt : ∀ α : Fin (a + 1) → Fin U.m, ∃ zα : (β : Fin (b + 1) → Fin U.m) →
-          deRhamSec sX (U.inter α ⊓ U.inter β) p,
-          ∀ β : Fin (b + 2) → Fin U.m,
+      have hpt : ∀ α : Fin (a + 1) → Fin m, ∃ zα : (β : Fin (b + 1) → Fin m) →
+          deRhamSec sX (opensInter V α ⊓ opensInter V β) p,
+          ∀ β : Fin (b + 2) → Fin m,
             ∑ j : Fin (b + 2), (-1 : ℤ) ^ j.1 •
-              deRhamSecRes sX (inf_le_inf_left (U.inter α) (opensInter_le_face U.open_ β j)) p
+              deRhamSecRes sX (inf_le_inf_left (opensInter V α) (opensInter_le_face V β j)) p
                 (zα (β ∘ j.succAbove)) = y.1 α β := by
         intro α
-        let colFam : Fin U.m → X.Opens := fun j => U.inter α ⊓ U.open_ j
+        let colFam : Fin m → X.Opens := fun j => opensInter V α ⊓ V j
         let yα : cechObj sX colFam p (b + 1) := fun β =>
-          deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (U.inter α) U.open_ β)) p (y.1 α β)
+          deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (opensInter V α) V β)) p (y.1 α β)
         have hyα : cechDiff sX colFam p (b + 1) yα = 0 := by
           funext β
           have h0 := congrFun (congrFun (congrArg Subtype.val hy) α) β
           have h1 := congrArg
-            (deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (U.inter α) U.open_ β)) p) h0
-          change _ = deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (U.inter α) U.open_ β)) p 0 at h1
+            (deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (opensInter V α) V β)) p) h0
+          change _ = deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (opensInter V α) V β)) p 0 at h1
           rw [map_zero] at h1
           change _ = (0 : deRhamSec sX (opensInter colFam β) p)
           rw [← h1]
           change ∑ j : Fin (b + 3), (-1 : ℤ) ^ j.1 •
               deRhamSecRes sX (opensInter_le_face colFam β j) p
                 (deRhamSecRes sX
-                  (le_of_eq (opensInter_inf_left_fam (U.inter α) U.open_ (β ∘ j.succAbove))) p
+                  (le_of_eq (opensInter_inf_left_fam (opensInter V α) V (β ∘ j.succAbove))) p
                   (y.1 α (β ∘ j.succAbove))) =
-            deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (U.inter α) U.open_ β)) p
+            deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (opensInter V α) V β)) p
               (∑ j : Fin (b + 3), (-1 : ℤ) ^ j.1 •
-                deRhamSecRes sX (inf_le_inf_left (U.inter α) (opensInter_le_face U.open_ β j)) p
+                deRhamSecRes sX (inf_le_inf_left (opensInter V α) (opensInter_le_face V β j)) p
                   (y.1 α (β ∘ j.succAbove)))
           simp_rw [map_sum, map_zsmul, deRhamSecRes_comp_apply]
         obtain ⟨z', hz'⟩ := (hcolExact a α).exactSucc b yα hyα
         refine ⟨fun β =>
-          deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (U.inter α) U.open_ β).symm) p (z' β),
+          deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (opensInter V α) V β).symm) p (z' β),
           fun β => ?_⟩
         have hβ := congrArg
-          (deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (U.inter α) U.open_ β).symm) p)
+          (deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (opensInter V α) V β).symm) p)
           (congrFun hz' β)
-        have hβ' : deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (U.inter α) U.open_ β).symm) p
+        have hβ' : deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (opensInter V α) V β).symm) p
             (cechDiff sX colFam p b z' β) = y.1 α β := by
           simpa [yα, deRhamSecRes_comp_apply, deRhamSecRes_id] using hβ
         rw [← hβ']
         change ∑ j : Fin (b + 2), (-1 : ℤ) ^ j.1 •
-            deRhamSecRes sX (inf_le_inf_left (U.inter α) (opensInter_le_face U.open_ β j)) p
+            deRhamSecRes sX (inf_le_inf_left (opensInter V α) (opensInter_le_face V β j)) p
               (deRhamSecRes sX
-                (le_of_eq (opensInter_inf_left_fam (U.inter α) U.open_ (β ∘ j.succAbove)).symm) p
+                (le_of_eq (opensInter_inf_left_fam (opensInter V α) V (β ∘ j.succAbove)).symm) p
                 (z' (β ∘ j.succAbove))) =
-          deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (U.inter α) U.open_ β).symm) p
+          deRhamSecRes sX (le_of_eq (opensInter_inf_left_fam (opensInter V α) V β).symm) p
             (∑ j : Fin (b + 2), (-1 : ℤ) ^ j.1 •
               deRhamSecRes sX (opensInter_le_face colFam β j) p (z' (β ∘ j.succAbove)))
         simp_rw [map_sum, map_zsmul, deRhamSecRes_comp_apply]
       choose z hz using hpt
-      refine ⟨⟨pureDoubleAltProj sX U p a b z, pureDoubleAltProj_mem sX U p a b z⟩, Subtype.ext ?_⟩
-      change pureDoubleCechDV sX U.open_ U.open_ p a b (pureDoubleAltProj sX U p a b z) = y.1
+      refine ⟨⟨pureDoubleAltProj sX V p a b z, pureDoubleAltProj_mem sX V p a b z⟩, Subtype.ext ?_⟩
+      change pureDoubleCechDV sX V V p a b (pureDoubleAltProj sX V p a b z) = y.1
       rw [← pureDoubleAltProj_comm_dV]
-      have hdz : pureDoubleCechDV sX U.open_ U.open_ p a b z = y.1 := by
+      have hdz : pureDoubleCechDV sX V V p a b z = y.1 := by
         funext α β; exact hz α β
-      rw [hdz, pureDoubleAltProj_of_mem sX U p a (b + 1) y.2]
+      rw [hdz, pureDoubleAltProj_of_mem sX V p a (b + 1) y.2]
   -- Row augmentation `εRow : cechObj U p b →ₗ[K] (altDoubleCech U p).obj 0 b`
-  let εRow : ∀ b, cechObj sX U.open_ p b →ₗ[K] (altDoubleCech sX U p).obj 0 b := fun b =>
-    { toFun := fun c => ⟨pureDoubleCechAugD sX U.open_ U.open_ p b c, fun β =>
-        isAltCech_zero sX (fun i => U.open_ i ⊓ U.inter β) p _⟩
-      map_add' := fun _ _ => Subtype.ext (map_add (pureDoubleCechAugD sX U.open_ U.open_ p b) _ _)
-      map_smul' := fun r c => Subtype.ext (map_smul (pureDoubleCechAugD sX U.open_ U.open_ p b) r c) }
-  let jR' : KChainMap (cechCohomComplex sX U.open_ p) (altDoubleCech sX U p).tot :=
-    (altDoubleCech sX U p).augRowToTot (cechObj sX U.open_ p) (cechDiff sX U.open_ p)
-      (cechDiff_comp_cechDiff sX U.open_ p) εRow
+  let εRow : ∀ b, cechObj sX V p b →ₗ[K] (altDoubleCech sX V p).obj 0 b := fun b =>
+    { toFun := fun c => ⟨pureDoubleCechAugD sX V V p b c, fun β =>
+        isAltCech_zero sX (fun i => V i ⊓ opensInter V β) p _⟩
+      map_add' := fun _ _ => Subtype.ext (map_add (pureDoubleCechAugD sX V V p b) _ _)
+      map_smul' := fun r c => Subtype.ext (map_smul (pureDoubleCechAugD sX V V p b) r c) }
+  let jR' : KChainMap (cechCohomComplex sX V p) (altDoubleCech sX V p).tot :=
+    (altDoubleCech sX V p).augRowToTot (cechObj sX V p) (cechDiff sX V p)
+      (cechDiff_comp_cechDiff sX V p) εRow
       (fun b => LinearMap.ext fun c => Subtype.ext (by
         funext α β
         change ∑ j : Fin (b + 2), (-1 : ℤ) ^ j.1 •
-            deRhamSecRes sX (inf_le_inf_left (U.inter α) (opensInter_le_face U.open_ β j)) p
+            deRhamSecRes sX (inf_le_inf_left (opensInter V α) (opensInter_le_face V β j)) p
               (deRhamSecRes sX inf_le_right p (c (β ∘ j.succAbove))) =
           deRhamSecRes sX inf_le_right p
             (∑ j : Fin (b + 2), (-1 : ℤ) ^ j.1 •
-              deRhamSecRes sX (opensInter_le_face U.open_ β j) p (c (β ∘ j.succAbove)))
+              deRhamSecRes sX (opensInter_le_face V β j) p (c (β ∘ j.succAbove)))
         simp_rw [map_sum, map_zsmul, deRhamSecRes_comp_apply]))
       (fun b => LinearMap.ext fun c => Subtype.ext (by
         funext α β
         change ∑ i : Fin 2, (-1 : ℤ) ^ i.1 •
-            deRhamSecRes sX (inf_le_inf_right (U.inter β) (opensInter_le_face U.open_ α i)) p
+            deRhamSecRes sX (inf_le_inf_right (opensInter V β) (opensInter_le_face V α i)) p
               (deRhamSecRes sX inf_le_right p (c β)) = 0
         rw [Fin.sum_univ_two]
         simp only [Fin.val_zero, pow_zero, one_zsmul, Fin.val_one, pow_one, neg_smul, one_zsmul,
           deRhamSecRes_comp_apply, add_neg_cancel]))
   have hjR' : jR'.IsQuasiIso := by
-    refine (altDoubleCech sX U p).augRowToTot_isQuasiIso _ _ _ εRow _ _ ?_ ?_ ?_
+    refine (altDoubleCech sX V p).augRowToTot_isQuasiIso _ _ _ εRow _ _ ?_ ?_ ?_
     · intro b c₁ c₂ hEq
       funext β
       refine (hrowExact b β).inj ?_
       funext α
       have h0 := congrFun (congrFun (congrArg Subtype.val hEq) α) β
       have h1 := congrArg
-        (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p) h0
-      change deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p
+        (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p) h0
+      change deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p
           (deRhamSecRes sX inf_le_right p (c₁ β)) =
-        deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p
+        deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p
           (deRhamSecRes sX inf_le_right p (c₂ β)) at h1
       rw [deRhamSecRes_comp_apply, deRhamSecRes_comp_apply] at h1
       exact h1
     · intro b y hy
-      have hpt : ∀ β : Fin (b + 1) → Fin U.m, ∃ x : deRhamSec sX (U.inter β) p,
-          ∀ α : Fin 1 → Fin U.m, deRhamSecRes sX inf_le_right p x = y.1 α β := by
+      have hpt : ∀ β : Fin (b + 1) → Fin m, ∃ x : deRhamSec sX (opensInter V β) p,
+          ∀ α : Fin 1 → Fin m, deRhamSecRes sX inf_le_right p x = y.1 α β := by
         intro β
-        let rowFam : Fin U.m → X.Opens := fun i => U.open_ i ⊓ U.inter β
+        let rowFam : Fin m → X.Opens := fun i => V i ⊓ opensInter V β
         let yβ : cechObj sX rowFam p 0 := fun α =>
-          deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p (y.1 α β)
+          deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p (y.1 α β)
         have hyβ : cechDiff sX rowFam p 0 yβ = 0 := by
           funext α
           have h0 := congrFun (congrFun (congrArg Subtype.val hy) α) β
           have h1 := congrArg
-            (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p) h0
-          change _ = deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p 0 at h1
+            (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p) h0
+          change _ = deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p 0 at h1
           rw [map_zero] at h1
           change _ = (0 : deRhamSec sX (opensInter rowFam α) p)
           rw [← h1]
           change ∑ i : Fin 2, (-1 : ℤ) ^ i.1 •
               deRhamSecRes sX (opensInter_le_face rowFam α i) p
                 (deRhamSecRes sX
-                  (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) (α ∘ i.succAbove))) p
+                  (le_of_eq (opensInter_inf_right_fam V (opensInter V β) (α ∘ i.succAbove))) p
                   (y.1 (α ∘ i.succAbove) β)) =
-            deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p
+            deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p
               (∑ i : Fin 2, (-1 : ℤ) ^ i.1 •
-                deRhamSecRes sX (inf_le_inf_right (U.inter β) (opensInter_le_face U.open_ α i)) p
+                deRhamSecRes sX (inf_le_inf_right (opensInter V β) (opensInter_le_face V α i)) p
                   (y.1 (α ∘ i.succAbove) β))
           simp_rw [map_sum, map_zsmul, deRhamSecRes_comp_apply]
         obtain ⟨x, hx⟩ := (hrowExact b β).exact0 yβ hyβ
         refine ⟨x, fun α => ?_⟩
         have hα := congrArg
-          (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α).symm) p)
+          (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α).symm) p)
           (congrFun hx α)
-        change deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α).symm) p
+        change deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α).symm) p
             (deRhamSecRes sX (opensInter_le_of_le (fun _ => inf_le_right) α) p x) =
-          deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α).symm) p
-            (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p
+          deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α).symm) p
+            (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p
               (y.1 α β)) at hα
         simpa [deRhamSecRes_comp_apply, deRhamSecRes_id] using hα
       choose c hc using hpt
       exact ⟨c, Subtype.ext (by funext α β; exact hc β α)⟩
     · intro a b y hy
-      have hpt : ∀ β : Fin (b + 1) → Fin U.m, ∃ zβ : (α : Fin (a + 1) → Fin U.m) →
-          deRhamSec sX (U.inter α ⊓ U.inter β) p,
-          ∀ α : Fin (a + 2) → Fin U.m,
+      have hpt : ∀ β : Fin (b + 1) → Fin m, ∃ zβ : (α : Fin (a + 1) → Fin m) →
+          deRhamSec sX (opensInter V α ⊓ opensInter V β) p,
+          ∀ α : Fin (a + 2) → Fin m,
             ∑ i : Fin (a + 2), (-1 : ℤ) ^ i.1 •
-              deRhamSecRes sX (inf_le_inf_right (U.inter β) (opensInter_le_face U.open_ α i)) p
+              deRhamSecRes sX (inf_le_inf_right (opensInter V β) (opensInter_le_face V α i)) p
                 (zβ (α ∘ i.succAbove)) = y.1 α β := by
         intro β
-        let rowFam : Fin U.m → X.Opens := fun i => U.open_ i ⊓ U.inter β
+        let rowFam : Fin m → X.Opens := fun i => V i ⊓ opensInter V β
         let yβ : cechObj sX rowFam p (a + 1) := fun α =>
-          deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p (y.1 α β)
+          deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p (y.1 α β)
         have hyβ : cechDiff sX rowFam p (a + 1) yβ = 0 := by
           funext α
           have h0 := congrFun (congrFun (congrArg Subtype.val hy) α) β
           have h1 := congrArg
-            (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p) h0
-          change _ = deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p 0 at h1
+            (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p) h0
+          change _ = deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p 0 at h1
           rw [map_zero] at h1
           change _ = (0 : deRhamSec sX (opensInter rowFam α) p)
           rw [← h1]
           change ∑ i : Fin (a + 3), (-1 : ℤ) ^ i.1 •
               deRhamSecRes sX (opensInter_le_face rowFam α i) p
                 (deRhamSecRes sX
-                  (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) (α ∘ i.succAbove))) p
+                  (le_of_eq (opensInter_inf_right_fam V (opensInter V β) (α ∘ i.succAbove))) p
                   (y.1 (α ∘ i.succAbove) β)) =
-            deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α)) p
+            deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p
               (∑ i : Fin (a + 3), (-1 : ℤ) ^ i.1 •
-                deRhamSecRes sX (inf_le_inf_right (U.inter β) (opensInter_le_face U.open_ α i)) p
+                deRhamSecRes sX (inf_le_inf_right (opensInter V β) (opensInter_le_face V α i)) p
                   (y.1 (α ∘ i.succAbove) β))
           simp_rw [map_sum, map_zsmul, deRhamSecRes_comp_apply]
         obtain ⟨z', hz'⟩ := (hrowExact b β).exactSucc a yβ hyβ
         refine ⟨fun α =>
-          deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α).symm) p (z' α),
+          deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α).symm) p (z' α),
           fun α => ?_⟩
         have hα := congrArg
-          (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α).symm) p)
+          (deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α).symm) p)
           (congrFun hz' α)
-        have hα' : deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α).symm) p
+        have hα' : deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α).symm) p
             (cechDiff sX rowFam p a z' α) = y.1 α β := by
           simpa [yβ, deRhamSecRes_comp_apply, deRhamSecRes_id] using hα
         rw [← hα']
         change ∑ i : Fin (a + 2), (-1 : ℤ) ^ i.1 •
-            deRhamSecRes sX (inf_le_inf_right (U.inter β) (opensInter_le_face U.open_ α i)) p
+            deRhamSecRes sX (inf_le_inf_right (opensInter V β) (opensInter_le_face V α i)) p
               (deRhamSecRes sX
-                (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) (α ∘ i.succAbove)).symm) p
+                (le_of_eq (opensInter_inf_right_fam V (opensInter V β) (α ∘ i.succAbove)).symm) p
                 (z' (α ∘ i.succAbove))) =
-          deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam U.open_ (U.inter β) α).symm) p
+          deRhamSecRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α).symm) p
             (∑ i : Fin (a + 2), (-1 : ℤ) ^ i.1 •
               deRhamSecRes sX (opensInter_le_face rowFam α i) p (z' (α ∘ i.succAbove)))
         simp_rw [map_sum, map_zsmul, deRhamSecRes_comp_apply]
       choose z hz using hpt
-      let z' : pureDoubleCechObj sX U.open_ U.open_ p a b := fun α β => z β α
-      refine ⟨⟨pureDoubleAltProj sX U p a b z', pureDoubleAltProj_mem sX U p a b z'⟩, Subtype.ext ?_⟩
-      change pureDoubleCechDH sX U.open_ U.open_ p a b (pureDoubleAltProj sX U p a b z') = y.1
+      let z' : pureDoubleCechObj sX V V p a b := fun α β => z β α
+      refine ⟨⟨pureDoubleAltProj sX V p a b z', pureDoubleAltProj_mem sX V p a b z'⟩, Subtype.ext ?_⟩
+      change pureDoubleCechDH sX V V p a b (pureDoubleAltProj sX V p a b z') = y.1
       rw [← pureDoubleAltProj_comm_dH]
-      have hdz : pureDoubleCechDH sX U.open_ U.open_ p a b z' = y.1 := by
+      have hdz : pureDoubleCechDH sX V V p a b z' = y.1 := by
         funext α β; exact hz β α
-      rw [hdz, pureDoubleAltProj_of_mem sX U p (a + 1) b y.2]
+      rw [hdz, pureDoubleAltProj_of_mem sX V p (a + 1) b y.2]
   -- 2-out-of-3 on `inclD ∘ jR' = pureDoubleCechRowMap` and `inclD ∘ jL' = pureDoubleCechColMap ∘ incl`!
-  have hsqR : inclD.comp jR' = pureDoubleCechRowMap sX U.open_ U.open_ p := by
+  have hsqR : inclD.comp jR' = pureDoubleCechRowMap sX V V p := by
     apply KChainMap.ext; intro n; cases n with
     | negSucc _ => exact LinearMap.ext fun _ => rfl
     | ofNat m =>
@@ -2640,13 +2672,21 @@ private theorem cechAltPureIncl_isQuasiIso [X.IsSeparated] (U : FinAffineCover X
         subst hb; rfl
       | succ a' => rfl
   have hsqL : inclD.comp jL' =
-      (pureDoubleCechColMap sX U.open_ U.open_ p).comp (cechAltPureIncl sX U p) :=
-    augToTot_comp_map (altDoubleCech sX U p) (pureDoubleCech sX U.open_ U.open_ p)
+      (pureDoubleCechColMap sX V V p).comp (cechAltPureIncl sX V p) :=
+    augToTot_comp_map (altDoubleCech sX V p) (pureDoubleCech sX V V p)
       (fun a b => { toFun := fun x => x.1, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl })
-      _ _ _ _ _ _ εCol _ _ (pureDoubleCechAugV sX U.open_ U.open_ p) _ _
-      inclD (fun _ _ _ _ _ => rfl) (cechAltPureIncl sX U p) (fun _ _ => rfl)
+      _ _ _ _ _ _ εCol _ _ (pureDoubleCechAugV sX V V p) _ _
+      inclD (fun _ _ _ _ _ => rfl) (cechAltPureIncl sX V p) (fun _ _ => rfl)
   have hinclD : inclD.IsQuasiIso := isQuasiIso_of_comp_eq hsqR hjR' hqisRowFull
   exact isQuasiIso_left_of_comp_eq hsqL.symm hqisColFull (isQuasiIso_comp_map hinclD hjL')
+
+/-- The pure alternating retraction is a quasi-isomorphism on any finite affine open family. -/
+theorem cechAltPureRetract_isQuasiIso [X.IsSeparated] {m : ℕ} (V : Fin m → X.Opens)
+    (hV : ∀ i, IsAffineOpen (V i)) (p : ℕ) :
+    (cechAltPureRetract sX V p).IsQuasiIso :=
+  isQuasiIso_of_comp_eq (cechAltPureRetract_comp_incl sX V p)
+    (cechAltPureIncl_isQuasiIso sX V hV p) (fun n => by
+      rw [KChainMap.mapH_id]; exact Function.bijective_id)
 
 /-- Kernel sub-bicomplex `ker(Alt)` of `cechDeRhamBicomplex sX U`. -/
 private def altKerBicomplex (U : FinAffineCover X) : KBicomplex.{u, u} K where
@@ -2699,28 +2739,28 @@ theorem cechAltIncl_isQuasiIso [X.IsSeparated] (U : FinAffineCover X) :
     (fun p q y hy => by
       have hy' : (cechCohomComplex sX U.open_ p).d (Int.ofNat (q + 1)) y.1 = 0 :=
         congrArg Subtype.val hy
-      have hpure := cechAltPureIncl_isQuasiIso sX U p (Int.ofNat (q + 1))
-      have hret_comp : (cechAltPureRetract sX U p).mapH (Int.ofNat (q + 1)) ∘
-          (cechAltPureIncl sX U p).mapH (Int.ofNat (q + 1)) = id := by
+      have hpure := cechAltPureIncl_isQuasiIso sX U.open_ U.isAffine p (Int.ofNat (q + 1))
+      have hret_comp : (cechAltPureRetract sX U.open_ p).mapH (Int.ofNat (q + 1)) ∘
+          (cechAltPureIncl sX U.open_ p).mapH (Int.ofNat (q + 1)) = id := by
         have := congrArg (fun φ => (φ.mapH (Int.ofNat (q + 1)) : _ → _))
-          (cechAltPureRetract_comp_incl sX U p)
+          (cechAltPureRetract_comp_incl sX U.open_ p)
         simpa [KChainMap.mapH_comp, KChainMap.mapH_id] using this
       have hret_bij : Function.Bijective
-          ((cechAltPureRetract sX U p).mapH (Int.ofNat (q + 1))) :=
+          ((cechAltPureRetract sX U.open_ p).mapH (Int.ofNat (q + 1))) :=
         (Function.Bijective.of_comp_iff _ hpure).mp (hret_comp ▸ Function.bijective_id)
-      have hcls0 : (cechAltPureRetract sX U p).mapH (Int.ofNat (q + 1))
+      have hcls0 : (cechAltPureRetract sX U.open_ p).mapH (Int.ofNat (q + 1))
           (KComplex.mkH (cechCohomComplex sX U.open_ p) (Int.ofNat (q + 1)) y.1 hy') = 0 := by
         change Submodule.Quotient.mk _ = 0
         rw [Submodule.Quotient.mk_eq_zero]
         let yval : (cechCohomComplex sX U.open_ p).obj (Int.ofNat (q + 1)) := y.1
-        have hval : (cechAltPureRetract sX U p).f (Int.ofNat (q + 1)) yval = 0 :=
+        have hval : (cechAltPureRetract sX U.open_ p).f (Int.ofNat (q + 1)) yval = 0 :=
           Subtype.ext (LinearMap.mem_ker.mp y.2)
-        have hzero : (⟨(cechAltPureRetract sX U p).f (Int.ofNat (q + 1)) yval, by
+        have hzero : (⟨(cechAltPureRetract sX U.open_ p).f (Int.ofNat (q + 1)) yval, by
             simp only [KComplex.cycles, LinearMap.mem_ker]
-            rw [(cechAltPureRetract sX U p).comm_apply _ yval, hy', map_zero]⟩ :
-            (cechAltPureComplex sX U p).cycles (Int.ofNat (q + 1))) = 0 := Subtype.ext hval
-        change (⟨(cechAltPureRetract sX U p).f (Int.ofNat (q + 1)) yval, _⟩ :
-            (cechAltPureComplex sX U p).cycles (Int.ofNat (q + 1))) ∈ _
+            rw [(cechAltPureRetract sX U.open_ p).comm_apply _ yval, hy', map_zero]⟩ :
+            (cechAltPureComplex sX U.open_ p).cycles (Int.ofNat (q + 1))) = 0 := Subtype.ext hval
+        change (⟨(cechAltPureRetract sX U.open_ p).f (Int.ofNat (q + 1)) yval, _⟩ :
+            (cechAltPureComplex sX U.open_ p).cycles (Int.ofNat (q + 1))) ∈ _
         rw [hzero]
         exact Submodule.zero_mem _
       have hy_cls0 : KComplex.mkH (cechCohomComplex sX U.open_ p) (Int.ofNat (q + 1)) y.1 hy' = 0 :=
