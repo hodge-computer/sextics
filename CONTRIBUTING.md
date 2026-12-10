@@ -130,6 +130,8 @@ Limits are in `.github/solve-policy.json`: 996 files, a five-and-a-half-hour pro
 
 Solve modules are compiled with the Lean options of the shared package in `formal/lean/lakefile.toml`: no heartbeat limit and no recursion-depth limit. Do not set `maxHeartbeats`, `maxRecDepth`, or any `backward` option in a module; the proof budget bounds elaboration.
 
+See [`formal/LEAN_GUIDELINES.md`](formal/LEAN_GUIDELINES.md) for practical guidelines on reusing and improving the shared library under `formal/lean/HodgeComputer/Constructions/`, organizing modules along natural mathematical boundaries (without artificial memory-driven file chopping, while avoiding tiny stub sprawl), eliminating `.olean` bloat, using `by decide +kernel` on heavy computational reflection checks, and auditing the serial compile + `leanchecker` CI budget.
+
 ### Mathematical explanation
 
 Write `solution.md` so the argument is understandable without reading Lean. Begin with one descriptive `#` title for the construction or argument, then use `##` for sections and `###` for subsections. Describe the main idea, the witness or existence argument, all side conditions, and the correspondence to important Lean definitions and lemmas. For a construction, explain `D`, the six numerators, and the quotient, including nonvanishing, degrees, relative primality, and the cleared identity. Use LaTeX for formulas. Identify where previous human mathematical results enter the proof and credit their authors, along with collaborators and relevant AI assistance.
