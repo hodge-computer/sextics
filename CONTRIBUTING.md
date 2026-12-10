@@ -130,7 +130,7 @@ Limits are in `.github/solve-policy.json`: 996 files, a five-and-a-half-hour pro
 
 Solve modules are compiled with the Lean options of the shared package in `formal/lean/lakefile.toml`: no heartbeat limit and no recursion-depth limit. Do not set `maxHeartbeats`, `maxRecDepth`, or any `backward` option in a module; the proof budget bounds elaboration.
 
-See [`formal/LEAN_GUIDELINES.md`](formal/LEAN_GUIDELINES.md) for practical guidelines on reusing and improving the shared library under `formal/lean/HodgeComputer/Constructions/`, balancing module sizes (targeting ~200–1,000 LOC and avoiding both `< 50 LOC` stub sprawl and `≥ 3,000 LOC` / `> 15 MB` `.olean` RAM monsters), eliminating `.olean` bloat, using `by decide +kernel` on heavy computational reflection checks, and auditing the serial compile + `leanchecker` CI budget.
+See [`formal/LEAN_GUIDELINES.md`](formal/LEAN_GUIDELINES.md) for practical guidelines on reusing and improving the shared library under `formal/lean/HodgeComputer/Constructions/`, organizing modules along natural mathematical boundaries (without artificial memory-driven file chopping, while avoiding tiny stub sprawl), eliminating `.olean` bloat, using `by decide +kernel` on heavy computational reflection checks, and auditing the serial compile + `leanchecker` CI budget.
 
 ### Mathematical explanation
 
