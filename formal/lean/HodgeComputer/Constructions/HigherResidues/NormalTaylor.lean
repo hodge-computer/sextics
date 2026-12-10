@@ -75,6 +75,4 @@ theorem second_jet_formula (E : Fin 4 → Derivation ℤ K K)
   field_simp [hg]
   ring
 
-#print axioms first_jet_formula
-#print axioms second_jet_formula
 end SplitNormalTaylor

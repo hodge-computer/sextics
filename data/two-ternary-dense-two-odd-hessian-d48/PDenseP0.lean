@@ -1,8 +1,5 @@
 import HodgeComputer.Sextic
 import Proposal.PExplicitWitnessComplete
-set_option linter.unusedSimpArgs false
-set_option linter.unnecessarySeqFocus false
-set_option linter.unusedTactic false
 noncomputable section
 namespace HodgeComputer.DenseP0
 open MvPolynomial HodgeTestbed HodgeComputer.Sextic
@@ -70,12 +67,12 @@ theorem retract : fromUni.comp toUni = RingHom.id Poly := by
   apply MvPolynomial.ringHom_ext
   · intro c; simp [toUni,fromUni]
   · intro i; fin_cases i <;> simp only [RingHom.comp_apply,RingHom.id_apply]
-    · change fromUni (toUni (X 0)) = X 0; simp only [toUni_X0,map_add,fromUni_t,fromUni_w0,fromUni_w1,fromUni_w2,fromUni_w3,fromUni_w4] <;> ring
-    · change fromUni (toUni (X 1)) = X 1; simp only [toUni_X1,map_add,fromUni_t,fromUni_w0,fromUni_w1,fromUni_w2,fromUni_w3,fromUni_w4] <;> ring
-    · change fromUni (toUni (X 2)) = X 2; simp only [toUni_X2,map_add,fromUni_t,fromUni_w0,fromUni_w1,fromUni_w2,fromUni_w3,fromUni_w4] <;> ring
-    · change fromUni (toUni (X 3)) = X 3; simp only [toUni_X3,map_add,fromUni_t,fromUni_w0,fromUni_w1,fromUni_w2,fromUni_w3,fromUni_w4] <;> ring
-    · change fromUni (toUni (X 4)) = X 4; simp only [toUni_X4,map_add,fromUni_t,fromUni_w0,fromUni_w1,fromUni_w2,fromUni_w3,fromUni_w4] <;> ring
-    · change fromUni (toUni (X 5)) = X 5; simp only [toUni_X5,map_add,fromUni_t,fromUni_w0,fromUni_w1,fromUni_w2,fromUni_w3,fromUni_w4] <;> ring
+    · change fromUni (toUni (X 0)) = X 0; simp only [toUni_X0, fromUni_t]
+    · change fromUni (toUni (X 1)) = X 1; simp only [toUni_X1, fromUni_w0]
+    · change fromUni (toUni (X 2)) = X 2; simp only [toUni_X2, fromUni_w1]
+    · change fromUni (toUni (X 3)) = X 3; simp only [toUni_X3, fromUni_w2]
+    · change fromUni (toUni (X 4)) = X 4; simp only [toUni_X4, fromUni_w3]
+    · change fromUni (toUni (X 5)) = X 5; simp only [toUni_X5, fromUni_w4]
 
 def specialize : Coeff →+* ℂ := MvPolynomial.eval (fun _ => 1)
 def castUni : Polynomial ℚ →+* Polynomial ℂ := Polynomial.mapRingHom (algebraMap ℚ ℂ)
@@ -125,7 +122,8 @@ Polynomial.C ((MvPolynomial.C (4 : ℂ)) * (MvPolynomial.X 0)^6 +
     (MvPolynomial.C (71 : ℂ)) * (MvPolynomial.X 4)^6) * Polynomial.X^0
 theorem toUni_F : toUni F = fUni := by
   norm_num [F, cm, Frozen.F, Frozen.X0, Frozen.X1, Frozen.X2,
-    Frozen.Y0, Frozen.Y1, Frozen.Y2, fUni, map_ofNat] <;> polynomial
+    Frozen.Y0, Frozen.Y1, Frozen.Y2, fUni, map_ofNat]
+  polynomial
 theorem fUni_degree : fUni.natDegree = 6 := by
   unfold fUni; compute_degree!
 theorem fUni_lc : fUni.leadingCoeff = 14 := by
@@ -164,7 +162,8 @@ theorem fiber_F : (toUni F).map specialize = fFiber := by
   rw [ExplicitWitness.lineMap_F] at h
   change (toUni F).map specialize = _ at h
   rw [h]
-  norm_num [castUni,fFiber,ExplicitWitness.lineF,map_ofNat] <;> polynomial
+  norm_num [castUni,fFiber,ExplicitWitness.lineF,map_ofNat]
+  polynomial
 
 theorem fiber_D : (toUni D).map specialize = dFiber := by
   have h := RingHom.congr_fun commute ExplicitWitness.D
@@ -172,7 +171,8 @@ theorem fiber_D : (toUni D).map specialize = dFiber := by
   rw [ExplicitWitness.lineMap_D] at h
   change (toUni D).map specialize = _ at h
   rw [h]
-  norm_num [castUni,dFiber,ExplicitWitness.lineD,map_ofNat] <;> polynomial
+  norm_num [castUni,dFiber,ExplicitWitness.lineD,map_ofNat]
+  polynomial
 
 theorem fiber_coprime : IsCoprime fFiber dFiber := by
   refine ⟨bezoutF, bezoutD, ?_⟩

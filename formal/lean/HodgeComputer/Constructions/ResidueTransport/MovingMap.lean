@@ -92,7 +92,3 @@ theorem moving_weierstrass_source
     η * hdiff + (g*(E a*ξ+E b)) * differential
 
 end CycleMovingMap
-
-#print axioms CycleMovingMap.moving_weierstrass_jet
-#print axioms CycleMovingMap.residue_source_from_jet
-#print axioms CycleMovingMap.moving_weierstrass_source

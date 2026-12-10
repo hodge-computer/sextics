@@ -184,12 +184,3 @@ lemma differential_jet_from_cleared (g η Dξ ξdotDerivative ηdot gdot : K)
 
 end Jets
 end ResidueFirstJets
-
-#print axioms ResidueFirstJets.ring_chain
-#print axioms ResidueFirstJets.invariant_from_cleared
-#print axioms ResidueFirstJets.curve_from_syzygy
-#print axioms ResidueFirstJets.curve_from_syzygy27
-#print axioms ResidueFirstJets.squareZeroEval
-#print axioms ResidueFirstJets.curve_first_variation
-#print axioms ResidueFirstJets.differential_first_variation
-#print axioms ResidueFirstJets.differential_jet_from_cleared

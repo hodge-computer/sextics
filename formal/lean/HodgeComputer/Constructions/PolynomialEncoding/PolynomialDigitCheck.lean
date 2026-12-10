@@ -65,4 +65,3 @@ theorem eval_injective_bounded (b : ℕ) (hb : 0<b) (p q : Polynomial ℕ)
       _=q := divX_mul_X_add q
 
 end PolynomialEncoding.PolynomialDigits
-#print axioms PolynomialEncoding.PolynomialDigits.eval_injective_bounded

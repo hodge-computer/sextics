@@ -42,5 +42,4 @@ theorem equation_irreducible (p : P2) (hp : zeroEvaluation p=1) :
   exact irreducible_power_add_constant (X^3-3*X^2+3*X : ℂ[X])
     (by simp) (by norm_num) 3 (by decide)
 
-#print axioms equation_irreducible
 end EllipticCompanion

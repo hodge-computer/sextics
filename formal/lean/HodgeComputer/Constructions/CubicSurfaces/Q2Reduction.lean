@@ -184,6 +184,3 @@ theorem denominator_ne_zero [IsDomain R] [CharZero R]
   exact mul_ne_zero (by simp) hD
 
 end HodgeComputer.CubicSurfaces.Q2Reduction
-
-#print axioms HodgeComputer.CubicSurfaces.Q2Reduction.q2_equations
-#print axioms HodgeComputer.CubicSurfaces.Q2Reduction.numerators_homogeneous

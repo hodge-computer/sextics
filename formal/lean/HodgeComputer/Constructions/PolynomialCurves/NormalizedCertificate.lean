@@ -115,5 +115,3 @@ theorem normalized_data_from_polynomial_family
     exact hdiv
 
 end ReflectionCoupledFano
-
-#print axioms ReflectionCoupledFano.normalized_data_from_polynomial_family

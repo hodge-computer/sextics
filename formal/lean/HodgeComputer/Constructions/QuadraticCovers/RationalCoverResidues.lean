@@ -456,5 +456,3 @@ theorem infinityCoefficient_mapRatFunc {K L : Type*} [Field K] [Field L] (f : K 
   simp only [map_mul, map_inv₀, map_pow, mapRatFunc_X]
 
 end QuadraticCovers
-#print axioms QuadraticCovers.residue_mapRatFunc
-#print axioms QuadraticCovers.HasValGe.interp4_scaled

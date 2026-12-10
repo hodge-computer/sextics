@@ -85,5 +85,4 @@ theorem ringMap_injective (p : P2) (hp : Irreducible (equation p))
     (coefficientMap φ u) (coefficientMap_injective φ hφ u hu0)
     (algebraMap K (E K) u*b (K:=K)) (equation_root p φ u hu)
 
-#print axioms ringMap_injective
 end EllipticCompanion

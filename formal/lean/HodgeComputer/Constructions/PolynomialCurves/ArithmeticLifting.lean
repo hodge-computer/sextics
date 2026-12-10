@@ -102,6 +102,3 @@ theorem anchored_polynomial_family_injective
 end AnchoredDominance
 
 end ReflectionCoupledFano
-
-#print axioms ReflectionCoupledFano.square_system_generic_lift
-#print axioms ReflectionCoupledFano.anchored_polynomial_family_injective

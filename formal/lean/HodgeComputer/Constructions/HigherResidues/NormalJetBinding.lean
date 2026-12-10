@@ -152,7 +152,4 @@ theorem rational_source_jets (π : P →+* K) (F A : P)
       (quotientHessian_symm _ _ _ _ _ _ (hessian_symm π A) (hessian_symm π (integerPartial 0 F)))
       (hessian_symm π F) hEA hEa (fun i j => hE i (integerPartial j F))
 
-#print axioms polynomial_source_jets
-#print axioms quotient_tangent_second
-#print axioms rational_source_jets
 end SplitNormalJetBinding

@@ -146,5 +146,3 @@ theorem openSquare_exists_fieldFactor [Nontrivial T]
     openGeneric_jacobian eqs i I, openGeneric_coordinate_unit eqs i I⟩
 
 end ReflectionCoupledFano
-
-#print axioms ReflectionCoupledFano.openSquare_exists_fieldFactor

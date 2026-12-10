@@ -28,8 +28,6 @@ theorem even_raw_eq (r z : K)
   rw [hz, sub_self, zero_mul] at hc
   linear_combination hc
 
-#check even_raw_eq
-
 private def evenMinor3 (r z : K) : Matrix (Fin 3) (Fin 3) K :=
   !![r*z - z, 2*r^2*z - 2*z, 2*r^2 - 1;
      r^3 + 3*r^2 - 2*r, 2*r^3 + 2*r^2 - r - 1, 2*r^2*z - 2*z;
@@ -546,8 +544,6 @@ theorem even_core_det (r z : K) :
   unfold evenRaw
   ring
 
-#check even_core_det
-
 def oddFactor (r : K) : K :=
   8*r^11 - 48*r^10 + 112*r^9 - 16*r^8 - 224*r^7 + 352*r^6 - 275*r^5 + 101*r^4 + 11*r^3 - 24*r^2 + 8*r - 1
 
@@ -563,8 +559,6 @@ theorem odd_raw_eq (r z : K)
     ring
   rw [hz, sub_self, zero_mul] at hc
   linear_combination hc
-
-#check odd_raw_eq
 
 private def oddMinor3 (r z : K) : Matrix (Fin 3) (Fin 3) K :=
   !![-2*r^3 + 3*r^2 - r, 2*r^2*z - 2*z, 2*r^2 - 1;
@@ -1051,8 +1045,6 @@ theorem odd_core_det (r z : K) :
   rw [oddCore_det]
   unfold oddRaw
   ring
-
-#check odd_core_det
 
 theorem even_core_nonsingular (r z : K)
     (hr : r ≠ 0) (hr1 : r-1 ≠ 0) (hz0 : z ≠ 0)

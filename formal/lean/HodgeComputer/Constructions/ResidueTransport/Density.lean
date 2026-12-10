@@ -48,4 +48,3 @@ theorem piola_pullback
   ring
 
 end CycleResidueTransport
-#print axioms CycleResidueTransport.piola_pullback

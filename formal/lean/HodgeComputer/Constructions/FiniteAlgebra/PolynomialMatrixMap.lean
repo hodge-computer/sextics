@@ -174,8 +174,3 @@ theorem polynomialMatrixMap_homogeneous [Algebra K E]
   simpa only [Finsupp.degree_apply] using (hp.degree_eq_sum_deg_support hs).symm
 
 end QuadricContact
-#print axioms QuadricContact.polynomialMatrixMap_deriv
-
-#print axioms QuadricContact.polynomialMatrixMap_source
-
-#print axioms QuadricContact.polynomialMatrixMap_homogeneous

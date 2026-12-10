@@ -249,6 +249,4 @@ theorem residue_solution_from_polynomial_curve_two
     (tangentInverse N g) (g 0) M.det r p Z φ t tIndex hconst ht hg0 hdet
     (normal_matrix_determinant M g hgM) htMN htNM chain mixed hpoly hjet
 
-#print axioms residue_solution_from_polynomial_curve_two
-
 end SplitHigherResidue

@@ -88,4 +88,3 @@ theorem injective_of_coordinate_derivations
     simp [hx]
 
 end ResidueCoordinateIndependence
-#print axioms ResidueCoordinateIndependence.injective_of_coordinate_derivations

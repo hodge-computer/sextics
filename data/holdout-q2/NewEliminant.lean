@@ -7,8 +7,6 @@ noncomputable section
 namespace HoldoutQ2.NewEliminant
 open Polynomial NewLineChart
 variable {K : Type*} [CommRing K]
-set_option linter.unusedVariables false
-set_option linter.unusedSimpArgs false
 
 def coefficient0 (a b c d : K) : K := (((((5832)*((a)^2))*((b)^9) + ((729)*((b)^8))*((c)^3)) - (((54)*((b)^4))*((c)^3))*((d)^6)) + ((c)^3)*((d)^12))
 def coefficient1 (a b c d : K) : K := (1)*(((((((-(729)))*(a))*((b)^8))*((c)^2) + ((((1134)*(a))*((b)^4))*((c)^2))*((d)^6)) - (((9)*(a))*((c)^2))*((d)^12)))
@@ -26,18 +24,18 @@ def coefficient12 (a b c d : K) : K := ((1)^12)*(((((((367416)*((a)^6))*((b)^5) 
 def coefficient13 (a b c d : K) : K := ((1)^13)*((((((((-(2806650)))*((a)^5))*((b)^4))*((c)^2) + (((78894)*((a)^5))*((c)^2))*((d)^6)) - (((1551312)*((a)^3))*((b)^3))*((c)^5)) - (((142884)*(a))*((b)^2))*((c)^8)))
 def coefficient14 (a b c d : K) : K := ((1)^14)*((((((((1377810)*((a)^6))*((b)^4))*(c) - (((36450)*((a)^6))*(c))*((d)^6)) + (((2449440)*((a)^4))*((b)^3))*((c)^4)) + (((454896)*((a)^2))*((b)^2))*((c)^7)) + ((5832)*(b))*((c)^10)))
 def coefficient15 (a b c d : K) : K := ((1)^15)*((((((((-(275562)))*((a)^7))*((b)^4) + ((7290)*((a)^7))*((d)^6)) - (((2694384)*((a)^5))*((b)^3))*((c)^3)) - (((898128)*((a)^3))*((b)^2))*((c)^6)) - (((46656)*(a))*(b))*((c)^9)))
-def coefficient16 (a b c d : K) : K := ((1)^16)*(((((((1877904)*((a)^6))*((b)^3))*((c)^2) + (((1265544)*((a)^4))*((b)^2))*((c)^5)) + (((163296)*((a)^2))*(b))*((c)^8)) + (729)*((c)^11)))
-def coefficient17 (a b c d : K) : K := ((1)^17)*((((((((-(734832)))*((a)^7))*((b)^3))*(c) - (((1347192)*((a)^5))*((b)^2))*((c)^4)) - (((326592)*((a)^3))*(b))*((c)^7)) - ((6561)*(a))*((c)^10)))
-def coefficient18 (a b c d : K) : K := ((1)^18)*((((((122472)*((a)^8))*((b)^3) + (((1061424)*((a)^6))*((b)^2))*((c)^3)) + (((408240)*((a)^4))*(b))*((c)^6)) + ((25515)*((a)^2))*((c)^9)))
-def coefficient19 (a b c d : K) : K := ((1)^19)*(((((((-(571536)))*((a)^7))*((b)^2))*((c)^2) - (((326592)*((a)^5))*(b))*((c)^5)) - ((54675)*((a)^3))*((c)^8)))
-def coefficient20 (a b c d : K) : K := ((1)^20)*((((((183708)*((a)^8))*((b)^2))*(c) + (((163296)*((a)^6))*(b))*((c)^4)) + ((65610)*((a)^4))*((c)^7)))
-def coefficient21 (a b c d : K) : K := ((1)^21)*((((((-(26244)))*((a)^9))*((b)^2) - (((46656)*((a)^7))*(b))*((c)^3)) - ((30618)*((a)^5))*((c)^6)))
-def coefficient22 (a b c d : K) : K := ((1)^22)*(((((5832)*((a)^8))*(b))*((c)^2) - ((30618)*((a)^6))*((c)^5)))
-def coefficient23 (a b c d : K) : K := (((65610)*((a)^7))*((c)^4))*((1)^23)
-def coefficient24 (a b c d : K) : K := (-((((54675)*((a)^8))*((c)^3))*((1)^24)))
-def coefficient25 (a b c d : K) : K := (((25515)*((a)^9))*((c)^2))*((1)^25)
-def coefficient26 (a b c d : K) : K := (-((((6561)*((a)^10))*(c))*((1)^26)))
-def coefficient27 (a b c d : K) : K := ((729)*((a)^11))*((1)^27)
+def coefficient16 (a b c _d : K) : K := ((1)^16)*(((((((1877904)*((a)^6))*((b)^3))*((c)^2) + (((1265544)*((a)^4))*((b)^2))*((c)^5)) + (((163296)*((a)^2))*(b))*((c)^8)) + (729)*((c)^11)))
+def coefficient17 (a b c _d : K) : K := ((1)^17)*((((((((-(734832)))*((a)^7))*((b)^3))*(c) - (((1347192)*((a)^5))*((b)^2))*((c)^4)) - (((326592)*((a)^3))*(b))*((c)^7)) - ((6561)*(a))*((c)^10)))
+def coefficient18 (a b c _d : K) : K := ((1)^18)*((((((122472)*((a)^8))*((b)^3) + (((1061424)*((a)^6))*((b)^2))*((c)^3)) + (((408240)*((a)^4))*(b))*((c)^6)) + ((25515)*((a)^2))*((c)^9)))
+def coefficient19 (a b c _d : K) : K := ((1)^19)*(((((((-(571536)))*((a)^7))*((b)^2))*((c)^2) - (((326592)*((a)^5))*(b))*((c)^5)) - ((54675)*((a)^3))*((c)^8)))
+def coefficient20 (a b c _d : K) : K := ((1)^20)*((((((183708)*((a)^8))*((b)^2))*(c) + (((163296)*((a)^6))*(b))*((c)^4)) + ((65610)*((a)^4))*((c)^7)))
+def coefficient21 (a b c _d : K) : K := ((1)^21)*((((((-(26244)))*((a)^9))*((b)^2) - (((46656)*((a)^7))*(b))*((c)^3)) - ((30618)*((a)^5))*((c)^6)))
+def coefficient22 (a b c _d : K) : K := ((1)^22)*(((((5832)*((a)^8))*(b))*((c)^2) - ((30618)*((a)^6))*((c)^5)))
+def coefficient23 (a _b c _d : K) : K := (((65610)*((a)^7))*((c)^4))*((1)^23)
+def coefficient24 (a _b c _d : K) : K := (-((((54675)*((a)^8))*((c)^3))*((1)^24)))
+def coefficient25 (a _b c _d : K) : K := (((25515)*((a)^9))*((c)^2))*((1)^25)
+def coefficient26 (a _b c _d : K) : K := (-((((6561)*((a)^10))*(c))*((1)^26)))
+def coefficient27 (a _b _c _d : K) : K := ((729)*((a)^11))*((1)^27)
 
 def eliminant (r a b c d : K) : K := coefficient0 a b c d+r*(coefficient1 a b c d+r*(coefficient2 a b c d+r*(coefficient3 a b c d+r*(coefficient4 a b c d+r*(coefficient5 a b c d+r*(coefficient6 a b c d+r*(coefficient7 a b c d+r*(coefficient8 a b c d+r*(coefficient9 a b c d+r*(coefficient10 a b c d+r*(coefficient11 a b c d+r*(coefficient12 a b c d+r*(coefficient13 a b c d+r*(coefficient14 a b c d+r*(coefficient15 a b c d+r*(coefficient16 a b c d+r*(coefficient17 a b c d+r*(coefficient18 a b c d+r*(coefficient19 a b c d+r*(coefficient20 a b c d+r*(coefficient21 a b c d+r*(coefficient22 a b c d+r*(coefficient23 a b c d+r*(coefficient24 a b c d+r*(coefficient25 a b c d+r*(coefficient26 a b c d+r*(coefficient27 a b c d)))))))))))))))))))))))))))
 
@@ -74,111 +72,111 @@ theorem monicPolynomial_natDegree [Nontrivial K] (a b c d : K) :
 
 theorem coefficient0_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient0 a b c d) = coefficient0 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient0, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient0, map_ofNat]
 
 theorem coefficient1_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient1 a b c d) = coefficient1 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient1, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient1, map_ofNat]
 
 theorem coefficient2_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient2 a b c d) = coefficient2 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient2, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient2, map_ofNat]
 
 theorem coefficient3_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient3 a b c d) = coefficient3 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient3, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient3, map_ofNat]
 
 theorem coefficient4_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient4 a b c d) = coefficient4 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient4, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient4, map_ofNat]
 
 theorem coefficient5_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient5 a b c d) = coefficient5 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient5, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient5, map_ofNat]
 
 theorem coefficient6_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient6 a b c d) = coefficient6 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient6, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient6, map_ofNat]
 
 theorem coefficient7_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient7 a b c d) = coefficient7 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient7, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient7, map_ofNat]
 
 theorem coefficient8_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient8 a b c d) = coefficient8 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient8, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient8, map_ofNat]
 
 theorem coefficient9_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient9 a b c d) = coefficient9 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient9, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient9, map_ofNat]
 
 theorem coefficient10_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient10 a b c d) = coefficient10 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient10, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient10, map_ofNat]
 
 theorem coefficient11_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient11 a b c d) = coefficient11 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient11, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient11, map_ofNat]
 
 theorem coefficient12_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient12 a b c d) = coefficient12 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient12, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient12, map_ofNat]
 
 theorem coefficient13_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient13 a b c d) = coefficient13 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient13, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient13, map_ofNat]
 
 theorem coefficient14_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient14 a b c d) = coefficient14 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient14, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient14, map_ofNat]
 
 theorem coefficient15_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient15 a b c d) = coefficient15 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient15, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient15, map_ofNat]
 
 theorem coefficient16_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient16 a b c d) = coefficient16 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient16, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient16, map_ofNat]
 
 theorem coefficient17_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient17 a b c d) = coefficient17 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient17, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient17, map_ofNat]
 
 theorem coefficient18_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient18 a b c d) = coefficient18 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient18, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient18, map_ofNat]
 
 theorem coefficient19_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient19 a b c d) = coefficient19 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient19, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient19, map_ofNat]
 
 theorem coefficient20_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient20 a b c d) = coefficient20 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient20, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient20, map_ofNat]
 
 theorem coefficient21_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient21 a b c d) = coefficient21 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient21, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient21, map_ofNat]
 
 theorem coefficient22_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient22 a b c d) = coefficient22 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient22, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient22, map_ofNat]
 
 theorem coefficient23_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient23 a b c d) = coefficient23 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient23, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient23, map_ofNat]
 
 theorem coefficient24_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient24 a b c d) = coefficient24 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient24, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient24, map_ofNat]
 
 theorem coefficient25_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient25 a b c d) = coefficient25 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient25, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient25, map_ofNat]
 
 theorem coefficient26_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K) :
     f (coefficient26 a b c d) = coefficient26 (f a) (f b) (f c) (f d) := by
-  simp only [coefficient26, map_add, map_mul, map_sub, map_neg, map_pow, map_ofNat, map_one]
+  simp [coefficient26, map_ofNat]
 
 theorem coefficient_map {L : Type*} [CommRing L] (f : K →+* L) (a b c d : K)
     (i : Fin 27) : f (coefficient a b c d i) =
@@ -193,13 +191,13 @@ theorem leading_mul_monicPolynomial (a b c d : K) (h : IsUnit (729*a^11)) :
   rw [mul_add, Finset.mul_sum]
   apply congrArg (fun t : K[X] => C (729*a^11)*X^27 + t)
   apply Finset.sum_congr rfl
-  intro i hi
+  intro i _
   rw [← mul_assoc, ← map_mul, ← mul_assoc, Ring.mul_inverse_cancel _ h, one_mul]
 
 theorem rawPolynomial_eval₂ {A : Type*} [CommRing A] (f : K →+* A) (r : A) (a b c d : K) :
     (rawPolynomial a b c d).eval₂ f r = eliminant r (f a) (f b) (f c) (f d) := by
   simp only [rawPolynomial, eval₂_add, eval₂_mul, eval₂_pow, eval₂_C, eval₂_X,
-    eval₂_finsetSum, eval₂_ofNat, map_mul, map_pow, map_ofNat, map_one]
+    eval₂_finsetSum, eval₂_ofNat, map_mul, map_pow, map_ofNat]
   simp only [coefficient_map]
   simp only [Fin.sum_univ_succ, Fin.val_zero, Fin.val_succ, coefficient, List.getD_cons_zero, List.getD_cons_succ, Fin.sum_univ_zero, add_zero]
   unfold eliminant coefficient27

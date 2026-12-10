@@ -86,4 +86,3 @@ lemma cons_denote_eq (v : ℕ → K) (x y : K) (a b : Expr) (i j : ℕ) (p q : B
   simp only [denote,hab,hpq]
 
 end PolynomialEncoding.BivariateExpressions
-#print axioms PolynomialEncoding.BivariateExpressions.multiply_denote
