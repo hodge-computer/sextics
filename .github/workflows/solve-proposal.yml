@@ -23,7 +23,7 @@ jobs:
   verify:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
     name: Protected proposal verification
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-16core-64gb
     # GitHub ends a hosted job at six hours. The proof budget in solve-policy.json is 330 minutes.
     timeout-minutes: 355
     steps:
