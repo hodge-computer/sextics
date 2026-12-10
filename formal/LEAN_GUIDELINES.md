@@ -14,7 +14,7 @@ Before writing local helper modules under `data/<instance-id>/`:
    - Extract domain-independent theorems (pure algebra, derivations, combinatorics, scheme cohomology) into `formal/lean/HodgeComputer/Constructions/` with clear docstrings and zero instance-specific jargon.
    - Companion additions or edits under `formal/lean/HodgeComputer/Constructions/`, `formal/TECHNIQUES.md`, `formal/README.md`, and `docs/` are permitted directly inside a solve PR (no deletions, zero warnings) or in a separate maintenance PR.
 
-> **From practice:** During a large scheme-level formalization, encountering a `private` alternating-to-ordered Čech comparison lemma inside `formal/lean/HodgeComputer/Constructions/CechDeRham/` forced a downstream module to reproduce roughly 1,000 lines of local machinery (`1,551 LOC`, `8.1 MB` `.olean`, `115 s` compile) just to bridge two already-proved theorems. Exposing a thin public wrapper in `/formal` avoids that duplication for every subsequent instance.
+> **From practice:** During a large scheme-level formalization, encountering a `private` alternating-to-ordered Čech comparison lemma inside `formal/lean/HodgeComputer/Constructions/CechDeRham/` forced a downstream module to reproduce roughly 1,000 lines of local machinery (`1,551 LOC`, `8.1 MB` `.olean`, `115 s` compile) just to bridge two already-proved theorems. Removing `private` so the lemma is public directly in `/formal` avoids that duplication for every subsequent instance.
 
 ## 2. Mathematical Module Organization
 
@@ -41,7 +41,7 @@ Track `[compile_s | olean_MB | replay_s]` per module during development and post
 - **Unfolded data terms and typeclass diamonds leaking into kernel defeq:** Keep large reflection tables, polynomial coefficient lists, and intermediate helpers `private` or cleanly encapsulated behind opaque theorems. Use `attribute [local irreducible]` on heavy concrete definitions (`H_dR`, `H_dR_support`, concrete coefficient fields, pullback maps) and prove abstract homological/linear-algebra lemmas before specializing—preventing the kernel from unfolding concrete `FractionRing` / `CommRing` instances during `rfl` or `congrArg`.
 - **Heavy `def` vs `theorem` misuse:** Never declare a proof as a `def` when `theorem` suffices; `def` bodies are unfolded by the elaborator and kernel across importers, whereas `theorem` proofs are opaque to downstream typechecking.
 - **Slow `congr` and redundant warnings:** Strip Lean deprecation warnings, unused `simp` arguments, dead imports, and slow generic `congr` calls (prefer explicit `congrArg`).
-- **Duplicate local reproductions of shared machinery:** If a module grows large because it reproduces private lemmas from `HodgeComputer.Constructions.*`, expose a thin public wrapper in `/formal` and delete the local duplication.
+- **Duplicate local reproductions of shared machinery:** If a module grows large because it reproduces `private` lemmas from `HodgeComputer.Constructions.*`, remove `private` directly in `/formal` and delete the local duplication (no thin public wrappers).
 
 > **From practice:**
 > - Isolating a concrete `FractionRing` `CommRing` diamond behind `attribute [local irreducible]` and an abstract helper cut a closing bridge module's type-checking time from **`84.0 s → 4.75 s` (17.7× faster)**.

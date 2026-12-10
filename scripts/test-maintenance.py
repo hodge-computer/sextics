@@ -23,6 +23,7 @@ def load(name, path):
 library = load("check_library", ROOT / "scripts/check-library.py")
 classifier = load("classify", ROOT / "scripts/proposals/classify.py")
 checker = load("proposal_check", ROOT / "scripts/proposals/check.py")
+sandbox = load("proposal_sandbox", ROOT / "scripts/proposals/sandbox.py")
 
 
 class MaintenanceChecks(unittest.TestCase):
@@ -80,7 +81,27 @@ class MaintenanceChecks(unittest.TestCase):
         jobs = library.verification_jobs({"modules": ["HodgeComputer.Verify"], "instances": instances})
         self.assertEqual(len(jobs), 67)
         self.assertEqual([job["instance"] for job in jobs if job["phase"] == "applications"], instances)
+        self.assertTrue(all(job["runner"] == "ubuntu-24.04" for job in jobs))
         self.assertEqual(library.verification_jobs({"modules": [], "instances": []}), [])
+
+    def test_large_runner_routing_and_host_clamping(self):
+        policy = {
+            "memoryMb": 57344,
+            "maxCpus": 8,
+            "largeRunner": "ubuntu-24.04-16core-64gb",
+            "largeRunnerInstances": ["heavy"],
+        }
+        jobs = library.verification_jobs(
+            {"modules": ["HodgeComputer.Verify"], "instances": ["light", "heavy"]},
+            policy,
+        )
+        runners = {(j["phase"], j["instance"]): j["runner"] for j in jobs}
+        self.assertEqual(runners[("shared", "")], "ubuntu-24.04")
+        self.assertEqual(runners[("applications", "light")], "ubuntu-24.04")
+        self.assertEqual(runners[("applications", "heavy")], "ubuntu-24.04-16core-64gb")
+        self.assertEqual(sandbox._effective_limits(policy, host_memory_mb=65536, host_cpus=16), (57344, 8))
+        self.assertEqual(sandbox._effective_limits(policy, host_memory_mb=16000, host_cpus=4), (14464, 2))
+        self.assertEqual(sandbox._effective_limits(policy, host_memory_mb=32768, host_cpus=4), (31232, 4))
 
     def test_import_only_umbrellas_do_not_replay_entire_subtrees(self):
         self.write("formal/lean/HodgeComputer/Verify.lean", "def example : Nat := 0\n")

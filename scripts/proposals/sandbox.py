@@ -33,6 +33,37 @@ def _has_declarations(raw):
     return bool(decls.strip())
 
 
+def _host_memory_mb():
+    """Return total host RAM in MiB, or None if unavailable."""
+    try:
+        if platform.system() == 'Linux':
+            for line in Path('/proc/meminfo').read_text().splitlines():
+                if line.startswith('MemTotal:'):
+                    return int(line.split()[1]) // 1024
+        elif platform.system() == 'Darwin':
+            out = subprocess.check_output(['sysctl', '-n', 'hw.memsize'], timeout=5)
+            return int(out.decode().strip()) // (1024 * 1024)
+    except Exception:
+        return None
+    return None
+
+
+def _effective_limits(policy, *, host_memory_mb=None, host_cpus=None):
+    """Clamp policy memory and CPU limits to the host runner's available resources."""
+    mem_mb = int(policy['memoryMb'])
+    if host_memory_mb is None:
+        host_memory_mb = _host_memory_mb()
+    if host_memory_mb is not None:
+        mem_mb = min(mem_mb, max(4096, host_memory_mb - 1536))
+    if host_cpus is None:
+        host_cpus = os.cpu_count() or 2
+    max_cpus = int(policy.get('maxCpus', 2))
+    # Keep <= 20 GiB hosts (such as free 16 GB CI runners) at <= 2 workers so intra-file
+    # parallelism does not exhaust memory; allow up to maxCpus on larger runners.
+    cpus = min(2, host_cpus) if mem_mb <= 20480 else min(max_cpus, host_cpus)
+    return mem_mb, max(1, cpus)
+
+
 def verify(root, files, instance, metadata, order, imports, policy, output, *,
            prepared=False, library_order=(), library_files=None):
     lean_root = root/'formal/lean'
@@ -61,6 +92,7 @@ def verify(root, files, instance, metadata, order, imports, policy, output, *,
         require(os.getuid() != 0, 'Run the verifier as a non-root user')
         command(['docker','pull','ubuntu:24.04'],timeout=180)
     deadline = time.monotonic()+policy['timeoutSeconds']
+    effective_mem_mb, effective_cpus = _effective_limits(policy)
     with tempfile.TemporaryDirectory(prefix='hodge-proof-') as temp:
         tmp = Path(temp).resolve(); tmp.chmod(0o755)
         sources = tmp/'source'; artifacts = tmp/'artifacts'; protected = tmp/'protected'; checked = tmp/'checked'
@@ -143,8 +175,8 @@ def verify(root, files, instance, metadata, order, imports, policy, output, *,
             else:
                 container_name = 'hodge-proof-'+uuid.uuid4().hex
                 command_line = ['docker','run','--rm','--name',container_name,'--network','none','--read-only','--cap-drop','ALL',
-                    '--security-opt','no-new-privileges','--pids-limit','128','--memory',f'{policy["memoryMb"]}m',
-                    '--cpus','2','--user',f'{os.getuid()}:{os.getgid()}',
+                    '--security-opt','no-new-privileges','--pids-limit','256','--memory',f'{effective_mem_mb}m',
+                    '--cpus',str(effective_cpus),'--user',f'{os.getuid()}:{os.getgid()}',
                     '--tmpfs','/tmp:rw,noexec,nosuid,size=64m']
                 for p in mounted_dirs:
                     mode = 'rw' if p == writable else 'ro'
@@ -174,14 +206,14 @@ def verify(root, files, instance, metadata, order, imports, policy, output, *,
                         'Unexpected compiler artifact')
         protected_names = ['HodgeTarget.lean'] + (['HodgeWitness.lean'] if has_witness else [])
         for file in protected_names:
-            run([str(lean),'-j','2','-M',str(policy['memoryMb']),*options,
+            run([str(lean),'-j',str(effective_cpus),'-M',str(effective_mem_mb),*options,
                  '-o',str(protected/file.replace('.lean','.olean')),
                  file], 'compile-'+file.removesuffix('.lean'),protected)
         check_outputs(protected, protected_names)
         if library_order:
             for mod in library_order:
                 rel = Path(*mod.split('.')).with_suffix('.lean').as_posix()
-                run([str(lean),'-j','2','-M',str(policy['memoryMb']),*options,
+                run([str(lean),'-j',str(effective_cpus),'-M',str(effective_mem_mb),*options,
                      '-o',str(lib_art/rel.replace('.lean','.olean')),
                      rel], 'compile-lib-'+mod, lib_art, workdir=lib_src)
                 check_outputs(lib_art, [rel])
@@ -193,11 +225,11 @@ def verify(root, files, instance, metadata, order, imports, policy, output, *,
                         shutil.move(str(produced), str(dst))
         for file in order:
             relative = 'Proposal/'+file
-            run([str(lean),'-j','2','-M',str(policy['memoryMb']),*options,
+            run([str(lean),'-j',str(effective_cpus),'-M',str(effective_mem_mb),*options,
                  '-o',str(artifacts/relative.replace('.lean','.olean')),
                  relative], 'compile-'+file.removesuffix('.lean'),artifacts)
         check_outputs(artifacts, ['Proposal/'+f for f in order])
-        run([str(lean),'-j','2','-M',str(policy['memoryMb']),*options,
+        run([str(lean),'-j',str(effective_cpus),'-M',str(effective_mem_mb),*options,
              '-o',str(checked/'HodgeChecked.olean'),
              'HodgeChecked.lean'], 'compile-HodgeChecked',checked)
         check_outputs(checked, ['HodgeChecked.lean'])
