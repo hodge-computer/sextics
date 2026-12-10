@@ -26,6 +26,28 @@ Import the individual modules; declarations lie in the namespace `HodgeComputer.
 | `KunnethInduction` | Two-variable Mayer–Vietoris induction on finite affine cover sizes proving `kunnethChainMap_isQuasiIso` for arbitrary separated `K`-schemes over a field `K`. |
 | `Kunneth` | Canonical cover-independent scheme Künneth isomorphism `H_dR_kunnethEquiv` and its naturality under pullbacks. |
 | `KunnethPushforward` | Associativity of `H_dR_cup`, Künneth compatibility with cup products and single-summand projections, eigenspace decomposition, and dual-functional extraction (`exists_ker_ne_zero_of_tensor_vanish`). |
+| [`CechHodge.lean`](CechHodge.lean) | Fixed-form-degree Čech cohomology `H_cech`, cocycles closed for both differentials, refinement maps, and two-step lifts to total de Rham cohomology. |
+| [`CartierPolynomial.lean`](CartierPolynomial.lean) | Relative Frobenius twists, intrinsic inverse Cartier, and an explicit all-degree polynomial Cartier homotopy and cohomology equivalence; no perfectness assumption on the coefficient ring. |
+| [`CartierEtale.lean`](CartierEtale.lean) | Frobenius squares for localizations and standard étale presentations, transport of the polynomial contraction, natural étale Cartier operators, and coordinate residue formulas. |
+| [`CechCartier.lean`](CechCartier.lean) | Étale Čech Cartier lifts on closed forms, refinement compatibility, and the primitive-independent induced action on Čech \(H^1\). |
+| [`FiniteTraceResidue.lean`](FiniteTraceResidue.lean) | Finite separable differential trace in arbitrary characteristic, compatibility with exterior differentiation and towers, Laurent residues, and polynomial-chart zero/infinity residue identities. |
+| [`CurveTrace.lean`](CurveTrace.lean) | `TwoOpenResidue.ofFiniteDiffTrace`, two-open splitting, and a descended `curveTrace` on coherent Čech cohomology, with chart regularity and differential compatibility stated explicitly. |
+| [`CartierTrace.lean`](CartierTrace.lean) | Cartier–Trace compatibility \((\mathrm{CT})\), relative Frobenius base change, Laurent residue compatibility, and semilinear non-exactness criteria for invertible Cartier matrices. |
+| [`ProjectiveResidue.lean`](ProjectiveResidue.lean) | `ProjectiveRegularPair`, projective two-open fraction classes, Artinian trace, and denominator step-down criteria transporting nonvanishing. |
+| [`RegularImmersionClass.lean`](RegularImmersionClass.lean) | Local codimension-\(c\) logarithmic fundamental classes in supported degree \(2c\), invariance under \(\mathrm{GL}_c\) changes of generators, excision, and global fundamental classes glued from transition matrices and purity. |
+| [`ResidueTraceBinding.lean`](ResidueTraceBinding.lean) | Supported cup products, iterated logarithmic residues, Künneth pushforward trace–residue binding \((\mathrm{BT})\), and supported eigenvector extraction retaining a nonzero trace pairing. |
+
+## Cartier–Trace, Gysin classes, and trace–residue binding
+
+These ten additional shared modules accompany the [quadric-contact-residual construction](../../../../../data/quadric-contact-residual/solution.md) and have been independently replayed with `leanchecker`. Their declarations remain in `HodgeComputer.CechDeRham`; import the individual modules needed by an application.
+
+The Cartier construction starts over a ring of prime characteristic with the relative Frobenius twist. `CartierPolynomial` proves the polynomial contraction in every form degree; `CartierEtale` transports it through the specified Frobenius squares. `CechHodge` and `CechCartier` supply the Čech interfaces and independence from local primitive choices. Applications must provide compatible Frobenius-square charts on cover intersections, rather than assuming that arbitrary local Cartier formulas glue.
+
+`FiniteTraceResidue` and `CurveTrace` construct trace from an actual finite separable extension and a two-open residue that kills both chart restrictions. `CartierTrace` proves that Cartier commutes with this trace and residue, yielding \((\mathrm{CT})\) on descended classes. Its invertible-matrix criteria keep the Frobenius semilinearity and the dimensions of relation spaces explicit; invertibility alone does not assert that every listed trace form is non-exact. `ProjectiveResidue` computes projective traces through Artinian reduction when the two chosen homogeneous parameters form a `ProjectiveRegularPair`.
+
+In characteristic zero, `RegularImmersionClass` constructs the local class represented by the wedge of logarithmic differentials of a regular sequence. Invertible transition matrices preserve this class, and excision and purity give a unique global glued class. `ResidueTraceBinding` pairs that class with pullbacks and proves the Künneth pushforward identity \((\mathrm{BT})\). A compatible top trace and an idempotent preserving support and the pairing then extract a nonzero supported eigenvector. The immersion, regularity, transition matrices, residue comparison, and character projector remain application obligations.
+
+The certificate and residue framework is due to `benediamond` and the repository authors. These extensions build on `fqlx`'s shared Čech–de Rham constructions and certificate conventions, and were prepared for `kejace` with AI agent assistance. The linked application gives the full mathematical attribution.
 
 Build all modules with:
 
@@ -52,3 +74,21 @@ lake build \
   HodgeComputer.Constructions.CechDeRham.Kunneth \
   HodgeComputer.Constructions.CechDeRham.KunnethPushforward
 ```
+
+Build the additional Cartier–Trace and Gysin modules from the same Lean project directory with:
+
+```bash
+lake build \
+  HodgeComputer.Constructions.CechDeRham.CechHodge \
+  HodgeComputer.Constructions.CechDeRham.CartierPolynomial \
+  HodgeComputer.Constructions.CechDeRham.CartierEtale \
+  HodgeComputer.Constructions.CechDeRham.CechCartier \
+  HodgeComputer.Constructions.CechDeRham.FiniteTraceResidue \
+  HodgeComputer.Constructions.CechDeRham.CurveTrace \
+  HodgeComputer.Constructions.CechDeRham.CartierTrace \
+  HodgeComputer.Constructions.CechDeRham.ProjectiveResidue \
+  HodgeComputer.Constructions.CechDeRham.RegularImmersionClass \
+  HodgeComputer.Constructions.CechDeRham.ResidueTraceBinding
+```
+
+For independent kernel replay after building, run `lake env leanchecker --verbose` followed by each fully qualified module name above.
