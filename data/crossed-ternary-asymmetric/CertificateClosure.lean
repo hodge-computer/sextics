@@ -149,13 +149,15 @@ lemma hypBase_p : hypBase CrossedProductField.p=ternary (hypConstant (5/7 : ℂ)
   have hc := map_ratCast hypConstant (5/7 : ℚ)
   norm_num only [Rat.cast_div,Rat.cast_ofNat] at hc
   change hypBase (algebraMap B F4 (MvPolynomial.C (5/7 : ℂ)))=(5/7 : N) at hc
-  simp [CrossedProductField.p,CrossedProductField.firstMap,CrossedProductField.firstIndex,
+  simp [EllipticCompanions.ProductSplitting.p,EllipticCompanions.ProductSplitting.firstMap,
+    EllipticCompanions.ProductSplitting.firstIndex,
     CrossedFanoElliptic.basePolynomial,hypCoordinate,hypConstant,ternary,map_ofNat,hc]
 lemma hypBase_q : hypBase CrossedProductField.q=ternary (hypConstant (5/7 : ℂ)) (hypCoordinate 2) (hypCoordinate 3) 1 := by
   have hc := map_ratCast hypConstant (5/7 : ℚ)
   norm_num only [Rat.cast_div,Rat.cast_ofNat] at hc
   change hypBase (algebraMap B F4 (MvPolynomial.C (5/7 : ℂ)))=(5/7 : N) at hc
-  simp [CrossedProductField.q,CrossedProductField.secondMap,CrossedProductField.secondIndex,
+  simp [EllipticCompanions.ProductSplitting.q,EllipticCompanions.ProductSplitting.secondMap,
+    EllipticCompanions.ProductSplitting.secondIndex,
     CrossedFanoElliptic.basePolynomial,hypCoordinate,hypConstant,ternary,map_ofNat,hc]
 lemma rho_F : rho physicalF=0 := by
   have he : rho physicalF=hypRadial^6*(hypBase CrossedProductField.p+hypLambda^6*hypBase CrossedProductField.q) := by
