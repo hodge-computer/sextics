@@ -1,5 +1,6 @@
 import Proposal.JacobianModel
 import HodgeComputer.Constructions.HoldoutCover.HypersurfaceDomain
+import HodgeComputer.Constructions.PolynomialCurves.WeierstrassJacobian
 import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-! Integrality of the explicit Jacobian cone, using a simple Eisenstein
@@ -62,5 +63,6 @@ lemma integral_scaling {S : Type*} [CommRing S] (f : ℂ →+* S)
   unfold CycleJacobian.equation
   linear_combination (-27*CycleJacobian.a8 c₁ c₂ 1 r t*x)*h216 +
     (-CycleJacobian.b256 c₁ c₂ 1 r t)*h5832
-#print axioms equation_irreducible
+
+def target : WeierstrassJacobian.Target := ⟨rhs, equation_irreducible⟩
 end CycleJacobianDomain

@@ -18,7 +18,7 @@ noncomputable section
 namespace CycleJacobianIncidence
 open Polynomial
 export WeierstrassConic (Coeff CurvePoly cv cp curve coefficientDeriv coefficientDeriv_coeff coefficientDeriv_C
-  coefficientDeriv_X slotCoordinate slotDegree curve_coefficientDeriv curveEval valueCurve curveEval_eq_valueCurve)
+  coefficientDeriv_X coefficientDeriv_ofNat slotCoordinate slotDegree curve_coefficientDeriv curveEval valueCurve curveEval_eq_valueCurve)
 variable {R : Type*} [CommRing R]
 
 /-- The fixed-alpha model, in curve-coordinate order R,X,Y. -/
@@ -51,22 +51,11 @@ def equations (c₁ c₂ : R) (k : Fin 2 → R) (i : Fin 13) : Coeff R :=
 lemma H_coefficientDeriv (c₁ c₂ : R) (k : Fin 2 → R) (j : Fin 13) :
     coefficientDeriv j (H (cp c₁) (cp c₂) X (curve k)) =
       gradient (cp c₁) (cp c₂) X (curve k) (slotCoordinate j)*X^slotDegree j := by
-  have h2 : coefficientDeriv j (2 : CurvePoly R)=0 := (coefficientDeriv j).map_natCast 2
-  have h24 : coefficientDeriv j (24 : CurvePoly R)=0 := (coefficientDeriv j).map_natCast 24
-  have h27 : coefficientDeriv j (27 : CurvePoly R)=0 := (coefficientDeriv j).map_natCast 27
-  have h28 : coefficientDeriv j (28 : CurvePoly R)=0 := (coefficientDeriv j).map_natCast 28
-  have h324 : coefficientDeriv j (324 : CurvePoly R)=0 := (coefficientDeriv j).map_natCast 324
-  have h1764 : coefficientDeriv j (1764 : CurvePoly R)=0 := (coefficientDeriv j).map_natCast 1764
-  have h2268 : coefficientDeriv j (2268 : CurvePoly R)=0 := (coefficientDeriv j).map_natCast 2268
-  have h4116 : coefficientDeriv j (4116 : CurvePoly R)=0 := (coefficientDeriv j).map_natCast 4116
-  have h10584 : coefficientDeriv j (10584 : CurvePoly R)=0 := (coefficientDeriv j).map_natCast 10584
-  have h111132 : coefficientDeriv j (111132 : CurvePoly R)=0 := (coefficientDeriv j).map_natCast 111132
-  have h750141 : coefficientDeriv j (750141 : CurvePoly R)=0 := (coefficientDeriv j).map_natCast 750141
   unfold H CycleJacobian.equation CycleJacobian.a8 CycleJacobian.b256
-  simp only [map_add,map_sub,map_neg,h2,h24,h27,h28,h324,h1764,h2268,h4116,h10584,h111132,h750141,Derivation.leibniz,Derivation.leibniz_pow,
+  simp only [map_add,map_sub,map_neg,coefficientDeriv_ofNat,Derivation.leibniz,Derivation.leibniz_pow,
     Derivation.map_one_eq_zero,
     cp,coefficientDeriv_C,MvPolynomial.pderiv_C,Polynomial.C_0,coefficientDeriv_X,
-    smul_zero,zero_smul,add_zero,curve_coefficientDeriv,smul_eq_mul]
+    add_zero,curve_coefficientDeriv,smul_eq_mul]
   fin_cases j <;> simp [gradient,a8r,b256r,CycleJacobian.a8,slotCoordinate,slotDegree] <;> ring
 lemma equations_pderiv (c₁ c₂ : R) (k : Fin 2 → R) (i j : Fin 13) :
     MvPolynomial.pderiv j (equations c₁ c₂ k i)=
@@ -88,7 +77,7 @@ lemma equations_eval {S : Type*} [CommRing S] (c₁ c₂ : R) (k : Fin 2 → R)
   change (Polynomial.mapRingHom (MvPolynomial.eval₂Hom f v)) (H (cp c₁) (cp c₂) X (curve k)) = _
   rw [H_map]
   simp only [Polynomial.coe_mapRingHom,cp,Polynomial.map_C,
-    Polynomial.map_X,MvPolynomial.eval₂Hom_C,curveEval]
+    Polynomial.map_X,MvPolynomial.eval₂Hom_C]
   rfl
 lemma equations_pderiv_eval {S : Type*} [CommRing S] (c₁ c₂ : R) (k : Fin 2 → R)
     (f : R →+* S) (v : Fin 13 → S) (i j : Fin 13) :
@@ -100,7 +89,7 @@ lemma equations_pderiv_eval {S : Type*} [CommRing S] (c₁ c₂ : R) (k : Fin 2 
     (gradient (cp c₁) (cp c₂) X (curve k) (slotCoordinate j)) = _
   rw [gradient_map]
   simp only [Polynomial.coe_mapRingHom,cp,Polynomial.map_C,
-    Polynomial.map_X,MvPolynomial.eval₂Hom_C,curveEval]
+    Polynomial.map_X,MvPolynomial.eval₂Hom_C]
   rfl
 
 end CycleJacobianIncidence

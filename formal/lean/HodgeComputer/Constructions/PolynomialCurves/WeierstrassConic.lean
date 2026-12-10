@@ -54,6 +54,10 @@ def coefficientDeriv (i : Fin 13) : Derivation R (CurvePoly R) (CurvePoly R) :=
   ext n
   simp [coefficientDeriv_coeff,Polynomial.coeff_X,apply_ite]
 
+@[simp] lemma coefficientDeriv_ofNat (i : Fin 13) (n : ℕ) [n.AtLeastTwo] :
+    coefficientDeriv i (no_index (OfNat.ofNat n) : CurvePoly R) = 0 :=
+  (coefficientDeriv i).map_natCast n
+
 def slotCoordinate : Fin 13 → Fin 3 := ![0,0,1,1,1,1,2,2,2,2,2,2,2]
 
 def slotDegree : Fin 13 → ℕ := ![1,2,1,2,3,4,0,1,2,3,4,5,6]
