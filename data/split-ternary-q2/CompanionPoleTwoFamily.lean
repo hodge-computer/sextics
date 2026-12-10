@@ -11,7 +11,7 @@ noncomputable section
 open scoped BigOperators
 
 namespace SplitCompanionPoleTwo
-open Polynomial HoldoutConstruction SplitCompanion
+open Polynomial ResidueCalculus SplitCompanion
 local instance (which : Bool) : Algebra ℤ (FunctionField which) := Ring.toIntAlgebra _
 local instance (which : Bool) : Algebra ℤ (ConicFunctionField which) := Ring.toIntAlgebra _
 

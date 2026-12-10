@@ -1,4 +1,4 @@
-import HodgeComputer.Constructions.HoldoutCover.PolynomialFamily
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialFamily
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.Tactic
 
@@ -11,7 +11,7 @@ Prepared with OpenAI Codex assistance for contributor fqlx.
 
 noncomputable section
 namespace SplitHigherResidue
-open HoldoutConstruction Polynomial
+open ResidueCalculus Polynomial
 open scoped BigOperators
 variable {K : Type*} [Field K] [CharZero K]
 variable {ι : Type*} [Fintype ι]

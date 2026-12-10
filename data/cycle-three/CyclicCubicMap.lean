@@ -1,4 +1,5 @@
 import Proposal.CyclicCubicDifferential
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 
 /-! Passage from the polynomial differential identity to the rational

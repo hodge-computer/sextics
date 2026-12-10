@@ -112,9 +112,4 @@ theorem map_cleared_fraction {K : Type*} [Field K]
   intro i
   field_simp
 
-#print axioms cleared_homogeneous
-#print axioms map_cleared
-#print axioms not_dvd_cleared
-#print axioms map_cleared_fraction
-
 end CommonDenominatorSubstitution

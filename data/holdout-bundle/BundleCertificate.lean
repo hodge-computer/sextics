@@ -13,7 +13,7 @@ from the proved finite incidence construction.
 noncomputable section
 
 namespace HoldoutBundle
-open HoldoutConstruction
+open ResidueCalculus FermatCover
 
 local instance certificateIntAlgebra : Algebra ℤ QuotientField := Ring.toIntAlgebra _
 
@@ -32,11 +32,11 @@ theorem quotient_density_residue_solution :
   rw [hw]
   exact fraction_source_identity _ _ _ _ quotient_normal_ne_zero
 
-theorem star_certificate : HodgeComputer.HasCertificate holdoutSextic 1 Astar := by
+theorem star_certificate : HodgeComputer.HasCertificate (physicalSextic .split) 1 Astar := by
   obtain ⟨w, hw⟩ := quotient_density_residue_solution
   exact certificate_of_quotient_residue physicalDiagonalFieldMap w hw
 
-theorem bundle_certificate : HodgeComputer.HasCertificate holdoutSextic 1 Abundle :=
+theorem bundle_certificate : HodgeComputer.HasCertificate (physicalSextic .split) 1 Abundle :=
   bundle_certificate_of_star star_certificate
 
 end HoldoutBundle

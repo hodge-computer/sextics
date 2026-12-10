@@ -68,19 +68,18 @@ by \(U\), in [`CyclicCubicSyzygy.lean`](CyclicCubicSyzygy.lean). In particular, 
 specialization to the physical field is not a numerical check at a selected
 cubic.
 
-The large polynomial identity is verified by an exact encoding argument.
-[`BivariateExpressions.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialEncoding/BivariateExpressions.lean) proves the semantics of
-the polynomial operations used to form its 190 coefficients. Each coefficient
-has a fixed diagonal weight in the six parameters. At a fixed weight, the
-exponents of \(a,b,c\) are determined by those of \(d,e,f\); the latter are
-less than 19. [`CyclicCubicKronecker.lean`](CyclicCubicKronecker.lean) therefore proves
-injectivity of their encoding with exponents \(1,19,361\). Signed expressions
-are split into two polynomials with natural coefficients. A proved coefficient
-bound makes evaluation at \(2^{42}\) injective on these polynomials.
-[`PolynomialDigitCheck.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialEncoding/PolynomialDigitCheck.lean) proves this last step.
-The coefficient files use kernel reduction to check the resulting finite
-equalities and bounds. The syntax, grading, products, and evaluation bindings
-are all proved in Lean; generated data are not trusted as an external oracle.
+The large polynomial identity is verified by an exact unimodular torus-scaling
+and hybrid Kronecker–grid argument in [`CyclicCubicSyzygy.lean`](CyclicCubicSyzygy.lean)
+using [`KroneckerCheck.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialEncoding/KroneckerCheck.lean).
+The covariants are homogeneous under a 3-parameter torus scaling that fixes the
+gauge \(d = x = y = z = 1\), reducing the 8-variable affine identity to
+\(\mathbb{Z}[a,b,c,e,f]\). A single polymorphic straight-line program evaluates
+\(9(J^2 - \mathrm{RHS})\) over polynomial, coefficient-bound, and integer
+backends; a 2D Kronecker substitution in \((a,b)\) paired with a
+\(11 \times 19 \times 19\) integer grid in \((c,e,f)\) certifies exact
+vanishing via kernel reduction, after which the torus endomorphism lifts back to
+\(\mathbb{Z}[a,b,c,d,e,f,x,y]\), cancels \(9 \neq 0\), and specializes to any
+commutative ring.
 
 Let \(g=U_x\). The physical derivation \(D_y\) fixes \(R,v,c_1,c_2\), sends
 \(y\) to 1, and sends \(x\) to \(-U_y/g\). The covariant differential identity
@@ -108,7 +107,8 @@ Their physical values are \(8R^4s_4\) and \(-64R^6s_6\), respectively.
 
 The key existence result on this model is stronger than the one source needed
 here: every polynomial source has a rational residue primitive.
-[`JacobianResidue.lean`](JacobianResidue.lean) proves this via a polynomial family,
+[`WeierstrassJacobian.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/WeierstrassJacobian.lean) and
+[`JacobianSource.lean`](JacobianSource.lean) prove this via a polynomial family,
 polynomial integration, and normalized finite trace.
 
 The family has coordinate degrees \((2,4,6)\) in \((R,X,Y)\), with parameter
@@ -134,10 +134,9 @@ The coefficient Jacobian also constructs a polynomial normal whose pairing
 with the hypersurface gradient is 1. The retained endpoint parameters give
 the required independence and finite function-field extension. Polynomial
 integration constructs the primitive on the family; normalized finite trace
-returns it to the Jacobian function field. These steps are developed in
-[`JacobianFamily.lean`](JacobianFamily.lean),
-[`JacobianDimension.lean`](JacobianDimension.lean), and
-[`JacobianNormal.lean`](JacobianNormal.lean).
+returns it to the Jacobian function field. These steps are developed in the
+shared module
+[`WeierstrassJacobian.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/WeierstrassJacobian.lean).
 
 ## First variation at the fixed coefficient
 
@@ -243,10 +242,10 @@ This cyclic sextic and target \(A = X_0^3 Y_0^3\) lie in the paired-sign and ord
 
 | Stage | Classical Hodge-theoretic / geometric route | Formal algebraic construction in Lean | Formalization location |
 | --- | --- | --- | --- |
-| **1. Plane cubic to Jacobian** | Analytic Abel–Jacobi / \(\operatorname{Pic}^0\) map of a genus-one curve without a rational origin | Full integral covariant syzygy \(J^2 = 4\Theta^3 + 4 s_4 \Theta H^4 - s_6 H^6 \pmod{U}\) and differential identity \(D_y\xi / (2\eta) = 3 / g\), kernel-checked via weighted Kronecker substitution and base-\(2^{42}\) digit bounds | [`CyclicCubicSyzygy.lean`](CyclicCubicSyzygy.lean), [`CyclicCubicKronecker.lean`](CyclicCubicKronecker.lean), [`CubicFieldDifferential.lean`](CubicFieldDifferential.lean) |
-| **2. Surface-fibration cohomology** | Lefschetz \((1,1)\) algebraicity on \(p_g = q = 0\) fibers, Hodge-index finite monodromy, Brauer splitting, and Leray–Hirsch | Mod-\(5\) degree-\((2, 4, 6)\) polynomial curve on \(V = 0\) with kernel-checked \(13 \times 13\) inverse Jacobian, lifted generically over independent endpoints by étale flatness | [`JacobianSeed.lean`](JacobianSeed.lean), [`JacobianSeedBinding.lean`](JacobianSeedBinding.lean), [`JacobianLifting.lean`](JacobianLifting.lean) |
+| **1. Plane cubic to Jacobian** | Analytic Abel–Jacobi / \(\operatorname{Pic}^0\) map of a genus-one curve without a rational origin | Full integral covariant syzygy \(J^2 = 4\Theta^3 + 4 s_4 \Theta H^4 - s_6 H^6 \pmod{U}\) and differential identity \(D_y\xi / (2\eta) = 3 / g\), kernel-checked via unimodular torus scaling and 2D Kronecker × 3D grid evaluation | [`CyclicCubicSyzygy.lean`](CyclicCubicSyzygy.lean), [`KroneckerCheck.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialEncoding/KroneckerCheck.lean), [`CubicFieldDifferential.lean`](CubicFieldDifferential.lean) |
+| **2. Surface-fibration cohomology** | Lefschetz \((1,1)\) algebraicity on \(p_g = q = 0\) fibers, Hodge-index finite monodromy, Brauer splitting, and Leray–Hirsch | Mod-\(5\) degree-\((2, 4, 6)\) polynomial curve on \(V = 0\) with kernel-checked \(13 \times 13\) inverse Jacobian, lifted generically over independent endpoints by étale flatness | [`JacobianSeed.lean`](JacobianSeed.lean), [`JacobianSeedBinding.lean`](JacobianSeedBinding.lean), [`WeierstrassJacobian.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/WeierstrassJacobian.lean) |
 | **3. Family variation** | Gauss–Manin / period differentiation along a coefficient family | Dual-number calculus over \(K[\varepsilon]/(\varepsilon^2)\) at \(a_\varepsilon = a + \varepsilon\), \(x_\varepsilon = x - \varepsilon x^3 / g\), proving the moving-map relation without postulating a parameter derivation on the fixed field | [`CubicJetCalculus.lean`](CubicJetCalculus.lean), [`PhysicalCubicJets.lean`](PhysicalCubicJets.lean) |
-| **4. Support to primitive** | Affine de Rham vanishing, étale trace, and Griffiths's support-to-certificate theorem | Explicit polynomial normal vector, coefficientwise polynomial integration in \(T\), and normalized finite trace over the Jacobian function field | [`JacobianNormal.lean`](JacobianNormal.lean), [`JacobianResidue.lean`](JacobianResidue.lean) |
+| **4. Support to primitive** | Affine de Rham vanishing, étale trace, and Griffiths's support-to-certificate theorem | Explicit polynomial normal vector, coefficientwise polynomial integration in \(T\), and normalized finite trace over the Jacobian function field | [`WeierstrassJacobian.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/WeierstrassJacobian.lean), [`JacobianSource.lean`](JacobianSource.lean) |
 | **5. Quotient transfer & clearing** | Equivariant blowup resolution and cohomological pushforward ([Chapter 3, §3.1](../../docs/03-geometric-support.md#31-divisor-support-and-its-source)) | Degree-descent coordinate independence, Piola transport (multiplier \(-144 R v^3\)), divergence-free moving-map field \(W\), normal-chart correction \(C\), Eisenstein irreducibility, and homogeneous clearing | [`PhysicalJacobianMap.lean`](PhysicalJacobianMap.lean), [`PhysicalCubicVolume.lean`](PhysicalCubicVolume.lean), [`PhysicalPrimitive.lean`](PhysicalPrimitive.lean), [`PhysicalClearing.lean`](PhysicalClearing.lean) |
 
 ## Attribution and verification scope

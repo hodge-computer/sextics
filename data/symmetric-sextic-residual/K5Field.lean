@@ -1,5 +1,5 @@
-import HodgeComputer.Constructions.HoldoutCover.FiniteDifferentials
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.FiniteDifferentials
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
 import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.Analysis.Complex.Basic
 
@@ -9,7 +9,7 @@ with tangent derivations `δ_S, δ_Q, δ_T, δ_y`, weighted residue divergence
 
 noncomputable section
 namespace SymmetricSexticResidual.K5Field
-open MvPolynomial HoldoutConstruction
+open MvPolynomial ResidueCalculus
 open scoped BigOperators Polynomial
 
 abbrev Poly3 := MvPolynomial (Fin 3) ℂ
@@ -472,18 +472,18 @@ local instance : Algebra ℤ K4 := Ring.toIntAlgebra K4
 local instance : Algebra ℤ K5 := Ring.toIntAlgebra K5
 
 def pderiv4_K4 (i : Fin 4) : Derivation ℤ K4 K4 :=
-  HoldoutConstruction.extendRingDerivation (P := Poly4) (L := K4)
+  ResidueCalculus.extendRingDerivation (P := Poly4) (L := K4)
     ((MvPolynomial.pderiv i : Derivation ℂ Poly4 Poly4).restrictScalars ℤ)
 
 lemma pderiv4_K4_map (i : Fin 4) (p : Poly4) :
     pderiv4_K4 i (algebraMap Poly4 K4 p) = algebraMap Poly4 K4 (pderiv i p) :=
-  HoldoutConstruction.extendRingDerivation_apply _ p
+  ResidueCalculus.extendRingDerivation_apply _ p
 
 def δ (i : Fin 4) : Derivation ℤ K5 K5 :=
-  HoldoutConstruction.extendFiniteDerivation (K := K4) (L := K5) (pderiv4_K4 i)
+  ResidueCalculus.extendFiniteDerivation (K := K4) (L := K5) (pderiv4_K4 i)
 
 lemma δ_k4 (i : Fin 4) (z : K4) : δ i (k4ToK5 z) = k4ToK5 (pderiv4_K4 i z) :=
-  HoldoutConstruction.extendFiniteDerivation_apply (pderiv4_K4 i) z
+  ResidueCalculus.extendFiniteDerivation_apply (pderiv4_K4 i) z
 
 lemma δ_poly4 (i : Fin 4) (p : Poly4) :
     δ i (poly4ToK5 p) = poly4ToK5 (pderiv i p) := by
@@ -556,7 +556,7 @@ lemma δ_x (i : Fin 4) : δ i x_K = -(toK5 (pderiv (tanIdx i) F5)) / Fx_K := by
 lemma δ_toK5 (i : Fin 4) (p : Poly5) :
     δ i (toK5 p) =
       toK5 (pderiv (tanIdx i) p) - (toK5 (pderiv (tanIdx i) F5) / Fx_K) * toK5 (pderiv 3 p) := by
-  have hchain := HoldoutConstruction.derivation_eval₂_chain (δ i)
+  have hchain := ResidueCalculus.derivation_eval₂_chain (δ i)
     (poly4ToK5.comp MvPolynomial.C) ![S_K, Q_K, T_K, x_K, y_K]
     (fun c => δ_C i c) p
   change δ i (toK5 p) = ∑ j : Fin 5, toK5 (pderiv j p) * δ i (![S_K, Q_K, T_K, x_K, y_K] j) at hchain

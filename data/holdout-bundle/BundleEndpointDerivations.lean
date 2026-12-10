@@ -1,7 +1,7 @@
 import Proposal.BundleBase
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
-import HodgeComputer.Constructions.HoldoutCover.ResidueClearing
-import HodgeComputer.Constructions.HoldoutCover.ResidueDerivatives
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.ResidueClearing
+import HodgeComputer.Constructions.ResidueCalculus.ResidueDerivatives
 
 /-!
 Three commuting derivations on the actual generic endpoint field. They
@@ -13,7 +13,7 @@ This is the explicit application of fqlx's shared quotient-derivation API.
 noncomputable section
 
 namespace HoldoutBundle
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 section Coordinates
 variable {R : Type*} [CommRing R]

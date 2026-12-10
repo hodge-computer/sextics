@@ -8,9 +8,9 @@ polynomial parameter algebra, then localizes, then adjoins the monic root. -/
 noncomputable section
 
 namespace HoldoutBundle
-open HoldoutConstruction
+open ResidueCalculus FermatCover
 
-attribute [local instance] holdoutCoordinateRing_isDomain
+attribute [local instance] physicalCoordinateRing_isDomain
 attribute [local instance] MvPolynomial.algebraMvPolynomial
 
 theorem localization_map_injective
@@ -25,14 +25,14 @@ theorem localization_map_injective
   · intro he
     exact congrArg (algebraMap R S) (h he)
 
-def parameterPhysicalMap : ParameterRing →+* HoldoutFunctionField :=
+def parameterPhysicalMap : ParameterRing →+* (PhysicalFunctionField .split) :=
   (Polynomial.aeval physicalLambda).toRingHom
 
 theorem parameterPhysicalMap_injective : Function.Injective parameterPhysicalMap :=
   transcendental_iff_injective.mp
     (physicalParameters_independent.transcendental (0 : Fin 5))
 
-def basePhysicalFieldMap : BaseField →+* HoldoutFunctionField :=
+def basePhysicalFieldMap : BaseField →+* (PhysicalFunctionField .split) :=
   IsFractionRing.lift parameterPhysicalMap_injective
 
 @[simp] theorem basePhysicalFieldMap_ring (p : ParameterRing) :
@@ -40,7 +40,7 @@ def basePhysicalFieldMap : BaseField →+* HoldoutFunctionField :=
   IsFractionRing.lift_algebraMap parameterPhysicalMap_injective p
 
 @[simp] theorem basePhysicalFieldMap_complex (c : ℂ) :
-    basePhysicalFieldMap (algebraMap ℂ BaseField c)=algebraMap ℂ HoldoutFunctionField c := by
+    basePhysicalFieldMap (algebraMap ℂ BaseField c)=algebraMap ℂ (PhysicalFunctionField .split) c := by
   change basePhysicalFieldMap (algebraMap ParameterRing BaseField (Polynomial.C c))=_
   simp [parameterPhysicalMap]
 
@@ -56,10 +56,10 @@ theorem basePhysicalFieldMap_B : basePhysicalFieldMap genericB=coeffB physicalI 
     basePhysicalFieldMap_complex]
   rfl
 
-def physicalIndependentCoordinates : Fin 4 → HoldoutFunctionField :=
+def physicalIndependentCoordinates : Fin 4 → (PhysicalFunctionField .split) :=
   ![physicalY 1,physicalY 2,physicalP,physicalQ]
 
-def physicalIntegralCoefficientMap : MvPolynomial (Fin 4) ParameterRing →+* HoldoutFunctionField :=
+def physicalIntegralCoefficientMap : MvPolynomial (Fin 4) ParameterRing →+* (PhysicalFunctionField .split) :=
   MvPolynomial.eval₂Hom parameterPhysicalMap physicalIndependentCoordinates
 
 def physicalParameterEquiv : MvPolynomial (Fin 5) ℂ ≃ₐ[ℂ]
@@ -92,7 +92,7 @@ theorem physicalIntegralCoefficientMap_injective : Function.Injective physicalIn
     (physicalIntegralCoefficientMap.comp physicalParameterEquiv.toRingHom) b at hpq
   rwa [physicalIntegralCoefficientMap_parameterEquiv] at hpq
 
-def physicalCoefficientMap : MvPolynomial (Fin 4) BaseField →+* HoldoutFunctionField :=
+def physicalCoefficientMap : MvPolynomial (Fin 4) BaseField →+* (PhysicalFunctionField .split) :=
   MvPolynomial.eval₂Hom basePhysicalFieldMap physicalIndependentCoordinates
 
 @[simp] theorem physicalCoefficientMap_C (r : BaseField) :
@@ -132,7 +132,7 @@ theorem physical_quotient_root :
   simp only [K,Matrix.cons_val] at h
   linear_combination h
 
-def quotientPhysicalRingMap : QuotientRing →+* HoldoutFunctionField :=
+def quotientPhysicalRingMap : QuotientRing →+* (PhysicalFunctionField .split) :=
   AdjoinRoot.lift (f := quotientPolynomial genericA genericB)
     physicalCoefficientMap (physicalY 0) physical_quotient_root
 
@@ -141,7 +141,7 @@ theorem quotientPhysicalRingMap_injective : Function.Injective quotientPhysicalR
     (quotientPolynomial_irreducible _ _ genericB_ne_zero)
     physicalCoefficientMap physicalCoefficientMap_injective (physicalY 0) physical_quotient_root
 
-def quotientPhysicalFieldMap : QuotientField →+* HoldoutFunctionField :=
+def quotientPhysicalFieldMap : QuotientField →+* (PhysicalFunctionField .split) :=
   IsFractionRing.lift quotientPhysicalRingMap_injective
 
 @[simp] theorem quotientPhysicalFieldMap_ring (p : QuotientRing) :
@@ -156,7 +156,7 @@ def quotientPhysicalFieldMap : QuotientField →+* HoldoutFunctionField :=
   change AdjoinRoot.lift _ _ _ (AdjoinRoot.of _ (MvPolynomial.C r))=_
   rw [AdjoinRoot.lift_of,physicalCoefficientMap_C]
 
-def physicalModelCoordinates : Fin 5 → HoldoutFunctionField :=
+def physicalModelCoordinates : Fin 5 → (PhysicalFunctionField .split) :=
   ![physicalY 0,physicalY 1,physicalY 2,physicalP,physicalQ]
 
 theorem quotientPhysicalFieldMap_coordinate (j : Fin 5) :

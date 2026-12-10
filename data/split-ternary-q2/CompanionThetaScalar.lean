@@ -6,7 +6,7 @@ uses the maintained generic construction from the accepted proof by
 noncomputable section
 open scoped BigOperators
 namespace SplitFElliptic
-open Polynomial HoldoutConstruction CrossedElliptic SplitFCompanion
+open Polynomial ResidueCalculus CrossedElliptic SplitFCompanion
 variable {K : Type*} [Field K] [CharZero K]
 local instance : Algebra ℤ (E K) := Ring.toIntAlgebra _
 abbrev P4 := SplitFCompanion.Poly

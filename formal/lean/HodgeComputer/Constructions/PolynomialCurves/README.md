@@ -4,12 +4,12 @@ These modules extract target-independent steps from the constructions of
 `fqlx` in [reflection-coupled-fano](../../../../../data/reflection-coupled-fano/solution.md) and
 `hodgepodgeconjecture` in [holdout-ternary-deformation](../../../../../data/holdout-ternary-deformation/solution.md).
 They build on the maintained
-[HoldoutCover library](../HoldoutCover/README.md), with its attribution to
+[ResidueCalculus library](../ResidueCalculus/README.md), with its attribution to
 `fqlx`, `HeadOfNaps`, and the Lean/mathlib contributors. The original submissions
 disclose AI assistance; this extraction was prepared with Codex assistance for
 `benediamond`.
 
-The original namespaces and attribution are retained. The reflection-coupled and deformed-conic applications import these helpers directly; their incidence data and target binding remain in the instance folders. `WeierstrassConic` is extracted from `hodgepodgeconjecture`'s [cyclic cubic construction](../../../../../data/cycle-three/solution.md), prepared with OpenAI Codex assistance; the four cubic applications import it.
+The original namespaces and attribution are retained. The reflection-coupled and deformed-conic applications import these helpers directly; their incidence data and target binding remain in the instance folders. `WeierstrassConic` and `WeierstrassJacobian` are extracted from `hodgepodgeconjecture`'s [cyclic cubic construction](../../../../../data/cycle-three/solution.md) and the transitive-cubic applications (`mixed-biweight`, `holdout-moving-branch`, `mixed-polar`), prepared with OpenAI Codex assistance; all four cubic applications import them.
 
 | Module | Interface | Application obligation |
 | --- | --- | --- |
@@ -18,6 +18,7 @@ The original namespaces and attribution are retained. The reflection-coupled and
 | `OpenIncidence` | `ReflectionCoupledFano.openSquare_exists_fieldFactor` | The same incidence data, with one chosen coordinate also a unit at the seed. The finite generic solution preserves both units. |
 | `ComplexPoint` | `DeformedConic.complex_point_of_etale_nontrivial` | Nontriviality of the Jacobian-localized integral square incidence. A finite field factor embeds into the algebraically closed complex field. |
 | `WeierstrassConic` | `WeierstrassConic.curve`, `coefficientDeriv`, `curve_coefficientDeriv`, `curveEval_eq_valueCurve` | The equation that the curve `(r, x, y)` of degrees `(2, 4, 6)` is to satisfy, its gradient, and a seed with invertible coefficient Jacobian. The module fixes the thirteen coefficient variables and their derivations only. |
+| `WeierstrassJacobian` | `WeierstrassJacobian.Target`, `ConicLift.ofSeed`, `target_residue_solution`, `Target.embed_residue_solution` | An irreducible monic Weierstrass hypersurface `Y² = rhs(T, c₁, c₂, R, X)`, a nonsingular 13-parameter conic lift of its integral scaled model, and a dominant Weierstrass embedding into the target function field. |
 | `NormalizedCertificate` | `ReflectionCoupledFano.normalized_data_from_polynomial_family` | A domain for the six-variable hypersurface, a finite extension of its function field, a polynomial normal, commuting derivations, and a nonzero normal/tangent determinant. |
 
 The last theorem supplies unrestricted normalized polynomial data with a legal

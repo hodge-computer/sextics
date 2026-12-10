@@ -1,21 +1,22 @@
 import HodgeComputer.Sextic
 import HodgeTarget
-import HodgeComputer.Constructions.HoldoutCover.GeneralizedCover
+import HodgeComputer.Constructions.FermatCover.GeneralizedCover
+import HodgeComputer.Constructions.FermatCover.SplitSeed
 
 /- Target specialization of fqlx's accepted holdout proof, with Codex assistance
 for benediamond. The shared construction and its attribution are retained. -/
 noncomputable section
 
 namespace Submission
-open HoldoutConstruction HoldoutGeneralization MvPolynomial
+open ResidueCalculus FermatCover FermatCover.Seed MvPolynomial
 
 attribute [local instance] fermatCurve_adjoinRoot_isDomain fermat_base_charZero
-attribute [local instance] holdoutCoordinateRing_isDomain genericCommonCoverRing_isDomain
+attribute [local instance] physicalCoordinateRing_isDomain genericCommonCoverRing_isDomain
 attribute [local instance] quotient_adjoinRoot_isDomain quotient_charZero
 attribute [local instance] commonCoverFunctionField_finite
-local instance : CharZero CommonCoverFunctionField :=
-  charZero_of_injective_ringHom (f := algebraMap ℂ CommonCoverFunctionField)
-    (algebraMap ℂ CommonCoverFunctionField).injective
+local instance : CharZero (CommonCoverFunctionField .split) :=
+  charZero_of_injective_ringHom (f := algebraMap ℂ (CommonCoverFunctionField .split))
+    (algebraMap ℂ (CommonCoverFunctionField .split)).injective
 
 def target : HodgeComputer.Sextic.Poly := (X 1)^2*(X 2)*(X 3)^2*(X 5)
 def reflected : HodgeComputer.Sextic.Poly := (X 1)^2*(X 2)*(X 3)^2*(X 4)^4*(X 5)
@@ -32,33 +33,33 @@ theorem quotient_partial : integerPartial 0 quotientSource = 0 := by
   norm_num [integerPartial_apply, quotientSource, MvPolynomial.pderiv_pow,
     MvPolynomial.pderiv_mul, Pi.single_apply, Fin.ext_iff] <;> ring
 
-local notation "ρq" => quotientResidueMap (genericBaseAlpha ℂ) (genericBaseBeta ℂ)
+private abbrev ρq := quotientResidueMap (genericBaseAlpha ℂ) (genericSecond ℂ .split)
 
-theorem source_binding : actualCoverJacobian.det*quotientCoverFieldMap (ρq quotientSource) =
-    physicalCoverFieldMap (physicalResidueMap target)-
-      physicalCoverFieldMap (physicalResidueMap reflected)*((coverT^4)⁻¹) := by
+theorem source_binding : (actualCoverJacobian .split).det*quotientCoverFieldMap .split (ρq quotientSource) =
+    physicalCoverFieldMap .split (physicalResidueMap .split target)-
+      physicalCoverFieldMap .split (physicalResidueMap .split reflected)*(((coverT .split)^4)⁻¹) := by
   rw [actualCoverJacobian_det]
   simp only [target, reflected, quotientSource, map_mul, map_pow, map_neg, map_one, map_ofNat,
     quotientCoverFieldMap_residue_X, quotientCoverFieldMap_residue_C,
     physicalCoverFieldMap_residue_X, map_div₀]
-  change (2*coverAlpha^5*(coverT^2-coverY^2)/coverT)*((coverBeta^1/(2*coverAlpha^3))*coverX1^2*coverX2*(coverY^2+coverT^2)) =
-    coverX1^2*coverX2*(coverAlpha*coverT)^2*(coverBeta*coverT)-(coverX1^2*coverX2*(coverAlpha*coverT)^2*coverY^4*(coverBeta*coverT))*((coverT^4)⁻¹)
-  field_simp [coverAlpha_ne_zero,coverT_ne_zero] <;> ring
+  change (2*(coverAlpha .split)^5*((coverT .split)^2-(coverY .split)^2)/(coverT .split))*(((coverBeta .split)^1/(2*(coverAlpha .split)^3))*(coverX1 .split)^2*(coverX2 .split)*((coverY .split)^2+(coverT .split)^2)) =
+    (coverX1 .split)^2*(coverX2 .split)*((coverAlpha .split)*(coverT .split))^2*((coverBeta .split)*(coverT .split))-((coverX1 .split)^2*(coverX2 .split)*((coverAlpha .split)*(coverT .split))^2*(coverY .split)^4*((coverBeta .split)*(coverT .split)))*(((coverT .split)^4)⁻¹)
+  field_simp [coverAlpha_ne_zero .split,coverT_ne_zero .split] <;> ring
 
-theorem partial_binding : actualCoverJacobian.det*quotientCoverFieldMap (ρq (integerPartial 0 quotientSource)) =
-    physicalCoverFieldMap (physicalResidueMap (integerPartial 0 target))-
-      physicalCoverFieldMap (physicalResidueMap (integerPartial 0 reflected))*((coverT^4)⁻¹) := by
+theorem partial_binding : (actualCoverJacobian .split).det*quotientCoverFieldMap .split (ρq (integerPartial 0 quotientSource)) =
+    physicalCoverFieldMap .split (physicalResidueMap .split (integerPartial 0 target))-
+      physicalCoverFieldMap .split (physicalResidueMap .split (integerPartial 0 reflected))*(((coverT .split)^4)⁻¹) := by
   rw [quotient_partial,target_partial,reflected_partial]
   simp only [map_zero,mul_zero,zero_mul,sub_zero]
 
 theorem certificate :
     HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A := by
-  change HodgeComputer.HasCertificate holdoutSextic 1 target
-  apply certificate_of_source_pair target reflected quotientSource ((coverT^4)⁻¹)
+  change HodgeComputer.HasCertificate (physicalSextic .split) 1 target
+  obtain ⟨p⟩ := exists_split_seed
+  apply certificate_of_source_pair p target reflected quotientSource (((coverT .split)^4)⁻¹)
   · simpa only [target, pow_one] using ((((isHomogeneous_X_pow (R := ℂ) (1 : Fin 6) 2).mul (isHomogeneous_X_pow (R := ℂ) (2 : Fin 6) 1)).mul (isHomogeneous_X_pow (R := ℂ) (3 : Fin 6) 2)).mul (isHomogeneous_X_pow (R := ℂ) (5 : Fin 6) 1))
-  · exact commonCover_trace_inverse_fourth
+  · exact commonCover_trace_inverse_fourth .split
   · exact source_binding
   · exact partial_binding
 
 end Submission
-#print axioms Submission.certificate

@@ -1,4 +1,4 @@
-import HodgeComputer.Constructions.HoldoutCover.GenericIncidence
+import HodgeComputer.Constructions.ResidueCalculus.GenericIncidence
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.RingTheory.Derivation.MapCoeffs
 import Mathlib.Tactic.ComputeDegree

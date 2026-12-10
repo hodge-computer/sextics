@@ -1,6 +1,6 @@
 import Proposal.K5Field
-import HodgeComputer.Constructions.HoldoutCover.FiniteDifferentials
-import HodgeComputer.Constructions.HoldoutCover.FiniteTrace
+import HodgeComputer.Constructions.ResidueCalculus.FiniteDifferentials
+import HodgeComputer.Constructions.ResidueCalculus.FiniteTrace
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 /-! Moving-sheet differential calculus for `symmetric-sextic-residual`.
@@ -12,7 +12,7 @@ residue divergence satisfies the exact pointwise identity
 
 noncomputable section
 namespace SymmetricSexticResidual.SheetCalculus
-open SymmetricSexticResidual.K5Field HoldoutConstruction MvPolynomial
+open SymmetricSexticResidual.K5Field ResidueCalculus MvPolynomial
 open scoped BigOperators Matrix
 
 /-! ### Section 1: Polymorphic Algebraic Functions and Pure-Ring Identities -/
@@ -715,10 +715,10 @@ private lemma pderiv_poly4_comm (i j : Fin 4) (p : Poly4) :
 
 lemma pderiv4_K4_commute (i j : Fin 4) :
     Function.Commute (pderiv4_K4 i) (pderiv4_K4 j) := by
-  exact HoldoutConstruction.extendRingDerivation_commute _ _ (pderiv_poly4_comm i j)
+  exact ResidueCalculus.extendRingDerivation_commute _ _ (pderiv_poly4_comm i j)
 
 lemma δ_commute (i j : Fin 4) : Function.Commute (δ i) (δ j) :=
-  HoldoutConstruction.extendFiniteDerivation_commute (pderiv4_K4 i) (pderiv4_K4 j)
+  ResidueCalculus.extendFiniteDerivation_commute (pderiv4_K4 i) (pderiv4_K4 j)
     (pderiv4_K4_commute i j)
 
 lemma W_G_ne_zero : DX2_K * δ 3 DY2_K - DY2_K * δ 3 DX2_K ≠ 0 := by
@@ -822,13 +822,13 @@ instance : CharZero L :=
 abbrev ιL : K5 →+* L := algebraMap K5 L
 
 def δL (i : Fin 4) : Derivation ℤ L L :=
-  HoldoutConstruction.extendFiniteDerivation (K := K5) (L := L) (δ i)
+  ResidueCalculus.extendFiniteDerivation (K := K5) (L := L) (δ i)
 
 lemma δL_apply (i : Fin 4) (z : K5) : δL (L := L) i (ιL z) = ιL (δ i z) :=
-  HoldoutConstruction.extendFiniteDerivation_apply (δ i) z
+  ResidueCalculus.extendFiniteDerivation_apply (δ i) z
 
 lemma δL_commute (i j : Fin 4) : Function.Commute (δL (L := L) i) (δL (L := L) j) :=
-  HoldoutConstruction.extendFiniteDerivation_commute (δ i) (δ j) (δ_commute i j)
+  ResidueCalculus.extendFiniteDerivation_commute (δ i) (δ j) (δ_commute i j)
 
 -- Generic derivation helpers on L (zero side-condition hypotheses!)
 omit [FiniteDimensional K5 L] in

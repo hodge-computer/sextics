@@ -8,7 +8,7 @@ x³-source's paired-normal factor 7 to 3.  Prepared independently from the
 fixed mixed-polar target; no certificate is asserted by this file alone. -/
 noncomputable section
 namespace MixedPolarBalanced
-open HoldoutConstruction
+open ResidueCalculus
 open scoped BigOperators
 
 section Normal

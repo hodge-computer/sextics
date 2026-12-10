@@ -22,5 +22,7 @@ The library's elliptic curve is the Fermat cubic, equivalently the Weierstrass m
 | `Contraction` | Pole splitting, trace descent, and the product-divergence theorem. |
 | `ScalarEmbedding` | Injective substitution of a parameterized companion cubic into the Fermat elliptic field. |
 | `AffineCompanion` | Irreducibility of that companion when its affine polynomial has constant term one. |
+| `ProductSplitting` | Parameterized cubic-root product splitting field, left/right product-divergence contraction, and weighted normalized-trace descent. |
+| `ProductChart` | Permutation-parameterized six-variable radial-scaling monomial chart and directional/divergence transport identities. |
 
-Build both entry points with `lake build HodgeComputer.Constructions.EllipticCompanions.Contraction HodgeComputer.Constructions.EllipticCompanions.AffineCompanion`. New applications must independently establish their companion primitives, exact target transport, nonzero/legal denominators, homogeneity, and the protected certificate theorem.
+Build the entry points with `lake build HodgeComputer.Constructions.EllipticCompanions.ProductChart HodgeComputer.Constructions.EllipticCompanions.AffineCompanion`. New applications must independently establish their companion primitives, exact target transport, nonzero/legal denominators, homogeneity, and the protected certificate theorem.

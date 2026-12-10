@@ -3,7 +3,7 @@ import HodgeComputer.Constructions.PolynomialCurves.ComplexPoint
 
 noncomputable section
 namespace DeformedConic
-open HoldoutConstruction
+open ResidueCalculus
 local instance complexConic_local_1 : Fact (Nat.Prime 5) := ⟨by decide⟩
 
 def integerParameters : Fin 3 → ℤ := ![4,4,4]

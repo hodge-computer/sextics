@@ -17,7 +17,7 @@ pole-order-one certificate for the physical sextic.
 noncomputable section
 
 namespace ReflectionCoupledFano
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 open scoped BigOperators
 
 attribute [local irreducible] Endpoint.polynomial polynomial

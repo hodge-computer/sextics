@@ -5,7 +5,7 @@ import HodgeComputer.Constructions.HigherResidues.SourceDensityAlgebra
 Prepared with OpenAI Codex assistance for fqlx. -/
 noncomputable section
 namespace SplitHigherResidue
-open Polynomial HoldoutConstruction SplitNormalJetBinding
+open Polynomial ResidueCalculus SplitNormalJetBinding
 open scoped BigOperators
 variable {K : Type*} [Field K] [CharZero K]
 
@@ -248,7 +248,5 @@ theorem residue_solution_from_polynomial_curve_two
   exact higher_residue_solution_of_density D E (M.submatrix Fin.succ Fin.succ)
     (tangentInverse N g) (g 0) M.det r p Z φ t tIndex hconst ht hg0 hdet
     (normal_matrix_determinant M g hgM) htMN htNM chain mixed hpoly hjet
-
-#print axioms residue_solution_from_polynomial_curve_two
 
 end SplitHigherResidue

@@ -13,7 +13,7 @@ the final certificate module.
 noncomputable section
 
 namespace HoldoutBundle
-open Polynomial MvPolynomial HoldoutConstruction
+open Polynomial MvPolynomial ResidueCalculus
 
 local instance quotientPrimitiveConicIntAlgebra : Algebra ℤ ConicFunctionField := Ring.toIntAlgebra _
 local instance quotientPrimitiveIntAlgebra : Algebra ℤ QuotientField := Ring.toIntAlgebra _

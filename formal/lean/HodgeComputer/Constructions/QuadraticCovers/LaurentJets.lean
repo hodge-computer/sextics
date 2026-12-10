@@ -759,5 +759,3 @@ end ValDual
 end QuadRootAndVal
 
 end QuadraticCovers
-#print axioms QuadraticCovers.quadRootSeries_eq_zero
-#print axioms QuadraticCovers.ValDual.div_of_ne

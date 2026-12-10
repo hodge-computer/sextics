@@ -1,6 +1,6 @@
 import Proposal.LineEndpoint
 import Proposal.LineNormal
-import HodgeComputer.Constructions.HoldoutCover.FiniteDifferentials
+import HodgeComputer.Constructions.ResidueCalculus.FiniteDifferentials
 
 /-!
 The exact weighted-line family over a finite extension of the generic transverse
@@ -11,7 +11,7 @@ the resulting equations, invertible Jacobian, and transversality.
 
 noncomputable section
 namespace CyclicTriple
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 attribute [local irreducible] Endpoint.polynomial
 

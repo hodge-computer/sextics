@@ -1,4 +1,4 @@
-import HodgeComputer.Constructions.HoldoutCover.GenericIncidence
+import HodgeComputer.Constructions.ResidueCalculus.GenericIncidence
 import Mathlib.FieldTheory.IsAlgClosed.Basic
 import Mathlib.Analysis.Complex.Polynomial.Basic
 
@@ -13,7 +13,7 @@ Prepared with OpenAI Codex assistance for hodgepodgeconjecture.
 -/
 noncomputable section
 namespace DeformedConic
-open HoldoutConstruction
+open ResidueCalculus
 
 /-- A nonsingular integral square system with a point in some characteristic
 has a nonsingular complex point. Flatness supplies the generic-fiber step;

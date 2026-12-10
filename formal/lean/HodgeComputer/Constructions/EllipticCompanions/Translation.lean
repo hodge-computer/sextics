@@ -482,7 +482,7 @@ section
 
 noncomputable section
 namespace CrossedElliptic
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 variable {K : Type*} [Field K] [CharZero K]
 local instance : Algebra ℤ (RatFunc K) := Ring.toIntAlgebra _
 local instance : Algebra ℤ (E K) := Ring.toIntAlgebra _

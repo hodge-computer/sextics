@@ -7,7 +7,7 @@ This packages the target-specific incidence without assuming a certificate. -/
 noncomputable section
 
 namespace HoldoutBundle
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 variable {E : Type*} [Field E] [CharZero E]
 

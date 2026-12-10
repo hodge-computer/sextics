@@ -8,7 +8,7 @@ import Proposal.CoordinateOrder
 and homogeneous extraction. No explicit coefficient list for D is claimed. -/
 noncomputable section
 namespace CyclicTriple
-open MvPolynomial HoldoutConstruction
+open MvPolynomial ResidueCalculus
 
 def quotientSource : HodgeComputer.Sextic.Poly := X 2*X 0^3
 def physicalSource : HodgeComputer.Sextic.Poly := X 2*X 5^2*X 0^3

@@ -1,5 +1,5 @@
 import Proposal.ComplexConic
-import HodgeComputer.Constructions.HoldoutCover.FermatFields
+import HodgeComputer.Constructions.FermatCover.FermatFields
 
 /-!
 The replacement conic over the generic Fermat base and three independent
@@ -9,10 +9,8 @@ family. This follows the incidence method of fqlx's accepted construction.
 Prepared with OpenAI Codex assistance for hodgepodgeconjecture.
 -/
 noncomputable section
-set_option profiler true
-set_option profiler.threshold 100
 namespace DeformedConic
-open HoldoutConstruction Polynomial
+open ResidueCalculus FermatCover Polynomial
 open scoped TensorProduct
 attribute [local instance] fermatCurve_adjoinRoot_isDomain fermat_base_charZero
 

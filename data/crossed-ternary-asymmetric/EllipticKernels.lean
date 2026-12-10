@@ -9,7 +9,7 @@ section
 
 noncomputable section
 namespace CrossedFanoElliptic
-open HoldoutConstruction CrossedElliptic CrossedFanoAffineData
+open ResidueCalculus CrossedElliptic CrossedFanoAffineData
 variable {K : Type*} [Field K] [CharZero K]
 local instance : Algebra ℤ (E K) := Ring.toIntAlgebra _
 

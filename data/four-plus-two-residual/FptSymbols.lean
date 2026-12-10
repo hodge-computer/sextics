@@ -1,5 +1,5 @@
 import Proposal.FptMonomials
-import HodgeComputer.Constructions.HoldoutCover.FiniteDifferentials
+import HodgeComputer.Constructions.ResidueCalculus.FiniteDifferentials
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.RingTheory.Localization.FractionRing
@@ -574,7 +574,7 @@ def spatialPartial (i : Fin 4) :
     Derivation ℤ (FractionRing (MvPolynomial (Fin 4) F))
       (FractionRing (MvPolynomial (Fin 4) F)) :=
   retagIntDeriv (i1 := Ring.toIntAlgebra _)
-    (HoldoutConstruction.extendRingDerivation (P := MvPolynomial (Fin 4) F)
+    (ResidueCalculus.extendRingDerivation (P := MvPolynomial (Fin 4) F)
       (L := FractionRing (MvPolynomial (Fin 4) F))
       (@pderivInt F (Fin 4) _ _ (Ring.toIntAlgebra _) i))
 
@@ -582,7 +582,7 @@ def spatialPartial (i : Fin 4) :
     spatialPartial F i (algebraMap (MvPolynomial (Fin 4) F) _ P) =
       algebraMap (MvPolynomial (Fin 4) F) _ (pderiv i P) := by
   unfold spatialPartial
-  rw [retagIntDeriv_apply, HoldoutConstruction.extendRingDerivation_apply, pderivInt_apply]
+  rw [retagIntDeriv_apply, ResidueCalculus.extendRingDerivation_apply, pderivInt_apply]
 
 theorem spatialPartial_smul (i : Fin 4) (a : F) (x : FractionRing (MvPolynomial (Fin 4) F)) :
     spatialPartial F i (algebraMap F _ a * x) =
@@ -854,19 +854,19 @@ theorem mem_genericFrameKernel_iff (v : Label → GenericField) :
 /-- Parameter partial derivative `∂_e` on `GenericField`. -/
 def genericPartial (e : Fin 44) : Derivation ℤ GenericField GenericField :=
   retagIntDeriv (i1 := Ring.toIntAlgebra _)
-    (HoldoutConstruction.extendRingDerivation (P := ParamPoly) (L := GenericField)
+    (ResidueCalculus.extendRingDerivation (P := ParamPoly) (L := GenericField)
       (@pderivInt ℂ (Fin 44) _ _ (Ring.toIntAlgebra _) e))
 
 @[simp] theorem genericPartial_algebraMap (e : Fin 44) (p : ParamPoly) :
     genericPartial e (algebraMap ParamPoly GenericField p) =
       algebraMap ParamPoly GenericField (pderiv e p) := by
   unfold genericPartial
-  rw [retagIntDeriv_apply, HoldoutConstruction.extendRingDerivation_apply, pderivInt_apply]
+  rw [retagIntDeriv_apply, ResidueCalculus.extendRingDerivation_apply, pderivInt_apply]
 
 /-- Coefficientwise parameter partial `∂_e` extended to `GenericSpatialRat = K(z)`. -/
 def spatialParamPartial (e : Fin 44) : Derivation ℤ GenericSpatialRat GenericSpatialRat :=
   retagIntDeriv (i1 := Ring.toIntAlgebra _)
-    (HoldoutConstruction.extendRingDerivation (P := GenericSpatialPoly) (L := GenericSpatialRat)
+    (ResidueCalculus.extendRingDerivation (P := GenericSpatialPoly) (L := GenericSpatialRat)
       (@coefficientDerivation GenericField (Fin 4) _ _ (Ring.toIntAlgebra _) (genericPartial e)))
 
 @[simp] theorem spatialParamPartial_algebraMap (e : Fin 44) (P : GenericSpatialPoly) :
@@ -874,7 +874,7 @@ def spatialParamPartial (e : Fin 44) : Derivation ℤ GenericSpatialRat GenericS
       algebraMap GenericSpatialPoly GenericSpatialRat
         (coefficientDerivation (genericPartial e) P) := by
   unfold spatialParamPartial
-  rw [retagIntDeriv_apply, HoldoutConstruction.extendRingDerivation_apply]
+  rw [retagIntDeriv_apply, ResidueCalculus.extendRingDerivation_apply]
   apply congrArg (algebraMap GenericSpatialPoly GenericSpatialRat)
   ext m
   simp only [coefficientDerivation_coeff]
@@ -884,7 +884,7 @@ theorem spatialParamPartial_commute_spatialPartial (e : Fin 44) (i : Fin 4) :
   intro x
   unfold spatialParamPartial spatialPartial
   simp only [retagIntDeriv_apply]
-  exact HoldoutConstruction.extendRingDerivation_commute
+  exact ResidueCalculus.extendRingDerivation_commute
     (@coefficientDerivation GenericField (Fin 4) _ _ (Ring.toIntAlgebra _) (genericPartial e))
     (@pderivInt GenericField (Fin 4) _ _ (Ring.toIntAlgebra _) i)
     (fun P => @coefficientDerivation_commute_pderiv GenericField (Fin 4) _ _ _ (Ring.toIntAlgebra _)

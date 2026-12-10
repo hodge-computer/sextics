@@ -1,7 +1,7 @@
 import Proposal.PhysicalModel
-import HodgeComputer.Constructions.HoldoutCover.FiniteResidueClearing
-import HodgeComputer.Constructions.HoldoutCover.HomogeneousCertificate
-import HodgeComputer.Constructions.HoldoutCover.Piola
+import HodgeComputer.Constructions.ResidueCalculus.FiniteResidueClearing
+import HodgeComputer.Constructions.ResidueCalculus.HomogeneousCertificate
+import HodgeComputer.Constructions.ResidueCalculus.Piola
 
 /-!
 Legal denominator clearing and homogeneous extraction for the protected
@@ -11,7 +11,7 @@ with OpenAI Codex assistance for hodgepodgeconjecture.
 -/
 noncomputable section
 namespace DeformedCover
-open HoldoutConstruction MvPolynomial
+open ResidueCalculus FermatCover MvPolynomial
 open scoped BigOperators
 local instance deformedCertificateClosure_local_1 : Algebra ℤ PhysicalField := Ring.toIntAlgebra _
 local instance deformedCertificateClosure_local_2 : Algebra ℤ CoverField := Ring.toIntAlgebra _

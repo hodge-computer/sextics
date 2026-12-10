@@ -1,11 +1,11 @@
 import HodgeComputer.Constructions.HigherResidues.NormalTaylor
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
 
 /- Actual polynomial and rational-source jets for the normal Taylor formula.
 Prepared with OpenAI Codex assistance for fqlx. -/
 noncomputable section
 namespace SplitNormalJetBinding
-open HoldoutConstruction
+open ResidueCalculus
 open scoped BigOperators
 variable {K : Type*} [Field K] [CharZero K]
 abbrev P := MvPolynomial (Fin 5) ℂ
@@ -152,7 +152,4 @@ theorem rational_source_jets (π : P →+* K) (F A : P)
       (quotientHessian_symm _ _ _ _ _ _ (hessian_symm π A) (hessian_symm π (integerPartial 0 F)))
       (hessian_symm π F) hEA hEa (fun i j => hE i (integerPartial j F))
 
-#print axioms polynomial_source_jets
-#print axioms quotient_tangent_second
-#print axioms rational_source_jets
 end SplitNormalJetBinding

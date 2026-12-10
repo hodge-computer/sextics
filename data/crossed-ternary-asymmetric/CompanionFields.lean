@@ -1,11 +1,11 @@
 import HodgeComputer.Constructions.EllipticCompanions.CompanionAlgebra
-import HodgeComputer.Constructions.HoldoutCover.AlgebraicFields
-import HodgeComputer.Constructions.HoldoutCover.EvaluationMatrix
-import HodgeComputer.Constructions.HoldoutCover.HypersurfaceDomain
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
-import HodgeComputer.Constructions.HoldoutCover.PolynomialFamilyBridge
-import HodgeComputer.Constructions.HoldoutCover.ResidueClearing
-import HodgeComputer.Constructions.HoldoutCover.ResidueDerivatives
+import HodgeComputer.Constructions.ResidueCalculus.AlgebraicFields
+import HodgeComputer.Constructions.ResidueCalculus.EvaluationMatrix
+import HodgeComputer.Constructions.ResidueCalculus.HypersurfaceDomain
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialFamilyBridge
+import HodgeComputer.Constructions.ResidueCalculus.ResidueClearing
+import HodgeComputer.Constructions.ResidueCalculus.ResidueDerivatives
 import Mathlib.Algebra.MonoidAlgebra.MapDomain
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.Algebra.MvPolynomial.Rename
@@ -54,7 +54,7 @@ lemma equation_irreducible : Irreducible equation := by
   rw [equation_specialization]
   have he : (X-1)^3+1 = (X^3-3*X^2+3*X : ℂ[X]) := by ring
   rw [he]
-  exact HoldoutConstruction.irreducible_power_add_constant
+  exact ResidueCalculus.irreducible_power_add_constant
     (X^3-3*X^2+3*X : ℂ[X]) (by simp) (by norm_num) 6 (by decide)
 
 abbrev CoordinateRing := AdjoinRoot equation
@@ -96,7 +96,7 @@ lemma equation_irreducible : Irreducible equation := by
   rw [equation_specialization]
   have he : (X-1)^3+1=(X^3-3*X^2+3*X : ℂ[X]) := by ring
   rw [he]
-  exact HoldoutConstruction.irreducible_power_add_constant
+  exact ResidueCalculus.irreducible_power_add_constant
     (X^3-3*X^2+3*X : ℂ[X]) (by simp) (by norm_num) 6 (by decide)
 
 abbrev CoordinateRing := AdjoinRoot equation
@@ -131,7 +131,7 @@ lemma equation_irreducible : Irreducible equation := by
   rw [equation_specialization]
   have he : (X-1)^3+1=(X^3-3*X^2+3*X : ℂ[X]) := by ring
   rw [he]
-  exact HoldoutConstruction.irreducible_power_add_constant
+  exact ResidueCalculus.irreducible_power_add_constant
     (X^3-3*X^2+3*X : ℂ[X]) (by simp) (by norm_num) 3 (by decide)
 
 abbrev CoordinateRing := AdjoinRoot equation
@@ -345,8 +345,8 @@ lemma two_step_evaluation_det {R : Type*} [CommRing R]
     (h1 : ∀ j : Fin 3,P 1 j.succ.succ=0)
     (he : ∀ i j : Fin 3,P i.succ.succ j.succ.succ=if i=j then 1 else 0) :
     P.det=4 := by
-  rw [HoldoutConstruction.det_single_first_row P (by intro j; simp [h0])]
-  rw [HoldoutConstruction.det_single_first_row (P.submatrix Fin.succ Fin.succ) h1]
+  rw [ResidueCalculus.det_single_first_row P (by intro j; simp [h0])]
+  rw [ResidueCalculus.det_single_first_row (P.submatrix Fin.succ Fin.succ) h1]
   have hi : (P.submatrix Fin.succ Fin.succ).submatrix Fin.succ Fin.succ=
       (1 : Matrix (Fin 3) (Fin 3) R) := by
     funext i j
@@ -364,7 +364,7 @@ section
 
 noncomputable section
 namespace CrossedFanoAffine
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 instance : CharZero FunctionField :=
   charZero_of_injective_ringHom (f:=algebraMap ℂ FunctionField) (algebraMap ℂ FunctionField).injective
@@ -414,7 +414,7 @@ section
 
 noncomputable section
 namespace CrossedFanoRadial
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 abbrev AffineField := CrossedFanoAffine.FunctionField
 abbrev RadialField := RatFunc AffineField
 
@@ -522,7 +522,7 @@ section
 
 noncomputable section
 namespace CrossedFanoAffine
-open HoldoutConstruction
+open ResidueCalculus
 local instance : Algebra ℤ FunctionField := Ring.toIntAlgebra _
 
 abbrev hypersurface := CrossedMonicHypersurface.equation equation
@@ -553,7 +553,7 @@ section
 
 noncomputable section
 namespace CrossedFano
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 def hypersurface : MvPolynomial (Fin 5) ℂ :=
   CrossedConicIncidence.H ![MvPolynomial.X 1,MvPolynomial.X 0,MvPolynomial.X 2,

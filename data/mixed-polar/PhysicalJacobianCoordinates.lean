@@ -11,7 +11,7 @@ every passive derivative of the algebraic shear. Adapted from the accepted
 calculation of fqlx and hodgepodgeconjecture with Codex assistance. -/
 noncomputable section
 namespace MixedPolarPhysicalJacobianCoordinates
-open HoldoutConstruction MixedPolarPhysical MixedPolarPhysicalCoordinates
+open ResidueCalculus MixedPolarPhysical MixedPolarPhysicalCoordinates
 open MixedPolarPhysicalShear MixedPolarPhysicalTangent MixedPolarPhysicalCubicJets
 open MixedPolarExtendedVolume WeierstrassChart
 open scoped BigOperators

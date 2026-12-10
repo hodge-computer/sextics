@@ -8,7 +8,7 @@ Prepared with OpenAI Codex assistance for hodgepodgeconjecture.
 -/
 noncomputable section
 namespace DeformedConic
-open HoldoutConstruction Polynomial
+open ResidueCalculus FermatCover Polynomial
 
 abbrev targetPolynomial := DeformedGeometry.quotientPolynomial (14⁻¹ : BaseField) baseFieldAlpha baseFieldBeta
 abbrev TargetRing := AdjoinRoot targetPolynomial

@@ -1,8 +1,6 @@
 import Proposal.DeformedEquation
 
 noncomputable section
-set_option profiler true
-set_option profiler.threshold 100
 namespace DeformedConic
 open Polynomial
 
@@ -38,7 +36,6 @@ lemma seed_incidence : H 1 0 seedCurve = 0 := by
     have h : (5 : K)=0 := by decide
     simpa only [map_ofNat,map_zero] using congrArg (Polynomial.C : K →+* Polynomial K) h
   rw [he,hz,zero_mul]
-set_option profiler true in
 lemma seed_equations (i : Fin 13) :
     MvPolynomial.eval₂Hom (RingHom.id K) seed (equations 1 0 parameters i)=0 := by
   rw [equations_eval,curveEval_seed]

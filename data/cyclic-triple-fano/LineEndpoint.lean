@@ -1,9 +1,9 @@
 import Proposal.LineIncidence
-import HodgeComputer.Constructions.HoldoutCover.AlgebraicFields
-import HodgeComputer.Constructions.HoldoutCover.HypersurfaceDomain
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
-import HodgeComputer.Constructions.HoldoutCover.ResidueDerivatives
-import HodgeComputer.Constructions.HoldoutCover.ResidueClearing
+import HodgeComputer.Constructions.ResidueCalculus.AlgebraicFields
+import HodgeComputer.Constructions.ResidueCalculus.HypersurfaceDomain
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.ResidueDerivatives
+import HodgeComputer.Constructions.ResidueCalculus.ResidueClearing
 
 /-! The endpoint section Y1=0; adapted from fqlx's reflection-coupled-fano proof. -/
 
@@ -11,7 +11,7 @@ noncomputable section
 
 namespace CyclicTriple.Endpoint
 
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 def polynomial (c : ℂ) : (MvPolynomial (Fin 4) ℂ)[X] :=
   X^6 + C (MvPolynomial.X 0^6 + MvPolynomial.X 1^6 + MvPolynomial.X 2^6 +

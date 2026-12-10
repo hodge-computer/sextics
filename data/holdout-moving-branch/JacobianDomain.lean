@@ -1,5 +1,6 @@
 import Proposal.JacobianModel
-import HodgeComputer.Constructions.HoldoutCover.HypersurfaceDomain
+import HodgeComputer.Constructions.ResidueCalculus.HypersurfaceDomain
+import HodgeComputer.Constructions.PolynomialCurves.WeierstrassJacobian
 import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-! Integrality of the explicit Jacobian cone, using a simple Eisenstein
@@ -41,7 +42,7 @@ lemma equation_specialization : equation.map specialization=X^2+C eisensteinCons
 lemma equation_irreducible : Irreducible equation := by
   apply equation_monic.irreducible_of_irreducible_map specialization
   rw [equation_specialization]
-  exact HoldoutConstruction.irreducible_power_add_constant eisensteinConstant
+  exact ResidueCalculus.irreducible_power_add_constant eisensteinConstant
     (by simp [eisensteinConstant]) (by norm_num [eisensteinConstant]) 2 (by decide)
 instance equation_domain : IsDomain (AdjoinRoot equation) :=
   AdjoinRoot.isDomain_of_prime equation_irreducible.prime
@@ -62,5 +63,6 @@ lemma integral_scaling {S : Type*} [CommRing S] (f : ℂ →+* S)
   unfold CycleJacobian.equation
   linear_combination (-27*CycleJacobian.a8 c₁ c₂ 1 r t*x)*h4116 +
     (-CycleJacobian.b256 c₁ c₂ 1 r t)*h111132
-#print axioms equation_irreducible
+
+def target : WeierstrassJacobian.Target := ⟨rhs, equation_irreducible⟩
 end CycleJacobianDomain

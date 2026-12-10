@@ -1,5 +1,6 @@
 import HodgeComputer.Sextic
 import HodgeComputer.CoordinateChanges
+import HodgeComputer.Constructions.Explicit
 import HodgeTarget
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Real.Sqrt
@@ -14,17 +15,14 @@ Prepared with OpenAI ChatGPT assistance for a contribution through GitHub accoun
 
 This source contains the certificate construction, the two polynomial identities,
 homogeneity and denominator legality proofs, and the final exact-target theorem.
-The named sections retain the original proof organization while placing every
-candidate declaration in one compilation unit. Section names do not change the
-namespaces of any definitions or theorems.
-
 The protected polynomial F, numerator A, and pole order q are imported exclusively
 from HodgeTarget. The final declaration is Submission.certificate.
 -/
 
-/-! ## Reflection sectors -/
-section CertificateConstructionSection
 noncomputable section
+
+/-! ## Reflection sectors -/
+
 namespace HodgeComputer.Construction
 open MvPolynomial HodgeTestbed
 open scoped BigOperators
@@ -87,23 +85,9 @@ theorem certificate_of_one_reflection_sector
 
 end OneReflection
 
-#print axioms Verify.add
-#print axioms HasCertificate.add
-#print axioms OneReflection.certificate_of_reflection_sectors
-#print axioms Verify.sign_change
-#print axioms OneReflection.certificate_of_one_reflection_sector
-
 end HodgeComputer.Construction
 
-end -- close the original noncomputable section
-
-end CertificateConstructionSection
-
 /-! ## OneReflectionDivergenceCore -/
-
-section OneReflectionDivergenceCoreSection
-
-noncomputable section
 
 namespace OneReflectionDivergenceCore
 
@@ -183,106 +167,41 @@ theorem divergence_core (g c p r t : ℂ) :
 
 end OneReflectionDivergenceCore
 
-end -- close the original noncomputable section
-
-end OneReflectionDivergenceCoreSection
-
 /-! ## OneReflectionLegality -/
 
-section OneReflectionLegalitySection
-
 /-!
-Legality by a univariate fiber for the exact protected one-reflection target.
-The method is HodgeComputer.relPrime_of_specialization, already present in the
-trusted verifier.  The explicit coordinate retraction follows the approach of
-the accepted two-ternary-dense-two-odd-hessian-d48 submission (PDenseP0.lean).
+Legality by a univariate fiber for the exact protected one-reflection target,
+using `HodgeComputer.relPrime_of_line_specialization`.
 -/
 
-noncomputable section
 namespace OneReflectionLegality
 open MvPolynomial HodgeComputer
 
-def toUni : Poly →+* Polynomial Coeff :=
-  MvPolynomial.eval₂Hom (Polynomial.C.comp MvPolynomial.C)
-    (fun i => if i.val = 0 then Polynomial.C (X 0)
-      else if i.val = 1 then Polynomial.C (X 1)
-      else if i.val = 2 then Polynomial.C (X 2)
-      else if i.val = 3 then Polynomial.C (X 3)
-      else if i.val = 4 then Polynomial.C (X 4)
-      else Polynomial.X)
+def fiber : Poly →+* Polynomial ℂ :=
+  lineEval ![1, 1, 1, 1, 1, 0] ![0, 0, 0, 0, 0, 1]
 
-def fromUni : Polynomial Coeff →+* Poly :=
-  Polynomial.eval₂RingHom
-    (MvPolynomial.eval₂Hom MvPolynomial.C (fun i : Fin 5 => X i.castSucc)) (X 5)
-
-@[simp] theorem toUni_C (c : ℂ) : toUni (C c) = Polynomial.C (C c) := by
-  simp [toUni]
-
-@[simp] theorem toUni_X0 : toUni (X 0) = Polynomial.C (X 0) := by simp [toUni]
-@[simp] theorem toUni_X1 : toUni (X 1) = Polynomial.C (X 1) := by simp [toUni]
-@[simp] theorem toUni_X2 : toUni (X 2) = Polynomial.C (X 2) := by simp [toUni]
-@[simp] theorem toUni_X3 : toUni (X 3) = Polynomial.C (X 3) := by simp [toUni]
-@[simp] theorem toUni_X4 : toUni (X 4) = Polynomial.C (X 4) := by simp [toUni]
-@[simp] theorem toUni_X5 : toUni (X 5) = Polynomial.X := by simp [toUni]
-
-theorem retract : fromUni.comp toUni = RingHom.id Poly := by
-  apply MvPolynomial.ringHom_ext
-  · intro c; simp [toUni, fromUni]
-  · intro i; fin_cases i <;> simp [toUni, fromUni]
-
-def rest : Coeff := X 0 ^ 6 + X 0 ^ 3 * X 1 * X 3 * X 4 + X 1 ^ 6 +
-  X 1 ^ 3 * X 2 * X 3 * X 4 + X 2 ^ 6 + X 3 ^ 6 + X 4 ^ 6
-
-theorem toUni_F : toUni HodgeSubmission.F = Polynomial.X ^ 6 + Polynomial.C rest := by
-  simp [HodgeSubmission.F, rest]
-  ring
-
-theorem monic_F : (toUni HodgeSubmission.F).Monic := by
-  rw [toUni_F]
-  exact Polynomial.monic_X_pow_add_C rest (by decide)
-
-def specialize : Coeff →+* ℂ := MvPolynomial.eval (fun _ => 1)
-def fiber : Poly →+* Polynomial ℂ := (Polynomial.mapRingHom specialize).comp toUni
-
-@[simp] theorem fiber_C (c : ℂ) : fiber (C c) = Polynomial.C c := by
-  simp [fiber, specialize]
-
-@[simp] theorem fiber_X0 : fiber (X 0) = 1 := by simp [fiber, specialize]
-@[simp] theorem fiber_X1 : fiber (X 1) = 1 := by simp [fiber, specialize]
-@[simp] theorem fiber_X2 : fiber (X 2) = 1 := by simp [fiber, specialize]
-@[simp] theorem fiber_X3 : fiber (X 3) = 1 := by simp [fiber, specialize]
-@[simp] theorem fiber_X4 : fiber (X 4) = 1 := by simp [fiber, specialize]
-@[simp] theorem fiber_X5 : fiber (X 5) = Polynomial.X := by simp [fiber, specialize]
-
-theorem fiber_F : fiber HodgeSubmission.F = Polynomial.X ^ 6 + 7 := by
-  simp [HodgeSubmission.F]
-  ring
+private theorem targetF_homogeneous : HodgeSubmission.F.IsHomogeneous 6 :=
+  isHomogeneous_of_eval_scale (fun t x => by simp [HodgeSubmission.F]; ring)
 
 theorem legal_of_fiber (D : Poly)
-    (h : IsRelPrime (Polynomial.X ^ 6 + 7 : Polynomial ℂ) (fiber D)) :
+    (h : IsCoprime (Polynomial.X ^ 6 + 7 : Polynomial ℂ) (fiber D)) :
     IsRelPrime HodgeSubmission.F D := by
-  apply HodgeComputer.relPrime_of_retract toUni fromUni retract
-  apply HodgeComputer.relPrime_of_specialization specialize
-  · rw [monic_F.leadingCoeff]
-    exact isUnit_one
-  · change IsRelPrime (fiber HodgeSubmission.F) (fiber D)
-    simpa only [fiber_F] using h
+  apply relPrime_of_line_specialization (d := 6) (k := 5)
+    ![1, 1, 1, 1, 1, 0] ![0, 0, 0, 0, 0, 1]
+    targetF_homogeneous rfl (by norm_num [HodgeSubmission.F])
+  have hF : lineEval ![1, 1, 1, 1, 1, 0] ![0, 0, 0, 0, 0, 1] HodgeSubmission.F =
+      Polynomial.X ^ 6 + 7 := by
+    apply Polynomial.funext; intro t
+    simp [lineEval, HodgeSubmission.F]
+    ring
+  simpa only [hF, fiber] using h
 
-theorem ne_zero_of_fiber (D : Poly) (h : fiber D ≠ 0) : D ≠ 0 := by
-  intro hz
-  exact h (by rw [hz, map_zero])
+theorem ne_zero_of_fiber (D : Poly) (h : fiber D ≠ 0) : D ≠ 0 :=
+  fun hz => h (by rw [hz, map_zero])
 
 end OneReflectionLegality
 
-#print axioms OneReflectionLegality.legal_of_fiber
-
-end -- close the original noncomputable section
-
-end OneReflectionLegalitySection
-
 /-! ## OneReflectionPhysical -/
-
-section OneReflectionPhysicalSection
 
 /-!
 An explicit degree-30 denominator for the positive hidden-reflection sector.
@@ -291,7 +210,6 @@ The only algebraic constant is the positive real square root of 3, cast to ℂ.
 The rational-coordinate and Sylvester trace derivation is recorded separately.
 -/
 
-noncomputable section
 namespace OneReflectionPhysical
 open MvPolynomial HodgeComputer HodgeTestbed
 
@@ -332,15 +250,7 @@ theorem F_decomposition : HodgeSubmission.F = f + s ^ 2 + X 5 ^ 6 := by
   unfold HodgeSubmission.F f G c P s
   ring
 
-end OneReflectionPhysical
-
-end -- close the original noncomputable section
-
-end OneReflectionPhysicalSection
-
 /-! ## OneReflectionDenominator -/
-
-section OneReflectionDenominatorSection
 
 /-!
 The all-ones specialization of the other five variables is a legal fiber for
@@ -348,26 +258,26 @@ the degree-30 denominator. The explicit constant remainder proves coprimality
 over ℂ, while a nonzero value proves that the denominator is not zero.
 -/
 
-noncomputable section
-namespace OneReflectionPhysical
-open MvPolynomial HodgeComputer OneReflectionLegality
-
+open OneReflectionLegality in
 theorem fiber_D : fiber D =
-    27972*Polynomial.X^18 + 391608*Polynomial.X^12 + 953312*Polynomial.X^6 := by
-  simp [D, delta, Z, R, f, h, G, c, P, s, T, map_ofNat]
+    27972 * Polynomial.X ^ 18 + 391608 * Polynomial.X ^ 12 + 953312 * Polynomial.X ^ 6 := by
+  apply Polynomial.funext; intro t
+  simp [fiber, lineEval, D, delta, Z, R, f, h, G, c, P, s, T]
   ring
 
+open OneReflectionLegality in
 theorem fiber_D_remainder :
-    fiber D = (Polynomial.X^6+7)*
-      (27972*Polynomial.X^12+195804*Polynomial.X^6-417316)+2921212 := by
+    fiber D = (Polynomial.X ^ 6 + 7) *
+      (27972 * Polynomial.X ^ 12 + 195804 * Polynomial.X ^ 6 - 417316) + 2921212 := by
   rw [fiber_D]
   ring
 
+open OneReflectionLegality in
 theorem fiber_D_coprime :
-    IsCoprime (Polynomial.X^6+7 : Polynomial ℂ) (fiber D) := by
-  refine ⟨-Polynomial.C (1/2921212 : ℂ)*
-    (27972*Polynomial.X^12+195804*Polynomial.X^6-417316),
-    Polynomial.C (1/2921212 : ℂ), ?_⟩
+    IsCoprime (Polynomial.X ^ 6 + 7 : Polynomial ℂ) (fiber D) := by
+  refine ⟨-Polynomial.C (1 / 2921212 : ℂ) *
+    (27972 * Polynomial.X ^ 12 + 195804 * Polynomial.X ^ 6 - 417316),
+    Polynomial.C (1 / 2921212 : ℂ), ?_⟩
   rw [fiber_D_remainder]
   apply Polynomial.funext
   intro x
@@ -375,31 +285,16 @@ theorem fiber_D_coprime :
   ring
 
 theorem D_legal : IsRelPrime HodgeSubmission.F D :=
-  legal_of_fiber D fiber_D_coprime.isRelPrime
+  OneReflectionLegality.legal_of_fiber D fiber_D_coprime
 
 theorem D_ne_zero : D ≠ 0 := by
-  apply ne_zero_of_fiber
+  apply OneReflectionLegality.ne_zero_of_fiber
   intro hz
   have he := congrArg (Polynomial.eval (1 : ℂ)) hz
   rw [fiber_D] at he
   norm_num at he
 
-end OneReflectionPhysical
-
-#print axioms OneReflectionPhysical.D_legal
-#print axioms OneReflectionPhysical.D_ne_zero
-
-end -- close the original noncomputable section
-
-end OneReflectionDenominatorSection
-
 /-! ## OneReflectionDifferentiation -/
-
-section OneReflectionDifferentiationSection
-
-noncomputable section
-namespace OneReflectionPhysical
-open MvPolynomial HodgeComputer HodgeTestbed
 
 def EX : Fin 6 → Poly := ![X 0, X 1, X 2, 0, 0, 0]
 def JY : Fin 6 → Poly := ![0, 0, 0, X 4 ^ 2, X 3 ^ 2, 0]
@@ -422,7 +317,8 @@ theorem dir_neg (a : Poly) (v : Fin 6 → Poly) :
 theorem dir_C (a : ℂ) (v : Fin 6 → Poly) : directional (C a) v = 0 := by
   simp [directional]
 
-theorem dir_nat (n : ℕ) (v : Fin 6 → Poly) : directional (n : Poly) v = 0 := by
+theorem dir_ofNat (n : ℕ) [n.AtLeastTwo] (v : Fin 6 → Poly) :
+    directional (no_index (OfNat.ofNat n) : Poly) v = 0 := by
   simp [directional]
 
 theorem dir_mul (a b : Poly) (v : Fin 6 → Poly) :
@@ -538,12 +434,6 @@ theorem KY_T : directional T KY = S*(9*T) := by
   norm_num [pderiv_X, Pi.single_apply, Fin.ext_iff]
   ring
 
-theorem pd3 (i : Fin 6) : pderiv i (3 : Poly) = 0 := by
-  exact (pderiv i).map_natCast 3
-
-theorem pd6 (i : Fin 6) : pderiv i (6 : Poly) = 0 := by
-  exact (pderiv i).map_natCast 6
-
 theorem normal_derivative_grouped (a : Poly) :
     directional a N = X 0 ^ 3 *
       (3*S*U*directional a EX + 6*V*directional a JY + B*directional a KY) := by
@@ -559,27 +449,13 @@ theorem divergence_grouped :
   simp only [divergence, directional, N, EX, JY, KY, N0, N1, N2, N3, N4, N5,
     Fin.sum_univ_succ, Fin.sum_univ_zero, Matrix.cons_val_zero,
     Matrix.cons_val_succ, map_add, map_sub,
-    pderiv_mul, pderiv_pow, pderiv_C]
+    pderiv_mul, pderiv_pow, pderiv_C, pderiv_ofNat]
   norm_num [pderiv_X, Pi.single_apply, Fin.ext_iff]
   simp only [S, s, T, map_add, map_sub, pderiv_pow]
   norm_num [pderiv_X, Pi.single_apply, Fin.ext_iff]
-  simp only [pd3, pd6]
   ring
 
-end OneReflectionPhysical
-
-end -- close the original noncomputable section
-
-end OneReflectionDifferentiationSection
-
 /-! ## OneReflectionFirstIdentity -/
-
-section OneReflectionFirstIdentitySection
-
-noncomputable section
-
-namespace OneReflectionPhysical
-open MvPolynomial HodgeComputer HodgeTestbed
 
 /- The large physical identity factors through a small scalar polynomial
 identity in G,c,P,R,T.  No coordinate or denominator is inverted here. -/
@@ -633,24 +509,12 @@ theorem first_identity :
   norm_num at hx ⊢
   linear_combination (x 0)^3 * MvPolynomial.eval x S / 2 * hx
 
-end OneReflectionPhysical
-
-end -- close the original noncomputable section
-
-end OneReflectionFirstIdentitySection
-
 /-! ## OneReflectionHomogeneity -/
-
-section OneReflectionHomogeneitySection
 
 /-!
 Homogeneous degrees of the factored polynomial witness. This proof follows the
 products and sums in the source definitions and does not expand the witness.
 -/
-
-noncomputable section
-namespace OneReflectionPhysical
-open MvPolynomial HodgeComputer
 
 theorem P_homogeneous : P.IsHomogeneous 2 := by
   exact (isHomogeneous_X ℂ (3 : Fin 6)).mul (isHomogeneous_X ℂ (4 : Fin 6))
@@ -763,18 +627,7 @@ theorem N_homogeneous : ∀ i, (N i).IsHomogeneous 31 := by
   · exact N4_homogeneous
   · exact N5_homogeneous
 
-end OneReflectionPhysical
-
-#print axioms OneReflectionPhysical.D_homogeneous
-#print axioms OneReflectionPhysical.N_homogeneous
-
-end -- close the original noncomputable section
-
-end OneReflectionHomogeneitySection
-
 /-! ## OneReflectionCertificate -/
-
-section OneReflectionCertificateSection
 
 /-!
 Assembly of the exact protected target from the positive reflection sector.
@@ -782,17 +635,12 @@ The only input of the assembly theorem is the second polynomial identity;
 the separate identity module supplies that input in the final solution.
 -/
 
-noncomputable section
-namespace OneReflectionPhysical
-open MvPolynomial HodgeComputer HodgeTestbed HodgeComputer.Construction
+open HodgeComputer.Construction in
+theorem targetF_homogeneous : HodgeSubmission.F.IsHomogeneous 6 :=
+  isHomogeneous_of_eval_scale (fun t x => by simp [HodgeSubmission.F]; ring)
 
-theorem targetF_homogeneous : HodgeSubmission.F.IsHomogeneous 6 := by
-  simpa only [HodgeSubmission.F, MvPolynomial.map_ofNat] using (((((((((MvPolynomial.isHomogeneous_X ℂ (0 : Fin 6)).pow 6).add (((((MvPolynomial.isHomogeneous_X ℂ (0 : Fin 6)).pow 3).mul (MvPolynomial.isHomogeneous_X ℂ (1 : Fin 6))).mul (MvPolynomial.isHomogeneous_X ℂ (3 : Fin 6))).mul (MvPolynomial.isHomogeneous_X ℂ (4 : Fin 6)))).add ((MvPolynomial.isHomogeneous_X ℂ (1 : Fin 6)).pow 6)).add (((((MvPolynomial.isHomogeneous_X ℂ (1 : Fin 6)).pow 3).mul (MvPolynomial.isHomogeneous_X ℂ (2 : Fin 6))).mul (MvPolynomial.isHomogeneous_X ℂ (3 : Fin 6))).mul (MvPolynomial.isHomogeneous_X ℂ (4 : Fin 6)))).add ((MvPolynomial.isHomogeneous_X ℂ (2 : Fin 6)).pow 6)).add ((MvPolynomial.isHomogeneous_X ℂ (3 : Fin 6)).pow 6)).add ((MvPolynomial.isHomogeneous_X ℂ (4 : Fin 6)).pow 6)).add ((MvPolynomial.isHomogeneous_X ℂ (5 : Fin 6)).pow 6))
-
-theorem targetF_ne_zero : HodgeSubmission.F ≠ 0 := by
-  intro h
-  have he := congrArg (MvPolynomial.eval (fun _ : Fin 6 => (1 : ℂ))) h
-  norm_num [HodgeSubmission.F] at he
+theorem targetF_ne_zero : HodgeSubmission.F ≠ 0 :=
+  ne_zero_of_eval_ne_zero (fun _ => 1) (by norm_num [HodgeSubmission.F])
 
 theorem Aplus_homogeneous : Aplus.IsHomogeneous 6 := by
   simpa only [Aplus, mul_assoc] using ((isHomogeneous_X_pow (0 : Fin 6) 3).mul S_homogeneous).C_mul (1/2 : ℂ)
@@ -858,56 +706,11 @@ theorem certificate_from_second_identity (second_identity : divergenceNumerator 
     HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A :=
   (full_verify second_identity).hasCertificate
 
-end OneReflectionPhysical
-
-#print axioms OneReflectionPhysical.full_verify
-#print axioms OneReflectionPhysical.certificate_from_second_identity
-
-end -- close the original noncomputable section
-
-end OneReflectionCertificateSection
-
 /-! ## OneReflectionSecondIdentity -/
-
-section OneReflectionSecondIdentitySection
-
-noncomputable section
-namespace OneReflectionPhysical
-open MvPolynomial HodgeComputer HodgeTestbed
 
 /- The only substantial scalar polynomial identity is proved in
 OneReflectionDivergenceCore.  Here explicit differentiation connects its six
 jets with the physical vector fields, including the common X0^3 factor. -/
-
-private theorem dn2 (v : Fin 6 → Poly) : directional (2 : Poly) v = 0 :=
-  dir_nat 2 v
-
-private theorem dn3 (v : Fin 6 → Poly) : directional (3 : Poly) v = 0 :=
-  dir_nat 3 v
-
-private theorem dn4 (v : Fin 6 → Poly) : directional (4 : Poly) v = 0 :=
-  dir_nat 4 v
-
-private theorem dn6 (v : Fin 6 → Poly) : directional (6 : Poly) v = 0 :=
-  dir_nat 6 v
-
-private theorem dn9 (v : Fin 6 → Poly) : directional (9 : Poly) v = 0 :=
-  dir_nat 9 v
-
-private theorem dn12 (v : Fin 6 → Poly) : directional (12 : Poly) v = 0 :=
-  dir_nat 12 v
-
-private theorem dn18 (v : Fin 6 → Poly) : directional (18 : Poly) v = 0 :=
-  dir_nat 18 v
-
-private theorem dn24 (v : Fin 6 → Poly) : directional (24 : Poly) v = 0 :=
-  dir_nat 24 v
-
-private theorem dn81 (v : Fin 6 → Poly) : directional (81 : Poly) v = 0 :=
-  dir_nat 81 v
-
-private theorem dn324 (v : Fin 6 → Poly) : directional (324 : Poly) v = 0 :=
-  dir_nat 324 v
 
 theorem eval_D (x : Fin 6 → ℂ) :
     eval x D = OneReflectionDivergenceCore.D (eval x G) (eval x c) (eval x P) (eval x R) (eval x T) := by
@@ -918,23 +721,17 @@ theorem eval_D (x : Fin 6 → ℂ) :
 
 theorem eval_U (x : Fin 6 → ℂ) :
     eval x U = OneReflectionDivergenceCore.U (eval x G) (eval x c) (eval x P) (eval x R) (eval x T) := by
-  simp only [U, h, f, W, Z, p0]
-  simp only [OneReflectionDivergenceCore.h, OneReflectionDivergenceCore.f,
+  simp only [U, h, f, W, Z, p0, OneReflectionDivergenceCore.h, OneReflectionDivergenceCore.f,
     OneReflectionDivergenceCore.W, OneReflectionDivergenceCore.Z, OneReflectionDivergenceCore.p0,
-    OneReflectionDivergenceCore.U]
-  norm_num
+    OneReflectionDivergenceCore.U, map_add, map_sub, map_mul, map_pow, map_neg, map_ofNat, eval_C]
   ring
-  simp
 
 theorem eval_V (x : Fin 6 → ℂ) :
     eval x V = OneReflectionDivergenceCore.V (eval x G) (eval x c) (eval x P) (eval x R) (eval x T) := by
-  simp only [V, h, f, W, Z, p1]
-  simp only [OneReflectionDivergenceCore.h, OneReflectionDivergenceCore.f,
+  simp only [V, h, f, W, Z, p1, OneReflectionDivergenceCore.h, OneReflectionDivergenceCore.f,
     OneReflectionDivergenceCore.W, OneReflectionDivergenceCore.Z, OneReflectionDivergenceCore.p1,
-    OneReflectionDivergenceCore.V]
-  norm_num
+    OneReflectionDivergenceCore.V, map_add, map_sub, map_mul, map_pow, map_neg, map_ofNat, eval_C]
   ring
-  simp
 
 theorem eval_B (x : Fin 6 → ℂ) :
     eval x B = OneReflectionDivergenceCore.B (eval x G) (eval x c) (eval x P) (eval x R) (eval x T) := by
@@ -945,8 +742,8 @@ theorem eval_B (x : Fin 6 → ℂ) :
 
 theorem EX_D_eval (x : Fin 6 → ℂ) :
     eval x (directional D EX) = OneReflectionDivergenceCore.dXD (eval x G) (eval x c) (eval x P) (eval x R) (eval x T) := by
-  simp only [D, delta, h, f, Z, dir_add, dir_neg, dir_mul, dir_pow, dn2, dn4, dn6, dn9, dn18, dn24,
-    dn324, EX_G, EX_c, EX_P, EX_R, EX_T]
+  simp only [D, delta, h, f, Z, dir_add, dir_neg, dir_mul, dir_pow, dir_ofNat,
+    EX_G, EX_c, EX_P, EX_R, EX_T]
   simp only [OneReflectionDivergenceCore.delta, OneReflectionDivergenceCore.h,
     OneReflectionDivergenceCore.f, OneReflectionDivergenceCore.Z, OneReflectionDivergenceCore.dXh,
     OneReflectionDivergenceCore.dXf, OneReflectionDivergenceCore.dXZ,
@@ -956,8 +753,8 @@ theorem EX_D_eval (x : Fin 6 → ℂ) :
 
 theorem EX_U_eval (x : Fin 6 → ℂ) :
     eval x (directional U EX) = OneReflectionDivergenceCore.dXU (eval x G) (eval x c) (eval x P) (eval x R) (eval x T) := by
-  simp only [U, h, f, W, Z, p0, dir_add, dir_sub, dir_neg, dir_mul, dir_pow, dir_C, dn2, dn3, dn6,
-    dn12, dn18, dn81, EX_G, EX_c, EX_P, EX_R, EX_T]
+  simp only [U, h, f, W, Z, p0, dir_add, dir_sub, dir_neg, dir_mul, dir_pow, dir_C, dir_ofNat,
+    EX_G, EX_c, EX_P, EX_R, EX_T]
   simp only [OneReflectionDivergenceCore.h, OneReflectionDivergenceCore.f,
     OneReflectionDivergenceCore.W, OneReflectionDivergenceCore.Z, OneReflectionDivergenceCore.p0,
     OneReflectionDivergenceCore.dXh, OneReflectionDivergenceCore.dXf,
@@ -968,8 +765,8 @@ theorem EX_U_eval (x : Fin 6 → ℂ) :
 
 theorem JY_D_eval (x : Fin 6 → ℂ) :
     eval x (directional D JY) = eval x S * OneReflectionDivergenceCore.dPD (eval x G) (eval x c) (eval x P) (eval x R) (eval x T) := by
-  simp only [D, delta, h, f, Z, dir_add, dir_neg, dir_mul, dir_pow, dn2, dn4, dn6, dn9, dn18, dn24,
-    dn324, JY_G, JY_c, JY_P, JY_R, JY_T]
+  simp only [D, delta, h, f, Z, dir_add, dir_neg, dir_mul, dir_pow, dir_ofNat,
+    JY_G, JY_c, JY_P, JY_R, JY_T]
   simp only [OneReflectionDivergenceCore.delta, OneReflectionDivergenceCore.h,
     OneReflectionDivergenceCore.dPh, OneReflectionDivergenceCore.dPf,
     OneReflectionDivergenceCore.dPZ, OneReflectionDivergenceCore.dPD]
@@ -978,8 +775,8 @@ theorem JY_D_eval (x : Fin 6 → ℂ) :
 
 theorem JY_V_eval (x : Fin 6 → ℂ) :
     eval x (directional V JY) = eval x S * OneReflectionDivergenceCore.dPV (eval x G) (eval x c) (eval x P) (eval x R) (eval x T) := by
-  simp only [V, h, f, W, Z, p1, dir_add, dir_sub, dir_neg, dir_mul, dir_pow, dir_C, dn2, dn3, dn6,
-    dn9, dn18, JY_G, JY_c, JY_P, JY_R, JY_T]
+  simp only [V, h, f, W, Z, p1, dir_add, dir_sub, dir_neg, dir_mul, dir_pow, dir_C, dir_ofNat,
+    JY_G, JY_c, JY_P, JY_R, JY_T]
   simp only [OneReflectionDivergenceCore.h, OneReflectionDivergenceCore.f,
     OneReflectionDivergenceCore.W, OneReflectionDivergenceCore.p1, OneReflectionDivergenceCore.dPh,
     OneReflectionDivergenceCore.dPf, OneReflectionDivergenceCore.dPW,
@@ -990,8 +787,8 @@ theorem JY_V_eval (x : Fin 6 → ℂ) :
 
 theorem KY_D_eval (x : Fin 6 → ℂ) :
     eval x (directional D KY) = eval x S * OneReflectionDivergenceCore.dKD (eval x G) (eval x c) (eval x P) (eval x R) (eval x T) := by
-  simp only [D, delta, h, f, Z, dir_add, dir_neg, dir_mul, dir_pow, dn2, dn4, dn6, dn9, dn18, dn24,
-    dn324, KY_G, KY_c, KY_P, KY_R, KY_T]
+  simp only [D, delta, h, f, Z, dir_add, dir_neg, dir_mul, dir_pow, dir_ofNat,
+    KY_G, KY_c, KY_P, KY_R, KY_T]
   simp only [OneReflectionDivergenceCore.delta, OneReflectionDivergenceCore.h,
     OneReflectionDivergenceCore.f, OneReflectionDivergenceCore.dKr, OneReflectionDivergenceCore.dKt,
     OneReflectionDivergenceCore.dKZ, OneReflectionDivergenceCore.dKD]
@@ -1000,8 +797,8 @@ theorem KY_D_eval (x : Fin 6 → ℂ) :
 
 theorem KY_B_eval (x : Fin 6 → ℂ) :
     eval x (directional B KY) = eval x S * OneReflectionDivergenceCore.dKB (eval x G) (eval x c) (eval x P) (eval x R) (eval x T) := by
-  simp only [B, h, f, W, dir_add, dir_neg, dir_mul, dir_pow, dn2, dn3, dn6, dn18, KY_G, KY_c, KY_P,
-    KY_R, KY_T]
+  simp only [B, h, f, W, dir_add, dir_neg, dir_mul, dir_pow, dir_ofNat,
+    KY_G, KY_c, KY_P, KY_R, KY_T]
   simp only [OneReflectionDivergenceCore.h, OneReflectionDivergenceCore.f,
     OneReflectionDivergenceCore.W, OneReflectionDivergenceCore.dKr, OneReflectionDivergenceCore.dKt,
     OneReflectionDivergenceCore.dKW, OneReflectionDivergenceCore.dKB]
@@ -1018,18 +815,11 @@ theorem second_identity : divergenceNumerator D N = 0 := by
   norm_num
   rw [EX_D_eval, EX_U_eval, JY_D_eval, JY_V_eval, KY_D_eval, KY_B_eval]
   rw [eval_D, eval_U, eval_V, eval_B]
-  linear_combination (x 0)^3 * eval x S * hc
+  linear_combination (x 0) ^ 3 * eval x S * hc
 
 end OneReflectionPhysical
-#print axioms OneReflectionPhysical.second_identity
-
-end -- close the original noncomputable section
-
-end OneReflectionSecondIdentitySection
 
 /-! ## Final certificate -/
-
-section FinalCertificateSection
 
 /-! A strict degree-60 certificate for the exact protected one-reflection target. -/
 
@@ -1038,6 +828,4 @@ theorem Submission.certificate :
   OneReflectionPhysical.certificate_from_second_identity
     OneReflectionPhysical.second_identity
 
-#print axioms Submission.certificate
-
-end FinalCertificateSection
+end

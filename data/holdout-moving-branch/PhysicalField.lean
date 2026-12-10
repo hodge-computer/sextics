@@ -1,6 +1,7 @@
-import HodgeComputer.Constructions.HoldoutCover.HomogeneousCertificate
-import HodgeComputer.Constructions.HoldoutCover.ResidueDerivatives
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.HomogeneousCertificate
+import HodgeComputer.Constructions.ResidueCalculus.HypersurfaceDomain
+import HodgeComputer.Constructions.ResidueCalculus.ResidueDerivatives
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
 import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-! The immutable holdout-moving-branch equation, its residue field and normal chart.
@@ -10,7 +11,7 @@ Original cycle-three work prepared with OpenAI Codex assistance for hodgepodgeco
 The transitive-cubic adaptation is due to fqlx. Adapted here to holdout-moving-branch for benediamond with OpenAI Codex assistance. -/
 noncomputable section
 namespace CyclePhysical
-open HoldoutConstruction Polynomial
+open ResidueCalculus Polynomial
 abbrev Ambient := MvPolynomial (Fin 6) ℂ
 abbrev Coeff := MvPolynomial (Fin 5) ℂ
 local notation "v" => (MvPolynomial.X : Fin 6 → Ambient)

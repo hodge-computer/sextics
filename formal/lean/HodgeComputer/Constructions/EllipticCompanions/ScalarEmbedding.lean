@@ -1,5 +1,5 @@
 import HodgeComputer.Constructions.EllipticCompanions.Coordinates
-import HodgeComputer.Constructions.HoldoutCover.AlgebraicFields
+import HodgeComputer.Constructions.ResidueCalculus.AlgebraicFields
 
 /-!
 Parameter-dependent version of the monic cubic/elliptic embedding in
@@ -12,7 +12,7 @@ is retained in the library README and the accepted source explanation.
 
 noncomputable section
 namespace EllipticCompanion
-open Polynomial HoldoutConstruction CrossedElliptic
+open Polynomial ResidueCalculus CrossedElliptic
 abbrev P2 := MvPolynomial (Fin 2) ℂ
 abbrev Coeff := MvPolynomial (Fin 3) ℂ
 
@@ -85,5 +85,4 @@ theorem ringMap_injective (p : P2) (hp : Irreducible (equation p))
     (coefficientMap φ u) (coefficientMap_injective φ hφ u hu0)
     (algebraMap K (E K) u*b (K:=K)) (equation_root p φ u hu)
 
-#print axioms ringMap_injective
 end EllipticCompanion

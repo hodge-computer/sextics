@@ -33,7 +33,7 @@ open MvPolynomial
 open scoped BigOperators
 
 /-- The shared polynomial chain rule, extended from fields to commutative rings.
-The proof follows HoldoutConstruction.derivation_eval₂_chain (fqlx/project).
+The proof follows ResidueCalculus.derivation_eval₂_chain (fqlx/project).
 The extension is needed because dual numbers have zero divisors. -/
 lemma ring_chain {R L σ : Type*} [CommRing R] [CommRing L] [Fintype σ] [DecidableEq σ]
     (D : Derivation ℤ L L) (φ : R →+* L) (x : σ → L)
@@ -184,12 +184,3 @@ lemma differential_jet_from_cleared (g η Dξ ξdotDerivative ηdot gdot : K)
 
 end Jets
 end ResidueFirstJets
-
-#print axioms ResidueFirstJets.ring_chain
-#print axioms ResidueFirstJets.invariant_from_cleared
-#print axioms ResidueFirstJets.curve_from_syzygy
-#print axioms ResidueFirstJets.curve_from_syzygy27
-#print axioms ResidueFirstJets.squareZeroEval
-#print axioms ResidueFirstJets.curve_first_variation
-#print axioms ResidueFirstJets.differential_first_variation
-#print axioms ResidueFirstJets.differential_jet_from_cleared

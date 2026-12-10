@@ -1,7 +1,7 @@
 import HodgeComputer.Sextic
 import HodgeTarget
 import Proposal.DeformedCoverFields
-import HodgeComputer.Constructions.HoldoutCover.ResidueDerivatives
+import HodgeComputer.Constructions.ResidueCalculus.ResidueDerivatives
 
 /-!
 The residue chart of the protected physical polynomial. The defining
@@ -11,7 +11,7 @@ Prepared with OpenAI Codex assistance for hodgepodgeconjecture.
 -/
 noncomputable section
 namespace DeformedCover
-open HoldoutConstruction Polynomial
+open ResidueCalculus FermatCover Polynomial
 local instance physicalModel_local_1 : Algebra ℤ PhysicalField := Ring.toIntAlgebra _
 local instance physicalModel_local_2 : Algebra ℤ CoverField := Ring.toIntAlgebra _
 
@@ -23,7 +23,7 @@ lemma protected_univariate : MvPolynomial.finSuccEquiv ℂ 5 HodgeSubmission.F=p
     fin_cases i <;> rfl
   have h7 : (1/7 : ℂ)=2*(14:ℂ)⁻¹ := by norm_num
   simp [HodgeSubmission.F,h7,one_div,physicalPolynomial,DeformedGeometry.physicalPolynomial,
-    DeformedGeometry.ternaryCorrection,holdoutPolynomial,MvPolynomial.finSuccEquiv_apply,he,map_ofNat]
+    DeformedGeometry.ternaryCorrection,FermatCover.physicalPolynomial,MvPolynomial.finSuccEquiv_apply,he,map_ofNat]
   ring
 lemma protected_irreducible : Irreducible HodgeSubmission.F := by
   apply (MulEquiv.irreducible_iff (MvPolynomial.finSuccEquiv ℂ 5)).mp

@@ -1,6 +1,6 @@
 import Proposal.BundleCoefficientBase
 import Proposal.BundleQuotientModel
-import HodgeComputer.Constructions.HoldoutCover.PolynomialFieldMap
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialFieldMap
 
 /-! Dominance and finiteness of the actual anchored conic evaluation map.
 The independent endpoint parameters and the exact coordinate X1=t prove
@@ -9,7 +9,7 @@ injectivity before the target-field algebra structure is introduced. -/
 noncomputable section
 
 namespace HoldoutBundle
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 def endpointCoefficientEmbedding : MvPolynomial (Fin 3) BaseField →+* CoefficientField :=
   (algebraMap EndpointField CoefficientField).comp

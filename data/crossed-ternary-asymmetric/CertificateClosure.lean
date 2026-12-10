@@ -1,7 +1,7 @@
 import Proposal.PhysicalTransport
-import HodgeComputer.Constructions.HoldoutCover.HomogeneousCertificate
-import HodgeComputer.Constructions.HoldoutCover.HomogeneousField
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.HomogeneousCertificate
+import HodgeComputer.Constructions.ResidueCalculus.HomogeneousField
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
 
 /- Prepared with OpenAI Codex assistance for contributor 1337isnot1337.
 See solution.md for the construction, provenance, and prior-work credit. -/
@@ -92,7 +92,7 @@ section
 
 noncomputable section
 namespace CrossedPhysicalChart
-open MvPolynomial Polynomial HoldoutConstruction
+open MvPolynomial Polynomial ResidueCalculus
 open scoped BigOperators
 
 abbrev B := CrossedProductField.Base
@@ -149,13 +149,15 @@ lemma hypBase_p : hypBase CrossedProductField.p=ternary (hypConstant (5/7 : ℂ)
   have hc := map_ratCast hypConstant (5/7 : ℚ)
   norm_num only [Rat.cast_div,Rat.cast_ofNat] at hc
   change hypBase (algebraMap B F4 (MvPolynomial.C (5/7 : ℂ)))=(5/7 : N) at hc
-  simp [CrossedProductField.p,CrossedProductField.firstMap,CrossedProductField.firstIndex,
+  simp [EllipticCompanions.ProductSplitting.p,EllipticCompanions.ProductSplitting.firstMap,
+    EllipticCompanions.ProductSplitting.firstIndex,
     CrossedFanoElliptic.basePolynomial,hypCoordinate,hypConstant,ternary,map_ofNat,hc]
 lemma hypBase_q : hypBase CrossedProductField.q=ternary (hypConstant (5/7 : ℂ)) (hypCoordinate 2) (hypCoordinate 3) 1 := by
   have hc := map_ratCast hypConstant (5/7 : ℚ)
   norm_num only [Rat.cast_div,Rat.cast_ofNat] at hc
   change hypBase (algebraMap B F4 (MvPolynomial.C (5/7 : ℂ)))=(5/7 : N) at hc
-  simp [CrossedProductField.q,CrossedProductField.secondMap,CrossedProductField.secondIndex,
+  simp [EllipticCompanions.ProductSplitting.q,EllipticCompanions.ProductSplitting.secondMap,
+    EllipticCompanions.ProductSplitting.secondIndex,
     CrossedFanoElliptic.basePolynomial,hypCoordinate,hypConstant,ternary,map_ofNat,hc]
 lemma rho_F : rho physicalF=0 := by
   have he : rho physicalF=hypRadial^6*(hypBase CrossedProductField.p+hypLambda^6*hypBase CrossedProductField.q) := by
@@ -300,7 +302,7 @@ section
 
 noncomputable section
 namespace CrossedCompatibleFractions
-open MvPolynomial HoldoutConstruction
+open MvPolynomial ResidueCalculus
 open scoped BigOperators
 variable {C M N σ : Type*} [CommRing C] [IsDomain C] [Field M] [Field N] [Fintype σ]
 
@@ -373,7 +375,7 @@ section
 
 noncomputable section
 namespace CrossedPhysicalChart
-open HoldoutConstruction CrossedCompatibleFractions
+open ResidueCalculus CrossedCompatibleFractions
 
 /-- Legal normalized polynomial data for the exact fixed sextic and numerator. -/
 theorem normalized_data : ∃ D : Poly,∃ W : Fin 6 → Poly,∃ Q : Poly,

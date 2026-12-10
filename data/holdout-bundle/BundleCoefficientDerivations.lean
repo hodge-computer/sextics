@@ -9,7 +9,7 @@ obligations of the polynomial integration theorem. -/
 noncomputable section
 
 namespace HoldoutBundle
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 local instance : Algebra ℤ EndpointField := Ring.toIntAlgebra _
 local instance : Algebra ℤ CoefficientField := Ring.toIntAlgebra _

@@ -1,7 +1,7 @@
 import Proposal.DeformedCoverCoordinates
-import HodgeComputer.Constructions.HoldoutCover.CoverCoordinateDerivatives
-import HodgeComputer.Constructions.HoldoutCover.CoverScalars
-import HodgeComputer.Constructions.HoldoutCover.FiniteDifferentials
+import HodgeComputer.Constructions.FermatCover.CoverCoordinates
+import HodgeComputer.Constructions.FermatCover.CoverDifferentials
+import HodgeComputer.Constructions.ResidueCalculus.FiniteDifferentials
 
 /-!
 The cover Jacobian and its inverse coordinate derivations for the exact
@@ -11,7 +11,7 @@ models. Prepared with OpenAI Codex assistance for hodgepodgeconjecture.
 -/
 noncomputable section
 namespace DeformedCover
-open HoldoutConstruction
+open ResidueCalculus FermatCover
 open scoped BigOperators
 local instance deformedCoverDifferentials_local_1 : Algebra ℤ PhysicalField := Ring.toIntAlgebra _
 local instance deformedCoverDifferentials_local_2 : Algebra ℤ CoverField := Ring.toIntAlgebra _
