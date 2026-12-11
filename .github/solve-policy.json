@@ -6,6 +6,8 @@
   "timeoutSeconds": 19800,
   "memoryMb": 57344,
   "maxCpus": 8,
+  "compileWorkers": 2,
+  "checkerWorkers": 4,
   "largeRunner": "ubuntu-24.04-16core-64gb",
   "largeRunnerInstances": ["quadric-contact-residual"]
 }

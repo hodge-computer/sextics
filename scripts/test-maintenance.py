@@ -103,6 +103,74 @@ class MaintenanceChecks(unittest.TestCase):
         self.assertEqual(sandbox._effective_limits(policy, host_memory_mb=16000, host_cpus=4), (14464, 2))
         self.assertEqual(sandbox._effective_limits(policy, host_memory_mb=32768, host_cpus=4), (31232, 4))
 
+    def test_parallel_limits_and_dag_scheduler(self):
+        import threading
+        policy = {
+            "memoryMb": 57344,
+            "maxCpus": 8,
+            "compileWorkers": 2,
+            "checkerWorkers": 4,
+        }
+        # Free 16 GB / 4-core runner stays strictly sequential.
+        small = sandbox._parallel_limits(policy, host_memory_mb=16000, host_cpus=4)
+        self.assertEqual(small["compile_workers"], 1)
+        self.assertEqual(small["checker_workers"], 1)
+        self.assertEqual(small["compile_cpus"], 2)
+        self.assertEqual(small["compile_mem_mb"], 14464)
+
+        # 64 GB / 16-core runner enables 2-way DAG compile and 4-way leanchecker within 56 GiB.
+        large = sandbox._parallel_limits(policy, host_memory_mb=65536, host_cpus=16)
+        self.assertEqual(large["single_mem_mb"], 57344)
+        self.assertEqual(large["single_cpus"], 8)
+        self.assertEqual(large["compile_workers"], 2)
+        self.assertEqual(large["compile_mem_mb"], 28672)
+        self.assertEqual(large["compile_cpus"], 7)
+        self.assertEqual(large["checker_workers"], 4)
+        self.assertEqual(large["checker_mem_mb"], 14336)
+        self.assertEqual(large["checker_cpus"], 4)
+        self.assertLessEqual(large["compile_workers"] * large["compile_mem_mb"], large["single_mem_mb"])
+        self.assertLessEqual(large["checker_workers"] * large["checker_mem_mb"], large["single_mem_mb"])
+
+        # DAG scheduler respects dependencies and runs independent branches concurrently.
+        order = ["A", "B", "C", "D"]
+        deps = {"A": [], "B": [], "C": ["A", "B"], "D": ["C"]}
+        barrier = threading.Barrier(2, timeout=2.0)
+        finished = []
+        lock = threading.Lock()
+
+        def run_node(node):
+            if node in ("A", "B"):
+                barrier.wait()
+            with lock:
+                for dep in deps[node]:
+                    self.assertIn(dep, finished)
+                finished.append(node)
+
+        sandbox._run_dag(order, deps, 2, run_node)
+        self.assertEqual(set(finished), set(order))
+        self.assertLess(finished.index("A"), finished.index("C"))
+        self.assertLess(finished.index("B"), finished.index("C"))
+        self.assertLess(finished.index("C"), finished.index("D"))
+
+        # Sequential mode runs in exact order.
+        seq = []
+        sandbox._run_dag(order, deps, 1, seq.append)
+        self.assertEqual(seq, order)
+
+        # Failures prevent downstream nodes from starting.
+        started = []
+
+        def fail_on_a(node):
+            with lock:
+                started.append(node)
+            if node == "A":
+                raise RuntimeError("boom")
+
+        with self.assertRaisesRegex(RuntimeError, "boom"):
+            sandbox._run_dag(order, deps, 2, fail_on_a)
+        self.assertNotIn("C", started)
+        self.assertNotIn("D", started)
+
     def test_import_only_umbrellas_do_not_replay_entire_subtrees(self):
         self.write("formal/lean/HodgeComputer/Verify.lean", "def example : Nat := 0\n")
         self.write("formal/lean/HodgeComputer.lean", "/- umbrella -/\nimport HodgeComputer.Verify\n")
