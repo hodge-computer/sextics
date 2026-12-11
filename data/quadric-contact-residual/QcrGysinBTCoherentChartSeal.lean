@@ -22,6 +22,8 @@ set_option autoImplicit false
 
 noncomputable section
 
+open QcrGysinBTCoherentDivisorRepClose (principalFractionEquiv)
+
 section CoherentChartLaws
 
 open CategoryTheory AlgebraicGeometry HodgeComputer.CechDeRham
@@ -36,95 +38,6 @@ section PrincipalFractions
 variable {K : Type} [Field K] {X : Scheme}
 variable (s : X ⟶ Spec (CommRingCat.of K)) {W : X.Opens}
 variable (hW : IsAffineOpen W) {c : ℕ} (t : Fin (c + 2) → Sec s W) (p : ℕ)
-
-private theorem topProjection_exact (x : algCechDeRhamObj K t p (c + 2)) :
-    topRowProjection t p x = 0 ↔ ∃ y, algCechDeRhamDV t p (c + 1) y = x := by
-  constructor
-  · intro hx
-    have hz := congrArg (coherentFractionEquiv t p) hx
-    change coherentFractionEquiv t p ((coherentFractionEquiv t p).symm
-      ((localDeRhamSub K (Sec s W) t p).mkQ (algCechDeRhamTopEval t p x))) =
-        coherentFractionEquiv t p 0 at hz
-    rw [LinearEquiv.apply_symm_apply, map_zero] at hz
-    exact (algCechDeRhamTopEval_mem_localDeRhamSub_iff t p x).mp
-      ((Submodule.Quotient.mk_eq_zero _).mp hz)
-  · rintro ⟨y, rfl⟩
-    exact topRowProjection_dV t p y
-
-private def orderedColumnToFraction :
-    (orderedCechColumn s t p).H (c + 1) →ₗ[K] GenFrac (deRhamSec s W p) t :=
-  let C := orderedCechColumn s t p
-  (C.boundariesInCycles (c + 1)).liftQ
-    ((topRowProjection t p).comp (C.cycles (c + 1)).subtype)
-    (by
-      intro x hx
-      obtain ⟨y, hy⟩ := (C.mem_boundaries_succ_iff (c : ℤ) x.val).mp hx
-      exact (topProjection_exact s t p x.val).mpr ⟨y, hy⟩)
-
-private theorem topProjection_surjective : Function.Surjective (topRowProjection (K := K) t p) := by
-  intro x
-  obtain ⟨ω, hω⟩ := (localDeRhamSub K (Sec s W) t p).mkQ_surjective
-    (coherentFractionEquiv t p x)
-  let z : algCechDeRhamObj K t p (c + 2) := fun α ↦
-    deRhamMap (locSubMapK (K := K) t (show Finset.univ ⊆ ordFinset α by
-      rw [ordEmb_fin_self_eq_refl α, ordFinset_refl])) p ω
-  have hz : algCechDeRhamTopEval t p z = ω := by
-    change (deRhamMap (locSubMapK (K := K) t (Finset.subset_univ _)) p ∘ₗ
-      deRhamMap (locSubMapK (K := K) t _) p) ω = ω
-    rw [← deRhamMap_comp]
-    have h : (locSubMapK (K := K) t (Finset.subset_univ _)).comp
-        (locSubMapK (K := K) t (show Finset.univ ⊆ ordFinset (ordRefl (c + 2)) by
-          rw [ordFinset_refl])) = AlgHom.id K (LocFull (Sec s W) t) := by
-      apply AlgHom.ext
-      intro a
-      change locSubMap t (Finset.subset_univ (ordFinset (ordRefl (c + 2))))
-        (locSubMap t (show Finset.univ ⊆ ordFinset (ordRefl (c + 2)) by
-          rw [ordFinset_refl]) a) = a
-      rw [← AlgHom.comp_apply, locSubMap_comp, locSubMap_id]
-      rfl
-    rw [h, deRhamMap_id, LinearMap.id_apply]
-  refine ⟨z, (coherentFractionEquiv t p).injective ?_⟩
-  change coherentFractionEquiv t p ((coherentFractionEquiv t p).symm
-    ((localDeRhamSub K (Sec s W) t p).mkQ (algCechDeRhamTopEval t p z))) = _
-  rw [LinearEquiv.apply_symm_apply, hz, hω]
-
-private theorem orderedColumnToFraction_bijective :
-    Function.Bijective (orderedColumnToFraction s t p) := by
-  constructor
-  · apply (LinearMap.ker_eq_bot).mp
-    apply le_antisymm _ bot_le
-    intro z hz
-    change z = 0
-    induction z using Submodule.Quotient.induction_on with
-    | H x =>
-      apply (KComplex.mkH_eq_zero_iff _ _ _ _).mpr
-      exact (KComplex.mem_boundaries_succ_iff _ (c : ℤ) _).mpr
-        ((topProjection_exact s t p x.val).mp hz)
-  · intro z
-    obtain ⟨x, hx⟩ := topProjection_surjective s t p z
-    have hc : algCechDeRhamDV t p (c + 2) x = 0 := by
-      funext α
-      exact (isEmpty_ordEmb_of_lt (by omega : c + 2 < c + 2 + 1)).elim α
-    exact ⟨(orderedCechColumn s t p).mkH (c + 1) x hc, hx⟩
-
-private theorem principalCechToFraction_eq :
-    principalCechToFraction s hW t p =
-      (orderedColumnToFraction s t p).comp ((principalCechToOrdered s hW t p).mapH (c + 1)) := by
-  apply LinearMap.ext
-  intro x
-  induction x using Submodule.Quotient.induction_on with
-  | H x => rfl
-
-/-- Fixed-degree principal Čech cohomology is the full fraction module.
-This comparison includes four-generator charts and fractions of every pole order. -/
-def principalFractionEquiv [CharZero K] [X.IsSeparated] :
-    (cechCohomComplex s (basicOpenFam s t) p).H (c + 1) ≃ₗ[K]
-      GenFrac (deRhamSec s W p) t :=
-  LinearEquiv.ofBijective (principalCechToFraction s hW t p)
-    (by
-      rw [principalCechToFraction_eq]
-      exact (orderedColumnToFraction_bijective s t p).comp
-        (principalCechToOrdered_isQuasiIso s hW t p (c + 1)))
 
 /-- Coherent support enlargement on full principal fraction modules, induced
 by restriction between their principal complements at fixed form degree. -/

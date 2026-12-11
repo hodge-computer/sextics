@@ -97,7 +97,7 @@ lemma source_density_jets (π : P →+* K) (F A : P)
       (gradient π F 0) (hessian π F 0 0)/gradient π F 0))
     (hessianDensity E (fun i => ψ i.succ) (π A/gradient π F 0)) hg h₀ h₁ h₂'
   convert hs using 1
-  ring
+  ring_nf
 
 omit [CharZero K] in
 lemma linearMatrix_det_coeff_mem {n : ℕ} (S : Subring K)

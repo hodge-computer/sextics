@@ -1,5 +1,5 @@
-import Proposal.QcrGysinBTMVImageClose
-import Proposal.QcrGysinBTMVSourceClose
+import Proposal.QcrGysinBTMVImage
+import Proposal.QcrGysinBTMVSource
 
 /-!
 # Coherent fractions on the projection overlap

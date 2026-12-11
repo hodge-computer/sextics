@@ -1,4 +1,4 @@
-import Proposal.QcrGysinBindingFinal
+import Proposal.QcrGysinBinding
 import Proposal.QcrGysinClassFinal
 
 /-!

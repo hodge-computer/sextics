@@ -1,5 +1,5 @@
-import Proposal.QcrGysinBTMVImageClose
-import Proposal.QcrGysinBTMVSourceClose
+import Proposal.QcrGysinBTMVImage
+import Proposal.QcrGysinBTMVSource
 
 /-!
 # Curve presentation and reductions for the incidence Gysin source

@@ -59,12 +59,6 @@ variable {f : B ⟶ A} {g : C ⟶ B} {k : C ⟶ A}
 variable (hf : f ≫ sA = sB) (hg : g ≫ sB = sC) (hk : k ≫ sA = sC)
 variable (hcomp : g ≫ f = k)
 
-private theorem appLE_congr {X Y : Scheme} {f g : X ⟶ Y} (h : f = g)
-    (U : Y.Opens) (V : X.Opens) (hf : V ≤ f ⁻¹ᵁ U) (hg : V ≤ g ⁻¹ᵁ U)
-    (x : Γ(Y, U)) : (f.appLE U V hf).hom x = (g.appLE U V hg).hom x := by
-  subst g
-  rfl
-
 include hcomp in
 attribute [local semireducible] Sec Sec.commRing Sec.algebra in
 private theorem formsPullback_comp {U : A.Opens} {T : B.Opens} {R : C.Opens}
@@ -78,7 +72,7 @@ private theorem formsPullback_comp {U : A.Opens} {T : B.Opens} {R : C.Opens}
   intro a
   change (f.appLE _ _ _ ≫ g.appLE _ _ _).hom a = (k.appLE _ _ _).hom a
   rw [Scheme.Hom.appLE_comp_appLE]
-  exact appLE_congr hcomp _ _ _ _ a
+  exact appLE_eq_of_hom_eq hcomp _ _ _ _ a
 
 variable {m n : ℕ} (V : Fin m → A.Opens) (W : Fin m → B.Opens) (R : Fin n → C.Opens)
 variable (ρ : Fin n → Fin m)

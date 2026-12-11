@@ -85,18 +85,18 @@ theorem KChainMap.isQuasiIso_of_bijective {A B : KComplex.{u, v} K}
     congr 1
     exact Subtype.ext hz₁
 
-private lemma deRhamMap_algEquiv_apply_symm {A B : Type v} [CommRing A] [CommRing B]
+lemma deRhamMap_algEquiv_apply_symm {A B : Type v} [CommRing A] [CommRing B]
     [Algebra K A] [Algebra K B] (e : A ≃ₐ[K] B) (p : ℕ) (ω : deRhamModule K B p) :
     deRhamMap e.toAlgHom p (deRhamMap e.symm.toAlgHom p ω) = ω := by
   rw [← deRhamMap_comp_apply, AlgEquiv.comp_symm, deRhamMap_id, LinearMap.id_apply]
 
-private lemma deRhamMap_algEquiv_symm_apply {A B : Type v} [CommRing A] [CommRing B]
+lemma deRhamMap_algEquiv_symm_apply {A B : Type v} [CommRing A] [CommRing B]
     [Algebra K A] [Algebra K B] (e : A ≃ₐ[K] B) (p : ℕ) (ω : deRhamModule K A p) :
     deRhamMap e.symm.toAlgHom p (deRhamMap e.toAlgHom p ω) = ω := by
   rw [← deRhamMap_comp_apply, AlgEquiv.symm_comp, deRhamMap_id, LinearMap.id_apply]
 
 /-- Local copy of `isLocalization_of_algebraMap_eq` (avoiding expensive `whnf` on presheaf maps). -/
-private lemma isLocalization_of_algebraMap_eq_local {R S : Type*} [CommRing R] [CommRing S]
+lemma isLocalization_of_algebraMap_eq_local {R S : Type*} [CommRing R] [CommRing S]
     (M : Submonoid R) (a₁ a₂ : Algebra R S)
     (h : ∀ r, @algebraMap R S _ _ a₁ r = @algebraMap R S _ _ a₂ r)
     (hL : @IsLocalization R _ M S _ a₁) : @IsLocalization R _ M S _ a₂ := by
@@ -133,7 +133,7 @@ private def pullbackIsoCover {X Y : Scheme.{u}} (Cov : FinAffineCover Y) (e : X 
 
 /-- For an open immersion `U.ι : ↑U ⟶ X` and `W ≤ U`, `secPullback` along `U.ι` from `W` to
 `U.ι ⁻¹ᵁ W` is a `K`-algebra isomorphism. -/
-private def openImmersionSecEquivLocal {X : Scheme.{u}} (sX : X ⟶ Spec (CommRingCat.of K))
+def openImmersionSecEquivLocal {X : Scheme.{u}} (sX : X ⟶ Spec (CommRingCat.of K))
     (U W : X.Opens) (hWU : W ≤ U) :
     Sec sX W ≃ₐ[K] Sec (U.ι ≫ sX) (U.ι ⁻¹ᵁ W) :=
   let hImg : U.ι ''ᵁ (U.ι ⁻¹ᵁ W) = W := by
@@ -214,7 +214,7 @@ abbrev basicOpenSup {X : Scheme.{u}} (sX : X ⟶ Spec (CommRingCat.of K))
   ⨆ i : Fin c, X.basicOpen (secToΓ sX ⊤ (t i))
 
 /-- Family of preimage basic opens inside `basicOpenSup sX t`. -/
-private def basicOpenSubFam {X : Scheme.{u}} (sX : X ⟶ Spec (CommRingCat.of K))
+def basicOpenSubFam {X : Scheme.{u}} (sX : X ⟶ Spec (CommRingCat.of K))
     {c : ℕ} (t : Fin c → Sec sX ⊤) : Fin c → (basicOpenSup sX t).toScheme.Opens :=
   fun i => (basicOpenSup sX t).ι ⁻¹ᵁ X.basicOpen (secToΓ sX ⊤ (t i))
 
@@ -243,7 +243,7 @@ abbrev basicOpenCover {X : Scheme.{u}} (sX : X ⟶ Spec (CommRingCat.of K))
   ⟨c, basicOpenSubFam sX t, basicOpenSubFam_isAffine sX hTop t, basicOpenSubFam_covers sX t⟩
 
 /-- Membership in a finite `Finset.inf` of `X.Opens`. -/
-private lemma mem_finset_inf_opens {X : Scheme.{u}} {α : Type*} (F : Finset α)
+lemma mem_finset_inf_opens {X : Scheme.{u}} {α : Type*} (F : Finset α)
     (f : α → X.Opens) (x : X) :
     x ∈ F.inf f ↔ ∀ i ∈ F, x ∈ f i := by
   classical
@@ -256,7 +256,7 @@ private lemma mem_finset_inf_opens {X : Scheme.{u}} {α : Type*} (F : Finset α)
     simp [Finset.mem_insert]
 
 /-- For nonempty `S : Finset (Fin c)`, `X.basicOpen (prodSub t S) = S.inf (X.basicOpen ∘ t)`. -/
-private lemma basicOpen_prodSub {X : Scheme.{u}} (sX : X ⟶ Spec (CommRingCat.of K))
+lemma basicOpen_prodSub {X : Scheme.{u}} (sX : X ⟶ Spec (CommRingCat.of K))
     {V : X.Opens} {c : ℕ} (t : Fin c → Sec sX V) (S : Finset (Fin c)) (hS : S.Nonempty) :
     X.basicOpen (secToΓ sX V (prodSub t S)) = S.inf (fun i => X.basicOpen (secToΓ sX V (t i))) := by
   classical
@@ -273,7 +273,7 @@ private lemma basicOpen_prodSub {X : Scheme.{u}} (sX : X ⟶ Spec (CommRingCat.o
       rw [hprod, Finset.inf_insert, Finset.inf_empty, inf_top_eq]
 
 /-- For `α : Fin (q + 1) ↪o Fin c`, `X.basicOpen (prodSub t (ordFinset α)) = opensInter (basicOpen ∘ t) α`. -/
-private lemma basicOpen_prodSub_ordFinset {X : Scheme.{u}} (sX : X ⟶ Spec (CommRingCat.of K))
+lemma basicOpen_prodSub_ordFinset {X : Scheme.{u}} (sX : X ⟶ Spec (CommRingCat.of K))
     {c q : ℕ} (t : Fin c → Sec sX ⊤) (α : Fin (q + 1) ↪o Fin c) :
     X.basicOpen (secToΓ sX ⊤ (prodSub t (ordFinset α))) =
       opensInter (fun i : Fin c => X.basicOpen (secToΓ sX ⊤ (t i))) α := by
@@ -291,7 +291,7 @@ private lemma basicOpen_prodSub_ordFinset {X : Scheme.{u}} (sX : X ⟶ Spec (Com
 
 /-- For `α : Fin (q + 1) ↪o Fin c`, `opensInter (basicOpenSubFam sX t) α` equals
 `(basicOpenSup sX t).ι ⁻¹ᵁ X.basicOpen (prodSub t (ordFinset α))`. -/
-private lemma basicOpenSubFam_inter_eq {X : Scheme.{u}} (sX : X ⟶ Spec (CommRingCat.of K))
+lemma basicOpenSubFam_inter_eq {X : Scheme.{u}} (sX : X ⟶ Spec (CommRingCat.of K))
     {c q : ℕ} (t : Fin c → Sec sX ⊤) (α : Fin (q + 1) ↪o Fin c) :
     opensInter (basicOpenSubFam sX t) α =
       (basicOpenSup sX t).ι ⁻¹ᵁ X.basicOpen (secToΓ sX ⊤ (prodSub t (ordFinset α))) := by
@@ -302,7 +302,7 @@ private lemma basicOpenSubFam_inter_eq {X : Scheme.{u}} (sX : X ⟶ Spec (CommRi
   rfl
 
 /-- `K`-algebra equivalence `A ≃ₐ[K] LocSub A t (ordFinset α)` for `α : Fin 0 ↪o Fin c`. -/
-private def locEmptyEquivK {A : Type u} [CommRing A] [Algebra K A] {c : ℕ} (t : Fin c → A)
+def locEmptyEquivK {A : Type u} [CommRing A] [Algebra K A] {c : ℕ} (t : Fin c → A)
     (α : Fin 0 ↪o Fin c) : A ≃ₐ[K] LocSub A t (ordFinset α) := by
   have h1 : prodSub t (ordFinset α) = 1 := by
     have hempty : ordFinset α = ∅ := by
@@ -319,7 +319,7 @@ private def locEmptyEquivK {A : Type u} [CommRing A] [Algebra K A] {c : ℕ} (t 
     rw [h2, one_pow, mul_one] at ha
     exact ⟨a, ha.symm⟩
 
-private lemma locEmptyEquivK_apply {A : Type u} [CommRing A] [Algebra K A] {c : ℕ} (t : Fin c → A)
+lemma locEmptyEquivK_apply {A : Type u} [CommRing A] [Algebra K A] {c : ℕ} (t : Fin c → A)
     (α : Fin 0 ↪o Fin c) (a : A) :
     locEmptyEquivK (K := K) t α a = algebraMap A (LocSub A t (ordFinset α)) a := rfl
 
@@ -335,7 +335,7 @@ variable (hTop : IsAffineOpen (⊤ : X.Opens))
 variable {c : ℕ} (t : Fin c → Sec sX ⊤)
 
 /-- Canonical `K`-algebra isomorphism `LocSub (Sec sX ⊤) t S ≃ₐ[K] Sec sX (X.basicOpen (prodSub t S))`. -/
-private def locSubToBasicOpen (S : Finset (Fin c)) :
+def locSubToBasicOpen (S : Finset (Fin c)) :
     LocSub (Sec sX ⊤) t S ≃ₐ[K] Sec sX (X.basicOpen (secToΓ sX ⊤ (prodSub t S))) := by
   let W : X.Opens := X.basicOpen (secToΓ sX ⊤ (prodSub t S))
   let algW : Algebra (Sec sX ⊤) (Sec sX W) := (secRes sX (X.basicOpen_le _)).toRingHom.toAlgebra
@@ -358,7 +358,7 @@ private def locSubToBasicOpen (S : Finset (Fin c)) :
         rw [eLocA.commutes]
         exact (secRes sX (X.basicOpen_le _)).commutes k }
 
-private lemma locSubToBasicOpen_algebraMap (S : Finset (Fin c)) (a : Sec sX ⊤) :
+lemma locSubToBasicOpen_algebraMap (S : Finset (Fin c)) (a : Sec sX ⊤) :
     locSubToBasicOpen sX hTop t S (algebraMap (Sec sX ⊤) (LocSub (Sec sX ⊤) t S) a) =
       secRes sX (X.basicOpen_le (secToΓ sX ⊤ (prodSub t S))) a := by
   dsimp only [locSubToBasicOpen]
@@ -373,12 +373,12 @@ private lemma locSubToBasicOpen_algebraMap (S : Finset (Fin c)) (a : Sec sX ⊤)
     (LocSub (Sec sX ⊤) t S) (Sec sX W)).commutes a
 
 /-- Transport sections along an equality of open subsets as a `K`-algebra equivalence. -/
-private def secEqEquiv {K : Type u} [CommRing K] {X : Scheme.{u}}
+def secEqEquiv {K : Type u} [CommRing K] {X : Scheme.{u}}
     (sX : X ⟶ Spec (CommRingCat.of K)) {U V : X.Opens} (h : U = V) :
     Sec sX U ≃ₐ[K] Sec sX V := by
   subst h; exact AlgEquiv.refl
 
-private lemma locSubToCovU_hWU {q : ℕ} (α : Fin (q + 1) ↪o Fin c) :
+lemma locSubToCovU_hWU {q : ℕ} (α : Fin (q + 1) ↪o Fin c) :
     X.basicOpen (secToΓ sX ⊤ (prodSub t (ordFinset α))) ≤ basicOpenSup sX t := by
   have hle : X.basicOpen (secToΓ sX ⊤ (prodSub t (ordFinset α))) ≤
       X.basicOpen (secToΓ sX ⊤ (t (α 0))) := by
@@ -387,7 +387,7 @@ private lemma locSubToCovU_hWU {q : ℕ} (α : Fin (q + 1) ↪o Fin c) :
   exact hle.trans (le_iSup (fun j : Fin c => X.basicOpen (secToΓ sX ⊤ (t j))) (α 0))
 
 /-- Canonical `K`-algebra isomorphism `LocSub (Sec sX ⊤) t (ordFinset α) ≃ₐ[K] Sec (U.ι ≫ sX) (opensInter (basicOpenSubFam sX t) α)`. -/
-private def locSubToCovU {q : ℕ} (α : Fin (q + 1) ↪o Fin c) :
+def locSubToCovU {q : ℕ} (α : Fin (q + 1) ↪o Fin c) :
     LocSub (Sec sX ⊤) t (ordFinset α) ≃ₐ[K]
       Sec ((basicOpenSup sX t).ι ≫ sX) (opensInter (basicOpenSubFam sX t) α) :=
   let W : X.Opens := X.basicOpen (secToΓ sX ⊤ (prodSub t (ordFinset α)))
@@ -395,7 +395,7 @@ private def locSubToCovU {q : ℕ} (α : Fin (q + 1) ↪o Fin c) :
     ((openImmersionSecEquivLocal sX (basicOpenSup sX t) W (locSubToCovU_hWU sX t α)).trans
       (secEqEquiv ((basicOpenSup sX t).ι ≫ sX) (basicOpenSubFam_inter_eq sX t α).symm))
 
-private lemma locSubToCovU_algebraMap {q : ℕ} (α : Fin (q + 1) ↪o Fin c) (a : Sec sX ⊤) :
+lemma locSubToCovU_algebraMap {q : ℕ} (α : Fin (q + 1) ↪o Fin c) (a : Sec sX ⊤) :
     locSubToCovU sX hTop t α (algebraMap (Sec sX ⊤) (LocSub (Sec sX ⊤) t (ordFinset α)) a) =
       secPullback (f := (basicOpenSup sX t).ι) (sY := sX) (U := (⊤ : X.Opens)) rfl
         (fun _ _ => trivial) a := by
@@ -420,7 +420,7 @@ private lemma locSubToCovU_algebraMap {q : ℕ} (α : Fin (q + 1) ↪o Fin c) (a
     rw [Scheme.Hom.map_appLE]
   exact haux _ hInt.symm _
 
-private lemma locSubToCovU_face {q : ℕ} (α : Fin (q + 2) ↪o Fin c) (k : Fin (q + 2)) :
+lemma locSubToCovU_face {q : ℕ} (α : Fin (q + 2) ↪o Fin c) (k : Fin (q + 2)) :
     (secRes ((basicOpenSup sX t).ι ≫ sX) (opensInter_le_face (basicOpenSubFam sX t) α k)).comp
         (locSubToCovU sX hTop t (ordFace k α)).toAlgHom =
       (locSubToCovU sX hTop t α).toAlgHom.comp
@@ -448,7 +448,7 @@ private lemma locSubToCovU_face {q : ℕ} (α : Fin (q + 2) ↪o Fin c) (k : Fin
         opensInter (basicOpenSubFam sX t) α) => f.hom a) happ
   exact congrArg (fun f : LocSub (Sec sX ⊤) t (ordFinset (ordFace k α)) →+* _ => f z) hhom
 
-private lemma locSubToCovU_zero (α : Fin 1 ↪o Fin c) :
+lemma locSubToCovU_zero (α : Fin 1 ↪o Fin c) :
     ((locSubToCovU sX hTop t α).toAlgHom.comp
       (locSubMapK (K := K) t (ordFinset_ordFace_subset 0 α))).comp
         (locEmptyEquivK (K := K) t (ordFace 0 α)).toAlgHom =
@@ -461,17 +461,17 @@ private lemma locSubToCovU_zero (α : Fin 1 ↪o Fin c) :
 
 /-- Helper: given an injective `γ : Fin (q + 1) → Fin c`, extract its canonical sorted order
 embedding `α : Fin (q + 1) ↪o Fin c` and unique permutation `σ` with `α ∘ σ = γ`. -/
-private def sortedEmbOfInj {q : ℕ} (γ : Fin (q + 1) → Fin c) (hγ : Function.Injective γ) :
+def sortedEmbOfInj {q : ℕ} (γ : Fin (q + 1) → Fin c) (hγ : Function.Injective γ) :
     Fin (q + 1) ↪o Fin c :=
   (Finset.univ.image γ).orderEmbOfFin (by rw [Finset.card_image_of_injective _ hγ, Finset.card_fin])
 
-private def sortedInjEquiv {q : ℕ} (γ : Fin (q + 1) → Fin c) (hγ : Function.Injective γ) :
+def sortedInjEquiv {q : ℕ} (γ : Fin (q + 1) → Fin c) (hγ : Function.Injective γ) :
     Fin (q + 1) ≃ (Finset.univ.image γ) :=
   Equiv.ofBijective (fun k => ⟨γ k, Finset.mem_image_of_mem γ (Finset.mem_univ k)⟩)
     ⟨fun _ _ hij => hγ (congrArg Subtype.val hij),
      fun ⟨_, hy⟩ => let ⟨k, _, hk⟩ := Finset.mem_image.mp hy; ⟨k, Subtype.ext hk⟩⟩
 
-private def sortedEmbEquiv {q : ℕ} (γ : Fin (q + 1) → Fin c) (hγ : Function.Injective γ) :
+def sortedEmbEquiv {q : ℕ} (γ : Fin (q + 1) → Fin c) (hγ : Function.Injective γ) :
     Fin (q + 1) ≃ (Finset.univ.image γ) :=
   Equiv.ofBijective
     (fun k => ⟨sortedEmbOfInj γ hγ k, Finset.orderEmbOfFin_mem (Finset.univ.image γ) _ k⟩)
@@ -482,17 +482,17 @@ private def sortedEmbEquiv {q : ℕ} (γ : Fin (q + 1) → Fin c) (hγ : Functio
        obtain ⟨k, _, hk⟩ := Finset.mem_image.mp hy'
        exact ⟨k, Subtype.ext hk⟩⟩
 
-private def sortedPermOfInj {q : ℕ} (γ : Fin (q + 1) → Fin c) (hγ : Function.Injective γ) :
+def sortedPermOfInj {q : ℕ} (γ : Fin (q + 1) → Fin c) (hγ : Function.Injective γ) :
     Equiv.Perm (Fin (q + 1)) :=
   (sortedInjEquiv γ hγ).trans (sortedEmbEquiv γ hγ).symm
 
-private lemma sortedEmbOfInj_comp_perm {q : ℕ} (γ : Fin (q + 1) → Fin c)
+lemma sortedEmbOfInj_comp_perm {q : ℕ} (γ : Fin (q + 1) → Fin c)
     (hγ : Function.Injective γ) :
     (sortedEmbOfInj γ hγ : Fin (q + 1) → Fin c) ∘ sortedPermOfInj γ hγ = γ := by
   funext k
   exact congrArg Subtype.val ((sortedEmbEquiv γ hγ).apply_symm_apply (sortedInjEquiv γ hγ k))
 
-private lemma sortedEmbOfInj_of_ordEmb {q : ℕ} (α : Fin (q + 1) ↪o Fin c) :
+lemma sortedEmbOfInj_of_ordEmb {q : ℕ} (α : Fin (q + 1) ↪o Fin c) :
     sortedEmbOfInj (α : Fin (q + 1) → Fin c) α.injective = α := by
   dsimp only [sortedEmbOfInj]
   have hcard : (Finset.univ.image (α : Fin (q + 1) → Fin c)).card = q + 1 := by
@@ -500,14 +500,14 @@ private lemma sortedEmbOfInj_of_ordEmb {q : ℕ} (α : Fin (q + 1) ↪o Fin c) :
   exact (Finset.orderEmbOfFin_unique' hcard
     (fun k => Finset.mem_image_of_mem _ (Finset.mem_univ k))).symm
 
-private lemma sortedPermOfInj_of_ordEmb {q : ℕ} (α : Fin (q + 1) ↪o Fin c) :
+lemma sortedPermOfInj_of_ordEmb {q : ℕ} (α : Fin (q + 1) ↪o Fin c) :
     sortedPermOfInj (α : Fin (q + 1) → Fin c) α.injective = 1 :=
   Equiv.ext fun k => α.injective (by
     have h := congrFun (sortedEmbOfInj_comp_perm (α : Fin (q + 1) → Fin c) α.injective) k
     rw [Function.comp_apply, sortedEmbOfInj_of_ordEmb] at h
     exact h)
 
-private lemma sortedEmbOfInj_comp_right {q : ℕ} (γ : Fin (q + 1) → Fin c)
+lemma sortedEmbOfInj_comp_right {q : ℕ} (γ : Fin (q + 1) → Fin c)
     (hγ : Function.Injective γ) (τ : Equiv.Perm (Fin (q + 1))) :
     sortedEmbOfInj (γ ∘ τ) (hγ.comp τ.injective) = sortedEmbOfInj γ hγ := by
   have hS : Finset.univ.image (γ ∘ τ) = Finset.univ.image γ := by
@@ -517,7 +517,7 @@ private lemma sortedEmbOfInj_comp_right {q : ℕ} (γ : Fin (q + 1) → Fin c)
   dsimp only [ordFinset, sortedEmbOfInj]
   rw [Finset.image_orderEmbOfFin_univ, Finset.image_orderEmbOfFin_univ, hS]
 
-private lemma sortedPermOfInj_comp_right {q : ℕ} (γ : Fin (q + 1) → Fin c)
+lemma sortedPermOfInj_comp_right {q : ℕ} (γ : Fin (q + 1) → Fin c)
     (hγ : Function.Injective γ) (τ : Equiv.Perm (Fin (q + 1))) :
     sortedPermOfInj (γ ∘ τ) (hγ.comp τ.injective) = sortedPermOfInj γ hγ * τ :=
   Equiv.ext fun k => (sortedEmbOfInj γ hγ).injective (by
@@ -526,7 +526,7 @@ private lemma sortedPermOfInj_comp_right {q : ℕ} (γ : Fin (q + 1) → Fin c)
     have h2 := congrFun (sortedEmbOfInj_comp_perm γ hγ) (τ k)
     exact h1.trans h2.symm)
 
-private lemma opensInter_eq_sortedEmb {q : ℕ} (γ : Fin (q + 1) → Fin c)
+lemma opensInter_eq_sortedEmb {q : ℕ} (γ : Fin (q + 1) → Fin c)
     (hγ : Function.Injective γ) :
     opensInter (basicOpenSubFam sX t) γ =
       opensInter (basicOpenSubFam sX t) (sortedEmbOfInj γ hγ) := by
@@ -539,7 +539,7 @@ private lemma opensInter_eq_sortedEmb {q : ℕ} (γ : Fin (q + 1) → Fin c)
 
 /-- Extend an ordered-embedding cochain `g : algCechDeRhamObj K t p (q + 1)` to an alternating
 Čech cochain on `basicOpenSubFam sX t`. -/
-private def cechAltOfOrd (p q : ℕ) (g : algCechDeRhamObj K t p (q + 1)) :
+def cechAltOfOrd (p q : ℕ) (g : algCechDeRhamObj K t p (q + 1)) :
     cechObj ((basicOpenSup sX t).ι ≫ sX) (basicOpenSubFam sX t) p q := fun γ =>
   if hγ : Function.Injective γ then
     (Equiv.Perm.sign (sortedPermOfInj γ hγ) : ℤ) •
@@ -547,7 +547,7 @@ private def cechAltOfOrd (p q : ℕ) (g : algCechDeRhamObj K t p (q + 1)) :
         (deRhamMap (locSubToCovU sX hTop t (sortedEmbOfInj γ hγ)).toAlgHom p (g (sortedEmbOfInj γ hγ)))
   else 0
 
-private lemma cechAltOfOrd_isAlt (p q : ℕ) (g : algCechDeRhamObj K t p (q + 1)) :
+lemma cechAltOfOrd_isAlt (p q : ℕ) (g : algCechDeRhamObj K t p (q + 1)) :
     IsAltCech ((basicOpenSup sX t).ι ≫ sX) (basicOpenSubFam sX t)
       (cechAltOfOrd sX hTop t p q g) := by
   refine ⟨fun γ hni => ?_, fun γ τ => ?_⟩
@@ -576,7 +576,7 @@ private lemma cechAltOfOrd_isAlt (p q : ℕ) (g : algCechDeRhamObj K t p (q + 1)
 
 /-- Linear equivalence identifying alternating Čech cochains `cechAltSubmodule (U.ι ≫ sX) (basicOpenSubFam sX t) p q`
 with ordered-embedding algebraic cochains `algCechDeRhamObj K t p (q + 1)`. -/
-private def cechAltToOrd (p q : ℕ) :
+def cechAltToOrd (p q : ℕ) :
     cechAltSubmodule ((basicOpenSup sX t).ι ≫ sX) (basicOpenSubFam sX t) p q ≃ₗ[K]
       algCechDeRhamObj K t p (q + 1) := by
   let toFun :
@@ -633,7 +633,7 @@ private def cechAltToOrd (p q : ℕ) :
       rw [deRhamSecRes_id, LinearMap.id_apply, deRhamMap_algEquiv_symm_apply]
     exact haux _ (sortedEmbOfInj_of_ordEmb α) _
 
-private lemma cechAltToOrd_dV_raw (p q : ℕ)
+lemma cechAltToOrd_dV_raw (p q : ℕ)
     (x : cechAltSubmodule ((basicOpenSup sX t).ι ≫ sX) (basicOpenSubFam sX t) p q)
     (α : Fin (q + 2) ↪o Fin c) :
     deRhamMap (locSubToCovU sX hTop t α).symm.toAlgHom p
@@ -674,7 +674,7 @@ private lemma cechAltToOrd_dV_raw (p q : ℕ)
   exact h1
 
 /-- Top open equality for the 1-open cover `singleOpenCover hTop`. -/
-private lemma singleOpenCover_inter_eq :
+lemma singleOpenCover_inter_eq :
     opensInter (singleOpenCover hTop).open_ (fun _ : Fin 1 => (0 : Fin 1)) = ⊤ := by
   apply Opens.ext; ext x
   change x ∈ opensInter (singleOpenCover hTop).open_ (fun _ : Fin 1 => (0 : Fin 1)) ↔ True
@@ -692,7 +692,7 @@ variable {c : ℕ} (t : Fin c → Sec sX ⊤)
 
 /-- Linear equivalence on the 1-open cover `singleOpenCover hTop`:
 `cechAltSubmodule sX (singleOpenCover hTop).open_ p 0 ≃ₗ[K] algCechDeRhamObj K t p 0`. -/
-private def cechSingleToOrd (p : ℕ) :
+def cechSingleToOrd (p : ℕ) :
     cechAltSubmodule sX (singleOpenCover hTop).open_ p 0 ≃ₗ[K] algCechDeRhamObj K t p 0 := by
   let eTop : Sec sX (opensInter (singleOpenCover hTop).open_ (fun _ : Fin 1 => (0 : Fin 1))) ≃ₐ[K]
       Sec sX ⊤ :=
@@ -746,7 +746,7 @@ private def cechSingleToOrd (p : ℕ) :
     rw [deRhamSecRes_id, LinearMap.id_apply, deRhamMap_algEquiv_apply_symm,
         deRhamMap_algEquiv_apply_symm]
 
-private lemma cechAltToOrd_dH (p q : ℕ)
+lemma cechAltToOrd_dH (p q : ℕ)
     (x : cechAltSubmodule ((basicOpenSup sX t).ι ≫ sX) (basicOpenCover sX hTop t).open_ p q) :
     cechAltToOrd sX hTop t (p + 1) q
         ((cechAltBicomplex ((basicOpenSup sX t).ι ≫ sX) (basicOpenCover sX hTop t)).dH p q x) =
@@ -757,14 +757,14 @@ private lemma cechAltToOrd_dH (p q : ℕ)
     deRhamDiff K _ p (deRhamMap (locSubToCovU sX hTop t α).symm.toAlgHom p (x.1 α))
   exact deRhamMap_diff _ p (x.1 α)
 
-private lemma cechAltToOrd_dV (p q : ℕ)
+lemma cechAltToOrd_dV (p q : ℕ)
     (x : cechAltSubmodule ((basicOpenSup sX t).ι ≫ sX) (basicOpenCover sX hTop t).open_ p q) :
     cechAltToOrd sX hTop t p (q + 1)
         ((cechAltBicomplex ((basicOpenSup sX t).ι ≫ sX) (basicOpenCover sX hTop t)).dV p q x) =
       algCechDeRhamDV (K := K) t p (q + 1) (cechAltToOrd sX hTop t p q x) :=
   funext fun α => cechAltToOrd_dV_raw sX hTop t p q x α
 
-private lemma cechSingleToOrd_dH (p : ℕ)
+lemma cechSingleToOrd_dH (p : ℕ)
     (x : cechAltSubmodule sX (singleOpenCover hTop).open_ p 0) :
     cechSingleToOrd sX hTop t (p + 1) ((cechAltBicomplex sX (singleOpenCover hTop)).dH p 0 x) =
       algCechDeRhamDH (K := K) t p 0 (cechSingleToOrd sX hTop t p x) := by
@@ -776,7 +776,7 @@ private lemma cechSingleToOrd_dH (p : ℕ)
   rw [deRhamMap_diff, deRhamMap_diff]
 
 /-- Pullback chain map restricted to alternating complexes `cechAltComplex sX CovX → cechAltComplex (U.ι ≫ sX) CovU`. -/
-private def pullbackAltSingle :
+def pullbackAltSingle :
     KChainMap
       (cechAltComplex sX (singleOpenCover hTop))
       (cechAltComplex ((basicOpenSup sX t).ι ≫ sX) (basicOpenCover sX hTop t)) := by
@@ -845,7 +845,7 @@ private def pullbackAltSingle :
             exact (congrFun (congrFun (congrFun (congrFun (map_zero (φ.f (Int.ofNat 0))) p) q) h) α).symm
         | Int.negSucc (_ + 1) => LinearMap.ext fun _ => rfl }
 
-private lemma pullbackAltSingle_sq :
+lemma pullbackAltSingle_sq :
     let ρ : Fin (basicOpenCover sX hTop t).m → Fin (singleOpenCover hTop).m := fun _ => 0
     have hρ : ∀ i, (basicOpenCover sX hTop t).open_ i ≤
         (basicOpenSup sX t).ι ⁻¹ᵁ (singleOpenCover hTop).open_ (ρ i) := fun _ _ _ => trivial
@@ -859,7 +859,7 @@ private lemma pullbackAltSingle_sq :
   | negSucc _ => exact LinearMap.ext fun _ => rfl
 
 /-- Compatibility of `pullbackAltSingle` in Čech degree `0` with `algCechDeRhamDV p 0`. -/
-private lemma cechAltToOrd_pullback_zero (p : ℕ)
+lemma cechAltToOrd_pullback_zero (p : ℕ)
     (x : (cechAltBicomplex sX (singleOpenCover hTop)).totObj p) :
     cechAltToOrd sX hTop t p 0 (((pullbackAltSingle sX hTop t).f (Int.ofNat p) x) p 0 ⟨add_zero p⟩) =
       algCechDeRhamDV (K := K) t p 0 (cechSingleToOrd sX hTop t p (x p 0 ⟨add_zero p⟩)) := by
@@ -897,17 +897,17 @@ private lemma cechAltToOrd_pullback_zero (p : ℕ)
     intro O hO a' hle; subst hO; rfl
   exact haux _ (singleOpenCover_inter_eq hTop) a _
 
-private lemma objEq_sub_nat (n' : ℕ) : Int.ofNat (n' + 1) - 1 = Int.ofNat n' := by
+lemma objEq_sub_nat (n' : ℕ) : Int.ofNat (n' + 1) - 1 = Int.ofNat n' := by
   change (n' + 1 : ℤ) - 1 = (n' : ℤ); omega
 
 /-- Extract the second component of `Fib(pullbackAltSingle)` in degree `n' + 1` as a `totObj n'`. -/
-private def fibAltSnd (n' : ℕ) :
+def fibAltSnd (n' : ℕ) :
     (KComplex.fib (pullbackAltSingle sX hTop t)).obj (Int.ofNat (n' + 1)) →ₗ[K]
       (cechAltBicomplex ((basicOpenSup sX t).ι ≫ sX) (basicOpenCover sX hTop t)).totObj n' :=
   ((cechAltComplex ((basicOpenSup sX t).ι ≫ sX) (basicOpenCover sX hTop t)).objEq
     (objEq_sub_nat n')).toLinearMap.comp (LinearMap.snd K _ _)
 
-private lemma fibAltSnd_d (m : ℕ)
+lemma fibAltSnd_d (m : ℕ)
     (xy : (KComplex.fib (pullbackAltSingle sX hTop t)).obj (Int.ofNat m)) :
     fibAltSnd sX hTop t m ((KComplex.fib (pullbackAltSingle sX hTop t)).d (Int.ofNat m) xy) =
       (pullbackAltSingle sX hTop t).f (Int.ofNat m) xy.1 -
@@ -918,7 +918,7 @@ private lemma fibAltSnd_d (m : ℕ)
   exact hcomp (cechAltComplex ((basicOpenSup sX t).ι ≫ sX) (basicOpenCover sX hTop t))
     (Int.ofNat m) (Int.ofNat m + 1 - 1) _ _ _
 
-private lemma fibAltSnd_dEq_nat (m' : ℕ)
+lemma fibAltSnd_dEq_nat (m' : ℕ)
     (xy : (KComplex.fib (pullbackAltSingle sX hTop t)).obj (Int.ofNat (m' + 1))) :
     (cechAltComplex ((basicOpenSup sX t).ι ≫ sX) (basicOpenCover sX hTop t)).dEq
         (sub_add_cancel (Int.ofNat (m' + 1)) 1) xy.2 =
@@ -933,7 +933,7 @@ private lemma fibAltSnd_dEq_nat (m' : ℕ)
     (sub_add_cancel (Int.ofNat (m' + 1)) 1) rfl xy.2
 
 /-- Degree-`n` linear map `Fib(pullbackAltSingle)^n → Tot(algCechDeRham)^n`. -/
-private def fibAltToAlgFun (n : ℕ) :
+def fibAltToAlgFun (n : ℕ) :
     (KComplex.fib (pullbackAltSingle sX hTop t)).obj (Int.ofNat n) →ₗ[K]
       (algCechDeRhamBicomplex K (Sec sX ⊤) t).totObj n where
   toFun xy p q h :=
@@ -991,7 +991,7 @@ private def fibAltToAlgFun (n : ℕ) :
           r • ((-1 : ℤ) ^ (p + q') • cechAltToOrd sX hTop t p q' a)
         rw [hsm, map_smul (cechAltToOrd sX hTop t p q') r a, smul_comm]
 
-private lemma fibAltSnd_d_succ (m' : ℕ)
+lemma fibAltSnd_d_succ (m' : ℕ)
     (xy : (KComplex.fib (pullbackAltSingle sX hTop t)).obj (Int.ofNat (m' + 1)))
     (p q : ℕ) (h : PLift (p + q = m' + 1)) :
     fibAltSnd sX hTop t (m' + 1)
@@ -1003,7 +1003,7 @@ private lemma fibAltSnd_d_succ (m' : ℕ)
   rw [fibAltSnd_dEq_nat sX hTop t m' xy] at h1
   exact congrFun (congrFun (congrFun h1 p) q) h
 
-private lemma zsmul_neg_one_pow_succ_sub {M : Type*} [AddCommGroup M] (k : ℕ) (a b : M) :
+lemma zsmul_neg_one_pow_succ_sub {M : Type*} [AddCommGroup M] (k : ℕ) (a b : M) :
     (-1 : ℤ) ^ (k + 0) • a + (-1 : ℤ) ^ (k + 1) • b = (-1 : ℤ) ^ ((k + 1) + 0) • (b - a) := by
   rw [add_zero k, add_zero (k + 1)]
   rcases neg_one_pow_eq_or ℤ k with h | h
@@ -1012,14 +1012,14 @@ private lemma zsmul_neg_one_pow_succ_sub {M : Type*} [AddCommGroup M] (k : ℕ) 
   · rw [pow_succ (-1 : ℤ) k, h, neg_one_mul, neg_neg, one_zsmul, one_zsmul, neg_one_zsmul]
     abel
 
-private lemma zsmul_neg_one_pow_neg_succ {M : Type*} [AddCommGroup M] (r : ℕ) (a : M) :
+lemma zsmul_neg_one_pow_neg_succ {M : Type*} [AddCommGroup M] (r : ℕ) (a : M) :
     (-1 : ℤ) ^ (0 + r) • a = -((-1 : ℤ) ^ (0 + (r + 1)) • a) := by
   rw [zero_add r, zero_add (r + 1)]
   rcases neg_one_pow_eq_or ℤ r with h | h
   · rw [pow_succ (-1 : ℤ) r, h, one_mul, one_zsmul, neg_one_zsmul, neg_neg]
   · rw [pow_succ (-1 : ℤ) r, h, neg_one_mul, neg_neg, one_zsmul, neg_one_zsmul]
 
-private lemma zsmul_neg_one_pow_pair {M : Type*} [AddCommGroup M] (p r : ℕ) (a b : M) :
+lemma zsmul_neg_one_pow_pair {M : Type*} [AddCommGroup M] (p r : ℕ) (a b : M) :
     (-1 : ℤ) ^ (p + (r + 1)) • a + (-1 : ℤ) ^ (p + 1) • ((-1 : ℤ) ^ ((p + 1) + r) • b) =
       -((-1 : ℤ) ^ ((p + 1) + (r + 1)) • (a + (-1 : ℤ) ^ (p + 1) • b)) := by
   have h1 : (p + 1) + (r + 1) = (p + (r + 1)) + 1 := by omega
@@ -1032,14 +1032,14 @@ private lemma zsmul_neg_one_pow_pair {M : Type*} [AddCommGroup M] (p r : ℕ) (a
     abel
 
 omit [CharZero K] in
-private lemma map_neg_one_pow_zsmul {M N : Type*} [AddCommGroup M] [AddCommGroup N]
+lemma map_neg_one_pow_zsmul {M N : Type*} [AddCommGroup M] [AddCommGroup N]
     [Module K M] [Module K N] (f : M →ₗ[K] N) (k : ℕ) (x : M) :
     f ((-1 : ℤ) ^ k • x) = (-1 : ℤ) ^ k • f x := by
   rcases neg_one_pow_eq_or ℤ k with h | h
   · rw [h, one_zsmul, one_zsmul]
   · rw [h, neg_one_zsmul, neg_one_zsmul, map_neg]
 
-private lemma neg_one_pow_zsmul_neg {M : Type*} [AddCommGroup M] (k : ℕ) (x : M) :
+lemma neg_one_pow_zsmul_neg {M : Type*} [AddCommGroup M] (k : ℕ) (x : M) :
     (-1 : ℤ) ^ k • (-x) = -((-1 : ℤ) ^ k • x) := by
   rcases neg_one_pow_eq_or ℤ k with h | h
   · rw [h, one_zsmul, one_zsmul]
@@ -1076,7 +1076,7 @@ private lemma fibAltToAlgFun_comm_q1_succ_hRHS (m' : ℕ)
   refine congrArg (fun v => (-1 : ℤ) ^ ((m' + 1) + 0) • cechAltToOrd sX hTop t (m' + 1) 0 v) ?_
   exact hpt.trans (congrArg (_ - ·) htot)
 
-private lemma fibAltToAlgFun_comm_q1_succ (m' : ℕ)
+lemma fibAltToAlgFun_comm_q1_succ (m' : ℕ)
     (xy : (KComplex.fib (pullbackAltSingle sX hTop t)).obj (Int.ofNat (m' + 1))) :
     (algCechDeRhamBicomplex K (Sec sX ⊤) t).totD (m' + 1) (fibAltToAlgFun sX hTop t (m' + 1) xy)
         (m' + 1) 1 ⟨rfl⟩ =
@@ -1110,7 +1110,7 @@ private lemma fibAltToAlgFun_comm_q1_succ (m' : ℕ)
     (hsub.trans (congrArg₂ (· - ·) ha hb)))
   exact hL'.trans ((zsmul_neg_one_pow_succ_sub m' _ _).trans hR'.symm)
 
-private lemma fibAltToAlgFun_comm_qsucc_hRHS0 (m' p r : ℕ) (h : PLift (p + (r + 2) = (m' + 1) + 1))
+lemma fibAltToAlgFun_comm_qsucc_hRHS0 (m' p r : ℕ) (h : PLift (p + (r + 2) = (m' + 1) + 1))
     (xy : (KComplex.fib (pullbackAltSingle sX hTop t)).obj (Int.ofNat (m' + 1))) :
     fibAltToAlgFun sX hTop t ((m' + 1) + 1)
       ((KComplex.fib (pullbackAltSingle sX hTop t)).d (Int.ofNat (m' + 1)) xy) p (r + 2) h =
@@ -1140,7 +1140,7 @@ private lemma fibAltToAlgFun_comm_qsucc_hRHS0 (m' p r : ℕ) (h : PLift (p + (r 
     -((-1 : ℤ) ^ (p + (r + 1)) • cechAltToOrd sX hTop t p (r + 1) w)
   rw [hneg, map_neg (cechAltToOrd sX hTop t p (r + 1)) w, neg_one_pow_zsmul_neg]
 
-private lemma fibAltToAlgFun_comm_qsucc_zero (m' r : ℕ) (h : PLift (0 + (r + 2) = (m' + 1) + 1))
+lemma fibAltToAlgFun_comm_qsucc_zero (m' r : ℕ) (h : PLift (0 + (r + 2) = (m' + 1) + 1))
     (xy : (KComplex.fib (pullbackAltSingle sX hTop t)).obj (Int.ofNat (m' + 1))) :
     (algCechDeRhamBicomplex K (Sec sX ⊤) t).totD (m' + 1) (fibAltToAlgFun sX hTop t (m' + 1) xy)
         0 (r + 2) h =
@@ -1164,7 +1164,7 @@ private lemma fibAltToAlgFun_comm_qsucc_zero (m' r : ℕ) (h : PLift (0 + (r + 2
   rw [hLHS, hRHS, hmap, hdV]
   exact zsmul_neg_one_pow_neg_succ r _
 
-private lemma fibAltToAlgFun_comm_qsucc_succ (m' p' r : ℕ)
+lemma fibAltToAlgFun_comm_qsucc_succ (m' p' r : ℕ)
     (h : PLift ((p' + 1) + (r + 2) = (m' + 1) + 1))
     (xy : (KComplex.fib (pullbackAltSingle sX hTop t)).obj (Int.ofNat (m' + 1))) :
     (algCechDeRhamBicomplex K (Sec sX ⊤) t).totD (m' + 1) (fibAltToAlgFun sX hTop t (m' + 1) xy)
@@ -1229,7 +1229,7 @@ private lemma fibAltToAlgFun_comm_qsucc (m' p r : ℕ) (h : PLift (p + (r + 2) =
   | zero => exact fibAltToAlgFun_comm_qsucc_zero sX hTop t m' r h xy
   | succ p' => exact fibAltToAlgFun_comm_qsucc_succ sX hTop t m' p' r h xy
 
-private lemma fibAltToAlgFun_comm (m : ℕ)
+lemma fibAltToAlgFun_comm (m : ℕ)
     (xy : (KComplex.fib (pullbackAltSingle sX hTop t)).obj (Int.ofNat m)) :
     (algCechDeRhamBicomplex K (Sec sX ⊤) t).totD m (fibAltToAlgFun sX hTop t m xy) =
       fibAltToAlgFun sX hTop t (m + 1)
@@ -1277,7 +1277,7 @@ private lemma fibAltToAlgFun_comm (m : ℕ)
 
 /-- Degreewise-bijective chain map `Fib(pullbackAltSingle) → Tot(algCechDeRhamBicomplex K (Sec sX ⊤) t)`
 with exact sign twist `(-1)^(p + q')`. -/
-private def fibAltToAlg :
+def fibAltToAlg :
     KChainMap
       (KComplex.fib (pullbackAltSingle sX hTop t))
       (algCechDeRhamBicomplex K (Sec sX ⊤) t).tot where
@@ -1304,19 +1304,19 @@ private def fibAltToAlg :
         rw [hd1, map_zero]; rfl
     | Int.negSucc (_ + 1) => LinearMap.ext fun _ => rfl
 
-private lemma neg_one_pow_zsmul_inj {M : Type*} [AddCommGroup M] (k : ℕ) {a b : M}
+lemma neg_one_pow_zsmul_inj {M : Type*} [AddCommGroup M] (k : ℕ) {a b : M}
     (h : (-1 : ℤ) ^ k • a = (-1 : ℤ) ^ k • b) : a = b := by
   rcases neg_one_pow_eq_or ℤ k with h1 | h1
   · rw [h1, one_zsmul, one_zsmul] at h; exact h
   · rw [h1, neg_one_zsmul, neg_one_zsmul] at h; exact neg_injective h
 
-private lemma neg_one_pow_zsmul_invol {M : Type*} [AddCommGroup M] (k : ℕ) (a : M) :
+lemma neg_one_pow_zsmul_invol {M : Type*} [AddCommGroup M] (k : ℕ) (a : M) :
     (-1 : ℤ) ^ k • ((-1 : ℤ) ^ k • a) = a := by
   rcases neg_one_pow_eq_or ℤ k with h1 | h1
   · rw [h1, one_zsmul, one_zsmul]
   · rw [h1, neg_one_zsmul, neg_one_zsmul, neg_neg]
 
-private lemma fibAltToAlg_bijective (n : ℤ) :
+lemma fibAltToAlg_bijective (n : ℤ) :
     Function.Bijective ((fibAltToAlg sX hTop t).f n) := by
   cases n with
   | negSucc k =>

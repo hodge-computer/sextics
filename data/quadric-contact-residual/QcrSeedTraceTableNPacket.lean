@@ -1607,4 +1607,196 @@ theorem scalar_comparison_of_packet (c : Fin 48) (pkt : ScalarPacket)
     rw [Nat.eq_of_beq_eq_true (Bool.and_eq_true_iff.mp hres).2]
   exact hf.symm.trans (he.trans hn)
 
+/-!
+The reference interpreter returns a wire and a validity flag. Forcing each minor
+before reusing it prevents the kernel from recomputing the same determinant
+subexpressions. The lemmas below identify every shared computation with the
+original packet interpreter; the scalar theorem types are unchanged.
+-/
+
+-- Force each reference before its wire and validity flag are used repeatedly.
+noncomputable def withRef {α : Sort _} (r : Ref) (f : Ref → α) : α :=
+  Packed.force r.wire fun w =>
+    match r.ok with
+    | false => f ⟨w, false⟩
+    | true => f ⟨w, true⟩
+
+theorem withRef_eq {α : Sort _} (r : Ref) (f : Ref → α) :
+    withRef r f = f r := by
+  cases r with
+  | mk w h => cases h <;> simp only [withRef, Packed.force_eq]
+
+noncomputable def cachedDeterminant3 (pkt : ScalarPacket) (M : Fin 3 → Fin 3 → Ref) : Ref :=
+  withRef (linRef pkt [(1, mulRef pkt (M 2 0) oneRef)]) fun minor0 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 1) oneRef)]) fun minor1 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 2) oneRef)]) fun minor2 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 1 0) minor1), (108, mulRef pkt (M 1 1) minor0)]) fun minor01 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 1 0) minor2), (108, mulRef pkt (M 1 2) minor0)]) fun minor02 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 1 1) minor2), (108, mulRef pkt (M 1 2) minor1)]) fun minor12 =>
+  linRef pkt [(1, mulRef pkt (M 0 0) minor12), (108, mulRef pkt (M 0 1) minor02), (1, mulRef pkt (M 0 2) minor01)]
+
+theorem cachedDeterminant3_eq (pkt : ScalarPacket) (M : Fin 3 → Fin 3 → Ref) :
+    cachedDeterminant3 pkt M = determinantRef pkt 3 M := by
+  simp only [cachedDeterminant3, withRef_eq]
+  rfl
+
+noncomputable def cachedDeterminant4 (pkt : ScalarPacket) (M : Fin 4 → Fin 4 → Ref) : Ref :=
+  withRef (linRef pkt [(1, mulRef pkt (M 3 0) oneRef)]) fun minor0 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 1) oneRef)]) fun minor1 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 2) oneRef)]) fun minor2 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 3) oneRef)]) fun minor3 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 0) minor1), (108, mulRef pkt (M 2 1) minor0)]) fun minor01 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 0) minor2), (108, mulRef pkt (M 2 2) minor0)]) fun minor02 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 0) minor3), (108, mulRef pkt (M 2 3) minor0)]) fun minor03 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 1) minor2), (108, mulRef pkt (M 2 2) minor1)]) fun minor12 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 1) minor3), (108, mulRef pkt (M 2 3) minor1)]) fun minor13 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 2) minor3), (108, mulRef pkt (M 2 3) minor2)]) fun minor23 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 1 0) minor12), (108, mulRef pkt (M 1 1) minor02), (1, mulRef pkt (M 1 2) minor01)]) fun minor012 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 1 0) minor13), (108, mulRef pkt (M 1 1) minor03), (1, mulRef pkt (M 1 3) minor01)]) fun minor013 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 1 0) minor23), (108, mulRef pkt (M 1 2) minor03), (1, mulRef pkt (M 1 3) minor02)]) fun minor023 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 1 1) minor23), (108, mulRef pkt (M 1 2) minor13), (1, mulRef pkt (M 1 3) minor12)]) fun minor123 =>
+  linRef pkt [(1, mulRef pkt (M 0 0) minor123), (108, mulRef pkt (M 0 1) minor023), (1, mulRef pkt (M 0 2) minor013), (108, mulRef pkt (M 0 3) minor012)]
+
+theorem cachedDeterminant4_eq (pkt : ScalarPacket) (M : Fin 4 → Fin 4 → Ref) :
+    cachedDeterminant4 pkt M = determinantRef pkt 4 M := by
+  simp only [cachedDeterminant4, withRef_eq]
+  rfl
+
+noncomputable def cachedDeterminant6 (pkt : ScalarPacket) (M : Fin 6 → Fin 6 → Ref) : Ref :=
+  withRef (linRef pkt [(1, mulRef pkt (M 5 0) oneRef)]) fun minor0 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 5 1) oneRef)]) fun minor1 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 5 2) oneRef)]) fun minor2 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 5 3) oneRef)]) fun minor3 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 5 4) oneRef)]) fun minor4 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 5 5) oneRef)]) fun minor5 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 4 0) minor1), (108, mulRef pkt (M 4 1) minor0)]) fun minor01 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 4 0) minor2), (108, mulRef pkt (M 4 2) minor0)]) fun minor02 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 4 0) minor3), (108, mulRef pkt (M 4 3) minor0)]) fun minor03 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 4 0) minor4), (108, mulRef pkt (M 4 4) minor0)]) fun minor04 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 4 0) minor5), (108, mulRef pkt (M 4 5) minor0)]) fun minor05 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 4 1) minor2), (108, mulRef pkt (M 4 2) minor1)]) fun minor12 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 4 1) minor3), (108, mulRef pkt (M 4 3) minor1)]) fun minor13 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 4 1) minor4), (108, mulRef pkt (M 4 4) minor1)]) fun minor14 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 4 1) minor5), (108, mulRef pkt (M 4 5) minor1)]) fun minor15 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 4 2) minor3), (108, mulRef pkt (M 4 3) minor2)]) fun minor23 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 4 2) minor4), (108, mulRef pkt (M 4 4) minor2)]) fun minor24 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 4 2) minor5), (108, mulRef pkt (M 4 5) minor2)]) fun minor25 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 4 3) minor4), (108, mulRef pkt (M 4 4) minor3)]) fun minor34 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 4 3) minor5), (108, mulRef pkt (M 4 5) minor3)]) fun minor35 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 4 4) minor5), (108, mulRef pkt (M 4 5) minor4)]) fun minor45 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 0) minor12), (108, mulRef pkt (M 3 1) minor02), (1, mulRef pkt (M 3 2) minor01)]) fun minor012 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 0) minor13), (108, mulRef pkt (M 3 1) minor03), (1, mulRef pkt (M 3 3) minor01)]) fun minor013 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 0) minor14), (108, mulRef pkt (M 3 1) minor04), (1, mulRef pkt (M 3 4) minor01)]) fun minor014 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 0) minor15), (108, mulRef pkt (M 3 1) minor05), (1, mulRef pkt (M 3 5) minor01)]) fun minor015 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 0) minor23), (108, mulRef pkt (M 3 2) minor03), (1, mulRef pkt (M 3 3) minor02)]) fun minor023 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 0) minor24), (108, mulRef pkt (M 3 2) minor04), (1, mulRef pkt (M 3 4) minor02)]) fun minor024 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 0) minor25), (108, mulRef pkt (M 3 2) minor05), (1, mulRef pkt (M 3 5) minor02)]) fun minor025 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 0) minor34), (108, mulRef pkt (M 3 3) minor04), (1, mulRef pkt (M 3 4) minor03)]) fun minor034 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 0) minor35), (108, mulRef pkt (M 3 3) minor05), (1, mulRef pkt (M 3 5) minor03)]) fun minor035 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 0) minor45), (108, mulRef pkt (M 3 4) minor05), (1, mulRef pkt (M 3 5) minor04)]) fun minor045 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 1) minor23), (108, mulRef pkt (M 3 2) minor13), (1, mulRef pkt (M 3 3) minor12)]) fun minor123 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 1) minor24), (108, mulRef pkt (M 3 2) minor14), (1, mulRef pkt (M 3 4) minor12)]) fun minor124 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 1) minor25), (108, mulRef pkt (M 3 2) minor15), (1, mulRef pkt (M 3 5) minor12)]) fun minor125 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 1) minor34), (108, mulRef pkt (M 3 3) minor14), (1, mulRef pkt (M 3 4) minor13)]) fun minor134 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 1) minor35), (108, mulRef pkt (M 3 3) minor15), (1, mulRef pkt (M 3 5) minor13)]) fun minor135 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 1) minor45), (108, mulRef pkt (M 3 4) minor15), (1, mulRef pkt (M 3 5) minor14)]) fun minor145 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 2) minor34), (108, mulRef pkt (M 3 3) minor24), (1, mulRef pkt (M 3 4) minor23)]) fun minor234 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 2) minor35), (108, mulRef pkt (M 3 3) minor25), (1, mulRef pkt (M 3 5) minor23)]) fun minor235 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 2) minor45), (108, mulRef pkt (M 3 4) minor25), (1, mulRef pkt (M 3 5) minor24)]) fun minor245 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 3 3) minor45), (108, mulRef pkt (M 3 4) minor35), (1, mulRef pkt (M 3 5) minor34)]) fun minor345 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 0) minor123), (108, mulRef pkt (M 2 1) minor023), (1, mulRef pkt (M 2 2) minor013), (108, mulRef pkt (M 2 3) minor012)]) fun minor0123 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 0) minor124), (108, mulRef pkt (M 2 1) minor024), (1, mulRef pkt (M 2 2) minor014), (108, mulRef pkt (M 2 4) minor012)]) fun minor0124 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 0) minor125), (108, mulRef pkt (M 2 1) minor025), (1, mulRef pkt (M 2 2) minor015), (108, mulRef pkt (M 2 5) minor012)]) fun minor0125 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 0) minor134), (108, mulRef pkt (M 2 1) minor034), (1, mulRef pkt (M 2 3) minor014), (108, mulRef pkt (M 2 4) minor013)]) fun minor0134 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 0) minor135), (108, mulRef pkt (M 2 1) minor035), (1, mulRef pkt (M 2 3) minor015), (108, mulRef pkt (M 2 5) minor013)]) fun minor0135 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 0) minor145), (108, mulRef pkt (M 2 1) minor045), (1, mulRef pkt (M 2 4) minor015), (108, mulRef pkt (M 2 5) minor014)]) fun minor0145 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 0) minor234), (108, mulRef pkt (M 2 2) minor034), (1, mulRef pkt (M 2 3) minor024), (108, mulRef pkt (M 2 4) minor023)]) fun minor0234 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 0) minor235), (108, mulRef pkt (M 2 2) minor035), (1, mulRef pkt (M 2 3) minor025), (108, mulRef pkt (M 2 5) minor023)]) fun minor0235 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 0) minor245), (108, mulRef pkt (M 2 2) minor045), (1, mulRef pkt (M 2 4) minor025), (108, mulRef pkt (M 2 5) minor024)]) fun minor0245 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 0) minor345), (108, mulRef pkt (M 2 3) minor045), (1, mulRef pkt (M 2 4) minor035), (108, mulRef pkt (M 2 5) minor034)]) fun minor0345 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 1) minor234), (108, mulRef pkt (M 2 2) minor134), (1, mulRef pkt (M 2 3) minor124), (108, mulRef pkt (M 2 4) minor123)]) fun minor1234 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 1) minor235), (108, mulRef pkt (M 2 2) minor135), (1, mulRef pkt (M 2 3) minor125), (108, mulRef pkt (M 2 5) minor123)]) fun minor1235 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 1) minor245), (108, mulRef pkt (M 2 2) minor145), (1, mulRef pkt (M 2 4) minor125), (108, mulRef pkt (M 2 5) minor124)]) fun minor1245 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 1) minor345), (108, mulRef pkt (M 2 3) minor145), (1, mulRef pkt (M 2 4) minor135), (108, mulRef pkt (M 2 5) minor134)]) fun minor1345 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 2 2) minor345), (108, mulRef pkt (M 2 3) minor245), (1, mulRef pkt (M 2 4) minor235), (108, mulRef pkt (M 2 5) minor234)]) fun minor2345 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 1 0) minor1234), (108, mulRef pkt (M 1 1) minor0234), (1, mulRef pkt (M 1 2) minor0134), (108, mulRef pkt (M 1 3) minor0124), (1, mulRef pkt (M 1 4) minor0123)]) fun minor01234 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 1 0) minor1235), (108, mulRef pkt (M 1 1) minor0235), (1, mulRef pkt (M 1 2) minor0135), (108, mulRef pkt (M 1 3) minor0125), (1, mulRef pkt (M 1 5) minor0123)]) fun minor01235 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 1 0) minor1245), (108, mulRef pkt (M 1 1) minor0245), (1, mulRef pkt (M 1 2) minor0145), (108, mulRef pkt (M 1 4) minor0125), (1, mulRef pkt (M 1 5) minor0124)]) fun minor01245 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 1 0) minor1345), (108, mulRef pkt (M 1 1) minor0345), (1, mulRef pkt (M 1 3) minor0145), (108, mulRef pkt (M 1 4) minor0135), (1, mulRef pkt (M 1 5) minor0134)]) fun minor01345 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 1 0) minor2345), (108, mulRef pkt (M 1 2) minor0345), (1, mulRef pkt (M 1 3) minor0245), (108, mulRef pkt (M 1 4) minor0235), (1, mulRef pkt (M 1 5) minor0234)]) fun minor02345 =>
+  withRef (linRef pkt [(1, mulRef pkt (M 1 1) minor2345), (108, mulRef pkt (M 1 2) minor1345), (1, mulRef pkt (M 1 3) minor1245), (108, mulRef pkt (M 1 4) minor1235), (1, mulRef pkt (M 1 5) minor1234)]) fun minor12345 =>
+  linRef pkt [(1, mulRef pkt (M 0 0) minor12345), (108, mulRef pkt (M 0 1) minor02345), (1, mulRef pkt (M 0 2) minor01345), (108, mulRef pkt (M 0 3) minor01245), (1, mulRef pkt (M 0 4) minor01235), (108, mulRef pkt (M 0 5) minor01234)]
+
+theorem cachedDeterminant6_eq (pkt : ScalarPacket) (M : Fin 6 → Fin 6 → Ref) :
+    cachedDeterminant6 pkt M = determinantRef pkt 6 M := by
+  simp only [cachedDeterminant6, withRef_eq]
+  rfl
+
+noncomputable def sharedNumeratorRef (pkt : ScalarPacket) (c : Fin 48) : Ref :=
+  withRef (spatialRefs pkt c 0) fun a =>
+  withRef (spatialRefs pkt c 1) fun b =>
+    let xs := ![a, b, inputRef 0, inputRef 1, inputRef 2, inputRef 3]
+    mulRef pkt (productRef pkt xs [0, 0, 0, 3, 3, 3])
+      (cachedDeterminant6 pkt
+        ![xs, liftRefs pkt 0, liftRefs pkt 1,
+          (fun j => cached (tangentNode pkt 0 j)),
+          (fun j => cached (tangentNode pkt 1 j)),
+          (fun j => cached (tangentNode pkt 2 j))])
+
+theorem sharedNumeratorRef_eq (pkt : ScalarPacket) (c : Fin 48) :
+    sharedNumeratorRef pkt c = numeratorRef pkt c := by
+  simp only [sharedNumeratorRef, withRef_eq, cachedDeterminant6_eq]
+  rfl
+
+noncomputable def sharedJacobianCheck (pkt : ScalarPacket) : Bool :=
+  verifies pkt (cachedDeterminant4 pkt (jacRefs pkt)) (jacDetNode pkt) &&
+    (List.finRange 4).all (fun i => (List.finRange 4).all fun j =>
+      verifies pkt (linRef pkt [(sign (i.val + j.val), cachedDeterminant3 pkt
+        (fun r s => jacRefs pkt (j.succAbove r) (i.succAbove s)))]) (adjNode pkt i j))
+
+theorem sharedJacobianCheck_eq (pkt : ScalarPacket) :
+    sharedJacobianCheck pkt = jacobianCheck pkt := by
+  simp only [sharedJacobianCheck, cachedDeterminant4_eq, cachedDeterminant3_eq,
+    jacobianCheck, adjRef]
+
+noncomputable def sharedResultCheck (pkt : ScalarPacket) (c : Fin 48) : Bool :=
+  verifies pkt (sharedNumeratorRef pkt c) pkt.numerator &&
+    verifies pkt (frozenRef pkt c) pkt.frozen &&
+    (val pkt pkt.numerator == val pkt pkt.frozen)
+
+theorem sharedResultCheck_eq (pkt : ScalarPacket) (c : Fin 48) :
+    sharedResultCheck pkt c = resultCheck pkt c := by
+  simp only [sharedResultCheck, sharedNumeratorRef_eq, resultCheck]
+
+-- The packed basis geometry is the representation used in Table J.
+noncomputable def geometryData : ℕ := nat_lit 0x4f0000024f000020cf0000224d000040cd0000424b000060cb0002014f00020248000220c800022246000240c60004014800040243000420c3000440c1000601430006023f000620bf0008013f002001cf0020023b002020bb00202239002040b900204237002060b70022013b00220234002220b400222232002240b2002401340024022f002420af0026012f004001bb0040022b004020ab00402229004040a900404227004060a70042012b00420224004220a400422222004240a2004401240044021f0044209f0046011f006001ab0060021b0060209b00602219006040990062011b0062021600622096006401160080019b00800212008020920080221000804090008201120082020d0082208d0084010d00a0019200a0020900a0208900a2010900c0018900c0020500c0208500c2010500e0018501000181
+noncomputable def geometryCode (i : Fin 80) : ℕ :=
+  Nat.land (Nat.shiftRight geometryData (Nat.mul 32 i.val)) (2 ^ 32 - 1)
+noncomputable def fastParent (i : Fin 80) : Fin 80 := Fin.ofNat 80 (Nat.land (geometryCode i) 127)
+noncomputable def fastCoordinate (i : Fin 80) : Fin 4 := Fin.ofNat 4 (Nat.land (Nat.shiftRight (geometryCode i) 7) 3)
+
+theorem geometry_check : ∀ i : Fin 80,
+    fastParent i = QcrSeedTraceKernelCert.Model.parent i ∧
+      fastCoordinate i = QcrSeedTraceKernelCert.Model.coordinate i := by decide +kernel
+
+noncomputable def sharedBasisCheck (pkt : ScalarPacket) : Bool :=
+  (List.finRange 80).all fun r => if r = 79 then node pkt r.val == 0 else
+    verifies pkt (mulRef pkt (inputRef (fastCoordinate r)) (cached (node pkt (fastParent r).val)))
+      (node pkt r.val)
+
+theorem sharedBasisCheck_eq (pkt : ScalarPacket) :
+    sharedBasisCheck pkt = basisCheck pkt := by
+  simp only [sharedBasisCheck, basisCheck, fun i => (geometry_check i).1,
+    fun i => (geometry_check i).2]
+
+noncomputable def sharedPacketCheck (c : Fin 48) (pkt : ScalarPacket) : Bool :=
+  [arithmeticCheck pkt, inputCheck pkt, sourcesCheck pkt c, relationsCheck pkt,
+    sharedJacobianCheck pkt, chartCheck pkt, tangentCheck pkt, sharedBasisCheck pkt,
+    sharedResultCheck pkt c].all id
+
+theorem sharedPacketCheck_sound (c : Fin 48) (pkt : ScalarPacket)
+    (h : sharedPacketCheck c pkt = true) : packetCheck c pkt = true := by
+  simpa only [sharedPacketCheck, sharedJacobianCheck_eq, sharedBasisCheck_eq,
+    sharedResultCheck_eq, packetCheck] using h
+
 end QcrSeedTraceTableNPacket

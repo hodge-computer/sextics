@@ -1,6 +1,16 @@
-import Proposal.QcrGysinBTCoherentGysinClose
+import Proposal.QcrGysinBTCoherentGysin
 import Proposal.QcrGysinBTMonicCover
-import Proposal.QcrGysinBTMonicProjectiveTraceClose
+import Proposal.QcrGysinBTMonicProjectiveTrace
+
+/-!
+# QcrGysinBTGlobalBridge
+
+Consolidated module combining: `QcrGysinBTGlobalBridge`, `QcrGysinBTGlobalBridgeClose`, `QcrGysinBTGlobalBridgeSeal`.
+-/
+
+set_option autoImplicit false
+
+section
 
 /-!
 # Formal cores for the coherent Gysin bridge
@@ -30,7 +40,6 @@ The two parallel numerator and projective-trace sealing modules are independent
 of this file’s imports.
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace QcrGysinBTGlobalBridge
 
@@ -757,3 +766,592 @@ theorem overlapGeometry_of_comparison
 end ActualClasses
 
 end QcrGysinBTGlobalBridge
+
+end
+
+end
+
+section
+
+/-!
+# Concrete prerequisites for closing the global support bridge
+
+The transported monic equations are homogeneous and vanish on both actual
+curve charts. Their normalized product-chart opens give a concrete twenty-four
+open affine refinement of the monic complement. Absolute forms above degree
+seven vanish on every affine ambient open and every affine open of an ambient
+open subscheme. Consequently any four-open affine cover of such a subscheme
+gives bijective forgetting of support in degree twelve.
+
+The matrix relation gives the actual inclusion of principal complements, the
+ordered adjugate identity, and compatibility of diagonal localization restriction
+with the first-power Koszul determinant map.
+
+The global affineness of each of the four monic opens, the support inclusion
+for the curve immersion, the arbitrary-matrix canonical Cech transformation,
+and the global supported-Gysin representative comparison remain unproved here.
+In particular the twenty-four-open refinement does not establish the required
+four-open bound, and the generic four-cover theorem is not its specialization.
+-/
+
+noncomputable section
+
+open CategoryTheory AlgebraicGeometry
+open HodgeComputer.CechDeRham
+open QcrSymbols QcrPfaffianFamily QcrCurveIncidence
+open QcrGysinBT QcrGysinBTFinal QcrGysinBTTheorem
+open QcrGysinBTGlobalBridge QcrGysinBTMonicProjectiveTraceSeal
+
+attribute [local irreducible] H_dR H_dR_support H_dR_pullback H_dR_support_to_H_dR
+attribute [local irreducible] H_dR.addCommGroup H_dR.module
+attribute [local irreducible] instAddCommGroupH_dR_support instModuleH_dR_support
+attribute [local irreducible] KComplex.fib cechDeRhamComplex cechDeRhamBicomplex
+attribute [local irreducible] KChainMap.mapH KComplex.fibMap KComplex.fibProj
+attribute [local irreducible] H_dR_support_equiv H_dR_equiv pullbackChainMap
+attribute [local irreducible] sAmbientP5L ambientToProjective
+attribute [local irreducible] projectiveCurveComplement projectiveHypersurfaceComplement
+
+namespace QcrGysinBTGlobalBridgeClose
+
+theorem originalMonicHomogPoly_isHomogeneous (k : Fin 4) :
+    (originalMonicHomogPoly k).IsHomogeneous
+      (QcrGysinBTMonicFractions.fiberMonicDegree k) := by
+  have hc (i : Fin 6) : (projectionCoordinates PfaffianField i).IsHomogeneous 1 := by
+    fin_cases i <;> dsimp [projectionCoordinates]
+    · exact ((MvPolynomial.isHomogeneous_X _ _).add
+        (MvPolynomial.isHomogeneous_X _ _)).add (MvPolynomial.isHomogeneous_X _ _)
+    · exact ((MvPolynomial.isHomogeneous_X _ _).add
+        (MvPolynomial.isHomogeneous_X _ _)).add (MvPolynomial.isHomogeneous_X _ _)
+    all_goals exact MvPolynomial.isHomogeneous_X _ _
+  change (MvPolynomial.aeval (projectionCoordinates PfaffianField)
+    (QcrGysinBTMonicCover.monicHomogPoly k)).IsHomogeneous _
+  simpa only [one_mul] using
+    (QcrGysinBTMonicCover.monicHomogPoly_isHomogeneous k).aeval _ hc
+
+/-- The second curve chart embeds in its reciprocal overlap, by its free
+module structure over the projection line. -/
+theorem curveOverlapLocalizationMap_one_injective :
+    Function.Injective (curveOverlapLocalizationMap 1) := by
+  apply IsLocalization.injective (M := Submonoid.powers (curveAffineOtherCoordinate 1))
+    (curveOverlapAt 1)
+  rintro s ⟨n, rfl⟩
+  have hx : curveAffineOtherCoordinate 1 =
+      algebraMap (Polynomial PfaffianField) curveAffineRing1 Polynomial.X :=
+    (Polynomial.aeval_X curveAffineCoordinate1).symm
+  rw [mem_nonZeroDivisors_iff]
+  constructor
+  · intro a ha
+    have hzero : (Polynomial.X ^ n : Polynomial PfaffianField) • a = 0 := by
+      simpa only [Algebra.smul_def, map_pow, ← hx] using ha
+    exact ((smul_eq_zero (R := Polynomial PfaffianField)).mp hzero).resolve_left
+      (pow_ne_zero n Polynomial.X_ne_zero)
+  · intro a ha
+    have hzero : (Polynomial.X ^ n : Polynomial PfaffianField) • a = 0 := by
+      simpa only [Algebra.smul_def, map_pow, ← hx] using
+        (mul_comm (curveAffineOtherCoordinate 1 ^ n) a).trans ha
+    exact ((smul_eq_zero (R := Polynomial PfaffianField)).mp hzero).resolve_left
+      (pow_ne_zero n Polynomial.X_ne_zero)
+
+/-- The rescaling map from chart one into the chart-zero overlap is injective. -/
+theorem curveOverlapChartMap_zero_injective :
+    Function.Injective (curveOverlapChartMap 0) := by
+  intro x y hxy
+  apply curveOverlapLocalizationMap_one_injective
+  apply curveOverlapEquiv.symm.injective
+  exact (curveOverlapTransition_base 0 x).trans
+    (hxy.trans (curveOverlapTransition_base 0 y).symm)
+
+/-- The transported monic equations vanish on the second actual curve chart too. -/
+theorem originalMonicHomogPoly_affine1 (k : Fin 4) :
+    curveAffineQuotient 1 (originalMonicHomogPoly k) = 0 := by
+  apply curveOverlapChartMap_zero_injective
+  rw [map_zero]
+  refine (curveOverlapChartMap_quotient 0 (originalMonicHomogPoly k)).trans ?_
+  rw [curveOverlapScale_homogeneous 0 _ _ (originalMonicHomogPoly_isHomogeneous k)]
+  change curveOverlapInverse 0 ^ QcrGysinBTMonicFractions.fiberMonicDegree k *
+    curveOverlapLocalizationMap 0 (curveAffineQuotient 0 (originalMonicHomogPoly k)) = 0
+  rw [originalMonicHomogPoly_affine0, map_zero, mul_zero]
+
+/-- The original-coordinate distinguished monic open. -/
+def monicComplementOpen (k : Fin 4) : ambientP5L.Opens :=
+  monicBasicOpen (originalMonicHomogPoly k)
+
+/-- Complement of the common zero locus of the four transported monic equations. -/
+def monicComplementUnion : ambientP5L.Opens :=
+  ⨆ k : Fin 4, monicComplementOpen k
+
+/-- The explicit affine chart pieces of the four distinguished opens. -/
+def monicComplementChart (k : Fin 4) (j : Fin 6) : ambientP5L.Opens :=
+  productChartBasicOpen j (originalMonicHomogPoly k)
+
+theorem monicComplementChart_isAffine (k : Fin 4) (j : Fin 6) :
+    IsAffineOpen (monicComplementChart k j) :=
+  productChartBasicOpen_isAffine j (originalMonicHomogPoly k)
+
+theorem monicComplementChart_le (k : Fin 4) (j : Fin 6) :
+    monicComplementChart k j ≤ monicComplementUnion :=
+  (productChartBasicOpen_le_monicBasicOpen j (originalMonicHomogPoly k)).trans
+    (le_iSup monicComplementOpen k)
+
+/-- Enumerate the twenty-four affine chart pieces in equation-first order. -/
+def monicComplementChartFamily (i : Fin 24) : ambientP5L.Opens :=
+  monicComplementChart ((finProdFinEquiv : Fin 4 × Fin 6 ≃ Fin 24).symm i).1
+    ((finProdFinEquiv : Fin 4 × Fin 6 ≃ Fin 24).symm i).2
+
+theorem monicComplementChartFamily_covers :
+    ⨆ i, monicComplementChartFamily i = monicComplementUnion := by
+  apply le_antisymm
+  · exact iSup_le fun i ↦ monicComplementChart_le _ _
+  · intro x hx
+    obtain ⟨k, hk⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
+    obtain ⟨j, hj⟩ := TopologicalSpace.Opens.mem_iSup.mp hk
+    exact TopologicalSpace.Opens.mem_iSup.mpr
+      ⟨finProdFinEquiv (k, j), by
+        simpa only [monicComplementChartFamily, Equiv.symm_apply_apply,
+          monicComplementChart] using hj⟩
+
+/-- A concrete affine cover of the support complement. Its twenty-four opens
+are the standard-chart refinement of the four desired global opens. -/
+def monicComplementChartCover : FinAffineCover monicComplementUnion.toScheme :=
+  FinAffineCover.ofOpensFamily monicComplementChartFamily
+    (fun _ ↦ monicComplementChart_le _ _)
+    (fun _ ↦ monicComplementChart_isAffine _ _) monicComplementChartFamily_covers
+
+/-- The dimension bound extends from standard charts to every affine ambient open. -/
+theorem ambientAffine_forms_subsingleton {U : ambientP5L.Opens}
+    (hU : IsAffineOpen U) (p : ℕ) (hp : 7 < p) :
+    Subsingleton (deRhamSec sAmbientP5L U p) := by
+  let V : Fin 6 → ambientP5L.Opens := fun j ↦ U ⊓ projectiveProductCover.open_ j
+  have hV : ∀ j, IsAffineOpen (V j) := fun j ↦ hU.inf (projectiveProductCover.isAffine j)
+  have hcov : ⨆ j, V j = U := by
+    apply le_antisymm
+    · exact iSup_le fun _ ↦ inf_le_left
+    · intro x hx
+      obtain ⟨j, hj⟩ := TopologicalSpace.Opens.mem_iSup.mp
+        (show x ∈ ⨆ j, projectiveProductCover.open_ j from
+          projectiveProductCover.covers.symm ▸ trivial)
+      exact TopologicalSpace.Opens.mem_iSup.mpr ⟨j, hx, hj⟩
+  have hinj := (cechAugExact_of_affine sAmbientP5L hU V hV hcov p).inj
+  refine ⟨fun x y ↦ hinj ?_⟩
+  funext α
+  have hchart : projectiveProductCover.inter (fun _ : Fin 1 ↦ α 0) =
+      projectiveProductCover.open_ (α 0) := by
+    simp only [FinAffineCover.inter, opensInter, iInf_const]
+  have hz : Subsingleton (deRhamSec sAmbientP5L
+      (projectiveProductCover.inter (fun _ : Fin 1 ↦ α 0)) p) :=
+    ⟨fun a b ↦ (QcrGysinBTProductEval.productForms_eq_zero (fun _ : Fin 1 ↦ α 0) p hp a).trans
+      (QcrGysinBTProductEval.productForms_eq_zero (fun _ : Fin 1 ↦ α 0) p hp b).symm⟩
+  rw [hchart] at hz
+  let := hz
+  have hz' := deRhamSec_subsingleton_of_le sAmbientP5L
+    (IsAffineOpen.iInf fun i ↦ hV (α i)) (projectiveProductCover.isAffine (α 0))
+    ((iInf_le (fun i ↦ V (α i)) 0).trans inf_le_right) p
+  exact hz'.elim _ _
+
+/-- The same bound on affine opens of any open subscheme of the ambient product. -/
+theorem ambientOpenAffine_forms_subsingleton (U : ambientP5L.Opens)
+    {V : U.toScheme.Opens} (hV : IsAffineOpen V) (p : ℕ) (hp : 7 < p) :
+    Subsingleton (deRhamSec (U.ι ≫ sAmbientP5L) V p) := by
+  have := ambientAffine_forms_subsingleton (hV.image_of_isOpenImmersion U.ι) p hp
+  exact (deRhamFormEquiv (R := GenericField) (A := Sec sAmbientP5L (U.ι ''ᵁ V))
+    (KunnethPullbackAux.secOpenEquiv U.ι sAmbientP5L V)
+    p).symm.injective.subsingleton
+
+/-- A four-open affine cover of any ambient open suffices in degree twelve;
+the differential-form hypothesis is discharged by the ambient dimension. -/
+theorem forgetSupport_bijective_of_fourCover (U : ambientP5L.Opens)
+    (V : FinAffineCover U.toScheme) (hm : V.m ≤ 4) :
+    Function.Bijective (H_dR_support_to_H_dR (j := U.ι) (sX := sAmbientP5L)
+      rfl hAmbientP5L ⟨V⟩ 12) :=
+  forgetSupport_bijective_twelve_of_fourCover rfl hAmbientP5L ⟨V⟩ V hm
+    (fun p hp _ α ↦ ambientOpenAffine_forms_subsingleton U (V.inter_isAffine α) p hp)
+
+/-- Form vanishing on every intersection of the concrete affine chart cover. -/
+theorem monicComplementChartCover_forms_subsingleton (p : ℕ) (hp : 7 < p)
+    (q : ℕ) (α : Fin (q + 1) → Fin monicComplementChartCover.m) :
+    Subsingleton (deRhamSec (monicComplementUnion.ι ≫ sAmbientP5L)
+      (monicComplementChartCover.inter α) p) :=
+  ambientOpenAffine_forms_subsingleton monicComplementUnion
+    (monicComplementChartCover.inter_isAffine α) p hp
+
+section PrincipalComparison
+
+open scoped BigOperators
+
+/-- The actual principal-complement inclusion for a matrix relation. -/
+theorem principalComplement_matrix_le {K : Type} [CommRing K] {X : Scheme}
+    (s : X ⟶ Spec (CommRingCat.of K)) (f m : Fin 4 → Sec s ⊤)
+    (M : Matrix (Fin 4) (Fin 4) (Sec s ⊤)) (hM : M.mulVec f = m) :
+    basicOpenSup s m ≤ basicOpenSup s f :=
+  basicOpenSup_le_of_span_le s m f (hM ▸ span_range_mulVec_le M f)
+
+/-- The adjugate identity in the required order of the four denominators. -/
+theorem matrix_adjugate_relation {A : Type} [CommRing A]
+    (f m : Fin 4 → A) (M : Matrix (Fin 4) (Fin 4) A) (hM : M.mulVec f = m)
+    (i : Fin 4) : M.det * f i = ∑ j, M.adjugate i j * m j := by
+  have h := congrArg (fun v ↦ M.adjugate.mulVec v) hM
+  change M.adjugate.mulVec (M.mulVec f) = M.adjugate.mulVec m at h
+  rw [Matrix.mulVec_mulVec, Matrix.adjugate_mul, Matrix.smul_mulVec, Matrix.one_mulVec] at h
+  exact congrFun h i
+
+open QcrGysinBTMonicFractions QcrGysinBTGenFracTransform
+
+/-- For diagonal matrices, the actual localization restriction agrees with
+the determinant map from the first-power Koszul quotient. The general
+matrix comparison is a separate obligation. -/
+theorem diagonalFraction_koszul_compat {A T : Type*} [CommRing A]
+    [AddCommGroup T] [Module A T] (f a : Fin 4 → A) (ω : T) :
+    diagonalMap f a (genFrac ω f) =
+      matrixTopKoszulToFraction (f := f) (g := fun i ↦ a i * f i) (Matrix.diagonal a)
+        (by ext i; simp [Matrix.mulVec, dotProduct, Matrix.diagonal])
+        ((topKoszulBoundaries (T := T) f).mkQ ω) := by
+  rw [diagonalMap_genFrac, matrixTopKoszulToFraction_mk, Matrix.det_diagonal]
+
+end PrincipalComparison
+
+end QcrGysinBTGlobalBridgeClose
+
+end
+
+end
+
+section
+
+/-!
+# The exact four-open monic complement
+
+The normalized product-chart opens agree with the homogeneous distinguished
+opens transported along the coefficient-field projective isomorphism. Thus the
+monic complement has the exact four-open affine cover, and forgetting support
+in degree twelve is a linear equivalence.
+
+The curve-support inclusion, the canonical arbitrary-matrix Cech transformation,
+and the global supported-Gysin representative comparison are not proved here.
+-/
+
+noncomputable section
+
+open CategoryTheory AlgebraicGeometry TensorProduct
+open HodgeComputer.CechDeRham
+open QcrSymbols QcrPfaffianFamily QcrCurveIncidence
+open QcrGysinBT QcrGysinBTFinal QcrGysinBTTheorem
+open QcrGysinBTGlobalBridge QcrGysinBTGlobalBridgeClose
+open QcrGysinBTMonicProjectiveTraceSeal QcrGysinBTMonicProjectiveTraceFinal
+open QcrHypersurfaceResidue
+open QcrCurveSmooth
+
+attribute [local irreducible] H_dR H_dR_support H_dR_pullback H_dR_support_to_H_dR
+attribute [local irreducible] H_dR.addCommGroup H_dR.module
+attribute [local irreducible] instAddCommGroupH_dR_support instModuleH_dR_support
+attribute [local irreducible] KComplex.fib cechDeRhamComplex cechDeRhamBicomplex
+attribute [local irreducible] KChainMap.mapH KComplex.fibMap KComplex.fibProj
+attribute [local irreducible] H_dR_support_equiv H_dR_equiv pullbackChainMap
+attribute [local irreducible] sAmbientP5L ambientToProjective
+attribute [local irreducible] projectiveCurveComplement projectiveHypersurfaceComplement
+
+namespace QcrGysinBTGlobalBridgeSeal
+
+private def awayCast {A : Type} [CommRing A]
+    {σ : Type} [SetLike σ A] [AddSubgroupClass σ A]
+    {𝒜 : ℕ → σ} [GradedRing 𝒜] {x y : A} (h : x = y) :
+    HomogeneousLocalization.Away 𝒜 x ≃+* HomogeneousLocalization.Away 𝒜 y := by
+  subst y
+  exact RingEquiv.refl _
+
+private theorem away_section_map_of_eq {A B σ τ : Type} [CommRing A] [CommRing B]
+    [SetLike σ A] [AddSubgroupClass σ A] [SetLike τ B] [AddSubgroupClass τ B]
+    {𝒜 : ℕ → σ} {ℬ : ℕ → τ} [GradedRing 𝒜] [GradedRing ℬ]
+    (φ : 𝒜 →+*ᵍ ℬ)
+    (hφ : HomogeneousIdeal.irrelevant ℬ ≤ (HomogeneousIdeal.irrelevant 𝒜).map φ)
+    {d : ℕ} {x : A} {y : B} (hx : x ∈ 𝒜 d) (hxy : φ x = y)
+    (hle : Proj.basicOpen ℬ y ≤ Proj.map φ hφ ⁻¹ᵁ Proj.basicOpen 𝒜 x)
+    (z : HomogeneousLocalization.Away 𝒜 x) :
+    ((Proj.map φ hφ).appLE (Proj.basicOpen 𝒜 x) (Proj.basicOpen ℬ y) hle).hom
+      ((Proj.awayToSection 𝒜 x).hom z) =
+    (Proj.awayToSection ℬ y).hom
+      (awayCast (𝒜 := ℬ) hxy (HomogeneousLocalization.Away.map φ x z)) := by
+  subst y
+  exact congrArg (fun ψ ↦ ψ.hom z) (Proj.awayToSection_comp_appLE φ hφ hx)
+
+private theorem coefficient_chart_sections (j : Fin 6)
+    (z : ProjSecAway (projZeroEquiv GenericField 5) (MvPolynomial.X j)) :
+    (fieldToGeneric.appLE (projOpen GenericField 5 j) (projOpen PfaffianField 5 j)
+      (fieldToGeneric_preimage_projOpen j).symm.le).hom
+      (projBasicOpenSecEquiv (projZeroEquiv GenericField 5)
+        (mem_ProjGrad_X GenericField 5 j) Nat.zero_lt_one z) =
+      projBasicOpenSecEquiv (projZeroEquiv PfaffianField 5)
+        (mem_ProjGrad_X PfaffianField 5 j) Nat.zero_lt_one (coefficientAwayMap j z) := by
+  exact away_section_map_of_eq coefficientGraded _
+    (mem_ProjGrad_X GenericField 5 j)
+    (show coefficientGraded (MvPolynomial.X j) = MvPolynomial.X j from
+      MvPolynomial.map_X _ _) _ z
+
+private theorem inverse_preimage_chart (j : Fin 6) :
+    ambientP5LIsoProj.inv ⁻¹ᵁ projectiveProductCover.open_ j =
+      projOpen PfaffianField 5 j := by
+  rw [← ambientP5LIsoProj_preimage_projOpen, ← Scheme.Hom.comp_preimage,
+    Iso.inv_hom_id, Scheme.Hom.id_preimage]
+
+private theorem productChartPolynomialEquiv_C (j : Fin 6) (c : PfaffianField) :
+    productChartPolynomialEquiv j (MvPolynomial.C c) =
+      secPullback projectiveProductData.h₁ (le_preimage_top projectivePrP _)
+        (QcrGysinBinding.coefficientSectionsEquiv.symm c) := by
+  change productChartPolynomialEquiv j (MvPolynomial.monomial 0 c) = _
+  simp only [productChartPolynomialEquiv, AlgEquiv.trans_apply,
+    AlgEquiv.symm_restrictScalars, AlgEquiv.restrictScalars_apply,
+    MvPolynomial.algebraTensorAlgEquiv_symm_monomial,
+    Algebra.TensorProduct.congr_apply,
+    Algebra.TensorProduct.map_tmul]
+  change affineProductSectionsEquiv projectiveProductData
+    ((QcrGysinBTStdResidue.stdCover).isAffine j)
+    (QcrGysinBinding.coefficientSectionsEquiv.symm c ⊗ₜ[GenericField]
+      (projBasicOpenSecEquiv (projZeroEquiv GenericField 5)
+        (mem_ProjGrad_X GenericField 5 j) Nat.zero_lt_one
+        ((projAwayEquivPoly GenericField 5 j).symm 1))) = _
+  erw [map_one, map_one, affineProductSectionsEquiv_tmul, map_one, mul_one]
+  rfl
+
+private theorem affineChart_sections_apply {K A : Type} [CommRing K] [CommRing A]
+    [Algebra K A] {X : Scheme} (sX : X ⟶ Spec (CommRingCat.of K))
+    (g : Spec (CommRingCat.of A) ⟶ X) [IsOpenImmersion g]
+    (hg : g ≫ sX = affineStructure K A) (U : X.Opens) (hU : g.opensRange = U)
+    (x : Sec sX U) :
+    QcrCurveSmooth.secEquivOfAffineChart sX g hg U hU x =
+      (Scheme.ΓSpecIso (CommRingCat.of A)).hom.hom
+        ((g.appLE U ⊤ (fun y _ ↦ hU ▸ show g y ∈ g.opensRange from ⟨y, rfl⟩)).hom x) := by
+  subst U
+  rfl
+
+private theorem coefficientSectionsEquiv_apply (c : Sec QcrGysinClass.sP ⊤) :
+    QcrGysinBinding.coefficientSectionsEquiv c =
+      (Scheme.ΓSpecIso (CommRingCat.of PfaffianField)).hom.hom c := by
+  erw [QcrGysinBinding.coefficientSectionsEquiv, affineChart_sections_apply]
+  simp [Scheme.Hom.appLE]
+  change (Scheme.ΓSpecIso (CommRingCat.of PfaffianField)).hom.hom
+    (((Spec (CommRingCat.of PfaffianField)).presheaf.map (𝟙 (Opposite.op ⊤))).hom c) = _
+  erw [(Spec (CommRingCat.of PfaffianField)).presheaf.map_id]
+  rfl
+
+private theorem productChartPolynomialEquiv_X (j : Fin 6) (i : Fin 5) :
+    productChartPolynomialEquiv j (MvPolynomial.X i) =
+      secPullback projectiveProductData.h₂ le_rfl
+        (projBasicOpenSecEquiv (projZeroEquiv GenericField 5)
+          (mem_ProjGrad_X GenericField 5 j) Nat.zero_lt_one
+          ((projAwayEquivPoly GenericField 5 j).symm (MvPolynomial.X i))) := by
+  simp only [productChartPolynomialEquiv, AlgEquiv.trans_apply,
+    AlgEquiv.symm_restrictScalars, AlgEquiv.restrictScalars_apply,
+    MvPolynomial.algebraTensorAlgEquiv_symm_X, Algebra.TensorProduct.congr_apply,
+    Algebra.TensorProduct.map_tmul]
+  change affineProductSectionsEquiv projectiveProductData
+    (QcrGysinBTStdResidue.stdCover.isAffine j)
+    (QcrGysinBinding.coefficientSectionsEquiv.symm 1 ⊗ₜ[GenericField]
+      (projBasicOpenSecEquiv (projZeroEquiv GenericField 5)
+        (mem_ProjGrad_X GenericField 5 j) Nat.zero_lt_one
+        ((projAwayEquivPoly GenericField 5 j).symm (MvPolynomial.X i)))) = _
+  erw [affineProductSectionsEquiv_tmul, map_one, map_one, one_mul]
+  rfl
+
+private theorem inverse_polynomial_C (j : Fin 6) (c : PfaffianField) :
+    (ambientP5LIsoProj.inv.appLE (projectiveProductCover.open_ j)
+      (projOpen PfaffianField 5 j) (inverse_preimage_chart j).symm.le).hom
+      (productChartPolynomialEquiv j (MvPolynomial.C c)) =
+      projBasicOpenSecEquiv (projZeroEquiv PfaffianField 5)
+        (mem_ProjGrad_X PfaffianField 5 j) Nat.zero_lt_one
+        ((projAwayEquivPoly PfaffianField 5 j).symm (MvPolynomial.C c)) := by
+  rw [productChartPolynomialEquiv_C]
+  change (projectivePrP.appLE ⊤ (projectiveProductCover.open_ j) _ ≫
+    ambientP5LIsoProj.inv.appLE (projectiveProductCover.open_ j)
+      (projOpen PfaffianField 5 j) _).hom
+        (QcrGysinBinding.coefficientSectionsEquiv.symm c) = _
+  rw [Scheme.Hom.appLE_comp_appLE, ambientP5LIsoProj_inv_projectivePrP]
+  have hc : QcrGysinBinding.coefficientSectionsEquiv.symm c =
+      (Scheme.ΓSpecIso (CommRingCat.of PfaffianField)).inv.hom c := by
+    apply (Scheme.ΓSpecIso (CommRingCat.of PfaffianField)).commRingCatIsoToRingEquiv.injective
+    change (Scheme.ΓSpecIso (CommRingCat.of PfaffianField)).hom.hom
+      (QcrGysinBinding.coefficientSectionsEquiv.symm c) =
+        (Scheme.ΓSpecIso (CommRingCat.of PfaffianField)).commRingCatIsoToRingEquiv
+          ((Scheme.ΓSpecIso (CommRingCat.of PfaffianField)).commRingCatIsoToRingEquiv.symm c)
+    rw [← coefficientSectionsEquiv_apply, AlgEquiv.apply_symm_apply,
+      RingEquiv.apply_symm_apply]
+  rw [hc]
+  change algebraMap PfaffianField (Sec (sProjSpace PfaffianField 5)
+    (projOpen PfaffianField 5 j)) c = _
+  exact ((projBasicOpenSecEquiv (projZeroEquiv PfaffianField 5)
+    (mem_ProjGrad_X PfaffianField 5 j) Nat.zero_lt_one).commutes c).symm.trans
+      (congrArg (projBasicOpenSecEquiv (projZeroEquiv PfaffianField 5)
+        (mem_ProjGrad_X PfaffianField 5 j) Nat.zero_lt_one)
+        ((projAwayEquivPoly PfaffianField 5 j).symm.commutes c).symm)
+
+private theorem inverse_polynomial_X (j : Fin 6) (i : Fin 5) :
+    (ambientP5LIsoProj.inv.appLE (projectiveProductCover.open_ j)
+      (projOpen PfaffianField 5 j) (inverse_preimage_chart j).symm.le).hom
+      (productChartPolynomialEquiv j (MvPolynomial.X i)) =
+      projBasicOpenSecEquiv (projZeroEquiv PfaffianField 5)
+        (mem_ProjGrad_X PfaffianField 5 j) Nat.zero_lt_one
+        ((projAwayEquivPoly PfaffianField 5 j).symm (MvPolynomial.X i)) := by
+  rw [productChartPolynomialEquiv_X]
+  change (projectivePr5.appLE (projOpen GenericField 5 j)
+      (projectiveProductCover.open_ j) _ ≫
+    ambientP5LIsoProj.inv.appLE (projectiveProductCover.open_ j)
+      (projOpen PfaffianField 5 j) _).hom
+        (projBasicOpenSecEquiv (projZeroEquiv GenericField 5)
+          (mem_ProjGrad_X GenericField 5 j) Nat.zero_lt_one
+          ((projAwayEquivPoly GenericField 5 j).symm (MvPolynomial.X i))) = _
+  erw [Scheme.Hom.appLE_comp_appLE]
+  simp only [ambientP5LIsoProj_inv_projectivePr5]
+  rw [coefficient_chart_sections]
+  congr 1
+  apply (projAwayEquivPoly PfaffianField 5 j).injective
+  have he := RingHom.congr_fun (coefficientAwayMap_polynomial j)
+    ((projAwayEquivPoly GenericField 5 j).symm (MvPolynomial.X i))
+  change (projAwayEquivPoly PfaffianField 5 j)
+    (coefficientAwayMap j ((projAwayEquivPoly GenericField 5 j).symm (MvPolynomial.X i))) =
+      MvPolynomial.map genericToPfaffian ((projAwayEquivPoly GenericField 5 j)
+        ((projAwayEquivPoly GenericField 5 j).symm (MvPolynomial.X i))) at he
+  simpa only [AlgEquiv.apply_symm_apply, MvPolynomial.map_X] using he
+
+/-- The concrete product-chart polynomial coordinates agree with the
+coefficient-field projective coordinates under the ambient isomorphism. -/
+theorem productChartPolynomialEquiv_pullback (j : Fin 6)
+    (p : MvPolynomial (Fin 5) PfaffianField) :
+    (ambientP5LIsoProj.inv.appLE (projectiveProductCover.open_ j)
+      (projOpen PfaffianField 5 j) (inverse_preimage_chart j).symm.le).hom
+      (productChartPolynomialEquiv j p) =
+      projBasicOpenSecEquiv (projZeroEquiv PfaffianField 5)
+        (mem_ProjGrad_X PfaffianField 5 j) Nat.zero_lt_one
+        ((projAwayEquivPoly PfaffianField 5 j).symm p) := by
+  have he :
+      (ambientP5LIsoProj.inv.appLE (projectiveProductCover.open_ j)
+        (projOpen PfaffianField 5 j) (inverse_preimage_chart j).symm.le).hom.comp
+          (productChartPolynomialEquiv j).toRingHom =
+      (projBasicOpenSecEquiv (projZeroEquiv PfaffianField 5)
+        (mem_ProjGrad_X PfaffianField 5 j) Nat.zero_lt_one).toRingHom.comp
+          (projAwayEquivPoly PfaffianField 5 j).symm.toRingHom :=
+    MvPolynomial.ringHom_ext (inverse_polynomial_C j) (inverse_polynomial_X j)
+  exact RingHom.congr_fun he p
+
+private theorem homogeneousSection_isUnit {A σ : Type} [CommRing A]
+    [SetLike σ A] [AddSubgroupClass σ A] (𝒜 : ℕ → σ) [GradedRing 𝒜]
+    (f : A) (z : HomogeneousLocalization.NumDenSameDeg 𝒜 (Submonoid.powers f))
+    (x : Proj 𝒜) (hx : x ∈ Proj.basicOpen 𝒜 f) :
+    IsUnit ((Proj 𝒜).presheaf.germ (Proj.basicOpen 𝒜 f) x hx
+      ((Proj.awayToSection 𝒜 f).hom (HomogeneousLocalization.mk z))) ↔
+      (z.num : A) ∉ x.asHomogeneousIdeal := by
+  have he := congrArg (fun ψ ↦ ψ.hom (HomogeneousLocalization.mk z))
+    (ProjectiveSpectrum.Proj.awayToSection_germ 𝒜 f x hx)
+  change (Proj 𝒜).presheaf.germ (Proj.basicOpen 𝒜 f) x hx
+      ((Proj.awayToSection 𝒜 f).hom (HomogeneousLocalization.mk z)) =
+    (Proj.stalkIso' 𝒜 x).toCommRingCatIso.inv.hom
+      (HomogeneousLocalization.mapId 𝒜 (Submonoid.powers_le.mpr hx)
+        (HomogeneousLocalization.mk z)) at he
+  rw [he]
+  change IsUnit ((Proj.stalkIso' 𝒜 x).symm
+    (HomogeneousLocalization.mapId 𝒜 (Submonoid.powers_le.mpr hx)
+      (HomogeneousLocalization.mk z))) ↔ _
+  erw [MulEquiv.isUnit_map (f := (Proj.stalkIso' 𝒜 x).symm),
+    ← HomogeneousLocalization.isUnit_iff_isUnit_val,
+    HomogeneousLocalization.map_mk, HomogeneousLocalization.val_mk,
+    Localization.mk_eq_mk', IsLocalization.AtPrime.isUnit_mk'_iff]
+  rfl
+
+private theorem homogeneousSection_basicOpen {A σ : Type} [CommRing A]
+    [SetLike σ A] [AddSubgroupClass σ A] (𝒜 : ℕ → σ) [GradedRing 𝒜]
+    (f : A) (z : HomogeneousLocalization.NumDenSameDeg 𝒜 (Submonoid.powers f)) :
+    (Proj 𝒜).basicOpen ((Proj.awayToSection 𝒜 f).hom (HomogeneousLocalization.mk z)) =
+      Proj.basicOpen 𝒜 f ⊓ Proj.basicOpen 𝒜 (z.num : A) := by
+  ext x
+  by_cases hx : x ∈ Proj.basicOpen 𝒜 f
+  · erw [Scheme.mem_basicOpen _ _ x hx, homogeneousSection_isUnit]
+    exact (and_iff_right hx).symm
+  · exact iff_of_false
+      (fun h ↦ hx ((Proj 𝒜).basicOpen_le _ h)) (fun h ↦ hx h.1)
+
+private theorem fieldChartPolynomial_basicOpen (j : Fin 6)
+    {F : MvPolynomial (Fin 6) PfaffianField} {d : ℕ} (hF : F.IsHomogeneous d) :
+    (ProjSpace PfaffianField 5).basicOpen
+      (projBasicOpenSecEquiv (projZeroEquiv PfaffianField 5)
+        (mem_ProjGrad_X PfaffianField 5 j) Nat.zero_lt_one
+        ((projAwayEquivPoly PfaffianField 5 j).symm
+          (dehomogPoly PfaffianField 5 j F))) =
+      projOpen PfaffianField 5 j ⊓ fieldMonicBasicOpen F := by
+  have hF' : F ∈ ProjGrad PfaffianField 5 (d • 1) := by
+    change F.IsHomogeneous (d • 1)
+    simpa only [smul_eq_mul, mul_one] using hF
+  have he : (projAwayEquivPoly PfaffianField 5 j).symm
+      (dehomogPoly PfaffianField 5 j F) =
+      ProjSecAway.mk (projZeroEquiv PfaffianField 5)
+        (mem_ProjGrad_X PfaffianField 5 j) d F hF' := by
+    apply (projAwayEquivPoly PfaffianField 5 j).injective
+    rw [AlgEquiv.apply_symm_apply, projAwayEquivPoly_mk]
+  rw [he]
+  exact homogeneousSection_basicOpen (ProjGrad PfaffianField 5) (MvPolynomial.X j)
+    ⟨d • 1, ⟨F, hF'⟩,
+      ⟨MvPolynomial.X j ^ d, SetLike.pow_mem_graded d (mem_ProjGrad_X PfaffianField 5 j)⟩,
+      ⟨d, rfl⟩⟩
+
+private theorem inverse_preimage_chartBasicOpen (j : Fin 6)
+    {F : MvPolynomial (Fin 6) PfaffianField} {d : ℕ} (hF : F.IsHomogeneous d) :
+    ambientP5LIsoProj.inv ⁻¹ᵁ productChartBasicOpen j F =
+      projOpen PfaffianField 5 j ⊓ fieldMonicBasicOpen F := by
+  have he := congrArg (fun a : Γ(ProjSpace PfaffianField 5, projOpen PfaffianField 5 j) ↦
+      (ProjSpace PfaffianField 5).basicOpen a)
+    (productChartPolynomialEquiv_pullback j (dehomogPoly PfaffianField 5 j F))
+  erw [Scheme.basicOpen_appLE, fieldChartPolynomial_basicOpen j hF] at he
+  have hle := ambientP5LIsoProj.inv.preimage_mono (productChartBasicOpen_le j F)
+  rw [inverse_preimage_chart] at hle
+  exact (inf_eq_right.mpr hle).symm.trans he
+
+/-- The existing normalized-chart monic open is the exact transported
+homogeneous distinguished open. -/
+theorem monicComplementOpen_eq_preimage (k : Fin 4) :
+    monicComplementOpen k =
+      ambientP5LIsoProj.hom ⁻¹ᵁ fieldMonicBasicOpen (originalMonicHomogPoly k) := by
+  have hi : ambientP5LIsoProj.inv ⁻¹ᵁ monicComplementOpen k =
+      fieldMonicBasicOpen (originalMonicHomogPoly k) := by
+    change ambientP5LIsoProj.inv ⁻¹ᵁ
+      (⨆ j : Fin 6, productChartBasicOpen j (originalMonicHomogPoly k)) = _
+    rw [Scheme.Hom.preimage_iSup]
+    simp_rw [inverse_preimage_chartBasicOpen _ (originalMonicHomogPoly_isHomogeneous k)]
+    rw [← iSup_inf_eq]
+    have hcov : (⨆ j : Fin 6, projOpen PfaffianField 5 j) = ⊤ :=
+      (projStdCover PfaffianField 5).covers
+    rw [hcov, top_inf_eq]
+  have he := congrArg (fun U ↦ ambientP5LIsoProj.hom ⁻¹ᵁ U) hi
+  simpa only [← Scheme.Hom.comp_preimage, Iso.hom_inv_id,
+    Scheme.Hom.id_preimage] using he
+
+/-- Each of the four actual monic complement opens is affine. -/
+theorem monicComplementOpen_isAffine (k : Fin 4) :
+    IsAffineOpen (monicComplementOpen k) := by
+  rw [monicComplementOpen_eq_preimage]
+  exact (fieldMonicBasicOpen_isAffine (QcrGysinBTMonicCover.fiberMonicDegree_pos k)
+    (originalMonicHomogPoly_isHomogeneous k)).preimage ambientP5LIsoProj.hom
+
+/-- The exact four monic opens, without the twenty-four-chart refinement. -/
+def monicComplementFourCover : FinAffineCover monicComplementUnion.toScheme :=
+  FinAffineCover.ofOpensFamily monicComplementOpen
+    (fun k ↦ le_iSup monicComplementOpen k)
+    monicComplementOpen_isAffine rfl
+
+theorem monicComplementFourCover_card : monicComplementFourCover.m = 4 := rfl
+
+/-- Forgetting the common-zero-locus support is bijective in degree twelve. -/
+theorem forgetSupport_monicComplement_bijective :
+    Function.Bijective (H_dR_support_to_H_dR
+      (j := monicComplementUnion.ι) (sX := sAmbientP5L)
+      rfl hAmbientP5L ⟨monicComplementFourCover⟩ 12) :=
+  forgetSupport_bijective_of_fourCover monicComplementUnion monicComplementFourCover
+    (by decide)
+
+/-- The supported and ambient groups with their actual generic-field scalars. -/
+def forgetSupport_monicComplementEquiv :
+    H_dR_support (j := monicComplementUnion.ι) (sX := sAmbientP5L)
+      rfl hAmbientP5L ⟨monicComplementFourCover⟩ 12 ≃ₗ[GenericField]
+      H_dR sAmbientP5L hAmbientP5L 12 :=
+  LinearEquiv.ofBijective _ forgetSupport_monicComplement_bijective
+
+end QcrGysinBTGlobalBridgeSeal
+
+end
+
+end

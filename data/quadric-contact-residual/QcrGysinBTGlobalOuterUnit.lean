@@ -1,5 +1,5 @@
 import Proposal.QcrGysinBTGlobalOuterMV
-import Proposal.QcrGysinBTGlobalNormalInst
+import Proposal.QcrGysinBTGlobalOuterNormal
 
 /-!
 # One-open outer unit comparisons and inverse-prism reductions

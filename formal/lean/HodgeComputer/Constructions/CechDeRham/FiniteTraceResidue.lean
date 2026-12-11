@@ -391,7 +391,7 @@ lemma laurentPolyRes_polynomial (P : L[X]) :
   simp only [Nat.castEmbedding_apply] at hn
   omega
 
-private lemma coeff_C_mul (a : L) (P : L[T;T⁻¹]) (n : ℤ) :
+lemma coeff_C_mul (a : L) (P : L[T;T⁻¹]) (n : ℤ) :
     (LaurentPolynomial.C a * P).coeff n = a * P.coeff n := by
   have h : LaurentPolynomial.C a * P = a • P := by
     rw [LaurentPolynomial.C_eq_algebraMap, Algebra.smul_def]

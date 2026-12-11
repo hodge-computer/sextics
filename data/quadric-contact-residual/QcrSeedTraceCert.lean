@@ -751,11 +751,11 @@ private theorem qtAllZeroLand_ne_err {mask : Nat} {t : QTree} (h : qtAllZeroLand
     t ≠ .err := by
   intro he; subst he; simp [qtAllZeroLand] at h
 
-private theorem limbMask_zero (W U : Nat) : limbMask W U 0 = 0 := by
+theorem limbMask_zero (W U : Nat) : limbMask W U 0 = 0 := by
   change (2 ^ W - 2 ^ U) * ((2 ^ (W * 0) - 1) / (2 ^ W - 1)) = 0
   simp
 
-private theorem limbMask_succ (W U L : Nat) (hW : 1 ≤ W) :
+theorem limbMask_succ (W U L : Nat) (hW : 1 ≤ W) :
     limbMask W U (L + 1) = limbMask W U L + (2 ^ W - 2 ^ U) * 2 ^ (W * L) := by
   unfold limbMask
   change (2 ^ W - 2 ^ U) * ((2 ^ (W * (L + 1)) - 1) / (2 ^ W - 1)) =
@@ -775,7 +775,7 @@ private theorem limbMask_succ (W U L : Nat) (hW : 1 ≤ W) :
     omega
   rw [heq, Nat.add_mul_div_right _ _ hpos]
 
-private theorem limbMask_lt (W U L : Nat) (hW : 1 ≤ W) (hU : U ≤ W) :
+theorem limbMask_lt (W U L : Nat) (hW : 1 ≤ W) (hU : U ≤ W) :
     limbMask W U L < 2 ^ (W * L) := by
   induction L with
   | zero => simp [limbMask_zero]
@@ -791,7 +791,7 @@ private theorem limbMask_lt (W U L : Nat) (hW : 1 ≤ W) (hU : U ≤ W) :
       linarith
     omega
 
-private theorem testBit_add_mul_pow2 {a b k n : Nat} (ha : a < 2 ^ k) :
+theorem testBit_add_mul_pow2 {a b k n : Nat} (ha : a < 2 ^ k) :
     (a + b * 2 ^ k).testBit n = if n < k then a.testBit n else b.testBit (n - k) := by
   simp only [Nat.testBit_eq_decide_div_mod_eq]
   by_cases hn : n < k
@@ -808,7 +808,7 @@ private theorem testBit_add_mul_pow2 {a b k n : Nat} (ha : a < 2 ^ k) :
     rw [hn', ← Nat.div_div_eq_div_mul, Nat.add_mul_div_right _ _ (by positivity),
         Nat.div_eq_of_lt ha, zero_add]
 
-private theorem testBit_pow_sub_pow {W U b : Nat} (hUb : U ≤ b) (hbW : b < W) :
+theorem testBit_pow_sub_pow {W U b : Nat} (hUb : U ≤ b) (hbW : b < W) :
     (2 ^ W - 2 ^ U).testBit b = true := by
   rw [Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_eq]
   have h1 : 2 ^ W = 2 ^ b * 2 ^ (W - b) := by rw [← pow_add, Nat.add_sub_of_le (by omega)]
@@ -833,7 +833,7 @@ private theorem testBit_pow_sub_pow {W U b : Nat} (hUb : U ≤ b) (hbW : b < W) 
     omega
   rw [hm]; omega
 
-private theorem limbMask_testBit (W U L : Nat) (hW : 1 ≤ W) (hU : U ≤ W)
+theorem limbMask_testBit (W U L : Nat) (hW : 1 ≤ W) (hU : U ≤ W)
     {j b : Nat} (hj : j < L) (hUb : U ≤ b) (hbW : b < W) :
     (limbMask W U L).testBit (W * j + b) = true := by
   induction L with
@@ -852,7 +852,7 @@ private theorem limbMask_testBit (W U L : Nat) (hW : 1 ≤ W) (hU : U ≤ W)
       simp only [hge, ↓reduceIte, Nat.add_sub_cancel_left]
       exact testBit_pow_sub_pow hUb hbW
 
-private theorem nat_eq_sum_limbs (W L q : Nat) (hq : q < 2 ^ (W * L)) :
+theorem nat_eq_sum_limbs (W L q : Nat) (hq : q < 2 ^ (W * L)) :
     q = ∑ j ∈ Finset.range L, ((q / 2 ^ (W * j)) % 2 ^ W) * 2 ^ (W * j) := by
   induction L generalizing q with
   | zero => simp at hq; simp [hq]
@@ -879,7 +879,7 @@ private theorem nat_eq_sum_limbs (W L q : Nat) (hq : q < 2 ^ (W * L)) :
     rw [← hih, Nat.mod_eq_of_lt hhi, mul_comm (q / 2 ^ (W * L))]
     exact (Nat.mod_add_div q (2 ^ (W * L))).symm
 
-private theorem sum_range_limb_lt_gen (W N : Nat) (f : Nat → Nat) (hf : ∀ j < N, f j < 2 ^ W) :
+theorem sum_range_limb_lt_gen (W N : Nat) (f : Nat → Nat) (hf : ∀ j < N, f j < 2 ^ W) :
     ∑ j ∈ Finset.range N, f j * 2 ^ (W * j) < 2 ^ (W * N) := by
   induction N with
   | zero => simp
@@ -892,7 +892,7 @@ private theorem sum_range_limb_lt_gen (W N : Nat) (f : Nat → Nat) (hf : ∀ j 
     have hle : (f N + 1) * 2 ^ (W * N) ≤ 2 ^ W * 2 ^ (W * N) := Nat.mul_le_mul_right _ h2
     linarith
 
-private theorem limb_extract_gen (W N : Nat) (f : Nat → Nat) (hf : ∀ j < N, f j < 2 ^ W)
+theorem limb_extract_gen (W N : Nat) (f : Nat → Nat) (hf : ∀ j < N, f j < 2 ^ W)
     (j : Nat) (hj : j < N) :
     ((∑ i ∈ Finset.range N, f i * 2 ^ (W * i)) / 2 ^ (W * j)) % 2 ^ W = f j := by
   have hsplit : ∑ i ∈ Finset.range N, f i * 2 ^ (W * i) =

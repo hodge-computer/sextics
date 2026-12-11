@@ -1034,103 +1034,6 @@ section Pairings
 
 variable {K : Type} [CommRing K]
 
-private theorem totSingle_add (B : KBicomplex K) {n p q : ℕ} (h : p + q = n)
-    (x y : B.obj p q) : B.totSingle h (x + y) = B.totSingle h x + B.totSingle h y := by
-  funext r b e
-  simp only [KBicomplex.totSingle, Pi.add_apply]
-  split_ifs with hp hq
-  · subst r b
-    rfl
-  · exact (add_zero (0 : B.obj r b)).symm
-  · exact (add_zero (0 : B.obj r b)).symm
-
-private theorem totSingle_sum (B : KBicomplex K) (n : ℕ) (x : B.totObj n) :
-    ∑ p : Fin (n + 1), B.totSingle (by omega : p.val + (n - p.val) = n)
-      (x p.val (n - p.val) ⟨by omega⟩) = x := by
-  funext p q e
-  have hpq := e.down
-  simp only [Finset.sum_apply]
-  rw [Finset.sum_eq_single (⟨p, by omega⟩ : Fin (n + 1))]
-  · have hq : n - p = q := by omega
-    subst q
-    exact B.totSingle_self _ _
-  · intro b _ hb
-    exact B.totSingle_ne_p _ _ _ (by simpa only [ne_eq, Fin.ext_iff] using hb.symm)
-  · simp
-
-private theorem totSingle_zero (B : KBicomplex K) {n p q : ℕ} (h : p + q = n) :
-    B.totSingle h 0 = 0 := by
-  funext r b e
-  simp only [KBicomplex.totSingle, Pi.zero_apply]
-  split_ifs with hp hq
-  · subst r b
-    rfl
-  · rfl
-  · rfl
-
-private theorem totSingle_smul (B : KBicomplex K) {n p q : ℕ} (h : p + q = n)
-    (k : ℤ) (x : B.obj p q) : B.totSingle h (k • x) = k • B.totSingle h x := by
-  funext r b e
-  simp only [KBicomplex.totSingle, Pi.smul_apply]
-  split_ifs with hp hq
-  · subst r b
-    rfl
-  · exact (smul_zero k).symm
-  · exact (smul_zero k).symm
-
-private theorem tot_linear_ext (B : KBicomplex K) {M : Type} [AddCommGroup M] [Module K M]
-    (n : ℕ) (f g : B.totObj n →ₗ[K] M)
-    (h : ∀ p q (e : p + q = n) v, f (B.totSingle e v) = g (B.totSingle e v)) : f = g := by
-  ext x
-  rw [← totSingle_sum B n x, map_sum, map_sum]
-  exact Finset.sum_congr rfl fun p _ ↦ h _ _ _ _
-
-private theorem totD_single (B : KBicomplex K) {n p q : ℕ} (e : p + q = n)
-    (x : B.obj p q) :
-    B.totD n (B.totSingle e x) =
-      B.totSingle (by omega : (p + 1) + q = n + 1) (B.dH p q x) +
-        (-1 : ℤ) ^ p • B.totSingle (by omega : p + (q + 1) = n + 1) (B.dV p q x) := by
-  funext r b h
-  have he := h.down
-  by_cases hr : r = p + 1
-  · have hb : b = q := by omega
-    subst r b
-    cases q <;> simp [KBicomplex.totSingle, KBicomplex.totD_succ_zero,
-      KBicomplex.totD_succ_succ]
-  · by_cases hr' : r = p
-    · have hb : b = q + 1 := by omega
-      subst r b
-      cases p <;> simp [KBicomplex.totSingle, KBicomplex.totD_zero_succ,
-        KBicomplex.totD_succ_succ]
-    · cases r with
-      | zero =>
-        cases b with
-        | zero => omega
-        | succ b => simp [KBicomplex.totSingle, hr', KBicomplex.totD_zero_succ]
-      | succ r =>
-        have hne : r ≠ p := by omega
-        cases b <;> simp [KBicomplex.totSingle, hr', hne,
-          KBicomplex.totD_succ_zero, KBicomplex.totD_succ_succ]
-
-private def singleLin (B : KBicomplex K) {n p q : ℕ} (h : p + q = n) :
-    B.obj p q →ₗ[K] B.totObj n where
-  toFun := B.totSingle h
-  map_add' := totSingle_add B h
-  map_smul' k x := by
-    funext r b e
-    simp only [KBicomplex.totSingle, Pi.smul_apply]
-    split_ifs with hp hq
-    · subst r b
-      rfl
-    · exact (smul_zero k).symm
-    · exact (smul_zero k).symm
-
-private def evalLin (B : KBicomplex K) {n p q : ℕ} (h : p + q = n) :
-    B.totObj n →ₗ[K] B.obj p q where
-  toFun x := x p q ⟨h⟩
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
 private def totalProduct (A B C : KBicomplex K)
     (P : ∀ p q r t, A.obj p q →ₗ[K] B.obj r t →ₗ[K] C.obj (p + r) (q + t))
     (m n : ℕ) : A.totObj m →ₗ[K] B.totObj n →ₗ[K] C.totObj (m + n) :=
@@ -1173,12 +1076,6 @@ private theorem totalProduct_single (A B C : KBicomplex K)
     rw [A.totSingle_ne_p hm x _ (by simpa only [ne_eq, Fin.ext_iff] using hi),
       map_zero, LinearMap.zero_apply, totSingle_zero]
   · simp
-
-private theorem cast_single (B : KBicomplex K) {m n p q : ℕ}
-    (h : m = n) (e : p + q = m) (x : B.obj p q) :
-    cechTotCast B h (B.totSingle e x) = B.totSingle (e.trans h) x := by
-  subst n
-  rfl
 
 private theorem totalProduct_d_single (A B C : KBicomplex K)
     (mul : ∀ p q r t, A.obj p q →ₗ[K] B.obj r t →ₗ[K] C.obj (p + r) (q + t))
@@ -1270,12 +1167,6 @@ private theorem gRes_cochain_congr (A : ℕ → LinearSections K X) {k : ℕ}
     (h : T ≤ opensInter W α) (h' : T ≤ opensInter W β) :
     GRes A h p (x α) = GRes A h' p (x β) := by
   subst β
-  rfl
-
-private theorem inter_finCongr {k q₁ q₂ : ℕ} (W : Fin k → X.Opens)
-    (α : Fin (q₂ + 1) → Fin k) (h : q₁ + 1 = q₂ + 1) :
-    opensInter W α = opensInter W (α ∘ finCongr h) := by
-  cases h
   rfl
 
 private theorem gMul_zsmul_left {A B C : ℕ → LinearSections K X}

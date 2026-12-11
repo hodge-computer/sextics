@@ -1,5 +1,5 @@
 import Proposal.QcrGysinBTGlobalCurveGysinBridge
-import Proposal.QcrGysinBTGlobalEnlargeDet
+import Proposal.QcrGysinBTGlobalSupportEnlarge
 
 /-!
 # Matrix transitions in coefficient Čech cohomology

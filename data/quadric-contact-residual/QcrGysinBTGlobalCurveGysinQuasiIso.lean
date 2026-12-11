@@ -1,9 +1,293 @@
-import Proposal.QcrGysinBTGlobalCurveGysinCoherent
+import Proposal.QcrGysinBTGlobalCurveGysinBridge
+import Proposal.QcrGysinBTCurveCoverMV
+import Proposal.QcrGysinBTGlobalOuterRoof
 
-/-! Fixed-form-degree coefficient descent, recovered from the public building
-blocks of `CechDeRham.Operations`. The double Čech argument below is adapted
-from its private fixed-degree proof; it works for an affine family without
-requiring that the family cover the ambient scheme.
+/-!
+# QcrGysinBTGlobalCurveGysinQuasiIso
+
+Consolidated module combining: `QcrGysinBTGlobalCurveGysinCoherent`, `QcrGysinBTGlobalCurveGysinQuasiIso`, `QcrGysinBTGlobalOuterConcentrated`.
+-/
+
+set_option autoImplicit false
+
+section
+
+/-!
+# Naturality of the coefficient comparison
+
+The fixed principal family is canonically isomorphic to the principal family.
+The normalized algebraic fraction comparison commutes with the row derivative.
+These facts give the coherent fraction comparison and its derivative law once
+the augmented principal comparison is known to be a quasi-isomorphism.
+
+The quasi-isomorphism hypothesis in `genFracToCoherentTwoOfQuasiIso` is explicit:
+this file does not establish the ordinary-to-ordered coefficient comparison.
+The public alternating comparison in `Operations` concerns de Rham totals;
+its fixed-form-degree version is private. In particular, no concentration or
+equation-independence conclusion is asserted without that missing comparison.
+
+Still outstanding are augmented common-cover concentration, cohomology-level
+wedge and restriction compatibility, and the comparison with the geometric
+fundamental class. The coefficient unit calculation below does not replace
+that geometric sign check.
+-/
+
+noncomputable section
+
+open CategoryTheory AlgebraicGeometry HodgeComputer.CechDeRham
+open QcrGysinBTHodge QcrGysinBTGlobalCurveGysin QcrGysinBTGlobalCurveGysinClose
+open QcrGysinBTGlobalCurveGysinBridge QcrGysinBTMonicFractions
+open QcrGysinBTCoherentRow QcrGysinBTCoherentRowClose QcrGysinBTCoherentRowSeal
+open QcrGysinBTGlobalSupportEnlarge
+
+namespace QcrGysinBTGlobalCurveGysinCoherent
+
+section PrincipalFamily
+
+variable {K : Type} [Field K] {X : Scheme}
+variable (s : X ⟶ Spec (CommRingCat.of K)) {W : X.Opens}
+variable {c : ℕ} (t : Fin c → Sec s W)
+
+/-- Fixing a principal family inside its ambient chart leaves every open equal. -/
+theorem fixedPrincipalFamily_eq : fixedFamily (basicOpenFam s t) W = basicOpenFam s t := by
+  funext i
+  exact inf_eq_right.mpr (basicOpenFam_le s t i)
+
+/-- Undo the intersection with the ambient chart, by restriction on coefficients. -/
+def principalUnfixEquiv (p q : ℕ) :
+    cechObj s (fixedFamily (basicOpenFam s t) W) p q ≃ₗ[K]
+      cechObj s (basicOpenFam s t) p q where
+  toLinearMap := familyCechRestriction s (fixedFamily (basicOpenFam s t) W)
+    (basicOpenFam s t) id (fun i => le_inf (basicOpenFam_le s t i) le_rfl) p q
+  invFun := familyCechRestriction s (basicOpenFam s t)
+    (fixedFamily (basicOpenFam s t) W) id (fun _ => inf_le_right) p q
+  left_inv x := by
+    funext α
+    change deRhamSecRes s _ p (deRhamSecRes s _ p (x (id ∘ (id ∘ α)))) = x α
+    rw [deRhamSecRes_comp_apply]
+    exact LinearMap.congr_fun (deRhamSecRes_id s _ p) (x α)
+  right_inv x := by
+    funext α
+    change deRhamSecRes s _ p (deRhamSecRes s _ p (x (id ∘ (id ∘ α)))) = x α
+    rw [deRhamSecRes_comp_apply]
+    exact LinearMap.congr_fun (deRhamSecRes_id s _ p) (x α)
+
+/-- The geometric unfixing map is an isomorphism of coefficient complexes. -/
+theorem principalUnfix_isQuasiIso (p : ℕ) :
+    (familyCechRestrictionMap s (fixedFamily (basicOpenFam s t) W)
+      (basicOpenFam s t) id (fun i => le_inf (basicOpenFam_le s t i) le_rfl) p).IsQuasiIso := by
+  apply KChainMap.isQuasiIso_of_bijective
+  intro n
+  cases n with
+  | ofNat q => exact (principalUnfixEquiv s t p q).bijective
+  | negSucc _ =>
+    change Function.Bijective (0 : PUnit →ₗ[K] PUnit)
+    exact ⟨fun _ _ _ => Subsingleton.elim _ _, fun x => ⟨PUnit.unit, rfl⟩⟩
+
+/-- Unfixing commutes with the exterior derivative before passing to cohomology. -/
+theorem principalUnfixEquiv_d (p q : ℕ)
+    (x : cechObj s (fixedFamily (basicOpenFam s t) W) p q) :
+    principalUnfixEquiv s t (p + 1) q
+        (familyDH s (fixedFamily (basicOpenFam s t) W) p q x) =
+      familyDH s (basicOpenFam s t) p q (principalUnfixEquiv s t p q x) := by
+  funext α
+  exact deRhamMap_diff _ p (x (id ∘ α))
+
+/-- Unfixing is compatible with both coefficient differentials. -/
+def principalUnfixBicomplex :
+    KBicomplexHom (familyBicomplex s (fixedFamily (basicOpenFam s t) W))
+      (familyBicomplex s (basicOpenFam s t)) where
+  map p q := (principalUnfixEquiv s t p q).toLinearMap
+  commH := principalUnfixEquiv_d s t
+  commV p q x := (familyCechRestriction_diff s _ _ id
+    (fun i => le_inf (basicOpenFam_le s t i) le_rfl) p q x).symm
+
+end PrincipalFamily
+
+section AlgebraicDerivative
+
+variable {K A : Type} [Field K] [CommRing A] [Algebra K A]
+variable (t : Fin 3 → A)
+
+private instance fractionGroup (p : ℕ) : AddCommGroup (GenFrac (deRhamModule K A p) t) :=
+  genFracAddCommGroup t
+
+private instance fractionModule (p : ℕ) : Module K (GenFrac (deRhamModule K A p) t) :=
+  inferInstance
+
+/-- The unsigned fraction-to-column equivalence respects the row derivative. -/
+theorem fractionToAlgebraicColumn_d_row (p : ℕ) (x : GenFrac (deRhamModule K A p) t) :
+    fractionToAlgebraicColumn t (p + 1) (d_row t p x) =
+      rowD (algCechDeRhamBicomplex K A t) 3 p (fractionToAlgebraicColumn t p x) := by
+  apply (fractionToAlgebraicColumn t (p + 1)).symm.injective
+  change algebraicColumnToFraction t (p + 1)
+      (fractionToAlgebraicColumn t (p + 1) (d_row t p x)) =
+    algebraicColumnToFraction t (p + 1)
+      (rowD (algCechDeRhamBicomplex K A t) 3 p (fractionToAlgebraicColumn t p x))
+  rw [algebraicColumnToFraction_d_row]
+  exact ((fractionToAlgebraicColumn t (p + 1)).symm_apply_apply _).trans
+    (congrArg (d_row t p) ((fractionToAlgebraicColumn t p).symm_apply_apply x)).symm
+
+/-- Normalizing the empty tuple introduces no derivative sign. -/
+theorem fractionToNormalizedColumn_d_row (p : ℕ) (x : GenFrac (deRhamModule K A p) t) :
+    fractionToNormalizedColumn t (p + 1) (d_row t p x) =
+      rowD (algebraicBicomplex (K := K) t) 3 p (fractionToNormalizedColumn t p x) := by
+  apply ((algebraicToOriginal_isQuasiIso t (p + 1)).equiv 3).injective
+  unfold fractionToNormalizedColumn algebraicColumn
+  simp only [LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply]
+  rw [fractionToAlgebraicColumn_d_row]
+  have hn := LinearMap.congr_fun (rowD_natural (algebraicToOriginal t) 3 p)
+    (((algebraicToOriginal_isQuasiIso t p).equiv 3).symm (fractionToAlgebraicColumn t p x))
+  simp only [LinearMap.comp_apply] at hn
+  exact (congrArg (rowD (algCechDeRhamBicomplex K A t) 3 p)
+    (((algebraicToOriginal_isQuasiIso t p).equiv 3).apply_symm_apply _)).symm.trans hn
+
+end AlgebraicDerivative
+
+section PrincipalDerivative
+
+variable {K : Type} [Field K] {X : Scheme}
+variable (s : X ⟶ Spec (CommRingCat.of K)) {W : X.Opens}
+variable (hW : IsAffineOpen W) (t : Fin 3 → Sec s W)
+
+/-- Strict commutation with differentiation descends to the augmented column. -/
+theorem principalAugColumnToAlgebraic_d (p : ℕ)
+    (x : (augFixedColumn s (basicOpenFam s t) p W).H 3) :
+    (principalAugColumnToAlgebraic s hW t (p + 1)).mapH 3
+        (rowD (augFixedBicomplex s (basicOpenFam s t) W) 3 p x) =
+      rowD (algebraicBicomplex (K := K) t) 3 p
+        ((principalAugColumnToAlgebraic s hW t p).mapH 3 x) :=
+  (LinearMap.congr_fun (rowD_natural (principalAugToAlgebraic s hW t) 3 p) x).symm
+
+/-- Restriction to ordered tuples respects right wedge with ambient forms. -/
+theorem principalCoefficientRestriction_rightWedge (p a q : ℕ)
+    (x : cechObj s (basicOpenFam s t) p q) (ω : deRhamSec s W a) :
+    principalCoefficientRestriction s hW t (p + a) q
+        (familyOperator (basicOpenFam s t) (basicOpenFam_le s t)
+          (rightWedgeOperator s W p a ω) q x) =
+      fun α => deRhamWedge K _ p a (principalCoefficientRestriction s hW t p q x α)
+        (deRhamMap (IsScalarTower.toAlgHom K (Sec s W) _) a ω) := by
+  funext α
+  change deRhamMap (localizationToIntersection s hW t α).symm.toAlgHom (p + a)
+      (deRhamWedge K _ p a (x α)
+        (deRhamSecRes s (opensInter_le_of_le (basicOpenFam_le s t) α) a ω)) = _
+  rw [deRhamMap_wedge]
+  congr 1
+  apply (formsEquiv (localizationToIntersection s hW t α) a).injective
+  change formsEquiv (localizationToIntersection s hW t α) a
+      ((formsEquiv (localizationToIntersection s hW t α) a).symm
+        (deRhamSecRes s _ a ω)) = _
+  rw [LinearEquiv.apply_symm_apply]
+  change deRhamMap (secRes s _) a ω =
+    deRhamMap (localizationToIntersection s hW t α).toAlgHom a
+      (deRhamMap (IsScalarTower.toAlgHom K (Sec s W) _) a ω)
+  rw [← deRhamMap_comp_apply, localizationToIntersection_base]
+
+/-- Degree-three geometric comparison, with its still-needed hypothesis exposed. -/
+def principalFractionEquivOfQuasiIso (p : ℕ)
+    (hq : (principalAugColumnToAlgebraic s hW t p).IsQuasiIso) :
+    GenFrac (deRhamSec s W p) t ≃ₗ[K]
+      (cechCohomComplex s (basicOpenFam s t) p).H 2 :=
+  (fractionToNormalizedColumn t p).trans
+    ((hq.equiv 3).symm.trans
+      ((augCoherentEquiv s (basicOpenFam s t) p W).trans
+        ((principalUnfix_isQuasiIso s t p).equiv 2)))
+
+/-- The conditional principal fraction equivalence has no row-derivative sign. -/
+theorem principalFractionEquivOfQuasiIso_d (p : ℕ)
+    (hq : ∀ p, (principalAugColumnToAlgebraic s hW t p).IsQuasiIso)
+    (x : GenFrac (deRhamSec s W p) t) :
+    principalFractionEquivOfQuasiIso s hW t (p + 1) (hq (p + 1)) (d_row t p x) =
+      rowD (familyBicomplex s (basicOpenFam s t)) 2 p
+        (principalFractionEquivOfQuasiIso s hW t p (hq p) x) := by
+  have hd : ((hq (p + 1)).equiv 3).symm
+        (fractionToNormalizedColumn t (p + 1) (d_row t p x)) =
+      rowD (augFixedBicomplex s (basicOpenFam s t) W) 3 p
+        (((hq p).equiv 3).symm (fractionToNormalizedColumn t p x)) := by
+    apply ((hq (p + 1)).equiv 3).injective
+    rw [LinearEquiv.apply_symm_apply]
+    change _ = (principalAugColumnToAlgebraic s hW t (p + 1)).mapH 3 _
+    rw [principalAugColumnToAlgebraic_d]
+    change _ = rowD (algebraicBicomplex (K := K) t) 3 p
+      (((hq p).equiv 3) (((hq p).equiv 3).symm _))
+    rw [LinearEquiv.apply_symm_apply, fractionToNormalizedColumn_d_row]
+  change ((principalUnfixBicomplex s t).colMap (p + 1)).mapH 2
+      (((hq (p + 1)).equiv 3).symm
+        (fractionToNormalizedColumn t (p + 1) (d_row t p x))) = _
+  rw [hd]
+  exact (LinearMap.congr_fun (rowD_natural (principalUnfixBicomplex s t) 2 p) _).symm
+
+end PrincipalDerivative
+
+section CoherentComparison
+
+variable {K : Type} [Field K] {X : Scheme} [X.IsSeparated]
+variable (s : X ⟶ Spec (CommRingCat.of K)) {m : ℕ} (V : Fin m → X.Opens)
+variable (hV : ∀ i, IsAffineOpen (V i)) {U W : X.Opens}
+variable (hW : IsAffineOpen W) (hcov : ⨆ i, V i = U)
+variable (t : Fin 3 → Sec s W) (ht : W ⊓ U = ⨆ i, basicOpenFam s t i)
+
+/-- The proposed unsigned comparison, conditional on the missing coefficient result. -/
+def genFracToCoherentTwoOfQuasiIso (p : ℕ)
+    (hq : (principalAugColumnToAlgebraic s hW t p).IsQuasiIso) :
+    GenFrac (deRhamSec s W p) t ≃ₗ[K] coherentTwo s V p W :=
+  (principalFractionEquivOfQuasiIso s hW t p hq).trans
+    (principalToCoherentTwo s V hV hW hcov t ht p)
+
+theorem genFracToCoherentTwoOfQuasiIso_d_row (p : ℕ)
+    (hq : ∀ p, (principalAugColumnToAlgebraic s hW t p).IsQuasiIso)
+    (x : GenFrac (deRhamSec s W p) t) :
+    genFracToCoherentTwoOfQuasiIso s V hV hW hcov t ht (p + 1) (hq (p + 1)) (d_row t p x) =
+      coherentD s V p W (genFracToCoherentTwoOfQuasiIso s V hV hW hcov t ht p (hq p) x) := by
+  change principalToCoherentTwo s V hV hW hcov t ht (p + 1)
+    (principalFractionEquivOfQuasiIso s hW t (p + 1) (hq (p + 1)) (d_row t p x)) = _
+  rw [principalFractionEquivOfQuasiIso_d, principalToCoherentTwo_d]
+  rfl
+
+/-- The positive row unit has coefficient sign minus one under the unsigned comparison.
+This statement does not identify its image in geometric supported cohomology. -/
+theorem genFracToCoherentTwoOfQuasiIso_positive_one
+    (hq : (principalAugColumnToAlgebraic s hW t 3).IsQuasiIso) :
+    genFracToCoherentTwoOfQuasiIso s V hV hW hcov t ht 3 hq
+        (positiveNormalRowMap t 0 (deRhamOne (K := K))) =
+      -genFracToCoherentTwoOfQuasiIso s V hV hW hcov t ht 3 hq
+        (genFrac (normalWedge t) t) := by
+  rw [positiveNormalRowMap_one, map_neg]
+
+/-- Transport the positive normal row map when the coefficient comparison is supplied. -/
+def positiveCoherentNormalMapOfQuasiIso (a : ℕ)
+    (hq : (principalAugColumnToAlgebraic s hW t (3 + a)).IsQuasiIso) :
+    deRhamModule K (Sec s W ⧸ Ideal.span (Set.range t)) a →ₗ[K]
+      coherentTwo s V (3 + a) W :=
+  (genFracToCoherentTwoOfQuasiIso s V hV hW hcov t ht (3 + a) hq).toLinearMap.comp
+    (positiveNormalRowMap t a)
+
+theorem positiveCoherentNormalMapOfQuasiIso_d (a : ℕ)
+    (hq : ∀ p, (principalAugColumnToAlgebraic s hW t p).IsQuasiIso)
+    (η : deRhamModule K (Sec s W ⧸ Ideal.span (Set.range t)) a) :
+    coherentD s V (3 + a) W
+        (positiveCoherentNormalMapOfQuasiIso s V hV hW hcov t ht a (hq (3 + a)) η) =
+      positiveCoherentNormalMapOfQuasiIso s V hV hW hcov t ht (a + 1) (hq (3 + (a + 1)))
+        (deRhamDiff K _ a η) := by
+  change coherentD s V (3 + a) W
+      (genFracToCoherentTwoOfQuasiIso s V hV hW hcov t ht (3 + a) (hq (3 + a))
+        (positiveNormalRowMap t a η)) = _
+  rw [← genFracToCoherentTwoOfQuasiIso_d_row, positiveNormalRowMap_diff]
+  rfl
+
+end CoherentComparison
+
+end QcrGysinBTGlobalCurveGysinCoherent
+
+end
+
+end
+
+section
+
+/-! Fixed-form-degree coefficient descent using `CechDeRham.Operations`
+(`cechAltPureIncl_isQuasiIso`, `cechAltPureRetract_isQuasiIso`) on arbitrary
+finite affine families.
 
 The coefficient equivalence, concentration, derivative, right-wedge and
 restriction laws are unconditional on any comparison hypothesis. The positive
@@ -13,8 +297,6 @@ class through `affineSupportCoherentEquiv`; its geometric sign is positive.
 Matrix-change descent and the coherent normal map in arbitrary degree are
 left for the next file. The coefficient comparison and its unit normalization
 proved here supply their inputs. -/
-
-set_option autoImplicit false
 
 noncomputable section
 
@@ -32,64 +314,6 @@ attribute [local irreducible] deRhamMap deRhamWedge normalWedge
 universe u
 
 section AlgHelpers
-
-private theorem smul_sum_zsmul_add {K : Type u} [CommRing K] {ι : Type*} [Fintype ι]
-    {M : ι → Type u} [∀ i, AddCommGroup (M i)] [∀ i, Module K (M i)]
-    {N : Type u} [AddCommGroup N] [Module K N]
-    (r : K) (s : ι → ℤ) (f : ∀ i, M i →ₗ[K] N) (x y : ∀ i, M i) :
-    r • ∑ i : ι, s i • f i (x i + y i) =
-      r • ∑ i : ι, s i • f i (x i) + r • ∑ i : ι, s i • f i (y i) := by
-  simp_rw [map_add, smul_add, Finset.sum_add_distrib, smul_add]
-
-private theorem smul_sum_zsmul_smul {K : Type u} [CommRing K] {ι : Type*} [Fintype ι]
-    {M : ι → Type u} [∀ i, AddCommGroup (M i)] [∀ i, Module K (M i)]
-    {N : Type u} [AddCommGroup N] [Module K N]
-    (r c : K) (s : ι → ℤ) (f : ∀ i, M i →ₗ[K] N) (x : ∀ i, M i) :
-    r • ∑ i : ι, s i • f i (c • x i) =
-      c • (r • ∑ i : ι, s i • f i (x i)) := by
-  rw [smul_comm c r]
-  congr 1
-  rw [Finset.smul_sum]
-  exact Finset.sum_congr rfl fun i _ => by rw [map_smul, smul_comm]
-
-private theorem map_smul_sum_zsmul {K : Type u} [CommRing K] {ι : Type*} [Fintype ι]
-    {M N : Type u} [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N]
-    (L : M →ₗ[K] N) (r : K) (s : ι → ℤ) (f : ι → M) (g : ι → N)
-    (h : ∀ i, L (f i) = g i) :
-    L (r • ∑ i : ι, s i • f i) = r • ∑ i : ι, s i • g i := by
-  rw [map_smul, map_sum]
-  congr 1
-  exact Finset.sum_congr rfl fun i _ => by rw [map_zsmul, h i]
-
-private theorem map_sum_zsmul_eq {K : Type u} [CommRing K] {ι : Type*} [Fintype ι]
-    {M N : Type u} [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N]
-    (L : M →ₗ[K] N) (s : ι → ℤ) (f : ι → M) (g : ι → N) (h : ∀ i, L (f i) = g i) :
-    L (∑ i : ι, s i • f i) = ∑ i : ι, s i • g i := by
-  rw [map_sum]
-  exact Finset.sum_congr rfl fun i _ => by rw [map_zsmul, h i]
-
-private theorem double_sum_zsmul_comm {K : Type u} [CommRing K]
-    {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
-    {M₁ : ι₁ → Type u} [∀ i, AddCommGroup (M₁ i)] [∀ i, Module K (M₁ i)]
-    {M₂ : ι₂ → Type u} [∀ j, AddCommGroup (M₂ j)] [∀ j, Module K (M₂ j)]
-    {N : Type u} [AddCommGroup N] [Module K N]
-    (r : K) (s₁ : ι₁ → ℤ) (s₂ : ι₂ → ℤ)
-    (f : ∀ i, M₁ i →ₗ[K] N) (g : ∀ i, ι₂ → M₁ i)
-    (h : ∀ j, M₂ j →ₗ[K] N) (k : ι₁ → ∀ j, M₂ j)
-    (heq : ∀ i j, f i (g i j) = h j (k i j)) :
-    r • ∑ i : ι₁, s₁ i • f i (∑ j : ι₂, s₂ j • g i j) =
-      ∑ j : ι₂, s₂ j • h j (r • ∑ i : ι₁, s₁ i • k i j) := by
-  have hL : ∑ i : ι₁, s₁ i • f i (∑ j : ι₂, s₂ j • g i j) =
-      ∑ i : ι₁, ∑ j : ι₂, s₁ i • s₂ j • f i (g i j) := by
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [map_sum, Finset.smul_sum]
-    exact Finset.sum_congr rfl fun j _ => by rw [map_zsmul]
-  rw [hL, Finset.sum_comm, Finset.smul_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [map_smul, smul_comm (s₂ j) r]
-  congr 1
-  rw [map_sum, Finset.smul_sum]
-  exact Finset.sum_congr rfl fun i _ => by rw [map_zsmul, heq i j, smul_comm (s₂ j)]
 
 private theorem algEquiv_symm_comp_eq {K A B C D : Type} [CommRing K]
     [CommRing A] [CommRing B] [CommRing C] [CommRing D]
@@ -168,305 +392,6 @@ private theorem mkH_congr {R : Type u} [CommRing R] (C : KComplex.{u, u} R) (n :
     {x y : C.obj n} {hx : C.d n x = 0} {hy : C.d n y = 0} (h : x = y) :
     C.mkH n x hx = C.mkH n y hy := congrArg Submodule.Quotient.mk (Subtype.ext h)
 
-section Pure
-
-attribute [local irreducible] KComplex.boundariesInCycles
-
-attribute [local irreducible] Sec Sec.commRing Sec.algebra
-
-variable {K : Type u} [Field K] [CharZero K] {X : Scheme.{u}}
-variable (sX : X ⟶ Spec (CommRingCat.of K)) {m : ℕ}
-
-private theorem altDV_mem (V : Fin m → X.Opens) (p q : ℕ)
-    (c : cechAltSubmodule sX V p q) :
-    cechDiff sX V p q c.1 ∈ cechAltSubmodule sX V p (q + 1) := by
-  have he : cechAltProj sX V p (q + 1) (cechDiff sX V p q c.1) = cechDiff sX V p q c.1 :=
-    (LinearMap.congr_fun (cechAltProj_comm_cechDiff sX V p q) c.1).trans <|
-      congrArg (cechDiff sX V p q) (cechAltProj_of_isAlt sX V p q c.1 c.2)
-  exact he ▸ cechAltProj_isAlt sX V p (q + 1) (cechDiff sX V p q c.1)
-
-private def altDV (V : Fin m → X.Opens) (p q : ℕ) :
-    cechAltSubmodule sX V p q →ₗ[K] cechAltSubmodule sX V p (q + 1) :=
-  (cechDiff sX V p q).restrict fun _ hc => altDV_mem sX V p q ⟨_, hc⟩
-
-private theorem altDV_sq (V : Fin m → X.Opens) (p q : ℕ) :
-    (altDV sX V p (q + 1)).comp (altDV sX V p q) = 0 :=
-  LinearMap.ext fun c => Subtype.ext
-    (LinearMap.congr_fun (cechDiff_comp_cechDiff sX V p q) c.1)
-
-/-- Pure alternating Čech complex `C•_alt(U, Ω^p)` in fixed form degree `p`. -/
-def cechAltPureComplex (V : Fin m → X.Opens) (p : ℕ) : KComplex.{u, u} K :=
-  KComplex.ofNat (fun q => cechAltSubmodule sX V p q)
-    (fun q => (altDV sX V) p q)
-    (fun q => (altDV_sq sX V) p q)
-
-def cechAltPureIncl (V : Fin m → X.Opens) (p : ℕ) :
-    KChainMap (cechAltPureComplex sX V p) (cechCohomComplex sX V p) where
-  f := fun n => match n with
-    | Int.ofNat q => (cechAltSubmodule sX V p q).subtype
-    | Int.negSucc _ => 0
-  comm := fun n => match n with
-    | Int.ofNat _ => LinearMap.ext fun _ => rfl
-    | Int.negSucc 0 => LinearMap.ext fun _ => rfl
-    | Int.negSucc (_ + 1) => LinearMap.ext fun _ => rfl
-
-def cechAltPureRetract (V : Fin m → X.Opens) (p : ℕ) :
-    KChainMap (cechCohomComplex sX V p) (cechAltPureComplex sX V p) where
-  f := fun n => match n with
-    | Int.ofNat q => (cechAltProj sX V p q).codRestrict (cechAltSubmodule sX V p q)
-        (cechAltProj_isAlt sX V p q)
-    | Int.negSucc _ => 0
-  comm := fun n => match n with
-    | Int.ofNat q => LinearMap.ext fun c => Subtype.ext
-        (LinearMap.congr_fun (cechAltProj_comm_cechDiff sX V p q) c).symm
-    | Int.negSucc 0 => LinearMap.ext fun _ => Subtype.ext (map_zero (cechAltProj sX V p 0)).symm
-    | Int.negSucc (_ + 1) => LinearMap.ext fun _ => rfl
-
-private lemma cechAltPureRetract_comp_incl (V : Fin m → X.Opens) (p : ℕ) :
-    (cechAltPureRetract sX V p).comp (cechAltPureIncl sX V p) =
-      KChainMap.id (cechAltPureComplex sX V p) := by
-  apply KChainMap.ext; intro n; cases n with
-  | negSucc _ => exact LinearMap.ext fun _ => rfl
-  | ofNat q =>
-    exact LinearMap.ext fun c => Subtype.ext (cechAltProj_of_isAlt sX V p q c.1 c.2)
-
-/-- Antisymmetrization along the first (`α`) index on `pureDoubleCechObj sX V V p a b`. -/
-private def pureDoubleAltProj (V : Fin m → X.Opens) (p a b : ℕ) :
-    pureDoubleCechObj sX V V p a b →ₗ[K] pureDoubleCechObj sX V V p a b where
-  toFun c α β :=
-    (((a + 1).factorial : K)⁻¹) •
-      ∑ σ : Equiv.Perm (Fin (a + 1)), (Equiv.Perm.sign σ : ℤ) •
-        secFormRes sX (inf_le_inf_right (opensInter V β)
-          (le_of_eq (opensInter_comp_perm V α σ).symm)) p (c (α ∘ σ) β)
-  map_add' c₁ c₂ := funext fun α => funext fun β =>
-    smul_sum_zsmul_add (((a + 1).factorial : K)⁻¹) (fun σ => (Equiv.Perm.sign σ : ℤ))
-      (fun σ => secFormRes sX (inf_le_inf_right (opensInter V β)
-        (le_of_eq (opensInter_comp_perm V α σ).symm)) p)
-      (fun σ => c₁ (α ∘ σ) β) (fun σ => c₂ (α ∘ σ) β)
-  map_smul' r c := funext fun α => funext fun β =>
-    smul_sum_zsmul_smul (((a + 1).factorial : K)⁻¹) r (fun σ => (Equiv.Perm.sign σ : ℤ))
-      (fun σ => secFormRes sX (inf_le_inf_right (opensInter V β)
-        (le_of_eq (opensInter_comp_perm V α σ).symm)) p)
-      (fun σ => c (α ∘ σ) β)
-
-omit [CharZero K] in
-private lemma pureDoubleAltProj_eq_row (V : Fin m → X.Opens) (p a b : ℕ)
-    (c : pureDoubleCechObj sX V V p a b)
-    (α : Fin (a + 1) → Fin m) (β : Fin (b + 1) → Fin m) :
-    secFormRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p
-        (pureDoubleAltProj sX V p a b c α β) =
-      cechAltProj sX (fun i => V i ⊓ opensInter V β) p a
-        (fun α' => secFormRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α')) p
-          (c α' β)) α :=
-  map_smul_sum_zsmul
-    (secFormRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α)) p)
-    (((a + 1).factorial : K)⁻¹) (fun σ => (Equiv.Perm.sign σ : ℤ)) _ _
-    fun σ => (secFormRes_comp_apply sX _ _ p (c (α ∘ σ) β)).trans
-      (secFormRes_comp_apply sX _ _ p (c (α ∘ σ) β)).symm
-
-private lemma pureDoubleAltProj_comm_dH (V : Fin m → X.Opens) (p a b : ℕ)
-    (c : pureDoubleCechObj sX V V p a b) :
-    pureDoubleAltProj sX V p (a + 1) b (pureDoubleCechDH sX V V p a b c) =
-      pureDoubleCechDH sX V V p a b (pureDoubleAltProj sX V p a b c) := by
-  funext α β
-  let rowFam : Fin m → X.Opens := fun i => V i ⊓ opensInter V β
-  let cβ : cechObj sX rowFam p a := fun α' =>
-    secFormRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α')) p (c α' β)
-  have htr := congrArg
-    (secFormRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α).symm) p)
-    (congrFun (LinearMap.congr_fun (cechAltProj_comm_cechDiff sX rowFam p a) cβ) α)
-  have hdh : cechDiff sX rowFam p a cβ = fun α' =>
-      secFormRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α')) p
-        (pureDoubleCechDH sX V V p a b c α' β) :=
-    funext fun α' => (map_sum_zsmul_eq
-      (secFormRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α')) p)
-      (fun i : Fin (a + 2) => (-1 : ℤ) ^ i.1) _ _ fun i =>
-        (secFormRes_comp_apply sX _ _ p (c (α' ∘ i.succAbove) β)).trans
-          (secFormRes_comp_apply sX _ _ p (c (α' ∘ i.succAbove) β)).symm).symm
-  have hL : secFormRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α).symm) p
-      (cechAltProj sX rowFam p (a + 1) (cechDiff sX rowFam p a cβ) α) =
-      pureDoubleAltProj sX V p (a + 1) b (pureDoubleCechDH sX V V p a b c) α β :=
-    (congrArg (fun g => secFormRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α).symm) p
-        (cechAltProj sX rowFam p (a + 1) g α)) hdh).trans <|
-      (congrArg (secFormRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α).symm) p)
-        (pureDoubleAltProj_eq_row sX V p (a + 1) b (pureDoubleCechDH sX V V p a b c) α β).symm).trans <|
-        (secFormRes_comp_apply sX _ _ p _).trans (LinearMap.congr_fun (secFormRes_id sX _ p) _)
-  have halt : cechAltProj sX rowFam p a cβ = fun α' =>
-      secFormRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α')) p
-        (pureDoubleAltProj sX V p a b c α' β) :=
-    funext fun α' => (pureDoubleAltProj_eq_row sX V p a b c α' β).symm
-  have hR : secFormRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α).symm) p
-      (cechDiff sX rowFam p a (cechAltProj sX rowFam p a cβ) α) =
-      pureDoubleCechDH sX V V p a b (pureDoubleAltProj sX V p a b c) α β :=
-    (congrArg (fun g => secFormRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α).symm) p
-        (cechDiff sX rowFam p a g α)) halt).trans <|
-      map_sum_zsmul_eq
-        (secFormRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α).symm) p)
-        (fun i : Fin (a + 2) => (-1 : ℤ) ^ i.1) _ _ fun i =>
-          (secFormRes_comp_apply sX _ _ p _).trans (secFormRes_comp_apply sX _ _ p _)
-  exact hL.symm.trans (htr.trans hR)
-
-omit [CharZero K] in
-private lemma pureDoubleAltProj_comm_dV (V : Fin m → X.Opens) (p a b : ℕ)
-    (c : pureDoubleCechObj sX V V p a b) :
-    pureDoubleAltProj sX V p a (b + 1) (pureDoubleCechDV sX V V p a b c) =
-      pureDoubleCechDV sX V V p a b (pureDoubleAltProj sX V p a b c) :=
-  funext fun α => funext fun β =>
-    double_sum_zsmul_comm (((a + 1).factorial : K)⁻¹)
-      (fun σ : Equiv.Perm (Fin (a + 1)) => (Equiv.Perm.sign σ : ℤ))
-      (fun j : Fin (b + 2) => (-1 : ℤ) ^ j.1)
-      (fun σ => secFormRes sX (inf_le_inf_right (opensInter V β)
-        (le_of_eq (opensInter_comp_perm V α σ).symm)) p)
-      (fun σ j => secFormRes sX
-        (inf_le_inf_left (opensInter V (α ∘ σ)) (opensInter_le_face V β j)) p
-        (c (α ∘ σ) (β ∘ j.succAbove)))
-      (fun j => secFormRes sX (inf_le_inf_left (opensInter V α) (opensInter_le_face V β j)) p)
-      (fun σ j => secFormRes sX (inf_le_inf_right (opensInter V (β ∘ j.succAbove))
-        (le_of_eq (opensInter_comp_perm V α σ).symm)) p (c (α ∘ σ) (β ∘ j.succAbove)))
-      fun σ j => (secFormRes_comp_apply sX _ _ p (c (α ∘ σ) (β ∘ j.succAbove))).trans
-        (secFormRes_comp_apply sX _ _ p (c (α ∘ σ) (β ∘ j.succAbove))).symm
-
-private lemma isQuasiIso_of_comp_eq {K' : Type u} [CommRing K']
-    {A B C : KComplex.{u, u} K'} {f : KChainMap A B} {g : KChainMap B C} {h : KChainMap A C}
-    (hcomp : g.comp f = h) (hf : f.IsQuasiIso) (hh : h.IsQuasiIso) : g.IsQuasiIso := fun n => by
-  have hlin : (g.mapH n).comp (f.mapH n) = h.mapH n :=
-    (KChainMap.mapH_comp g f n).symm.trans (congrArg (fun φ => φ.mapH n) hcomp)
-  have hfun : (g.mapH n : _ → _) ∘ (f.mapH n : _ → _) = (h.mapH n : _ → _) :=
-    funext fun x => LinearMap.congr_fun hlin x
-  exact (Function.Bijective.of_comp_iff (g.mapH n) (hf n)).mp (hfun ▸ hh n)
-
-omit [CharZero K] in
-private theorem selfColExact [X.IsSeparated] (V : Fin m → X.Opens)
-    (hV : ∀ i, IsAffineOpen (V i)) (p : ℕ) : ∀ (a : ℕ) (α : Fin (a + 1) → Fin m),
-    CechAugExact sX (fun j => opensInter V α ⊓ V j) (opensInter V α) (fun _ => inf_le_left) p := by
-  have interAffine : ∀ {q : ℕ} (α : Fin (q + 1) → Fin m),
-      IsAffineOpen (opensInter V α) := fun α => IsAffineOpen.iInf fun i => hV (α i)
-  intro a α
-  have hcov : ⨆ j : Fin m, (opensInter V α ⊓ V j) = opensInter V α :=
-    le_antisymm (iSup_le fun _ => inf_le_left)
-      (le_inf le_rfl ((opensInter_le V α 0).trans (le_iSup V (α 0))) |>.trans <| by
-        intro x ⟨hx, hU⟩
-        change x ∈ iSup V at hU
-        rw [Opens.mem_iSup] at hU ⊢
-        obtain ⟨j, hj⟩ := hU
-        exact ⟨j, hx, hj⟩)
-  exact cechAugExact_of_affine sX (interAffine α) (fun j => opensInter V α ⊓ V j)
-    (fun j => (interAffine α).inf (hV j)) hcov p
-
-omit [CharZero K] in
-private theorem selfRowExact [X.IsSeparated] (V : Fin m → X.Opens)
-    (hV : ∀ i, IsAffineOpen (V i)) (p : ℕ) : ∀ (b : ℕ) (β : Fin (b + 1) → Fin m),
-    CechAugExact sX (fun i => V i ⊓ opensInter V β) (opensInter V β) (fun _ => inf_le_right) p := by
-  have interAffine : ∀ {q : ℕ} (α : Fin (q + 1) → Fin m),
-      IsAffineOpen (opensInter V α) := fun α => IsAffineOpen.iInf fun i => hV (α i)
-  intro b β
-  have hcov : ⨆ i : Fin m, (V i ⊓ opensInter V β) = opensInter V β :=
-    le_antisymm (iSup_le fun _ => inf_le_right)
-      (le_inf ((opensInter_le V β 0).trans (le_iSup V (β 0))) le_rfl |>.trans <| by
-        intro x ⟨hU, hx⟩
-        change x ∈ iSup V at hU
-        rw [Opens.mem_iSup] at hU ⊢
-        obtain ⟨i, hi⟩ := hU
-        exact ⟨i, hi, hx⟩)
-  exact cechAugExact_of_affine sX (interAffine β) (fun i => V i ⊓ opensInter V β)
-    (fun i => (hV i).inf (interAffine β)) hcov p
-
-private def pureDoubleAltHom (V : Fin m → X.Opens) (p : ℕ) :
-    KBicomplexHom (pureDoubleCech sX V V p) (pureDoubleCech sX V V p) where
-  map a b := pureDoubleAltProj sX V p a b
-  commH := pureDoubleAltProj_comm_dH sX V p
-  commV := pureDoubleAltProj_comm_dV sX V p
-
-omit [CharZero K] in
-private theorem pureDoubleAltProj_zero (V : Fin m → X.Opens) (p b : ℕ)
-    (c : pureDoubleCechObj sX V V p 0 b) : pureDoubleAltProj sX V p 0 b c = c := by
-  funext α β
-  have h3 := (pureDoubleAltProj_eq_row sX V p 0 b c α β).trans <|
-    congrFun (cechAltProj_zero_eq_id sX (fun i => V i ⊓ opensInter V β) p
-      (fun α' => secFormRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α')) p (c α' β))) α
-  have h2 := congrArg (secFormRes sX (le_of_eq (opensInter_inf_right_fam V (opensInter V β) α).symm) p) h3
-  exact (LinearMap.congr_fun (secFormRes_id sX _ p) _).symm.trans <|
-    (secFormRes_comp_apply sX _ _ p _).symm.trans <|
-      h2.trans <| (secFormRes_comp_apply sX _ _ p _).trans (LinearMap.congr_fun (secFormRes_id sX _ p) _)
-
-omit [CharZero K] in
-private theorem pureDoubleAltProj_aug (V : Fin m → X.Opens) (p a : ℕ)
-    (c : cechObj sX V p a) :
-    pureDoubleAltProj sX V p a 0 (pureDoubleCechAugV sX V V p a c) =
-      pureDoubleCechAugV sX V V p a (cechAltProj sX V p a c) :=
-  funext fun α => funext fun β =>
-    (map_smul_sum_zsmul (secFormRes sX (inf_le_left : opensInter V α ⊓ opensInter V β ≤ opensInter V α) p)
-      (((a + 1).factorial : K)⁻¹) (fun σ => (Equiv.Perm.sign σ : ℤ)) _ _
-      fun σ => (secFormRes_comp_apply sX _ _ p (c (α ∘ σ))).trans
-        (secFormRes_comp_apply sX _ _ p (c (α ∘ σ))).symm).symm
-
-private theorem pureDoubleAltHom_col (V : Fin m → X.Opens) (p : ℕ) :
-    (pureDoubleAltHom sX V p).totMap.comp (pureDoubleCechColMap sX V V p) =
-      (pureDoubleCechColMap sX V V p).comp
-        ((cechAltPureIncl sX V p).comp (cechAltPureRetract sX V p)) := by
-  apply KChainMap.ext; intro n; cases n with
-  | negSucc _ => exact LinearMap.ext fun _ => rfl
-  | ofNat n =>
-    refine LinearMap.ext fun c => funext fun a => funext fun b => funext fun h => ?_
-    cases b with
-    | zero =>
-      have ha : n = a := (Nat.add_zero a).symm.trans h.down |>.symm
-      subst n
-      exact pureDoubleAltProj_aug sX V p a c
-    | succ b => exact map_zero (pureDoubleAltProj sX V p a (b + 1))
-
-private theorem pureDoubleAltHom_row (V : Fin m → X.Opens) (p : ℕ) :
-    (pureDoubleAltHom sX V p).totMap.comp (pureDoubleCechRowMap sX V V p) =
-      pureDoubleCechRowMap sX V V p := by
-  apply KChainMap.ext; intro n; cases n with
-  | negSucc _ => exact LinearMap.ext fun _ => rfl
-  | ofNat n =>
-    refine LinearMap.ext fun c => funext fun a => funext fun b => funext fun h => ?_
-    cases a with
-    | zero =>
-      have hb : b = n := (Nat.zero_add b).symm.trans h.down
-      subst n
-      exact pureDoubleAltProj_zero sX V p b
-        ((pureDoubleCechRowMap sX V V p).f (Int.ofNat b) c 0 b ⟨Nat.zero_add b⟩)
-    | succ a =>
-      change pureDoubleAltProj sX V p (a + 1) b ((-1 : ℤ) ^ ((a + 1) * b) • 0) =
-        (-1 : ℤ) ^ ((a + 1) * b) • 0
-      rw [smul_zero, map_zero]
-
-/-- Pure fixed-degree alternating inclusion, for any finite affine family.
-The double projector fixes the row augmentation, so it is the identity on
-cohomology. The column augmentation then identifies ordinary cohomology with
-its alternating direct summand. -/
-theorem cechAltPureIncl_isQuasiIso [X.IsSeparated] (V : Fin m → X.Opens)
-    (hV : ∀ i, IsAffineOpen (V i)) (p : ℕ) :
-    (cechAltPureIncl sX V p).IsQuasiIso := by
-  have hcol := pureDoubleCechColMap_isQuasiIso sX V V p (selfColExact sX V hV p)
-  have hrow := pureDoubleCechRowMap_isQuasiIso sX V V p (selfRowExact sX V hV p)
-  intro n
-  have hc := (KChainMap.mapH_comp _ _ n).symm.trans <|
-    (congrArg (fun f => f.mapH n) (pureDoubleAltHom_col sX V p)).trans <|
-      (KChainMap.mapH_comp _ _ n).trans (congrArg _ (KChainMap.mapH_comp _ _ n))
-  have hr := (KChainMap.mapH_comp _ _ n).symm.trans (congrArg (fun f => f.mapH n) (pureDoubleAltHom_row sX V p))
-  have hQ : ∀ z, (pureDoubleAltHom sX V p).totMap.mapH n z = z := fun z => by
-    obtain ⟨x, rfl⟩ := (hrow n).2 z
-    exact LinearMap.congr_fun hr x
-  have hP : ∀ x, (cechAltPureIncl sX V p).mapH n ((cechAltPureRetract sX V p).mapH n x) = x := fun x =>
-    (hcol n).1 ((LinearMap.congr_fun hc x).symm.trans (hQ _))
-  have hi := (KChainMap.mapH_comp _ _ n).symm.trans <|
-    (congrArg (fun f => f.mapH n) (cechAltPureRetract_comp_incl sX V p)).trans (KChainMap.mapH_id _ n)
-  exact ⟨fun x y hxy => (LinearMap.congr_fun hi x).symm.trans
-      ((congrArg ((cechAltPureRetract sX V p).mapH n) hxy).trans (LinearMap.congr_fun hi y)),
-    fun x => ⟨(cechAltPureRetract sX V p).mapH n x, hP x⟩⟩
-
-theorem cechAltPureRetract_isQuasiIso [X.IsSeparated] (V : Fin m → X.Opens)
-    (hV : ∀ i, IsAffineOpen (V i)) (p : ℕ) :
-    (cechAltPureRetract sX V p).IsQuasiIso :=
-  isQuasiIso_of_comp_eq (cechAltPureRetract_comp_incl sX V p)
-    (cechAltPureIncl_isQuasiIso sX V hV p) (fun n => by
-      rw [KChainMap.mapH_id]; exact Function.bijective_id)
-
-end Pure
-
 private theorem deRhamMap_algEquiv_apply_symm {K A B : Type} [CommRing K]
     [CommRing A] [CommRing B] [Algebra K A] [Algebra K B]
     (e : A ≃ₐ[K] B) (p : ℕ) (x : deRhamModule K B p) :
@@ -488,69 +413,6 @@ attribute [local irreducible] Sec Sec.commRing Sec.algebra
 variable {K : Type} [Field K] [CharZero K] {X : Scheme}
 variable (s : X ⟶ Spec (CommRingCat.of K)) {W : X.Opens}
 variable (hW : IsAffineOpen W) {c : ℕ} (t : Fin c → Sec s W)
-
-private def sortedEmbOfInj {q : ℕ} (γ : Fin (q + 1) → Fin c) (hγ : Function.Injective γ) :
-    Fin (q + 1) ↪o Fin c :=
-  (Finset.univ.image γ).orderEmbOfFin (by rw [Finset.card_image_of_injective _ hγ, Finset.card_fin])
-
-private def sortedInjEquiv {q : ℕ} (γ : Fin (q + 1) → Fin c) (hγ : Function.Injective γ) :
-    Fin (q + 1) ≃ (Finset.univ.image γ) :=
-  Equiv.ofBijective (fun k => ⟨γ k, Finset.mem_image_of_mem γ (Finset.mem_univ k)⟩)
-    ⟨fun _ _ hij => hγ (congrArg Subtype.val hij),
-     fun ⟨_, hy⟩ => let ⟨k, _, hk⟩ := Finset.mem_image.mp hy; ⟨k, Subtype.ext hk⟩⟩
-
-private def sortedEmbEquiv {q : ℕ} (γ : Fin (q + 1) → Fin c) (hγ : Function.Injective γ) :
-    Fin (q + 1) ≃ (Finset.univ.image γ) :=
-  Equiv.ofBijective
-    (fun k => ⟨sortedEmbOfInj γ hγ k, Finset.orderEmbOfFin_mem (Finset.univ.image γ) _ k⟩)
-    ⟨fun _ _ hij => (sortedEmbOfInj γ hγ).injective (congrArg Subtype.val hij),
-     fun ⟨y, hy⟩ => by
-       have hy' : y ∈ Finset.univ.image (sortedEmbOfInj γ hγ) := by
-         rwa [sortedEmbOfInj, Finset.image_orderEmbOfFin_univ]
-       obtain ⟨k, _, hk⟩ := Finset.mem_image.mp hy'
-       exact ⟨k, Subtype.ext hk⟩⟩
-
-private def sortedPermOfInj {q : ℕ} (γ : Fin (q + 1) → Fin c) (hγ : Function.Injective γ) :
-    Equiv.Perm (Fin (q + 1)) :=
-  (sortedInjEquiv γ hγ).trans (sortedEmbEquiv γ hγ).symm
-
-private lemma sortedEmbOfInj_comp_perm {q : ℕ} (γ : Fin (q + 1) → Fin c)
-    (hγ : Function.Injective γ) :
-    (sortedEmbOfInj γ hγ : Fin (q + 1) → Fin c) ∘ sortedPermOfInj γ hγ = γ :=
-  funext fun k => congrArg Subtype.val ((sortedEmbEquiv γ hγ).apply_symm_apply (sortedInjEquiv γ hγ k))
-
-private lemma sortedEmbOfInj_of_ordEmb {q : ℕ} (α : Fin (q + 1) ↪o Fin c) :
-    sortedEmbOfInj (α : Fin (q + 1) → Fin c) α.injective = α := by
-  dsimp only [sortedEmbOfInj]
-  have hcard : (Finset.univ.image (α : Fin (q + 1) → Fin c)).card = q + 1 := by
-    rw [Finset.card_image_of_injective _ α.injective, Finset.card_fin]
-  exact (Finset.orderEmbOfFin_unique' hcard
-    (fun k => Finset.mem_image_of_mem _ (Finset.mem_univ k))).symm
-
-private lemma sortedPermOfInj_of_ordEmb {q : ℕ} (α : Fin (q + 1) ↪o Fin c) :
-    sortedPermOfInj (α : Fin (q + 1) → Fin c) α.injective = 1 :=
-  Equiv.ext fun k => α.injective (by
-    have h := congrFun (sortedEmbOfInj_comp_perm (α : Fin (q + 1) → Fin c) α.injective) k
-    rw [Function.comp_apply, sortedEmbOfInj_of_ordEmb] at h
-    exact h)
-
-private lemma sortedEmbOfInj_comp_right {q : ℕ} (γ : Fin (q + 1) → Fin c)
-    (hγ : Function.Injective γ) (τ : Equiv.Perm (Fin (q + 1))) :
-    sortedEmbOfInj (γ ∘ τ) (hγ.comp τ.injective) = sortedEmbOfInj γ hγ := by
-  have hS : Finset.univ.image (γ ∘ τ) = Finset.univ.image γ := by
-    ext x; simp only [Finset.mem_image, Finset.mem_univ, true_and, Function.comp_apply]
-    exact ⟨fun ⟨k, hk⟩ => ⟨τ k, hk⟩, fun ⟨k, hk⟩ => ⟨τ.symm k, by simpa using hk⟩⟩
-  apply ordEmb_eq_of_ordFinset_eq
-  dsimp only [ordFinset, sortedEmbOfInj]
-  rw [Finset.image_orderEmbOfFin_univ, Finset.image_orderEmbOfFin_univ, hS]
-
-private lemma sortedPermOfInj_comp_right {q : ℕ} (γ : Fin (q + 1) → Fin c)
-    (hγ : Function.Injective γ) (τ : Equiv.Perm (Fin (q + 1))) :
-    sortedPermOfInj (γ ∘ τ) (hγ.comp τ.injective) = sortedPermOfInj γ hγ * τ :=
-  Equiv.ext fun k => (sortedEmbOfInj γ hγ).injective (by
-    have h1 := congrFun (sortedEmbOfInj_comp_perm (γ ∘ τ) (hγ.comp τ.injective)) k
-    rw [Function.comp_apply, sortedEmbOfInj_comp_right] at h1
-    exact h1.trans (congrFun (sortedEmbOfInj_comp_perm γ hγ) (τ k)).symm)
 
 omit [CharZero K] in
 private lemma opensInter_eq_sortedEmb {q : ℕ} (γ : Fin (q + 1) → Fin c)
@@ -653,8 +515,7 @@ theorem principalCechToOrdered_isQuasiIso [X.IsSeparated] (p : ℕ) :
     (principalCechToOrdered s hW t p).IsQuasiIso := by
   have hi := cechAltPureIncl_isQuasiIso s (basicOpenFam s t)
     (fun i => hW.basicOpen (secToΓ s W (t i))) p
-  apply isQuasiIso_of_comp_eq (g := principalCechToOrdered s hW t p)
-    (f := cechAltPureIncl s (basicOpenFam s t) p) rfl hi
+  refine KChainMap.isQuasiIso_of_comp_right (f := cechAltPureIncl s (basicOpenFam s t) p) ?_ hi
   apply KChainMap.isQuasiIso_of_bijective
   intro n
   cases n with
@@ -1533,3 +1394,156 @@ end GeometricSign
 end GeometricUnit
 
 end QcrGysinBTGlobalCurveGysinQuasiIso
+
+end
+
+end
+
+section
+
+/-!
+# Concentration on the incidence cover and its projection square
+
+All intersections, including repeated indices and empty opens, use the frozen
+regular-data trichotomy. Normal coefficients use the positive normalization.
+The chart maps below commute with derivatives and equation-list restriction;
+their projection formula retains the degree-dependent Koszul sign. No
+span-equality descent or all-opens normal-data construction is asserted here.
+-/
+
+noncomputable section
+
+open CategoryTheory AlgebraicGeometry TopologicalSpace HodgeComputer.CechDeRham
+open QcrSymbols QcrGysinClass QcrGysinClassClosing QcrTraceFormInstance
+open QcrGysinBTMonicFractions QcrGysinBTCoherentRow QcrGysinBTCoherentRowClose
+open QcrGysinBTCoherentRowSeal QcrGysinBTCoherentRowGlobal
+open QcrGysinBTGlobalCurveGysin QcrGysinBTGlobalCurveGysinClose
+open QcrGysinBTGlobalCurveGysinQuasiIso QcrGysinBTCoherentDescent
+open QcrGysinBTCurveCoverMV QcrGysinBTGlobalOuterRoof
+open scoped BigOperators TensorProduct
+
+namespace QcrGysinBTGlobalOuterConcentrated
+
+/-- The regular-data trichotomy implies concentration on an affine open. -/
+theorem concentrated_of_regularData {W : ambientXL.Opens} (hW : IsAffineOpen W)
+    (h : RegularData W hW) (a c : ℕ) (hc : c ≠ 3) :
+    Subsingleton ((augFixedColumn sAmbientXL CW.toAmbient a W).H c) := by
+  rcases h with h | ⟨t, ht, _, hcov, b, _⟩
+  · exact ambientAugFixedColumn_acyclic_of_le a hW h c
+  · exact augFixedColumn_concentrated_of_regular sAmbientXL CW.toAmbient
+      CW.toAmbient_isAffine hW CW.toAmbient_iSup t
+      ((inf_comm W U_C).trans hcov) (b.reindex finSumFinEquiv) ht a c (by exact_mod_cast hc)
+
+/-- Concentration on every intersection of the original incidence cover. -/
+theorem curveCover_outerConcentrated :
+    OuterConcentrated sAmbientXL CW.toAmbient curveCover.open_ := by
+  intro b α a c hc
+  exact concentrated_of_regularData (curveCover.inter_isAffine α)
+    (curveCover_inter_regular_data α) a c hc
+
+/-- The same concentration theorem uniformly covers all four projection vertices. -/
+theorem mv_outerConcentrated (v : Vertex) :
+    OuterConcentrated sAmbientXL CW.toAmbient (restrictedFamily v) := by
+  intro b α a c hc
+  exact concentrated_of_regularData (restrictedInter_isAffine v α)
+    (restrictedInter_regular_data v α) a c hc
+
+theorem mvUnion_outerConcentrated :
+    OuterConcentrated sAmbientXL CW.toAmbient (restrictedFamily .union) :=
+  mv_outerConcentrated .union
+
+theorem mvOpen0_outerConcentrated :
+    OuterConcentrated sAmbientXL CW.toAmbient (restrictedFamily .left) :=
+  mv_outerConcentrated .left
+
+theorem mvOpen1_outerConcentrated :
+    OuterConcentrated sAmbientXL CW.toAmbient (restrictedFamily .right) :=
+  mv_outerConcentrated .right
+
+theorem mvOverlap_outerConcentrated :
+    OuterConcentrated sAmbientXL CW.toAmbient (restrictedFamily .overlap) :=
+  mv_outerConcentrated .overlap
+
+/-- Positive normal fractions commute with algebra pullback, including localization. -/
+theorem positiveNormalRowMap_natural {K A B : Type} [Field K] [CommRing A]
+    [CommRing B] [Algebra K A] [Algebra K B] (φ : A →ₐ[K] B)
+    (t : Fin 3 → A) (a : ℕ)
+    (η : deRhamModule K (A ⧸ Ideal.span (Set.range t)) a) :
+    positiveNormalRowMap (φ ∘ t) a (deRhamMap (quotientMap φ t) a η) =
+      genFracMap φ t (3 + a) (positiveNormalRowMap t a η) := by
+  simp only [positiveNormalRowMap, signedNormalRowMap, LinearMap.neg_apply,
+    LinearMap.smul_apply, map_neg, map_zsmul, normalRowMap_natural]
+
+section ChartMaps
+
+attribute [local irreducible] Sec Sec.commRing Sec.algebra
+attribute [local irreducible] deRhamMap deRhamWedge normalWedge
+attribute [local irreducible] coherentD coherentRes
+attribute [local irreducible] positiveNormalRowMap genFracToCoherentTwo
+attribute [local irreducible] positiveCoherentUnitCochain
+
+variable {K : Type} [Field K] [CharZero K] {X : Scheme} [X.IsSeparated]
+variable (s : X ⟶ Spec (CommRingCat.of K)) {m : ℕ} (V : Fin m → X.Opens)
+variable (hV : ∀ i, IsAffineOpen (V i)) {U W : X.Opens}
+variable (hW : IsAffineOpen W) (hcov : ⨆ i, V i = U)
+variable (t : Fin 3 → Sec s W) (ht : W ⊓ U = ⨆ i, basicOpenFam s t i)
+
+/-- The positive normal map for a specified affine equation chart. -/
+def positiveCoherentChartMap (a : ℕ) :
+    deRhamModule K (Sec s W ⧸ Ideal.span (Set.range t)) a →ₗ[K]
+      coherentTwo s V (3 + a) W :=
+  (genFracToCoherentTwo s V hV hW hcov t ht (3 + a)).toLinearMap.comp
+    (positiveNormalRowMap t a)
+
+/-- The positive normalization strictly commutes with the row derivative. -/
+theorem positiveCoherentChartMap_diff (a : ℕ)
+    (η : deRhamModule K (Sec s W ⧸ Ideal.span (Set.range t)) a) :
+    coherentD s V (3 + a) W (positiveCoherentChartMap s V hV hW hcov t ht a η) =
+      positiveCoherentChartMap s V hV hW hcov t ht (a + 1)
+        (deRhamDiff K _ a η) := by
+  change coherentD s V (3 + a) W
+    (genFracToCoherentTwo s V hV hW hcov t ht (3 + a) (positiveNormalRowMap t a η)) = _
+  rw [← genFracToCoherentTwo_d_row, positiveNormalRowMap_diff]
+  rfl
+
+/-- Projection from an ambient lift has the forced Koszul sign. -/
+theorem positiveCoherentChartMap_projection (a : ℕ) (ω : deRhamSec s W a) :
+    positiveCoherentChartMap s V hV hW hcov t ht a
+        (deRhamMap (Ideal.Quotient.mkₐ K (Ideal.span (Set.range t))) a ω) =
+      (-1 : ℤ) ^ (3 * a) • coherentRightWedge s V W 3 a ω
+        (positiveCoherentChartMap s V hV hW hcov t ht 0 (deRhamOne (K := K))) := by
+  change genFracToCoherentTwo s V hV hW hcov t ht (3 + a)
+    (positiveNormalRowMap t a _) = _
+  rw [positiveNormalRowMap_projection]
+  rw [map_neg, map_zsmul, genFracToCoherentTwo_rightWedge]
+  simp only [positiveCoherentChartMap, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    positiveNormalRowMap, signedNormalRowMap, LinearMap.neg_apply,
+    Nat.mul_zero, pow_zero, one_zsmul, map_neg, smul_neg]
+
+/-- Restriction is strict when the equation list is pulled back with the chart. -/
+theorem positiveCoherentChartMap_restrict {W' : X.Opens} (hW' : IsAffineOpen W')
+    (h : W' ≤ W) (ht' : W' ⊓ U = ⨆ i, basicOpenFam s ((secRes s h) ∘ t) i)
+    (a : ℕ) (η : deRhamModule K (Sec s W ⧸ Ideal.span (Set.range t)) a) :
+    positiveCoherentChartMap s V hV hW' hcov ((secRes s h) ∘ t) ht' a
+        (deRhamMap (quotientMap (secRes s h) t) a η) =
+      coherentRes s V (3 + a) h (positiveCoherentChartMap s V hV hW hcov t ht a η) := by
+  change genFracToCoherentTwo s V hV hW' hcov ((secRes s h) ∘ t) ht' (3 + a)
+    (positiveNormalRowMap ((secRes s h) ∘ t) a _) = _
+  rw [positiveNormalRowMap_natural, genFracToCoherentTwo_restrict]
+  rfl
+
+/-- On a chart presented as an affine scheme, the unit is the frozen positive
+coherent cochain coefficient. Its geometric sign is positive. -/
+theorem positiveCoherentChartMap_one (hTop : IsAffineOpen (⊤ : X.Opens))
+    (t₀ : Fin 3 → Sec s ⊤) (ht₀ : ⊤ ⊓ U = ⨆ i, basicOpenFam s t₀ i) :
+    positiveCoherentChartMap s V hV hTop hcov t₀ ht₀ 0 (deRhamOne (K := K)) =
+      positiveCoherentUnitCochain s V hV hTop hcov t₀ ht₀ 3 3 ⟨rfl⟩ ⟨rfl⟩ :=
+  (positiveCoherentUnitCochain_coefficient s V hV hTop hcov t₀ ht₀).symm
+
+end ChartMaps
+
+end QcrGysinBTGlobalOuterConcentrated
+
+end
+
+end

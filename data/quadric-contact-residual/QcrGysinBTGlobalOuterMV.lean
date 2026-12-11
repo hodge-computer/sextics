@@ -2559,12 +2559,6 @@ variable {f : B ⟶ A} {g : C ⟶ A} {h : E ⟶ B} {k : E ⟶ C}
 variable (hf : f ≫ sA = sB) (hg : g ≫ sA = sC)
 variable (hh : h ≫ sB = sE) (hk : k ≫ sC = sE) (hsq : h ≫ f = k ≫ g)
 
-private theorem appLE_congr {X Y : Scheme} {a b : X ⟶ Y} (hab : a = b)
-    (U : Y.Opens) (V : X.Opens) (ha : V ≤ a ⁻¹ᵁ U) (hb : V ≤ b ⁻¹ᵁ U)
-    (x : Γ(Y, U)) : (a.appLE U V ha).hom x = (b.appLE U V hb).hom x := by
-  subst b
-  rfl
-
 include hsq in
 attribute [local semireducible] Sec Sec.commRing Sec.algebra in
 private theorem formsPullback_square {UA : A.Opens} {UB : B.Opens}
@@ -2581,7 +2575,7 @@ private theorem formsPullback_square {UA : A.Opens} {UB : B.Opens}
   change (f.appLE _ _ _ ≫ h.appLE _ _ _).hom a =
     (g.appLE _ _ _ ≫ k.appLE _ _ _).hom a
   rw [Scheme.Hom.appLE_comp_appLE, Scheme.Hom.appLE_comp_appLE]
-  exact appLE_congr hsq _ _ _ _ a
+  exact appLE_eq_of_hom_eq hsq _ _ _ _ a
 
 variable {m : ℕ} (VA : Fin m → A.Opens) (VB : Fin m → B.Opens)
 variable (VC : Fin m → C.Opens) (VE : Fin m → E.Opens)

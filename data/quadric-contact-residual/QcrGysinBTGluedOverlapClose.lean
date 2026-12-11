@@ -1,4 +1,4 @@
-import Proposal.QcrGysinBTGlobalNormalInst
+import Proposal.QcrGysinBTGlobalOuterNormal
 import Proposal.QcrGysinBTCoherentDivisorRepSeal
 
 /-!

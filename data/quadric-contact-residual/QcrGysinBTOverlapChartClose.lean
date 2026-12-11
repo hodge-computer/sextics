@@ -1,4 +1,4 @@
-import Proposal.QcrGysinBTOverlapDivisorBridge
+import Proposal.QcrGysinBTDivisorNormClose
 import Proposal.QcrGysinBTMatrixUnionDet
 
 /-!

@@ -739,7 +739,7 @@ def supportComplex {X U : Scheme.{u}}
 
 /-- Helper: `pullbackChainMap` commutes with `refinementMap` whenever the refinement indices
 intertwine (`rX ∘ ρ' = ρ ∘ rU`). -/
-private lemma pullback_refinement_sq {X U : Scheme.{u}}
+lemma pullback_refinement_sq {X U : Scheme.{u}}
     {sX : X ⟶ Spec (CommRingCat.of K)} {sU : U ⟶ Spec (CommRingCat.of K)}
     {j : U ⟶ X} (hj : j ≫ sX = sU)
     (CovX CovX' : FinAffineCover X) (CovU CovU' : FinAffineCover U)
@@ -1454,7 +1454,7 @@ variable {K : Type u} [CommRing K]
 
 /-- For an open immersion `U.ι : ↑U ⟶ X` and `W : X.Opens` with `W ≤ U`, `secPullback` along
 `U.ι` from `W` to `U.ι ⁻¹ᵁ W` is an isomorphism of `K`-algebras! -/
-private def openImmersionSecEquiv {X : Scheme.{u}} (sX : X ⟶ Spec (CommRingCat.of K))
+def openImmersionSecEquiv {X : Scheme.{u}} (sX : X ⟶ Spec (CommRingCat.of K))
     (U W : X.Opens) (hWU : W ≤ U) :
     Sec sX W ≃ₐ[K] Sec (U.ι ≫ sX) (U.ι ⁻¹ᵁ W) :=
   let hImg : U.ι ''ᵁ (U.ι ⁻¹ᵁ W) = W := by
@@ -1504,7 +1504,7 @@ private def openImmersionSecEquiv {X : Scheme.{u}} (sX : X ⟶ Spec (CommRingCat
 
 /-- Consequently, `deRhamMap` of `secPullback` along `U.ι` from `W ≤ U` to `U.ι ⁻¹ᵁ W` is
 bijective! -/
-private lemma deRhamMap_openImmersion_bijective {X : Scheme.{u}}
+lemma deRhamMap_openImmersion_bijective {X : Scheme.{u}}
     (sX : X ⟶ Spec (CommRingCat.of K)) (U W : X.Opens) (hWU : W ≤ U) (p : ℕ) :
     Function.Bijective
       (deRhamMap (secPullback (f := U.ι) (sY := sX) rfl (le_refl (U.ι ⁻¹ᵁ W))) p) := by

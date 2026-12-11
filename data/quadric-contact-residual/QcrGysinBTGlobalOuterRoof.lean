@@ -58,31 +58,6 @@ private theorem res_tuple_congr {q : ℕ} (x : F.cochains W q)
   subst β
   rfl
 
-/-- Helper: `predAbove (j.succAbove i)` recovers `i`. -/
-private lemma predAbove_succAbove_swap {n : ℕ} (j : Fin (n + 2)) (i : Fin (n + 1)) :
-    (i.predAbove j).predAbove (j.succAbove i) = i := by
-  ext
-  simp only [Fin.succAbove, Fin.predAbove, Fin.lt_def, Fin.val_castSucc, apply_dite Fin.val,
-    Fin.val_pred, Fin.coe_castPred, dite_eq_ite, apply_ite Fin.val, Fin.val_succ]
-  split_ifs <;> omega
-
-private lemma parity_swap_succAbove_predAbove {n : ℕ} (j : Fin (n + 2)) (i : Fin (n + 1)) :
-    (-1 : ℤ) ^ ((j.succAbove i).1 + (i.predAbove j).1) = -(-1 : ℤ) ^ (j.1 + i.1) := by
-  by_cases h : i.castSucc < j
-  · have h1 : (j.succAbove i).1 = i.1 := by rw [Fin.succAbove_of_castSucc_lt _ _ h]; rfl
-    have h2 : (i.predAbove j).1 = j.1 - 1 := by
-      rw [Fin.predAbove_of_castSucc_lt _ _ h]; rfl
-    have hlt : i.1 < j.1 := h
-    rw [h1, h2]
-    have hsum : j.1 + i.1 = (i.1 + (j.1 - 1)) + 1 := by omega
-    rw [hsum, pow_succ, mul_neg_one, neg_neg]
-  · have hle : j ≤ i.castSucc := not_lt.mp h
-    have h1 : (j.succAbove i).1 = i.1 + 1 := by rw [Fin.succAbove_of_le_castSucc _ _ hle]; rfl
-    have h2 : (i.predAbove j).1 = j.1 := by rw [Fin.predAbove_of_le_castSucc _ _ hle]; rfl
-    rw [h1, h2]
-    have hsum : i.1 + 1 + j.1 = (j.1 + i.1) + 1 := by omega
-    rw [hsum, pow_succ, mul_neg_one]
-
 /-- `δ^{q+1} ∘ δ^q = 0` for the Čech coboundary (characteristic-free via involution pairing). -/
 theorem delta_comp (q : ℕ) :
     (F.delta W (q + 1)).comp (F.delta W q) = 0 := by
