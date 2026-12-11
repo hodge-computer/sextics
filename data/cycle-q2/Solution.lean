@@ -14,6 +14,7 @@ import Proposal.GeometricGenericOrbitPoint
 import Proposal.GeometricMarkedCurveEvaluation
 import Proposal.GeometricWeightedPoleThree
 import Proposal.NativeGenericFixedH3Dimension
+import Proposal.GeometricIncidenceAtlasClass
 
 /-!
 # Certificate from the supported incidence correspondence
@@ -383,11 +384,53 @@ end Assembly
 
 /-- The remaining geometric input, isolated.
 
-There is a parameter scheme `P` over the generic coefficient field and a degree-four class on
-its product with the generic threefold that vanishes over a neighbourhood of the chart
-function point and whose cup with the first upper column has a nonzero averaged Künneth
-pushforward to `P`. The intended class is the fundamental class of the incidence
-correspondence; its pushforward is the curve trace of the first upper column. -/
+For some seed-compatible incidence data, the class of the incidence correspondence over the
+test open of the parameter curve has a nonzero curve-valued cup trace against the first
+upper column: there is a linear functional on the top de Rham cohomology of the generic
+threefold for which the averaged Künneth pushforward of the cup product is a nonzero class
+in the first de Rham cohomology of the test open. The class itself is constructed in
+`GeometricIncidenceAtlasClass`; this statement is the identification and nonvanishing of its
+trace. -/
+theorem exists_incidence_cup_trace :
+    ∃ (t : Fin 3 → ℂ) (V : CycleQ2IncidenceEtaleParameter.parameterScheme.Opens)
+      (C D : Scheme.{0})
+      (r : C ⟶ CycleQ2LiteralIncidenceRelativeCompletion.Completion V)
+      (c : C ⟶ Spec (CommRingCat.of K))
+      (hc : r ≫ CycleQ2LiteralIncidenceRelativeCompletion.structureMap V =
+        c ≫ CycleQ2LiteralIncidenceGenericCorrespondence.genericPoint)
+      (j : D ⟶ C)
+      (a : D ⟶ CycleQ2LiteralIncidenceRelativeSpread.Time
+        CycleQ2LiteralIncidenceNormalizedSlice.toRaw V)
+      (ha : j ≫ r = a ≫ CycleQ2LiteralIncidenceRelativeCompletion.inclusion V)
+      (_ : IsOpenImmersion j) (_ : IsProper c) (_ : SmoothOfRelativeDimension 1 c)
+      (_ : D.IsSeparated)
+      (hs : SmoothOfRelativeDimension 1 (CycleQ2LiteralIncidenceRelativeSpread.curveMap
+        CycleQ2LiteralIncidenceNormalizedSlice.toRaw V t))
+      (coverD : Nonempty (FinAffineCover D))
+      (coverT : Nonempty (FinAffineCover genericAmbient))
+      (tr : H_dR ambientToField coverT 6 →ₗ[K] K),
+      kunnethPushforward (KProdData.ofPullback (j ≫ c) ambientToField) coverD coverT
+        ⟨(KProdData.ofPullback (j ≫ c) ambientToField).cover (Classical.choice coverD)
+          (Classical.choice coverT)⟩ 1 6
+        (tr.comp (CycleQ2SupportedFrame.orderThreeAverage
+          (H_dR_pullback CycleQ2GenericOrbitAction.generator_over coverT coverT 6)))
+        (H_dR_cup (pullback.fst (j ≫ c) ambientToField ≫ (j ≫ c))
+          ⟨(KProdData.ofPullback (j ≫ c) ambientToField).cover (Classical.choice coverD)
+            (Classical.choice coverT)⟩ 4 3
+          (CycleQ2IncidenceAtlasClass.incidenceClass V t r c hc j a ha hs coverD coverT)
+          (H_dR_pullback (KProdData.h₂ (KProdData.ofPullback (j ≫ c) ambientToField))
+            ⟨(KProdData.ofPullback (j ≫ c) ambientToField).cover (Classical.choice coverD)
+              (Classical.choice coverT)⟩ coverT 3
+            (CycleQ2NativeUpperFrame.upperClass 0))) ≠ 0 := by
+  -- The remaining obligation: identify the curve-valued cup trace of the incidence
+  -- class with the trace form of the first upper column and show that it is not exact.
+  sorry
+
+/-- A degree-four class on the product of a parameter scheme with the generic threefold that
+vanishes over a neighbourhood of the chart function point and has a nonzero averaged
+curve-valued cup trace against the first upper column. The class is the incidence class
+over the test open of the parameter curve; its vanishing off the graph is proved, and its
+trace is the remaining input `exists_incidence_cup_trace`. -/
 theorem exists_supported_product_class :
     ∃ (P : Scheme) (_ : P.IsSeparated) (c : P ⟶ Spec (CommRingCat.of K))
       (coverP : Nonempty (FinAffineCover P)) (coverT : Nonempty (FinAffineCover genericAmbient))
@@ -415,9 +458,14 @@ theorem exists_supported_product_class :
             ⟨(KProdData.ofPullback c ambientToField).cover (Classical.choice coverP)
               (Classical.choice coverT)⟩ coverT 3
             (CycleQ2NativeUpperFrame.upperClass 0))) ≠ 0 := by
-  -- The remaining obligation: construct the supported class of the incidence
-  -- correspondence and identify its curve-valued cup trace.
-  sorry
+  obtain ⟨t, V, C, D, r, c, hc, j, a, ha, hj, hp, hc₁, hD, hs, coverD, coverT, tr, hcup⟩ :=
+    exists_incidence_cup_trace
+  obtain ⟨A, hpoint, hoff⟩ :=
+    CycleQ2SeedCompatibleClosureClass.full_product_avoiding V t r c hc j a ha hs
+  exact ⟨D, hD, j ≫ c, coverD, coverT, A,
+    CycleQ2IncidenceAtlasClass.incidenceClass V t r c hc j a ha hs coverD coverT, tr, hpoint,
+    fun U hU hUA ↦ CycleQ2IncidenceAtlasClass.incidenceClass_restrict_eq_zero V t r c hc j a ha
+      hs coverD coverT A hoff U hU hUA, hcup⟩
 
 /-- The 66 global residue classes restrict to the native frame on the common orbit patch.
 A supported product class with nonzero curve-valued cup trace gives a relation after
