@@ -7,7 +7,6 @@ import Proposal.GeometricLiteralAbelJacobiSeedLiftRegular
 /-! Lift the affine numerator using a normalized tangent of the actual moving
 curve. Prepared for fqlx with OpenAI ChatGPT assistance. -/
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2CartierCurvePoleLift

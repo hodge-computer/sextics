@@ -3,14 +3,11 @@ import Proposal.ModularPolynomialBlocks
 
 /-! # Sparse reflection and modular coefficient matrices of the restriction map -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/CurveRestrictionReflection.lean -/
 section
 /-! Soundness of the finite polynomial and coefficient checks used by the
 curve restriction minors. All executable checks use natural numbers and lists. -/
 
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2CurveRestrictionReflection
@@ -166,8 +163,6 @@ end
 section
 /-! Structural-recursion checking of the two small modular inverse matrices. -/
 
-set_option Elab.async false
-
 namespace CycleQ2CurveRestrictionMatrixCheck
 
 /-- A dot product computed entirely with natural-number residues. -/
@@ -238,8 +233,6 @@ section
 /-! Literal coefficient data for the two small restriction minors. All claimed
 
 identities and inverses are checked in separate ordinary-kernel proof modules. -/
-
-set_option Elab.async false
 
 namespace CycleQ2CurveRestrictionModularData
 

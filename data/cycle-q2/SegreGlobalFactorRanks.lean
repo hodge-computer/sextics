@@ -4,8 +4,6 @@ import Proposal.SegreFactorCechComplex
 # Ranks of the global factor map and the incidence Jacobian
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/cylinder_bridge/SegreCechCofactorGrade.lean -/
 section
 /-! # The actual local cofactor differential preserves the required grade -/
@@ -13,7 +11,6 @@ section
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option Elab.async false
 
 namespace CycleQ2SegreCechConnecting
 
@@ -78,7 +75,6 @@ section
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option Elab.async false
 
 namespace CycleQ2SegreFactorCech
 
@@ -150,7 +146,6 @@ section
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option Elab.async false
 
 namespace CycleQ2SegreFactorCech
 
@@ -387,7 +382,6 @@ The pairs lie in the finite curve restriction kernels, which suffices for
 an upper bound on the cofactor kernel. No global orbit-ideal equality is used. -/
 
 noncomputable section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -446,7 +440,6 @@ cofactor differential kernel. The source has dimension 3*56+3*23=237;
 its only possible ambiguity is the proved constant scalar gauge. -/
 
 noncomputable section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -506,7 +499,6 @@ literal global relation equations.
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option Elab.async false
 
 namespace CycleQ2SegreGlobalObstruction
 
@@ -824,7 +816,6 @@ section
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option Elab.async false
 
 namespace CycleQ2SegreFactorCech
 
@@ -981,7 +972,6 @@ element is made or needed. -/
 
 noncomputable section
 set_option synthInstance.maxSize 1024
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1161,7 +1151,6 @@ exact dimension236. This statement concerns the factor image; equality
 with the whole cofactor kernel is established separately. -/
 
 noncomputable section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1247,7 +1236,6 @@ surjectivity direction of the already checked connecting injection.
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option Elab.async false
 
 namespace CycleQ2SegreGlobalObstruction
 
@@ -1464,7 +1452,6 @@ criterion makes descent independent of the noncanonical local lifts.
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option Elab.async false
 
 namespace CycleQ2SegreFactorCech
 
@@ -1541,7 +1528,6 @@ contracted, and the corrected factors glue into the proved global ideal
 pieces. Consequently the actual entry differential has rank exactly 1915. -/
 
 noncomputable section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1632,7 +1618,6 @@ computed seven-dimensional quotient of scalar localization sections.
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option Elab.async false
 
 namespace CycleQ2SegreGlobalObstruction
 
@@ -1721,7 +1706,6 @@ residue pairing.
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option Elab.async false
 
 namespace CycleQ2CechLiftRelation
 

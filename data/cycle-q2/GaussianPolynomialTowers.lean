@@ -3,8 +3,6 @@ import Mathlib.Tactic
 
 /-! # Sparse Gaussian polynomials and their Horner towers -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/SparseGaussianPolynomial.lean -/
 section
 /-! A kernel-checkable sparse polynomial identity checker over Gaussian integers.
@@ -14,8 +12,6 @@ recursion. The checker is sound for arbitrary term lists; sortedness only
 improves its ability to combine equal monomials and is never a proof premise.
 No external arithmetic result or evaluator axiom is used.
 -/
-
-set_option Elab.async false
 
 namespace CycleQ2SparseGaussianPolynomial
 
@@ -150,8 +146,6 @@ end
 section
 /-! Horner blocks for small independent kernel checks of sparse identities. -/
 
-set_option Elab.async false
-
 namespace CycleQ2SparseGaussianPolynomial
 
 abbrev Layers := List Sparse
@@ -240,8 +234,6 @@ end
 /- Component: continuation_3/SparseGaussianBlocks.lean -/
 section
 /-! Two independent Horner variables keep concrete kernel reductions small. -/
-
-set_option Elab.async false
 
 namespace CycleQ2SparseGaussianPolynomial
 
@@ -339,8 +331,6 @@ end
 /- Component: continuation_3/SparseGaussianTowers.lean -/
 section
 /-! Three Horner variables for independent exact Gaussian coefficient checks. -/
-
-set_option Elab.async false
 
 namespace CycleQ2SparseGaussianPolynomial
 
@@ -454,7 +444,6 @@ end
 
 /- Component: continuation_3/SparseGaussianNaturality.lean -/
 section
-set_option Elab.async false
 
 namespace CycleQ2SparseGaussianPolynomial
 variable {R S : Type*} [CommRing R] [CommRing S]
@@ -502,8 +491,6 @@ The semantic statement holds for every fuel bound, because exhaustion retains
 the unreduced monomial. Concrete zero checks therefore do not need to trust a
 termination estimate, an externally supplied quotient, or a normal-form oracle.
 -/
-
-set_option Elab.async false
 
 namespace CycleQ2SparseGaussianPolynomial
 
@@ -649,7 +636,6 @@ end
 
 /- Component: continuation_3/SparseGaussianAction.lean -/
 section
-set_option Elab.async false
 
 namespace CycleQ2SparseGaussianPolynomial
 

@@ -4,8 +4,6 @@ import Proposal.SeedLinkageOrbitKernel
 # Graded localization, restriction and gluing on the curve
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/CurveLocalizedRestriction.lean -/
 section
 /-!
@@ -627,7 +625,6 @@ restriction kernels over F109. Only the forward ideal-to-curve-kernel
 inclusion is used; no orbit or global linkage-ideal comparison is assumed. -/
 
 noncomputable section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -920,7 +917,6 @@ section
 ideal is exactly the kernel of restriction to the chosen actual curve. -/
 
 noncomputable section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedLinkageRestrictionKernel

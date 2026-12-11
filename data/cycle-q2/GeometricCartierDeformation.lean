@@ -17,7 +17,6 @@ the actual two-equation quotient; the first-order kernel is the actual
 kernel supplied by the deformation construction. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -143,7 +142,6 @@ Its negative graph kills the deformed relation; only the difference
 of two ambient derivations descends to the closed hypersurface. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -288,7 +286,6 @@ localizations.  All epsilon coefficients use the canonical localized
 kernel map from the original first-order deformation. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -429,7 +426,6 @@ the genuine first-order quotient; they are not supplied as comparison
 data. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -677,7 +673,6 @@ end SourceFirstOrderCartierCocycle
 section LiteralOriginalCartierTransitionBinding
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1027,7 +1022,6 @@ end LiteralOriginalCartierTransitionBinding
 section LiteralOriginalCyclicDeformation
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1244,7 +1238,6 @@ end LiteralOriginalCyclicDeformation
 section CheckedCartierConnectingV5Part1
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -1323,7 +1316,6 @@ Cech-to-derived comparison. The terminal-source comparison preserves the map.
 section CheckedIntrinsicConnectingCore
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1402,7 +1394,6 @@ end CheckedIntrinsicConnectingCore
 section CheckedIntrinsicConnectingModuleScalar
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1451,7 +1442,6 @@ end CheckedIntrinsicConnectingModuleScalar
 section CheckedIntrinsicCartierConnectingActual
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1527,7 +1517,6 @@ end CheckedIntrinsicCartierConnectingActual
 section CheckedConnectingTerminal
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1564,7 +1553,6 @@ end CheckedConnectingTerminal
 section CheckedFourOpenHOne
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1692,7 +1680,6 @@ end CheckedFourOpenHOne
 section CheckedFourOpenConnectingBoundary
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1796,7 +1783,6 @@ end CheckedCartierConnectingV5Part2
 section CheckedCartierConnectingV5Part3
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1904,7 +1890,6 @@ both at the terminal open and in ordinary derived cohomology. -/
 section CheckedLiteralNormalCocycle
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1954,7 +1939,6 @@ end CheckedLiteralNormalCocycle
 section CheckedLiteralNormalConnectingTop
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2001,7 +1985,6 @@ end CheckedLiteralNormalConnectingTop
 section CheckedLiteralNormalConnectingOrdinary
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

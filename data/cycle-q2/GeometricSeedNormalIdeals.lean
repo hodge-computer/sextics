@@ -13,7 +13,6 @@ with the already defined ambient normal-map kernel.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 open scoped TensorProduct

@@ -18,7 +18,6 @@ different filtered lifts from equality of their ordinary classes.
 
 set_option autoImplicit false
 set_option profiler true
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2FilteredOrdinaryCechBinding

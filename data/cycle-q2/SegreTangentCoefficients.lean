@@ -13,15 +13,12 @@ def precomputeCoefficients {α : Type} (formula : α) {coefficients : α}
 
 end CycleQ2SparseGaussianPolynomial
 
-set_option Elab.async false
-
 /- Component: continuation_3/SegreModularTangentData.lean -/
 section
 /-! Literal modular Segre seed data used by the basepoint proof. Every
 polynomial identity involving these coefficients is checked separately in the
 kernel. The independent characteristic-zero tangent is proved in
 SegreGaussianTangent; no modular lifting premise is used. -/
-set_option Elab.async false
 namespace CycleQ2SegreModularTangentData
 open CycleQ2SparseModularPolynomial
 def m00 : Blocks :=
@@ -1049,7 +1046,6 @@ end
 /- Component: continuation_3/SegreGaussianTangentData.lean -/
 section
 /-! Literal Gaussian seed polynomials and monic reduction coefficients for the actual detector proof. The characteristic-zero tangent is chosen from a proved rank inequality. -/
-set_option Elab.async false
 namespace CycleQ2SegreGaussianTangentData
 open CycleQ2SparseGaussianPolynomial
 def m00 : Towers :=

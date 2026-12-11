@@ -3,7 +3,6 @@ import Proposal.GeometricCartierDerivedClass
 import Proposal.GeometricCartierCoordinateDescent
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -170,7 +169,6 @@ end CycleQ2CechTwoRefinement
 #print axioms CycleQ2CechTwoRefinement.quotientRestriction_injective
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1285,7 +1283,6 @@ end CycleQ2LiteralCechRefinement
 #print axioms CycleQ2LiteralCechRefinement.literalCommonRefinementClass_ne_zero
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section

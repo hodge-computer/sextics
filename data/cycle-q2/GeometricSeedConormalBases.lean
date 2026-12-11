@@ -16,7 +16,6 @@ charts and their overlap.  No Jacobian or basis hypothesis is introduced.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 open MvPolynomial

@@ -8,8 +8,6 @@ import Proposal.GeometricSeedCoordinateCover
 
 /-! Source-preserving extraction of the actual seed Jacobian certificates. -/
 
-set_option Elab.async false
-
 /- Component: continuation_20261112/SeedSurfaceBranchSparse.lean -/
 section
 namespace CycleQ2SeedSurfaceBranchSparse

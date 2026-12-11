@@ -5,7 +5,6 @@ import Proposal.GeometricCartierCharacter
 section SourceCartierCyclicAction
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 section
@@ -180,7 +179,6 @@ end SourceCartierCyclicAction
 section SourceCartierProjectedAction
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2OrbitTraceBridge
@@ -396,7 +394,6 @@ end SourceCartierProjectedAction
 section SourceCartierTwistedOrbit
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricCoordinateCharacter

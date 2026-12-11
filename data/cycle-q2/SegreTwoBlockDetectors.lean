@@ -2,8 +2,6 @@ import Proposal.SegreDetectorEvaluation
 
 /-! # Modular pairing detectors supported on the first two matrix entries -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/SegreModularDetectorData.lean -/
 section
 namespace CycleQ2SegreModularDetectorData

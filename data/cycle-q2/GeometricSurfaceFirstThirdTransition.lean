@@ -12,7 +12,6 @@ sections. Their fixed degree-three coefficients cancel the transition factor.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

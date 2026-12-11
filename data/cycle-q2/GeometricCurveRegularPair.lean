@@ -16,7 +16,6 @@ curve endpoints are retained as specializations at parameter zero.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -664,7 +663,6 @@ cubic root algebras. Regularity is obtained from their explicit power bases.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

@@ -14,7 +14,6 @@ The actual surface comparison therefore has exactly the same canonical
 underlying map in ordinary H-two.
 -/
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -185,7 +184,6 @@ surface cohomology. The comparison is the canonical terminal-source
 isomorphism and is natural for the actual pushed-forward cubic morphism. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -289,7 +287,6 @@ immersion. The concrete sheaf identification is proved at the literal
 seed, so no model-identification or smoothness premise remains here. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2IntrinsicSurfaceNormalCohomology

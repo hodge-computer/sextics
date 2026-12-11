@@ -7,7 +7,6 @@ import Proposal.GeometricHomogeneousCartierDescent
 section SourceCartierPolynomialWeight
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricCoordinateWeight
@@ -223,7 +222,6 @@ end SourceCartierPolynomialWeight
 section SourceCartierLocalWeight
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricCoordinateWeight
@@ -377,7 +375,6 @@ end SourceCartierLocalWeight
 section SourceCartierCharacterWeight
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricCoordinateCharacter
@@ -585,7 +582,6 @@ end SourceCartierCharacterWeight
 section SourceCartierCharacterProjection
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricCoordinateCharacter
@@ -792,7 +788,6 @@ end SourceCartierCharacterProjection
 section SourceCartierHomogeneousWeight
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricHomogeneousWeight
@@ -934,7 +929,6 @@ end SourceCartierHomogeneousWeight
 section SourceCartierHomogeneousProjection
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricCoordinateCharacter
@@ -1010,7 +1004,6 @@ end SourceCartierHomogeneousProjection
 section SourceCartierCharacterNonzero
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricCoordinateCharacter

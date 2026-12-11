@@ -12,7 +12,6 @@ localization classes; no Serre-duality identification is assumed here.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 

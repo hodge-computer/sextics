@@ -19,7 +19,6 @@ squares with the projective closed immersion.
 section SurfaceComplexRestrictionPart
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -111,7 +110,6 @@ end SurfaceComplexRestrictionPart
 section SurfaceJacobianChartsPart
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -239,7 +237,6 @@ end SurfaceJacobianChartsPart
 section FunctionalDifferentialTransportPart
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -759,7 +756,6 @@ end FunctionalDifferentialTransportPart
 section SurfacePrincipalCurveChartsPart
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -897,7 +893,6 @@ end
 end SurfacePrincipalCurveChartsPart
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1094,7 +1089,6 @@ end CycleQ2GeometricSurfacePrincipalCurveCharts
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

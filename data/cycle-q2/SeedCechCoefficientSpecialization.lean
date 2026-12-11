@@ -7,8 +7,6 @@ import Proposal.ImplicitPolynomialTrace
 The incidence arithmetic and the specialized Čech fractions and columns.
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/CurveCechTwoOpen.lean -/
 section
 /-! # Exact Laurent calculations for the actual six curve summands -/

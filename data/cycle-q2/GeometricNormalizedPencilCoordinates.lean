@@ -19,7 +19,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2GenericWeightedChainRule
@@ -232,7 +231,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2GenericWeightedMonicCoefficients
@@ -321,7 +319,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 namespace CycleQ2GenericWeightedSpatialCubic
 
@@ -438,7 +435,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 namespace CycleQ2GenericWeightedSpatialIndependence
 

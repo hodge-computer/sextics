@@ -3,7 +3,6 @@ import Proposal.GeometricCartierOrbit
 section SourceCartierProjectionLinear
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricCoordinateCharacter
@@ -96,7 +95,6 @@ end SourceCartierProjectionLinear
 section SourceCartierOrbitProjection
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricCoordinateCharacter

@@ -25,7 +25,6 @@ This module does not assert global surface adjunction or a Serre trace.
 
 /- Checked component: DebugSeedPointSurface -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -194,7 +193,6 @@ end
 
 /- Checked component: DebugSeedProjectiveSurface -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2GeometricIncidenceProj
@@ -298,7 +296,6 @@ end
 
 /- Checked component: DebugSurfaceConeMaps -/
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 namespace CycleQ2GeometricSurfaceAdjunction
 open MvPolynomial Module
@@ -462,7 +459,6 @@ end
 
 /- Checked component: DebugSurfaceConeNormal -/
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 namespace CycleQ2GeometricSurfaceAdjunction
 open MvPolynomial Module
@@ -720,7 +716,6 @@ end
 
 /- Checked component: DebugConeNormalKernel -/
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 namespace CycleQ2GeometricSurfaceAdjunction
 open MvPolynomial Module
@@ -789,7 +784,6 @@ end
 
 /- Checked component: DebugWeightedSurfaceCharts -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2GeometricSurfaceAdjunction

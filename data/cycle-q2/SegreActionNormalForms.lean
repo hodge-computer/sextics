@@ -7,14 +7,10 @@ import Proposal.SegreModularCubicThirdRow
 # Normal forms for the Segre action and the modular detector
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/SparseGaussianFastNormalForm.lean -/
 section
 /-! Skip empty coefficient layers before computing their monic normal forms.
 The original scalar normalizer and its semantic theorem are unchanged. -/
-
-set_option Elab.async false
 
 namespace CycleQ2SparseGaussianPolynomial
 
@@ -100,7 +96,6 @@ end
 
 /- Component: continuation_3/SegreGaussianActionChecks22.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
 def actionError22 (a b : ℕ) : Towers :=
@@ -150,7 +145,6 @@ end
 
 /- Component: continuation_3/SegreModularActionFlat.lean -/
 section
-set_option Elab.async false
 
 namespace CycleQ2SegreModularDetectorExpressions
 open CycleQ2SparseModularFunctional CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianActionData
@@ -265,7 +259,6 @@ end
 
 /- Component: continuation_3/SegreModularFastActions10.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreModularFastActions
 open CycleQ2SparseModularFastDot CycleQ2SegreModularDetectorExpressions
 
@@ -385,7 +378,6 @@ end
 
 /- Component: continuation_3/SegreModularFastActions11.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreModularFastActions
 open CycleQ2SparseModularFastDot CycleQ2SegreModularDetectorExpressions
 
@@ -505,7 +497,6 @@ end
 
 /- Component: continuation_3/SegreModularFastActions12.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreModularFastActions
 open CycleQ2SparseModularFastDot CycleQ2SegreModularDetectorExpressions
 
@@ -625,7 +616,6 @@ end
 
 /- Component: continuation_3/SegreModularFastActions20.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreModularFastActions
 open CycleQ2SparseModularFastDot CycleQ2SegreModularDetectorExpressions
 
@@ -745,7 +735,6 @@ end
 
 /- Component: continuation_3/SegreModularFastActions21.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreModularFastActions
 open CycleQ2SparseModularFastDot CycleQ2SegreModularDetectorExpressions
 
@@ -865,7 +854,6 @@ end
 
 /- Component: continuation_3/SegreModularFastActions22.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreModularFastActions
 open CycleQ2SparseModularFastDot CycleQ2SegreModularDetectorExpressions
 
@@ -992,7 +980,6 @@ in the actual polynomial quotient used by the incidence normal form.
 -/
 
 noncomputable section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedSimpArgs false
 
@@ -1199,7 +1186,6 @@ end
 section
 /-! Computable sparse coefficient functionals and their exact polynomial semantics.
 The lookup tree is merely a function: no ordering or exhaustiveness assumption is used. -/
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SparseModularFunctional
@@ -1280,7 +1266,6 @@ end
 
 /- Component: continuation_3/SegreGaussianActionBinding.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
 variable {R : Type*} [CommRing R]
@@ -1411,7 +1396,6 @@ end
 
 /- Component: continuation_3/SegreModularDetectorExpressions.lean -/
 section
-set_option Elab.async false
 
 namespace CycleQ2SegreModularDetectorExpressions
 open CycleQ2SparseModularFunctional CycleQ2SparseGaussianPolynomial
@@ -1486,7 +1470,6 @@ below have no assumption about the order of a saved monomial enumeration.
 -/
 
 noncomputable section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1695,7 +1678,6 @@ to the original polynomial and its original coefficient functional.
 -/
 
 noncomputable section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1801,7 +1783,6 @@ end
 
 /- Component: continuation_3/SegreModularDetectorCheckSoundness.lean -/
 section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SegreModularDetectorExpressions
@@ -1924,7 +1905,6 @@ end
 
 /- Component: continuation_3/SegreModularFastExpressions.lean -/
 section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 namespace CycleQ2SegreModularFastExpressions
 open CycleQ2SparseModularFastDot CycleQ2SegreModularFastActions

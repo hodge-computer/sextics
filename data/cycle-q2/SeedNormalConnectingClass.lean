@@ -5,8 +5,6 @@ import Proposal.IncidenceKodairaSpencerMap
 # The nonzero normal connecting class on the seed
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_20261112/LocalizationBoundaryClearing.lean -/
 section
 /-! Denominator clearing for two genuine localization restriction maps.

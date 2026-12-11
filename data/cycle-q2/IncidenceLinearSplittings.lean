@@ -4,8 +4,6 @@ import Mathlib.Tactic
 
 /-! # Linear splittings, rank tests and Čech lifting relations -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/LinearAnnihilatorKernel.lean -/
 section
 /-! Exactness forced by a small annihilator and dimension bounds. The proof
@@ -181,7 +179,6 @@ proved exactness; no numerical pivot or inverse is an extra premise.
 -/
 
 noncomputable section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

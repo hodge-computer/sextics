@@ -10,8 +10,6 @@ import Mathlib.RingTheory.Nullstellensatz
 
 /-! # Generic point selection and formal lifting of the Segre equations -/
 
-set_option Elab.async false
-
 /- Component: continuation_2/VeryGeneralPoint.lean -/
 section
 /-!

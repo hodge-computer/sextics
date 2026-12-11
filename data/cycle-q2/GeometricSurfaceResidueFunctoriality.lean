@@ -27,7 +27,6 @@ section
 literal ambient differential volumes in residue constructions. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -41,7 +40,6 @@ section
 quotient. The two displayed bases and the actual map determine every coefficient. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2ResidueQuotientWedge
@@ -116,7 +114,6 @@ wedge uses the literal tensor map x ↦ 1 ⊗ x and makes the resulting map
 independent of the basis used to construct it. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -131,7 +128,6 @@ The construction is fixed on actual tensor-wedge generators and independent
 of the temporary basis used to prove it is an equivalence. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2ExteriorTopTensor
@@ -186,7 +182,6 @@ section
 powers, with its formula on every actual tensor-wedge generator. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2ExteriorTopTransport
@@ -239,7 +234,6 @@ differential in the surface module, so the four-fold wedge lives in the
 ambient module restricted to the surface throughout. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2SurfaceResidueWedge
@@ -444,7 +438,6 @@ retain the actual quotient maps and the ambient linear map. A later chart
 specialization must prove those maps and the conormal/volume factors. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2ResidueWedgeNaturality
@@ -560,7 +553,6 @@ cotangent module. The tensor-lift formula binds the transported map to
 the literal conormal differentials and the original cotangent quotient. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2SurfaceResidueScalarExtension
@@ -733,7 +725,6 @@ only tensors of lifts from the original chart. All conormal factors stay
 in the retained ambient cotangent module. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2SurfaceResidueAllLifts
@@ -834,7 +825,6 @@ section
 The actual residue and cubic forms used by normal adjunction are retained. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2ResidueBaseChangeBinding
@@ -935,7 +925,6 @@ formally étale chart. The quotient map is the actual composite of universal
 cotangent maps, and is proved surjective rather than assumed. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2SurfaceEtaleResidueLifts
@@ -1018,7 +1007,6 @@ of the augmented-chart tensor factors. This binds the actual local
 residue construction to the unlocalized presentation maps. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2SurfacePatchCotangentBinding
@@ -1100,7 +1088,6 @@ remain as inputs; the wedge maps, their surjectivity and their residue
 normalizations are the previously constructed genuine maps. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2SurfaceResidueTransitionCriterion
@@ -1170,7 +1157,6 @@ coordinate map. This form of the criterion avoids changing scalar actions
 on the common ring. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2SurfaceResidueComparisonCriterion
@@ -1254,7 +1240,6 @@ The surface factor remains the scalar extension of B tensor Omega(A),
 where A is the actual surface chart and B its actual curve quotient. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2NormalAdjunctionBaseChange
@@ -1483,7 +1468,6 @@ section
 restriction. Surface forms remain in the pulled-back surface module. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2NormalAdjunctionNaturality
@@ -1698,7 +1682,6 @@ is the local uniqueness input for comparing normal vectors on overlaps.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1962,7 +1945,6 @@ the original global module and the actual target sections on the open.
 The equivalence uses the restriction adjunction and affine tilde theorem. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2AffineLocalHom
@@ -2069,7 +2051,6 @@ comparison uses the actual pushforward restrictions and Mayer--Vietoris
 kernel, with no general direct-image cohomology theorem assumed. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2ClosedSupportCohomology
@@ -2216,7 +2197,6 @@ immersion has exactly the same kernel on the original overlap sections.
 It is functorial in the original sheaf. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2351,7 +2331,6 @@ pullbacks. The surface differential module is retained under scalar
 extension to the curve and to every open of its affine chart. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2852,7 +2831,6 @@ unique gluing. Agreement of the inverse-one generators on the pairwise
 intersections is sufficient; no global generator is assumed. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -3072,7 +3050,6 @@ and all seven vanishing tests survive the closed immersion. Identification
 with the intrinsic normal sheaf is a separate proved-sheaf-isomorphism step. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -3193,7 +3170,6 @@ Its scalar action and naturality are inherited from those actual maps.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2OpenImmersionFrame

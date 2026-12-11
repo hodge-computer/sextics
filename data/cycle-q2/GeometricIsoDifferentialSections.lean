@@ -12,7 +12,6 @@ to that of its actual pullback.
 Prepared for fqlx with OpenAI ChatGPT assistance; see solution.md.
 -/
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section

@@ -6,8 +6,6 @@ import Proposal.SegreModularBasepoint
 The cubic coefficient towers for this row of the incidence calculation.
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/SegreModularCubicData0.lean -/
 section
 namespace CycleQ2SegreModularCubicData

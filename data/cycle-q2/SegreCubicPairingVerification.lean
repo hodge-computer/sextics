@@ -7,8 +7,6 @@ import Proposal.SegreCubicThirdRowVerification
 # The cubic pairing in the modular quotient
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/SegreModularCubicData.lean -/
 section
 namespace CycleQ2SegreModularCubicData
@@ -24,8 +22,6 @@ end
 /- Component: continuation_3/SegreModularCubicStandard0.lean -/
 section
 /-! Ordinary-kernel support and degree checks for one actual cubic-table row. -/
-
-set_option Elab.async false
 
 namespace CycleQ2SegreModularCubicStandard
 
@@ -58,8 +54,6 @@ end
 section
 /-! Ordinary-kernel support and degree checks for one actual cubic-table row. -/
 
-set_option Elab.async false
-
 namespace CycleQ2SegreModularCubicStandard
 
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreModularCubicData
@@ -91,8 +85,6 @@ end
 section
 /-! Ordinary-kernel support and degree checks for one actual cubic-table row. -/
 
-set_option Elab.async false
-
 namespace CycleQ2SegreModularCubicStandard
 
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreModularCubicData
@@ -122,7 +114,6 @@ end
 
 /- Component: continuation_3/SegreModularCubicChecks.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreModularCubicData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
 
@@ -271,7 +262,6 @@ end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks0.lean -/
 section
-set_option Elab.async false
 
 namespace CycleQ2SegreModularCubicPairing
 open CycleQ2SegreModularDetectorData
@@ -321,7 +311,6 @@ end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks1.lean -/
 section
-set_option Elab.async false
 
 namespace CycleQ2SegreModularCubicPairing
 open CycleQ2SegreModularDetectorData
@@ -371,7 +360,6 @@ end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks2.lean -/
 section
-set_option Elab.async false
 
 namespace CycleQ2SegreModularCubicPairing
 open CycleQ2SegreModularDetectorData
@@ -421,7 +409,6 @@ end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks3.lean -/
 section
-set_option Elab.async false
 
 namespace CycleQ2SegreModularCubicPairing
 open CycleQ2SegreModularDetectorData
@@ -471,7 +458,6 @@ end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks4.lean -/
 section
-set_option Elab.async false
 
 namespace CycleQ2SegreModularCubicPairing
 open CycleQ2SegreModularDetectorData
@@ -521,7 +507,6 @@ end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks5.lean -/
 section
-set_option Elab.async false
 
 namespace CycleQ2SegreModularCubicPairing
 open CycleQ2SegreModularDetectorData
@@ -571,7 +556,6 @@ end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks6.lean -/
 section
-set_option Elab.async false
 
 namespace CycleQ2SegreModularCubicPairing
 open CycleQ2SegreModularDetectorData
@@ -628,7 +612,6 @@ then identifies each value with the unique incidence normal representative.
 -/
 
 noncomputable section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -700,7 +683,6 @@ end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks.lean -/
 section
-set_option Elab.async false
 
 namespace CycleQ2SegreModularCubicPairing
 open CycleQ2SegreModularDetectorData

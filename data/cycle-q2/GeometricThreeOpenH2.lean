@@ -8,7 +8,6 @@ import Proposal.GeometricSheafHZero
 section SourceMayerVietorisRestriction
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -99,7 +98,6 @@ end SourceMayerVietorisRestriction
 section SourceThreeOpenCechH2
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -342,7 +340,6 @@ end SourceThreeOpenCechH2
 section SourceThreeOpenSectionH2
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

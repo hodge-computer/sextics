@@ -3,8 +3,6 @@ import Proposal.FermatJacobianHiggsForms
 
 /-! # Self-adjoint projectors and their polynomial realization on the Fermat Jacobian -/
 
-set_option Elab.async false
-
 /- Uncompiled continuation: GeometricBridgeAlgebra.lean (2026-11-12). -/
 section Q2UncompiledHiggsBridge
 

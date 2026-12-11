@@ -14,7 +14,6 @@ attribution of the geometric route and the protected certificate gap.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 

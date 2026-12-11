@@ -3,12 +3,9 @@ import Proposal.SegreBasepointCoefficients
 
 /-! # The basepoint identity for the weighted coordinate s1 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/SegreModularBasepointData.lean -/
 section
 /-! Literal finite-field projective basepoint witnesses. No rank or lift is assumed. -/
-set_option Elab.async false
 namespace CycleQ2SegreModularBasepointData
 open CycleQ2SparseModularPolynomial
 def target1 : Blocks :=
@@ -166,7 +163,6 @@ end
 /- Component: continuation_3/SegreModularBasepointData.lean -/
 section
 /-! Literal finite-field projective basepoint witnesses. No rank or lift is assumed. -/
-set_option Elab.async false
 namespace CycleQ2SegreModularBasepointData
 open CycleQ2SparseModularPolynomial
 def gWitness1 : Blocks :=
@@ -465,7 +461,6 @@ end
 
 /- Component: continuation_3/SegreModularBasepointChecks1.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreModularBasepointData
 open CycleQ2SparseModularPolynomial CycleQ2SegreModularTangentData
 def residualExpression1 : Blocks :=

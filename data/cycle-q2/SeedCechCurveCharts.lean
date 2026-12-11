@@ -5,8 +5,6 @@ import Proposal.SparseSeedQuotientTrace
 
 /-! # The sparse seed curve, its two charts and their coordinate rings -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/cylinder_bridge/SeedCechAlgebra.lean -/
 section
 /-!

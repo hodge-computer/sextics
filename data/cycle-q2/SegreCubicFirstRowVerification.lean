@@ -4,11 +4,8 @@ import Proposal.SegreModularCubicFirstRow
 # Verification of the first cubic row
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/SegreModularCubicChecks0.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreModularCubicData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
 

@@ -2,8 +2,6 @@ import Proposal.SeedCechCurveCharts
 
 /-! # Čech residues, boundary cancellation and trace on the seed curve -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/cylinder_bridge/SeedCechFractions.lean -/
 section
 noncomputable section

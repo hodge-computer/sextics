@@ -7,12 +7,8 @@ import Proposal.CurveRestrictionModularMatrix
 The modular checks prove that the chosen restriction minor is invertible.
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/CurveRestrictionModularRight.lean -/
 section
-
-set_option Elab.async false
 
 set_option backward.isDefEq.respectTransparency false
 

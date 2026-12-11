@@ -33,7 +33,6 @@ final de Rham primitive.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -369,7 +368,6 @@ sheaf isomorphism. No Serre trace or residue connecting map is asserted.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -519,7 +517,6 @@ end GlobalCubicAdjunctionCohomology
 section GlobalCubicAdjunctionIncidenceTests
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2GlobalCubicAdjunctionCohomology

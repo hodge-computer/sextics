@@ -9,8 +9,6 @@ import Mathlib.LinearAlgebra.Alternating.Uncurry.Fin
 
 /-! # From a primitive on the affine chart to the homogeneous certificate -/
 
-set_option Elab.async false
-
 /- Component: euler_lift/AffineChart.lean -/
 section
 /-!

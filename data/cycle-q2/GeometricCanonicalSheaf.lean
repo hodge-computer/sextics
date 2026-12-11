@@ -32,7 +32,6 @@ this elementary member and formalization were prepared for fqlx with ChatGPT.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2CompatibleSmoothSeed
@@ -516,7 +515,6 @@ assuming that the distinct sparse parameter has the same geometric fiber.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -742,7 +740,6 @@ the incidence member (57, 1). No further minor localization is introduced.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -987,7 +984,6 @@ differentials and the global Serre comparison are separate constructions.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option linter.unusedVariables false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -1227,7 +1223,6 @@ structure-sheaf transition section.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option linter.unusedVariables false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -1419,7 +1414,6 @@ gluing equation on the original quartic-denominator cover.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option linter.unusedVariables false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -1608,7 +1602,6 @@ affine differential, including the chosen oriented residue frames.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2010,7 +2003,6 @@ trivializations, with no assumed sheaf comparison map.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2550,7 +2542,6 @@ coordinate vanishes.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

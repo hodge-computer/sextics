@@ -10,8 +10,6 @@ import Mathlib.Tactic
 
 /-! # Cartier and Segre matrix factorizations on the incidence charts -/
 
-set_option Elab.async false
-
 /- Component: continuation_2/CartierMatrixFactorization.lean -/
 section
 /-!

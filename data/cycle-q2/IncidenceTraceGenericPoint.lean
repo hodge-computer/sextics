@@ -9,8 +9,6 @@ import Proposal.SegreGlobalFactorRanks
 # The detected tangent and trace at the generic incidence point
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/cylinder_bridge/IncidenceSexticFamily.lean -/
 section
 /-! The actual incidence presentation over independent sextic coefficients.

@@ -14,7 +14,6 @@ commutative ring; no matrix-rank oracle is used.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 namespace CycleQ2IncidenceTraceData
 
@@ -434,7 +433,6 @@ The discovery calculation is not trusted: each identity below is checked
 by the Lean kernel after ordinary polynomial normalization. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 namespace CycleQ2IncidenceDualData
 
@@ -958,7 +956,6 @@ quotient. It is an algebraic coefficient functional; no identification
 with a geometric Serre trace is asserted. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

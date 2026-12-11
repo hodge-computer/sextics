@@ -15,7 +15,6 @@ The original coefficient indices and original quotient/basis definitions are ret
 No old aggregate or independent chosen cohomology vector is imported. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2IncidenceEquations
@@ -312,7 +311,6 @@ The original parameter ring, original specialization, and original
 `seed_normalized_ideal` are retained with their actual definitions. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 section
@@ -563,7 +561,6 @@ coordinates and canonical restrictions. This extraction preserves the
 original public definitions and theorem bodies. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2UniversalSurfaceLocalizedBasis
@@ -795,7 +792,6 @@ localized-coordinate/restriction compatibility. The two polynomial
 mapping lemmas are already retained by the normalization extraction. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2UniversalSurfaceCoefficientMap
@@ -976,7 +972,6 @@ polynomial coordinates. The same maps preserve the fixed nine monomial
 coordinates on every actual coordinate localization. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricSeedNormalizedCoordinates
@@ -1155,7 +1150,6 @@ on the very same localized section. No finite basis or replacement
 cohomology vector is used to define the class. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2CharacterTopCech
@@ -1314,7 +1308,6 @@ Laurent coordinates, and commutes with both restriction and coefficient
 specialization. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2UniversalSurfaceCanonicalProjection
@@ -1466,7 +1459,6 @@ end
 /- Component: DebugLiteralNormalizedCharacter.lean -/
 section
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricSeedNormalizedCoordinates

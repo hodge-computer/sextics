@@ -11,7 +11,6 @@ map is a localization of the native hypersurface quotient.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section

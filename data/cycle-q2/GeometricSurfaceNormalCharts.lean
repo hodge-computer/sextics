@@ -6,7 +6,6 @@ import Proposal.GeometricSurfaceCurveCharts
 import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -144,7 +143,6 @@ end CycleQ2GeometricSchemeDifferentialMap
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -342,7 +340,6 @@ end CycleQ2GeometricSurfaceNormalCover
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -396,7 +393,6 @@ end CycleQ2GeometricSurfaceNormalCover
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -863,7 +859,6 @@ end CycleQ2GeometricNormalCharts
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

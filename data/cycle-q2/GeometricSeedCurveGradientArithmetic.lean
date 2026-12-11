@@ -12,8 +12,6 @@ arithmetic without importing the unrelated incidence construction.
 Validation of the extracted module is recorded in solution.md.
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_20261111/SeedCurveGradientArithmetic.lean -/
 section
 /-! Exact integral identities for the actual r=57 quadric-cubic seed curve.

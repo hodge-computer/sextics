@@ -11,8 +11,6 @@ import Proposal.SegreBasepointW
 The literal basepoint data used in the modular pairing.
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/SegreModularBasepoint.lean -/
 section
 /-!

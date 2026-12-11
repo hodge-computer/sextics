@@ -2,8 +2,6 @@ import Proposal.GeometricSurfaceCoordinates
 
 /-! Source-preserving extraction of the actual seed Jacobian certificates. -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/SeedCoordinateCover.lean -/
 section
 /-! # The three base-coordinate opens cover every relevant seed prime -/

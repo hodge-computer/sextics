@@ -6,8 +6,6 @@ import Proposal.Workspace
 The normalized rational solution supplies the correction identity and the certificate.
 -/
 
-set_option Elab.async false
-
 /- Preserved original module body. -/
 section
 /-!

@@ -36,7 +36,6 @@ comparisons must be proved before applying this result to a subvariation.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 

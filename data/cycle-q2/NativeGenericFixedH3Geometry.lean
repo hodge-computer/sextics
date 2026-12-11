@@ -16,7 +16,6 @@ independent kernel replay are recorded separately from full verification.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2NativeGenericFixedH3Dimension

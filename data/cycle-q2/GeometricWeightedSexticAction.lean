@@ -6,7 +6,6 @@ import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Functor
 /-! The diagonal action on any coefficient specialization of the invariant weighted sextic. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2LiteralOrbitAction

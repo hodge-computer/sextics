@@ -7,7 +7,6 @@ import Proposal.GeometricLiteralMovingResidueCurve
 /-! Residues of the actual divided moving poles in the marked curve's
 residue quotient. Prepared for fqlx with OpenAI ChatGPT assistance. -/
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 namespace CycleQ2CartierResidueComparison
 open CategoryTheory AlgebraicGeometry

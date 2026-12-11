@@ -5,8 +5,6 @@ import Proposal.SegreGradedCechComplex
 # Čech spaces and differentials for the Segre factor sequence
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/cylinder_bridge/ModularFactorGraded.lean -/
 section
 /-! # Graded factor lifts on the literal modular seed
@@ -19,7 +17,6 @@ the proved homogeneous closure of the actual linkage ideals.
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option Elab.async false
 
 namespace CycleQ2ModularFactorGraded
 
@@ -193,7 +190,6 @@ the proved homogeneous closure of the actual linkage ideals.
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option Elab.async false
 
 namespace CycleQ2SegreFactorGraded
 
@@ -359,7 +355,6 @@ section
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option Elab.async false
 
 namespace CycleQ2ModularFactorGraded
 
@@ -449,7 +444,6 @@ section
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option Elab.async false
 
 namespace CycleQ2ModularFactorRestrictions
 
@@ -575,7 +569,6 @@ Divisibility and regularity define the quotient globally; no unit-entry
 hypothesis at the affine origin is used. -/
 
 noncomputable section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -794,7 +787,6 @@ section
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option Elab.async false
 
 namespace CycleQ2SegreFactorRestrictions
 
@@ -917,7 +909,6 @@ section
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option Elab.async false
 
 namespace CycleQ2SegreFactorGraded
 
@@ -1006,7 +997,6 @@ section
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option Elab.async false
 
 namespace CycleQ2ModularFactorCech
 
@@ -1134,7 +1124,6 @@ constant scalar gauge. Local gauges agree on genuine overlaps and glue to
 a degree-zero polynomial in the actual seed quotient. -/
 
 noncomputable section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1296,7 +1285,6 @@ section
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option Elab.async false
 
 namespace CycleQ2SegreFactorCech
 
@@ -1524,7 +1512,6 @@ noncomputable section
 set_option synthInstance.maxSize 1024
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option Elab.async false
 
 namespace CycleQ2ModularFactorCech
 
@@ -1837,7 +1824,6 @@ section
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option Elab.async false
 
 namespace CycleQ2SegreFactorCech
 
@@ -1980,7 +1966,6 @@ cofactor image therefore gives an injection into actual kernel Čech H1.
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option Elab.async false
 
 namespace CycleQ2SegreGlobalObstruction
 
@@ -2102,7 +2087,6 @@ lifts. The corrected graded factor sections agree on all three overlaps. -/
 
 noncomputable section
 set_option synthInstance.maxSize 1024
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2324,7 +2308,6 @@ section
 lifts. The corrected graded factor sections agree on all three overlaps. -/
 
 noncomputable section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2534,7 +2517,6 @@ pieces. Global ideal membership uses the checked finite-piece restriction
 kernel and faithfulness of the actual curve base-coordinate localization. -/
 
 noncomputable section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

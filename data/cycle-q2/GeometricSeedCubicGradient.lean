@@ -3,8 +3,6 @@ import Proposal.GeometricSurfaceCoordinates
 
 /-! Source-preserving extraction of the actual seed Jacobian certificates. -/
 
-set_option Elab.async false
-
 /- Component: continuation_20261111/SeedCubicGradient.lean -/
 section
 /-! Exact characteristic-zero gradient certificates for the literal cubic

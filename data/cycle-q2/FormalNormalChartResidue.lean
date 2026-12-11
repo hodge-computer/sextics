@@ -9,8 +9,6 @@ import Mathlib.RingTheory.HahnSeries.Summable
 
 /-! # The formal normal coordinate, its derivations and the pole-three residue -/
 
-set_option Elab.async false
-
 /- Component: continuation_2/AffineFormalSpecialization.lean -/
 section
 /-!

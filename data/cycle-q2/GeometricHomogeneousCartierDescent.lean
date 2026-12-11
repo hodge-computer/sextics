@@ -5,7 +5,6 @@ import Proposal.GeometricCartierCechNonboundary
 section SourceCartierSecondNaturality
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricFourOpenCech
@@ -205,7 +204,6 @@ end SourceCartierSecondNaturality
 section SourceCartierProductRefinement
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricLocalizedCech
@@ -408,7 +406,6 @@ end SourceCartierProductRefinement
 section SourceCartierProductEndpoints
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricFourOpenCech
@@ -668,7 +665,6 @@ end SourceCartierProductEndpoints
 section SourceHomogeneousPrincipalRefinement
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricHomogeneousPrincipal
@@ -773,7 +769,6 @@ end SourceHomogeneousPrincipalRefinement
 section SourceHomogeneousBiSystem
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricHomogeneousPrincipal
@@ -914,7 +909,6 @@ end SourceHomogeneousBiSystem
 section SourceHomogeneousRowExact
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricFourOpenCech.SystemMorphism
@@ -1133,7 +1127,6 @@ end SourceHomogeneousRowExact
 section SourceHomogeneousEndpoints
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricHomogeneousPrincipal
@@ -1366,7 +1359,6 @@ end SourceHomogeneousEndpoints
 section SourceCartierHomogeneousDescent
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricCartierCech

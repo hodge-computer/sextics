@@ -23,7 +23,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2MonicWeightedAffineEquation
@@ -123,7 +122,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2MonicWeightedAffineEquation
@@ -277,7 +275,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 namespace CycleQ2MonicWeightedDenominator
 open scoped nonZeroDivisors
@@ -394,7 +391,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 namespace CycleQ2MonicWeightedPrimitiveIdentity
 
@@ -514,7 +510,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 namespace CycleQ2MonicWeightedPrimitiveSpecialization
 
@@ -728,7 +723,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 namespace CycleQ2GenericWeightedSpatialDenominator
 

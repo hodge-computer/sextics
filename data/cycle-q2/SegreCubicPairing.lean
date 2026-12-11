@@ -7,8 +7,6 @@ import Proposal.SegreThreeBlockDetectors
 The cubic monomials, right inverse and trace normalization for the pairing.
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/SegreModularCubicMonomials.lean -/
 section
 namespace CycleQ2SegreModularCubicData
@@ -87,8 +85,6 @@ section
 The identification of this small matrix with the actual incidence pairing is
 proved separately.  This arithmetic statement uses ordinary kernel reduction.
 -/
-
-set_option Elab.async false
 
 namespace CycleQ2SegreModularDetectorCertificate
 open scoped Matrix

@@ -10,7 +10,6 @@ The resulting local isomorphism has the original contraction as its map.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

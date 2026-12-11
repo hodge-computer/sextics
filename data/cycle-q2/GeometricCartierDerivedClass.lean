@@ -31,7 +31,6 @@ vanishing is used only to lift the four vertex sections in the zero-class
 criterion.
 -/
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -521,7 +520,6 @@ A boundary maps to zero, and the resulting additive comparison factors through
 the genuine second Cech cohomology group.
 -/
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -856,7 +854,6 @@ naturality of the actual Ext connecting morphisms then identifies the
 resulting derived classes.
 -/
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1013,7 +1010,6 @@ end
 section
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1118,7 +1114,6 @@ end
 section
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1320,7 +1315,6 @@ section
 Cartier cocycle to the same nonzero derived class already constructed. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2LiteralCartierComparison
@@ -1383,7 +1377,6 @@ second Čech cohomology quotient without changing its representative.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2CartierCechClass
@@ -1428,7 +1421,6 @@ end
 section
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -1603,7 +1595,6 @@ end
 section
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -1716,7 +1707,6 @@ weighted curve equations. This identifies the kernel of the actual surface
 quotient map with the existing ideal used by the conormal calculations. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2ActualCurveQuotient

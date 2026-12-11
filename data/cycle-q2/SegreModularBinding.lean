@@ -8,8 +8,6 @@ import Proposal.SegreCubicPairing
 The literal modular tangent and relations, Gaussian interpretation, and correlation of the sparse polynomials.
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/SegreModularDataBinding.lean -/
 section
 /-! Literal finite-field seed data, bound to the actual raw matrix,
@@ -17,7 +15,6 @@ cofactor quotients, cubic, and sextic used by the basepoint proof.
 The actual characteristic-zero trace-one tangent is proved separately. -/
 
 noncomputable section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedSimpArgs false
 
@@ -318,7 +315,6 @@ end
 
 /- Component: continuation_3/SparseGaussianActionSemantics.lean -/
 section
-set_option Elab.async false
 
 namespace CycleQ2SparseGaussianPolynomial
 variable {R : Type*} [CommRing R]
@@ -355,7 +351,6 @@ end
 
 /- Component: continuation_3/SparseGaussianStandardness.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SparseGaussianPolynomial
 open CycleQ2IncidenceNormalForm CycleQ2IncidenceJacobian
 
@@ -416,8 +411,6 @@ section
 This is a proved arithmetic implementation. Packed multiplication computes all
 shifts together; the coefficient bound rules out carries between base digits.
 -/
-
-set_option Elab.async false
 
 namespace CycleQ2SparseModularCorrelation
 open Polynomial CycleQ2SparseModularFunctional CycleQ2SparseModularFastDot

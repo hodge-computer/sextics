@@ -15,7 +15,6 @@ Identifying its image of one with the hyperplane dlog class is separate.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 set_option autoImplicit false
-set_option Elab.async false
 set_option synthInstance.maxHeartbeats 100000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

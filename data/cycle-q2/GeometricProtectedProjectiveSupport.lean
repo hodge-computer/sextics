@@ -3,7 +3,6 @@ import Proposal.GeometricProtectedPencilPoint
 /-! Restriction of the projective generic-fiber residue to the protected function field. -/
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option Elab.async false
 set_option synthInstance.maxHeartbeats 250000
 noncomputable section
 namespace CycleQ2ProtectedProjectiveSupport

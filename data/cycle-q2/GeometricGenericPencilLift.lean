@@ -32,7 +32,6 @@ Voisin. Prepared for fqlx with OpenAI ChatGPT assistance.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 

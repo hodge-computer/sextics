@@ -24,7 +24,6 @@ so they do not require unrelated constructions from those aggregates.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 

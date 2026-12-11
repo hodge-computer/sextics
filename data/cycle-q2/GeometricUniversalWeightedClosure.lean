@@ -17,7 +17,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -100,7 +99,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2WeightedDensityNormalization
@@ -177,7 +175,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 namespace CycleQ2GenericWeightedMonicDensity
 
@@ -341,7 +338,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 namespace CycleQ2GenericWeightedSpatialDenominator
 
@@ -426,7 +422,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 namespace CycleQ2GenericWeightedCleared
 
@@ -512,7 +507,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 namespace CycleQ2UniversalWeightedTransfer
 

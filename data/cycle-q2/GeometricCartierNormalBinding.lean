@@ -13,7 +13,6 @@ intrinsic direct-image coordinate vectors. Both maps retain their original
 adjunction and restriction components. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2IntrinsicNormalCoordinateBinding
@@ -121,7 +120,6 @@ on the curve preimage, through the pointwise coefficient action on the
 intrinsic normal direct image. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2NormalImageCoefficients
@@ -175,7 +173,6 @@ degree-zero fraction as coefficient in the normalized intrinsic frame.
 The formula uses the actual adjunction and restriction maps. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2IntrinsicOverlapCoordinates
@@ -343,7 +340,6 @@ section CheckedCartierNormalPart04
 frame using actual equation values.  The coordinate refinement is only
 used along the closed curve; it is not asserted to cover the surface. -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2ProjectiveInverseIdealReduction
@@ -847,7 +843,6 @@ section CheckedCartierNormalPart05
 /-! Exact reduction of the original projective inverse-ideal lift,
 measured on the original normalized intrinsic normal equations. -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2ProjectiveInverseIdealNormalValue
@@ -1020,7 +1015,6 @@ section CheckedCartierNormalPart06
 /-! The coefficient of the actual inverse-ideal lift is precisely the
 original homogeneous normal-overlap coordinate after pullback to the curve. -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2ProjectiveInverseIdealCoefficient
@@ -1136,7 +1130,6 @@ section CheckedCartierNormalPart07
 /-! The original inverse-ideal lift reduces to the unchanged intrinsic
 normal overlap section. Every map is the actual projective sheaf map. -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2ProjectiveInverseIdealBinding
@@ -1189,7 +1182,6 @@ sequence's extension class, without choosing a new connecting map.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1270,7 +1262,6 @@ end CheckedCartierNormalPart08
 section CheckedGeometricCartierNormalBindingV6Part1
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1329,7 +1320,6 @@ end CheckedGeometricCartierNormalBindingV6Part1
 section CheckedGeometricCartierNormalBindingV6Part2
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

@@ -3,7 +3,6 @@ import Proposal.GeometricRelativeGradientRow
 /-! Specialization of the coherent two-form class, with its specified representative,
 from the coefficient base to a marked or generic fiber.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md. -/
-set_option Elab.async false
 noncomputable section
 namespace CycleQ2RelativeRowSpecialization
 open CategoryTheory AlgebraicGeometry HodgeComputer.CechDeRham

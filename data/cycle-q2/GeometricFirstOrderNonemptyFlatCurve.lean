@@ -94,7 +94,6 @@ not in the solve proposal. No full-project build or kernel replay ran.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 

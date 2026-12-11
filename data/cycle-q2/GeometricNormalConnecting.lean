@@ -17,7 +17,6 @@ compatibility with the global geometric trace are separate constructions.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 open scoped BigOperators TensorProduct

@@ -20,7 +20,6 @@ boundary: the two constructions use opposite degree-zero differences.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -383,7 +382,6 @@ the original overlap section and its normalization.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -466,7 +464,6 @@ represents the negative of the unchanged original normal class.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -590,7 +587,6 @@ sequence's extension class, without choosing a new connecting map.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -728,7 +724,6 @@ The original module above is preserved verbatim. -/
 section CheckedGeometricCartierNormalConnectingV7Part1
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

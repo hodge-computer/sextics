@@ -27,7 +27,6 @@ the normal is its genuine internal linear dual. The global comparison to
 the existing direct-image normal sheaf uses the original module-sheaf
 pullback/pushforward adjunction. -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2SourceNormalSheaf
@@ -169,7 +168,6 @@ section
 to the internal Hom into a pushforward. It is induced by the genuine unit
 of the scheme-module adjunction, and retains the original actions. -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2NormalPushforward
@@ -309,7 +307,6 @@ section
 pushforward. The comparison uses the equality between the two actual
 inverse-image intersections and retains the original section-ring actions. -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2ModuleOverPushforward
@@ -426,7 +423,6 @@ section
 module sheaves. Its pointwise bijection is the composite of the genuine
 restriction and scheme pullback adjunctions. -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2NormalPushforwardIso
@@ -556,7 +552,6 @@ section
 quotient Proj construction, transported along their proved ideal equality. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2OriginalSurfaceIdentification
@@ -619,7 +614,6 @@ section
 coordinate opens and the canonical complex structure morphism. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2OriginalSurfaceChartBinding
@@ -715,7 +709,6 @@ pullback identification is supplied as an assumption.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -1201,7 +1194,6 @@ section
 immersion. The comparison uses the original image functor on opens and
 the original inverse section-ring isomorphism in module restriction. -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2InternalHomRestriction
@@ -1370,7 +1362,6 @@ section
 /-! Canonical internal-Hom functoriality and congruence for genuine
 module-sheaf maps. This retains the original module structures. -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2InternalHomCongr
@@ -1493,7 +1484,6 @@ The original categorical kernel comparison is supplied by the public
 intrinsic-normal construction; the remaining maps use the genuine scheme
 module pullback and internal-Hom restriction isomorphisms. -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2SourceNormalRestriction
@@ -1585,7 +1575,6 @@ restrict to the genuine normal and conormal of its actual augmented
 Jacobian affine charts. The chart morphisms are the proved Cartesian
 open restrictions of that same immersion. -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2NormalAffineRestriction
@@ -1691,7 +1680,6 @@ section
 /-! Coherence of the original pullback adjunction units under actual
 scheme composition and open restriction. -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2NormalRestrictionNaturality
@@ -2042,7 +2030,6 @@ section
 /-! Exact equation evaluation for the actual normal restriction isomorphism
 on every open of a Cartesian chart. -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2NormalSectionEvaluation
@@ -2086,7 +2073,6 @@ section
 /-! Actual section formulas for canonical normal restriction. This continues
 the frozen Hom-level adjunction square without changing its proof bodies. -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2NormalSectionRestriction
@@ -2431,7 +2417,6 @@ defining-equation values of the actual normal section.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2670,7 +2655,6 @@ normal vector, with no normalization choice or gluing premise.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2820,7 +2804,6 @@ Every equation remains the original section under the canonical ring maps.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2953,7 +2936,6 @@ section
 
 /-! Original chart ideal elements as the actual coordinate sections. -/
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -3159,7 +3141,6 @@ section
 /-! The fixed normal vectors retain their original equation values on
 every projective chart subopen. -/
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -3294,7 +3275,6 @@ of the existing normal module sheaf. The two overlaps are kept distinct.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2NormalTransitionBinding
@@ -3505,7 +3485,6 @@ section
 
 /-! The original normal vectors on actual projective chart overlaps. -/
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -4015,7 +3994,6 @@ section
 original coefficient action and values on the original kernel ideal. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2AffineNormalSections
@@ -4290,7 +4268,6 @@ section
 affine subopen, normalized on the original ideal elements. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2AffineNormalSectionNaturality
@@ -4384,7 +4361,6 @@ section
 /-! The original normal vector is a genuine frame on every literal
 augmented-Jacobian patch. Its scale is the proved unit normalMultiplier. -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2NormalVectorFrame
@@ -4514,7 +4490,6 @@ section
 /-! The fixed conormal-dual frame after any actual scalar extension.
 The only freeness used is the already proved normalConormalEquiv. -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2NormalVectorBaseChange
@@ -4641,7 +4616,6 @@ section
 /-! Genuine normal frames on every open of the actual affine normal
 curve patch, normalized by the original vector (G2,-G1). -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2NormalVectorLocalFrame
@@ -4904,7 +4878,6 @@ section
 use the actual source module restrictions and the original quartic
 transition unit, preserving the distinction between the two covers. -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2NormalVectorOnCurve
@@ -5032,7 +5005,6 @@ adjunction. This construction retains the intrinsic surface-side normal
 sheaf and uses genuine cohomology functors on its sheaf morphisms. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -5145,7 +5117,6 @@ differential-sheaf isomorphism.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2CubicSheafCoefficients
@@ -5329,7 +5300,6 @@ original oriented canonical frame.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2CubicDifferentialMap
@@ -5493,7 +5463,6 @@ section
 Cartesian open chart, has exactly the fixed projective normal vector.
 The normalization is derived from the actual normal adjunction square. -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2NormalChartFrameNormalization
@@ -5645,7 +5614,6 @@ section
 opens. Their generator is the prescribed source normal vector, on every
 curve subopen, as fixed by the canonical affine restriction comparison. -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2ProjectiveNormalFrames
@@ -5770,7 +5738,6 @@ original inverse-square normal module. Every local generator is the
 fixed (G₂,-G₁) vector, and descent uses the proved Jacobian covers and the
 actual quartic transition computation. -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2IntrinsicNormalModel

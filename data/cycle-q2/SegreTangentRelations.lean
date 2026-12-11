@@ -4,8 +4,6 @@ import Proposal.SegreIncidencePresentation
 
 /-! # Local tangent relations, graded projection and the finite free seed quotient -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/SegreTangentLocal.lean -/
 section
 /-! # Local exactness of factor variations for the actual Segre tangent map

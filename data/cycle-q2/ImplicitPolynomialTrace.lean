@@ -4,8 +4,6 @@ import Mathlib.Tactic
 
 /-! # Polynomial coordinates and the implicit trace of a tangent direction -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/cylinder_bridge/ImplicitTraceNumerator.lean -/
 section
 /-! A denominator-free polynomial numerator for the trace of an implicit

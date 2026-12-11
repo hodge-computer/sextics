@@ -27,7 +27,6 @@ the surface quotient and projective gluing are separate constructions.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -346,7 +345,6 @@ inverse algebra maps between the actual localized affine surface rings.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -747,7 +745,6 @@ by the actual tensor map on every wedge.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -874,7 +871,6 @@ of the universal differential of every polynomial.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -1010,7 +1006,6 @@ The resulting map is the scalar extension of the universal Kähler map.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -1312,7 +1307,6 @@ installation; the two coordinate actions are never identified.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -1605,7 +1599,6 @@ map over FirstOverlap, through canonical tensor cancellation.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -1930,7 +1923,6 @@ surface localization. These identities supply the residue normalization
 factor and its cancellation against a cubic section. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2SurfaceCommonCoefficients
@@ -2018,7 +2010,6 @@ maps. Cubic sections then cancel the power with the fixed coordinate
 orientation. This is a local form identity, not a global support theorem. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2SurfaceCommonResidue
@@ -2204,7 +2195,6 @@ Jacobian frame. Both choices are compared after their genuine formally
 étale maps to one algebra, retaining the original ambient presentation. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2SurfaceResidueRefinement
@@ -2325,7 +2315,6 @@ localization then presents the intersection of the two actual patch opens.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2SurfaceCommonOpen
@@ -2816,7 +2805,6 @@ patch opens, with compatible complex and section maps.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2SurfaceSameChartOverlap
@@ -3178,7 +3166,6 @@ module sheaf. Restriction and change of affine coordinates commute with
 this construction on every form, without a local-freeness assumption. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -3308,7 +3295,6 @@ semilinear exterior map of the universal differential. This identifies
 the actual normalized residue with its actual affine pullback. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2EtaleExteriorMapBinding
@@ -3417,7 +3403,6 @@ map of its actual Kähler section lift. Its image in the genuine exterior
 sheaf therefore obeys change of affine chart on every smaller open. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -3601,7 +3586,6 @@ surface residue into the very same exterior-sheaf section. This binds the
 algebraic residue to the actual chart maps on each subopen. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -3664,7 +3648,6 @@ exterior differential sheaf on the intersection of the projective
 augmented-Jacobian charts, and on every subopen of that intersection. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -3816,7 +3799,6 @@ chart exterior-section map, including any common polynomial coefficient.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2SurfaceSameChartResidueSections
@@ -3987,7 +3969,6 @@ opens cover the entire surface.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2SurfaceCubicGluing
@@ -4272,7 +4253,6 @@ section
 structure-sheaf coefficient map, without selecting a new target module. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2SurfaceCubicScalar
@@ -4401,7 +4381,6 @@ section
 all subopens of the two projective coordinate charts' overlap. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2SurfaceOverlapSections
@@ -4482,7 +4461,6 @@ retains the pullback of surface differentials, before contraction to the
 curve differential module. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -4622,7 +4600,6 @@ determinants used by adjunction. The original selected cubic and seven
 test cubics are admitted to this construction by their actual weights. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -4742,7 +4719,6 @@ polynomials. Contraction by the genuine normal vector has the fixed curve
 orientation, with smoothness discharged at the literal seed. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -4915,7 +4891,6 @@ structure-sheaf coefficient action. Section restrictions use that same
 action and are complex linear. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2CubicLinearMap
@@ -4987,7 +4962,6 @@ of the original surface quotient. Vanishing is proved in the concrete
 dehomogenized rings before descent through the linear quotient. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

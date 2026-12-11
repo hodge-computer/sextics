@@ -27,7 +27,6 @@ geometric Serre trace, and the final certificate remain separate steps.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -328,7 +327,6 @@ including points where the middle Jacobian minor vanishes.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2GeometricGlobalAdjunction
@@ -493,7 +491,6 @@ asserted by this construction.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

@@ -12,7 +12,6 @@ import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Basic
 section
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -842,7 +841,6 @@ end
 section
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 open scoped TensorProduct
@@ -964,7 +962,6 @@ and reduction to the already fixed surface-relative normal cochain.
 All local modules are Hom modules of the actual localized curve ideal.
 -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 open scoped TensorProduct
@@ -1270,7 +1267,6 @@ connecting class. Exactness of the inverse-ideal Cech complex is the only
 remaining premise in the final nonboundary statement.
 -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 open scoped TensorProduct
@@ -1518,7 +1514,6 @@ end
 section
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 open AlgebraicGeometry TopologicalSpace
@@ -1628,7 +1623,6 @@ end
 section
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -1665,7 +1659,6 @@ end
 section
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -1939,7 +1932,6 @@ end
 section
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -2035,7 +2027,6 @@ end
 section
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -2150,7 +2141,6 @@ end
 section
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -2379,7 +2369,6 @@ end
 section
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2509,7 +2498,6 @@ end
 section
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2622,7 +2610,6 @@ end
 section
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

@@ -9,8 +9,6 @@ import Mathlib.Tactic
 
 /-! # The Fermat Jacobian ring and the scalar commutant of its Higgs forms -/
 
-set_option Elab.async false
-
 /- Component: higgs/FermatHiggsData.lean -/
 section
 /-!
@@ -18,8 +16,6 @@ Exact monomial data for Chapter 3D's Fermat Higgs forms.
 These declarations check finite algebra only, not Hodge-theoretic comparison.
 Every finite check below is kernel-reduced `decide`, with no native evaluator.
 -/
-
-set_option Elab.async false
 
 namespace CycleQ2FermatHiggs
 

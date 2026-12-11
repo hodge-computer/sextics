@@ -12,7 +12,6 @@ ambient localization which kills the two original first-chart equations.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

@@ -6,7 +6,6 @@ import Proposal.GeometricLiteralProjectiveBinding
 fibre of the actual first-order incidence surface. The two curve inclusions
 agree over this identification. Prepared for fqlx with OpenAI ChatGPT assistance. -/
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section

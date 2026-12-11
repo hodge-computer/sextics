@@ -7,11 +7,8 @@ The eight block checks from (0, 0) through (2, 1) and their standard-polynomial
 consequences. The (2, 2) check uses the sparse normalization in `SegreActionNormalForms`.
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/SegreGaussianActionChecks00.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
 def actionError00 (a b : ℕ) : Towers :=
@@ -61,7 +58,6 @@ end
 
 /- Component: continuation_3/SegreGaussianActionChecks01.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
 def actionError01 (a b : ℕ) : Towers :=
@@ -111,7 +107,6 @@ end
 
 /- Component: continuation_3/SegreGaussianActionChecks02.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
 def actionError02 (a b : ℕ) : Towers :=
@@ -161,7 +156,6 @@ end
 
 /- Component: continuation_3/SegreGaussianActionChecks10.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
 def actionError10 (a b : ℕ) : Towers :=
@@ -211,7 +205,6 @@ end
 
 /- Component: continuation_3/SegreGaussianActionChecks11.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
 def actionError11 (a b : ℕ) : Towers :=
@@ -261,7 +254,6 @@ end
 
 /- Component: continuation_3/SegreGaussianActionChecks12.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
 def actionError12 (a b : ℕ) : Towers :=
@@ -311,7 +303,6 @@ end
 
 /- Component: continuation_3/SegreGaussianActionChecks20.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
 def actionError20 (a b : ℕ) : Towers :=
@@ -361,7 +352,6 @@ end
 
 /- Component: continuation_3/SegreGaussianActionChecks21.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
 def actionError21 (a b : ℕ) : Towers :=
@@ -413,8 +403,6 @@ end
 section
 /-! The saved81 action representatives have the actual standard monomial
 support. Coefficient values are irrelevant to this finite support check. -/
-
-set_option Elab.async false
 
 namespace CycleQ2SegreGaussianActionData
 

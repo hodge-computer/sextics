@@ -2,12 +2,8 @@ import Proposal.CurveRestrictionModularMatrix
 
 /-! # Normal forms for the left restriction columns -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/CurveRestrictionModularLeft.lean -/
 section
-
-set_option Elab.async false
 
 set_option backward.isDefEq.respectTransparency false
 
@@ -559,8 +555,6 @@ end
 
 /- Component: continuation_3/CurveRestrictionModularLeft.lean -/
 section
-
-set_option Elab.async false
 
 set_option backward.isDefEq.respectTransparency false
 

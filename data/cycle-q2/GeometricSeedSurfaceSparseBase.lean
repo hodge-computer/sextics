@@ -7,8 +7,6 @@ import Mathlib.Tactic.FinCases
 
 /-! Source-preserving extraction of the actual seed Jacobian certificates. -/
 
-set_option Elab.async false
-
 /- Component: continuation_20261112/SeedSurfaceBranchSparseBase.lean -/
 section
 /-! A kernel-checkable sparse polynomial identity checker over Gaussian integers.
@@ -18,8 +16,6 @@ recursion. The checker is sound for arbitrary term lists; sortedness only
 improves its ability to combine equal monomials and is never a proof premise.
 No external arithmetic result or evaluator axiom is used.
 -/
-
-set_option Elab.async false
 
 namespace CycleQ2SeedSurfaceSparsePolynomial
 
@@ -154,7 +150,6 @@ All coefficient pairs come unchanged from the stored characteristic-zero
 certificate. Small generators are the first argument of sparse multiplication.
 -/
 
-set_option Elab.async false
 namespace CycleQ2SeedSurfaceBranchSparse
 open CycleQ2SeedSurfaceSparsePolynomial
 open scoped BigOperators

@@ -3,7 +3,6 @@ import Proposal.GeometricLiteralThreefoldLiftTransition
 
 /-! A fixed chart lift and the cotangent functional of its dual point. -/
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -39,7 +38,6 @@ def jetDerivation {A : Type*} [CommRing A] [Algebra ℂ A] [Algebra A S]
 end CycleQ2LiteralThreefoldLiftDifference
 end
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

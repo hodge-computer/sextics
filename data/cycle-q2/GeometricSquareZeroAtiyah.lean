@@ -13,7 +13,6 @@ with its genuine module action; it is supplied by the localized first-
 order deformation.  No ambient derivation is asserted to descend. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -142,7 +141,6 @@ The sign is product minus direct transition.  This is an algebraic
 identity, not an identification with a Hodge-theoretic derivative. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -314,7 +312,6 @@ f1*g1 + f2*g2 = epsilon(a), where a=A-kL, so the resulting obstruction
 is the negative of the named Cartier cochain with B=kL-A. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -474,7 +471,6 @@ in the surface ring.  The weight-two/weight-four formula is the one
 needed for the dehomogenized equations and cofactors. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -617,7 +613,6 @@ differentials on a common intersection, with the fixed coefficient
 map of the actual square-zero kernel. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 

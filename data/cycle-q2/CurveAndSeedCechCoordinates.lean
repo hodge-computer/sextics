@@ -5,8 +5,6 @@ import Proposal.SegreActionNormalForms
 # Laurent coordinates and Čech residues on the curve and seed surface
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/CurveCechLocalization.lean -/
 section
 /-!

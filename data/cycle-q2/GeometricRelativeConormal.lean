@@ -19,7 +19,6 @@ actual quotient surface.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 open scoped TensorProduct

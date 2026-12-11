@@ -7,7 +7,6 @@ import Proposal.GeometricCartierOrbit
 section SourceProjectiveThreeCover
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -183,7 +182,6 @@ end SourceProjectiveThreeCover
 section SourceProjectiveCoordinateH2
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -409,7 +407,6 @@ end SourceProjectiveCoordinateH2
 section SourceLiteralProjectiveH2
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2ProjectiveCoordinateH2
@@ -454,7 +451,6 @@ end SourceLiteralProjectiveH2
 section SourceLiteralProjectiveOrbitH2
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2ProjectiveCoordinateH2

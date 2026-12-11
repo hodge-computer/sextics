@@ -12,7 +12,6 @@ coefficient morphism, and its actual exterior differential sheaf.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

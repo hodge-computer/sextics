@@ -5,8 +5,6 @@ import Proposal.SegreGenericLifting
 
 /-! # Specializing the protected affine residue along a generic pencil -/
 
-set_option Elab.async false
-
 /- Preserved original module body. -/
 section
 /-!
@@ -367,7 +365,6 @@ not assert that such a generic primitive exists.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GenericSpecialization

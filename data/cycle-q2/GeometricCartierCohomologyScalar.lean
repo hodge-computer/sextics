@@ -13,7 +13,6 @@ its existing intrinsic cohomology action. Naturality gives a complex-linear
 comparison with the same underlying additive map.
 -/
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -186,7 +185,6 @@ Both scalar actions are induced by multiplication on its structure-module
 sheaf, and the underlying comparison is the previously proved additive map.
 -/
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

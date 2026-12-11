@@ -25,7 +25,6 @@ needed for `Submission.missing_geometric_existence` remain separate.
 section SectionRealization
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -116,7 +115,6 @@ end SectionRealization
 section MixedProjectiveSections
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -680,7 +678,6 @@ for the original Cartier derived class, including their map conventions.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
@@ -855,7 +852,6 @@ end CanonicalCoordinate
 section FiniteMayerVietoris
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
@@ -1276,7 +1272,6 @@ end FiniteMayerVietoris
 section CoordinateMayerVietoris
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
@@ -1521,7 +1516,6 @@ end CoordinateMayerVietoris
 section LiteralDescent
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1675,7 +1669,6 @@ end LiteralDescent
 section LiteralGlobalEndpoint
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section

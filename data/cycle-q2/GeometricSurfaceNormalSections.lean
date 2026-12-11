@@ -22,7 +22,6 @@ does not assume an identification with the separate twisted normal line.
 section NormalSectionsAffineLocalHomExtPart
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -185,7 +184,6 @@ end NormalSectionsAffineLocalHomExtPart
 section NormalSectionsLocalHomOpenSubopenPart
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -272,7 +270,6 @@ end NormalSectionsLocalHomOpenSubopenPart
 section NormalSectionsNormalAffineSubopenExtPart
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -429,7 +426,6 @@ end NormalSectionsNormalAffineSubopenExtPart
 section NormalSectionsNormalChartEvaluationBridgePart
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -590,7 +586,6 @@ end NormalSectionsNormalChartEvaluationBridgePart
 section NormalSectionsNormalVectorSubopenPart
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -717,7 +712,6 @@ end CycleQ2GeometricCoordinateNormalSections
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -921,7 +915,6 @@ end NormalSectionsNormalVectorSubopenPart
 section NormalSectionsNormalCoordinateGluingPreludePart
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1018,7 +1011,6 @@ end NormalSectionsNormalCoordinateGluingPreludePart
 section NormalSectionsNormalMinorRestrictionPart
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1125,7 +1117,6 @@ end NormalSectionsNormalMinorRestrictionPart
 section NormalSectionsNormalTypedRestrictionPart
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1246,7 +1237,6 @@ end NormalSectionsNormalTypedRestrictionPart
 section NormalSectionsNormalCoordinateExtPart
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1378,7 +1368,6 @@ end NormalSectionsNormalCoordinateExtPart
 section NormalSectionsNormalMinorCompatibilitySimplePart
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1502,7 +1491,6 @@ end NormalSectionsNormalMinorCompatibilitySimplePart
 section NormalSectionsNormalCoordinateFinalGluingPart
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1695,7 +1683,6 @@ end NormalSectionsNormalCoordinateFinalGluingPart
 section NormalSectionsNormalImageScalarPart
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1904,7 +1891,6 @@ end NormalSectionsNormalImageScalarPart
 section NormalSectionsNormalCoordinateTransitionPart
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2167,7 +2153,6 @@ end NormalSectionsNormalCoordinateTransitionPart
 section OriginalIntrinsicNormalChartFrame
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2307,7 +2292,6 @@ end OriginalIntrinsicNormalChartFrame
 section OriginalIntrinsicNormalCurveScalars
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2459,7 +2443,6 @@ end OriginalIntrinsicNormalCurveScalars
 section CheckedNormalSheafFramesV5Part1
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2538,7 +2521,6 @@ end CheckedNormalSheafFramesV5Part1
 section CheckedNormalSheafFramesV5Part2
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2774,7 +2756,6 @@ end CheckedNormalSheafFramesV5Part2
 section CheckedNormalSheafFramesV5Part3
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2884,7 +2865,6 @@ end CheckedNormalSheafFramesV5Part3
 section CheckedNormalSheafFramesV5Part4
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2979,7 +2959,6 @@ end CheckedNormalSheafFramesV5Part4
 section CheckedNormalSheafFramesV5Part5
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -3089,7 +3068,6 @@ end CycleQ2GeometricIntrinsicNormal
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

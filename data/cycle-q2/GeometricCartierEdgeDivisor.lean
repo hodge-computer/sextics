@@ -6,7 +6,6 @@ import Mathlib.AlgebraicGeometry.Morphisms.Flat
 /-! The actual moving generator cuts out the marked divisor after restriction to
 any affine overlap in a projective pivot. Prepared for fqlx with OpenAI ChatGPT assistance. -/
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section

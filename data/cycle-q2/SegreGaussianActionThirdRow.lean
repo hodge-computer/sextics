@@ -6,11 +6,8 @@ import Proposal.SegreGaussianActionSecondRow
 The three action blocks in this row, with their sparse towers.
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/SegreGaussianActionData.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
 def action20_0_0 : Towers :=
@@ -36,7 +33,6 @@ end
 
 /- Component: continuation_3/SegreGaussianActionData.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
 def action20_2_0 : Towers :=
@@ -67,7 +63,6 @@ end
 
 /- Component: continuation_3/SegreGaussianActionData.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
 def action21_0_0 : Towers :=
@@ -93,7 +88,6 @@ end
 
 /- Component: continuation_3/SegreGaussianActionData.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
 def action21_2_0 : Towers :=
@@ -124,7 +118,6 @@ end
 
 /- Component: continuation_3/SegreGaussianActionData.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
 def action22_0_0 : Towers :=
@@ -156,7 +149,6 @@ end
 
 /- Component: continuation_3/SegreGaussianActionData.lean -/
 section
-set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
 def action22_2_2 : Towers :=

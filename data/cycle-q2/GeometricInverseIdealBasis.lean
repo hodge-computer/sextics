@@ -22,7 +22,6 @@ surface inverse ideal; no freeness of that inverse ideal is assumed here.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2GeometricCubicIdealBasis
@@ -148,7 +147,6 @@ This is the coefficient functional, not the ordinary algebra trace.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2GeometricCubicInverseIdeal
@@ -420,7 +418,6 @@ surface-linear inverse ideal. The final theorem specializes ungraded
 coordinate Cech exactness; it does not assert projective sheaf vanishing.
 -/
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1035,7 +1032,6 @@ map and evaluation compatibility. No freeness of the ideal or inverse
 ideal is assumed; finite presentation is used for the Hom comparison.
 -/
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2GeometricLocalizedInverseIdeal

@@ -16,7 +16,6 @@ open subschemes, for the same parameters r and theta.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
@@ -86,7 +85,6 @@ actual pullback squares with the local quotient maps used by adjunction.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
@@ -394,7 +392,6 @@ end CycleQ2GeometricSurfaceCurveCharts
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

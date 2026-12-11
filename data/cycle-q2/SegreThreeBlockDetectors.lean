@@ -2,8 +2,6 @@ import Proposal.SegreTwoBlockDetectors
 
 /-! # Modular pairing detectors supported on all three first-row entries -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/SegreModularDetectorData.lean -/
 section
 namespace CycleQ2SegreModularDetectorData

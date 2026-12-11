@@ -20,8 +20,6 @@ prove nonvanishing of the literal Cartier class. The final geometric
 existence theorem remains a separate obligation.
 -/
 
-set_option Elab.async false
-
 noncomputable section
 open scoped BigOperators TensorProduct
 

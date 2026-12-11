@@ -41,7 +41,6 @@ the other terms of the short exact sequence is assumed.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2GeometricAffineCohomology
@@ -477,7 +476,6 @@ It does not assume affine acyclicity or a comparison of derived groups.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2GeometricSheafCohomologyRestriction
@@ -853,7 +851,6 @@ moving-cycle Abel-Jacobi map is asserted.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2GeometricProjectiveHOne

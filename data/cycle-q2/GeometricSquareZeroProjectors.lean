@@ -15,7 +15,6 @@ quotienting by the fixed second equation.  Its square-zero ideal is
 canonically the original hypersurface ring when f is regular. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricSurfaceFirstOrder
@@ -247,7 +246,6 @@ actual image as a projective module, and every endomorphism of that image
 is multiplication by a unique scalar. No local freeness premise is used. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricRankOneImage
@@ -433,7 +431,6 @@ applied to the genuine matrix reduction map, not an abstract deformation
 space. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricRankOneImage
@@ -532,7 +529,6 @@ first-order surface extension supplies it without a flatness hypothesis.
 The sign convention is product minus direct transition throughout. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricProjectorDefect
@@ -719,7 +715,6 @@ end SourceProjectorDefect
 section SourceMatrixProjectorDefect
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricProjectorDefect.Coefficients
@@ -797,7 +792,6 @@ end SourceMatrixProjectorDefect
 section SourceProjectorChoiceIndependence
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricProjectorDefect.Coefficients
@@ -873,7 +867,6 @@ end SourceProjectorChoiceIndependence
 section SourceProjectorPrism
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricProjectorDefect

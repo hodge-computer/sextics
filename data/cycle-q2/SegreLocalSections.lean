@@ -4,8 +4,6 @@ import Proposal.SegreCartierEquations
 
 /-! # Local principality, regularity and transition maps for Segre sections -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/cylinder_bridge/GenericLinearSection.lean -/
 section
 /-! A linear form in three independent section parameters is regular as

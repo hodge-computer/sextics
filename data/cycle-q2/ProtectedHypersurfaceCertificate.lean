@@ -16,8 +16,6 @@ import Mathlib.Tactic
 
 /-! # Certificates and support equations for the protected hypersurface -/
 
-set_option Elab.async false
-
 /- Component: geometry/ExactTargetNonsingular.lean -/
 section
 /-!

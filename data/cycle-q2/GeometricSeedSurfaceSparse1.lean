@@ -2,15 +2,12 @@ import Proposal.GeometricSeedSurfaceSparseBase
 
 /-! Source-preserving extraction of the actual seed Jacobian certificates. -/
 
-set_option Elab.async false
-
 /- Component: continuation_20261112/SeedSurfaceBranchSparse1.lean -/
 section
 /-! Exact coordinate1 certificate, checked by ordinary kernel reduction.
 The Gaussian multipliers and denominator are unchanged from the stored
 degree17 characteristic-zero certificate; no modular inference is used. -/
 
-set_option Elab.async false
 namespace CycleQ2SeedSurfaceBranchSparse
 open CycleQ2SeedSurfaceSparsePolynomial
 open scoped BigOperators

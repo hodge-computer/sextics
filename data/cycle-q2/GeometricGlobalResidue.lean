@@ -12,7 +12,6 @@ and does not depend on the chosen Bezout coefficients.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2GeometricGlobalResidue

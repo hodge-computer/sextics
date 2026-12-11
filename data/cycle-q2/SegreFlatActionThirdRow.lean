@@ -6,11 +6,8 @@ import Proposal.SegreFlatActionSecondRow
 The sparse coefficients and the equalities with the corresponding Gaussian towers.
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/SegreModularActionFlat20.lean -/
 section
-set_option Elab.async false
 
 namespace CycleQ2SegreModularDetectorExpressions
 open CycleQ2SparseModularFunctional CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianActionData
@@ -50,7 +47,6 @@ end
 
 /- Component: continuation_3/SegreModularActionFlat20.lean -/
 section
-set_option Elab.async false
 
 namespace CycleQ2SegreModularDetectorExpressions
 open CycleQ2SparseModularFunctional CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianActionData
@@ -76,7 +72,6 @@ end
 
 /- Component: continuation_3/SegreModularActionFlat21.lean -/
 section
-set_option Elab.async false
 
 namespace CycleQ2SegreModularDetectorExpressions
 open CycleQ2SparseModularFunctional CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianActionData
@@ -116,7 +111,6 @@ end
 
 /- Component: continuation_3/SegreModularActionFlat21.lean -/
 section
-set_option Elab.async false
 
 namespace CycleQ2SegreModularDetectorExpressions
 open CycleQ2SparseModularFunctional CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianActionData
@@ -142,7 +136,6 @@ end
 
 /- Component: continuation_3/SegreModularActionFlat22.lean -/
 section
-set_option Elab.async false
 
 namespace CycleQ2SegreModularDetectorExpressions
 open CycleQ2SparseModularFunctional CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianActionData

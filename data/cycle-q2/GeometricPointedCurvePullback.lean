@@ -5,7 +5,6 @@ import Proposal.GeometricFirstOrderChartReduction
 /-! Pull the incidence curve back to a pointed open in the time curve and
 identify its first-order fiber. Prepared for fqlx with OpenAI ChatGPT assistance. -/
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section

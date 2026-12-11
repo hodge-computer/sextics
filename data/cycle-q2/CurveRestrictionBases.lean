@@ -2,8 +2,6 @@ import Proposal.SegreTangentRelations
 
 /-! # Restriction to the seed curves in graded quotient bases -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/CurveRestrictionNormalForm.lean -/
 section
 /-! Integral normal forms for both actual curve restrictions.  The right curve

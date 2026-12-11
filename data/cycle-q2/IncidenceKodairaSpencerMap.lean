@@ -4,8 +4,6 @@ import Proposal.IncidenceTraceGenericPoint
 # Conormal equations and the relative Kodaira–Spencer map
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_20261111/ConormalJacobian.lean -/
 section
 /-! Genuine ideal-conormal bases from unit Jacobian data. -/

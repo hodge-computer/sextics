@@ -10,7 +10,6 @@ from the two actual curve equations without using cone or incidence data.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

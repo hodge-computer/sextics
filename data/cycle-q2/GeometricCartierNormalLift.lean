@@ -31,7 +31,6 @@ actual inverse-ideal primitives for every coordinate Cech one-cocycle.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 open scoped BigOperators TensorProduct

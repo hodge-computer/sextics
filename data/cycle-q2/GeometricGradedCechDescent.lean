@@ -36,7 +36,6 @@ Those are separate comparisons, not premises of the results proved here.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
@@ -255,7 +254,6 @@ theorem degreeZeroEnd_naturality (hf : f ∈ 𝒜 d) (hg : g ∈ 𝒜 e)
 end CycleQ2GradedLocalizationProjection
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2MixedScalarLocalization
@@ -343,7 +341,6 @@ end CycleQ2MixedScalarLocalization
 #print axioms CycleQ2MixedScalarLocalization.scalarEquiv_natural
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GradedCechProjection
@@ -583,7 +580,6 @@ end CycleQ2GradedCechProjection
 #print axioms CycleQ2GradedCechProjection.literalCartier_projection_fixed
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
@@ -1165,7 +1161,6 @@ on the original normal class remains a separate obligation.
 section RegularPrincipalHomSequence
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2RegularPrincipalHomSequence
@@ -1264,7 +1259,6 @@ end RegularPrincipalHomSequence
 section RegularPrincipalAlgebraSequence
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2RegularPrincipalHomSequence
@@ -1355,7 +1349,6 @@ Hom sheaves and identifying its derived connecting map are further steps.
 section DegreeZeroIdealCore
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
@@ -1553,7 +1546,6 @@ end DegreeZeroIdealCore
 section ActualProjectiveIdealCharts
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
@@ -1915,7 +1907,6 @@ end ActualProjectiveCartierIdeal
 section ActualProjectiveCartierSquares
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
@@ -2009,7 +2000,6 @@ end ActualProjectiveCartierSquares
 section IntrinsicAffineCartierExactness
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2097,7 +2087,6 @@ end IntrinsicAffineCartierExactness
 section IntrinsicCartierOpenTransport
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
@@ -2242,7 +2231,6 @@ end IntrinsicCartierOpenTransport
 section IntrinsicCartierPrincipalBasis
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
@@ -2466,7 +2454,6 @@ end IntrinsicCartierPrincipalBasis
 section ActualSheafLocalExactness
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2642,7 +2629,6 @@ end ActualSheafLocalExactness
 section LiteralCartierShortExactness
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2758,7 +2744,6 @@ projection or trace-matched class is used in this construction.
 section ProjectiveInverseIdealCore
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
@@ -2919,7 +2904,6 @@ end ProjectiveInverseIdealCore
 section ProjectiveInverseIdealSections
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
@@ -3247,7 +3231,6 @@ end ProjectiveInverseIdealSections
 section ProjectiveInverseIdealBoundary
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
@@ -3404,7 +3387,6 @@ end ProjectiveInverseIdealBoundary
 section ProjectiveInverseIdealCochain
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section

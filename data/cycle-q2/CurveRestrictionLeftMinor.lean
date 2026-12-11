@@ -2,12 +2,8 @@ import Proposal.CurveRestrictionLeftColumns
 
 /-! # The coefficient matrix and inverse checks for the left restriction minor -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/CurveRestrictionModularLeft.lean -/
 section
-
-set_option Elab.async false
 
 set_option backward.isDefEq.respectTransparency false
 

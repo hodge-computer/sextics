@@ -2,8 +2,6 @@ import Proposal.AffineChartResiduePrimitive
 
 /-! # Relative transfer, pole reduction and the affine de Rham complex -/
 
-set_option Elab.async false
-
 /- Component: continuation_2/AffineWeightedTransfer.lean -/
 section
 /-!

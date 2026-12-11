@@ -7,8 +7,6 @@ import Mathlib.RingTheory.UniqueFactorizationDomain.Multiplicity
 
 /-! # From a regular homogeneous residue primitive to a protected certificate -/
 
-set_option Elab.async false
-
 /- Component: euler_lift/EulerKoszulLift.lean -/
 section
 /-!

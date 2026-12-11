@@ -5,8 +5,6 @@ import Proposal.IncidenceLinearSplittings
 # The graded Segre Čech complex on three opens
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/cylinder_bridge/SegreCechConnecting.lean -/
 section
 /-! # The actual Čech connecting obstruction for the Segre cofactor map
@@ -938,7 +936,6 @@ then determine the complete ordered-pair cocycle.
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option Elab.async false
 
 namespace CycleQ2SegreCechConnecting
 
@@ -1014,7 +1011,6 @@ linear family of local preimages.
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option Elab.async false
 set_option synthInstance.maxHeartbeats 100000
 
 namespace CycleQ2SegreCechConnecting
@@ -1111,7 +1107,6 @@ linear family of local preimages.
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option Elab.async false
 set_option synthInstance.maxHeartbeats 100000
 
 namespace CycleQ2SegreCechConnecting

@@ -11,7 +11,6 @@ first-order deformation by F - εA with h fixed.  Regularity is proved
 from the original monic leading equations, rather than assumed. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricUniversalSurfaceFirstOrder
@@ -265,7 +264,6 @@ quotients.  No endomorphism base-change or desired obstruction class is
 assumed. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricSurfaceFirstOrder
@@ -709,7 +707,6 @@ sextic, and matrix coefficients are all evaluated by the original
 specialization map, and normalization obeys the actual quotient rule. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricUniversalCoefficientTangent
@@ -886,7 +883,6 @@ ideal. The original leading coefficients are exactly one, so the actual
 normalized first-order regularity applies to theta=1 with no rescaling. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricSeedNormalizedCoordinates
@@ -990,7 +986,6 @@ kernel.  The comparison uses the actual algebra maps and is characterized
 on original surface functions. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricSurfaceFirstOrder
@@ -1202,7 +1197,6 @@ actual hypersurface specialization discharges kernel exactness and
 faithfulness using the regularity of the defining equation. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricKernelLocalization
@@ -1318,7 +1312,6 @@ scalar coefficients are obtained from the proved endomorphism equivalence,
 and the explicit finite formula commutes with coefficient ring maps. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricRankOneImage
@@ -1515,7 +1508,6 @@ idempotent correction stays in a specified subring, so a later degree-zero
 lift does not lose its grading through an arbitrary idempotent choice. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricRankOneImage
@@ -1606,7 +1598,6 @@ original polynomial quotient and the actual coordinate denominator,
 and its coefficient interface retains the same epsilon normalization. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 
 namespace CycleQ2GeometricUniversalSurfaceFirstOrder

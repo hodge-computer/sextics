@@ -17,7 +17,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 

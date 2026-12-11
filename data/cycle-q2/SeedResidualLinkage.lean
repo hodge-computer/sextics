@@ -7,8 +7,6 @@ import Proposal.SegreLocalSections
 The linkage element restricts to a unit on the seed fiber and acts injectively.
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/SeedLinkageRegular.lean -/
 section
 /-!

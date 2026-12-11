@@ -20,7 +20,6 @@ substitution, or identification of the parameters `θ = 0` and `θ = 1` is used.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 

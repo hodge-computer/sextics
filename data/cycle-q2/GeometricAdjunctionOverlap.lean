@@ -25,7 +25,6 @@ canonical-sheaf and Serre-trace comparisons remain separate obligations.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 

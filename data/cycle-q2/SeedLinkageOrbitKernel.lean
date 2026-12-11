@@ -4,15 +4,11 @@ import Proposal.SeedLinkageGluing
 # Modular linkage ranks and the orbit restriction kernel
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/SeedLinkageModularData.lean -/
 section
 /-! Literal coefficients for the selected actual linkage-generator sections.
 No rank assertion is trusted here; the separate check modules prove every
 normal form and an explicit square inverse product in the ordinary kernel. -/
-
-set_option Elab.async false
 
 namespace CycleQ2SeedLinkageModularData
 
@@ -680,8 +676,6 @@ end
 /- Component: continuation_3/SeedLinkageModularSeed.lean -/
 section
 
-set_option Elab.async false
-
 set_option backward.isDefEq.respectTransparency false
 
 set_option linter.unusedSimpArgs false
@@ -729,8 +723,6 @@ end
 
 /- Component: continuation_3/SeedLinkageModularLeft.lean -/
 section
-
-set_option Elab.async false
 
 set_option backward.isDefEq.respectTransparency false
 
@@ -1907,8 +1899,6 @@ end
 /- Component: continuation_3/SeedLinkageModularRight.lean -/
 section
 
-set_option Elab.async false
-
 set_option backward.isDefEq.respectTransparency false
 
 set_option linter.unusedSimpArgs false
@@ -2428,7 +2418,6 @@ membership in the actual three-component linkage ideal on every coordinate
 chart.  The orbit transfer uses the literal diagonal action. -/
 
 noncomputable section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedLinkageOrbitKernel
@@ -2554,7 +2543,6 @@ section
 dimensions.  Checked generator minors give the lower bounds; actual curve
 restriction kernels give the matching upper bounds. -/
 
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedLinkageIdealRanks

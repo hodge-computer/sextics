@@ -5,7 +5,6 @@ import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 
 /-! Evaluation of kernels and products of scheme modules, and restriction of their sections. -/
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

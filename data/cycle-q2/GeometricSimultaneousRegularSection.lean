@@ -16,7 +16,6 @@ of the chart rings are trivial.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 

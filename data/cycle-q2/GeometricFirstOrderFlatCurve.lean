@@ -23,7 +23,6 @@ and the geometric strategy credited in solution.md.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 

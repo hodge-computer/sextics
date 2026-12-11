@@ -5,8 +5,6 @@ import Mathlib.Tactic
 
 /-! # Construction and evaluation of the sparse seed quotient trace -/
 
-set_option Elab.async false
-
 /- Component: seed_trace/SparseSeedTraceData.lean -/
 section
 /-!

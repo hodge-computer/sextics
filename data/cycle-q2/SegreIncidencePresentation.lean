@@ -3,8 +3,6 @@ import Proposal.SegreCartierEquations
 
 /-! # The incidence equations, their Jacobian and coefficient relations -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/IncidenceEquations.lean -/
 section
 /-! # The actual coefficient equations of the Segre incidence

@@ -3,7 +3,6 @@ import Proposal.GeometricSurfaceDifferentialCharts
 section SurfaceOverlapPart
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -447,7 +446,6 @@ end SurfaceOverlapPart
 section SurfaceWeightedChangePart
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -706,7 +704,6 @@ end SurfaceWeightedChangePart
 section SurfaceDeterminantNaturalityPart
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -866,7 +863,6 @@ end SurfaceDeterminantNaturalityPart
 section PrincipalChartSectionsPart
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -963,7 +959,6 @@ end PrincipalChartSectionsPart
 
 section SurfaceResidueTransitionTailPart
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
@@ -1112,7 +1107,6 @@ end SurfaceResidueTransitionTailPart
 
 section SurfaceJacobianDeterminantTailPart
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
@@ -1266,7 +1260,6 @@ end SurfaceJacobianDeterminantTailPart
 
 section SurfaceChartSectionBindingTailPart
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
@@ -1392,7 +1385,6 @@ end SurfaceChartSectionBindingTailPart
 
 section PrincipalChartSectionSpecializationsPart
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section

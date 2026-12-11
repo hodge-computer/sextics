@@ -17,7 +17,6 @@ with OpenAI ChatGPT assistance, following Ben Diamond's geometric route.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 

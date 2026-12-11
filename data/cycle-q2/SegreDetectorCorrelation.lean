@@ -4,11 +4,8 @@ import Proposal.SegreCubicPairingVerification
 # Correlation identities for the seven Segre detector functionals
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/SegreModularCorrelationExpressions.lean -/
 section
-set_option Elab.async false
 
 namespace CycleQ2SegreModularCorrelationExpressions
 open CycleQ2SparseModularFunctional CycleQ2SparseModularFastDot
@@ -125,7 +122,6 @@ end
 /- Component: continuation_3/SegreModularDetectorDifferential.lean -/
 section
 noncomputable section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SegreModularDetectorExpressions
@@ -150,7 +146,6 @@ end
 end
 
 section
-set_option Elab.async false
 
 namespace CycleQ2SegreModularCorrelationChecks
 
@@ -439,7 +434,6 @@ end
 /- Component: continuation_3/SegreModularDetectorEntryBinding.lean -/
 section
 noncomputable section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -508,7 +502,6 @@ end
 
 /- Component: continuation_3/SegreModularCorrelationChecks.lean -/
 section
-set_option Elab.async false
 
 namespace CycleQ2SegreModularCorrelationChecks
 open CycleQ2SparseModularFunctional CycleQ2SegreModularDetectorData
@@ -609,7 +602,6 @@ inverse. All finite arithmetic is replayable by Lean's ordinary kernel.
 -/
 
 noncomputable section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

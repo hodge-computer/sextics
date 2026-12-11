@@ -13,7 +13,6 @@ objects are the existing objects of `GeometricDegreeOneCech`.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 

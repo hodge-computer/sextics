@@ -8,8 +8,6 @@ import Proposal.CurveRestrictionRightInverse
 The equations, Jacobian and their relations respect coefficient specialization.
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/IncidenceJacobianNaturality.lean -/
 section
 /-! The literal first-order incidence system commutes with coefficient maps.

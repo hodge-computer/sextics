@@ -5,7 +5,6 @@ import Mathlib.RingTheory.Kaehler.Basic
 /-! Contraction of an ambient two-form by a derivation along a ring map. -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

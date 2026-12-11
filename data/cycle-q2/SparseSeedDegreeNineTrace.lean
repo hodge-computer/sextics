@@ -2,8 +2,6 @@ import Proposal.SparseSeedQuotientTrace
 
 /-! # The degree-nine seed quotient and uniqueness of its normalized trace -/
 
-set_option Elab.async false
-
 /- Component: seed_trace/SparseSeedDegreeNineReduction.lean -/
 section
 /-!

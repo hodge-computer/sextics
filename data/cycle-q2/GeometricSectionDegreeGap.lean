@@ -13,7 +13,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance, 15 November 2026.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 

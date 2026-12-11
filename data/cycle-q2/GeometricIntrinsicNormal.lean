@@ -23,7 +23,6 @@ for an intrinsic normal sheaf; no normal-frame identification is assumed.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -131,7 +130,6 @@ end CycleQ2GeometricIntrinsicNormal
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -205,7 +203,6 @@ end CycleQ2GeometricIntrinsicNormal
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -376,7 +373,6 @@ end CycleQ2GeometricIntrinsicNormal
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -491,7 +487,6 @@ end CycleQ2GeometricIntrinsicNormal
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -660,7 +655,6 @@ end CycleQ2GeometricIntrinsicNormal
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
@@ -746,7 +740,6 @@ end CycleQ2GeometricIntrinsicNormal
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -887,7 +880,6 @@ end CycleQ2GeometricIntrinsicNormal
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -986,7 +978,6 @@ end CycleQ2GeometricIntrinsicNormal
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1123,7 +1114,6 @@ end CycleQ2GeometricIntrinsicNormal
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1226,7 +1216,6 @@ coordinate rings, and the generator formulas fix both coefficient maps.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1369,7 +1358,6 @@ end CycleQ2GeometricIntrinsicNormal
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1533,7 +1521,6 @@ end CycleQ2GeometricIntrinsicNormal
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1600,7 +1587,6 @@ end CycleQ2GeometricIntrinsicNormal
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1683,7 +1669,6 @@ end CycleQ2GeometricIntrinsicNormal
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1742,7 +1727,6 @@ end CycleQ2GeometricIntrinsicNormal
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1880,7 +1864,6 @@ end CycleQ2GeometricIntrinsicNormal
 end
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1953,7 +1936,6 @@ The short complex is not asserted to be exact without Cartier regularity.
 section IntrinsicHomScalar
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2025,7 +2007,6 @@ end IntrinsicHomScalar
 section IntrinsicHomPostcomposition
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2165,7 +2146,6 @@ end IntrinsicHomPostcomposition
 section IntrinsicHomPostcompositionScalar
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2213,7 +2193,6 @@ end IntrinsicHomPostcompositionScalar
 section IntrinsicCartierMaps
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2334,7 +2313,6 @@ end IntrinsicCartierMaps
 section IntrinsicAffineInverseIdeal
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

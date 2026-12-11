@@ -4,8 +4,6 @@ import Proposal.SegreIncidencePresentation
 
 /-! # Evaluating modular linear functionals on sparse graded polynomials -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/BinaryNaturalPower.lean -/
 section
 /-! A structurally recursive binary powering function, with a proof that it
@@ -119,7 +117,6 @@ end
 section
 /-! The concrete sparse witnesses are standard homogeneous chart polynomials. -/
 
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SparseGaussianPolynomial
@@ -357,7 +354,6 @@ end
 section
 /-! The concrete sparse witnesses are standard homogeneous chart polynomials. -/
 
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SparseModularPolynomial

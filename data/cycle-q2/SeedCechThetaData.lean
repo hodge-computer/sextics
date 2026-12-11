@@ -7,8 +7,6 @@ import Proposal.SeedCechResidueTrace
 The seed matrix, its fractions, and the jets on the three-open cover.
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/cylinder_bridge/SeedCechMatrixBinding.lean -/
 section
 /-! The literal published 72-entry array is an actual normalized Čech

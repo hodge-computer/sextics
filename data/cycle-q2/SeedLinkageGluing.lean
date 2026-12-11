@@ -4,8 +4,6 @@ import Proposal.SeedLinkageComponents
 # Graded chart gluing on the curve and seed linkage
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/cylinder_bridge/SeedCechGlobalGluing.lean -/
 section
 /-! # Augmented degree-zero exactness for the actual three-open seed complex
@@ -277,7 +275,6 @@ fractions retain ideal membership when their image under the action belongs
 to that ideal, by clearing a homogeneous numerator and a unit denominator. -/
 
 noncomputable section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedCyclicLocalization
@@ -329,7 +326,6 @@ section
 on every nonempty coordinate localization of the complex seed. -/
 
 noncomputable section
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedLinkageComponents

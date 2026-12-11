@@ -14,7 +14,6 @@ The later gradient criterion concerns the literal affine chart equations.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 namespace CycleQ2GeometricSparseCurveSmooth

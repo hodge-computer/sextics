@@ -19,7 +19,6 @@ section SurfaceResidueAssemblyPart01
 section ResidueCorePart0
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -209,7 +208,6 @@ end ResidueCorePart0
 section ResidueCorePart1
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -354,7 +352,6 @@ end ResidueCorePart1
 section ResidueCorePart2
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -422,7 +419,6 @@ end ResidueCorePart2
 section ResidueCorePart3
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -469,7 +465,6 @@ end ResidueCorePart3
 section ResidueCorePart4
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -526,7 +521,6 @@ end SurfaceResidueAssemblyPart01
 section SurfaceResidueAssemblyPart02
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -643,7 +637,6 @@ end SurfaceResidueAssemblyPart02
 section SurfaceResidueAssemblyPart03
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -764,7 +757,6 @@ end SurfaceResidueAssemblyPart03
 section SurfaceResidueAssemblyPart04
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -908,7 +900,6 @@ end SurfaceResidueAssemblyPart04
 section SurfaceResidueAssemblyPart05
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1087,7 +1078,6 @@ end SurfaceResidueAssemblyPart05
 section SurfaceResidueAssemblyPart06
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1285,7 +1275,6 @@ end SurfaceResidueAssemblyPart06
 section SurfaceResidueAssemblyPart07
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1396,7 +1385,6 @@ end SurfaceResidueAssemblyPart07
 section SurfaceResidueAssemblyPart08
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1552,7 +1540,6 @@ end SurfaceResidueAssemblyPart08
 section SurfaceResidueAssemblyPart09
 
 set_option autoImplicit false
-set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

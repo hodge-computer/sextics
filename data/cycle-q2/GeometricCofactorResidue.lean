@@ -28,7 +28,6 @@ file; the Kähler and global canonical-sheaf comparisons remain separate.
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 

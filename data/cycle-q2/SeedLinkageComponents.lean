@@ -5,14 +5,11 @@ import Proposal.CurveAndSeedCechCoordinates
 # The seed linkage components and their graded factor ideals
 -/
 
-set_option Elab.async false
-
 /- Component: continuation_3/SeedLinkageIdeals.lean -/
 section
 /-! The literal linkage ideals in the actual smooth seed quotient. -/
 
 noncomputable section
-set_option Elab.async false
 
 namespace CycleQ2SeedLinkageIdeals
 
@@ -181,7 +178,6 @@ section
 cubic-root components on the open where their common vertex is absent. -/
 
 noncomputable section
-set_option Elab.async false
 
 namespace CycleQ2LinkageComponentDecomposition
 
@@ -691,8 +687,6 @@ section
 linkage sections.  Polynomial equality is proved over every ring of
 characteristic109; finite computations do not assume any matrix rank. -/
 
-set_option Elab.async false
-
 namespace CycleQ2SeedLinkageReflection
 
 open MvPolynomial CycleQ2IncidenceNormalForm CycleQ2IncidenceEquations
@@ -792,8 +786,6 @@ end
 section
 /-! Homogeneous monomial multiples of the literal linkage generators, and
 the exact finite-minor criterion for their independence in the seed quotient. -/
-
-set_option Elab.async false
 
 namespace CycleQ2SeedLinkageSections
 
@@ -1668,7 +1660,6 @@ section
 root for the elementary component decomposition. -/
 
 noncomputable section
-set_option Elab.async false
 
 namespace CycleQ2LinkageComponentAlgebra
 
@@ -1891,7 +1882,6 @@ factor ambient spaces are the literal curve restriction kernels; no equality
 with the global linkage ideal pieces is needed for the dimension argument. -/
 
 noncomputable section
-set_option Elab.async false
 
 namespace CycleQ2ModularGlobalFactorSpaces
 
@@ -2040,7 +2030,6 @@ polynomial of the actual degree/character grading. -/
 
 noncomputable section
 set_option synthInstance.maxHeartbeats 10000
-set_option Elab.async false
 
 namespace CycleQ2SeedCyclicAction
 
@@ -2078,7 +2067,6 @@ from every nonempty actual seed coordinate chart. -/
 
 noncomputable section
 set_option synthInstance.maxHeartbeats 10000
-set_option Elab.async false
 
 namespace CycleQ2SeedLinkageOrbitCover
 
