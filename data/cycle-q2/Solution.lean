@@ -7,11 +7,7 @@ import Proposal.GeometricMovingCurveCylinder
 import Proposal.GeometricMovingCurveProjector
 import Proposal.GeometricCubicSheetResidue
 import Proposal.GeometricPencilCubicLines
-import Proposal.GeometricMarkedColumnBoundary
-import Proposal.GeometricMarkedColumnCup
-import Proposal.GeometricMarkedGermDetection
 import Proposal.GeometricMarkedUpperInvariance
-import Proposal.GeometricIntrinsicOrdinaryComparison
 import Proposal.GeometricNativeFrameInvariance
 import Proposal.GeometricMovingCurveFrameDetection
 import Proposal.GeometricGenericOrbitPoint
@@ -323,48 +319,41 @@ section NativeFixedSpace
 attribute [local instance 2000] Field.toCommRing
 attribute [local instance 2000] CommRing.toCommSemiring CommSemiring.toSemiring
 
-/-- The 66 global residue classes restrict to the native frame on the common orbit patch.
-One nonzero averaged spatial coefficient of the graph in this frame gives a relation after restriction. -/
-theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
-  obtain ⟨t, ht, V, hV, C, c, r, hc, chart, j, a, ha, hseed, hC, hp, hs, _, _, _, _,
-    _, _, _, _, hm, hb, h₄, w, _, _, Γ, hΓ, hnorm, O, hpoint, hoff, hvanish⟩ :=
-    CycleQ2SeedCompatibleClosureClass.exists_full_product_class
-  letI := hb
-  letI := h₄
-  obtain ⟨hreg, _⟩ := hseed.1
-  let column := CycleQ2RelativeColumn.projectivePullClass CycleQ2RelativeColumn.coefficients
-    (CycleQ2RelativeColumn.structureMap V t) (CycleQ2RelativeColumn.projection V t)
-    (CycleQ2RelativeColumn.projection_over V t) 0
-  let atSeed := LocalizedModule.mkLinearMap CycleQ2RelativeColumn.seedPrimeComplement _ column
-  have hcolumn : atSeed ≠ 0 := CycleQ2RelativeColumn.incidence_column_at_seed t V hV ht hreg
+local instance : genericAmbient.IsSeparated := CycleQ2NativeWeightedCover.ambient_separated
+
+section Assembly
+
+variable {P : Scheme} [P.IsSeparated] (c : P ⟶ Spec (CommRingCat.of K))
+    (coverP : Nonempty (FinAffineCover P)) (coverT : Nonempty (FinAffineCover genericAmbient))
+local notation "D" => KProdData.ofPullback c ambientToField
+local notation "q" => pullback.fst c ambientToField ≫ c
+local notation "covP" => Nonempty.intro (KProdData.cover D (Classical.choice coverP) (Classical.choice coverT))
+
+/-- Final assembly of the kernel statement from any product class.
+
+Let `P` be a separated scheme over the generic coefficient field with a finite affine
+cover. A degree-four class on the product of `P` with the generic threefold whose
+restriction over a neighbourhood of the chart function point vanishes, and whose cup with
+the first upper column has a nonzero averaged Künneth pushforward to `P`, forces a relation
+among the 66 native columns. The statement does not depend on how the class is constructed. -/
+theorem genericFrameKernel_ne_bot_of_product_class
+    (O : genericAmbient.Opens)
+    (hpoint : Set.range CycleQ2GenericGraphFunctionStalk.functionPoint ⊆ (O : Set genericAmbient))
+    (z : H_dR q covP 4)
+    (hz : ∀ (U : genericAmbient.Opens) (hU : IsAffineOpen U), U ≤ O →
+      H_dR_pullback (KProdHom.ofRestrictRight D U).hP
+        ⟨(KProdData.restrictRight D U).cover (Classical.choice coverP)
+          (FinAffineCover.ofIsAffineOpen hU)⟩ covP 4 z = 0)
+    (tr : H_dR ambientToField coverT 6 →ₗ[K] K)
+    (hcup : kunnethPushforward D coverP coverT covP 1 6
+      (tr.comp (CycleQ2SupportedFrame.orderThreeAverage
+        (H_dR_pullback CycleQ2GenericOrbitAction.generator_over coverT coverT 6)))
+      (H_dR_cup q covP 4 3 z (H_dR_pullback (KProdData.h₂ D) covP coverT 3
+        (CycleQ2NativeUpperFrame.upperClass 0))) ≠ 0) :
+    genericFrameKernel ≠ ⊥ := by
   obtain ⟨g, hg, hpatch⟩ := CycleQ2NativeResidueOffGraph.exists_frame_patch hpoint
-  let : IsProper c := hp
-  let : C.IsSeparated := by
-    refine ⟨?_⟩
-    rw [← terminal.comp_from c]
-    infer_instance
-  let : genericAmbient.IsSeparated := CycleQ2NativeWeightedCover.ambient_separated
-  let : IsProper ambientToField := CycleQ2NativeWeightedCover.ambient_proper
-  let : CompactSpace C := QuasiCompact.compactSpace_of_compactSpace c
-  let : CompactSpace genericAmbient := QuasiCompact.compactSpace_of_compactSpace ambientToField
-  have coverC := CycleQ2SupportedFrame.hasFiniteAffineCover C
-  have coverT := CycleQ2SupportedFrame.hasFiniteAffineCover genericAmbient
   let i := patchInclusion (g * spatialNormal)
-  let π := pullback.snd c ambientToField
-  have hpatchOff := (π.preimage_mono hpatch).trans hoff
-  let D := KProdData.ofPullback c ambientToField
-  let covP := Nonempty.intro (D.cover (Classical.choice coverC) (Classical.choice coverT))
   let hU := isAffineOpen_opensRange i
-  let covU := Nonempty.intro (FinAffineCover.ofIsAffineOpen hU)
-  let covPU := Nonempty.intro ((D.restrictRight i.opensRange).cover
-    (Classical.choice coverC) (FinAffineCover.ofIsAffineOpen hU))
-  let q := pullback.fst c ambientToField ≫ c
-  let b := (fromTest V t r j a ha).imageι ≫ embeddingGeneric V t r c hc
-  let ξ := CycleQ2SharedIntrinsic.ordinaryImage q b covP Γ
-  have hξcup := CycleQ2MarkedColumnSpread.relative_cup_from_coherent_edge π D.h₂ covP ξ
-  have hξchart := CycleQ2SharedIntrinsic.ordinaryImage_on_equation_chart q b covP Γ _ hnorm
-  have hξzero := CycleQ2SharedIntrinsic.ordinaryImage_restrict_zero q b covP Γ
-    (π ⁻¹ᵁ i.opensRange).ι covPU (by simpa only [Scheme.Opens.opensRange_ι] using hpatchOff)
   let τ := CycleQ2GenericOrbitAction.generator.hom
   have hτ : τ ≫ ambientToField = ambientToField := CycleQ2GenericOrbitAction.generator_over
   obtain ⟨k, hk, hsub⟩ := CycleQ2GenericOrbitAction.exists_smaller_orbit_patch g hg
@@ -374,35 +363,68 @@ theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
   let onW := H_dR_pullback (f := W.ι) (sY := ambientToField) rfl covW coverT 3
   let f := restrictClass (k * spatialNormal) (mul_ne_zero hk spatialNormal_ne_zero)
   let eval := f.comp (cechPatchEquiv (k * spatialNormal)).toLinearMap
-  let a₃ := @H_dR_pullback K (Field.toCommRing : CommRing K)
-    genericAmbient genericAmbient (by infer_instance) (by infer_instance)
-    ambientToField ambientToField τ hτ coverT coverT 3
   let frame := CycleQ2SupportedFrame.frameFromColumns (K := K)
     CycleQ2NativeUpperFrame.upperClass CycleQ2NativeLowerFrame.lowerClass
   have hframe : (eval.comp onW).comp frame = f.comp (frameClass k) :=
     congrArg (fun cols => f.comp cols) (cechPatchEquiv_frame k)
-  let fixed := LinearMap.ker (a₃ - LinearMap.id)
-  have hfixed : Module.Finite K fixed ∧ Module.finrank K fixed ≤ 66 := by
-    exact CycleQ2NativeGenericFixedH3Dimension.required_fixed_space coverT
-  have hgeometry : Module.Finite K fixed ∧ Module.finrank K fixed ≤ 66 ∧
-      ∃ tr : H_dR ambientToField coverT 6 →ₗ[K] K,
-        kunnethPushforward D coverC coverT covP 1 6
-          (tr.comp (CycleQ2SupportedFrame.orderThreeAverage (H_dR_pullback hτ coverT coverT 6)))
-          (H_dR_cup q covP 4 3 ξ (H_dR_pullback D.h₂ covP coverT 3
-            (CycleQ2NativeUpperFrame.upperClass 0))) = 0 → atSeed = 0 := by
-    refine ⟨hfixed.1, hfixed.2, ?_⟩
-    -- The remaining obligation is the graph-cup trace specialization.
-    sorry
-  obtain ⟨hfinite, hdim, tr, hspecialize⟩ := hgeometry
-  letI := hfinite
+  obtain ⟨hfinite, hdim⟩ := CycleQ2NativeGenericFixedH3Dimension.required_fixed_space coverT
+  have := hfinite
   rw [genericFrameKernel, ← restrictClass_comp_frameClass k hk]
-  apply CycleQ2SupportedFrame.ker_ne_bot_of_fixed_frame_cup c ambientToField coverC coverT
+  apply CycleQ2SupportedFrame.ker_ne_bot_of_fixed_frame_cup c ambientToField coverP coverT
     i.opensRange W hU covW τ hτ ((hsub.trans inf_le_left).trans inf_le_left)
     ((hsub.trans inf_le_left).trans inf_le_right) (hsub.trans inf_le_right) eval frame
-    (f.comp (frameClass k)) ξ hξzero hframe CycleQ2GenericOrbitAction.generator_cube
+    (f.comp (frameClass k)) z (hz i.opensRange hU hpatch) hframe
+    CycleQ2GenericOrbitAction.generator_cube
     CycleQ2NativeFrameResidue.generator_comp_frame ?_ (CycleQ2NativeUpperFrame.upperClass 0)
-    CycleQ2MarkedUpperInvariance.marked_upper_fixed tr (fun hz => hcolumn (hspecialize hz))
+    CycleQ2MarkedUpperInvariance.marked_upper_fixed tr hcup
   simpa using hdim
+
+end Assembly
+
+/-- The remaining geometric input, isolated.
+
+There is a parameter scheme `P` over the generic coefficient field and a degree-four class on
+its product with the generic threefold that vanishes over a neighbourhood of the chart
+function point and whose cup with the first upper column has a nonzero averaged Künneth
+pushforward to `P`. The intended class is the fundamental class of the incidence
+correspondence; its pushforward is the curve trace of the first upper column. -/
+theorem exists_supported_product_class :
+    ∃ (P : Scheme) (_ : P.IsSeparated) (c : P ⟶ Spec (CommRingCat.of K))
+      (coverP : Nonempty (FinAffineCover P)) (coverT : Nonempty (FinAffineCover genericAmbient))
+      (O : genericAmbient.Opens)
+      (z : H_dR (pullback.fst c ambientToField ≫ c)
+        ⟨(KProdData.ofPullback c ambientToField).cover (Classical.choice coverP)
+          (Classical.choice coverT)⟩ 4)
+      (tr : H_dR ambientToField coverT 6 →ₗ[K] K),
+      Set.range CycleQ2GenericGraphFunctionStalk.functionPoint ⊆ (O : Set genericAmbient) ∧
+      (∀ (U : genericAmbient.Opens) (hU : IsAffineOpen U), U ≤ O →
+        H_dR_pullback (KProdHom.ofRestrictRight (KProdData.ofPullback c ambientToField) U).hP
+          ⟨(KProdData.restrictRight (KProdData.ofPullback c ambientToField) U).cover
+            (Classical.choice coverP) (FinAffineCover.ofIsAffineOpen hU)⟩
+          ⟨(KProdData.ofPullback c ambientToField).cover (Classical.choice coverP)
+            (Classical.choice coverT)⟩ 4 z = 0) ∧
+      kunnethPushforward (KProdData.ofPullback c ambientToField) coverP coverT
+        ⟨(KProdData.ofPullback c ambientToField).cover (Classical.choice coverP)
+          (Classical.choice coverT)⟩ 1 6
+        (tr.comp (CycleQ2SupportedFrame.orderThreeAverage
+          (H_dR_pullback CycleQ2GenericOrbitAction.generator_over coverT coverT 6)))
+        (H_dR_cup (pullback.fst c ambientToField ≫ c)
+          ⟨(KProdData.ofPullback c ambientToField).cover (Classical.choice coverP)
+            (Classical.choice coverT)⟩ 4 3 z
+          (H_dR_pullback (KProdData.h₂ (KProdData.ofPullback c ambientToField))
+            ⟨(KProdData.ofPullback c ambientToField).cover (Classical.choice coverP)
+              (Classical.choice coverT)⟩ coverT 3
+            (CycleQ2NativeUpperFrame.upperClass 0))) ≠ 0 := by
+  -- The remaining obligation: construct the supported class of the incidence
+  -- correspondence and identify its curve-valued cup trace.
+  sorry
+
+/-- The 66 global residue classes restrict to the native frame on the common orbit patch.
+A supported product class with nonzero curve-valued cup trace gives a relation after
+restriction. -/
+theorem genericFrameKernel_ne_bot : genericFrameKernel ≠ ⊥ := by
+  obtain ⟨P, hP, c, coverP, coverT, O, z, tr, hpoint, hz, hcup⟩ := exists_supported_product_class
+  exact genericFrameKernel_ne_bot_of_product_class c coverP coverT O hpoint z hz tr hcup
 
 end NativeFixedSpace
 
