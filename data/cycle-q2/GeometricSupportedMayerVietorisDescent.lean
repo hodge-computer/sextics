@@ -543,16 +543,19 @@ def toBoundary : M C W ⟶ M (C ⊔ V) W :=
     (show W ⊓ (C ⊔ V) ≤ W from inf_le_left)
     (inf_le_inf_left W le_sup_left) le_rfl).τ₃
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 @[reassoc] theorem projection_toBoundary :
     π C W ≫ toBoundary C (V := V) (W := W) = π (C ⊔ V) W := by
   change π C W ≫ (supportMap _ _ _ _).τ₃ = _
   rw [← (supportMap _ _ _ _).comm₂₃]
   have hi : freeOpenMap (le_rfl : W ≤ W) = 𝟙 _ := freeOpenSheaf.map_id W
+  change freeOpenMap (le_rfl : W ≤ W) ≫ _ = _
   rw [hi, Category.id_comp]
 
 theorem inclusion_toBoundary : inc C h ≫ toBoundary C (V := V) (W := W) = 0 := by
   apply (cancel_epi (π C V)).mp
-  rw [natural_assoc, projection_toBoundary, comp_zero]
+  rw [CycleQ2SupportMV.natural_assoc, projection_toBoundary, comp_zero]
   let a : V ≤ W ⊓ (C ⊔ V) := le_inf h le_sup_right
   have ha : freeOpenMap a ≫ freeOpenMap (show W ⊓ (C ⊔ V) ≤ W from inf_le_left) =
       freeOpenMap h := (freeOpenSheaf.map_comp (homOfLE a) (homOfLE inf_le_left)).symm
@@ -640,16 +643,18 @@ theorem stalk_shortExact (x : X) : ((sequence C h).map (St x)).ShortExact := by
         ((S.exact_iff_mono (hV.eq_of_src _ 0)).mpr inferInstance)
         ⟨fun _ _ _ => hV.eq_of_tgt _ _⟩ inferInstance
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem shortExact : (sequence C h).ShortExact where
   exact := (TopCat.Sheaf.exact_iff_stalkFunctor_map_exact _).mpr
     fun x => (stalk_shortExact C h x).exact
   mono_f := (TopCat.Presheaf.mono_iff_stalk_mono _).mpr
     fun x => (stalk_shortExact C h x).mono_f
   epi_g := by
-    haveI : Epi (π C W ≫ toBoundary C (V := V) (W := W)) := by
+    have hE : Epi (π C W ≫ toBoundary C (V := V) (W := W)) := by
       rw [projection_toBoundary]
       infer_instance
-    exact epi_of_epi (π C W) _
+    exact @epi_of_epi _ _ _ _ _ (π C W) (toBoundary C (V := V) (W := W)) hE
 
 section Derived
 
@@ -657,6 +662,8 @@ open CategoryTheory.Pretriangulated
 variable [HasDerivedCategory.{1} (AbSheaf X)]
 private abbrev E := DerivedCategory.singleFunctor (AbSheaf X) 0
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- Vanishing in the next boundary degree supplies an actual extension
 of the specified supported class, with the original restriction map. -/
 theorem extend (K : DerivedCategory (AbSheaf X)) (q : ℤ)
@@ -689,7 +696,8 @@ theorem restriction_injective (K : DerivedCategory (AbSheaf X)) (q : ℤ)
     Function.Injective (fun b : E.obj (M C W) ⟶ K⟦q⟧ => E.map (inc C h) ≫ b) := by
   intro a b hab
   have hz : E.map (inc C h) ≫ (a-b) = 0 := by
-    rw [Preadditive.comp_sub, hab, sub_self]
+    rw [Preadditive.comp_sub]
+    exact sub_eq_zero.mpr hab
   obtain ⟨c, hc⟩ := (shortExact C h).singleTriangle.yoneda_exact₂
     (shortExact C h).singleTriangle_distinguished (a-b) hz
   exact sub_eq_zero.mp (hc.trans (by rw [hzero c]; exact comp_zero))
@@ -912,6 +920,7 @@ open CycleQ2SupportMV (M)
 variable {X : TopCat.{0}} [HasDerivedCategory.{1} (AbSheaf X)]
   (C : Opens X) {V W : Opens X} (h : V ≤ W)
 
+include h in
 /-- The residual support has no degree-q class if the original support
 has no degree-q class and its open part has no degree-(q−1) class.
 This also handles isolated points contained in a three-normal-coordinate
@@ -932,8 +941,10 @@ theorem residual_vanishing (K : DerivedCategory (AbSheaf X)) (q : ℤ)
   have hb₀ : b = 0 := by
     apply (cancel_mono e.hom).mp
     rw [← he, hopen b', F.map_zero, zero_comp]
+    rfl
   exact hb.trans (by rw [hb₀]; exact comp_zero)
 
+include h in
 /-- When the residual closed set is contained in the original one,
 the source is exactly its original free-open support quotient. -/
 theorem residual_vanishing_of_le (hCV : C ≤ V)

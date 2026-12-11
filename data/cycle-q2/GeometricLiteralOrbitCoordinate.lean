@@ -194,10 +194,12 @@ theorem tripleAction_comp (z w : ℂ) (hz : z^3 = 1) (hw : w^3 = 1)
     tripleAction z hz (tripleAction w hw q) = tripleAction (z*w) (cubeRoot_mul hz hw) q := by
   obtain ⟨n,a,ha,rfl⟩ := Away.mk_surjective _ (coordinateProduct_univ_mem_grade 57) q
   simp only [tripleAction, awayMapOfEq_mk _ _ _ _ _ (coordinateProduct_univ_mem_grade 57)]
-  have he := DFunLike.congr_fun (surfaceGradedAction_comp z w hz hw) a
+  have he : (surfaceGradedAction z hz) ((surfaceGradedAction w hw) a) =
+      (surfaceGradedAction (z * w) (cubeRoot_mul hz hw)) a :=
+    DFunLike.congr_fun (surfaceGradedAction_comp z w hz hw) a
   apply HomogeneousLocalization.val_injective
   simp only [Away.val_mk]
-  congr 1
+  rw [he]
 
 theorem tripleAction_coefficient (z : ℂ) (hz : z^3 = 1) (c : ℂ) :
     tripleAction z hz (tripleCoefficient c) = tripleCoefficient c := by

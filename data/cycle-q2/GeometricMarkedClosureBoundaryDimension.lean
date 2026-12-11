@@ -493,6 +493,7 @@ structure Chart where
 variable [NoetherianSpace Y] [LocallyOfFiniteType q]
   (hB : IsClosed B) (hdim : topologicalKrullDim B ≤ 1)
 
+include hB hdim in
 /-- Each original component generic point has a chart in which the
 whole boundary is exactly one smooth component open. -/
 theorem chart_at_generic (b : genericPoints B) :
@@ -553,6 +554,7 @@ theorem chart_at_generic (b : genericPoints B) :
     by_contra hn
     exact hz.2 ⟨z,hn,rfl⟩
 
+include hB hdim in
 /-- The actual boundary is covered by smooth curve or point pieces
 away from finitely many closed points. Every chart stays in the
 original ambient scheme. -/
@@ -586,6 +588,7 @@ variable {k : Type} [Field k] [CharZero k] {Y : Scheme.{0}}
   (B : Set Y) (hfinite : B.Finite)
   (hclosed : ∀ x ∈ B, IsClosed ({x} : Set Y))
 
+include hfinite hclosed in
 /-- Each point of a finite closed-point support has a smooth chart
 using the closed image of its own residue-field point. No rationality
 of the point over the coefficient field is assumed. -/
@@ -637,6 +640,7 @@ variable {M Z D C : Scheme.{0}} (a : M ⟶ D) (f : M ⟶ Z)
   (j : D ⟶ C) (p : Z ⟶ C) (H : IsPullback a f j p)
   [QuasiCompact f]
 
+include H in
 /-- The original image factorization does not add points over the
 base open already present in a pullback. This is an equality on the
 original scheme-theoretic image, not on a new compactification. -/
@@ -659,6 +663,7 @@ theorem boundary_eq_preimage :
   ext x
   rfl
 
+include H in
 /-- Every point added to the original closure lies over a missing
 base point. In particular this boundary cannot acquire a horizontal
 component over the original base open. -/
@@ -683,9 +688,9 @@ variable (V : parameterScheme.Opens) (t : Fin 3 → ℂ) {C D : Scheme.{0}}
   (ha : j ≫ r = a ≫ CycleQ2LiteralIncidenceRelativeCompletion.inclusion V)
   [IsOpenImmersion j] [IsProper c] [SmoothOfRelativeDimension 1 c]
 
+include c in
 /-- The missing time points form a finite set on the actual proper
 integral curve used by the marked incidence construction. -/
-include c in
 theorem finite_time_complement [IsIntegral C] [Nonempty D] :
     ((Set.range j)ᶜ : Set C).Finite := by
   letI : NoetherianSpace C :=
@@ -701,10 +706,10 @@ theorem finite_time_complement [IsIntegral C] [Nonempty D] :
   have hd : j d ∈ (Set.range j)ᶜ := by rw [h]; exact Set.mem_univ _
   exact hd ⟨d,rfl⟩
 
+include c in
 /-- The boundary of the original marked closure is exactly its
 inverse image of the missing time points. No projected target
 boundary is substituted for this original boundary. -/
-include c in
 theorem boundary_eq_time_preimage :
     let m := fromTest V t r j a ha
     ((Set.range m.toImage)ᶜ : Set m.image) =
@@ -722,10 +727,10 @@ theorem boundary_eq_time_preimage :
     (pullback.fst a (curveMap toRaw V t)) m j (toCurve V t r)
     (test_square V t r j a ha)
 
+include c in
 /-- Only finitely many actual time fibers meet the added boundary
 of the original marked closure. This locates the possible poles; it
 does not assert that a filtered cohomology class extends there. -/
-include c in
 theorem finite_boundary_times [IsIntegral C] [Nonempty D] :
     let m := fromTest V t r j a ha
     ((m.imageι ≫ toCurve V t r) '' (Set.range m.toImage)ᶜ).Finite := by
@@ -816,11 +821,11 @@ variable (V : parameterScheme.Opens) (t : Fin 3 → ℂ) {C D : Scheme.{0}}
   (ha : j ≫ r = a ≫ CycleQ2LiteralIncidenceRelativeCompletion.inclusion V)
   [IsOpenImmersion j] [IsProper c] [SmoothOfRelativeDimension 1 c]
 
+include c in
 /-- The actual marked surface has a finite relative normalization
 over its original closure, proper over the same time curve. Its full
 original smooth open is recovered by a pullback isomorphism. No
 smoothness or regular embedding of the completed surface is asserted. -/
-include c in
 theorem exists_finite_model
     (hs : SmoothOfRelativeDimension 1 (curveMap toRaw V t)) :
     let m := fromTest V t r j a ha

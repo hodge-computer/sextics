@@ -1,4 +1,5 @@
 import Proposal.GeometricIncidenceSexticModel
+import Proposal.GeometricSeedFermatProj
 import Proposal.GeometricHodgeEulerChartBinding
 import Proposal.GeometricLiteralAbelJacobiQChartSource
 

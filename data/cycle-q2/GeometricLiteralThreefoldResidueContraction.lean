@@ -76,11 +76,14 @@ open CycleQ2LiteralAbelJacobiContraction CycleQ2LiteralAbelJacobiEquations
   CycleQ2LiteralThreefoldChartVolume CycleQ2LiteralThreefoldChartVolumeFrame
   CycleQ2ExteriorSectionNaturality
 
+open CycleQ2LiteralThreefoldKodairaSpencer (P)
+
 section LocalizedGenerators
 
 variable (i : Fin 4) (M : Submonoid (T i)) (B : Type) [CommRing B]
   [Algebra ℂ B] [Algebra (T i) B] [IsScalarTower ℂ (T i) B] [IsLocalization M B]
 
+include M in
 /-- The original four coordinate differentials still generate after an
 arbitrary localization of the actual fixed chart. -/
 theorem coordinateForms_span_localized :
@@ -98,7 +101,8 @@ theorem coordinateForms_span_localized :
     apply Submodule.smul_mem
     apply Submodule.subset_span
     refine ⟨coordIndex.symm j, ?_⟩
-    simpa only [coordinateForm, coord, Equiv.apply_symm_apply, AlgHom.comp_apply]
+    simp only [coordinateForm, coord, Equiv.apply_symm_apply, AlgHom.comp_apply]
+    rfl
   have hall (a : B) : KaehlerDifferential.D ℂ B a ∈ Q := by
     obtain ⟨⟨r,s⟩,hs⟩ := IsLocalization.surj M a
     have hd := congrArg (KaehlerDifferential.D ℂ B) hs
@@ -121,6 +125,7 @@ theorem coordinateForms_span_localized :
   rintro _ ⟨a,rfl⟩
   exact hall a
 
+include M in
 /-- The exterior square is spanned by the six ordered pairs of these
 four genuine coordinate differentials. -/
 theorem coordinateTwo_span_localized :
@@ -143,10 +148,11 @@ private def firstLinear (y z : N) : N →ₗ[B] (⋀[B]^3 N) where
   map_smul' r x := (exteriorPower.ιMulti B 3).map_vecCons_smul ![y,z] r x
 
 private theorem first_sum (v : Fin 4 → B) (e : Fin 4 → N) (y z : N) :
-    three (∑ j, v j • e j) y z = ∑ j, v j • three (e j) y z := by
+    three (B := B) (∑ j, v j • e j) y z = ∑ j, v j • three (B := B) (e j) y z := by
   change firstLinear y z (∑ j, v j • e j) = _
   rw [map_sum]
   simp only [map_smul]
+  rfl
 
 @[simp] private theorem repeat12 (x y : N) : three (B := B) x x y = 0 :=
   (exteriorPower.ιMulti B 3).map_eq_zero_of_eq ![x,x,y] (i := 0) (j := 1) rfl (by decide)
@@ -191,20 +197,20 @@ theorem expand_pair (e : Fin 4 → N) (g v : Fin 4 → B) (ω : ⋀[B]^3 N)
     three (∑ j, v j • e j) (e (pairLeft p)) (e (pairRight p)) =
       pairCoefficient g v p • ω := by
   rw [first_sum, Fin.sum_univ_four]
-  fin_cases p <;> dsimp only [pairLeft, pairRight, pairCoefficient]
+  fin_cases p <;> simp only [pairLeft, pairRight, pairCoefficient, Fin.reduceFinMk, Matrix.cons_val]
   all_goals simp only [repeat12, repeat13, repeat23, smul_zero, zero_add, add_zero]
   · rw [rotate (e 0) (e 1) (e 2), rotate (e 0) (e 1) (e 3), h012, h013]
-    simp only [smul_neg, smul_smul, sub_smul]; abel
+    module
   · rw [swap12 (e 0) (e 1) (e 2), rotate (e 0) (e 2) (e 3), h012, h023]
-    simp only [neg_neg, smul_neg, smul_smul, sub_smul]; abel
+    module
   · rw [swap12 (e 0) (e 1) (e 3), swap12 (e 0) (e 2) (e 3), h013, h023]
-    simp only [neg_neg, smul_neg, smul_smul, sub_smul]; abel
+    module
   · rw [rotate (e 1) (e 2) (e 3), h012, h123]
-    simp only [smul_neg, smul_smul, sub_smul]; abel
+    module
   · rw [swap12 (e 1) (e 2) (e 3), h013, h123]
-    simp only [smul_neg, smul_smul, sub_smul]; abel
+    module
   · rw [h023, h123]
-    simp only [smul_neg, smul_smul, sub_smul]; abel
+    module
 
 end WedgeCoefficients
 
@@ -242,12 +248,18 @@ theorem coordinate_wedge (v : Fin 4 → B) (p : Fin 6) :
   have he (j : Fin 4) : exteriorPower.ιMulti B 3 (e ∘ j.succAbove) =
       ((-1 : B)^j.val*g j) • ω := coordinate_triple i f j
   apply expand_pair e g v ω
-  · simpa only [h3, show (3 : Fin 4).val = 3 from rfl,
-      pow_succ, pow_zero, mul_one, neg_mul_neg, one_mul, neg_one_mul, neg_smul] using he 3
-  · simpa only [h2, show (2 : Fin 4).val = 2 from rfl,
-      neg_one_sq, one_mul] using he 2
-  · simpa only [h1, Fin.val_one, pow_one, neg_one_mul, neg_smul] using he 1
-  · simpa only [h0, Fin.val_zero, pow_zero, one_mul] using he 0
+  · have h := he 3
+    rw [h3, show (3 : Fin 4).val = 3 from rfl] at h
+    exact h.trans (by module)
+  · have h := he 2
+    rw [h2, show (2 : Fin 4).val = 2 from rfl] at h
+    exact h.trans (by module)
+  · have h := he 1
+    rw [h1, Fin.val_one] at h
+    exact h.trans (by module)
+  · have h := he 0
+    rw [h0, Fin.val_zero] at h
+    exact h.trans (by module)
 
 theorem polynomial_differential (q : P) :
     let mk := Ideal.Quotient.mkₐ ℂ (fixedIdeal i)
@@ -311,6 +323,7 @@ theorem fraction_coordinate_wedge (q r : P) (a : B)
         rw [he, polynomial_differential, polynomial_differential]
         simp only [smul_sub, Finset.smul_sum, smul_smul, mul_sub, sub_smul,
           Finset.sum_sub_distrib, mul_assoc]
+        rfl
   rw [hv]
   exact coordinate_wedge i f _ p
 
@@ -329,6 +342,8 @@ coordinate recorded explicitly. -/
 
 noncomputable section
 namespace CycleQ2LiteralThreefoldCubicCoordinates
+
+open CycleQ2LiteralThreefoldKodairaSpencer (P)
 
 open MvPolynomial
 open CycleQ2IncidenceDehomogenizedChart
@@ -417,6 +432,7 @@ theorem cubicEquiv_weightOne (i k : Fin 4) :
       algebraMap (Base ℂ) (Stage literalEval i literal_vertex_unit) (baseValue i k) := by
   rw [cubicEquiv_polynomial, unshiftHom_linear, pack_dehom]
   simp only [expand, aeval_X, Fin.snoc_castSucc, AdjoinRoot.mk_C]
+  rfl
 
 theorem cubicEquiv_weightTwo (i : Fin 4) :
     cubicEquiv i (Ideal.Quotient.mk (fixedIdeal i)
@@ -439,11 +455,12 @@ theorem cubicEquiv_normal (i : Fin 4) :
       AdjoinRoot.root (cubic literalEval i literal_vertex_unit) +
         (algebraMap (Base ℂ) (Stage literalEval i literal_vertex_unit) (baseValue i 2))^2 := by
   change cubicEquiv i (Ideal.Quotient.mk (fixedIdeal i) (X none)) = _
-  have h := congrArg
-    (fun p => cubicEquiv i (Ideal.Quotient.mk (fixedIdeal i) p))
-    (dehomogenize_normal (S := ℂ) i)
-  simpa only [map_add, map_pow, dehomogenize_castSucc, cubicEquiv_weightTwo,
-    cubicEquiv_weightOne] using h.symm
+  have hx : (X none : P) = dehomogenize i (X (Fin.last 4)) + linearCoordinate i 2 ^ 2 := by
+    rw [dehomogenize_last]
+    ring
+  rw [hx, map_add (Ideal.Quotient.mk (fixedIdeal i)), map_add (cubicEquiv i),
+    map_pow (Ideal.Quotient.mk (fixedIdeal i)), map_pow (cubicEquiv i),
+    cubicEquiv_weightTwo, cubicEquiv_weightOne]
 
 abbrev LocalBase (S : Finset (Fin 3)) :=
   CycleQ2TorusCubicTrace.Coefficients (R := ℂ) S
@@ -474,7 +491,7 @@ theorem localizedMap_normal (i : Fin 4) (S : Finset (Fin 3)) :
       CycleQ2TorusCubicTrace.root literalEval i literal_vertex_unit S +
         algebraMap (LocalBase S) (LocalCubic i S) (shiftCoefficient i S) := by
   simpa only [CycleQ2TorusCubicTrace.root, shiftCoefficient, map_add, map_pow,
-    ← IsScalarTower.algebraMap_apply] using
+    ← IsScalarTower.algebraMap_apply] using!
     congrArg (algebraMap (Stage literalEval i literal_vertex_unit) (LocalCubic i S))
       (cubicEquiv_normal i)
 
@@ -517,6 +534,8 @@ quotient, so it retains the native equation and all four partials. -/
 noncomputable section
 namespace CycleQ2LiteralThreefoldCubicCoordinates
 
+open CycleQ2LiteralThreefoldKodairaSpencer (P)
+
 open MvPolynomial
 open CycleQ2IncidenceDehomogenizedChart
 open CycleQ2LiteralAbelJacobiEquations CycleQ2LiteralAbelJacobiContraction
@@ -547,7 +566,7 @@ private theorem nativePack_normal (i : Fin 4) :
 private theorem nativePack_base (i : Fin 4) (p : Base ℂ) :
     nativePack i (rename Option.some p) = Polynomial.C p := by
   induction p using MvPolynomial.induction_on with
-  | C a => simpa only [rename_C] using (nativePack i).commutes a
+  | C a => simpa only [rename_C] using! (nativePack i).commutes a
   | add p q hp hq => simp only [map_add, hp, hq]
   | mul_X p j hp =>
       simp only [map_mul, rename_X, hp, nativePack_coordinate]
@@ -586,8 +605,8 @@ theorem nativeCoefficients_eq_translated (i : Fin 4) (S : Finset (Fin 3)) :
   funext j
   fin_cases j <;>
     simp only [nativeCoefficients, nativeBaseCoefficients,
-      CycleQ2TorusCubicTrace.coefficients, shiftCoefficient,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      CycleQ2TorusCubicTrace.coefficients, shiftCoefficient, Fin.reduceFinMk, Fin.isValue,
+      Matrix.cons_val, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
       map_sub, map_add, map_mul, map_pow, map_ofNat]
 
 private theorem cubic_decomposition (i : Fin 4) :
@@ -624,8 +643,9 @@ theorem seedF_native_cubic (i : Fin 4) :
   rw [nativePack_seedF]
   simp only [map_add, map_mul, map_pow, nativePack_base, nativePack_normal]
   conv_lhs => rw [cubic_decomposition]
-  simp only [nativeBaseCoefficients, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, map_sub, map_add, map_mul, map_pow, map_ofNat]
+  simp only [nativeBaseCoefficients, Fin.isValue, Matrix.cons_val, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, Fin.val_zero, Fin.val_one, Fin.val_two,
+    map_sub, map_add, map_mul, map_pow, map_ofNat]
   ring
 
 private theorem pderiv_base_normal (p : Base ℂ) :
@@ -669,7 +689,9 @@ private theorem nativeEval_base (i : Fin 4) (S : Finset (Fin 3)) (p : Base ℂ) 
     (AdjoinRoot.mk (cubic literalEval i literal_vertex_unit)
       (nativePack i (rename Option.some p))) = _
   rw [nativePack_base, AdjoinRoot.mk_C]
-  simp only [← IsScalarTower.algebraMap_apply]
+  exact (IsScalarTower.algebraMap_apply (Base ℂ) (Stage literalEval i literal_vertex_unit)
+    (LocalCubic i S) p).symm.trans
+    (IsScalarTower.algebraMap_apply (Base ℂ) (LocalBase S) (LocalCubic i S) p)
 
 /-- The original normal partial is the derivative of this same cubic
 in z, with its original monic leading coefficient. -/
@@ -680,7 +702,7 @@ theorem localizedMap_gradient_normal (i : Fin 4) (S : Finset (Fin 3)) :
   rw [pderiv_seedF_normal]
   simp only [map_add, map_mul, map_pow, map_ofNat, nativeEval_base,
     nativeEval_normal, normal, nativeCoefficients,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
 
 /-- Each original retained-coordinate partial differentiates the actual
 three cubic coefficients while fixing the native z coordinate. -/
@@ -692,6 +714,11 @@ theorem localizedMap_gradient_coordinate (i : Fin 4) (S : Finset (Fin 3)) (j : F
   simp only [map_add, map_mul, map_pow, nativeEval_base, nativeEval_normal,
     normal, nativeCoefficients, Function.comp_apply,
     CycleQ2TorusLogDerivatives.localizedPartial_algebraMap]
+  have key (p : Base ℂ) : (CycleQ2TorusLogDerivatives.localizedPartial ℂ S j)
+      (algebraMap (Base ℂ) (LocalBase S) p) = algebraMap (Base ℂ) (LocalBase S) (pderiv j p) :=
+    CycleQ2TorusLogDerivatives.localizedPartial_algebraMap (R := ℂ) S j p
+  rw [key, key, key]
+  rfl
 
 /-- The translated root relation belongs to the same actual localized
 chart, including where the original normal partial vanishes. -/
@@ -723,6 +750,8 @@ the proved chart equivalence. -/
 
 noncomputable section
 namespace CycleQ2LiteralThreefoldCubicCoordinates
+
+open CycleQ2LiteralThreefoldKodairaSpencer (P)
 
 open Module MvPolynomial
 open CycleQ2LiteralAbelJacobiEquations CycleQ2LiteralAbelJacobiContraction
@@ -786,9 +815,7 @@ theorem coordinateForms_span_cubic (i : Fin 4) (S : Finset (Fin 3)) :
     have hm : f (mk q) • KaehlerDifferential.D ℂ B a ∈ Q := by
       rw [he]
       exact Q.sub_mem (hpoly p) (Q.smul_mem a (hpoly q))
-    have hu : (↑hq.unit⁻¹ : B) * f (mk q) = 1 := by
-      rw [← hq.unit_spec]
-      exact Units.inv_mul hq.unit
+    have hu : (↑hq.unit⁻¹ : B) * f (mk q) = 1 := hq.val_inv_mul
     have hx := Q.smul_mem (↑hq.unit⁻¹ : B) hm
     simpa only [smul_smul,hu,one_smul] using hx
   change Q = ⊤
@@ -841,7 +868,7 @@ with coefficients in the same localized cubic ring. -/
 theorem exists_coordinatePair_sum (i : Fin 4) (S : Finset (Fin 3))
     (ω : ⋀[LocalCubic i S]^2 (KaehlerDifferential ℂ (LocalCubic i S))) :
     ∃ a : Fin 6 → LocalCubic i S, ∑ p, a p • coordinatePair i S p = ω := by
-  apply Submodule.mem_span_range_iff_exists_fun.mp
+  apply (Submodule.mem_span_range_iff_exists_fun _).mp
   rw [coordinatePair_span_cubic]
   exact Submodule.mem_top
 
@@ -859,6 +886,8 @@ residue, computed in the original power basis. -/
 
 noncomputable section
 namespace CycleQ2LiteralThreefoldCubicCoordinates
+
+open CycleQ2LiteralThreefoldKodairaSpencer (P)
 
 open Module MvPolynomial
 open CycleQ2LiteralAbelJacobiContraction
@@ -936,7 +965,7 @@ theorem native_horizontal_identity (i : Fin 4) (S : Finset (Fin 3))
     (nativeCoefficients i S) (native_root_relation i S) (localizedPartial ℂ S j) a
   rw [nativePowerBasis_top] at h
   simpa only [nativeDifferentialCoefficients, Fin.cons_zero, Fin.cons_succ,
-    localizedMap_gradient_normal, localizedMap_gradient_coordinate] using h
+    localizedMap_gradient_normal, localizedMap_gradient_coordinate] using! h
 
 theorem residueTrace_native_horizontal (i : Fin 4) (S : Finset (Fin 3))
     (j : Fin 3) (a : Fin 3 → LocalBase S) :
@@ -965,12 +994,16 @@ theorem residueTrace_native_mixed (i : Fin 4) (S : Finset (Fin 3))
     (nativeCoefficients i S) (native_root_relation i S) D E
     (localizedPartial_commute ℂ S j k) a
   simp only [nativePowerBasis_top] at hm
+  simp only [D, E] at hm
   change (localizationToLaurent ℂ S (topCoefficient literalEval i literal_vertex_unit S
     (nativeDifferentialCoefficients i S a k.succ * localizedMap i S (gradient i j.succ) -
       nativeDifferentialCoefficients i S a j.succ * localizedMap i S (gradient i k.succ)))).coeff
         (fun _ => -1) = 0
   simp only [nativeDifferentialCoefficients, Fin.cons_succ, localizedMap_gradient_coordinate]
-  rw [← hm, map_sub]
+  have hm' := congrArg (fun x => (localizationToLaurent ℂ S x).coeff (fun _ => -1)) hm
+  refine hm'.symm.trans ?_
+  change (localizationToLaurent ℂ S (E _ - D _)).coeff (fun _ => -1) = 0
+  rw [map_sub (localizationToLaurent ℂ S)]
   change (localizationToLaurent ℂ S (E _)).coeff (fun _ => -1) -
     (localizationToLaurent ℂ S (D _)).coeff (fun _ => -1) = 0
   rw [localizedPartial_residue, localizedPartial_residue, sub_self]

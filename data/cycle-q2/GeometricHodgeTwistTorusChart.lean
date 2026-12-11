@@ -3,6 +3,8 @@ import Proposal.GeometricHodgeTwistCoordinates
 
 /-! Derived ordinary vanishing retained above the pure original torus sections. -/
 set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 namespace CycleQ2HodgeTwistTorusChart
 

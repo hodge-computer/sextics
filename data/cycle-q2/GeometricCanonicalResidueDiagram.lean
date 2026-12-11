@@ -80,7 +80,7 @@ theorem poleMultiplication_app (σ : GlobalForm) (O : Surface.Opens)
     (f : (inverseIdealSheaf immersion).val.obj (op O))
     (V : Over O) (x : IdealSheaf.val.obj (op V.left)) :
     ((poleMultiplication σ).val.app (op O) f).val.app (op V) x =
-      (f.val.app (op V) x : Γ(Surface, V.left)) • formRestriction σ V.left := rfl
+      (show Γ(Surface, V.left) from f.val.app (op V) x) • formRestriction σ V.left := rfl
 
 /-- The original scalar inclusion and the actual regular-form inclusion
 commute with multiplication by the given global form. -/
@@ -100,8 +100,8 @@ theorem scalar_regular_square (σ : GlobalForm) :
   let c : Γ(Surface,V.left) := inclusionCoefficient Surface.sheaf IdealSheaf
     (kernel.ι (schemeStructureMap immersion)) V.left x
   change (rV * c) • formRestriction σ V.left =
-    c • CanonicalForms.val.map V.hom.op
-      ((show Γ(Surface,O.unop) from r) • formRestriction σ O.unop)
+    c • (show CanonicalForms.val.obj (op V.left) from CanonicalForms.val.map V.hom.op
+      ((show Γ(Surface,O.unop) from r) • formRestriction σ O.unop))
   have hres : CanonicalForms.val.map V.hom.op
       ((show Γ(Surface,O.unop) from r) • formRestriction σ O.unop) =
       rV • formRestriction σ V.left :=

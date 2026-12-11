@@ -20,6 +20,8 @@ import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 
 section
 
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 /-!
 # Degree-two four-open Cech classes in actual derived cohomology
 
@@ -30,6 +32,8 @@ criterion.
 -/
 set_option autoImplicit false
 set_option Elab.async false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2CechTwoToDerived
@@ -518,6 +522,8 @@ the genuine second Cech cohomology group.
 -/
 set_option autoImplicit false
 set_option Elab.async false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2CechTwoComparison
@@ -851,6 +857,8 @@ resulting derived classes.
 -/
 set_option autoImplicit false
 set_option Elab.async false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2CechTwoNaturality
@@ -1006,6 +1014,8 @@ section
 
 set_option autoImplicit false
 set_option Elab.async false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2ProjectiveCartierIntersections
@@ -1109,6 +1119,8 @@ section
 
 set_option autoImplicit false
 set_option Elab.async false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2ProjectiveCartierDerived

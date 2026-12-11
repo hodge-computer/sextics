@@ -26,6 +26,8 @@ quotient. Its section map is the scheme's own `appLE`. The comparison with
 Laurent coordinates is proved by mapping the original homogeneous fractions.
 -/
 
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2HodgeTwistCoefficientChange
@@ -168,7 +170,7 @@ theorem pullback_weightTwo (i : Vertex) :
 theorem pullback_monomial (i : Vertex) (j : Fin 3) (e : Exp) :
     pullback φ ρ (monomial φ (torus φ) (torus_le φ) i j e) =
       monomial (ρ.comp φ) (torus (ρ.comp φ)) (torus_le (ρ.comp φ)) i j e := by
-  unfold monomial
+  unfold CycleQ2HodgeTwistMonomials.monomial
   rw [map_mul, map_pow, pullback_weightTwo]
   exact congrArg (fun u : Γ(threefold (ρ.comp φ),torus (ρ.comp φ))ˣ =>
     u.val * weightTwo (ρ.comp φ) (torus (ρ.comp φ)) (torus_le (ρ.comp φ)) i ^ j.val)
@@ -318,7 +320,7 @@ theorem trace_ne_zero_of_pullback (s : Γ(threefold φ,torus φ))
     structureTopSectionTrace φ h s ≠ 0 := by
   intro hz
   apply hs
-  rw [structureTopSectionTrace_pullback, hz, map_zero]
+  rw [structureTopSectionTrace_pullback φ ρ h, hz, map_zero]
 
 variable [IsDomain R] {K : Type} [Field K] [Algebra R K] [IsFractionRing R K]
 
@@ -329,7 +331,7 @@ theorem generic_trace_ne_zero_of_pullback (s : Γ(threefold φ,torus φ))
     (hs : structureTopSectionTrace (ρ.comp φ) (h.map ρ) (pullback φ ρ s) ≠ 0) :
     structureTopSectionTrace ((algebraMap R K).comp φ) (h.map (algebraMap R K))
       (pullback φ (algebraMap R K) s) ≠ 0 := by
-  rw [structureTopSectionTrace_pullback]
+  rw [structureTopSectionTrace_pullback φ (algebraMap R K) h]
   intro hz
   apply trace_ne_zero_of_pullback φ ρ h s hs
   exact (IsFractionRing.injective R K) (hz.trans (map_zero (algebraMap R K)).symm)
@@ -347,7 +349,7 @@ theorem generic_class_ne_zero_of_pullback
     apply IsFractionRing.injective R K
     rw [map_zero, ← structureTopTrace_pullback φ (algebraMap R K) h z, he, map_zero]
   apply hz
-  rw [structureTopTrace_pullback, ha, map_zero]
+  rw [structureTopTrace_pullback φ ρ h, ha, map_zero]
 
 end CycleQ2HodgeTwistCoefficientChange
 end
@@ -366,6 +368,8 @@ by the three Mayer--Vietoris boundaries, over the original coefficient
 ring, with no smoothness or cohomology base-change assumption.
 -/
 
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2HodgeTwistTopCohomology
@@ -451,6 +455,7 @@ theorem structureH3Generator_one_ne_zero : structureH3Generator φ h 1 ≠ 0 := 
   rw [structureH3Trace_generator, map_zero] at he
   exact one_ne_zero he
 
+include h in
 /-- Positive twists have zero actual derived degree-three cohomology. -/
 theorem positive_hThree (k : ℤ) (hk : 0 < k) : Subsingleton ((F φ k).H' 3 ⊤) :=
   derived_hThree_of_positive (F φ k) (coordinateOpen φ) (nativeLaurentSections φ h k) hk
@@ -490,6 +495,9 @@ theorem structureH3Trace_pullback (z : (structureAdditiveSheaf (threefold φ)).H
   obtain ⟨s,rfl⟩ := nativeTopConnecting_surjective
     (structureAdditiveSheaf (threefold φ)) (coordinateOpen φ)
     (CycleQ2GeometricHodgeThreefold.coordinateOpens_cover φ h) (structure_face_acyclic φ) z
+  change structureH3Trace (ρ.comp φ) (h.map ρ)
+      (structureH3Pullback φ h ρ (structureH3Connecting φ h s)) =
+    ρ (structureH3Trace φ h (structureH3Connecting φ h s))
   rw [structureH3Pullback_connecting, structureH3Trace_connecting, structureH3Trace_connecting]
   exact CycleQ2HodgeTwistCoefficientChange.structureTopSectionTrace_pullback φ ρ h s
 

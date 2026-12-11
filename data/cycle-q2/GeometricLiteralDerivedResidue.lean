@@ -816,20 +816,7 @@ private theorem class_edge_projection :
 private theorem singleBoundary_eq {C : Type 1} [Category.{0} C] [Abelian C]
     {S : ShortComplex C} (h : S.ShortExact) :
     h.singleδ = DerivedCategory.triangleOfSESδ
-      (h.map_of_exact (HomologicalComplex.single C (.up ℤ) 0)) := by
-  let I := DerivedCategory.singleFunctorsPostcompQIso C
-  let t := DerivedCategory.triangleOfSESδ
-    (h.map_of_exact (HomologicalComplex.single C (.up ℤ) 0))
-  have ha : (I.hom.hom 0).app S.X₃ = 𝟙 _ :=
-    congrArg (fun e => e.app S.X₃) (DerivedCategory.singleFunctorsPostcompQIso_hom_hom C 0)
-  have hb : (I.inv.hom 0).app S.X₁ = 𝟙 _ :=
-    congrArg (fun e => e.app S.X₁) (DerivedCategory.singleFunctorsPostcompQIso_inv_hom C 0)
-  change (I.hom.hom 0).app S.X₃ ≫ t ≫ ((I.inv.hom 0).app S.X₁)⟦(1 : ℤ)⟧' = t
-  erw [ha, hb, Category.id_comp]
-  let P := shiftFunctor (DerivedCategory C) (1 : ℤ)
-  exact (congrArg (fun k => t ≫ k)
-    (P.map_id (DerivedCategory.Q.obj ((CochainComplex.singleFunctor C 0).obj S.X₁)))).trans
-      (Category.comp_id t)
+      (h.map_of_exact (HomologicalComplex.single C (.up ℤ) 0)) := rfl
 
 /-- Forgetting the vertex corrections recovers the ordinary coherent edge class. -/
 theorem edgeRestriction :
@@ -1017,7 +1004,7 @@ theorem attach_zero (f : L ⟶ M) :
   apply HomologicalComplex.hom_ext
   intro i
   apply ext_to f i (i + 1) rfl
-  · simp only [attach_f_fst, zero_f, zero_comp]; rfl
+  · simp only [attach_f_fst, zero_f, zero_comp]
   · rw [attach_f_snd, zero_f, zero_comp]
 
 theorem shift_comp_attach (k : N ⟶ K) (g : K ⟶ L) (f : L ⟶ M) (h : g ≫ f = 0) :
@@ -1293,7 +1280,6 @@ theorem fullClass_vertex_cokernel (i : Fin 4) :
   have hp : Q.map (inr d₂) ≫ u ≫ z ≫ q = Q.map (S.map (cokernel.π secondDifferential)) := by
     dsimp only [u, z, q]
     erw [← Q.map_comp, ← Q.map_comp, ← Q.map_comp, path_projection]
-    rfl
   have hw : w ≫ Q.map (S.map (cokernel.π secondDifferential)) =
       Q.map (S.map (vertexMap i ≫ cokernel.π secondDifferential)) :=
     (Q.map_comp _ _).symm.trans (congrArg Q.map (S.map_comp _ _).symm)

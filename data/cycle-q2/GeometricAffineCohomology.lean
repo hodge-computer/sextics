@@ -22,6 +22,9 @@ import Proposal.GeometricAffineChartSections
 import Proposal.GeometricTwistedModule
 import Proposal.GeometricSheafLocalIso
 
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+
 /-!
 # Derived first cohomology of the affine structure sheaf
 

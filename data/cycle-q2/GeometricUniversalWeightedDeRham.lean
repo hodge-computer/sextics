@@ -5354,6 +5354,8 @@ are killed by the alternating product.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 
 namespace CycleQ2DoubleGysinOneForms
@@ -5604,6 +5606,8 @@ ordinary one-forms of the literal two-equation subscheme.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 
 namespace CycleQ2DoubleGysinCotangent
@@ -5740,6 +5744,8 @@ the logarithmic lift commutes with the two ordinary differentials.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 
 namespace CycleQ2DoubleGysinCochain

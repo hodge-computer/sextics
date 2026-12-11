@@ -101,7 +101,7 @@ theorem coefficient_conormal (i : Fin 4) (V : (threefold φ).Opens) (hi : V ≤ 
     CycleQ2HodgeCotangentEulerSheaf.coefficient φ i V hi ((conormalMap φ).app V s) j =
       normalized φ i (partialValue φ j) (partial_mem φ j) V hi * chartFrame φ (-6) i V hi s := by
   have hm : conormalMap φ ≫ pieceMap φ j = normalComponent φ j := by
-    rw [pieceMap,← Category.assoc,conormalMap_ι,normalRaw,Pi.lift_π]
+    rw [pieceMap,← Category.assoc,conormalMap_ι,normalRaw,Pi.lift_comp_π]
   change chartFrame φ _ i V hi ((conormalMap φ ≫ pieceMap φ j).app V s) = _
   rw [hm]
   exact multiply_frame φ (partialValue φ j) (partial_mem φ j) _ _ _ i V hi s

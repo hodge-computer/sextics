@@ -8,6 +8,9 @@ import Proposal.GeometricDehomogenizedCharts
 import Mathlib.RingTheory.MvPolynomial.WeightedHomogeneous
 import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Basic
 
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+
 /-!
 # The original seed surface, its actual projective charts, and normal bindings
 

@@ -42,7 +42,9 @@ theorem flat_charts_of_smooth (t : Fin 3 → ℂ) (hs : Smooth (firstOrderCurveT
     (i : Fin 4) : Module.Flat (DualNumber ℂ) (FirstOrderCurveChart t i) := by
   have hc : Flat (firstOrderChartToCurve t i ≫ firstOrderCurveToBase t) := inferInstance
   rw [firstOrderChartToCurve_overBase] at hc
-  exact RingHom.flat_algebraMap_iff.mp ((HasRingHomProperty.Spec_iff (P := @Flat)).mp hc)
+  exact RingHom.flat_algebraMap_iff.mp
+    (show (algebraMap (DualNumber ℂ) (FirstOrderCurveChart t i)).Flat from
+      (HasRingHomProperty.Spec_iff (P := @Flat)).mp hc)
 
 open CycleQ2SpecializedProjectiveCurve CycleQ2SpecializedCurveCoordinateChart
   CycleQ2LiteralAbelJacobiMovingNormal CycleQ2LiteralAbelJacobiFamily

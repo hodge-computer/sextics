@@ -1,4 +1,5 @@
 import Proposal.GeometricHodgeThreefoldCubicChart
+import Proposal.GeometricNormalizedCartierClass
 import HodgeComputer.Constructions.ResidueCalculus.HypersurfaceDomain
 import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.RingTheory.Ideal.GoingUp

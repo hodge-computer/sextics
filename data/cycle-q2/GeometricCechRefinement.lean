@@ -4,6 +4,8 @@ import Proposal.GeometricCartierCoordinateDescent
 
 set_option autoImplicit false
 set_option Elab.async false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -169,6 +171,8 @@ end CycleQ2CechTwoRefinement
 
 set_option autoImplicit false
 set_option Elab.async false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -1282,6 +1286,8 @@ end CycleQ2LiteralCechRefinement
 
 set_option autoImplicit false
 set_option Elab.async false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 
 namespace CycleQ2CechStaircaseSign

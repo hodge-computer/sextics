@@ -1,4 +1,5 @@
 import Proposal.GeometricProjectiveCoordinatePullback
+import Proposal.OriginalComplexCubeRoot
 import Proposal.GeometricDiagonalResidue
 import Proposal.GeometricProtectedPencilDensity
 import Proposal.GeometricSupportedUpperRank

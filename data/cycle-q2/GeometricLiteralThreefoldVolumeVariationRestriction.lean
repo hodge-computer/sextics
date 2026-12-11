@@ -8,7 +8,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option maxHeartbeats 1200000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -494,11 +493,28 @@ theorem project_normalizedJet (i : Fin 4) (k : Fin 3) (a : I) :
     (pair i k).reversePivot (inversePivot i k) (project i k).toRingHom
     (project_sourceJet i k) (pair i k).project_reversePivot a).trans (source_coordinate i k a).symm
 
+/-- Projection commutes with the infinitesimal component, stated for an opaque jet
+so that unification never unfolds a concrete jet. -/
+private theorem project_snd (i : Fin 4) (k : Fin 3) (z : DualNumber (L i k)) :
+    project i k z.snd = (dualMap (project i k).toRingHom z).snd := rfl
+
 theorem project_vector (i : Fin 4) (k : Fin 3) (n : Fin 4) :
     project i k (vector i k n) = MarkedDifference.coefficient i k (X (coordIndex n)) := by
-  rw [vector, map_sub, CommonChart.coordinateTaylor_X]
-  exact congrArg₂ (· - ·) (congrArg TrivSqZeroExt.snd (project_normalizedJet i k (coordIndex n)))
-    (project_targetAmbient i k _)
+  have e : normMap i k (X (coordIndex n)) = normalizedJet i k (coordIndex n) :=
+    CommonChart.coordinateTaylor_X _ _
+  have h0 : project i k (normMap i k (X (coordIndex n))).snd =
+      project i k (normalizedJet i k (coordIndex n)).snd :=
+    congrArg (fun z => project i k (TrivSqZeroExt.snd z)) e
+  have h1 : project i k (normalizedJet i k (coordIndex n)).snd =
+      (MarkedDifference.source i k (X (coordIndex n))).snd :=
+    (project_snd i k (normalizedJet i k (coordIndex n))).trans
+      (congrArg TrivSqZeroExt.snd (project_normalizedJet i k (coordIndex n)))
+  have h2 : project i k (targetJet i k (X (coordIndex n))).snd =
+      (MarkedDifference.target i k (X (coordIndex n))).snd :=
+    project_targetAmbient i k (RelativeLift.liftD (familyEquation (targetIndex i k))
+      (seedF (targetIndex i k)) (test (targetIndex i k)) (seedWeights (targetIndex i k))
+      (X (coordIndex n)))
+  exact (map_sub (project i k) _ _).trans (congrArg₂ (· - ·) (h0.trans h1) h2)
 
 abbrev targetPartial (i : Fin 4) (k : Fin 3) (n : Fin 4) :=
   CycleQ2GeometricLocalizedDerivations.localizedBaseDerivation (N i k) (L i k) (pderiv (coordIndex n))
@@ -592,25 +608,21 @@ theorem corrected_vector (i : Fin 4) (k : Fin 3) :
   have hcoord (r l : Fin 4) : δ r ((pair i k).y (coordIndex l)) =
       (1 : Matrix (Fin 4) (Fin 4) (L i k)) r l :=
     partial_coordinate (N i k) r l
-  have ht : (pair i k).reversePivot * (sourceJet i k (X (some k))).fst = 1 := by
-    rw [sourceJet_fst]
-    exact (pair i k).coordinate_pivot
+  have ht : (pair i k).reversePivot * (sourceJet i k (X (some k))).fst = 1 :=
+    (congrArg (fun u => (pair i k).reversePivot * u) (sourceJet_fst i k (some k))).trans
+      (pair i k).coordinate_pivot
   have hs : (∑ n : Fin 4, δ n (normalizedJet i k (coordIndex n)).snd) - multiplier i k =
       sourceAmbient i k (familyDivergence i) := by
     apply ambient_corrected_divergence (familyEquation i) (seedF i) (test i) (seedWeights i)
       (sourceAmbient i k) (sourceAmbient_scalar i k) δ i k (pair i k).reversePivot ht
     intro r l
-    change δ r (normalizedJet i k (coordIndex l)).fst = _
-    rw [normalized_fst]
-    exact hcoord r l
+    exact (congrArg (δ r) (normalized_fst i k (coordIndex l))).trans (hcoord r l)
   have hd : (∑ n : Fin 4, δ n (targetJet i k (X (coordIndex n))).snd) =
       targetAmbient i k (familyDivergence j) := by
     apply ambient_coordinate_divergence (familyEquation j) (seedF j) (test j) (seedWeights j)
       (targetAmbient i k) (targetAmbient_scalar i k) δ
     intro r l
-    change δ r (targetJet i k (X (coordIndex l))).fst = _
-    rw [targetJet_base]
-    exact hcoord r l
+    exact (congrArg (δ r) (targetJet_base i k (X (coordIndex l)))).trans (hcoord r l)
   have hv (n : Fin 4) : vector i k n = (normalizedJet i k (coordIndex n)).snd -
       (targetJet i k (X (coordIndex n))).snd := by
     exact velocity_difference (K := ParameterAlgebra) (A := L i k) (normalizedJet i k) _ (coordIndex n)
@@ -621,7 +633,9 @@ theorem project_corrected_vector (i : Fin 4) (k : Fin 3) :
     project i k ((∑ n : Fin 4, targetPartial i k n (vector i k n)) - multiplier i k) =
       sourceRestrictionAlg i k (raw i (familyDivergence i)) -
       targetRestrictionAlg i k (raw (targetIndex i k) (familyDivergence (targetIndex i k))) := by
-  rw [corrected_vector, map_sub, project_sourceAmbient, project_targetAmbient]
+  exact (congrArg (project i k) (corrected_vector i k)).trans
+    ((map_sub (project i k) _ _).trans
+      (congrArg₂ (· - ·) (project_sourceAmbient i k _) (project_targetAmbient i k _)))
 end CycleQ2LiteralThreefoldVolumeVariationRestriction.MarkedAmbient
 end
 

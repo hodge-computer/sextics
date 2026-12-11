@@ -129,7 +129,8 @@ theorem nativeForm_add (i : Fin 4) (V : (threefold φ).Opens) (hi : V ≤ U φ i
     (a b : Γ(ambient φ,V)) :
     nativeForm φ i V hi (a+b) = nativeForm φ i V hi a + nativeForm φ i V hi b := by
   unfold nativeForm
-  simp only [coefficient_add,add_smul,Finset.sum_add_distrib]
+  exact (Finset.sum_congr rfl (fun j _ => by rw [coefficient_add]; exact add_smul _ _ _)).trans
+    Finset.sum_add_distrib
 
 theorem nativeForm_smul (i : Fin 4) (V : (threefold φ).Opens) (hi : V ≤ U φ i)
     (c : Γ(threefold φ,V)) (a : Γ(ambient φ,V)) :
@@ -189,12 +190,11 @@ theorem localForm_restrict (i : Fin 4) {V W : (threefold φ).Opens}
   change (Cotangent φ).val.map (homOfLE hW).op
     (coefficient φ i V hi a j • (D φ).d (coordinate φ i V hi j)) = _
   rw [PresheafOfModules.map_smul]
-  change (threefold φ).presheaf.map (homOfLE hW).op (coefficient φ i V hi a j) •
-    (Cotangent φ).val.map (homOfLE hW).op ((D φ).d (coordinate φ i V hi j)) = _
-  rw [← coefficient_restrict]
   have hc := normalized_restrict φ i (coord φ j) (coord_mem_grade φ j) hi hW
   have hd := (D φ).d_map (homOfLE hW).op (coordinate φ i V hi j)
-  exact congrArg (fun x => coefficient φ i W (hW.trans hi) (moduleRes (ambient φ) hW a) j • x)
+  rw [coefficient_restrict φ i hi hW a j]
+  exact congrArg (fun x : Γ(Cotangent φ,W) =>
+      (threefold φ).presheaf.map (homOfLE hW).op (coefficient φ i V hi a j) • x)
     (hd.symm.trans (congrArg ((D φ).d (X := op W)) hc))
 
 end CycleQ2HodgeCotangentAtlasForms

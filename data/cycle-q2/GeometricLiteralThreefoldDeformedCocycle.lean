@@ -16,6 +16,7 @@ set_option autoImplicit false
 set_option Elab.async false
 set_option maxHeartbeats 1200000
 set_option maxRecDepth 3000
+set_option synthInstance.maxHeartbeats 400000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -102,7 +103,7 @@ theorem familyEdge_seed (i : Fin 4) (k : Fin 3) (g : FixedOverlap i k →ₐ[ℂ
   have hv (a : Fin 4) : φ (MarkedDifference.coefficient i k (X (coordIndex a))) =
       ((normalizedLift i k g).x (coordIndex a)).snd - ((canonical j f).x (coordIndex a)).snd :=
     coefficient_seed i k g (coordIndex a)
-  rw [edgeAt_expansion]
+  refine Eq.trans ?_ (edgeAt_expansion i k g).symm
   exact map_oriented_edge φ d.val j.val _ _ _ _ _ _ hw hv he
 
 section Time
@@ -938,7 +939,9 @@ theorem chart_gradient_relations :
     change D (q F) = ∑ a, f (q (pderiv a F)) * difference F B d z hz τ (X a) at H
     simpa only [hq, map_zero] using H.symm
   · have H := CycleQ2PolynomialChainRule.apply (f.comp q) (KaehlerDifferential.D K (Common d z)) F
-    simpa only [AlgHom.comp_apply, hq, map_zero] using H.symm
+    have h0 : (f.comp q) F = 0 := by rw [AlgHom.comp_apply, hq, map_zero]
+    rw [h0, map_zero] at H
+    simpa only [AlgHom.comp_apply] using H.symm
 end CycleQ2LiteralThreefoldLiftDifference.CommonChart
 
 namespace CycleQ2LiteralThreefoldDeformedCocycle.MarkedEdge
@@ -1040,7 +1043,7 @@ theorem familyEdge_gradient (i : Fin 4) (k : Fin 3) (j : Fin 4) :
       (-1 : MarkedDifference.Ring i k)^t.val • contractedOmitted (R := MarkedDifference.Ring i k) e v j := by
   let t := targetIndex i k
   have hz := CommonChart.deforms_of_coordinates (MarkedOverlap.coordinates i k) (familyEquation t)
-      (test t) (MarkedOverlap.coordinates_equation i k)
+      (CycleQ2LiteralThreefoldKodairaSpencer.test t) (MarkedOverlap.coordinates_equation i k)
   exact common_gradient_edge (familyEquation t) (testPolynomial t) (MarkedSpread.denominator t)
     (sourceTaylor i k) hz (familyTaylor t) (fun _ => rfl) (familyTaylor_equation t)
     (familyWeight t) (familyWeight_pairing t) t.val j
@@ -1255,7 +1258,10 @@ theorem vertex_difference {S : Type} [CommRing S] [Algebra ParameterAlgebra S]
   calc
     _ = (cs - ct) • ω := hη.trans (congrArg (fun v => (cs - ct) • ((-1 : S)^(targetIndex i k).val • v)) hr.symm)
     _ = cs • ω - ct • ω := sub_smul cs ct ω
-    _ = _ := by rw [pull_vertex, pull_vertex, ← hor]
+    _ = _ := by
+      have hs := pull_vertex (φ.comp (sourceRestrictionAlg i k))
+      have ht := pull_vertex (φ.comp (targetRestrictionAlg i k))
+      exact (congrArg₂ (· - ·) (hs.trans (congrArg (cs • ·) hor.symm)) ht).symm
 end Vertices
 
 end CycleQ2LiteralThreefoldDeformedCocycle.MarkedEdge

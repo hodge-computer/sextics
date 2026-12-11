@@ -1,4 +1,5 @@
 import Proposal.GeometricHodgeCotangentAtlasForms
+import Proposal.GeometricModuleLocalIso
 
 /-!
 # Gluing the actual cotangent Euler map

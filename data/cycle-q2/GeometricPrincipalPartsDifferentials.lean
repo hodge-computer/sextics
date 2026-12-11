@@ -1093,24 +1093,24 @@ def faceToTop (i : ι) : U i →ₐ[R] T :=
 the faces omitting one coordinate. For three equations these are the three
 double principal opens, not the three single principal opens. -/
 def boundaries : Submodule R T :=
-  Submodule.span R {z | ∃ i, ∃ a : U i, faceToTop U x i a = z}
+  Submodule.span R {z | ∃ i, ∃ a : U i, faceToTop (T := T) U x i a = z}
 
-theorem face_mem (i : ι) (a : U i) : faceToTop U x i a ∈ boundaries U x :=
+theorem face_mem (i : ι) (a : U i) : faceToTop (T := T) U x i a ∈ boundaries (T := T) U x :=
   Submodule.subset_span ⟨i,a,rfl⟩
 
 def sumFaces : (∀ i, U i) →ₗ[R] T where
-  toFun a := ∑ i, faceToTop U x i (a i)
+  toFun a := ∑ i, faceToTop (T := T) U x i (a i)
   map_add' a b := by simp only [Pi.add_apply,map_add,Finset.sum_add_distrib]
-  map_smul' r a := by simp only [Pi.smul_apply,map_smul,Finset.smul_sum]
+  map_smul' r a := by simp only [Pi.smul_apply,map_smul,Finset.smul_sum,RingHom.id_apply]
 
 /-- The span description retains actual representatives on each omitted
 face; no infinite family of denominators is introduced by taking the span. -/
-theorem boundaries_eq_range : boundaries U x = LinearMap.range (sumFaces U x) := by
+theorem boundaries_eq_range : boundaries (T := T) U x = LinearMap.range (sumFaces (T := T) U x) := by
   apply le_antisymm
   · apply Submodule.span_le.mpr
     rintro _ ⟨i,a,rfl⟩
     refine ⟨Pi.single i a,?_⟩
-    change (∑ j, faceToTop U x j (Pi.single i a j)) = faceToTop U x i a
+    change (∑ j, faceToTop (T := T) U x j (Pi.single i a j)) = faceToTop (T := T) U x i a
     rw [Finset.sum_eq_single i]
     · simp only [Pi.single_eq_same]
     · intro j _ hji
@@ -1118,30 +1118,30 @@ theorem boundaries_eq_range : boundaries U x = LinearMap.range (sumFaces U x) :=
     · intro hi
       exact (hi (Finset.mem_univ i)).elim
   · rintro a ⟨v,rfl⟩
-    exact Submodule.sum_mem _ (fun i _ => face_mem U x i (v i))
+    exact Submodule.sum_mem _ (fun i _ => face_mem (T := T) U x i (v i))
 
 theorem mem_boundaries_iff (a : T) :
-    a ∈ boundaries U x ↔ ∃ v : ∀ i, U i, (∑ i, faceToTop U x i (v i)) = a := by
+    a ∈ boundaries (T := T) U x ↔ ∃ v : ∀ i, U i, (∑ i, faceToTop (T := T) U x i (v i)) = a := by
   rw [boundaries_eq_range]
   rfl
 
-abbrev Parts := T ⧸ boundaries U x
+abbrev Parts := T ⧸ boundaries (T := T) U x
 
 /-- Every normal coordinate acts locally nilpotently on the actual top
 Čech quotient, by clearing the denominator into its omitted face. -/
-theorem powers_kill (i : ι) (v : Parts U x) : ∃ n : ℕ, x i ^ n • v = 0 := by
-  obtain ⟨a,rfl⟩ := (boundaries U x).mkQ_surjective v
+theorem powers_kill (i : ι) (v : Parts (T := T) U x) : ∃ n : ℕ, x i ^ n • v = 0 := by
+  obtain ⟨a,rfl⟩ := (boundaries (T := T) U x).mkQ_surjective v
   obtain ⟨n,c,hc⟩ := IsLocalization.Away.surj (denominator x) a
   have hfactor : algebraMap R T (denominator x) =
       algebraMap R T (x i) * algebraMap R T (faceDenominator x i) := by
     rw [← mul_faceDenominator x i,map_mul]
   rw [hfactor] at hc
   have hclear := CycleQ2CechDenominatorTorsion.clears_other
-    (faceToTop U x i) a n c hc
+    (faceToTop (T := T) U x i) a n c hc
   obtain ⟨b,hb⟩ := hclear
   refine ⟨n,?_⟩
   rw [← LinearMap.map_smul,Submodule.mkQ_apply,Submodule.Quotient.mk_eq_zero]
-  exact hb ▸ face_mem U x i b
+  exact hb ▸ face_mem (T := T) U x i b
 
 section Derivatives
 
@@ -1149,93 +1149,96 @@ variable [Algebra ℂ R] [Algebra ℂ T] [IsScalarTower ℂ R T]
     [∀ i, Algebra ℂ (U i)] [∀ i, IsScalarTower ℂ R (U i)]
 
 private theorem preserves (d : Derivation ℂ R R) {a : T}
-    (ha : a ∈ boundaries U x) :
-    localizedDerivation (.powers (denominator x)) T d a ∈ boundaries U x := by
+    (ha : a ∈ boundaries (T := T) U x) :
+    localizedDerivation (.powers (denominator x)) T d a ∈ boundaries (T := T) U x := by
   induction ha using Submodule.span_induction with
   | mem a ha =>
       obtain ⟨i,b,rfl⟩ := ha
       rw [localization_natural (.powers (faceDenominator x i))
-        (.powers (denominator x)) (faceToTop U x i)]
-      exact face_mem U x i _
+        (.powers (denominator x)) (faceToTop (T := T) U x i)]
+      exact face_mem (T := T) U x i _
   | zero => rw [map_zero]; exact Submodule.zero_mem _
   | add a b _ _ ha hb => rw [map_add]; exact Submodule.add_mem _ ha hb
   | smul r a ha hd =>
-      change localizedDerivation (.powers (denominator x)) T d
-        (algebraMap R T r * a) ∈ boundaries U x
-      rw [Derivation.leibniz,localizedDerivation_algebraMap]
-      change r • localizedDerivation (.powers (denominator x)) T d a + d r • a ∈ boundaries U x
+      have hsmul : localizedDerivation (.powers (denominator x)) T d (r • a) =
+          r • localizedDerivation (.powers (denominator x)) T d a + d r • a := by
+        rw [Algebra.smul_def,Derivation.leibniz,localizedDerivation_algebraMap,
+          Algebra.smul_def r,Algebra.smul_def (d r)]
+        simp only [smul_eq_mul,Algebra.smul_def,Algebra.algebraMap_self,RingHom.id_apply]
+        ring
+      rw [hsmul]
       exact Submodule.add_mem _ (Submodule.smul_mem _ r hd) (Submodule.smul_mem _ (d r) ha)
 
 /-- Coordinate differentiation on the literal top Čech quotient. -/
-def onParts (d : Derivation ℂ R R) : Module.End ℂ (Parts U x) :=
-  let S := (boundaries U x).restrictScalars ℂ
+def onParts (d : Derivation ℂ R R) : Module.End ℂ (Parts (T := T) U x) :=
+  let S := (boundaries (T := T) U x).restrictScalars ℂ
   S.mapQ S (localizedDerivation (.powers (denominator x)) T d).toLinearMap
-    (by intro a ha; exact preserves U x d ha)
+    (by intro a ha; exact preserves (T := T) U x d ha)
 
 @[simp] theorem onParts_mk (d : Derivation ℂ R R) (a : T) :
-    onParts U x d (Submodule.Quotient.mk a) =
+    onParts (T := T) U x d (Submodule.Quotient.mk a) =
       Submodule.Quotient.mk (localizedDerivation (.powers (denominator x)) T d a) := rfl
 
-theorem onParts_smul (d : Derivation ℂ R R) (r : R) (v : Parts U x) :
-    onParts U x d (r • v) = r • onParts U x d v + d r • v := by
-  obtain ⟨a,rfl⟩ := (boundaries U x).mkQ_surjective v
+theorem onParts_smul (d : Derivation ℂ R R) (r : R) (v : Parts (T := T) U x) :
+    onParts (T := T) U x d (r • v) = r • onParts (T := T) U x d v + d r • v := by
+  obtain ⟨a,rfl⟩ := (boundaries (T := T) U x).mkQ_surjective v
   change Submodule.Quotient.mk (localizedDerivation (.powers (denominator x)) T d (r • a)) =
-    (Submodule.Quotient.mk (r • localizedDerivation (.powers (denominator x)) T d a + d r • a) : Parts U x)
+    (Submodule.Quotient.mk (r • localizedDerivation (.powers (denominator x)) T d a + d r • a) : Parts (T := T) U x)
   congr 1
   simp [Algebra.smul_def,Derivation.leibniz,localizedDerivation_algebraMap,mul_comm,add_comm]
 
 theorem onParts_commute (d e : Derivation ℂ R R) (h : ∀ r, d (e r) = e (d r))
-    (v : Parts U x) : onParts U x d (onParts U x e v) = onParts U x e (onParts U x d v) := by
-  obtain ⟨a,rfl⟩ := (boundaries U x).mkQ_surjective v
+    (v : Parts (T := T) U x) : onParts (T := T) U x d (onParts (T := T) U x e v) = onParts (T := T) U x e (onParts (T := T) U x d v) := by
+  obtain ⟨a,rfl⟩ := (boundaries (T := T) U x).mkQ_surjective v
   exact congrArg Submodule.Quotient.mk
     (localizations_commute (.powers (denominator x)) T d e h a)
 
-local instance ratModule : Module ℚ (Parts U x) :=
-  Module.compHom (Parts U x) (algebraMap ℚ ℂ)
+local instance ratModule : Module ℚ (Parts (T := T) U x) :=
+  Module.compHom (Parts (T := T) U x) (algebraMap ℚ ℂ)
 
-local instance ratTower : IsScalarTower ℚ ℂ (Parts U x) :=
-  IsScalarTower.of_compHom ℚ ℂ (Parts U x)
+local instance ratTower : IsScalarTower ℚ ℂ (Parts (T := T) U x) :=
+  IsScalarTower.of_compHom ℚ ℂ (Parts (T := T) U x)
 
-private def derivativeOperator (d : Derivation ℂ R R) : Module.End ℚ (Parts U x) :=
-  (onParts U x d).restrictScalars ℚ
+private def derivativeOperator (d : Derivation ℂ R R) : Module.End ℚ (Parts (T := T) U x) :=
+  (onParts (T := T) U x d).restrictScalars ℚ
 
-private def coordinateOperator (r : R) : Module.End ℚ (Parts U x) :=
-  ((LinearMap.lsmul R (Parts U x) r).restrictScalars ℂ).restrictScalars ℚ
+private def coordinateOperator (r : R) : Module.End ℚ (Parts (T := T) U x) :=
+  ((LinearMap.lsmul R (Parts (T := T) U x) r).restrictScalars ℂ).restrictScalars ℚ
 
-private theorem coordinateOperator_pow (r : R) (v : Parts U x) (n : ℕ) :
-    (coordinateOperator U x r ^ n) v = r ^ n • v := by
+private theorem coordinateOperator_pow (r : R) (v : Parts (T := T) U x) (n : ℕ) :
+    (coordinateOperator (T := T) U x r ^ n) v = r ^ n • v := by
   induction n with
   | zero => simp
   | succ n ih =>
       rw [pow_succ',Module.End.mul_apply,ih,pow_succ' r]
       exact (mul_smul r (r ^ n) v).symm
 
-private theorem coordinateOperator_nilpotent (i : ι) (v : Parts U x) :
-    ∃ n : ℕ, (coordinateOperator U x (x i) ^ n) v = 0 := by
-  obtain ⟨n,hn⟩ := powers_kill U x i v
-  exact ⟨n,(coordinateOperator_pow U x (x i) v n).trans hn⟩
+private theorem coordinateOperator_nilpotent (i : ι) (v : Parts (T := T) U x) :
+    ∃ n : ℕ, (coordinateOperator (T := T) U x (x i) ^ n) v = 0 := by
+  obtain ⟨n,hn⟩ := powers_kill (T := T) U x i v
+  exact ⟨n,(coordinateOperator_pow (T := T) U x (x i) v n).trans hn⟩
 
 private theorem operator_Weyl (d : Derivation ℂ R R) (r : R) (hr : d r = 1)
-    (v : Parts U x) :
-    derivativeOperator U x d (coordinateOperator U x r v) =
-      v + coordinateOperator U x r (derivativeOperator U x d v) := by
-  change onParts U x d (r • v) = v + r • onParts U x d v
+    (v : Parts (T := T) U x) :
+    derivativeOperator (T := T) U x d (coordinateOperator (T := T) U x r v) =
+      v + coordinateOperator (T := T) U x r (derivativeOperator (T := T) U x d v) := by
+  change onParts (T := T) U x d (r • v) = v + r • onParts (T := T) U x d v
   rw [onParts_smul,hr,one_smul,add_comm]
 
 private theorem operator_cross (d : Derivation ℂ R R) (r : R) (hr : d r = 0)
-    (v : Parts U x) :
-    coordinateOperator U x r (derivativeOperator U x d v) =
-      derivativeOperator U x d (coordinateOperator U x r v) := by
-  change r • onParts U x d v = onParts U x d (r • v)
+    (v : Parts (T := T) U x) :
+    coordinateOperator (T := T) U x r (derivativeOperator (T := T) U x d v) =
+      derivativeOperator (T := T) U x d (coordinateOperator (T := T) U x r v) := by
+  change r • onParts (T := T) U x d v = onParts (T := T) U x d (r • v)
   rw [onParts_smul,hr,zero_smul,add_zero]
 
 /-- A normal coordinate derivative is injective on this actual top Čech
 quotient. In particular a horizontal degree-zero representative is zero. -/
 theorem derivative_injective (a : ι) (d : Derivation ℂ R R) (hd : d (x a) = 1) :
-    Function.Injective (onParts U x d) :=
-  CycleQ2SupportedWeyl.derivative_injective (coordinateOperator U x (x a))
-    (derivativeOperator U x d) (operator_Weyl U x d (x a) hd)
-    (coordinateOperator_nilpotent U x a)
+    Function.Injective (onParts (T := T) U x d) :=
+  CycleQ2SupportedWeyl.derivative_injective (coordinateOperator (T := T) U x (x a))
+    (derivativeOperator (T := T) U x d) (operator_Weyl (T := T) U x d (x a) hd)
+    (coordinateOperator_nilpotent (T := T) U x a)
 
 /-- Exactness of all one-form coefficients on the top Čech row. The two
 specified normal derivatives are genuine derivations of the unlocalized
@@ -1244,17 +1247,17 @@ theorem closed_one_exact {η : Type} (a b : ι) (i j : η)
     (D : η → Derivation ℂ R R)
     (hxx : D i (x a) = 1) (hyy : D j (x b) = 1) (hxy : D i (x b) = 0)
     (hcomm : ∀ q r, D q (D i r) = D i (D q r))
-    (p : η → Parts U x)
-    (hp : ∀ q, onParts U x (D q) (p i) = onParts U x (D i) (p q)) :
-    ∃ f : Parts U x, ∀ q, onParts U x (D q) f = p q :=
+    (p : η → Parts (T := T) U x)
+    (hp : ∀ q, onParts (T := T) U x (D q) (p i) = onParts (T := T) U x (D i) (p q)) :
+    ∃ f : Parts (T := T) U x, ∀ q, onParts (T := T) U x (D q) f = p q :=
   CycleQ2SupportedWeyl.ambient_one_form_exact i j
-    (coordinateOperator U x (x a)) (coordinateOperator U x (x b))
-    (fun q => derivativeOperator U x (D q))
-    (operator_Weyl U x (D i) (x a) hxx)
-    (operator_Weyl U x (D j) (x b) hyy)
-    (operator_cross U x (D i) (x b) hxy)
-    (fun q v => onParts_commute U x (D q) (D i) (hcomm q) v)
-    (coordinateOperator_nilpotent U x a) (coordinateOperator_nilpotent U x b) p hp
+    (coordinateOperator (T := T) U x (x a)) (coordinateOperator (T := T) U x (x b))
+    (fun q => derivativeOperator (T := T) U x (D q))
+    (operator_Weyl (T := T) U x (D i) (x a) hxx)
+    (operator_Weyl (T := T) U x (D j) (x b) hyy)
+    (operator_cross (T := T) U x (D i) (x b) hxy)
+    (fun q v => onParts_commute (T := T) U x (D q) (D i) (hcomm q) v)
+    (coordinateOperator_nilpotent (T := T) U x a) (coordinateOperator_nilpotent (T := T) U x b) p hp
 
 /-- Exactness in degree two on the actual triple (or higher) principal-open
 Čech quotient. Only three normal coordinates are needed; the result includes
@@ -1265,21 +1268,21 @@ theorem closed_two_exact {η : Type} (a b c : ι) (i j l : η)
     (hxx : D i (x a) = 1) (hyy : D j (x b) = 1) (hzz : D l (x c) = 1)
     (hyx : D i (x b) = 0) (hzx : D i (x c) = 0) (hzy : D j (x c) = 0)
     (hcomm : ∀ u v r, D u (D v r) = D v (D u r))
-    (p : η → η → Parts U x)
-    (hp : ∀ u v, onParts U x (D i) (p u v) =
-      onParts U x (D u) (p i v) - onParts U x (D v) (p i u)) :
-    ∃ f : η → Parts U x, ∀ u v,
-      onParts U x (D u) (f v) - onParts U x (D v) (f u) = p u v :=
+    (p : η → η → Parts (T := T) U x)
+    (hp : ∀ u v, onParts (T := T) U x (D i) (p u v) =
+      onParts (T := T) U x (D u) (p i v) - onParts (T := T) U x (D v) (p i u)) :
+    ∃ f : η → Parts (T := T) U x, ∀ u v,
+      onParts (T := T) U x (D u) (f v) - onParts (T := T) U x (D v) (f u) = p u v :=
   CycleQ2SupportedWeyl.ambient_two_form_exact i j l
-    (coordinateOperator U x (x a)) (coordinateOperator U x (x b))
-    (coordinateOperator U x (x c)) (fun q => derivativeOperator U x (D q))
-    (operator_Weyl U x (D i) (x a) hxx) (operator_Weyl U x (D j) (x b) hyy)
-    (operator_Weyl U x (D l) (x c) hzz)
-    (operator_cross U x (D i) (x b) hyx) (operator_cross U x (D i) (x c) hzx)
-    (operator_cross U x (D j) (x c) hzy)
-    (fun u v z => onParts_commute U x (D u) (D v) (hcomm u v) z)
-    (coordinateOperator_nilpotent U x a) (coordinateOperator_nilpotent U x b)
-    (coordinateOperator_nilpotent U x c) p hp
+    (coordinateOperator (T := T) U x (x a)) (coordinateOperator (T := T) U x (x b))
+    (coordinateOperator (T := T) U x (x c)) (fun q => derivativeOperator (T := T) U x (D q))
+    (operator_Weyl (T := T) U x (D i) (x a) hxx) (operator_Weyl (T := T) U x (D j) (x b) hyy)
+    (operator_Weyl (T := T) U x (D l) (x c) hzz)
+    (operator_cross (T := T) U x (D i) (x b) hyx) (operator_cross (T := T) U x (D i) (x c) hzx)
+    (operator_cross (T := T) U x (D j) (x c) hzy)
+    (fun u v z => onParts_commute (T := T) U x (D u) (D v) (hcomm u v) z)
+    (coordinateOperator_nilpotent (T := T) U x a) (coordinateOperator_nilpotent (T := T) U x b)
+    (coordinateOperator_nilpotent (T := T) U x c) p hp
 
 end Derivatives
 end CycleQ2FinitePrincipalParts
@@ -1356,8 +1359,9 @@ private theorem pair_basis_derivative (δ : Derivation k A A)
   have hv : b ∘ v = ![b (v 0),b (v 1)] := by funext i; fin_cases i <;> rfl
   rw [hv]
   change δ (pair b i j (wedge (b (v 0)) (b (v 1)))) = 0
-  simp [pair_wedge,Basis.coord_apply,Basis.repr_self,Finsupp.single_apply,
-    mul_ite,ite_mul,apply_ite]
+  rw [pair_wedge]
+  simp only [Basis.coord_apply,Basis.repr_self,Finsupp.single_apply]
+  split_ifs <;> simp
 
 /-- The three-component curl of a two-form is the ordered triple
 coefficient of its genuine exterior differential. -/
@@ -1373,8 +1377,10 @@ theorem triple_d_two (i j l : Fin n) (ω : Form k A 2) :
         spatialDerivative b j (pair b i l (a • b.exteriorPower 2 s)) +
         spatialDerivative b l (pair b i j (a • b.exteriorPower 2 s)) := by
     rw [d_smul_basis,triple_front]
+    have hp : ∀ m : Fin n, spatialDerivative b m a = b.coord m (D k A a) := fun _ => rfl
     simp only [map_smul,smul_eq_mul,Derivation.leibniz,
-      pair_basis_derivative,mul_zero,zero_add,partial_apply]
+      pair_basis_derivative,mul_zero,zero_add]
+    rw [hp i,hp j,hp l]
     ring
   nth_rw 1 [← (b.exteriorPower 2).sum_repr ω]
   rw [map_sum,map_sum]
@@ -1393,9 +1399,9 @@ variable {k A B : Type} [Field k] [CommRing A] [CommRing B] [Algebra k A] [Algeb
     {n : ℕ} (b : Basis (Fin n) A Ω[A⁄k]) (t : Basis (Fin n) B Ω[B⁄k]) (φ : A →ₐ[k] B)
     (hb : ∀ i, onePullback φ (b i) = t i)
 
+include hb in
 /-- Ordered triple coefficients commute with the original Kähler
 pullback whenever the exact frames do. -/
-include hb in
 theorem triple_pull (i j l : Fin n) (ω : Form k A 3) :
     triple t i j l (exteriorPullback φ 3 ω) = φ (triple b i j l ω) := by
   have hω : ω ∈ Submodule.span A (Set.range (exteriorPower.ιMulti A 3)) := by
@@ -1411,7 +1417,9 @@ theorem triple_pull (i j l : Fin n) (ω : Form k A 3) :
       simp only [triple_wedge,coord_pull b t φ hb,map_add,map_sub,map_mul]
   | zero => simp only [map_zero]
   | add ω ν _ _ hω hν => simp only [map_add,hω,hν]
-  | smul r ω _ hω => simp only [map_smulₛₗ,map_smul,smul_eq_mul,map_mul,hω]
+  | smul r ω _ hω =>
+      simp only [map_smulₛₗ,map_smul,smul_eq_mul,map_mul,hω]
+      rfl
 
 end CycleQ2NormalCechFormBoundary
 
@@ -1441,10 +1449,10 @@ variable {n : ℕ} (b : Basis (Fin n) T Ω[T⁄k])
     (c : ∀ i, Basis (Fin n) (U i) Ω[U i⁄k])
     (hc : ∀ i j, onePullback (restriction U x i) (c i j) = b j)
 
+include hc in
 /-- The literal face-image condition is equivalent to its scalar coordinate
 conditions in the transported exterior bases. Both implications retain
 actual forms on the omitted-coordinate faces. -/
-include hc in
 theorem iff_coordinates (q : ℕ) (ω : Form k T q) :
     IsBoundary U x q ω ↔
       ∀ s, (b.exteriorPower q).equivFun ω s ∈ boundaries U x := by
@@ -1497,7 +1505,8 @@ theorem of_pair_mem (ω : Form k T 2)
 
 /-- The degree-zero exterior equivalence identifies this boundary image
 with the original top scalar Čech image. -/
-theorem scalar_iff (a : T) : IsBoundary U x 0 (scalar a) ↔ a ∈ boundaries U x := by
+theorem scalar_iff (a : T) :
+    IsBoundary (k := k) U x 0 (scalar a) ↔ a ∈ boundaries U x := by
   constructor
   · rintro ⟨α,hα⟩
     choose v hv using fun i => (scalar (k := k) (A := U i)).surjective (α i)
@@ -1517,9 +1526,9 @@ theorem scalar_iff (a : T) : IsBoundary U x 0 (scalar a) ↔ a ∈ boundaries U 
     rw [← map_sum]
     exact congrArg (scalar (k := k) (A := T)) hv.symm
 
+include hc in
 /-- Degree-one boundaries retain the actual Kähler coefficients and the
 original face pullbacks. -/
-include hc in
 theorem one_iff (ω : Ω[T⁄k]) :
     IsBoundary U x 1 (one ω) ↔ ∀ j, b.coord j ω ∈ boundaries U x := by
   classical
@@ -1607,8 +1616,8 @@ private theorem normal_value (i : Fin n) (j : ι) :
     δ b i (equations u normal j) = if normal j = i then 1 else 0 :=
   partial_coordinate b u hu i (normal j)
 
-/-- The actual degree-zero top Čech row has no closed supported function. -/
 include hu in
+/-- The actual degree-zero top Čech row has no closed supported function. -/
 theorem row_zero (s : ι) (ω : Form k T 0)
     (hω : IsBoundary U (equations u normal) 1
       (d (topFrame (T := T) b u normal) 0 ω)) :
@@ -1621,16 +1630,16 @@ theorem row_zero (s : ι) (ω : Form k T 0)
   rw [d_scalar] at hω
   have hf := ((one_iff U x B C hC (D k T f)).mp hω) (normal s)
   apply (scalar_iff U x f).mpr
-  apply (Submodule.Quotient.mk_eq_zero (boundaries U x)).mp
+  apply (Submodule.Quotient.mk_eq_zero (boundaries (T := T) U x)).mp
   apply derivative_injective U x s (δ b (normal s))
-    (by simp [x,normal_value b u hu normal])
+    (by simp [x,partial_coordinate b u hu])
   rw [map_zero,onParts_mk,Submodule.Quotient.mk_eq_zero]
   rw [derivative_extends]
   exact hf
 
+include hu in
 /-- Closed ordinary one-forms on the full intersection have actual
 function primitives modulo the sum of the omitted-face restrictions. -/
-include hu in
 theorem row_one (s t : ι) (hst : normal s ≠ normal t) (ω : Form k T 1)
     (hω : IsBoundary U (equations u normal) 2
       (d (topFrame (T := T) b u normal) 1 ω)) :
@@ -1653,9 +1662,9 @@ theorem row_one (s t : ι) (hst : normal s ≠ normal t) (ω : Form k T 1)
     rw [derivative_extends,derivative_extends]
     exact hh
   obtain ⟨f,hf⟩ := closed_one_exact U x s t (normal s) (normal t) (δ b)
-    (by simp [x,normal_value b u hu normal])
-    (by simp [x,normal_value b u hu normal])
-    (by simp [x,normal_value b u hu normal,hst,hst.symm])
+    (by simp [x,partial_coordinate b u hu])
+    (by simp [x,partial_coordinate b u hu])
+    (by simp [x,partial_coordinate b u hu,hst,hst.symm])
     (fun i r => partials_commute b u hu i (normal s) r) p hp
   obtain ⟨f,rfl⟩ := Submodule.Quotient.mk_surjective S f
   refine ⟨scalar f,?_⟩
@@ -1668,10 +1677,10 @@ theorem row_one (s t : ι) (hst : normal s ≠ normal t) (ω : Form k T 1)
   rw [map_sub]
   exact hi
 
+include hu in
 /-- The degree-two exactness needed for codimension-three purity. The
 primitive is an ordinary one-form on the actual full intersection, and its
 error is a sum of actual two-forms restricted from the double principal opens. -/
-include hu in
 theorem row_two (s t r : ι)
     (hst : normal s ≠ normal t) (hsr : normal s ≠ normal r) (htr : normal t ≠ normal r)
     (ω : Form k T 2)
@@ -1697,12 +1706,12 @@ theorem row_two (s t r : ι)
     rw [derivative_extends,derivative_extends,derivative_extends]
     convert hh using 1 <;> abel
   obtain ⟨f,hf⟩ := closed_two_exact U x s t r (normal s) (normal t) (normal r) (δ b)
-    (by simp [x,normal_value b u hu normal])
-    (by simp [x,normal_value b u hu normal])
-    (by simp [x,normal_value b u hu normal])
-    (by simp [x,normal_value b u hu normal,hst,hst.symm])
-    (by simp [x,normal_value b u hu normal,hsr,hsr.symm])
-    (by simp [x,normal_value b u hu normal,htr,htr.symm])
+    (by simp [x,partial_coordinate b u hu])
+    (by simp [x,partial_coordinate b u hu])
+    (by simp [x,partial_coordinate b u hu])
+    (by simp [x,partial_coordinate b u hu,hst,hst.symm])
+    (by simp [x,partial_coordinate b u hu,hsr,hsr.symm])
+    (by simp [x,partial_coordinate b u hu,htr,htr.symm])
     (fun i j a => partials_commute b u hu i j a) p hp
   choose v hv using fun i => Submodule.Quotient.mk_surjective S (f i)
   let α := B.equivFun.symm v
@@ -1719,9 +1728,9 @@ theorem row_two (s t r : ι)
   rw [map_sub,first_eq,pair_onOne]
   simpa only [α,Basis.coord_equivFun_symm] using hh
 
+include hu in
 /-- The three low rows in any exact frame on the intersection. This is
 the ordinary-form input for the genuine supported Ext³ row calculation. -/
-include hu in
 theorem low_degrees (s t r : ι)
     (hst : normal s ≠ normal t) (hsr : normal s ≠ normal r) (htr : normal t ≠ normal r)
     (B : Basis (Fin n) T Ω[T⁄k]) (v : Fin n → T) (hB : ∀ i, B i = D k T (v i)) :
@@ -1763,10 +1772,10 @@ variable {k R : Type} [Field k] [CharZero k] [CommRing R] [Algebra k R]
     [IsNoetherianRing R] (d : Derivation k R R) (f g h : R)
     (hf : d f = 0) (hg : d g = 0) (hh : d h = 1)
 
+include hf hg hh in
 /-- A third exact coordinate is a nonzerodivisor modulo every pair of
 powers of the first two equations. The third coordinate derivation descends
 to the actual quotient, so no regular-sequence power theorem is assumed. -/
-include hf hg hh in
 theorem regular_mod_powers (m n : ℕ) :
     IsLeftRegular (Ideal.Quotient.mk (Ideal.span {f ^ m,g ^ n}) h) := by
   let I : Ideal R := Ideal.span {f ^ m,g ^ n}
@@ -1793,6 +1802,7 @@ theorem powers_saturated (m n r : ℕ) (a : R)
   let π := Ideal.Quotient.mk I
   apply Ideal.Quotient.eq_zero_iff_mem.mp
   apply (regular_mod_powers d f g h hf hg hh m n).pow r
+  beta_reduce
   rw [mul_zero,← map_pow,← map_mul,Ideal.Quotient.eq_zero_iff_mem]
   exact ha
 
@@ -1860,7 +1870,8 @@ theorem boundary_of_clears (a : T) (n : ℕ) (c : R)
     calc
       _ = (fromFirst f g u * algebraMap R T f ^ n) * algebraMap R T g ^ n +
           (fromSecond f g v * algebraMap R T g ^ n) * algebraMap R T f ^ n := by
-        rw [map_mul,mul_pow]
+        rw [show algebraMap R T (f*g) ^ n = algebraMap R T f ^ n * algebraMap R T g ^ n by
+          rw [map_mul,mul_pow]]
         ring
       _ = algebraMap R T e * algebraMap R T g ^ n +
           algebraMap R T b * algebraMap R T f ^ n := by rw [hu,hv]
@@ -1881,7 +1892,8 @@ theorem shifted_numerator_mem (a : T) (n : ℕ) (c : R)
     ∃ m : ℕ, (f*g) ^ m * c ∈ Ideal.span {f ^ (n+m),g ^ (n+m)} := by
   obtain ⟨l,e,he,heI⟩ := boundary_clears f g a hb
   have heq : algebraMap R T ((f*g)^l*c) = algebraMap R T ((f*g)^n*e) := by
-    rw [map_mul,map_pow,map_mul,map_pow,← ha,← he]
+    rw [map_mul (algebraMap R T) ((f*g)^l) c,map_mul (algebraMap R T) ((f*g)^n) e,
+      map_pow,map_pow,← ha,← he]
     ring
   obtain ⟨r,hr⟩ := IsLocalization.Away.exists_of_eq (f*g) heq
   obtain ⟨b,d,hbd⟩ := Ideal.mem_span_pair.mp heI
@@ -1906,10 +1918,10 @@ variable {k R U V T : Type} [Field k] [CharZero k]
     [IsLocalization.Away (f*g) T]
     (d : Derivation k R R) (hf : d f = 0) (hg : d g = 0) (hh : d h = 1)
 
+include hf hg hh in
 /-- The third coordinate has no torsion on the actual top Čech module
 of the first two principal opens. This is the scalar injectivity input
 for the augmented three-open Čech row. -/
-include hf hg hh in
 theorem pair_boundary_saturated (a : T) (r : ℕ)
     (ha : h ^ r • a ∈ boundaries U V T f g) : a ∈ boundaries U V T f g := by
   obtain ⟨n,c,hc⟩ := IsLocalization.Away.surj (f*g) a
@@ -1923,7 +1935,8 @@ theorem pair_boundary_saturated (a : T) (r : ℕ)
   calc
     a * algebraMap R T (f*g) ^ (n+m) =
         (a * algebraMap R T (f*g)^n) * algebraMap R T (f*g)^m := by rw [pow_add]; ring
-    _ = algebraMap R T ((f*g)^m*c) := by rw [hc,map_mul,map_pow]; ring
+    _ = algebraMap R T ((f*g)^m*c) := by
+      rw [hc,map_mul (algebraMap R T) ((f*g)^m) c,map_pow]; ring
 
 end Saturation
 end CycleQ2ThirdCoordinateSaturation
@@ -1950,6 +1963,7 @@ theorem clears_refinement (b : B) :
   obtain ⟨a,ha⟩ := he
   exact ⟨n,a,ha⟩
 
+include x in
 /-- The actual map from `R[1/x]` to `R[1/(xh)]` has exactly the
 expected added-coordinate torsion kernel, even when the original ring
 has zero divisors. -/
@@ -1992,14 +2006,13 @@ private theorem localization_algHom_unique {S L : Type} [CommRing S] [CommRing L
     [Algebra R S] [Algebra R L] (a : R) [IsLocalization.Away a S]
     (φ ψ : S →ₐ[R] L) : φ = ψ := by
   apply IsLocalization.algHom_ext (R := R) (A := R) (.powers a)
-  ext r
-  simp only [AlgHom.comp_apply,IsScalarTower.coe_toAlgHom,AlgHom.commutes]
+  ext
 
+include hf hg hh in
 /-- Restriction from the two-equation Čech cokernel to the complement
 where the third coordinate is invertible is injective. The three maps
 in the statement are the actual ring restrictions; their compatibility
 is proved from their original localization universal properties. -/
-include hf hg hh in
 theorem pair_boundary_of_refinement (α : A →ₐ[R] Z) (β : P →ₐ[R] Z) (γ : Q →ₐ[R] Z)
     (a : A) (p : P) (q : Q) (ha : α a = β p + γ q) :
     a ∈ boundaries U V A f g := by
@@ -2050,9 +2063,9 @@ variable {k R : Type} [Field k] [CharZero k] [CommRing R] [Algebra k R]
     (b : Basis (Fin n) R Ω[R⁄k]) (u : Fin n → R)
     (hu : ∀ i, b i = D k R (u i)) (i j l : Fin n) (hil : i ≠ l) (hjl : j ≠ l)
 
+include hu hil hjl in
 /-- The saturation uses the original derivative dual to the third exact
 coordinate, which annihilates both earlier normal coordinates. -/
-include hu hil hjl in
 theorem regular_mod_powers (a c : ℕ) :
     IsLeftRegular (Ideal.Quotient.mk (Ideal.span {(u i)^a,(u j)^c}) (u l)) :=
   CycleQ2ThirdCoordinateSaturation.regular_mod_powers (spatialDerivative b l)
@@ -2094,10 +2107,10 @@ variable {P Q Z : Type} [CommRing P] [CommRing Q] [CommRing Z]
     [IsLocalization.Away (u i*u l) P] [IsLocalization.Away (u j*u l) Q]
     [IsLocalization.Away ((u i*u j)*u l) Z]
 
+include hu hil hjl in
 /-- Actual restriction injectivity on the first pair Čech cokernel in
 an adapted triple chart. This is the lower-row input for the outer
 Mayer–Vietoris square of the three principal opens. -/
-include hu hil hjl in
 theorem pair_boundary_of_refinement
     (α : A →ₐ[R] Z) (β : P →ₐ[R] Z) (γ : Q →ₐ[R] Z)
     (a : A) (p : P) (q : Q) (ha : α a = β p + γ q) :
@@ -2113,10 +2126,10 @@ variable [Algebra k U] [Algebra k V] [Algebra k A]
     [IsScalarTower k R U] [IsScalarTower k R V] [IsScalarTower k R A]
     [IsScalarTower k R P] [IsScalarTower k R Q] [IsScalarTower k R Z]
 
+include hu hil hjl in
 /-- The same restriction injectivity for the original ordinary exterior
 forms in every degree. It returns actual forms on the two original single
 opens, with the signed Čech boundary used by the supported Ext row. -/
-include hu hil hjl in
 theorem forms_boundary_of_refinement
     (α : A →ₐ[R] Z) (β : P →ₐ[R] Z) (γ : Q →ₐ[R] Z)
     (q : ℕ) (ω : Form k A q) (η : Form k P q) (ν : Form k Q q)

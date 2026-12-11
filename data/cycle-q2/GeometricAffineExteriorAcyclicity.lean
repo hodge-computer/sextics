@@ -354,16 +354,20 @@ theorem coefficients_eq (W : X.Opens) :
     coefficientOn X.sheaf coeff W =
       CycleQ2SmoothRelativeFrames.sectionCoefficients structural W := rfl
 
-def framed (V : FramedAffine) :
+abbrev framed (V : FramedAffine) :
     CycleQ2IntrinsicFramedAffineSite.FramedOpen structural 3 :=
   ⟨V.carrier, V.affine, ⟨coordinates V, nativeFrame V, nativeFrame_apply V⟩⟩
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private def component (n : ℕ) (V : FramedAffine) :
     (Intrinsic n).obj.obj (op V.carrier) ≃+
       (Literal n).obj.obj (op V.carrier) :=
   (((onBasisIso structural 3 n).app (op (framed V))).addCommGroupIsoToAddEquiv).trans
     (ordinaryExteriorIso V n).toAddEquiv
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem component_natural (n : ℕ) (V W : FramedAffine)
     (h : V.carrier ≤ W.carrier) (s : (Intrinsic n).obj.obj (op W.carrier)) :
     component n V ((Intrinsic n).obj.map (homOfLE h).op s) =
@@ -440,6 +444,8 @@ def comparison (n : ℕ) : Intrinsic n ≅ Literal n where
       ((fromLiteral n).hom.app (op V.carrier) s) = s
     rw [fromLiteral_on, toLiteral_on, AddEquiv.apply_symm_apply]
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- On each original gradient subchart, the comparison is the canonical
 ordinary exterior section map, including its normalization on wedges. -/
 theorem comparison_native (n : ℕ) (V : FramedAffine)
@@ -452,9 +458,13 @@ theorem comparison_native (n : ℕ) (V : FramedAffine)
   change ordinaryExteriorIso V n
     ((onBasisIso structural 3 n).hom.app (op (framed V))
       ((onBasisIso structural 3 n).inv.app (op (framed V)) ω)) = _
-  rw [Iso.inv_hom_id_apply]
+  rw [show (onBasisIso structural 3 n).hom.app (op (framed V))
+      ((onBasisIso structural 3 n).inv.app (op (framed V)) ω) = ω from
+    ((onBasisIso structural 3 n).app (op (framed V))).inv_hom_id_apply ω]
   exact ordinaryExteriorIso_apply V n ω
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- The same normalization holds on every intrinsic exact affine chart,
 even when it was not chosen from the sixteen native gradient charts. -/
 theorem comparison_framed (n : ℕ)
@@ -479,18 +489,21 @@ theorem comparison_framed (n : ℕ)
     exteriorDifferentialMap (sectionRestriction X.sheaf coeff hVW) n
       ((onBasisIso structural 3 n).hom.app (op W)
         ((onBasisIso structural 3 n).inv.app (op W) ω)) at hn
-  rw [Iso.inv_hom_id_apply] at hn
+  rw [show (onBasisIso structural 3 n).hom.app (op W)
+      ((onBasisIso structural 3 n).inv.app (op W) ω) = ω from
+    ((onBasisIso structural 3 n).app (op W)).inv_hom_id_apply ω] at hn
   have hs : (Intrinsic n).obj.map (homOfLE hVW).op s =
       (onBasisIso structural 3 n).inv.app (op (framed V))
         (exteriorDifferentialMap (sectionRestriction X.sheaf coeff hVW) n ω) := by
     apply (ConcreteCategory.bijective_of_isIso
       ((onBasisIso structural 3 n).hom.app (op (framed V)))).injective
-    rw [Iso.inv_hom_id_apply]
+    refine Eq.trans ?_
+      (((onBasisIso structural 3 n).app (op (framed V))).inv_hom_id_apply _).symm
     exact hn
   change (Literal n).obj.map (homOfLE hVW).op
       ((comparison n).hom.hom.app (op W.1) s) = _
-  rw [← NatTrans.naturality_apply, hs, comparison_native,
-    CycleQ2OrdinaryExteriorSections.toExterior_restrict]
+  rw [← NatTrans.naturality_apply, hs, comparison_native]
+  exact (CycleQ2OrdinaryExteriorSections.toExterior_restrict X.sheaf coeff hVW n ω).symm
 
 section Differential
 
@@ -529,6 +542,8 @@ theorem intrinsicD2_eq_literal
 
 end Differential
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- The sheaf isomorphisms identify the original second differential,
 not merely the underlying sheaves in degrees two and three. -/
 theorem comparison_secondDifferential :
@@ -541,6 +556,7 @@ theorem comparison_secondDifferential :
   intro s
   letI := sectionAlgebra X.sheaf coeff V.carrier
   let W := framed V
+  letI : Algebra ℂ Γ(X, W.1) := sectionAlgebra X.sheaf coeff V.carrier
   let ω := (onBasisIso structural 3 2).hom.app (op W) s
   have hd := ConcreteCategory.congr_hom (onBasisIso_d structural 3 2 W) s
   change (onBasisIso structural 3 3).hom.app (op W)
@@ -621,14 +637,14 @@ def forms : X.Opensᵒᵖ ⥤ AddCommGrpCat.{0} where
     AddCommGrpCat.ofHom (exteriorPullback (restrict f h.unop.le) n).toAddMonoidHom
   map_id U := by
     letI : Algebra k Γ(X,U.unop) := (sectionCoefficients f U.unop).toAlgebra
-    ext ω
+    refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun ω => ?_)
     change exteriorPullback (restrict f (le_rfl : U.unop ≤ U.unop)) n ω = ω
     rw [restrict_id, exteriorPullback_id]
   map_comp {U V W} a b := by
     letI : Algebra k Γ(X,U.unop) := (sectionCoefficients f U.unop).toAlgebra
     letI : Algebra k Γ(X,V.unop) := (sectionCoefficients f V.unop).toAlgebra
     letI : Algebra k Γ(X,W.unop) := (sectionCoefficients f W.unop).toAlgebra
-    ext ω
+    refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun ω => ?_)
     change exteriorPullback (restrict f (b.unop.le.trans a.unop.le)) n ω =
       exteriorPullback (restrict f b.unop.le) n
         (exteriorPullback (restrict f a.unop.le) n ω)
@@ -650,7 +666,7 @@ theorem toSheaf_onBasis (V : FramedOpen f r)
     (toSheaf f r n).app (op V.1) ω =
       (onBasisIso f r n).inv.app (op V) ω := by
   have h := Functor.IsCoverDense.sheafHom_restrict_eq (G := inclusion f r)
-    (K := Opens.grothendieckTopology X) (ℱ' := sheafForms f r n)
+    (K := Opens.grothendieckTopology X) (ℱ := forms f n) (ℱ' := sheafForms f r n)
     (onBasisIso f r n).inv
   exact ConcreteCategory.congr_hom (NatTrans.congr_app h (op V)) ω
 
@@ -737,9 +753,10 @@ private theorem comparison_onPrincipal (a : Site k A r)
     (ω : (F k A r f j n).obj.obj (op (basic A a.1))) :
     (comparison k A r f j hj n).hom.hom.app (op (basic A a.1)) ω =
       component k A r f j hj n a ω := by
-  let e := NatIso.ofComponents
-    (fun a : (Site k A r)ᵒᵖ => (component k A r f j hj n a.unop).toAddCommGrpIso)
-    (fun h => by ext w; exact component_natural k A r f j hj n h.unop w)
+  let e : (incl k A r).op ⋙ (F k A r f j n).obj ≅ (incl k A r).op ⋙ (G k A n).obj :=
+    NatIso.ofComponents
+      (fun a : (Site k A r)ᵒᵖ => (component k A r f j hj n a.unop).toAddCommGrpIso)
+      (fun h => by ext w; exact component_natural k A r f j hj n h.unop w)
   have h := Functor.IsCoverDense.sheafHom_restrict_eq (G := incl k A r)
     (K := Opens.grothendieckTopology (X A)) (ℱ' := G k A n) e.hom
   exact ConcreteCategory.congr_hom (NatTrans.congr_app h (op a)) ω
@@ -751,6 +768,8 @@ private theorem principal_neighborhood (x : X A) :
   obtain ⟨U,⟨a,rfl⟩,hxU,_⟩ := Opens.isBasis_iff_nbhd.mp hb hx
   exact ⟨a,hxU⟩
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private def rawOpenIso :
     j.opensFunctor.op ⋙ CycleQ2IntrinsicOrdinaryExterior.forms f n ≅
       CycleQ2IntrinsicOrdinaryExterior.forms (p k A) n :=
@@ -794,6 +813,8 @@ private theorem top_comparison (ω : Form k A n) :
   let V : (X A).Opens := basic A i.1
   let h : V ≤ ⊤ := le_top
   refine ⟨V,h,hi,?_⟩
+  letI : Algebra k Γ(X A,(⊤ : (X A).Opens)) := (sectionCoefficients (p k A) ⊤).toAlgebra
+  letI : Algebra k Γ(X A,V) := (sectionCoefficients (p k A) V).toAlgebra
   have ha := NatTrans.naturality_apply a (homOfLE h).op (b.app (op ⊤) z)
   have hb := NatTrans.naturality_apply b (homOfLE h).op z
   change b.app (op V) (exteriorPullback (restrict (p k A) h) n z) =
@@ -809,21 +830,36 @@ private theorem top_comparison (ω : Form k A n) :
       (CycleQ2ExteriorPrincipal.M k A n) ⊤ V (homOfLE h)) ω]
   let W := frameImage k A r f j hj i
   letI : Algebra k Γ(Y,W.1) := (sectionCoefficients f W.1).toAlgebra
+  letI : Algebra k Γ(Y,j ''ᵁ V) := (sectionCoefficients f (j ''ᵁ V)).toAlgebra
   letI : Algebra k Γ(X A,V) := (sectionCoefficients (p k A) V).toAlgebra
   change (comparison k A r f j hj n).hom.hom.app (op V)
     ((toSheaf f r n).app (op W.1)
       ((extAlgEquiv k (sectionIso f (p k A) j hj V) n).symm
         (fromRing k A n V ω))) = _
-  rw [toSheaf_onBasis f r n W, comparison_onPrincipal k A r f j hj n i]
+  have h1 := toSheaf_onBasis f r n W
+      ((extAlgEquiv k (sectionIso f (p k A) j hj V) n).symm
+        (fromRing k A n V ω))
+  have h2 := comparison_onPrincipal k A r f j hj n i
+    ((onBasisIso f r n).inv.app (op W)
+      ((extAlgEquiv k (sectionIso f (p k A) j hj V) n).symm
+        (fromRing k A n V ω)))
+  refine (congrArg (fun t => (comparison k A r f j hj n).hom.hom.app (op V) t) h1).trans
+    (h2.trans ?_)
   change localAddIso k A n i.1
     ((extAlgEquiv k (sectionIso f (p k A) j hj V) n)
       ((onBasisIso f r n).hom.app (op W)
         ((onBasisIso f r n).inv.app (op W)
           ((extAlgEquiv k (sectionIso f (p k A) j hj V) n).symm
             (fromRing k A n V ω))))) = _
-  rw [Iso.inv_hom_id_apply, AddEquiv.apply_symm_apply]
+  rw [show (onBasisIso f r n).hom.app (op W) ((onBasisIso f r n).inv.app (op W)
+      ((extAlgEquiv k (sectionIso f (p k A) j hj V) n).symm
+        (fromRing k A n V ω))) =
+      ((extAlgEquiv k (sectionIso f (p k A) j hj V) n).symm
+        (fromRing k A n V ω)) from
+    ((onBasisIso f r n).app (op W)).inv_hom_id_apply _, AddEquiv.apply_symm_apply]
   exact CycleQ2ExteriorPrincipal.localIso_fromRing k A n i.1 ω
 
+include hj in
 theorem toSheaf_bijective_on_chart :
     Function.Bijective ((toSheaf f r n).app (op (j ''ᵁ ⊤))) := by
   let a := (comparison k A r f j hj n).hom.hom.app (op ⊤)
@@ -901,6 +937,8 @@ private def ordinaryToLiteral (n : ℕ) :
     ext ω
     exact (toExterior_restrict X.sheaf coeff h.unop.le n ω).symm
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem ordinary_comparison (n : ℕ) :
     CycleQ2IntrinsicOrdinaryExterior.toSheaf structural 3 n ≫ (comparison n).hom.hom =
       ordinaryToLiteral n := by
@@ -922,12 +960,26 @@ theorem toExterior_bijective {W : X.Opens} (hW : IsAffineOpen W) (n : ℕ) :
   have h := (ConcreteCategory.bijective_of_isIso
     ((comparison n).hom.hom.app (op W))).comp
       (CycleQ2IntrinsicOrdinaryExterior.toSheaf_bijective structural 3 n hW)
-  have he := NatTrans.congr_app (ordinary_comparison n) (op W)
+  have he : (CycleQ2IntrinsicOrdinaryExterior.toSheaf structural 3 n).app (op W) ≫
+      (comparison n).hom.hom.app (op W) = (ordinaryToLiteral n).app (op W) :=
+    NatTrans.congr_app (ordinary_comparison n) (op W)
   change Function.Bijective
     ((CycleQ2IntrinsicOrdinaryExterior.toSheaf structural 3 n).app (op W) ≫
       (comparison n).hom.hom.app (op W)) at h
   rw [he] at h
   exact h
+
+local instance sectionAlgebraΓ (W : X.Opens) : Algebra ℂ Γ(X,W) :=
+  sectionAlgebra X.sheaf coeff W
+
+local instance literalSectionModule (n : ℕ) (W : X.Opens) :
+    Module (SectionRing X.sheaf W) ((Literal n).obj.obj (op W)) :=
+  ((CycleQ2OrdinaryExteriorSections.Exterior X.sheaf coeff n).val.obj (op W)).isModule
+
+local instance sectionFormsModuleΓ (W : X.Opens) :
+    Module Γ(X,W) (CycleQ2GeometricSectionDifferentials.SectionForms X.sheaf coeff W) :=
+  inferInstanceAs (Module (SectionRing X.sheaf W)
+    (CycleQ2GeometricSectionDifferentials.SectionForms X.sheaf coeff W))
 
 /-- This affine equivalence has the canonical ordinary section map as
 its forward map, so restrictions and exact-wedge formulas are retained. -/
@@ -956,6 +1008,8 @@ theorem pullback_exact_wedge {A B : Type} [CommRing A] [CommRing B]
   funext j
   exact CycleQ2GeometricAffineOverlap.differentialMap_D φ (a j)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- The original sheaf differential has its exact-wedge formula on any
 open, without choosing a cotangent basis on that open. -/
 theorem secondDifferential_exact_wedge (W : X.Opens) (a b c : Γ(X,W)) :
@@ -976,8 +1030,18 @@ theorem secondDifferential_exact_wedge (W : X.Opens) (a b c : Γ(X,W)) :
   letI := sectionAlgebra X.sheaf coeff V.carrier
   let φ := CycleQ2GeometricSectionDifferentials.sectionRestriction X.sheaf coeff hVW
   refine ⟨V.carrier,hVW,hxV,?_⟩
-  rw [← δ.hom.naturality_apply, toExterior_restrict, toExterior_restrict,
-    CycleQ2LiteralThreefoldSecondDifferential.secondDifferential_on]
+  have r2 := toExterior_restrict X.sheaf coeff hVW 2
+    (a • exteriorPower.ιMulti Γ(X,W) 2
+      ![KaehlerDifferential.D ℂ Γ(X,W) b, KaehlerDifferential.D ℂ Γ(X,W) c])
+  have r3 := toExterior_restrict X.sheaf coeff hVW 3
+    (exteriorPower.ιMulti Γ(X,W) 3
+      ![KaehlerDifferential.D ℂ Γ(X,W) a, KaehlerDifferential.D ℂ Γ(X,W) b,
+        KaehlerDifferential.D ℂ Γ(X,W) c])
+  rw [← CycleQ2LiteralThreefoldSecondDifferential.secondDifferential.hom.naturality_apply]
+  refine (congrArg (fun t =>
+    CycleQ2LiteralThreefoldSecondDifferential.secondDifferential.hom.app (op V.carrier) t)
+      r2).trans (Eq.trans ?_ r3.symm)
+  rw [CycleQ2LiteralThreefoldSecondDifferential.secondDifferential_on]
   change toExterior X.sheaf coeff V.carrier 3
     (CycleQ2LiteralThreefoldCartan.exteriorD2 (nativeFrame V)
       ((CycleQ2LiteralThreefoldSecondDifferential.ordinaryExteriorIso V 2).symm
@@ -997,10 +1061,10 @@ theorem secondDifferential_exact_wedge (W : X.Opens) (a b c : Γ(X,W)) :
       exteriorPower.ιMulti Γ(X,V.carrier) 2
         ![KaehlerDifferential.D ℂ Γ(X,V.carrier) (φ b),
           KaehlerDifferential.D ℂ Γ(X,V.carrier) (φ c)] := by
-    rw [CycleQ2ExteriorSectionNaturality.exteriorDifferentialMap_wedge]
-    congr 1
+    refine (CycleQ2ExteriorSectionNaturality.exteriorDifferentialMap_wedge φ 2 _).trans ?_
+    refine congrArg (exteriorPower.ιMulti Γ(X,V.carrier) 2) ?_
     funext j
-    fin_cases j <;> apply CycleQ2GeometricAffineOverlap.differentialMap_D
+    fin_cases j <;> exact CycleQ2GeometricAffineOverlap.differentialMap_D φ _
   have h3 : CycleQ2ExteriorSectionNaturality.exteriorDifferentialMap φ 3
       (exteriorPower.ιMulti Γ(X,W) 3
         ![KaehlerDifferential.D ℂ Γ(X,W) a, KaehlerDifferential.D ℂ Γ(X,W) b,
@@ -1009,13 +1073,15 @@ theorem secondDifferential_exact_wedge (W : X.Opens) (a b c : Γ(X,W)) :
         ![KaehlerDifferential.D ℂ Γ(X,V.carrier) (φ a),
           KaehlerDifferential.D ℂ Γ(X,V.carrier) (φ b),
           KaehlerDifferential.D ℂ Γ(X,V.carrier) (φ c)] := by
-    rw [CycleQ2ExteriorSectionNaturality.exteriorDifferentialMap_wedge]
-    congr 1
+    refine (CycleQ2ExteriorSectionNaturality.exteriorDifferentialMap_wedge φ 3 _).trans ?_
+    refine congrArg (exteriorPower.ιMulti Γ(X,V.carrier) 3) ?_
     funext j
-    fin_cases j <;> apply CycleQ2GeometricAffineOverlap.differentialMap_D
-  rw [h2, h3,
-    CycleQ2LiteralThreefoldExteriorDerivative.exteriorD2_exact_wedge
-      (nativeFrame V) (coordinates V) (nativeFrame_apply V)]
+    fin_cases j <;> exact CycleQ2GeometricAffineOverlap.differentialMap_D φ _
+  refine congrArg (toExterior X.sheaf coeff V.carrier 3) ?_
+  refine ((congrArg (fun t => CycleQ2LiteralThreefoldCartan.exteriorD2 (nativeFrame V)
+    (φ.toRingHom a • t)) h2).trans ?_).trans h3.symm
+  exact CycleQ2LiteralThreefoldExteriorDerivative.exteriorD2_exact_wedge
+    (nativeFrame V) (coordinates V) (nativeFrame_apply V) (φ a) (φ b) (φ c)
 
 end CycleQ2LiteralIntrinsicExterior
 
@@ -1045,6 +1111,27 @@ open CycleQ2WeightedCoordinateExterior (Form)
 open CycleQ2ExteriorSectionNaturality (exteriorDifferentialMap)
 open CycleQ2OrdinaryExteriorSections (toExterior)
 
+local instance sectionAlgebraΓ (W : X.Opens) : Algebra ℂ Γ(X,W) :=
+  sectionAlgebra X.sheaf coeff W
+
+local instance sectionAlgebraS (W : X.Opens) :
+    Algebra ℂ (CycleQ2GeometricSectionDifferentials.SectionRing X.sheaf W) :=
+  sectionAlgebra X.sheaf coeff W
+
+local instance literalSectionModule (n : ℕ) (W : X.Opens) :
+    Module (CycleQ2GeometricSectionDifferentials.SectionRing X.sheaf W)
+      ((Literal n).obj.obj (op W)) :=
+  ((CycleQ2OrdinaryExteriorSections.Exterior X.sheaf coeff n).val.obj (op W)).isModule
+
+local instance literalSectionModuleΓ (n : ℕ) (W : X.Opens) :
+    Module Γ(X,W) ((Literal n).obj.obj (op W)) :=
+  literalSectionModule n W
+
+local instance exteriorSectionModule (n : ℕ) (W : X.Opens) :
+    Module (CycleQ2GeometricSectionDifferentials.SectionRing X.sheaf W)
+      ((CycleQ2OrdinaryExteriorSections.Exterior X.sheaf coeff n).val.obj (op W)) :=
+  ((CycleQ2OrdinaryExteriorSections.Exterior X.sheaf coeff n).val.obj (op W)).isModule
+
 /-- The actual section equivalence is complex-linear because its
 commuting square is already proved on the original affine chart. -/
 def sectionEquiv (i : Fin 4) (S : Finset (Fin 4)) (hi : i ∈ S) :
@@ -1056,9 +1143,10 @@ def sectionEquiv (i : Fin 4) (S : Finset (Fin 4)) (hi : i ∈ S) :
   intro a
   change toCubicSections i S hi (faceSectionEquiv S
     (algebraMap ℂ Γ(X,Face S) a)) = algebraMap ℂ (LocalCubic i (inverted i S)) a
-  simpa only [AlgHom.commutes] using
-    toCubicSections_chartAlgebraMap i S hi
-      (algebraMap ℂ (CycleQ2LiteralAbelJacobiContraction.T i) a)
+  have h := toCubicSections_chartAlgebraMap i S hi
+    (algebraMap ℂ (CycleQ2LiteralAbelJacobiContraction.T i) a)
+  simp only [AlgHom.commutes] at h
+  exact h
 
 theorem sectionEquiv_chart (i : Fin 4) (S : Finset (Fin 4)) (hi : i ∈ S)
     (a : CycleQ2LiteralAbelJacobiContraction.T i) :
@@ -1088,14 +1176,16 @@ theorem realize_apply (n : ℕ) (ω : Form ℂ Cubic n) :
 
 theorem realize_smul (n : ℕ) (a : Cubic) (ω : Form ℂ Cubic n) :
     realize n (a • ω) = torusEquiv.symm a • realize n ω := by
-  rw [realize_apply, map_smulₛₗ, map_smul, realize_apply]
+  rw [realize_apply, map_smulₛₗ]
+  exact (toExterior X.sheaf coeff Torus n).map_smul' _ _
 
 private theorem native_coefficient_map : torusEquiv.symm.toAlgHom.comp nativeMap =
     CycleQ2LiteralThreefoldHodgeCech.chartAlgebraMap 0 Torus
       (Finset.inf_le (Finset.mem_univ 0)) := by
   ext a
   apply torusEquiv.injective
-  rw [AlgHom.comp_apply, AlgEquiv.apply_symm_apply]
+  rw [AlgHom.comp_apply]
+  refine (torusEquiv.apply_symm_apply (nativeMap a)).trans ?_
   exact (sectionEquiv_chart 0 Finset.univ (Finset.mem_univ 0) a).symm
 
 /-- The realization of an original affine chart form is its actual
@@ -1103,7 +1193,7 @@ chart section; this fixes the coefficient and orientation normalization. -/
 theorem realize_native (n : ℕ)
     (ω : Form ℂ (CycleQ2LiteralAbelJacobiContraction.T 0) n) :
     realize n (exteriorDifferentialMap nativeMap n ω) =
-      CycleQ2ExteriorSectionNaturality.chartExteriorSheafSection
+      CycleQ2ChartExteriorBinding.chartExteriorSheafSection
         (CycleQ2LiteralAmbientCharts.fixedChart 0).symm structural
         (by simpa only [Iso.symm_inv, ← Category.assoc,
           CycleQ2LiteralAmbientCharts.chartInclusion] using
@@ -1189,7 +1279,8 @@ private theorem intersection_top_coefficient (p : sections ℂ 0 Finset.univ) :
       (intersectionCoordinates ℂ 0 Finset.univ 0 (Finset.mem_univ 0) p 2)).coeff
         (fun _ => -1) = p.val 2 negativeExponent := by
   let e : {e : CycleQ2HodgeTwistCech.Exp //
-      CycleQ2HodgeTwistCech.Allowed 0 Finset.univ 2 e} := ⟨negativeExponent, by decide⟩
+      CycleQ2HodgeTwistCech.Allowed 0 Finset.univ 2 e} :=
+    ⟨negativeExponent, by unfold CycleQ2HodgeTwistCech.Allowed; decide⟩
   let d := exponentEquiv 0 2 0 Finset.univ (Finset.mem_univ 0) e
   have h := DFunLike.congr_fun
     ((localizationOffset ℂ 0 Finset.univ).apply_symm_apply
@@ -1206,6 +1297,8 @@ private theorem intersection_top_coefficient (p : sections ℂ 0 Finset.univ) :
   rw [Finsupp.equivMapDomain_apply, Equiv.symm_apply_apply]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- The actual structure-sheaf trace reads the ordinary all-minus-one
 coefficient of the original cubic power coordinate. -/
 theorem structure_trace_cubic
@@ -1251,7 +1344,7 @@ abbrev volume : CycleQ2WeightedCoordinateExterior.Form ℂ Cubic 3 :=
   exteriorDifferentialMap nativeMap 3 (chartVolume 0)
 
 private theorem realize_volume_coefficient :
-    canonicalIso.hom.val.app (op Torus) (realize 3 volume) = 1 := by
+    canonicalIso.hom.val.app (op Torus) (realize 3 volume) = (1 : Γ(X,Torus)) := by
   rw [realize_native, CycleQ2LiteralThreefoldCanonicalFrame.canonicalIso_hom_native]
   have hv : (chartVolumeEquiv 0).symm (chartVolume 0) = 1 := by
     apply (chartVolumeEquiv 0).injective
@@ -1259,6 +1352,7 @@ private theorem realize_volume_coefficient :
     change chartVolume 0 = (1 : CycleQ2LiteralAbelJacobiContraction.T 0) • chartVolume 0
     rw [one_smul]
   simp only [Fin.val_zero, pow_zero, one_mul, hv, map_one]
+  rfl
 
 /-- The canonical-form trace is exactly the scalar cubic residue trace
 in the original affine volume, with the zeroth-chart orientation. -/
@@ -1266,12 +1360,18 @@ theorem canonical_trace_realize_volume (a : Cubic) :
     CycleQ2LiteralThreefoldTopTrace.canonicalSectionTrace (realize 3 (a • volume)) =
       CycleQ2TorusCubicTrace.residueTrace literalEval 0 literal_vertex_unit
         (inverted 0 Finset.univ) a := by
-  rw [CycleQ2LiteralThreefoldTopTrace.canonicalSectionTrace_coefficient,
-    realize_smul, map_smul, realize_volume_coefficient, smul_eq_mul, mul_one,
-    structure_trace_cubic]
-  change CycleQ2TorusCubicTrace.residueTrace literalEval 0 literal_vertex_unit
-    (inverted 0 Finset.univ) (torusEquiv (torusEquiv.symm a)) = _
-  rw [AlgEquiv.apply_symm_apply]
+  refine (CycleQ2LiteralThreefoldTopTrace.canonicalSectionTrace_coefficient
+    (realize 3 (a • volume))).trans ?_
+  refine (structure_trace_cubic _).trans ?_
+  have h1 : canonicalIso.hom.val.app (op Torus) (realize 3 (a • volume)) =
+      torusEquiv.symm a := by
+    rw [realize_smul]
+    refine ((canonicalIso.hom.val.app (op Torus)).hom.map_smul (torusEquiv.symm a)
+      (realize 3 volume)).trans ?_
+    rw [realize_volume_coefficient]
+    exact mul_one (torusEquiv.symm a)
+  refine congrArg _ ?_
+  exact (congrArg (fun x => torusEquiv x) h1).trans (torusEquiv.apply_symm_apply a)
 
 end CycleQ2LiteralTorusOrdinaryForms
 end
@@ -1304,9 +1404,10 @@ theorem canonical_trace_d_coordinatePair (a : Cubic) (p : Fin 6) :
       exteriorPower.ιMulti Cubic 2
         ![KaehlerDifferential.D ℂ Cubic (nativeMap (coord 0 (pairLeft p))),
           KaehlerDifferential.D ℂ Cubic (nativeMap (coord 0 (pairRight p)))]))) = 0
-  rw [realize_d_pair,
-    native_normal_coordinate_wedge 0 (inverted 0 Finset.univ) b p,
-    canonical_trace_realize_volume, nativePairCoefficient_residue_zero]
+  rw [realize_d_pair]
+  refine (congrArg (fun t => canonicalSectionTrace (realize 3 t))
+    (native_normal_coordinate_wedge 0 (inverted 0 Finset.univ) b p)).trans ?_
+  rw [canonical_trace_realize_volume, nativePairCoefficient_residue_zero]
 
 /-- This is the original sheaf differential and original fixed
 canonical trace. The six coordinate wedges span the ordinary module,
@@ -1317,7 +1418,12 @@ theorem canonical_trace_secondDifferential
   classical
   obtain ⟨ω,rfl⟩ := (realize 2).surjective s
   obtain ⟨a,ha⟩ := exists_coordinatePair_sum 0 (inverted 0 Finset.univ) ω
-  rw [← ha, map_sum, map_sum, map_sum]
+  rw [← ha]
+  refine (congrArg (fun t => canonicalSectionTrace (secondDifferential.hom.app (op Torus) t))
+    (map_sum (realize 2) _ Finset.univ)).trans ?_
+  refine (congrArg canonicalSectionTrace
+    (map_sum (secondDifferential.hom.app (op Torus)).hom _ Finset.univ)).trans ?_
+  refine (map_sum canonicalSectionTrace _ Finset.univ).trans ?_
   apply Finset.sum_eq_zero
   intro p _
   exact canonical_trace_d_coordinatePair (a p) p
@@ -1448,6 +1554,8 @@ def next : (n : ℕ) → object U F₀ F₁ F₂ F₃ n ⟶ object U F₀ F₁ F
   | 5 => AddCommGrpCat.ofHom (differentialFive U f)
   | _ + 6 => 0
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem next_square (hd : d ≫ e = 0) (he : e ≫ f = 0) :
     ∀ n, next U d e f n ≫ next U d e f (n+1) = 0
   | 0 => by ext x; exact differentialOne_zero U d e hd x
@@ -1509,10 +1617,13 @@ open-set expressions. -/
 def toNative (G : AbSheaf (show TopCat from X)) : Three G fixedOpen →+ Sections G Torus :=
   res G (nativeTopOpen_eq_ordered fixedOpen).le
 
-theorem toNative_nativeTopOrdered (G : AbSheaf (show TopCat from X))
-    (s : Sections G Torus) : toNative G (nativeTopOrdered G fixedOpen s) = s := by
-  change res G _ (res G _ s) = s
+private theorem res_res_eq (G : AbSheaf (show TopCat from X)) {O P : Opens X}
+    (h₁ : O ≤ P) (h₂ : P ≤ O) (s : Sections G O) : res G h₁ (res G h₂ s) = s := by
   rw [res_comp, res_self]
+
+theorem toNative_nativeTopOrdered (G : AbSheaf (show TopCat from X))
+    (s : Sections G Torus) : toNative G (nativeTopOrdered G fixedOpen s) = s :=
+  res_res_eq G (nativeTopOpen_eq_ordered fixedOpen).le (nativeTopOpen_eq_ordered fixedOpen).ge s
 
 private theorem face₀ : (Finset.univ.erase (0 : Fin 4)).inf fixedOpen =
     ((fixedOpen 1 ⊓ fixedOpen 2) ⊓ fixedOpen 3) := by
@@ -1534,13 +1645,12 @@ private theorem face₃ : (Finset.univ.erase (3 : Fin 4)).inf fixedOpen =
   rw [show Finset.univ.erase (3 : Fin 4) = {0,1,2} from by decide]
   simp [inf_assoc]
 
-private def nativeFaces (c : Two F fixedOpen) : NativeTopFaces (F := F) (U := fixedOpen) := by
-  intro i
-  fin_cases i
-  · exact res F face₀.le c.2.2.2
-  · exact res F face₁.le c.2.2.1
-  · exact res F face₂.le c.2.1
-  · exact res F face₃.le c.1
+private def nativeFaces (c : Two F fixedOpen) : NativeTopFaces (F := F) (U := fixedOpen) :=
+  fun i => match i with
+  | 0 => res F face₀.le c.2.2.2
+  | 1 => res F face₁.le c.2.2.1
+  | 2 => res F face₂.le c.2.1
+  | 3 => res F face₃.le c.1
 
 private theorem toNative_d2 (c : Two F fixedOpen) :
     toNative F (d2 F fixedOpen c) = nativeTopBoundary (nativeFaces c) := by
@@ -1552,6 +1662,8 @@ private theorem toNative_d2 (c : Two F fixedOpen) :
 
 def sectionTrace : Three F fixedOpen →+ ℂ := canonicalSectionTrace.comp (toNative F)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem sectionTrace_cech_boundary (c : Two F fixedOpen) :
     sectionTrace (d2 F fixedOpen c) = 0 := by
   change canonicalSectionTrace (toNative F (d2 F fixedOpen c)) = 0
@@ -1622,6 +1734,8 @@ canonical trace, expressed on the ordered quadruple intersection. -/
 def generator (a : ℂ) : Three F fixedOpen :=
   nativeTopOrdered F fixedOpen (framedGenerator CanonicalForms globalFrame a)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem sectionTrace_generator (a : ℂ) : sectionTrace (generator a) = a := by
   change canonicalSectionTrace (toNative F (nativeTopOrdered F fixedOpen
     (framedGenerator CanonicalForms globalFrame a))) = a
@@ -1747,7 +1861,7 @@ abbrev H (n : ℤ) (U : Opens X) := E.obj (freeOpen U) ⟶ T⟦n⟧
 def restriction (n : ℤ) {U V : Opens X} (h : U ≤ V) : H T n V →+ H T n U where
   toFun a := E.map ((freeOpenSheaf (X := X)).map (homOfLE h)) ≫ a
   map_zero' := by simp
-  map_add' a b := Preadditive.comp_add _ a b
+  map_add' a b := Preadditive.comp_add _ _ _ _ a b
 
 theorem restriction_comp (n : ℤ) {U V W : Opens X} (h : U ≤ V) (j : V ≤ W)
     (a : H T n W) : restriction T n h (restriction T n j a) =
@@ -1848,7 +1962,8 @@ theorem delta_restriction {U' V' U V : Opens X} (hU : U' ≤ U) (hV : V' ≤ V)
       (delta T (Opens.mayerVietorisSquare U V) n a) =
     delta T (Opens.mayerVietorisSquare U' V') n
       (restriction T n (inf_le_inf hU hV) a) :=
-  delta_natural T _ _ (inf_le_inf hU hV) hU hV (sup_le_sup hU hV) n a
+  delta_natural T (Opens.mayerVietorisSquare U' V') (Opens.mayerVietorisSquare U V)
+    (inf_le_inf hU hV) hU hV (sup_le_sup hU hV) n a
 
 def tripleBoundary (n : ℤ) (U V W : Opens X) :
     (H T n (U ⊓ V) × H T n (U ⊓ W) × H T n (V ⊓ W)) →+

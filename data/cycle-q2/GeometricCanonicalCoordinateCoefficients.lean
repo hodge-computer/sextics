@@ -184,8 +184,9 @@ theorem coefficientInChart_cubic_smul (s : Finset (Fin 3)) (hs : s.Nonempty)
       algebraMap (SurfaceRing 57 1) (CoordinateLocal 57 1 s) ((coordinateElement 57 1 i)^3) *
       sectionCoefficient 57 1 s hs
         ((coordinateExteriorFrame i).app _ (intersection_le_chart 57 1 i hi)
-          (a • CanonicalForms.val.map (homOfLE (show coordinateIntersection 57 1 s ≤ ⊤ from le_top)).op
-            (CycleQ2GlobalSurfaceCubics.globalCubicSection p))) = _
+          (a • (show CanonicalForms.val.obj (op (coordinateIntersection 57 1 s)) from
+            CanonicalForms.val.map (homOfLE (show coordinateIntersection 57 1 s ≤ ⊤ from le_top)).op
+              (CycleQ2GlobalSurfaceCubics.globalCubicSection p)))) = _
   have hf := coordinateExteriorFrame_globalCubic p i (coordinateIntersection 57 1 s)
     (intersection_le_chart 57 1 i hi)
   change (coordinateExteriorFrame i).app (coordinateIntersection 57 1 s)

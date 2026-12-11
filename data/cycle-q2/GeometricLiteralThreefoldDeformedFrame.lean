@@ -81,7 +81,9 @@ theorem evaluate_jetBasis :
       rw [map_zero, Matrix.one_apply]
       split <;> rfl
   have h := evaluate_liftedVolume b 1 x
-  rw [hmat, Matrix.det_one, one_mul, liftedVolume, one_smul] at h
+  rw [hmat, Matrix.det_one, one_mul, liftedVolume] at h
+  have h1 : ∀ v : JetForms A 3, (1 : Jet A) • v = v := fun v => one_smul (Jet A) v
+  rw [h1] at h
   simpa only [x, ← jetBasis_apply b u hu] using h
 
 include hu in

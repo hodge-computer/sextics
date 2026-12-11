@@ -166,6 +166,8 @@ construction concerns `IncidenceFiber 57`; no relative or generic
 trivialization is substituted for the fixed geometric data.
 -/
 
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 namespace CycleQ2LiteralThreefoldCanonicalFrame
 

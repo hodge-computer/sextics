@@ -674,8 +674,11 @@ private theorem stalk_surjective (x : M) : Function.Surjective ((j ≫ e).stalkM
 
 private theorem stalk_kernel (x : M) :
     RingHom.ker ((j ≫ e).stalkMap x).hom = RingHom.ker (e.stalkMap (j x)).hom := by
-  rw [Scheme.Hom.stalkMap_comp,CommRingCat.hom_comp,RingHom.ker_comp_of_injective]
-  exact (ConcreteCategory.bijective_of_isIso (j.stalkMap x)).injective
+  have h : ((j ≫ e).stalkMap x).hom = (j.stalkMap x).hom.comp (e.stalkMap (j x)).hom := by
+    rw [Scheme.Hom.stalkMap_comp]
+    rfl
+  exact (congrArg RingHom.ker h).trans (RingHom.ker_comp_of_injective _
+    (ConcreteCategory.bijective_of_isIso (j.stalkMap x)).injective)
 
 /-- The two equations generate the ideal of the original closed closure
 on an actual affine neighborhood of the marked point. -/
@@ -750,6 +753,7 @@ theorem adapted_chart (A : Chart q e) (x : M) (hx : e (j x) ∈ A.U.1) :
       ur hu0 hu1 ⟨b,hb⟩
   exact ⟨T,h,hxT,w,hw,hf,hg⟩
 
+include q in
 private theorem exists_matrix (U : Y.affineOpens) (x : M) (hx : e (j x) ∈ U.1)
     (f g f' g' : Γ(Y,U.1))
     (hf : Ideal.span {f,g} = e.ker.ideal U) (hg : Ideal.span {f',g'} = e.ker.ideal U) :
@@ -778,7 +782,12 @@ private theorem exists_matrix (U : Y.affineOpens) (x : M) (hx : e (j x) ∈ U.1)
     (stalk_surjective e j x) ![ρ f,ρ g] ![ρ f',ρ g'] hfg hfg' T hT
   refine ⟨a,b,c,d,ha.symm,hc.symm,(Y.mem_basicOpen _ (e (j x)) hx).mpr ?_⟩
   change IsUnit (ρ (a*d-b*c))
-  simpa only [T,Matrix.det_fin_two,map_sub,map_mul,mul_comm] using ht
+  have hdet : T.det = ρ (a*d-b*c) := by
+    change Matrix.det !![ρ a,ρ c;ρ b,ρ d] = _
+    rw [Matrix.det_fin_two_of,map_sub,map_mul,map_mul]
+    ring
+  rw [← hdet]
+  exact ht
 
 variable [CharZero k]
 
@@ -1068,8 +1077,8 @@ local instance ambientDerived (X : TopCat.{0}) : HasDerivedCategory.{1} (AbSheaf
   HasDerivedCategory.standard _
 
 private abbrev ambientE := DerivedCategory.singleFunctor
-  (AbSheaf (show TopCat from pullback c t)) 0
-private abbrev ambientK : DerivedCategory.{1} (AbSheaf (show TopCat from pullback c t)) :=
+  (AbSheaf (show TopCat from (pullback c t : Scheme.{0}))) 0
+private abbrev ambientK : DerivedCategory.{1} (AbSheaf (show TopCat from (pullback c t : Scheme.{0}))) :=
   DerivedCategory.Q.obj (relativeDeRhamInt (productBase c t) 4)
 
 /-- A normalized class is first constructed on the complement of the
@@ -1175,6 +1184,7 @@ theorem below_six_of_charts (O : Y.Opens)
   cases n with
   | negSucc n => exact CycleQ2DeRhamNegative.eq_zero q 4 _ _ (by omega) a
   | ofNat n =>
+    have hn' : (n : ℤ) < 6 := hn
     refine CycleQ2SupportPurityDescent.vanish_on q 4 (outside B hB) O n ?_ W hW a
     intro t ht V hV b y hy
     by_cases hyB : y ∈ B
@@ -1231,9 +1241,9 @@ theorem below_six (hdim : topologicalKrullDim B ≤ 1) (n : ℤ) (hn : n < 6) :
     exact finite_below_six q F hF hfinite hclosed ⊤ n hn
   have hinj := CycleQ2SupportFiltration.restriction_injective C
     (show V ≤ ⊤ from le_top) (K q) n (by
-      intro b
       have hCV : C ⊔ V = V := sup_eq_right.mpr le_sup_left
-      rw [hCV] at b
+      rw [hCV]
+      intro b
       exact hfin.allEq b 0)
   apply subsingleton_of_forall_eq 0
   intro a
@@ -1284,11 +1294,11 @@ theorem unique_extension (hdim : topologicalKrullDim ((Set.range j)ᶜ : Set Z) 
       res (complement e) (show goodOpen e j ≤ ⊤ from le_top) b = a := by
   apply CycleQ2SupportFiltration.existsUnique_extension (complement e)
     (show goodOpen e j ≤ ⊤ from le_top) (K q) 4
-  · intro b
-    rw [CycleQ2MarkedClosureOpen.residual_complement] at b
+  · rw [CycleQ2MarkedClosureOpen.residual_complement]
+    intro b
     exact (boundary_below_six q e j hdim 4 (by decide)).allEq b 0
-  · intro b
-    rw [CycleQ2MarkedClosureOpen.residual_complement] at b
+  · rw [CycleQ2MarkedClosureOpen.residual_complement]
+    intro b
     exact (boundary_below_six q e j hdim 5 (by decide)).allEq b 0
 
 variable [SmoothOfRelativeDimension 2 (j ≫ e ≫ q)]
@@ -1302,7 +1312,7 @@ theorem exists_unique_normalized (hdim : topologicalKrullDim ((Set.range j)ᶜ :
         (res (complement e) (show goodOpen e j ≤ ⊤ from le_top) b) := by
   obtain ⟨a,ha⟩ := CycleQ2MarkedOpenGysin.exists_goodOpen_normalized q e j
   obtain ⟨b,hb,hunique⟩ := unique_extension q e j hdim a
-  refine ⟨b,hb.symm ▸ ha,?_⟩
+  refine ⟨b,(congrArg (fun z => Normalized q e (goodOpen e j) z) hb).mpr ha,?_⟩
   intro c hc
   apply hunique c
   exact CycleQ2MarkedOpenGysin.normalized_unique q e j (goodOpen e j) le_rfl _ a hc ha
@@ -1417,7 +1427,7 @@ theorem exists_full_product_class :
       topologicalKrullDim ((Set.range m.toImage)ᶜ : Set m.image) ≤ 1 ∧
       topologicalKrullDim B ≤ 1 ∧
       (2 : WithBot ℕ∞) ≤ topologicalKrullDim (Set.range (m ≫ g)) ∧
-      ∃ (hm : IsOpenImmersion m) (hb : IsClosedImmersion b)
+      ∃ (hm : IsOpenImmersion m.toImage) (hb : IsClosedImmersion b)
         (h₄ : SmoothOfRelativeDimension 4 q),
         letI := hm
         letI := hb
@@ -1447,6 +1457,9 @@ theorem exists_full_product_class :
   let π := pullback.snd c ambientToField
   letI : IsOpenImmersion m :=
     MorphismProperty.of_isPullback (test_square V t r j a ha) hj
+  letI : NoetherianSpace (Graph V t r) :=
+    CycleQ2LiteralIncidenceGenericModel.noetherian_of_proper (toCurve V t r ≫ c)
+  letI : NoetherianSpace (TestSurface V t a) := m.isOpenEmbedding.isInducing.noetherianSpace
   letI : IsClosedImmersion b := inferInstanceAs (IsClosedImmersion (m.imageι ≫ G))
   letI : SmoothOfRelativeDimension 3 ambientToField := CycleQ2NativeGenericSmooth.ambient_smooth
   letI : IsProper ambientToField := CycleQ2NativeWeightedCover.ambient_proper

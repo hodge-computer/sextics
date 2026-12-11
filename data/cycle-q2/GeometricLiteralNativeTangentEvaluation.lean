@@ -96,25 +96,34 @@ def evaluateTangent (U : Surface.Opens) (δ : tangentSheaf.val.obj (op U)) :
 private theorem evaluateChartForm {X : Scheme.{0}} {U : X.Opens} {A : Type} [CommRing A] [Algebra ℂ A]
     (e : U.toScheme ≅ Spec (CommRingCat.of A)) (f : X ⟶ Spec (CommRingCat.of ℂ))
     (h : e.inv ≫ U.ι ≫ f = Spec.map (CommRingCat.ofHom (algebraMap ℂ A)))
-    (m : KaehlerDifferential ℂ A →+ (differentialSheaf X.sheaf (schemeCoefficient f)).val.obj (op U))
+    (M : SheafOfModules.{0} (ringSheaf X.sheaf))
+    (hM : M = differentialSheaf X.sheaf (schemeCoefficient f))
+    (m : KaehlerDifferential ℂ A →+ M.val.obj (op U))
     (c : A → Γ(X,U))
-    (hm : m = sectionLift X.sheaf (schemeCoefficient f) (differentialSheaf X.sheaf (schemeCoefficient f))
+    (hm : HEq m (sectionLift X.sheaf (schemeCoefficient f)
+      (differentialSheaf X.sheaf (schemeCoefficient f))
       (universalDifferential X.sheaf (schemeCoefficient f)) U (chartSection e (chartTop U))
-      (chartSection_complex e f h (chartTop U))) (hc : ∀ a, chartSection e (chartTop U) a = c a)
-    (δ : Derivation ℂ A A) (ω : KaehlerDifferential ℂ A) :
-    localLinearHomEvaluate X.sheaf (differentialSheaf X.sheaf (schemeCoefficient f))
-      (SheafOfModules.unit (ringSheaf X.sheaf)) U (tangentSection e f h δ) (m ω) = c (δ.liftKaehlerDifferential ω) := by
-  subst m
+      (chartSection_complex e f h (chartTop U)))) (hc : ∀ a, chartSection e (chartTop U) a = c a)
+    (δ : Derivation ℂ A A)
+    (τ : LocalLinearHom X.sheaf M (SheafOfModules.unit (ringSheaf X.sheaf)) U)
+    (hτ : HEq τ (tangentSection e f h δ)) (ω : KaehlerDifferential ℂ A) :
+    localLinearHomEvaluate X.sheaf M (SheafOfModules.unit (ringSheaf X.sheaf)) U τ (m ω) =
+      c (δ.liftKaehlerDifferential ω) := by
+  subst hM
+  obtain rfl := eq_of_heq hm
+  obtain rfl := eq_of_heq hτ
   exact (tangentSection_on_form e f h δ ω).trans (hc _)
 
 theorem nativeTangent_on_form (s : Finset Vertex) (hs : s.Nonempty)
     (δ : Derivation ℂ (ClosedRing s) (ClosedRing s)) (ω : KaehlerDifferential ℂ (ClosedRing s)) :
     evaluateTangent (closedOpen s) (nativeTangent s hs δ) (nativeFormToSheaf s hs ω) =
-      nativeSectionsAlgEquiv s hs (δ.liftKaehlerDifferential ω) :=
-  evaluateChartForm (X := Surface) (U := closedOpen s) (A := ClosedRing s) (nativeChart s hs)
-    (CycleQ2GeometricSurfaceCoefficients.projectiveToComplex 57 1) (nativeChart_coefficient s hs)
-    (nativeFormToSheaf s hs) (nativeSectionsAlgEquiv s hs) (nativeFormToSheaf_eq_sectionLift s hs)
-    (nativeChart_section s hs) δ ω
+      nativeSectionsAlgEquiv s hs (δ.liftKaehlerDifferential ω) := by
+  have key := evaluateChartForm (X := Surface) (U := closedOpen s) (A := ClosedRing s)
+    (nativeChart s hs) (CycleQ2GeometricSurfaceCoefficients.projectiveToComplex 57 1)
+    (nativeChart_coefficient s hs) DifferentialSheaf rfl (nativeFormToSheaf s hs)
+    (nativeSectionsAlgEquiv s hs) (heq_of_eq (nativeFormToSheaf_eq_sectionLift s hs))
+    (nativeChart_section s hs) δ (nativeTangent s hs δ) HEq.rfl ω
+  exact key
 
 def nativeKodairaSpencerSection (s : Finset Vertex) (hs : s.Nonempty) (u v : Vertex)
     (hu : u ∈ s) (hv : v ∈ s) : tangentSheaf.val.obj (op (closedOpen s)) :=

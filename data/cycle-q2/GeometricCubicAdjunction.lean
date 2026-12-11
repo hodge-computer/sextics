@@ -444,6 +444,19 @@ theorem surfaceAdjunctionMorphism_eq (p : WeightedCubic) :
       (F.map ((actualNormalPushforwardIso 57 1).inv ≫ P.map intrinsicNormalIso.hom) ≫
         F.map (P.map c)) ≫ F.map (P.map literalCanonicalModuleIso.hom) := by
     exact (congrArg F.map hm).trans (by simp only [Functor.map_comp, Category.assoc])
+  have e4 : literalIntrinsicCubicMorphism (substitute p.val)
+        (CycleQ2GeometricLiteralSurface.substitute_homogeneous p.property) =
+      F.map ((actualNormalPushforwardIso 57 1).inv ≫ P.map intrinsicNormalIso.hom) ≫
+        (TopCat.Sheaf.pushforward AddCommGrpCat.{0} immersion.base).map
+          ((SheafOfModules.toSheaf (ringSheaf Curve.sheaf)).map c) :=
+    (show literalIntrinsicCubicMorphism (substitute p.val)
+        (CycleQ2GeometricLiteralSurface.substitute_homogeneous p.property) =
+      (surfaceNormalAdditiveIso 57 1 intrinsicNormalIso).hom ≫
+        (TopCat.Sheaf.pushforward AddCommGrpCat.{0} immersion.base).map
+          (cubicAdditiveMorphism 57 1 (by norm_num) (substitute p.val)
+            (CycleQ2GeometricLiteralSurface.substitute_homogeneous p.property)) from rfl)
+  have e3 : surfaceCanonicalIso.hom = F.map (P.map literalCanonicalModuleIso.hom) := rfl
+  rw [e4, e3]
   exact hF.trans (congrArg
     (fun f =>
       (F.map ((actualNormalPushforwardIso 57 1).inv ≫ P.map intrinsicNormalIso.hom) ≫ f) ≫

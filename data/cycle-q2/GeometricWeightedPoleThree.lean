@@ -1010,6 +1010,8 @@ theorem coefficient_commutes_spatial (e : FullSexticTailIndex) (j : Fin 3) :
     universal_normal_ne_zero (coefficient_commutes e 0) (ResidueCalculus.integerPartials_commute _ 0)
     (coefficient_commutes e j.succ)
 
+-- (strict defeq in this section)
+--
 open CycleQ2UniversalWeightedDeRham (K coordinateBasis coordinateDerivation exteriorDerivative sourceForm)
 open CycleQ2WeightedCoordinateExterior (Form volume exact_volume_iff_divergence)
 
@@ -1071,7 +1073,7 @@ theorem normalized_homogeneous_exact (i : Fin 5) (k : ℕ) (p : MvPolynomial (Fi
     apply (exact_volume_iff_divergence coordinateBasis coordinateDerivation _).mpr
     refine ⟨fun j => (geometricWeight j.succ.succ : W)*
       normalizedFiberResidue k (X j.succ*chart p),?_⟩
-    simpa only [map_mul] using (normalized_zero_residue k p hp).symm
+    simpa only [map_mul] using! (normalized_zero_residue k p hp).symm
   · intro _
     refine Fin.cases ?_ (fun j => ?_) i
     · simp only [map_mul,← CycleQ2WeightedAffineChartJets.pderiv_chart]
@@ -1137,7 +1139,7 @@ theorem degreeProjection_relation (k : ℕ) (i : Fin 5) (p : MvPolynomial (Fin 5
             pderiv i homogeneousEquation) -
         Finsupp.single k
           (pderiv i (weightedHomogeneousComponent geometricWeight (6*k+geometricWeight i) p)) := by
-  rw [map_sub,degreeProjection_single,degreeProjection_single,component_gradient_mul,component_pderiv]
+  rw [map_sub degreeProjection,degreeProjection_single,degreeProjection_single,component_gradient_mul,component_pderiv]
 
 theorem degreeProjection_idempotent (p : RawPoles) : degreeProjection (degreeProjection p) = degreeProjection p := by
   induction p using Finsupp.induction_linear with
@@ -1174,7 +1176,7 @@ theorem projectedPoleResidue_relation_exact (k : ℕ) (i : Fin 5) (p : MvPolynom
     ∃ η : Form K W 2, exteriorDerivative η =
       projectedPoleResidue (Finsupp.single (k+1) (p*pderiv i homogeneousEquation) -
         Finsupp.single k (pderiv i p)) • volume coordinateBasis := by
-  rw [map_sub,projectedPoleResidue_single,projectedPoleResidue_single,
+  rw [map_sub projectedPoleResidue,projectedPoleResidue_single,projectedPoleResidue_single,
     component_gradient_mul,component_pderiv]
   simpa only [mul_comm] using normalized_homogeneous_exact i k
     (weightedHomogeneousComponent geometricWeight (6*k+geometricWeight i) p)
@@ -1201,14 +1203,19 @@ theorem coefficient_fieldValue (a : Coeff) :
 instance coefficientFormModule (p : ℕ) : Module Coeff (Form K W p) :=
   Module.compHom (Form K W p) (algebraMap Coeff K)
 
+/-- The scalar action used below is the one of `coefficientFormModule`, through `K`. -/
+instance coefficientFormSMul (p : ℕ) : SMul Coeff (Form K W p) := (coefficientFormModule p).toSMul
+
+theorem coefficientForm_smul_def (p : ℕ) (a : Coeff) (ω : Form K W p) :
+    a • ω = algebraMap Coeff K a • ω := rfl
+
 instance coefficientFormTower (p : ℕ) : IsScalarTower Coeff K (Form K W p) where
   smul_assoc a c ω := by
-    change (a • c) • ω = algebraMap Coeff K a • (c • ω)
-    rw [Algebra.smul_def,mul_smul]
+    rw [coefficientForm_smul_def, Algebra.smul_def, mul_smul]
 
 theorem coefficient_form_smul (a : Coeff) {p : ℕ} (ω : Form K W p) :
     a • ω = v (C a) • ω := by
-  change algebraMap Coeff K a • ω = _
+  rw [coefficientForm_smul_def]
   rw [← IsScalarTower.algebraMap_smul W (algebraMap Coeff K a),coefficient_fieldValue]
 
 /-- Actual rational exterior boundaries, viewed over the monic coefficient ring. -/
@@ -1223,7 +1230,7 @@ def rawResidueForm : RawPoles →ₗ[Coeff] Form K W 3 where
   toFun p := projectedPoleResidue p • volume coordinateBasis
   map_add' p q := by rw [map_add,add_smul]
   map_smul' a p := by
-    rw [projectedPoleResidue_smul,mul_smul,coefficient_form_smul]
+    rw [RingHom.id_apply,projectedPoleResidue_smul,mul_smul,coefficient_form_smul]
 
 def rawResidueClass : RawPoles →ₗ[Coeff] RationalResidueClasses :=
   rationalBoundaries.mkQ.comp rawResidueForm
@@ -1289,10 +1296,11 @@ theorem fieldResidueRealization_eq_zero_iff (x : Symbols Coeff (monicFamily ℂ)
   · intro h
     exact residueClassesEquiv.injective (h.trans residueClassesEquiv.map_zero.symm)
   · intro h
-    rw [h,map_zero]
+    rw [h]
+    exact residueClassesEquiv.map_zero
 
 theorem coefficient_derivation_map {A B : Type*} [CommRing A] [CommRing B]
-    [Algebra ℤ A] [Algebra ℤ B] (θ : A →+* B) (D : Derivation ℤ A A) (E : Derivation ℤ B B)
+    (θ : A →+* B) (D : Derivation ℤ A A) (E : Derivation ℤ B B)
     (h : ∀ a, E (θ a) = θ (D a)) (p : MvPolynomial (Fin 5) A) :
     coefficientDerivation E (MvPolynomial.map θ p) = MvPolynomial.map θ (coefficientDerivation D p) := by
   induction p using MvPolynomial.induction_on' with
@@ -1302,14 +1310,14 @@ theorem coefficient_derivation_map {A B : Type*} [CommRing A] [CommRing B]
 /-- A compatible coefficient derivation commutes with changing the coefficients
 of the actual normalized polynomial pole quotient. -/
 theorem connection_specialize {A B : Type*} [CommRing A] [CommRing B]
-    [Algebra ℤ A] [Algebra ℤ B] (θ : A →+* B) (D : Derivation ℤ A A) (E : Derivation ℤ B B)
+    (θ : A →+* B) (D : Derivation ℤ A A) (E : Derivation ℤ B B)
     (h : ∀ a, E (θ a) = θ (D a)) (G : MvPolynomial (Fin 5) A) (x : Symbols A G) :
     connection E (MvPolynomial.map θ G) (CycleQ2PolynomialPoleSymbols.specialize θ G x) =
       CycleQ2PolynomialPoleSymbols.specialize θ G (connection D G x) := by
   refine Submodule.Quotient.induction_on _ x (fun p => ?_)
   induction p using Finsupp.induction_linear with
   | zero => simp
-  | add p q hp hq => simp only [map_add,hp,hq]
+  | add p q hp hq => simp only [Submodule.Quotient.mk_add,map_add,hp,hq]
   | single k p =>
     change connection E (MvPolynomial.map θ G)
       (CycleQ2PolynomialPoleSymbols.specialize θ G (symbol A G k p)) =
@@ -1332,7 +1340,7 @@ theorem integer_connection_eq (e : FullSexticTailIndex) :
   refine Submodule.Quotient.induction_on _ x (fun p => ?_)
   induction p using Finsupp.induction_linear with
   | zero => simp
-  | add p q hp hq => simp only [map_add,hp,hq]
+  | add p q hp hq => simp only [Submodule.Quotient.mk_add,map_add,hp,hq]
   | single k p =>
     change connection (ResidueCalculus.integerPartial (R := ℂ) e) (monicFamily ℂ)
       (symbol Coeff (monicFamily ℂ) k p) =
@@ -1369,10 +1377,12 @@ private theorem component_velocity_mul (e : FullSexticTailIndex) (k : ℕ)
 /-- The literal coefficient connection on raw normalized polynomial poles. -/
 def rawPoleConnection (e : FullSexticTailIndex) : RawPoles →+ RawPoles :=
   Finsupp.liftAddHom (fun k =>
-    (Finsupp.lsingle k : MvPolynomial (Fin 5) Coeff →ₗ[Coeff] RawPoles).toAddMonoidHom.comp
-      (coefficientDerivation (pderiv e)).toAddMonoidHom -
-    (Finsupp.lsingle (k+1) : MvPolynomial (Fin 5) Coeff →ₗ[Coeff] RawPoles).toAddMonoidHom.comp
-      (AddMonoidHom.mulLeft (coefficientVelocity e)))
+    { toFun := fun p => Finsupp.single k (coefficientDerivation (pderiv e) p) -
+        Finsupp.single (k+1) (coefficientVelocity e*p)
+      map_zero' := by simp only [map_zero, mul_zero, Finsupp.single_zero, sub_self]
+      map_add' := fun p q => by
+        simp only [map_add, mul_add, Finsupp.single_add]
+        abel })
 
 theorem rawPoleConnection_single (e : FullSexticTailIndex) (k : ℕ) (p : MvPolynomial (Fin 5) Coeff) :
     rawPoleConnection e (Finsupp.single k p) =
@@ -1390,7 +1400,7 @@ theorem projectedPoleResidue_connection (e : FullSexticTailIndex) (p : RawPoles)
   | zero => simp
   | add p q hp hq => simp only [map_add,hp,hq]
   | single k p =>
-    rw [rawPoleConnection_single,map_sub,projectedPoleResidue_single,projectedPoleResidue_single,
+    rw [rawPoleConnection_single,map_sub projectedPoleResidue,projectedPoleResidue_single,projectedPoleResidue_single,
       projectedPoleResidue_single,normalized_coefficient_residue,coefficient_chart,
       coefficient_change_base,component_coefficient,component_velocity_mul,map_mul]
 
@@ -1430,6 +1440,14 @@ theorem residueKernel_coefficient_stable (e : FullSexticTailIndex)
   rw [Submodule.mkQ_apply,Submodule.Quotient.mk_eq_zero]
   rw [projectedPoleResidue_connection] at h
   exact h
+
+/-- Found here once, so that later instance searches for it are immediate. -/
+local instance formFieldModule (p : ℕ) : Module K (Form K W p) := inferInstance
+
+
+/-- Integer scalars act on the coefficient fraction field through its ring structure, as in the
+shared library's derivation lemmas (and not through the localization of `Coeff`). -/
+local instance (priority := 2000) fractionIntAlgebra : Algebra ℤ K := Ring.toIntAlgebra K
 
 /-- The literal monic equation after adjoining coefficient denominators. -/
 abbrev genericPoleEquation : MvPolynomial (Fin 5) K :=
@@ -1497,7 +1515,9 @@ theorem genericResidueKernel_coefficient_stable (e : FullSexticTailIndex)
     (connection (fractionCoefficientPartial e) genericPoleEquation z)) hy
   rw [connection_specialize (algebraMap Coeff K)
     (ResidueCalculus.integerPartial (R := ℂ) e) (fractionCoefficientPartial e)
-    (fractionCoefficientPartial_apply e),hy1,CycleQ2PolynomialPoleSymbols.connection_smul,
+    (fractionCoefficientPartial_apply e)] at hd
+  have hd := hy1.symm.trans hd
+  rw [CycleQ2PolynomialPoleSymbols.connection_smul,
     map_add,map_smul,map_smul,hx,smul_zero,add_zero] at hd
   have haK : algebraMap Coeff K a ≠ 0 := by
     intro h
@@ -1528,7 +1548,7 @@ theorem genericFrameEquationEquiv_connection (D : Derivation ℤ K K)
   refine Submodule.Quotient.induction_on _ x (fun p => ?_)
   induction p using Finsupp.induction_linear with
   | zero => simp
-  | add p q hp hq => simp only [map_add,hp,hq]
+  | add p q hp hq => simp only [Submodule.Quotient.mk_add,map_add,hp,hq]
   | single k p =>
     change genericFrameEquationEquiv
       (connection D (CycleQ2UniversalPoleFrame.equation genericCoefficientMap)
@@ -1606,10 +1626,16 @@ private theorem genericFrame_label (l : Label) :
       CycleQ2PolynomialPoleSymbols.specialize (algebraMap Coeff K) (monicFamily ℂ)
         (symbol Coeff (monicFamily ℂ) k p) := by
     rw [CycleQ2PolynomialPoleSymbols.specialize_symbol, hm]
-    cases l <;> rfl
-  rw [he,genericResidueRealization_specialize]
+    have hb : CycleQ2UniversalPoleFrame.basisSymbol genericCoefficientMap l =
+        symbol K (CycleQ2UniversalPoleFrame.equation genericCoefficientMap) (labelOrder l)
+          (monomial (labelExponent l) 1) := by
+      cases l <;> rfl
+    exact (congrArg genericFrameEquationEquiv hb).trans (genericFrameEquationEquiv_symbol _ _)
+  refine (congrArg genericResidueRealization he).trans ?_
+  refine (genericResidueRealization_specialize (symbol Coeff (monicFamily ℂ) k p)).trans ?_
   change residueClassesEquiv (residueRealization (symbol Coeff (monicFamily ℂ) k p)) = _
-  rw [residueRealization_symbol] <;> rfl
+  refine (congrArg residueClassesEquiv (residueRealization_symbol k p)).trans ?_
+  rfl
 
 /-- A representative of the complete generic frame, with the sign and factorial
 convention of the normalized polynomial quotient. -/
@@ -1644,7 +1670,8 @@ theorem genericSymbolFrame_connection (e : FullSexticTailIndex) (u : Label → K
       (fun i => fractionCoefficientPartial e (u i) + (genericFrameConnection e).mulVec u i)) =
     connection (fractionCoefficientPartial e) genericPoleEquation
       (genericFrameEquationEquiv (vectorRealize genericCoefficientMap u))
-  rw [(genericFrameConnection_exists e).choose_spec u,genericFrameEquationEquiv_connection]
+  exact (congrArg genericFrameEquationEquiv ((genericFrameConnection_exists e).choose_spec u)).trans
+    (genericFrameEquationEquiv_connection _ _)
 
 /-- Restricting the actual residue kernel to the independent frame gives a
 66-vector submodule stable under all 44 coefficient connections. -/
@@ -1669,8 +1696,7 @@ theorem genericFrameConnection_eq_regular (e : FullSexticTailIndex) :
       (CycleQ2MonicFermatCoefficientOpen.regularConnection e).map
         CycleQ2MonicFermatCoefficientOpen.toGeneric :=
   CycleQ2MonicFermatCoefficientOpen.generic_connection_eq_map e (genericFrameConnection e)
-    (by simpa only [fractionCoefficientPartial_eq_generic] using
-      (genericFrameConnection_exists e).choose_spec)
+    (fun u => (genericFrameConnection_exists e).choose_spec u)
 
 /-- The regular pullback lattice of the actual rational de Rham kernel. -/
 def regularFrameKernel : Submodule CycleQ2MonicFermatCoefficientOpen.OpenCoefficients
@@ -1724,6 +1750,7 @@ theorem residueRealization_protected_source :
   rw [weightedHomogeneousComponent_eq_self hp]
   have hc : chart (CycleQ2UniversalPoleFrame.protectedNumerator (K := Coeff)) = b := by
     simp [CycleQ2UniversalPoleFrame.protectedNumerator,chart,b]
+    rfl
   rw [hc,normalized_weighted_source]
 
 theorem genericResidueRealization_protected_source :
@@ -1776,14 +1803,17 @@ theorem protected_exact_of_genericFrameKernel_eq_top (h : genericFrameKernel = �
     trivial
   have hclass : (LinearMap.range exteriorDerivative).mkQ ((2 : W) • sourceForm) = 0 :=
     hu.symm.trans hz
-  rw [Submodule.mkQ_apply,Submodule.Quotient.mk_eq_zero] at hclass
+  have hmem : (2 : W) • sourceForm ∈ LinearMap.range exteriorDerivative :=
+    (Submodule.Quotient.mk_eq_zero _).mp hclass
   have hscale : (2 : W) • sourceForm = (2 : K) • sourceForm :=
     (Nat.cast_smul_eq_nsmul W 2 sourceForm).trans
       (Nat.cast_smul_eq_nsmul K 2 sourceForm).symm
-  rw [hscale] at hclass
-  obtain ⟨η,hη⟩ := hclass
+  obtain ⟨η,hη⟩ := hmem
   refine ⟨(2 : K)⁻¹ • η,?_⟩
-  rw [map_smul,hη,smul_smul,inv_mul_cancel₀ (two_ne_zero : (2 : K) ≠ 0),one_smul]
+  calc exteriorDerivative ((2 : K)⁻¹ • η)
+      = (2 : K)⁻¹ • exteriorDerivative η := map_smul exteriorDerivative _ _
+    _ = (2 : K)⁻¹ • ((2 : K) • sourceForm) := congrArg (fun ω => (2 : K)⁻¹ • ω) (hη.trans hscale)
+    _ = sourceForm := inv_smul_smul₀ (two_ne_zero : (2 : K) ≠ 0) sourceForm
 
 end Chart
 end CycleQ2WeightedPoleJets
@@ -1846,7 +1876,7 @@ theorem rank_specialization_le {n s : Type*} [Fintype n] [Fintype s]
   intro hz
   apply hdet
   change ((P.submatrix I J).map ρ).det = 0
-  rw [← RingHom.map_det, hz, map_zero]
+  exact (RingHom.map_det ρ (P.submatrix I J)).symm.trans ((congrArg ρ hz).trans (map_zero ρ))
 
 /-- Stability makes total rank constant at every field-valued point of
 the fixed coefficient open. The statement concerns the full generator matrix. -/
@@ -1979,7 +2009,7 @@ theorem atFermat_coordinates [NeZero (6 : K)]
   rw [frameRealization_apply]
   simp only [map_sum,map_smulₛₗ,atFermat_frameBasis,map_smul,normalForm_frame,
     smul_eq_mul,mul_ite,mul_one,mul_zero]
-  simp only [Finset.sum_ite_eq',Finset.mem_univ,if_true]
+  simp only [Finset.sum_ite_eq',Finset.mem_univ,if_true,RingHom.id_apply]
 
 theorem frameRealization_iterate (D : Derivation ℤ R R) (F : MvPolynomial (Fin 5) R)
     (B : Matrix Label Label R)
@@ -1994,6 +2024,11 @@ theorem frameRealization_iterate (D : Derivation ℤ R R) (F : MvPolynomial (Fin
 end FermatEvaluation
 
 section PrimeOperators
+
+/-- The integer algebra used by the imported localized derivations; pinned because
+`OreLocalization.instAlgebra` now offers a second, only propositionally equal, structure. -/
+local instance (priority := 2000) awayIntAlgebra {K : Type*} [Field K] (d : TailRing K) :
+    Algebra ℤ (Localization.Away d) := Ring.toIntAlgebra _
 
 variable {K : Type*} [Field K] [NeZero (6 : K)]
 variable (p : ℕ) [Fact p.Prime] [NeZero (6 : ZMod p)] (ι : ZMod p →+* K)
@@ -2023,10 +2058,11 @@ theorem iterate_basis_coordinate (m : Fin 35) (s u : Sector) :
     simp [Nat.add_comm]
   rw [frameBasis_eq_symbol,iterate_connection_symbol D F P (pole s - 1) hP hV p,
     map_smulₛₗ,atFermat_symbol,monicOpenEquation_velocity]
-  simp only [map_pow,map_neg,map_one,map_mul,map_monomial,monomial_pow,
+  simp only [P,map_pow,map_neg,map_one,map_mul,map_monomial,monomial_pow,
     one_pow,monomial_mul,one_mul,he]
   exact normalized_primeCoordinate_map p ι s u m
 
+include hF in
 /-- Evaluation of the prime iterate matrix is the actual normalized
 arithmetic matrix, column by column. -/
 theorem primeMatrix_atFermat [CharP (Localization.Away d) p]
@@ -2047,12 +2083,14 @@ theorem primeMatrix_atFermat [CharP (Localization.Away d) p]
           ((primeMatrix (parameterPartial d (tangentTail m)) B p (Fact.out : p.Prime) hD).mulVec
             (Pi.single s 1)))) := by
       rw [atFermat_coordinates,Matrix.mulVec_single_one]
+      rfl
     _ = normalForm K u (atFermat (monicOpenEquation d) ρ hF
         ((connection (parameterPartial d (tangentTail m)) (monicOpenEquation d))^[p]
           (frameBasis (monicOpenEquation d) s))) := by
       rw [primeMatrix_mulVec,frameRealization_iterate _ _ B hB,frameRealization_single]
     _ = _ := iterate_basis_coordinate p ι d ρ hF m s u
 
+include hF in
 /-- Both inputs here are literal descended identities: the ambient
 pole-connection formula and the finite generator connection formula.
 Together they give invariance of the actual Fermat fiber under the
@@ -2303,7 +2341,8 @@ theorem exists_good_prime (bad : Finset Nat.Primes) (a : ℕ) (ha : a.Coprime 6)
     (max 6 (bad.sup fun q => (q : ℕ))) (by decide : 6 ≠ 0) ha
   have hnot : (⟨p, hprime⟩ : Nat.Primes) ∉ bad := by
     intro hin
-    have hle : p ≤ bad.sup (fun q => (q : ℕ)) := Finset.le_sup hin
+    have hle : p ≤ bad.sup (fun q => (q : ℕ)) :=
+      Finset.le_sup (f := fun q : Nat.Primes => (q : ℕ)) hin
     exact (not_le_of_gt hp) (hle.trans (le_max_right _ _))
   exact ⟨⟨p, hprime⟩, hnot, (le_max_left _ _).trans_lt hp, hmod⟩
 
@@ -2380,8 +2419,10 @@ theorem localizedIntegerEvaluation_eq_fermatEvaluation :
       integerFermatTail CycleQ2MonicFermatCoefficientOpen.integerFermat_denominator
       (CycleQ2MonicFermatCoefficientOpen.toOpen f) =
     CycleQ2MonicFermatCoefficientOpen.fermatEvaluation (CycleQ2MonicFermatCoefficientOpen.toOpen f)
-  rw [localizedIntegerEvaluation_algebraMap,
-    CycleQ2PolynomialCoefficientOpen.fermatEvaluation_toOpen]
+  refine (localizedIntegerEvaluation_algebraMap
+    (CycleQ2PolynomialCoefficientOpen.denominator CycleQ2MonicFermatCoefficientOpen.rawToMonic)
+    integerFermatTail CycleQ2MonicFermatCoefficientOpen.integerFermat_denominator f).trans ?_
+  rw [CycleQ2PolynomialCoefficientOpen.fermatEvaluation_toOpen]
   exact congrArg (fun ρ : CycleQ2MonicFermatCoefficientOpen.Parameters →+* ℂ => ρ f)
     CycleQ2MonicFermatCoefficientOpen.integerFermat_evaluation
 
@@ -2418,6 +2459,10 @@ open CycleQ2MonicFermatCoefficientOpen (integerFermatTail)
 open CycleQ2FermatPrimeSpecialization
 open CycleQ2FermatRankProfile (matrices subspace)
 open CycleQ2FermatSymbolDetector (tangentTail)
+
+-- The imported derivations are typed with `Ring.toIntAlgebra`; try it before
+-- `OreLocalization.instAlgebra`, which is only propositionally equal on localizations.
+attribute [local instance 2000] Ring.toIntAlgebra
 
 /-- Specializing the constants in a retained monic connection model gives
 prime stability of the evaluation of that same generator matrix. -/
@@ -2542,6 +2587,9 @@ theorem genericFrameKernel_eq_bot_or_top :
         CycleQ2WeightedPoleJets.genericFrameKernel := by
     rw [CycleQ2FermatRankProfile.subspace_finrank,hθ 0]
     exact hrank
+  haveI hfin : Module.Finite CycleQ2UniversalWeightedDeRham.K
+      CycleQ2WeightedPoleJets.genericFrameKernel :=
+    FiniteDimensional.finiteDimensional_submodule _
   obtain (hzero | hfull) := CycleQ2FermatNormalizedPrime.opposite_prime_dichotomy
     ι κ hp hpsplit hq hqinert (subspace ((Q 0).map θ)) (subspace ((Q 0).map θ'))
     (CycleQ2FermatNormalizedPrime.split_stable ι hp hpsplit

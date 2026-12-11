@@ -9,6 +9,7 @@ import Proposal.GeometricChartSectionPullback
 import Proposal.GeometricSurfaceCoordinateCubicFrames
 import Proposal.GeometricLiteralMovingCurveDifferentialNonzero
 import Proposal.GeometricClosedEmbeddingCechOne
+import Proposal.GeometricHodgeTwistConstantSections
 
 /-!
 # Restriction of the threefold volume along the cubic surface
@@ -247,8 +248,11 @@ theorem cubicClass_regular (r θ : ℂ) : IsSMulRegular (Cone r θ) (cubicClass 
 surface.  Every original coordinate is preserved. -/
 def toSurface (r θ : ℂ) : Cone r θ →ₐ[ℂ] SurfaceRing r θ :=
   Ideal.Quotient.liftₐ _ (Ideal.Quotient.mkₐ ℂ (surfaceIdeal r θ)) (by
-    apply (Ideal.span_singleton_le_iff_mem _).mpr
-    exact surfaceQuotient_F r θ)
+    intro a ha
+    have hle : Ideal.span {actualSeedEquation r θ} ≤
+        RingHom.ker (Ideal.Quotient.mkₐ ℂ (surfaceIdeal r θ)) :=
+      (Ideal.span_singleton_le_iff_mem _).mpr (RingHom.mem_ker.mpr (surfaceQuotient_F r θ))
+    exact RingHom.mem_ker.mp (hle ha))
 
 @[simp] theorem toSurface_coneMap (r θ : ℂ) (p : WeightedPoly) :
     toSurface r θ (coneMap r θ p) = surfaceQuotient r θ p := rfl
@@ -274,7 +278,7 @@ theorem toSurface_ker (r θ : ℂ) :
     apply Ideal.mem_span_singleton'.mpr
     refine ⟨coneMap r θ v, ?_⟩
     have h := congrArg (coneMap r θ) huv
-    simpa only [map_add, map_mul, coneMap_sextic, mul_zero, zero_add, cubicClass] using h
+    simpa only [map_add, map_mul, coneMap_sextic, mul_zero, zero_add, cubicClass] using! h
   · apply Ideal.span_le.mpr
     rintro z (rfl : z = cubicClass r θ)
     exact toSurface_cubicClass r θ
@@ -371,6 +375,12 @@ def coordinate (r : ℂ) (i : Fin 4) : Cone r 1 := coneMap r 1 (X i.castSucc)
 def denominator (r : ℂ) (s : Finset (Fin 4)) : Cone r 1 := coverProduct (coordinate r) s
 abbrev At (r : ℂ) (s : Finset (Fin 4)) := RingAt (coordinate r) s
 
+/-- The face denominator is the element inverted in the face ring; stated as an instance
+because `denominator` is not unfolded by instance search. -/
+instance at_isLocalization (r : ℂ) (s : Finset (Fin 4)) :
+    IsLocalization.Away (denominator r s) (At r s) :=
+  inferInstanceAs (IsLocalization.Away (coverProduct (coordinate r) s) (RingAt (coordinate r) s))
+
 def polynomial (r : ℂ) (s : Finset (Fin 4)) : WeightedPoly →+* At r s :=
   (algebraMap (Cone r 1) (At r s)).comp (coneMap r 1).toRingHom
 
@@ -408,9 +418,12 @@ theorem restricted_fraction_spec (r : ℂ) (s : Finset (Fin 4)) (i : Fin 4)
           (fraction r (Finset.univ.erase i) p) *
           algebraMap (Cone r 1) (At r Finset.univ) (denominator r (Finset.univ.erase i))) := by ring
     _ = algebraMap (Cone r 1) (At r Finset.univ) (coordinate r i) *
-        polynomial r Finset.univ p := by rw [hf]
+        polynomial r Finset.univ p := by
+      rw [hf]
+      rfl
     _ = _ := by
       simp only [polynomial, RingHom.comp_apply, map_mul, coordinate]
+      rfl
 
 def system (r : ℂ) : RestrictionSystem (Cone r 1) (At r) where
   res h := (ringRestriction (coordinate r) h).toLinearMap
@@ -436,10 +449,14 @@ theorem liftedTwo_boundary (r : ℂ) :
       polynomial r Finset.univ (thetaH 1) * ambientGenerator r := by
   apply (IsLocalization.Away.algebraMap_isUnit
     (S := At r Finset.univ) (denominator r Finset.univ)).mul_right_cancel
-  change (ringRestriction (coordinate r) _ (fraction r {1,2,3} (quadric 0 * X 4 ^ 2)) -
-      ringRestriction (coordinate r) _ (fraction r {0,2,3} (-(quadric 1 * X 4 ^ 2))) +
-      ringRestriction (coordinate r) _ (fraction r {0,1,3} (quadric 2 * X 4 ^ 2)) -
-      ringRestriction (coordinate r) _ (fraction r {0,1,2} (-(quadric 3 * X 4 ^ 2)))) * _ = _
+  change (ringRestriction (coordinate r) (Finset.subset_univ _)
+        (fraction r {1,2,3} (quadric 0 * X 4 ^ 2)) -
+      ringRestriction (coordinate r) (Finset.subset_univ _)
+        (fraction r {0,2,3} (-(quadric 1 * X 4 ^ 2))) +
+      ringRestriction (coordinate r) (Finset.subset_univ _)
+        (fraction r {0,1,3} (quadric 2 * X 4 ^ 2)) -
+      ringRestriction (coordinate r) (Finset.subset_univ _)
+        (fraction r {0,1,2} (-(quadric 3 * X 4 ^ 2)))) * _ = _
   rw [sub_mul, add_mul, sub_mul,
     restricted_fraction_spec r {1,2,3} 0 (by decide),
     restricted_fraction_spec r {0,2,3} 1 (by decide),
@@ -450,10 +467,10 @@ theorem liftedTwo_boundary (r : ℂ) :
       X 1 * (-(quadric 1 * X 4 ^ 2)) +
       X 2 * (quadric 2 * X 4 ^ 2) -
       X 3 * (-(quadric 3 * X 4 ^ 2)) = thetaH 1 * X 4 ^ 2 := by
-    rw [cubic_coordinate_division]
-    simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+    rw [cubic_coordinate_division, Fin.sum_univ_four]
+    change _ = (X 0 * quadric 0 + X 1 * quadric 1 + X 2 * quadric 2 + X 3 * quadric 3) * X 4 ^ 2
     ring
-  simpa only [map_sub, map_add, map_mul] using congrArg (polynomial r Finset.univ) h
+  simpa only [map_sub, map_add, map_mul] using! congrArg (polynomial r Finset.univ) h
 
 private theorem triple_denominator (r : ℂ) :
     toSurface r 1 (denominator r {1,2,3}) =
@@ -475,7 +492,8 @@ def tripleToSurface (r : ℂ) : At r {1,2,3} →+*
     (CycleQ2GeometricSurfaceCoordinates.CoordinateLocal r 1 Finset.univ)
     (toSurface r 1).toRingHom (by
       rintro y ⟨n,rfl⟩
-      change toSurface r 1 (denominator r {1,2,3} ^ n) ∈ _
+      change toSurface r 1 (denominator r {1,2,3} ^ n) ∈ Submonoid.powers
+        (CycleQ2GeometricSurfaceCoordinates.coordinateProduct r 1 Finset.univ)
       rw [map_pow, triple_denominator]
       exact ⟨n,rfl⟩)
 
@@ -494,8 +512,9 @@ theorem tripleToSurface_fraction (r : ℂ) (p : WeightedPoly) :
   have hf := congrArg (tripleToSurface r) (fraction_spec r {1,2,3} p)
   rw [map_mul, tripleToSurface_base, triple_denominator] at hf
   rw [hf]
-  rw [polynomial, RingHom.comp_apply, tripleToSurface_base, toSurface_coneMap]
-  simpa only [pow_one] using
+  rw [polynomial, RingHom.comp_apply, tripleToSurface_base, AlgHom.toRingHom_eq_coe,
+    RingHom.coe_coe, toSurface_coneMap]
+  simpa only [pow_one] using!
     (CycleQ2GeometricCoordinateCharacter.polynomialFraction_spec r 1 p).symm
 
 /-- The selected lift restricts to the actual coefficient of the already
@@ -551,19 +570,25 @@ private theorem quotient_sextic : quotient literalEval (actualSeedEquation 57 1)
 def cubic : A := quotient literalEval (thetaH 1)
 
 theorem cubic_regular : IsSMulRegular A cubic := by
-  change IsSMulRegular
-    (WeightedPoly ⧸ Ideal.span ({equation literalEval} : Set WeightedPoly))
-    (Ideal.Quotient.mk _ (thetaH 1))
-  rw [equation_eq_literal]
-  exact CycleQ2LiteralCubicDivisor.cubicClass_regular 57 1
+  have key : ∀ F : WeightedPoly, F = actualSeedEquation 57 1 →
+      IsSMulRegular (WeightedPoly ⧸ Ideal.span ({F} : Set WeightedPoly))
+        (Ideal.Quotient.mk (Ideal.span ({F} : Set WeightedPoly)) (thetaH 1)) := by
+    rintro F rfl
+    exact CycleQ2LiteralCubicDivisor.cubicClass_regular 57 1
+  exact key _ equation_eq_literal
 
 def toSurface : A →ₐ[ℂ] D :=
   Ideal.Quotient.liftₐ _
     (Ideal.Quotient.mkₐ ℂ (CycleQ2ConormalJacobian.surfaceIdeal 57 1)) (by
-      apply (Ideal.span_singleton_le_iff_mem _).mpr
-      change surfaceQuotient 57 1 (equation literalEval) = 0
-      rw [equation_eq_literal]
-      exact surfaceQuotient_F 57 1)
+      intro a ha
+      have hle : Ideal.span {equation literalEval} ≤ RingHom.ker
+          (Ideal.Quotient.mkₐ ℂ (CycleQ2ConormalJacobian.surfaceIdeal 57 1)) := by
+        apply (Ideal.span_singleton_le_iff_mem _).mpr
+        refine RingHom.mem_ker.mpr ?_
+        change surfaceQuotient 57 1 (equation literalEval) = 0
+        rw [equation_eq_literal]
+        exact surfaceQuotient_F 57 1
+      exact RingHom.mem_ker.mp (hle ha))
 
 @[simp] theorem toSurface_quotient (p : WeightedPoly) :
     toSurface (quotient literalEval p) = surfaceQuotient 57 1 p := rfl
@@ -580,7 +605,7 @@ theorem toSurface_ker : RingHom.ker toSurface = Ideal.span ({cubic} : Set A) := 
     obtain ⟨u,v,huv⟩ := Ideal.mem_span_pair.mp hp
     apply Ideal.mem_span_singleton'.mpr
     refine ⟨quotient literalEval v, ?_⟩
-    simpa only [map_add, map_mul, quotient_sextic, mul_zero, zero_add, cubic] using
+    simpa only [map_add, map_mul, quotient_sextic, mul_zero, zero_add, cubic] using!
       congrArg (quotient literalEval) huv
   · apply Ideal.span_le.mpr
     rintro z (rfl : z = cubic)
@@ -614,6 +639,7 @@ theorem chartToSurface_surjective (i : Fin 4) : Function.Surjective (chartToSurf
   refine ⟨Away.mk (grade literalEval) (weightOne_mem_grade literalEval i) n
     (quotient literalEval p) ⟨p,hp,rfl⟩, ?_⟩
   simp only [chartToSurface, Away.map_mk]
+  first | rfl | exact Away.map_mk _ _ _ _ _ _
 
 /-- The literal equation of the cubic divisor on the ith projective chart. -/
 def chartCubic (i : Fin 4) : Chart i :=
@@ -642,7 +668,9 @@ theorem chartCubic_regular (i : Fin 4) : IsSMulRegular (Chart i) (chartCubic i) 
   calc
     _ = (algebraMap A (Ordinary i) (coord literalEval i.castSucc)) ^ 3 *
         ((chartCubic i).val * z) := by ring
-    _ = 0 := by rw [hz, mul_zero]
+    _ = 0 := by
+      have hz' : (chartCubic i).val * z = 0 := hz
+      rw [hz', mul_zero]
 
 /-- The actual surface restriction has precisely the normalized original
 cubic as its kernel generator on each of the four projective charts. -/
@@ -691,6 +719,7 @@ silently absorbed by this coefficient sequence.
 noncomputable section
 namespace CycleQ2LiteralProjectiveCubicDivisor
 
+open CategoryTheory.Abelian (Ext)
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
   CycleQ2GeometricHodgeThreefold CycleQ2GeometricHodgeThreefoldIncidence
   CycleQ2HodgeThreefoldTwist CycleQ2HodgeTwistRatios CycleQ2HodgeAtlasLine
@@ -751,7 +780,8 @@ theorem cubicMultiply_injective (W : Ambient.Opens) :
     component (cocycle literalEval 3) i W
       (product literalEval 3 0 3 (by decide) W
         (homogeneousSection literalEval cubic cubic_mem_grade W) t) at h
-  simp only [product_component, homogeneousSection, component_pack] at h
+  simp only [product_component, homogeneousSection] at h
+  erw [component_pack] at h
   exact normalized_cubic_regular i (W ⊓ U literalEval i) inf_le_right h
 
 /-- The same cubic map on the actual underlying additive sheaves. -/
@@ -829,7 +859,7 @@ theorem coefficientConnecting_surjective :
   intro x
   exact Ext.covariant_sequence_exact₁
     (CycleQ2InjectiveCech.freeOpen (⊤ : Ambient.Opens))
-    coefficientShortExact x (by subsingleton) rfl
+    coefficientShortExact x (coefficientPole_hThree.elim _ _) rfl
 
 /-- This equivalence is the connecting map itself, rather than an
 abstract identification of two one-dimensional groups. -/
@@ -863,11 +893,16 @@ surface map by a map with merely the same point set.
 noncomputable section
 namespace CycleQ2LiteralProjectiveCubicDivisor
 
+open CategoryTheory.Abelian (Ext)
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
   MvPolynomial HomogeneousLocalization CycleQ2GeometricHodgeThreefold
   CycleQ2GeometricHodgeThreefoldIncidence CycleQ2GeometricIncidenceProj
   CycleQ2CartierProjectiveCover CycleQ2GeometricSurfaceCoefficients
   CycleQ2GeometricSeedNormalIdeals CycleQ2ConormalJacobian CycleQ2NormalConnecting
+open CycleQ2IncidenceFamilyContainment (sexticIdeal sexticIdeal_homogeneous)
+open CycleQ2HodgeThreefoldTwist (twist chartFrame multiply_frame)
+
+attribute [local instance] MvPolynomial.weightedGradedAlgebra
 
 abbrev Surface := projectiveSurface (57 : ℂ) 1
 
@@ -930,7 +965,8 @@ private def fromContainingIdeal (I : ContainingIdeal) : SurfaceMorphism :=
 
 private def movingIdeal : ContainingIdeal :=
   ⟨⟨Ideal.span {equation literalEval}, Ideal.homogeneous_span _ _ (by
-      rintro p (rfl : p = equation literalEval)
+      rintro p hp
+      obtain rfl := Set.mem_singleton_iff.mp hp
       exact ⟨6,equation_homogeneous _⟩)⟩, by
     apply (Ideal.span_singleton_le_iff_mem _).mpr
     rw [equation_eq_literal]
@@ -965,7 +1001,7 @@ private theorem surfaceMorphism_eq : movingData = nativeData := by
         SurfaceMorphism.mk Ambient (Proj.map (containingMap movingIdeal)
           (containing_irrelevant movingIdeal))
       congr 1
-      exact CycleQ2IncidenceFamilyContainment.projectiveMap_congr _ _ _ _ hm
+      all_goals exact CycleQ2IncidenceFamilyContainment.projectiveMap_congr _ _ _ _ hm
     _ = fromContainingIdeal nativeIdeal := congrArg fromContainingIdeal containingIdeal_eq
     _ = nativeData := rfl
 
@@ -1055,7 +1091,7 @@ theorem cubic_toSurface_zero (i : Fin 4) (W : Ambient.Opens)
     (hVi : V ≤ coordinatePatch 57 1 i.castSucc) (hVW : V ≤ surfaceToAmbient ⁻¹ᵁ W) :
     surfaceToAmbient.appLE W V hVW
       (CycleQ2HodgeTwistRatios.normalized literalEval i cubic cubic_mem_grade W hWi) = 0 := by
-  rw [normalized_toSurface i 3 (thetaH 1)
+  erw [normalized_toSurface i 3 (thetaH 1)
     (CycleQ2CartierSurfaceGrading.thetaH_homogeneous 1) W hWi V hVi hVW]
   rw [CycleQ2SurfaceCoordinateSections.coordinatePolynomialSection_fraction
     57 1 i V hVi 3 (thetaH 1)
@@ -1078,8 +1114,8 @@ theorem coordinateOpen_affine (i : Fin 4) :
 surface pullback is generated by the original normalized cubic. -/
 theorem surface_app_chart_kernel (i : Fin 4) :
     RingHom.ker (surfaceToAmbient.app (coordinateOpen literalEval i)).hom =
-      Ideal.span {CycleQ2HodgeTwistRatios.normalized literalEval i
-        cubic cubic_mem_grade (coordinateOpen literalEval i) le_rfl} := by
+      Ideal.span {(CycleQ2HodgeTwistRatios.normalized literalEval i
+        cubic cubic_mem_grade (coordinateOpen literalEval i) le_rfl)} := by
   let e : Chart i ≃+* Γ(Ambient, coordinateOpen literalEval i) :=
     (Proj.basicOpenIsoAway (grade literalEval) (coord literalEval i.castSucc)
       (weightOne_mem_grade literalEval i) (by decide)).commRingCatIsoToRingEquiv
@@ -1102,7 +1138,7 @@ theorem surface_app_chart_kernel (i : Fin 4) :
         (CycleQ2GeometricSurfaceOverlap.coordinateDen 57 1 i)
         (CycleQ2GeometricSurfaceDehomogenizedCharts.coordinate_mem_grade 57 1 i)
         (by decide)).hom (chartToSurface i a)
-    simpa only [Proj.basicOpenIsoAway_hom] using h
+    simpa only [Proj.basicOpenIsoAway_hom] using! h
   have hz (a : Chart i) :
       surfaceToAmbient.app (coordinateOpen literalEval i) (e a) = 0 ↔
         chartToSurface i a = 0 := by
@@ -1146,14 +1182,14 @@ restriction law of the actual closed-immersion ideal sheaf. -/
 theorem surface_app_kernel (i : Fin 4) (W : Ambient.Opens)
     (hW : IsAffineOpen W) (hi : W ≤ coordinateOpen literalEval i) :
     RingHom.ker (surfaceToAmbient.app W).hom =
-      Ideal.span {CycleQ2HodgeTwistRatios.normalized literalEval i
-        cubic cubic_mem_grade W hi} := by
+      Ideal.span {(CycleQ2HodgeTwistRatios.normalized literalEval i
+        cubic cubic_mem_grade W hi)} := by
   let U' : Ambient.affineOpens :=
     ⟨coordinateOpen literalEval i, coordinateOpen_affine i⟩
   let W' : Ambient.affineOpens := ⟨W, hW⟩
   have hu : surfaceToAmbient.ker.ideal U' =
-      Ideal.span {CycleQ2HodgeTwistRatios.normalized literalEval i
-        cubic cubic_mem_grade (coordinateOpen literalEval i) le_rfl} := by
+      Ideal.span {(CycleQ2HodgeTwistRatios.normalized literalEval i
+        cubic cubic_mem_grade (coordinateOpen literalEval i) le_rfl)} := by
     rw [Scheme.Hom.ker_apply]
     exact surface_app_chart_kernel i
   calc
@@ -1175,8 +1211,8 @@ theorem cubicMultiply_preimage (i : Fin 4) (W : Ambient.Opens)
     (hs : surfaceToAmbient.app W (chartFrame literalEval 3 i W hi s) = 0) :
     ∃ a : Γ(twist literalEval 0,W), cubicMultiply.app W a = s := by
   have hmem : chartFrame literalEval 3 i W hi s ∈
-      Ideal.span {CycleQ2HodgeTwistRatios.normalized literalEval i
-        cubic cubic_mem_grade W hi} := by
+      Ideal.span {(CycleQ2HodgeTwistRatios.normalized literalEval i
+        cubic cubic_mem_grade W hi)} := by
     rw [← surface_app_kernel i W hW hi]
     exact hs
   obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.mp hmem
@@ -1213,6 +1249,7 @@ coefficient cohomology.
 noncomputable section
 namespace CycleQ2LiteralCubicCanonicalRestriction
 
+open CategoryTheory.Abelian (Ext)
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
   MvPolynomial CycleQ2LiteralProjectiveCubicDivisor CycleQ2GeometricHodgeThreefold
   CycleQ2GeometricHodgeThreefoldIncidence CycleQ2HodgeThreefoldTwist
@@ -1265,7 +1302,7 @@ def localRestriction (i : Fin 3) (W : Ambient.Opens) (hW : W ≤ chartOpen i) :
       surfaceToAmbient.app W c • e
         ((orientation i : Γ(Surface,surfaceToAmbient ⁻¹ᵁ W)) *
           surfaceToAmbient.app W (chartFrame literalEval 3 i.succ W hW s))
-    rw [map_smul, smul_eq_mul, map_mul]
+    rw [map_smul, smul_eq_mul, map_mul (surfaceToAmbient.app W).hom]
     rw [show (orientation i : Γ(Surface,surfaceToAmbient ⁻¹ᵁ W)) *
         (surfaceToAmbient.app W c * surfaceToAmbient.app W
           (chartFrame literalEval 3 i.succ W hW s)) =
@@ -1290,12 +1327,13 @@ theorem localRestriction_restrict (i : Fin 3) {V W : Ambient.Opens}
   change (coordinateExteriorFrame i).app (surfaceToAmbient ⁻¹ᵁ W) _
       (CanonicalForms.val.map (homOfLE (surfaceToAmbient.preimage_mono hWV)).op
         (localRestriction i V hV s)) = _
-  rw [← (coordinateExteriorFrame i).naturality (surfaceToAmbient.preimage_mono hWV)
-    (preimage_le_chart i V hV), localRestriction_coordinates, localRestriction_coordinates]
+  erw [← (coordinateExteriorFrame i).naturality (surfaceToAmbient.preimage_mono hWV)
+    (preimage_le_chart i V hV)]
+  rw [localRestriction_coordinates, localRestriction_coordinates]
   change Surface.presheaf.map (homOfLE (surfaceToAmbient.preimage_mono hWV)).op
       ((orientation i : Γ(Surface,surfaceToAmbient ⁻¹ᵁ V)) *
         surfaceToAmbient.app V (chartFrame literalEval 3 i.succ V hV s)) = _
-  rw [map_mul, map_intCast, surface_app_restrict]
+  rw [map_mul, map_intCast, surface_app_restrict hWV]
   exact congrArg (fun a : Γ(Ambient,W) =>
     (orientation i : Γ(Surface,surfaceToAmbient ⁻¹ᵁ W)) * surfaceToAmbient.app W a)
       (CycleQ2HodgeAtlasLine.coordinate_restrict (cocycle literalEval 3) i.succ hV hWV s).symm
@@ -1309,18 +1347,19 @@ theorem localRestriction_overlap (i j : Fin 3) (W : Ambient.Opens)
       coordinatePolynomialSection 57 1 i.succ P (preimage_le_chart i W hi)
         (X j.succ.castSucc) :=
     normalized_toSurface i.succ 1 (X j.succ.castSucc)
-      (by simpa only [CycleQ2CartierSurfaceGrading.weight_castSucc] using
+      (by simpa only [CycleQ2GeometricSurfaceDehomogenizedCharts.weight_castSucc] using
         isWeightedHomogeneous_X ℂ CycleQ2CartierSurfaceGrading.weight j.succ.castSucc)
       W hi P (preimage_le_chart i W hi) le_rfl
   have hf : chartFrame literalEval 3 i.succ W hi s =
       CycleQ2HodgeTwistRatios.ratio literalEval i.succ j.succ W hi ^ 3 *
         chartFrame literalEval 3 j.succ W hj s := by
-    simpa only [zpow_natCast, Units.val_pow_eq_pow_val, CycleQ2HodgeTwistRatios.transition] using
+    simpa only [zpow_natCast, Units.val_pow_eq_pow_val, CycleQ2HodgeTwistRatios.transition] using!
       chartFrame_transition literalEval 3 i.succ j.succ W hi hj s
   apply ((coordinateExteriorFrame i).app P (preimage_le_chart i W hi)).injective
-  rw [localRestriction_coordinates,
-    coordinateExteriorFrame_transition i j P (preimage_le_chart i W hi)
-      (preimage_le_chart j W hj), localRestriction_coordinates,
+  have ht := coordinateExteriorFrame_transition i j P (preimage_le_chart i W hi)
+    (preimage_le_chart j W hj) (localRestriction j W hj s)
+  dsimp only at ht
+  rw [localRestriction_coordinates, ht, localRestriction_coordinates,
     hf, map_mul, map_pow, hr]
   let r := coordinatePolynomialSection 57 1 i.succ P (preimage_le_chart i W hi)
     (X j.succ.castSucc)
@@ -1412,7 +1451,8 @@ theorem coverRestriction_compatible : TopCat.Presheaf.IsCompatible
   | some i =>
     cases j with
     | none => exact @Subsingleton.elim _ (target_empty_of_le (V.hom.le.trans inf_le_right)) _ _
-    | some j => exact localRestriction_overlap i j V.left
+    | some j =>
+      exact localRestriction_overlap i j V.left
         (V.hom.le.trans inf_le_left) (V.hom.le.trans inf_le_right) s
 
 theorem restrictionSection_existsUnique :
@@ -1455,10 +1495,11 @@ theorem canonicalRestriction_surjective (i : Fin 3) (W : Ambient.Opens)
   intro s
   let e := (coordinateExteriorFrame i).app (surfaceToAmbient ⁻¹ᵁ W)
     (preimage_le_chart i W hi)
+  let t : Γ(Surface, surfaceToAmbient ⁻¹ᵁ W) := e s
   obtain ⟨a, ha⟩ := surfaceToAmbient.app_surjective W hW
-    ((orientation i : Γ(Surface, surfaceToAmbient ⁻¹ᵁ W)) * e s)
+    ((orientation i : Γ(Surface, surfaceToAmbient ⁻¹ᵁ W)) * t)
   refine ⟨(chartFrame literalEval 3 i.succ W hi).symm a, e.injective ?_⟩
-  rw [canonicalRestriction_local, localRestriction_coordinates,
+  rw [canonicalRestriction_local i W hi, localRestriction_coordinates,
     LinearEquiv.apply_symm_apply, ha, ← mul_assoc, orientation_mul_self, one_mul]
 
 theorem localRestriction_cubicMultiply_zero (i : Fin 3) (W : Ambient.Opens)
@@ -1466,9 +1507,11 @@ theorem localRestriction_cubicMultiply_zero (i : Fin 3) (W : Ambient.Opens)
     localRestriction i W hW (cubicMultiply.app W s) = 0 := by
   apply ((coordinateExteriorFrame i).app (surfaceToAmbient ⁻¹ᵁ W)
     (preimage_le_chart i W hW)).injective
+  have hz := cubic_toSurface_zero i.succ W hW (surfaceToAmbient ⁻¹ᵁ W)
+    (preimage_le_chart i W hW) le_rfl
+  rw [Scheme.Hom.appLE_eq_app] at hz
   rw [localRestriction_coordinates, map_zero, cubicMultiply, multiply_frame, map_mul,
-    cubic_toSurface_zero i.succ W hW (surfaceToAmbient ⁻¹ᵁ W)
-      (preimage_le_chart i W hW) le_rfl, zero_mul, mul_zero]
+    hz, zero_mul, mul_zero]
 
 theorem canonicalRestriction_cubicMultiply_section (W : Ambient.Opens)
     (s : Γ(twist literalEval 0,W)) :
@@ -1609,7 +1652,7 @@ def quotientCanonicalIso : coefficientQuotient ≅ addSheaf CanonicalTarget :=
     canonicalShortExact.gIsCokernel
 
 theorem quotientCanonicalIso_hom : quotientCanonicalIso.hom = quotientToCanonical := by
-  apply cokernel.hom_ext
+  apply (cancel_epi (cokernel.π coefficientInclusion)).mp
   rw [quotientToCanonical_π]
   exact (cokernelIsCokernel coefficientInclusion).comp_coconePointUniqueUpToIso_hom
     canonicalShortExact.gIsCokernel WalkingParallelPair.one
@@ -1630,9 +1673,11 @@ private def coefficientToCanonical : coefficientComplex ⟶ canonicalComplex whe
   τ₁ := 𝟙 _
   τ₂ := 𝟙 _
   τ₃ := quotientToCanonical
-  comm₁₂ := by simp only [Category.id_comp, Category.comp_id]
+  comm₁₂ := by
+    simp only [Category.id_comp, Category.comp_id]
+    rfl
   comm₂₃ := by
-    simpa only [Category.id_comp] using quotientToCanonical_π.symm
+    simpa only [Category.id_comp] using! quotientToCanonical_π.symm
 
 /-- The quotient identification preserves the actual connecting map;
 this is naturality for the displayed morphism of short exact sequences. -/
@@ -1642,7 +1687,7 @@ theorem canonicalBoundary_quotient (W : Ambient.Opens)
       coefficientConnecting W z := by
   have h := CycleQ2CechTwoNaturality.connecting_naturality
     coefficientShortExact canonicalShortExact coefficientToCanonical 2 z
-  simpa only [coefficientToCanonical, Ext.comp_mk₀_id] using h.symm
+  simpa only [coefficientToCanonical, Ext.comp_mk₀_id] using! h.symm
 
 theorem canonicalBoundary_injective : Function.Injective (canonicalBoundary ⊤) := by
   apply (injective_iff_map_eq_zero _).mpr
@@ -1657,7 +1702,7 @@ theorem canonicalBoundary_surjective : Function.Surjective (canonicalBoundary �
   intro x
   exact Ext.covariant_sequence_exact₁
     (CycleQ2InjectiveCech.freeOpen (⊤ : Ambient.Opens))
-    canonicalShortExact x (by subsingleton) rfl
+    canonicalShortExact x (coefficientPole_hThree.elim _ _) rfl
 
 def canonicalBoundaryEquiv : (addSheaf CanonicalTarget).H' 2 ⊤ ≃+
     (addSheaf (twist literalEval 0)).H' 3 ⊤ :=
@@ -1684,7 +1729,7 @@ theorem surfaceGysin_ne_zero (z : (addSheaf CanonicalForms).H' 2 ⊤) (hz : z �
     surfaceGysin z ≠ 0 := by
   intro h
   apply hz
-  exact surfaceGysinEquiv.injective (by simpa only [map_zero] using h)
+  exact surfaceGysinEquiv.injective (by simpa only [map_zero] using! h)
 
 end CycleQ2LiteralCubicCanonicalRestriction
 end
@@ -1714,6 +1759,7 @@ isomorphism or closed-immersion cohomology comparison is assumed.
 noncomputable section
 namespace CycleQ2LiteralCubicResidueDetection
 
+open CategoryTheory.Abelian (Ext)
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
   CycleQ2LiteralProjectiveCubicDivisor CycleQ2LiteralCubicCanonicalRestriction
   CycleQ2GeometricHodgeThreefold CycleQ2GeometricHodgeThreefoldIncidence
@@ -1900,7 +1946,7 @@ theorem surfaceRestriction_cechTwoClass
       canonicalFace c := by
     rw [CycleQ2ThreeOpenInjectiveComparison.selectedTriple,
       CycleQ2FiniteCechRefinement.faceValue_restrictTwo]
-    rw [CycleQ2FiniteCechOrbitPullback.faceValue_pullTwo f quotientToCanonical ambientCover b
+    erw [CycleQ2FiniteCechOrbitPullback.faceValue_pullTwo f quotientToCanonical ambientCover b
       1 2 3 triple_le_preimage (inf_le_left.trans inf_le_left)
       (inf_le_left.trans inf_le_right) inf_le_right,
       CycleQ2FourToFiniteCech.faceValue_extendTwo]
@@ -1929,6 +1975,7 @@ theorem canonicalFace_d1 (b : One coefficientQuotient ambientCover) :
       res CanonicalSheaf _ (pullCanonical (pair_le_preimage 0 1) b.2.2.2.1)
   rw [map_add, map_sub, pullCanonical_res, pullCanonical_res, pullCanonical_res,
     pullCanonical_restrict, pullCanonical_restrict, pullCanonical_restrict]
+  rfl
 
 /-- The established residue-one generator detects this actual quotient
 class. The hypothesis is a single literal face equality, not an abstract
@@ -1995,6 +2042,7 @@ coefficient cokernel gives a closed two-cochain.
 noncomputable section
 namespace CycleQ2LiteralCubicProjectiveCocycle
 
+open CategoryTheory.Abelian (Ext)
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
   MvPolynomial CycleQ2LiteralProjectiveCubicDivisor
   CycleQ2LiteralCubicCanonicalRestriction CycleQ2LiteralCubicResidueDetection
@@ -2033,7 +2081,7 @@ theorem nativeLifts_boundary : nativeTopBoundary nativeLifts =
       (twistTopGenerator literalEval literal_vertex_unit) := by
   have h := quadricBoundaryLift_boundary literalEval literal_vertex_unit
     literalQuadrics literalQuadrics_homogeneous
-  rw [literal_assembledCubic] at h
+  simp only [literal_assembledCubic] at h
   exact h
 
 private theorem face_zero : (Finset.univ.erase (0 : Fin 4)).inf ambientCover =
@@ -2108,6 +2156,7 @@ end
 noncomputable section
 namespace CycleQ2LiteralCubicProjectiveCocycle
 
+open CategoryTheory.Abelian (Ext)
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
   MvPolynomial CycleQ2LiteralProjectiveCubicDivisor
   CycleQ2LiteralCubicCanonicalRestriction CycleQ2LiteralCubicResidueDetection
@@ -2166,15 +2215,16 @@ theorem canonicalFace_firstFrame :
       (CycleQ2LiteralCubicCanonicalRestriction.CanonicalForms.val.map
         (homOfLE surfaceTriple_le_nativeFace).op
         (canonicalRestriction.val.app (op nativeFaceZero) (nativeLifts 0))) = _
-  rw [← (coordinateExteriorFrame 0).naturality surfaceTriple_le_nativeFace
-    (preimage_le_chart 0 nativeFaceZero nativeFaceZero_le_chart),
-    canonicalRestriction_local, localRestriction_coordinates]
+  erw [← (coordinateExteriorFrame 0).naturality surfaceTriple_le_nativeFace
+    (preimage_le_chart 0 nativeFaceZero nativeFaceZero_le_chart)]
+  rw [canonicalRestriction_local 0 nativeFaceZero nativeFaceZero_le_chart,
+    localRestriction_coordinates]
   change Surface.presheaf.map (homOfLE surfaceTriple_le_nativeFace).op
-      ((1 : Γ(Surface,surfaceToAmbient ⁻¹ᵁ nativeFaceZero)) *
+      (((orientation 0 : ℤ) : Γ(Surface,surfaceToAmbient ⁻¹ᵁ nativeFaceZero)) *
         surfaceToAmbient.app nativeFaceZero
           (chartFrame literalEval 3 1 nativeFaceZero nativeFaceZero_le_chart (nativeLifts 0))) = _
-  rw [one_mul]
-  simpa only [surfacePoleCoefficient, Scheme.Hom.appLE_eq_app] using
+  rw [show orientation 0 = 1 from rfl, Int.cast_one, one_mul]
+  simpa only [surfacePoleCoefficient, Scheme.Hom.appLE_eq_app] using!
     (ConcreteCategory.congr_hom
     (surfaceToAmbient.appLE_map (show surfaceToAmbient ⁻¹ᵁ nativeFaceZero ≤
       surfaceToAmbient ⁻¹ᵁ nativeFaceZero from le_rfl)
@@ -2208,12 +2258,12 @@ theorem canonicalCoefficient_firstFrame
   subst O
   change canonicalCoefficientOn Finset.univ (by simp) η = _
   rw [canonicalCoefficientOn_eq Finset.univ (by simp) 0 (by simp)]
-  change (1 : CoordinateLocal 57 1 Finset.univ) *
+  change ((orientation 0 : ℤ) : CoordinateLocal 57 1 Finset.univ) *
       algebraMap (SurfaceRing 57 1) (CoordinateLocal 57 1 Finset.univ)
         ((coordinateElement 57 1 0)^3) *
       sectionCoefficient 57 1 Finset.univ (by simp)
         ((coordinateExteriorFrame 0).app _ hfirst η) = _
-  rw [one_mul] <;> rfl
+  rw [show orientation 0 = 1 from rfl, Int.cast_one, one_mul] <;> rfl
 
 theorem canonicalCoefficient_residueCocycle :
     canonicalCoefficient (canonicalFace residueCocycle) =
@@ -2294,7 +2344,7 @@ theorem nativeFace_fraction :
       nativeFaceZero nativeFaceZero_le_chart := by
   have h := CycleQ2HodgeTwistTorusChart.quadricLift_fraction literalEval literal_vertex_unit
     0 1 (by decide) (literalQuadrics 0) (literalQuadrics_homogeneous 0)
-  rw [partialDenominator_zero, literalNumerator] at h
+  simp only [partialDenominator_zero, literalNumerator] at h
   rw [nativeLifts_zero]
   exact h
 
@@ -2356,7 +2406,7 @@ theorem canonicalCoefficient_residueFraction :
     CycleQ2GeometricCoordinateCharacter.polynomialFraction 57 1 faceNumerator
   apply (IsLocalization.Away.algebraMap_isUnit
     (S := CoordinateLocal 57 1 Finset.univ) (coordinateProduct 57 1 Finset.univ)).mul_right_cancel
-  exact hc.trans (by simpa only [pow_one] using
+  exact hc.trans (by simpa only [pow_one] using!
     (CycleQ2GeometricCoordinateCharacter.polynomialFraction_spec 57 1 faceNumerator).symm)
 
 /-- The actual 123 face is the original residue-one canonical section,

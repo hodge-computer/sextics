@@ -1490,6 +1490,14 @@ private def frameFormLinear (g : A) : (Label → K) →ₗ[K] Form K (Patch (g *
   map_smul' a u := by
     rw [RingHom.id_apply,← IsScalarTower.algebraMap_smul (Patch (g * spatialNormal)) a (frameForm g u)]
     simp only [frameForm,Pi.smul_apply,smul_eq_mul,map_mul,Finset.smul_sum,mul_smul,RingHom.id_apply]
+    refine Eq.trans (Finset.sum_congr rfl fun x _ =>
+      mul_smul (algebraMap K (Patch (g * spatialNormal)) a)
+        (algebraMap K (Patch (g * spatialNormal)) (u x))
+        (coefficient g (labelOrder x) (labelPolynomial x) • freeVolume g)) ?_
+    exact (Finset.smul_sum (r := algebraMap K (Patch (g * spatialNormal)) a)
+      (f := fun l => algebraMap K (Patch (g * spatialNormal)) (u l) •
+        (coefficient g (labelOrder l) (labelPolynomial l) • freeVolume g))
+      (s := Finset.univ)).symm
 
 /-- Ordinary top cohomology representatives of the independent pole-symbol frame. -/
 def frameClass (g : A) : (Label → K) →ₗ[K] PatchClasses (g * spatialNormal) :=
@@ -5500,7 +5508,11 @@ theorem rationalClass_eq_of_topGerm_eq (s : A) (hs : s ≠ 0) (ω η : VertexSec
       simp only [topGerm,map_sub]
     rw [hsub,h,sub_self]
   have hsub : asOrdinaryForm s (ω - η) = asOrdinaryForm s ω - asOrdinaryForm s η := by
-    simp only [asOrdinaryForm,map_sub]
+    letI : Algebra K Γ(genericAmbient, (vertex s).1) :=
+      (CycleQ2SmoothRelativeFrames.sectionCoefficients ambientToField (vertex s).1).toAlgebra
+    exact (congrArg (exteriorPullback (vertexRingIso s).toAlgHom 3)
+      (map_sub ((onBasisIso ambientToField 3).hom.app (op (vertex s))).hom ω η)).trans
+        (map_sub _ _ _)
   have he := rational_boundary_of_zero_topGerm s hs _ hg
   rw [hsub,map_sub] at he
   apply sub_eq_zero.mp
@@ -5516,7 +5528,7 @@ theorem genericFrameRealization_of_topGerm_eq (g : A) (hg : g ≠ 0) (u : Label 
     (LinearMap.range CycleQ2UniversalWeightedDeRham.exteriorDerivative).mkQ
       (evaluate (evaluatePatch _ (mul_ne_zero hg spatialNormal_ne_zero)) 3 (asOrdinaryForm _ ω)) =
       genericFrameRealization u := by
-  rw [rationalClass_eq_of_topGerm_eq _ _ _ _ h,roundTrip,frameForm_realization]
+  rw [rationalClass_eq_of_topGerm_eq _ _ _ _ h,roundTrip,frameForm_realization g hg u]
 
 /-- Ordinary local vanishing of the explicitly represented generic vector puts
 that same vector in the rational residue kernel. -/
@@ -6797,6 +6809,8 @@ theorem pullbackSheaf_on_ambient_basis (p : ℕ) (U : FramedOpen f) :
     (G := inclusion f) (K := Opens.grothendieckTopology X) (ℱ' := target g q p)
     (onAmbientBasis f g q hq p)
   exact NatTrans.congr_app e (op U)
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 @[reassoc]
 theorem pullbackSheaf_on_charts (p : ℕ) (U : FramedOpen f)
     (V : CycleQ2SurfaceFramedAffineSite.FramedOpen g) (h : V.1 ≤ q ⁻¹ᵁ U.1) :
@@ -6891,6 +6905,8 @@ private theorem morphism_on_chart_ext (p : ℕ) (W : Y.Opens) {A : AddCommGrpCat
   intro V i
   exact ConcreteCategory.congr_hom (h V i.le) x
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem differential_on_ambient_basis (p : ℕ) (U : FramedOpen f) :
     (pullbackSheaf f g q hq p).hom.app (op U.1) ≫
         (CycleQ2SurfaceDeRhamSheaves.differential g p).hom.app (op (q ⁻¹ᵁ U.1)) =
@@ -7336,6 +7352,8 @@ private theorem affine_smooth : SmoothOfRelativeDimension 1 (affineStructure k) 
   rw [ee]
   exact smoothOfRelativeDimension_comp 0 1 q _
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem smooth : SmoothOfRelativeDimension 1 (structureMap k) := by
   apply (IsZariskiLocalAtSource.iff_of_openCover (P := @SmoothOfRelativeDimension 1)
     (Scheme.IsLocallyDirected.openCover (diagram k))).mpr
@@ -7495,6 +7513,8 @@ def derivative [SmoothOfRelativeDimension 1 f] : functions (X := X) ⟶ oneForms
   ⟨Functor.IsCoverDense.sheafHom (G := inclusion f) (K := Opens.grothendieckTopology X)
     (ℱ' := oneForms f) (Functor.whiskerLeft (inclusion f).op (rawDeriv f) ≫ (onBasisIso f).inv)⟩
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem derivative_on_basis [SmoothOfRelativeDimension 1 f] (U : Framed f) :
     (derivative f).hom.app (op U.1) ≫ (onBasisIso f).hom.app (op U) =
       (rawDeriv f).app (op U.1) := by
@@ -7743,6 +7763,8 @@ local instance : SmoothOfRelativeDimension 1 (structureMap k) := smooth k
 
 private abbrev F := oneForms (structureMap k)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem chart_natural {A B : Type} [CommRing A] [CommRing B] [Algebra k A] [Algebra k B]
     (a : Spec (CommRingCat.of A) ⟶ line k) (b : Spec (CommRingCat.of B) ⟶ line k)
     [IsOpenImmersion a] [IsOpenImmersion b]
@@ -7848,6 +7870,8 @@ def square := coverSquare (zeroFramed k).1 (infinityFramed k).1 (torusFramed k).
 def boundary : Ω[L k⁄k] →+ (F k).H' 1 ⊤ :=
   (sectionBoundary (F k) (square k)).comp (atTorus k).symm.toAddMonoidHom
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem boundary_zero_iff (ω : Ω[L k⁄k]) :
     boundary k ω = 0 ↔ differentialResidue k ω = 0 := by
   change sectionBoundary (F k) (square k) ((atTorus k).symm ω) = 0 ↔ _
@@ -8152,6 +8176,8 @@ private theorem ring_infinity (a : Γ(line k,(infinityFramed k).1)) :
     (chartInfinity k) (chartTorus k) (chartInfinity_over k) (chartTorus_over k)
     (infinityRingMap k) h (torusInInfinity k)) a
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem sectionBoundary_eq_zero (z : (O k).obj.obj (op (torusFramed k).1)) :
     sectionBoundary (O k) (square k) z = 0 := by
   obtain ⟨a,b,hab⟩ := laurent_decompose k (torusSections k z)
@@ -8267,6 +8293,8 @@ abbrev topGroup := (E.obj X ⟶ (shiftedTriangle d).obj₃)
 private theorem distinguished : shiftedTriangle d ∈ distTriang (DerivedCategory C) :=
   Triangle.shift_distinguished _ (DerivedCategory.mappingCone_triangle_distinguished _) _
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- The actual map from first cohomology of the second term into the shifted cone. -/
 def topMap : Ext X B 1 →+ topGroup d X where
   toFun x := x.hom ≫ (shiftedTriangle d).mor₂
@@ -8290,6 +8318,8 @@ theorem topMap_injective : Function.Injective (topMap d X) := by
   rw [hg,hz,zero_comp]
   exact (Ext.zero_hom (X := X) (Y := B) (n := 1)).symm
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 include h₂ in
 theorem topMap_surjective : Function.Surjective (topMap d X) := by
   intro x
@@ -8402,6 +8432,8 @@ theorem derivedBoundary_eq_scalar (ω : Ω[L k⁄k]) :
   change derivedBoundary k ω = derivedBoundary k (constantLog k (differentialResidue k ω))
   rw [← sub_eq_zero,← map_sub,derivedBoundary_zero_iff,map_sub,constantLog_residue,sub_self]
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem derivedBoundary_surjective : Function.Surjective (derivedBoundary k) := by
   let F := oneForms (structureMap k)
   let I := square k
@@ -8567,6 +8599,8 @@ private theorem closure_rank : Module.finrank E Ω[E⁄k] = 1 := by
   let e := (b.baseChange E).map (tensorKaehlerEquivOfFormallyEtale k K E)
   rw [Module.finrank_eq_card_basis e,Fintype.card_fin]
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 include c E in
 theorem trace_regular_of_normalExtension (hA : ¬IsField A) (ω : Ω[B⁄k]) :
     ∃ η : Ω[A⁄k], traceOne (K := K) (KaehlerDifferential.map k k B L ω) = mapRegular η := by
@@ -8593,7 +8627,8 @@ theorem trace_regular_of_normalExtension (hA : ¬IsField A) (ω : Ω[B⁄k]) :
   have hq₀ : q ≠ ⊥ := by
     intro h
     apply hp
-    rw [← hpq,h,Ideal.comap_bot_of_injective _ hinj]
+    rw [← hpq,h]
+    exact Ideal.comap_bot_of_injective _ hinj
   let R := Localization.AtPrime p.asIdeal
   let S := Localization.AtPrime q
   letI : IsDiscreteValuationRing R :=
@@ -9413,6 +9448,8 @@ private def piece (i : Bool) : (domain z i).toScheme ⟶ line k := by
   · exact affineMap k p z ≫ chartZero k
   · exact affineMap k p z⁻¹ ≫ chartInfinity k
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem mixed (hz : z ≠ 0) :
     pullback.fst (regularOpen X z).ι (reciprocalOpen X z).ι ≫ piece z k p false =
       pullback.snd (regularOpen X z).ι (reciprocalOpen X z).ι ≫ piece z k p true := by
@@ -9427,6 +9464,8 @@ private theorem mixed (hz : z ≠ 0) :
   rw [zero_factor k p z hz, infinity_factor k p z hz,Category.assoc,Category.assoc,
     torus_zero,torus_infinity]
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem pieces_compatible (hz : z ≠ 0) (i j : Bool) :
     pullback.fst (domain z i).ι (domain z j).ι ≫ piece z k p i =
       pullback.snd (domain z i).ι (domain z j).ι ≫ piece z k p j := by
@@ -9565,6 +9604,8 @@ variable {X : Type} [TopologicalSpace X] [T0Space X] [QuasiSober X] [Irreducible
 private def closureOf (x : X) : IrreducibleCloseds X :=
   ⟨closure ({x} : Set X),isIrreducible_singleton.closure,isClosed_closure⟩
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem closed_nongeneric (hX : topologicalKrullDim X ≤ 1) {x : X}
     (hx : x ≠ genericPoint X) : IsClosed ({x} : Set X) := by
   by_contra h
@@ -9729,6 +9770,8 @@ private theorem affine_factor {V : X.Opens} (hV : IsAffineOpen V) (h : V ≤ reg
       CommRingCat.ofHom (evalChart k p z h) := CommRingCat.hom_ext (evalChart_restrict k p z h)
   rw [e,← Category.assoc, hV.isoSpec_inv_toSpecΓ,Category.id_comp]
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem generic_image (hv : ∀ x : X, ValuationRing (X.presheaf.stalk x)) (hz : z ≠ 0)
     (he : Function.Injective (Polynomial.eval₂RingHom (fieldCoefficients k p z) z)) :
     toLine z k p hv hz (genericPoint X) = chartZero k (genericPoint (affineLine k)) := by
@@ -9809,6 +9852,8 @@ variable {C : Type*} [Category C] [Abelian C] [HasExt.{1} C] [HasDerivedCategory
 
 private abbrev E := DerivedCategory.singleFunctor C 0
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 def upperDerivative : Ext X A 1 →+ Ext X B 1 where
   toFun x := Ext.homEquiv.symm (x.hom ≫ (shiftedTriangle d).mor₁)
   map_zero' := by
@@ -9822,6 +9867,8 @@ theorem upperDerivative_hom (x : Ext X A 1) :
     (upperDerivative d X x).hom = x.hom ≫ (shiftedTriangle d).mor₁ :=
   Equiv.apply_symm_apply Ext.homEquiv _
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem topMap_zero_iff (b : Ext X B 1) :
     topMap d X b = 0 ↔ ∃ a : Ext X A 1, upperDerivative d X a = b := by
   have hT : shiftedTriangle d ∈ distTriang (DerivedCategory C) :=
@@ -10805,6 +10852,8 @@ theorem restrict_infinity (ω : Forms (p k) (V k)) :
   rw [fromNative_restrict k (A := infinityFramed k),restriction_infinity]
   exact differentialResidue_infinity_chart k _
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem exact_zero (b : Γ(line k,W k)) : residue k (section_d (p k) (W k) b) = 0 := by
   letI : Algebra k Γ(line k,(chartTorus k) ''ᵁ ⊤) :=
     (sectionCoefficients (p k) ((chartTorus k) ''ᵁ ⊤)).toAlgebra
@@ -11056,6 +11105,8 @@ def hyperTrace : topGroup d (source S) →+ M :=
   descend d (source S) hF₂ (coherentTrace S residue h₂ h₃ hG)
     (coherentTrace_upperDerivative d S residue h₂ h₃ hG hF hD)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem hyperTrace_boundary (z : G.obj.obj (op S.X₁)) :
     hyperTrace d S residue h₂ h₃ hG hF hD hF₂
       (topMap d (source S) (sectionBoundary G S z)) = residue z := by
@@ -11201,6 +11252,8 @@ def affineForms (U : X.Opens) (hU : IsAffineOpen U) :
   AddEquiv.ofBijective (toSheaf X.sheaf (schemeCoefficient p) U).toAddMonoidHom
     (CycleQ2AffineOpenOrdinaryDifferentials.toSheaf_bijective_of_isAffineOpen (schemeCoefficient p) U hU)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem restrict_affine {U V : X.Opens} (h : V ≤ U) (hU : IsAffineOpen U) (hV : IsAffineOpen V)
     (ω : Forms p U) :
     (oneForms p).obj.map (homOfLE h).op (affineForms p U hU ω) =
@@ -11269,6 +11322,8 @@ def overlapTrace : (G q).obj.obj (op (S q).X₁) →+ ℂ :=
   (CycleQ2ProperCurveOverlapTrace.overlapTrace ℂ q).comp
     (affineForms (p q) (S q).X₁ (torusAffine q)).symm.toAddMonoidHom
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem restriction_zero (a : (G q).obj.obj (op (S q).X₂)) :
     overlapTrace q ((G q).obj.map (S q).f₁₂.op a) = 0 := by
   obtain ⟨ω,rfl⟩ := (affineForms (p q) (S q).X₂ (zeroAffine q)).surjective a
@@ -11283,6 +11338,8 @@ private theorem restriction_zero (a : (G q).obj.obj (op (S q).X₂)) :
   rw [AddEquiv.symm_apply_apply]
   exact CycleQ2ProperCurveOverlapTrace.restrict_zero ℂ q ω
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem restriction_infinity (a : (G q).obj.obj (op (S q).X₃)) :
     overlapTrace q ((G q).obj.map (S q).f₁₃.op a) = 0 := by
   obtain ⟨ω,rfl⟩ := (affineForms (p q) (S q).X₃ (infinityAffine q)).surjective a
@@ -11333,6 +11390,8 @@ def logClass : TopDeRham q :=
     (sectionBoundary (G q) (S q)
       ((affineForms (p q) (S q).X₁ (torusAffine q)) (CycleQ2ProperCurveOverlapTrace.logPullback ℂ q)))
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem trace_logClass :
     trace q (logClass q) = (fieldDegree q (CycleQ2ProperCurveOverlapTrace.generic_image ℂ q) : ℂ) := by
   rw [trace,logClass,hyperTrace_boundary]
@@ -11832,6 +11891,8 @@ def component (V : Framed g) :
     (formIso f g j hj V.1))).trans
     ((onBasisIso g).app (op V)).symm.addCommGroupIsoToAddEquiv
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem components_natural {V W : Framed g} (a : W ⟶ V)
     (ω : (F f j).obj.obj (op V.1)) :
     component f g j hj W ((F f j).obj.map (homOfLE (show W.1 ≤ V.1 from a.le)).op ω) =
@@ -11931,6 +11992,8 @@ def rawDerivative : (functions (X := X)).obj ⟶ forms f 1 where
     letI : Algebra k Γ(X,V.unop) := (sectionCoefficients f V.unop).toAlgebra
     exact (onePullback_d (restrict f j.unop.le) a).symm
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem derivative_eq : (derivative f).hom = rawDerivative f ≫ toSheaf f := by
   apply (Functor.IsCoverDense.restrictHomEquivHom (G := inclusion f)
     (K := Opens.grothendieckTopology X) (ℱ' := oneForms f)).symm.injective
@@ -11952,6 +12015,8 @@ def rawOpenIso : j.opensFunctor.op ⋙ forms f 1 ≅ forms g 1 :=
     ext ω
     exact restriction_natural f g j hj a.unop.le ω)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem restriction_compare :
     Functor.whiskerLeft j.opensFunctor.op (toSheaf f) ≫
         (CycleQ2RankOneOpenRestriction.comparison f g j hj).hom.hom =
@@ -12006,6 +12071,8 @@ private abbrev D := oneForms (p k A)
 private abbrev T := addSheaf (sheaf k A)
 private abbrev e := comparison k A
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem top_comparison (ω : Ω[A⁄k]) :
     (e k A).hom.hom.app (op ⊤)
       ((toSheaf (p k A)).app (op ⊤) (fromAffineAdd k A ⊤ ω)) = toTilde k A ⊤ ω := by
@@ -12348,6 +12415,8 @@ end Spaces
 
 variable (X : Scheme.{0})
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- An affine bound controls every finite chain of irreducible closed subsets. -/
 theorem dim_le_of_affines (n : ℕ)
     (h : ∀ U : X.affineOpens, Ring.KrullDimLE n Γ(X,U.1)) :
@@ -12417,6 +12486,8 @@ private theorem of_equiv {A B : Type} [CommRing A] [CommRing B] [IsDomain A] [Is
       exact ⟨e.symm c,e.injective (by rw [map_mul,e.apply_symm_apply,hc])⟩⟩
   exact ⟨⟩
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem affine_valuation (A : Type) [CommRing A] [IsDedekindDomain A]
     (x : Spec (CommRingCat.of A)) :
     ValuationRing ((Spec (CommRingCat.of A)).presheaf.stalk x) := by
@@ -12436,6 +12507,8 @@ private theorem affine_valuation (A : Type) [CommRing A] [IsDedekindDomain A]
 variable (k : Type) [Field k] [CharZero k] {X : Scheme.{0}} [IsIntegral X]
   (p : X ⟶ Spec (CommRingCat.of k)) [LocallyOfFiniteType p]
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 include p in
 theorem valuation_stalk (hdim : ∀ U : X.affineOpens, Ring.KrullDimLE 1 Γ(X,U.1))
     (x : Model X) : ValuationRing ((Model X).presheaf.stalk x) := by
@@ -12819,6 +12892,8 @@ def overlapTrace : (G k q).obj.obj (op (S k q).X₁) →+ k :=
   (CycleQ2ProperCurveOverlapTrace.overlapTrace k q).comp
     (affineForms (p k q) (S k q).X₁ (torusAffine k q)).symm.toAddMonoidHom
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem restriction_zero (a : (G k q).obj.obj (op (S k q).X₂)) :
     overlapTrace k q ((G k q).obj.map (S k q).f₁₂.op a) = 0 := by
   obtain ⟨ω,rfl⟩ := (affineForms (p k q) (S k q).X₂ (zeroAffine k q)).surjective a
@@ -12833,6 +12908,8 @@ private theorem restriction_zero (a : (G k q).obj.obj (op (S k q).X₂)) :
   rw [AddEquiv.symm_apply_apply]
   exact CycleQ2ProperCurveOverlapTrace.restrict_zero k q ω
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem restriction_infinity (a : (G k q).obj.obj (op (S k q).X₃)) :
     overlapTrace k q ((G k q).obj.map (S k q).f₁₃.op a) = 0 := by
   obtain ⟨ω,rfl⟩ := (affineForms (p k q) (S k q).X₃ (infinityAffine k q)).surjective a
@@ -12880,6 +12957,8 @@ def logClass : TopDeRham k q :=
   CycleQ2CurveHypercohomologyClass.ofOverlap (d k q) (S k q)
     ((affineForms (p k q) (S k q).X₁ (torusAffine k q)) (CycleQ2ProperCurveOverlapTrace.logPullback k q))
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem trace_logClass :
     trace k q (logClass k q) = (fieldDegree q (CycleQ2ProperCurveOverlapTrace.generic_image k q) : k) := by
   let ω := (affineForms (p k q) (S k q).X₁ (torusAffine k q))
@@ -13152,6 +13231,8 @@ variable (k : Type) [Field k] [CharZero k]
 
 private abbrev W := (torusFramed k).1
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem residue_smul (a : k) (ω : Forms (structureMap k) (W k)) :
     letI : Algebra k Γ(line k,W k) := (sectionCoefficients (structureMap k) (W k)).toAlgebra
     residue k (a • ω) = a • residue k ω := by
@@ -13508,6 +13589,8 @@ private abbrev bip := (curriedTensor (M k)).mapBifunctorHomologicalComplex (Comp
 private abbrev unitZero := tensorUnit (M k) (ComplexShape.up ℤ)
 private abbrev bicomplex (A B : C k) := ((bip k).obj A).obj B
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem bicomplex_even_shift (A B : C k) :
     bicomplex k (A⟦(-2:ℤ)⟧) B =
       ((HomologicalComplex₂.shiftFunctor₁ (M k) (-2:ℤ)).obj (bicomplex k A B)) := by
@@ -13957,6 +14040,8 @@ def supportedClass (z : S.shortComplex.X₁ ⟶ (K⟦q⟧).X 0)
     (shiftFunctor (Dcat (X := X)) (1 : ℤ)).map (overlapClass q S z hz) ≫
     (shiftFunctorAdd (Dcat (X := X)) (q+1) 1).inv.app ((Q (X := X)).obj K)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem supportedClass_boundary (z : S.shortComplex.X₂ ⟶ (K⟦q⟧).X 0)
     (hz : z ≫ (K⟦q⟧).d 0 1 = 0) :
     supportedClass q S (S.shortComplex.f ≫ z) (by rw [Category.assoc,hz,comp_zero]) = 0 := by
@@ -14046,6 +14131,8 @@ private theorem freeOpenMap_comp {U V W : Opens X} (h : U ≤ V) (g : V ≤ W) :
     freeOpenMap h ≫ freeOpenMap g = freeOpenMap (h.trans g) :=
   (freeOpenSheaf.map_comp (homOfLE h) (homOfLE g)).symm
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 def supportSequenceMap {U V : Opens X} (h : U ≤ V) :
     supportSequence U ⟶ supportSequence V where
   τ₁ := freeOpenMap h
@@ -14146,6 +14233,8 @@ theorem overlapClass_add :
       overlapClass q S a ha + overlapClass q S b hb := by
   simp only [overlapClass,sectionClass_add q a b ha hb,Functor.map_add,Preadditive.comp_add,Preadditive.add_comp]
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem supportedClass_add :
     supportedClass q S (a+b) (closed_add q a b ha hb) =
       supportedClass q S a ha + supportedClass q S b hb := by
@@ -14221,6 +14310,8 @@ private def fromSecond (w : (F (K := K) q).obj.obj (op S.X₃)) :
     S.shortComplex.X₂ ⟶ F (K := K) q :=
   -(biprod.snd ≫ sectionHom q w)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem fromSecond_closed (w : (F (K := K) q).obj.obj (op S.X₃))
     (hw : (d (K := K) q).hom.app (op S.X₃) w = 0) :
     fromSecond q S w ≫ d q = 0 := by
@@ -14356,6 +14447,8 @@ open CycleQ2DerivedSupportNaturality (supportSequenceMap)
 
 variable {X : TopCat.{0}}
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem reflexive_supportMap (U : Opens X) :
     (supportSequenceMap (le_rfl : U ≤ U)).τ₃ = 𝟙 (supportQuotient U) := by
   let j := freeOpenMap (show U ≤ ⊤ from le_top)
@@ -14436,6 +14529,8 @@ private def sectionTwo (ω : OrdinaryTwo p B) : (sheafForms p 2).obj.obj (op B.1
 def shiftedSection (ω : OrdinaryTwo p B) : ((K p)⟦(2:ℤ)⟧).X 0 |>.obj.obj (op B.1) :=
   (termIso p 2).inv.hom.app (op B.1) (sectionTwo p B ω)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem shiftedSection_add (ω η : OrdinaryTwo p B) :
     shiftedSection p B (ω + η) = shiftedSection p B ω + shiftedSection p B η := by
   simp only [shiftedSection,sectionTwo,map_add]
@@ -14461,6 +14556,8 @@ abbrev ordinaryDerivative (ω : OrdinaryTwo p B) :=
   letI : Algebra k Γ(X,B.1) := (sectionCoefficients p B.1).toAlgebra
   exteriorD2 (frame p B) (exactFrameDirection (frame p B)) ω
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem sectionTwo_closed (ω : OrdinaryTwo p B) (hw : ordinaryDerivative p B ω = 0) :
     (differential p 2).hom.app (op B.1) (sectionTwo p B ω) = 0 := by
   letI : Algebra k Γ(X,B.1) := (sectionCoefficients p B.1).toAlgebra
@@ -15119,17 +15216,23 @@ variable {k : Type} [Field k] {C X : Scheme.{0}}
   (hU : IsAffineOpen U) (hV : IsAffineOpen V) (hU' : IsAffineOpen U') (hV' : IsAffineOpen V')
   (h₁ : U' ≤ U) (h₂ : V' ≤ V)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- Global sections on this open are the tensor product of the two rings. -/
 def sectionsIso : Γ(pullback p q,productOpen p q U V) ≅ coordinateRing p q U V :=
   (productOpen p q U V).topIso.symm ≪≫
     asIso ((chartIso p q hU hV).hom.appTop) ≪≫ Scheme.ΓSpecIso (coordinateRing p q U V)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 @[reassoc]
 private theorem top_restrict {Y : Scheme.{0}} {W W' : Y.Opens} (h : W' ≤ W) :
     W.topIso.inv ≫ (Y.homOfLE h).appTop = Y.presheaf.map (homOfLE h).op ≫ W'.topIso.inv := by
   simp only [Scheme.Opens.topIso_inv, Scheme.homOfLE_appTop, ← Functor.map_comp]
   exact congrArg (fun f => Y.presheaf.map f) (Subsingleton.elim _ _)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- Actual section restriction corresponds to the tensor restriction. -/
 theorem sectionsIso_restrict :
     (pullback p q).presheaf.map (homOfLE (productOpen_mono p q h₁ h₂)).op ≫
@@ -15181,6 +15284,8 @@ private theorem chart_coefficients : chart p q hU hV ≫ productBase p q =
     CycleQ2IntegralCurveNormalization.fromSpec_over k p hU, ← Spec.map_comp]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem open_appTop {Y : Scheme.{0}} (f : Y ⟶ Spec (CommRingCat.of k)) (W : Y.Opens) :
     f.appLE ⊤ W (by simp) ≫ W.topIso.inv = (W.ι ≫ f).appTop := by
   rw [Scheme.Hom.comp_appTop]
@@ -15188,6 +15293,8 @@ private theorem open_appTop {Y : Scheme.{0}} (f : Y ⟶ Spec (CommRingCat.of k))
     ← Functor.map_comp]
   congr 1
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- The section-ring isomorphism respects the specified coefficient maps. -/
 theorem sectionsIso_coefficients :
     CommRingCat.ofHom (sectionCoefficients (productBase p q) (productOpen p q U V)) ≫
@@ -15199,6 +15306,8 @@ theorem sectionsIso_coefficients :
     ← Scheme.Hom.comp_appTop_assoc, ← Category.assoc (chartIso p q hU hV).hom,
     chartIso_over,chart_coefficients,Scheme.ΓSpecIso_naturality,Iso.inv_hom_id_assoc]
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- The tensor ring is the actual coefficient algebra on the chosen open. -/
 def sectionsAlgEquiv :
     letI : Algebra k Γ(pullback p q,productOpen p q U V) :=
@@ -15588,6 +15697,8 @@ private def pullLinear {L M : Type} [CommRing L] [CommRing M] [Algebra k L] [Alg
     change φ (algebraMap k L c) • exteriorPullback φ n ω = _
     rw [φ.commutes,IsScalarTower.algebraMap_smul]
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- The actual product exterior modules identify with those of the tensor algebra. -/
 def formsEquiv (n : ℕ) :
     letI := AlgA (U := U) (V := V) p q
@@ -15616,6 +15727,8 @@ abbrev tensorRestriction :
   letI : Algebra k Γ(X,V') := (sectionCoefficients q V').toAlgebra
   Algebra.TensorProduct.map (restrict p h₁) (restrict q h₂)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem sections_commute :
     letI := AlgA (U := U) (V := V) p q
     letI := AlgA (U := U') (V := V') p q
@@ -15631,6 +15744,8 @@ private theorem sections_commute :
   intro a
   exact DFunLike.congr_fun (congrArg CommRingCat.Hom.hom (sectionsIso_restrict p q hU hV hU' hV' h₁ h₂)) a
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem forms_restrict (n : ℕ) :
     letI := AlgA (U := U) (V := V) p q
     letI := AlgA (U := U') (V := V') p q
@@ -15816,6 +15931,8 @@ theorem directions_commute (u : I → A) (hu : ∀ i, b i = D k A (u i)) (i j : 
   rw [← Derivation.liftKaehlerDifferential_comp_D δ,hδ]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- The differential vanishes on every wedge of basis vectors. -/
 theorem d_coordinate_wedge (α : Fin n → I) : d b n (exteriorPower.ιMulti A n (b ∘ α)) = 0 := by
   classical
@@ -15823,7 +15940,7 @@ theorem d_coordinate_wedge (α : Fin n → I) : d b n (exteriorPower.ιMulti A n
   · let s : Set.powersetCard I n := ⟨Finset.image α Finset.univ,
       (Finset.card_image_of_injective Finset.univ hα).trans (Finset.card_fin n)⟩
     let σ : Equiv.Perm (Fin n) := (Finset.orderIsoOfFin s.val s.prop).toEquiv.trans
-      ((Equiv.setCongr Fintype.coe_image_univ).trans (Equiv.ofInjective α hα).symm)
+      ((Set.equivOfEq Fintype.coe_image_univ).trans (Equiv.ofInjective α hα).symm)
     have h : exteriorPower.ιMulti A n ((b ∘ α) ∘ σ) = b.exteriorPower n s := by
       rw [exteriorPower.basis_apply, exteriorPower.ιMulti_family,Function.comp_assoc]
       congr 1
@@ -16245,6 +16362,8 @@ def restriction {U V : FramedOpen f r} (h : V ⟶ U) : chartComplex f r U ⟶ ch
     (frame f r V) (functions f r V) (frame_apply f r V)
     (restrict f (show V.1 ≤ U.1 from h.le))
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 def deRham : (FramedOpen f r)ᵒᵖ ⥤ CochainComplex AddCommGrpCat.{0} ℕ where
   obj U := chartComplex f r U.unop
   map h := restriction f r h.unop
@@ -16512,6 +16631,8 @@ open CycleQ2AffineDeRhamFunctorial (exteriorPullback_id exteriorPullback_comp)
 variable {k : Type} [Field k] [CharZero k] {C X : Scheme.{0}}
   (p : C ⟶ Spec (CommRingCat.of k)) (q : X ⟶ Spec (CommRingCat.of k)) (m : ℕ)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem smooth_product [SmoothOfRelativeDimension 1 p] [SmoothOfRelativeDimension m q] :
     SmoothOfRelativeDimension (1+m) (productBase p q) := by
   let : MorphismProperty.IsStableUnderBaseChange (@SmoothOfRelativeDimension m) :=
@@ -16529,6 +16650,8 @@ private abbrev R := Γ(pullback p q,W p q m U V)
 private abbrev S := coordinateRing p q U.1 V.1
 private abbrev hW : IsAffineOpen (W p q m U V) := isAffineOpen_product p q U.2.1 V.2.1
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 def framedOpen : FramedOpen (productBase p q) (1+m) := by
   refine ⟨W p q m U V,hW p q m U V,?_⟩
   let : Algebra k Γ(C,U.1) := (sectionCoefficients p U.1).toAlgebra
@@ -16625,6 +16748,8 @@ abbrev tensorComplex : CochainComplex AddCommGrpCat.{0} ℕ :=
   letI := AlgS p q m U V
   affineComplex (b p q m U V) (u p q m U V) (hb p q m U V)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- The scheme chart comparison identifies the entire exterior complex. -/
 def chartComplexIso : chartComplex (productBase p q) (1+m) (W p q m U V) ≅ tensorComplex p q m U V := by
   letI := AlgS p q m U V
@@ -16725,6 +16850,8 @@ private abbrev F := ((K⟦q⟧).X 0).obj
 private abbrev d := (K⟦q⟧).d 0 1
 private abbrev E := DerivedCategory.singleFunctor (AbSheaf X) 0
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem section_neg_restrict (z : (F (K := K) q).obj (op (U ⊓ V))) :
     (-freeOpenMap (overlapLE U V)) ≫ sectionMap q (S U V) z =
       sectionMap q (T U V) (-((F q).map (homOfLE (overlapLE U V)).op z)) := by
@@ -16740,6 +16867,8 @@ private theorem section_neg_restrict (z : (F (K := K) q).obj (op (U ⊓ V))) :
     e (e.symm (-((F q).map (homOfLE (overlapLE U V)).op z)))
   rw [AddEquiv.apply_symm_apply,AddEquiv.apply_symm_apply]
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem swap_class (z : (F (K := K) q).obj (op (U ⊓ V)))
     (hz : (d q).hom.app (op (U ⊓ V)) z = 0)
     (w : (F (K := K) q).obj (op (V ⊓ U)))
@@ -16814,6 +16943,8 @@ private abbrev Bn : FramedOpen p := ⟨(square g f).X₁,hNew⟩
 private abbrev old := logForm p (Bo p f g hOld) (restrictionUnit f inf_le_left) (restrictionUnit g inf_le_right)
 private abbrev new := logForm p (Bn p f g hNew) (restrictionUnit g inf_le_left) (restrictionUnit f inf_le_right)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem reverse_log :
     new p f g hNew = -ordinaryRestrict p (Bo p f g hOld)
       (B' := Bn p f g hNew) (homOfLE (overlapLE (X.basicOpen f) (X.basicOpen g))) (old p f g hOld) := by
@@ -16911,6 +17042,8 @@ private def sectionTwo (ω : OrdinaryTwo p r B) : (sheafForms p r 2).obj.obj (op
 def shiftedSection (ω : OrdinaryTwo p r B) : ((K p r)⟦(2:ℤ)⟧).X 0 |>.obj.obj (op B.1) :=
   (termIso p r 2).inv.hom.app (op B.1) (sectionTwo p r B ω)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 theorem shiftedSection_add (ω η : OrdinaryTwo p r B) :
     shiftedSection p r B (ω + η) = shiftedSection p r B ω + shiftedSection p r B η := by
   simp only [shiftedSection,sectionTwo,map_add]
@@ -16936,6 +17069,8 @@ abbrev ordinaryDerivative (ω : OrdinaryTwo p r B) :=
   letI : Algebra k Γ(X,B.1) := (sectionCoefficients p B.1).toAlgebra
   d (frame p r B) 2 ω
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem sectionTwo_closed (ω : OrdinaryTwo p r B) (hw : ordinaryDerivative p r B ω = 0) :
     (differential p r 2).hom.app (op B.1) (sectionTwo p r B ω) = 0 := by
   letI : Algebra k Γ(X,B.1) := (sectionCoefficients p B.1).toAlgebra
@@ -17604,6 +17739,8 @@ private abbrev Bn : FramedOpen p r := ⟨(square g f).X₁,hNew⟩
 private abbrev old := logForm p r (Bo p r f g hOld) (restrictionUnit f inf_le_left) (restrictionUnit g inf_le_right)
 private abbrev new := logForm p r (Bn p r f g hNew) (restrictionUnit g inf_le_left) (restrictionUnit f inf_le_right)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem reverse_log :
     new p r f g hNew = -ordinaryRestrict p r (Bo p r f g hOld)
       (B' := Bn p r f g hNew) (homOfLE (overlapLE (X.basicOpen f) (X.basicOpen g))) (old p r f g hOld) := by
@@ -17765,6 +17902,8 @@ private theorem square {U W U' W' : Opens X} (h : U ≤ W) (h' : U' ≤ W') (u :
   rw [← F.map_comp,← F.map_comp]
   exact congrArg F.map (Subsingleton.elim _ _)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- The map of the two actual relative support sequences. -/
 def supportMap {U W U' W' : Opens X} (h : U ≤ W) (h' : U' ≤ W') (u : U ≤ U') (w : W ≤ W') :
     sequence h ⟶ sequence h' where
@@ -17780,6 +17919,8 @@ variable {K : CochainComplex (AbSheaf X) ℤ} (q : ℤ)
   {W W' : Opens X} (h : S.X₄ ≤ W) (h' : T.X₄ ≤ W')
   (u : S.X₄ ≤ T.X₄) (w : W ≤ W')
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- The resulting map in the derived category is independent of representing
 on the larger or smaller actual ambient open. -/
 theorem natural (f : S.shortComplex ⟶ T.shortComplex) (hf : f.τ₃ = freeOpenMap u)
@@ -17883,6 +18024,8 @@ def underlying (h : IsAffineOpen (cover f g).X₁ ∧ HasFrame p r (cover f g).X
       (DerivedCategory.Q.obj (K p r))⟦(4:ℤ)⟧ :=
   (E (X := X)).map (sequence (union_le f g)).g ≫ localClass p r f g h
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- The ordinary local class vanishes on every open inside the deleted union. -/
 theorem underlying_restrict_zero (h : IsAffineOpen (cover f g).X₁ ∧ HasFrame p r (cover f g).X₁)
     {V : X.Opens} (e : V ≤ (cover f g).X₄) :
@@ -18197,6 +18340,8 @@ theorem rightOne_D (b : B) : rightOne (k := k) (A := A) (B := B) (D k B b) =
   rw [rightOne,LinearMap.comp_apply,onePullback_d,CycleQ2ProductCotangent.toRight_D]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem baseChange_one (x : Ω[B⁄k]) :
     baseChange (k := k) (A := A) (B := B) ((1 : T k A B) ⊗ₜ[B] x) =
       rightOne (k := k) (A := A) (B := B) x := by
@@ -18240,6 +18385,8 @@ private theorem extendExterior_wedge (w : Fin n → Ω[B⁄k]) :
   funext j
   exact baseChange_one _
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem extendExterior_one (ω : Form k B n) :
     extendExterior (A := A) c n ((1 : T k A B) ⊗ₜ[B] ω) = rightExterior (A := A) n ω := by
   have h : ω ∈ Submodule.span B (Set.range (exteriorPower.ιMulti B n)) := by
@@ -18338,6 +18485,8 @@ theorem right_split (α : Ω[B⁄k]) :
     rw [map_smulₛₗ,map_smul,hX,map_smulₛₗ]
     exact Prod.ext (smul_zero _) rfl
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- Exterior pullback from the base stays in the horizontal exterior power. -/
 theorem right_exterior_split (n : ℕ) (ω : Form k B n) :
     extEquiv n (E b) (exteriorPullback (rightIn (A := A)) n ω) =
@@ -18361,7 +18510,7 @@ theorem right_exterior_split (n : ℕ) (ω : Form k B n) :
     apply congrArg (exteriorPower.ιMulti cS n)
     funext j
     exact right_split b (w j)
-  | zero => simp
+  | zero => rw [LinearMap.map_zero, LinearEquiv.map_zero, LinearMap.map_zero, LinearMap.map_zero]
   | add x y hx hy hX hY => rw [map_add,map_add,map_add,map_add,hX,hY]
   | smul a x hx hX => rw [map_smulₛₗ,map_smul,map_smulₛₗ,map_smul,hX]
 
@@ -18549,6 +18698,8 @@ open CycleQ2WeightedCoordinateExterior (Form)
 
 variable {k A B : Type} [Field k] [CommRing A] [CommRing B] [Algebra k A] [Algebra k B]
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- Degree-zero forms have their standard identification as functions,
 compatible with semilinear exterior pullback. -/
 theorem zero_pull (φ : A →ₐ[k] B) (ω : Form k A 0) :
@@ -18785,12 +18936,14 @@ include hu hv in
 private theorem hbT : ∀ i, bT b c i = D k (T k A B) (uT u v i) :=
   productBasis_exact k A B b c u v hu hv
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 include hu hv in
 private theorem tensor_square (n : ℕ) (x : term (k := k) (A := A) (B := B) n) :
     next c (n+1) (next c n x) = 0 := by
   apply (compare b c (n+2)).injective
   rw [comparison_d b c u v hu hv (n+1),comparison_d b c u v hu hv n,
-    exterior_square (bT b c) (uT u v) (hbT b c u v hu hv),map_zero]
+    exterior_square (bT b c) (uT u v) (hbT b c u v hu hv),LinearEquiv.map_zero]
 
 /-- Actual ordinary exterior forms with their coefficient-linear differential. -/
 def productComplex (hu : ∀ i, b i = D k A (u i)) (hv : ∀ i, c i = D k B (v i)) :

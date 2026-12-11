@@ -1699,6 +1699,8 @@ is the local uniqueness input for comparing normal vectors on overlaps.
 
 set_option autoImplicit false
 set_option Elab.async false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2AffineNormalGeneratorExt
@@ -2215,6 +2217,8 @@ It is functorial in the original sheaf. -/
 
 set_option autoImplicit false
 set_option Elab.async false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2ClosedSupportBoundary
@@ -2348,6 +2352,8 @@ extension to the curve and to every open of its affine chart. -/
 
 set_option autoImplicit false
 set_option Elab.async false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2SurfacePullbackFrame
@@ -2847,6 +2853,8 @@ intersections is sufficient; no global generator is assumed. -/
 
 set_option autoImplicit false
 set_option Elab.async false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2LocalFrameGluing
@@ -3065,6 +3073,8 @@ with the intrinsic normal sheaf is a separate proved-sheaf-isomorphism step. -/
 
 set_option autoImplicit false
 set_option Elab.async false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2SurfaceNormalCohomology

@@ -259,7 +259,8 @@ theorem linearCombination_single (i : Fin 4) :
 
 theorem linearCombination_homogeneous (a : Fin 4 → k) :
     linearCombination φ a ∈ grade φ 1 :=
-  (grade φ 1).sum_mem (fun i _ => (grade φ 1).smul_mem (a i) (weightOne_mem_grade φ i))
+  show ∑ i : Fin 4, a i • coord φ i.castSucc ∈ grade φ 1 from
+    (grade φ 1).sum_mem (fun i _ => (grade φ 1).smul_mem (a i) (weightOne_mem_grade φ i))
 
 def linearOpen (a : Fin 4 → k) : (threefold φ).Opens :=
   Proj.basicOpen (grade φ) (linearCombination φ a)
@@ -573,7 +574,9 @@ private def inclusion (i : Bool) : (domain U V i).toScheme ⟶ (U ⊔ V : X.Open
   · exact X.homOfLE le_sup_right
 
 private instance inclusion_open (i : Bool) : IsOpenImmersion (inclusion U V i) := by
-  cases i <;> exact inferInstanceAs (IsOpenImmersion (X.homOfLE _))
+  cases i
+  · exact inferInstanceAs (IsOpenImmersion (X.homOfLE (le_sup_left : U ≤ U ⊔ V)))
+  · exact inferInstanceAs (IsOpenImmersion (X.homOfLE (le_sup_right : V ≤ U ⊔ V)))
 
 /-- The two original open schemes cover their union, without an
 integrality or valuation-ring assumption. -/
@@ -605,18 +608,20 @@ private def piece (i : Bool) : (domain U V i).toScheme ⟶ line k := by
   · exact affineMap k p U u ≫ chartZero k
   · exact affineMap k p V v ≫ chartInfinity k
 
+include h in
 private theorem mixed :
     pullback.fst (inclusion U V false) (inclusion U V true) ≫ piece k p U V u v false =
       pullback.snd (inclusion U V false) (inclusion U V true) ≫ piece k p U V u v true := by
   apply (cancel_epi (intersectionSquare U V).isoPullback.hom).mp
   simp only [← Category.assoc]
-  rw [(intersectionSquare U V).isoPullback_hom_fst,
+  erw [(intersectionSquare U V).isoPullback_hom_fst,
     (intersectionSquare U V).isoPullback_hom_snd]
   change (X.homOfLE (show U ⊓ V ≤ U from inf_le_left) ≫ affineMap k p U u) ≫ chartZero k =
     (X.homOfLE (show U ⊓ V ≤ V from inf_le_right) ≫ affineMap k p V v) ≫ chartInfinity k
   rw [zero_factor k p U V u v h,infinity_factor k p U V u v h,
     Category.assoc,Category.assoc,torus_zero,torus_infinity]
 
+include h in
 private theorem pieces_compatible (i j : Bool) :
     pullback.fst (inclusion U V i) (inclusion U V j) ≫ piece k p U V u v i =
       pullback.snd (inclusion U V i) (inclusion U V j) ≫ piece k p U V u v j := by
@@ -651,11 +656,13 @@ theorem toLine_over :
   intro b
   cases b
   · change X.homOfLE (show U ≤ U ⊔ V from le_sup_left) ≫
-      toLine k p U V u v h ≫ structureMap k = _
+      toLine k p U V u v h ≫ structureMap k =
+        X.homOfLE (show U ≤ U ⊔ V from le_sup_left) ≫ (U ⊔ V : X.Opens).ι ≫ p
     rw [← Category.assoc,zero_chart,Category.assoc,chartZero_over,affineMap_over,
       ← Category.assoc,Scheme.homOfLE_ι]
   · change X.homOfLE (show V ≤ U ⊔ V from le_sup_right) ≫
-      toLine k p U V u v h ≫ structureMap k = _
+      toLine k p U V u v h ≫ structureMap k =
+        X.homOfLE (show V ≤ U ⊔ V from le_sup_right) ≫ (U ⊔ V : X.Opens).ι ≫ p
     rw [← Category.assoc,infinity_chart,Category.assoc,chartInfinity_over,affineMap_over,
       ← Category.assoc,Scheme.homOfLE_ι]
 
@@ -679,21 +686,26 @@ private theorem zero_range :
 
 private theorem infinity_range :
     (infinityMap k).opensRange = PrimeSpectrum.basicOpen (Polynomial.X : k[X]) := by
-  rw [infinityMap,Scheme.Hom.opensRange_comp_of_isIso,zero_range]
+  unfold infinityMap
+  rw [Scheme.Hom.opensRange_comp_of_isIso,zero_range]
 
 private theorem infinity_preimage_zero :
     chartInfinity k ⁻¹ᵁ openZero k = PrimeSpectrum.basicOpen (Polynomial.X : k[X]) := by
   rw [← infinity_range k]
   apply (chartInfinity k).image_injective
+  beta_reduce
   rw [Scheme.Hom.image_preimage_eq_opensRange_inf,inf_comm,overlap,
-    ← Scheme.Hom.opensRange_comp,torus_infinity]
+    ← Scheme.Hom.opensRange_comp]
+  simp only [torus_infinity]
 
 private theorem zero_preimage_infinity :
     chartZero k ⁻¹ᵁ openInfinity k = PrimeSpectrum.basicOpen (Polynomial.X : k[X]) := by
   rw [← zero_range k]
   apply (chartZero k).image_injective
+  beta_reduce
   rw [Scheme.Hom.image_preimage_eq_opensRange_inf,overlap,
-    ← Scheme.Hom.opensRange_comp,torus_zero]
+    ← Scheme.Hom.opensRange_comp]
+  simp only [torus_zero]
 
 variable {X : Scheme.{0}} (p : X ⟶ Spec (CommRingCat.of k))
 
@@ -735,7 +747,7 @@ theorem zero_preimage (hv : X.basicOpen v = U ⊓ V) :
         simp [y]
       have hm : y ∈ X.homOfLE (show V ≤ U ⊔ V from le_sup_right) ⁻¹ᵁ
           (toLine k p U V u v h ⁻¹ᵁ openZero k) := by
-        change X.homOfLE (show V ≤ U ⊔ V from le_sup_right) y ∈ _
+        change X.homOfLE (show V ≤ U ⊔ V from le_sup_right) y ∈ toLine k p U V u v h ⁻¹ᵁ openZero k
         rwa [hy]
       rw [hV] at hm
       change x.val ∈ X.basicOpen v at hm
@@ -748,7 +760,7 @@ theorem zero_preimage (hv : X.basicOpen v = U ⊓ V) :
       simp [y]
     have hm : y ∈ X.homOfLE (show U ≤ U ⊔ V from le_sup_left) ⁻¹ᵁ
         (toLine k p U V u v h ⁻¹ᵁ openZero k) := by rw [hU]; trivial
-    change X.homOfLE (show U ≤ U ⊔ V from le_sup_left) y ∈ _ at hm
+    change X.homOfLE (show U ≤ U ⊔ V from le_sup_left) y ∈ toLine k p U V u v h ⁻¹ᵁ openZero k at hm
     rwa [hy] at hm
 
 theorem infinity_preimage (hu : X.basicOpen u = U ⊓ V) :
@@ -774,7 +786,7 @@ theorem infinity_preimage (hu : X.basicOpen u = U ⊓ V) :
         simp [y]
       have hm : y ∈ X.homOfLE (show U ≤ U ⊔ V from le_sup_left) ⁻¹ᵁ
           (toLine k p U V u v h ⁻¹ᵁ openInfinity k) := by
-        change X.homOfLE (show U ≤ U ⊔ V from le_sup_left) y ∈ _
+        change X.homOfLE (show U ≤ U ⊔ V from le_sup_left) y ∈ toLine k p U V u v h ⁻¹ᵁ openInfinity k
         rwa [hy]
       rw [hU] at hm
       change x.val ∈ X.basicOpen u at hm
@@ -787,7 +799,7 @@ theorem infinity_preimage (hu : X.basicOpen u = U ⊓ V) :
       simp [y]
     have hm : y ∈ X.homOfLE (show V ≤ U ⊔ V from le_sup_right) ⁻¹ᵁ
         (toLine k p U V u v h ⁻¹ᵁ openInfinity k) := by rw [hV]; trivial
-    change X.homOfLE (show V ≤ U ⊔ V from le_sup_right) y ∈ _ at hm
+    change X.homOfLE (show V ≤ U ⊔ V from le_sup_right) y ∈ toLine k p U V u v h ⁻¹ᵁ openInfinity k at hm
     rwa [hy] at hm
 
 end CycleQ2ReciprocalSectionPencil
@@ -857,7 +869,6 @@ private theorem localizationElement (a b : Fin 4 → k) :
       (linearCombination_homogeneous φ a) (linearCombination_homogeneous φ b) = fraction φ a b := by
   apply HomogeneousLocalization.val_injective
   simp only [Away.isLocalizationElem,fraction,Away.val_mk,pow_one]
-  rfl
 
 /-- The nonvanishing open of the actual ratio is exactly the
 intersection of the two homogeneous target charts. -/
@@ -870,7 +881,7 @@ theorem ratio_basicOpen (a b : Fin 4 → k) :
     (linearCombination_homogeneous φ a) (by decide)
   have hsec : ratio φ a b U le_rfl =
       Proj.awayToSection (grade φ) (linearCombination φ a) (fraction φ a b) := by
-    simp only [ratio,res_self]
+    simp only [ratio,U,res_self]
   have hchart : e.hom ⁻¹ᵁ PrimeSpectrum.basicOpen (fraction φ a b) =
       U.ι ⁻¹ᵁ (threefold φ).basicOpen (ratio φ a b U le_rfl) := by
     change Proj.basicOpenToSpec (grade φ) (linearCombination φ a) ⁻¹ᵁ _ = _
@@ -885,7 +896,7 @@ theorem ratio_basicOpen (a b : Fin 4 → k) :
     change Proj.awayι (grade φ) (linearCombination φ a)
       (linearCombination_homogeneous φ a) (by decide) ⁻¹ᵁ
       Proj.basicOpen (grade φ) (linearCombination φ b) = _
-    rw [Proj.awayι_preimage_basicOpen (linearCombination_homogeneous φ a) (by decide)
+    rw [Proj.awayι_preimage_basicOpen (𝒜 := grade φ) (linearCombination_homogeneous φ a) (by decide)
       (linearCombination_homogeneous φ b) (by decide),localizationElement]
   have he : e.hom ≫ Proj.awayι (grade φ) (linearCombination φ a)
       (linearCombination_homogeneous φ a) (by decide) = U.ι := by
@@ -965,6 +976,7 @@ theorem target_affine (O : C.Opens) (hO : IsAffineOpen O) :
   have he : ((e ≫ pullback.fst c t) ⁻¹ᵁ O).ι ≫ e ≫ pullback.snd c t =
       (e ∣_ P) ≫ P.ι ≫ pullback.snd c t := by
     rw [← Category.assoc (e ∣_ P),morphismRestrict_ι,Category.assoc]
+    rfl
   rw [he]
   infer_instance
 
@@ -996,6 +1008,7 @@ private theorem toPencilOpen_fac :
 def lineMap : Z ⟶ CycleQ2LaurentProjectiveLine.line k :=
   toPencilOpen φ q a b h ≫ pencil φ a b
 
+include hpq in
 theorem lineMap_over :
     lineMap φ q a b h ≫ CycleQ2ProjectiveLineStructure.structureMap k = p ≫ c := by
   rw [lineMap,Category.assoc,CycleQ2HodgeBoundaryPencil.pencil_over,
@@ -1044,6 +1057,8 @@ theorem finite [IsAffine C] [IsProper p] [IsAffineHom q] :
   have hproper : IsProper (productMap φ c p q hpq a b h) :=
     IsProper.of_comp _ (pullback.fst _ _)
   letI : IsAffineHom c := isAffineHom_of_isAffine _
+  letI : IsAffineHom (pullback.snd c (CycleQ2ProjectiveLineStructure.structureMap k)) :=
+    MorphismProperty.pullback_snd _ _ ‹IsAffineHom c›
   have haffine : IsAffineHom (productMap φ c p q hpq a b h) := by
     apply isAffineHom_of_forall_exists_isAffineOpen
     intro y
@@ -1080,6 +1095,7 @@ open CycleQ2GeometricHodgeThreefold (threefold)
 open CycleQ2MonicGenericSmooth (coeff)
 open CycleQ2GenericHodgeModel (genericHodgeIso)
 open CycleQ2HodgeBoundaryPencil (linearOpen)
+open CycleQ2LiteralIncidenceRelativeCorrespondence (ambientStructure)
 
 variable (V : parameterScheme.Opens) (t : Fin 3 → ℂ) {C D : Scheme.{0}}
   (r : C ⟶ Completion V) (c : C ⟶ Spec (CommRingCat.of genericField))
@@ -1110,9 +1126,11 @@ theorem normalized_affine_projection
     ∃ f : (p ⁻¹ᵁ O).toScheme ⟶
         pullback (O.ι ≫ c) (CycleQ2ProjectiveLineStructure.structureMap genericField),
       IsFinite f ∧ f ≫ pullback.fst _ _ = p ∣_ O ∧
-      f ⁻¹ᵁ (pullback.snd _ _ ⁻¹ᵁ CycleQ2LaurentProjectiveLine.openZero genericField) =
+      f ⁻¹ᵁ (pullback.snd (O.ι ≫ c) (CycleQ2ProjectiveLineStructure.structureMap genericField) ⁻¹ᵁ
+          CycleQ2LaurentProjectiveLine.openZero genericField) =
         (p ⁻¹ᵁ O).ι ⁻¹ᵁ (q ⁻¹ᵁ linearOpen coeff a₀) ∧
-      f ⁻¹ᵁ (pullback.snd _ _ ⁻¹ᵁ CycleQ2LaurentProjectiveLine.openInfinity genericField) =
+      f ⁻¹ᵁ (pullback.snd (O.ι ≫ c) (CycleQ2ProjectiveLineStructure.structureMap genericField) ⁻¹ᵁ
+          CycleQ2LaurentProjectiveLine.openInfinity genericField) =
         (p ⁻¹ᵁ O).ι ⁻¹ᵁ (q ⁻¹ᵁ linearOpen coeff a₁) := by
   let m := fromTest V t r j a ha
   let p := ν ≫ m.imageι ≫ toCurve V t r
@@ -1145,9 +1163,16 @@ theorem normalized_affine_projection
         ((((e ≫ pullback.fst c (pullback.snd ambientStructure genericPoint)) ⁻¹ᵁ O).ι ≫
           e ≫ pullback.snd c (pullback.snd ambientStructure genericPoint)) ≫ genericHodgeIso.inv) :=
       inferInstance
-    simpa only [Category.assoc,hp,hq] using hcomp
+    have key : ∀ (p' : N ⟶ C)
+        (_ : e ≫ pullback.fst c (pullback.snd ambientStructure genericPoint) = p'),
+        IsAffineHom ((p' ⁻¹ᵁ O).ι ≫ q) := by
+      rintro _ rfl
+      simpa only [Category.assoc,hq] using hcomp
+    exact key p hp
   have hover : p ≫ c = q ≫ CycleQ2GeometricHodgeThreefold.toBase coeff := by
-    simp only [p,q,Category.assoc,CycleQ2GenericHodgeModel.genericHodgeIso_inv_over,target_over]
+    simp only [p,q,Category.assoc,CycleQ2GenericHodgeModel.genericHodgeIso_inv_over]
+    exact congrArg (fun x => ν ≫ m.imageι ≫ x)
+      ((target_over V t r c hc).symm.trans (Category.assoc _ _ _))
   have hpq : (p ∣_ O) ≫ (O.ι ≫ c) = qO ≫ CycleQ2GeometricHodgeThreefold.toBase coeff := by
     rw [← Category.assoc,morphismRestrict_ι,Category.assoc,hover] <;> rfl
   have hcover : ∀ z : (p ⁻¹ᵁ O).toScheme,
@@ -1178,9 +1203,11 @@ theorem exists_relative_finite_model
           ∃ f : (p ⁻¹ᵁ O).toScheme ⟶
               pullback (O.ι ≫ c) (CycleQ2ProjectiveLineStructure.structureMap genericField),
             IsFinite f ∧ f ≫ pullback.fst _ _ = p ∣_ O ∧
-            f ⁻¹ᵁ (pullback.snd _ _ ⁻¹ᵁ CycleQ2LaurentProjectiveLine.openZero genericField) =
+            f ⁻¹ᵁ (pullback.snd (O.ι ≫ c) (CycleQ2ProjectiveLineStructure.structureMap genericField) ⁻¹ᵁ
+          CycleQ2LaurentProjectiveLine.openZero genericField) =
               (p ⁻¹ᵁ O).ι ⁻¹ᵁ (q ⁻¹ᵁ linearOpen coeff a₀) ∧
-            f ⁻¹ᵁ (pullback.snd _ _ ⁻¹ᵁ CycleQ2LaurentProjectiveLine.openInfinity genericField) =
+            f ⁻¹ᵁ (pullback.snd (O.ι ≫ c) (CycleQ2ProjectiveLineStructure.structureMap genericField) ⁻¹ᵁ
+          CycleQ2LaurentProjectiveLine.openInfinity genericField) =
               (p ⁻¹ᵁ O).ι ⁻¹ᵁ (q ⁻¹ᵁ linearOpen coeff a₁) := by
   obtain ⟨N,ν,ι,hfinite,hopen,hdom,hfactor,hrecovery,_⟩ :=
     CycleQ2MarkedSurfaceNormalization.exists_finite_model V t r c j a ha hs
@@ -1283,10 +1310,11 @@ theorem trace_regular (c : Ω[A⁄F] ≃ₗ[A] A) (hA : ¬ IsField A)
     ∃ θ : Form k A 2,
       traceTwo b (exteriorPullback (IsScalarTower.toAlgHom k B L) 2 ω) =
         exteriorPullback (IsScalarTower.toAlgHom k A K) 2 θ := by
-  letI : IsScalarTower k A B := IsScalarTower.to₁₂₄ k F A B
+  letI : IsScalarTower k A B := IsScalarTower.to₁₃₄ k F A B
   letI : IsScalarTower k A L := IsScalarTower.to₁₂₄ k A K L
   letI : IsScalarTower F A L := IsScalarTower.to₁₂₄ F A K L
   let C := normalCurve (A := A) (L := L)
+  letI : Algebra.IsIntegral A C := IsIntegralClosure.isIntegral_algebra A L
   letI : IsScalarTower k F C := IsScalarTower.of_algebraMap_eq fun y => by
     change algebraMap A C (algebraMap k A y) =
       algebraMap A C (algebraMap F A (algebraMap k F y))

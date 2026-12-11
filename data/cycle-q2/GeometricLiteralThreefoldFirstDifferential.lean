@@ -195,7 +195,8 @@ theorem scaledLog_restrict {W V : X.Opens} (h : V ≤ W) (a : Γ(X,W)) (v : Γ(X
     (universalDifferential X.sheaf coeff).d (X := op V) (X.presheaf.map (homOfLE h).op (v : Γ(X,W))) at hd
   change (X.presheaf.map (homOfLE h).op a) •
     (X.presheaf.map (homOfLE h).op ((v⁻¹ : Γ(X,W)ˣ).val)) •
-      (OneModule.val.map (homOfLE h).op ((universalDifferential X.sheaf coeff).d (X := op W) (v : Γ(X,W)))) = _
+      (show OneModule.val.obj (op V) from
+        OneModule.val.map (homOfLE h).op ((universalDifferential X.sheaf coeff).d (X := op W) (v : Γ(X,W)))) = _
   rw [hd]
   rfl
 

@@ -632,7 +632,7 @@ theorem topOpen_eq_basic : topOpen p r W x = X.basicOpen (denominator x) := by
   simp only [topOpen, TripleOpen, vertex, denominator, Fin.prod_univ_three, X.basicOpen_mul]
   simp only [inf_assoc, inf_left_comm, inf_comm, inf_idem]
 
-def top : FramedOpen p r :=
+abbrev top : FramedOpen p r :=
   ⟨topOpen p r W x, by
     rw [topOpen_eq_basic]
     exact (singleOpen p r W (denominator x)).2⟩
@@ -643,18 +643,27 @@ def face (i : Fin 3) : FramedOpen p r :=
 
 theorem face_eq_basic (i : Fin 3) :
     (face p r W x i).1 = X.basicOpen (faceDenominator x i) := by
-  have hu : (Finset.univ : Finset (Fin 3)) = {0,1,2} := by decide
-  fin_cases i <;>
-    simp [face, intersection, CycleQ2LocalPrincipalGysin.cover, faceDenominator,
-      hu, X.basicOpen_mul]
+  have e0 : (Finset.univ : Finset (Fin 3)).erase 0 = {1,2} := by decide
+  have e1 : (Finset.univ : Finset (Fin 3)).erase 1 = {0,2} := by decide
+  have e2 : (Finset.univ : Finset (Fin 3)).erase 2 = {0,1} := by decide
+  match i with
+  | 0 =>
+    change X.basicOpen (x 1) ⊓ X.basicOpen (x 2) = _
+    rw [faceDenominator, e0, Finset.prod_pair (by decide), X.basicOpen_mul]
+  | 1 =>
+    change X.basicOpen (x 0) ⊓ X.basicOpen (x 2) = _
+    rw [faceDenominator, e1, Finset.prod_pair (by decide), X.basicOpen_mul]
+  | 2 =>
+    change X.basicOpen (x 0) ⊓ X.basicOpen (x 1) = _
+    rw [faceDenominator, e2, Finset.prod_pair (by decide), X.basicOpen_mul]
 
-def toFace (i : Fin 3) : top p r W x ⟶ face p r W x i := by
-  apply homOfLE
-  fin_cases i
-  · exact inf_le_right
-  · exact inf_le_left
-  · exact inf_le_inf (inf_le_left : vertex p r W x 0 ⊓ vertex p r W x 2 ≤ vertex p r W x 0)
-      (inf_le_left : vertex p r W x 1 ⊓ vertex p r W x 2 ≤ vertex p r W x 1)
+def toFace (i : Fin 3) : top p r W x ⟶ face p r W x i :=
+  match i with
+  | 0 => homOfLE (show topOpen p r W x ≤ vertex p r W x 1 ⊓ vertex p r W x 2 from inf_le_right)
+  | 1 => homOfLE (show topOpen p r W x ≤ vertex p r W x 0 ⊓ vertex p r W x 2 from inf_le_left)
+  | 2 => homOfLE (show topOpen p r W x ≤ vertex p r W x 0 ⊓ vertex p r W x 1 from
+      inf_le_inf (inf_le_left : vertex p r W x 0 ⊓ vertex p r W x 2 ≤ vertex p r W x 0)
+        (inf_le_left : vertex p r W x 1 ⊓ vertex p r W x 2 ≤ vertex p r W x 1))
 
 theorem top_le : (top p r W x).1 ≤ W.1 :=
   (inf_le_left.trans inf_le_left).trans (X.basicOpen_le (x 0))
@@ -685,8 +694,10 @@ private theorem boundary_coordinates (q : ℕ)
       pull p r (toFace p r W x 0) q (coordinates p r (face p r W x 0) q c) -
         pull p r (toFace p r W x 1) q (coordinates p r (face p r W x 1) q b) +
         pull p r (toFace p r W x 2) q (coordinates p r (face p r W x 2) q a) := by
-  rw [← coordinates_restrict, ← coordinates_restrict, ← coordinates_restrict,
-    ← map_sub, ← map_add]
+  have h0 := coordinates_restrict p r (toFace p r W x 0) q c
+  have h1 := coordinates_restrict p r (toFace p r W x 1) q b
+  have h2 := coordinates_restrict p r (toFace p r W x 2) q a
+  rw [← h0, ← h1, ← h2, ← map_sub, ← map_add]
   rfl
 
 /-- The native finite sum of face forms represents exactly the range
@@ -700,15 +711,19 @@ theorem mem_boundary_iff (q : ℕ) (s : Sections (term p r q) (topOpen p r W x))
   · rintro ⟨⟨a,b,c⟩,rfl⟩
     refine ⟨Fin.cases (coordinates p r (face p r W x 0) q c)
       (Fin.cases (-coordinates p r (face p r W x 1) q b)
-        (Fin.cases (coordinates p r (face p r W x 2) q a) Fin.elim0)),?_⟩
-    rw [boundary_coordinates]
-    simp only [Fin.sum_univ_three, Fin.cases_zero, Fin.cases_succ, map_neg, sub_eq_add_neg]
+        (Fin.cases (coordinates p r (face p r W x 2) q a) (fun i => i.elim0))),?_⟩
+    rw [boundary_coordinates, Fin.sum_univ_three]
+    change _ = pull p r (toFace p r W x 0) q (coordinates p r (face p r W x 0) q c) +
+      pull p r (toFace p r W x 1) q (-coordinates p r (face p r W x 1) q b) +
+      pull p r (toFace p r W x 2) q (coordinates p r (face p r W x 2) q a)
+    rw [map_neg, sub_eq_add_neg]
   · rintro ⟨α,hα⟩
     let a := (coordinates p r (face p r W x 2) q).symm (α 2)
     let b := (coordinates p r (face p r W x 1) q).symm (-α 1)
     let c := (coordinates p r (face p r W x 0) q).symm (α 0)
     refine ⟨(a,b,c),(coordinates p r (top p r W x) q).injective ?_⟩
-    rw [boundary_coordinates, hα]
+    refine (boundary_coordinates p r W x q a b c).trans ?_
+    rw [hα]
     simp only [a,b,c,AddEquiv.apply_symm_apply,Fin.sum_univ_three,map_neg,
       sub_neg_eq_add]
 
@@ -719,7 +734,7 @@ theorem closed_mod_boundary_iff (q : ℕ) (s : Sections (term p r q) (topOpen p 
     IsBoundary p r W x (q+1)
       (deriv p r (top p r W x) q (coordinates p r (top p r W x) q s)) := by
   rw [mem_boundary_iff]
-  exact Iff.of_eq (congrArg (IsBoundary p r W x (q+1)) (coordinates_d p r _ q s))
+  exact Iff.of_eq (congrArg (IsBoundary p r W x (q+1)) (coordinates_d p r (top p r W x) q s))
 
 theorem primitive_mod_boundary_iff (q : ℕ)
     (s : Sections (term p r (q+1)) (topOpen p r W x)) :
@@ -890,7 +905,7 @@ theorem native_exact : LowFormRows p r W (equations p r W u normal) := by
   let Z := top p r W x
   let R := Γ(X,W.1)
   let T := Γ(X,Z.1)
-  let U (i : Fin 3) := Γ(X,(face p r W x i).1)
+  let U (i : Fin 3) : Type := Γ(X,(face p r W x i).1)
   let hT : Z.1 ≤ W.1 := top_le p r W x
   let hU (i : Fin 3) : (face p r W x i).1 ≤ W.1 := face_le p r W x i
   letI : Algebra k R := (sectionCoefficients p W.1).toAlgebra
@@ -920,8 +935,16 @@ theorem native_exact : LowFormRows p r W (equations p r W u normal) := by
   have hb (q : ℕ) (ω : ordinary p r Z q) : IsBoundary p r W x q ω ↔
       CycleQ2FinitePrincipalFormBoundary.IsBoundary (T := T) U x q ω := by
     change (∃ α : ∀ i, Form k (U i) q,
-      ω = ∑ i, exteriorPullback (restrict p (toFace p r W x i).le) q (α i)) ↔ _
-    simp only [hr] <;> rfl
+      ω = ∑ i, exteriorPullback (restrict p (toFace p r W x i).le) q (α i)) ↔
+      (∃ α : ∀ i, Form k (U i) q,
+        ω = ∑ i, exteriorPullback ((faceToTop (T := T) U x i).restrictScalars k) q (α i))
+    constructor
+    · rintro ⟨α,hα⟩
+      exact ⟨α,hα.trans (Finset.sum_congr rfl fun i _ =>
+        congrArg (fun φ => exteriorPullback φ q (α i)) (hr i))⟩
+    · rintro ⟨α,hα⟩
+      exact ⟨α,hα.trans (Finset.sum_congr rfl fun i _ =>
+        congrArg (fun φ => exteriorPullback φ q (α i)) (hr i).symm)⟩
   obtain ⟨b,hb₀⟩ := hu
   obtain ⟨h₀,h₁,h₂⟩ := CycleQ2FiniteNormalChartForms.low_degrees (T := T) U b u hb₀ normal
     0 1 2 (fun h => (by decide : (0 : Fin 3) ≠ 1) (hnormal h))
@@ -959,8 +982,9 @@ theorem exactOnOverlap_zero (x : Fin 3 → Γ(X,W.1)) (h : LowFormRows p r W x) 
   apply (exactOnOverlap_iff' p r W x (-1) 0 1 (by simp) (by simp)).mpr
   intro s hs
   refine ⟨0,?_⟩
-  rw [map_zero,sub_zero,mem_boundary_iff]
-  exact h.1 _ ((closed_mod_boundary_iff p r W x 0 s).mp hs)
+  rw [map_zero,sub_zero]
+  exact (mem_boundary_iff p r W x 0 s).mpr
+    (h.1 _ ((closed_mod_boundary_iff p r W x 0 s).mp hs))
 
 theorem exactOnOverlap_one (x : Fin 3 → Γ(X,W.1)) (h : LowFormRows p r W x) :
     ExactOnOverlap p r W x 1 := by
@@ -1035,8 +1059,8 @@ theorem sections_bijective {W : Opens X} (h : S.X₄ ≤ W)
     let P := (sheafCompose _ (forget AddCommGrpCat)).obj F
     have hc := S.sheafCondition_of_sheaf P
     refine ⟨a,hc.ext ?_ ?_⟩
-    · simpa only [sectionRes_comp] using ha
-    · simpa only [sectionRes_comp] using hb
+    · exact (sectionRes_comp F S.f₂₄.le h a).trans ha
+    · exact (sectionRes_comp F S.f₃₄.le h a).trans hb
 
 /-- The first cohomology of a union vanishes when the right open has
 zero H¹, its sections cover the intersection, and the left H¹ restricts
@@ -1069,7 +1093,9 @@ theorem H1_union_zero
   have hb : (F.cohomologyPresheaf 0).map S.f₁₃.op b = z := by
     apply (sectionsEquiv F S.X₁).injective
     rw [sectionsEquiv_naturality]
-    simpa only [b,AddEquiv.apply_symm_apply] using ha
+    change F.obj.map S.f₁₃.op (sectionsEquiv F S.X₃ ((sectionsEquiv F S.X₃).symm a)) = _
+    rw [AddEquiv.apply_symm_apply]
+    exact ha
   rw [← hz, ← hb]
   exact delta_right_zero F S 0 1 rfl b
 
@@ -1109,8 +1135,10 @@ theorem sectionConnecting_restrict {U V U' V' : Opens X} (hU : U' ≤ U) (hV : V
       (sectionRes F (inf_le_inf hU hV) s) := by
   change (F.cohomologyPresheaf 1).map (homOfLE (sup_le_sup hU hV)).op
     ((Opens.mayerVietorisSquare U V).δ F 0 1 rfl ((sectionsEquiv F (U ⊓ V)).symm s)) = _
-  rw [CycleQ2MayerVietorisRestriction.delta_restriction]
-  congr 1
+  rw [CycleQ2MayerVietorisRestriction.delta_restriction F hU hV]
+  change _ = (Opens.mayerVietorisSquare U' V').δ F 0 1 rfl
+    ((sectionsEquiv F (U' ⊓ V')).symm (sectionRes F (inf_le_inf hU hV) s))
+  refine congrArg _ ?_
   apply (sectionsEquiv F (U' ⊓ V')).injective
   rw [sectionsEquiv_naturality, AddEquiv.apply_symm_apply, AddEquiv.apply_symm_apply]
 
@@ -1128,9 +1156,10 @@ theorem H1_refinement_injective (U V T : Opens X)
   apply (injective_iff_map_eq_zero _).mpr
   intro y hy
   obtain ⟨s,rfl⟩ := sectionConnecting_surjective F (Opens.mayerVietorisSquare U V) hU hV y
-  rw [sectionConnecting_restrict] at hy
+  have hy' := (sectionConnecting_restrict F (inf_le_left : U ⊓ T ≤ U)
+    (inf_le_left : V ⊓ T ≤ V) s).symm.trans hy
   exact (sectionConnecting_eq_zero_iff F _ s).mpr
-    (hdesc s ((sectionConnecting_eq_zero_iff F _ _).mp hy))
+    (hdesc s ((sectionConnecting_eq_zero_iff F _ _).mp hy'))
 
 end CycleQ2ThreeOpenAugmentation
 
@@ -1208,10 +1237,19 @@ theorem pair_sections_bijective_after_localizing
     change X.basicOpen ((X.presheaf.map (homOfLE hH).op) (u i)) ⊔
       X.basicOpen ((X.presheaf.map (homOfLE hH).op) (u j)) = _
     rw [X.basicOpen_res,X.basicOpen_res,← inf_sup_left,inf_comm]
+    rfl
   have hr := pair_sections_bijective p r H v hv i j hij m
   change Function.Bijective (((relativeDeRhamInt p r).X m).obj.map
     (homOfLE (CycleQ2LocalPrincipalGysin.union_le (v i) (v j))).op) at hr
-  simpa only [he] using hr
+  have key : ∀ (O : X.Opens) (hO : O ≤ H.1),
+      O = (X.basicOpen (u i) ⊔ X.basicOpen (u j)) ⊓ X.basicOpen (u l) →
+      Function.Bijective (((relativeDeRhamInt p r).X m).obj.map (homOfLE hO).op) →
+      Function.Bijective (sectionRes ((relativeDeRhamInt p r).X m)
+        (show (X.basicOpen (u i) ⊔ X.basicOpen (u j)) ⊓ X.basicOpen (u l) ≤
+          X.basicOpen (u l) from inf_le_right)) := by
+    rintro _ hO rfl hbij
+    exact hbij
+  exact key _ _ he hr
 
 include hu in
 /-- A boundary after restricting to the third principal open was
@@ -1251,9 +1289,15 @@ theorem boundary_descent_nat (normal : Fin 3 → Fin r)
   let hP : P₀.1 ≤ W.1 := inf_le_left.trans hU
   let hQ : Q₀.1 ≤ W.1 := inf_le_left.trans hV
   let hZ : Z₀.1 ≤ W.1 := CycleQ2FramedTripleCechFormRow.top_le p r W (u ∘ normal)
-  let aZA : Z₀ ⟶ A₀ := homOfLE (inf_le_inf inf_le_left inf_le_left)
-  let aZP : Z₀ ⟶ P₀ := homOfLE inf_le_left
-  let aZQ : Z₀ ⟶ Q₀ := homOfLE inf_le_right
+  let aZA : Z₀ ⟶ A₀ := homOfLE (show Z₀.1 ≤ A₀.1 from
+    inf_le_inf (inf_le_left : X.basicOpen f ⊓ X.basicOpen h ≤ X.basicOpen f)
+      (inf_le_left : X.basicOpen g ⊓ X.basicOpen h ≤ X.basicOpen g))
+  let aZP : Z₀ ⟶ P₀ := homOfLE (show Z₀.1 ≤ P₀.1 from
+    (inf_le_left : (X.basicOpen f ⊓ X.basicOpen h) ⊓ (X.basicOpen g ⊓ X.basicOpen h) ≤
+      X.basicOpen f ⊓ X.basicOpen h))
+  let aZQ : Z₀ ⟶ Q₀ := homOfLE (show Z₀.1 ≤ Q₀.1 from
+    (inf_le_right : (X.basicOpen f ⊓ X.basicOpen h) ⊓ (X.basicOpen g ⊓ X.basicOpen h) ≤
+      X.basicOpen g ⊓ X.basicOpen h))
   letI : Algebra k R := (sectionCoefficients p W.1).toAlgebra
   letI : Algebra k U := (sectionCoefficients p U₀.1).toAlgebra
   letI : Algebra k V := (sectionCoefficients p V₀.1).toAlgebra
@@ -1306,7 +1350,10 @@ theorem boundary_descent_nat (normal : Fin 3 → Fin r)
   have he : pull p r aZA q (coordinates p r A₀ q s) =
       pull p r aZP q (coordinates p r P₀ q a) -
         pull p r aZQ q (coordinates p r Q₀ q c) := by
-    rw [← coordinates_restrict,← coordinates_restrict,← coordinates_restrict,← map_sub]
+    have h0 := coordinates_restrict p r aZA q s
+    have h1 := coordinates_restrict p r aZP q a
+    have h2 := coordinates_restrict p r aZQ q c
+    rw [← h0,← h1,← h2,← map_sub]
     exact congrArg (coordinates p r Z₀ q) hac.symm
   obtain ⟨b,hb⟩ := hu
   have hd := CycleQ2ExactFrameThirdCoordinate.forms_boundary_of_refinement
@@ -1337,7 +1384,7 @@ theorem boundary_descent (normal : Fin 3 → Fin r)
   cases m with
   | ofNat q => exact boundary_descent_nat p r W u hu normal h02 h12 q s hs
   | negSucc q =>
-    have hz : IsZero ((relativeDeRhamInt p r).X (.negSucc q)) :=
+    have hz : CategoryTheory.Limits.IsZero ((relativeDeRhamInt p r).X (.negSucc q)) :=
       (relativeDeRham p r).isZero_extend_X (ComplexShape.embeddingUpIntGE 0) _
         (by intro n h; change (0:ℤ)+n=Int.negSucc q at h; omega)
     have hzero : s = 0 := (freeOpenSections _ _).symm.injective (hz.eq_of_tgt _ _)
@@ -1374,7 +1421,12 @@ theorem native_lowerRows (normal : Fin 3 → Fin r) (hnormal : Function.Injectiv
   have hres : Function.Injective ((F.cohomologyPresheaf 1).map S.f₁₂.op) := by
     have hr := CycleQ2ThreeOpenAugmentation.H1_refinement_injective F U V T hU hV
       (fun s hs => boundary_descent p r W u hu normal h02 h12 m s hs)
-    simpa only [he] using hr
+    have key : ∀ (O : X.Opens) (hO : O ≤ U ⊔ V), O = (U ⊔ V) ⊓ T →
+        Function.Injective ((F.cohomologyPresheaf 1).map (homOfLE hO).op) →
+        Function.Injective ((F.cohomologyPresheaf 1).map S.f₁₂.op) := by
+      rintro _ hO rfl hinj
+      exact hinj
+    exact key _ _ he hr
   exact ⟨CycleQ2ThreeOpenAugmentation.sections_bijective F S
       (CycleQ2FramedTripleCechFormRow.union_le p r W (u ∘ normal)) hleft hright.injective,
     CycleQ2ThreeOpenAugmentation.H1_union_zero F S hT hright.surjective hres⟩

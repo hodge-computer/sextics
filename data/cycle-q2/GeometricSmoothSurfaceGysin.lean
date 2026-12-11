@@ -266,8 +266,11 @@ private theorem stalk_surjective (x : M) : Function.Surjective ((j ≫ e).stalkM
 
 private theorem stalk_kernel (x : M) :
     RingHom.ker ((j ≫ e).stalkMap x).hom = RingHom.ker (e.stalkMap (j x)).hom := by
-  rw [Scheme.Hom.stalkMap_comp,CommRingCat.hom_comp,RingHom.ker_comp_of_injective]
-  exact (ConcreteCategory.bijective_of_isIso (j.stalkMap x)).injective
+  have h : ((j ≫ e).stalkMap x).hom = (j.stalkMap x).hom.comp (e.stalkMap (j x)).hom := by
+    rw [Scheme.Hom.stalkMap_comp]
+    rfl
+  exact (congrArg RingHom.ker h).trans (RingHom.ker_comp_of_injective _
+    (ConcreteCategory.bijective_of_isIso (j.stalkMap x)).injective)
 
 private theorem germ_span (U : Y.affineOpens) (x : Z) (hx : e x ∈ U.1)
     {n : ℕ} (a : Fin n → Γ(Y,U.1))
@@ -276,6 +279,7 @@ private theorem germ_span (U : Y.affineOpens) (x : Z) (hx : e x ∈ U.1)
       RingHom.ker (e.stalkMap x).hom := by
   rw [← CycleQ2ClosedImmersionStalkIdeal.map_kernel e U.1 U.2 x hx,
     ← e.ker_apply U,← ha,Ideal.map_span,← Set.range_comp]
+  rfl
 
 variable (n m : ℕ) [SmoothOfRelativeDimension (n+m) q]
   [SmoothOfRelativeDimension m (j ≫ e ≫ q)]
@@ -322,10 +326,17 @@ theorem exists_adapted_chart (x : M) (N : Y.Opens) (hx : e (j x) ∈ N) :
     (Opens.isBasis_iff_nbhd.mp (CycleQ2FiniteExactAffineAtlas.isBasis q (n+m))) hx
   have hs : ∃ f : Fin n → Y.presheaf.stalk (e (j x)),
       Ideal.span (Set.range f) = RingHom.ker ((j ≫ e).stalkMap x).hom := by
-    simpa only [Nat.add_sub_cancel] using
-      CycleQ2SmoothImmersionStalkEquations.stalk_kernel_generators
-        (j ≫ e ≫ q) q (j ≫ e) (Category.assoc j e q) x (n+m) m
-        (stalk_surjective e j x)
+    have h0 := CycleQ2SmoothImmersionStalkEquations.stalk_kernel_generators
+      (j ≫ e ≫ q) q (j ≫ e) (Category.assoc j e q) x (n+m) m
+      (stalk_surjective e j x)
+    have key : ∀ (t : ℕ), t = n →
+        (∃ f : Fin t → Y.presheaf.stalk ((j ≫ e) x),
+          Ideal.span (Set.range f) = RingHom.ker ((j ≫ e).stalkMap x).hom) →
+        ∃ f : Fin n → Y.presheaf.stalk (e (j x)),
+          Ideal.span (Set.range f) = RingHom.ker ((j ≫ e).stalkMap x).hom := by
+      rintro _ rfl h
+      exact h
+    exact key _ (Nat.add_sub_cancel (n := n) (m := m)) h0
   obtain ⟨f,hf⟩ := hs
   rw [stalk_kernel e j x] at hf
   obtain ⟨d,hxA,a,ha⟩ :=
@@ -343,6 +354,7 @@ theorem exists_adapted_chart (x : M) (N : Y.Opens) (hx : e (j x) ∈ N) :
   have hagree : ∀ l ∈ active, Y.presheaf.germ A.1 (e (j x)) hxA (fixed l) = ur l := by
     rintro l ⟨t,rfl⟩
     simp only [fixed,ur,Fin.append_left,Function.comp_apply]
+    rfl
   obtain ⟨T,h,hxT,w,hw,_,hfixed⟩ :=
     CycleQ2AdaptedAffineFrame.exists_prescribed_frame q A (e (j x)) hxA hA
       ur fixed active hagree ⟨b,hb⟩
@@ -353,6 +365,7 @@ theorem exists_adapted_chart (x : M) (N : Y.Opens) (hx : e (j x) ∈ N) :
     simpa only [fixed,Fin.append_left] using hfixed (Fin.castAdd m l) ⟨l,rfl⟩
   rw [hnormal,← e.ker.map_ideal (U := T) (V := A) h,← ha,
     Ideal.map_span,← Set.range_comp]
+  rfl
 
 end CycleQ2SmoothMarkedNormalCharts
 
@@ -433,6 +446,7 @@ theorem below_six_on_chart (U : X.affineOpens) (u : Fin r → Γ(X,U.1))
   cases n with
   | negSucc n => exact CycleQ2DeRhamNegative.eq_zero p r _ _ (by omega) a
   | ofNat n =>
+    have hn' : (n : ℤ) < 6 := hn
     refine CycleQ2SupportPurityDescent.vanish_on p r (normalOpen r U u normal) U.1 n ?_ W hW a
     intro t ht V hV b x hx
     obtain ⟨T,hT,hxT,hTV⟩ := (Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens) hx
@@ -534,7 +548,8 @@ theorem locally_below_six (hm : m ≤ 1) (x : M) (N : Y.Opens)
   obtain ⟨U,hxU,hUN,u,hu,hI⟩ := exists_three_normal_chart q e j m hm x N hx
   have hnormal : Function.Injective (Fin.castAdd 1 : Fin 3 → Fin 4) := by
     intro a b h
-    exact Fin.ext (congrArg Fin.val h)
+    have h' : (Fin.castAdd 1 a).val = (Fin.castAdd 1 b).val := congrArg Fin.val h
+    exact Fin.ext h'
   have hz := CycleQ2ThreeNormalSupportPurity.residual_below_six q 4 U u hu
     (Fin.castAdd 1) hnormal (U.1 ⊓ complement e) inf_le_left
     (normalOpen_le_complement e U u hI) n hn
@@ -554,6 +569,7 @@ theorem below_six_on (hm : m ≤ 1) (O : Y.Opens)
   cases n with
   | negSucc n => exact CycleQ2DeRhamNegative.eq_zero q 4 _ _ (by omega) a
   | ofNat n =>
+    have hn' : (n : ℤ) < 6 := hn
     refine CycleQ2SupportPurityDescent.vanish_on q 4 (complement e) O n ?_ W hW a
     intro t ht V hV b y hy
     by_cases hye : y ∈ Set.range e

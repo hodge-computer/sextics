@@ -339,6 +339,8 @@ theorem ker_connecting
   · rintro ⟨z,rfl⟩
     exact tripleConnecting_boundary U V T h F z
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- The actual row map commutes with every coefficient morphism,
 including each differential of the de Rham complex. -/
 theorem tripleConnecting_natural {G : AbSheaf X} (d : F ⟶ G)
