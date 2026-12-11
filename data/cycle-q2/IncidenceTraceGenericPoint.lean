@@ -1,5 +1,5 @@
 import Proposal.GeometricIncidenceAffineCurveAlgebra
-import HodgeComputer.Constructions.HoldoutCover.FiniteDifferentials
+import HodgeComputer.Constructions.ResidueCalculus.FiniteDifferentials
 import Proposal.GeometricSeedCubicGradient
 import Proposal.IncidenceBasepointCharts
 import Proposal.SegreDetectorCorrelation
@@ -1654,7 +1654,7 @@ def polynomialTime : Derivation ℤ TraceRing TraceRing :=
   (pderiv (Sum.inl ()) : Derivation ℂ TraceRing TraceRing).restrictScalars ℤ
 
 def fractionTime : Derivation ℤ TraceField TraceField :=
-  HoldoutConstruction.extendRingDerivation (P := TraceRing) (L := TraceField) polynomialTime
+  ResidueCalculus.extendRingDerivation (P := TraceRing) (L := TraceField) polynomialTime
 
 section FiniteField
 
@@ -1663,15 +1663,15 @@ variable {L : Type*} [Field L] [Algebra TraceField L]
   [Algebra ℂ L] [IsScalarTower ℂ TraceRing L] [FiniteDimensional TraceField L]
 
 def finiteTime : Derivation ℤ L L :=
-  HoldoutConstruction.extendFiniteDerivation (K := TraceField) (L := L) fractionTime
+  ResidueCalculus.extendFiniteDerivation (K := TraceField) (L := L) fractionTime
 
 omit [Algebra ℂ L] [IsScalarTower ℂ TraceRing L] in
 theorem finiteTime_polynomial (p : TraceRing) :
     finiteTime (algebraMap TraceRing L p)=
       algebraMap TraceRing L (pderiv (Sum.inl ()) p) := by
   rw [IsScalarTower.algebraMap_apply TraceRing TraceField L,finiteTime,
-    HoldoutConstruction.extendFiniteDerivation_apply,fractionTime,
-    HoldoutConstruction.extendRingDerivation_apply]
+    ResidueCalculus.extendFiniteDerivation_apply,fractionTime,
+    ResidueCalculus.extendRingDerivation_apply]
   exact (IsScalarTower.algebraMap_apply TraceRing TraceField L _).symm
 
 theorem finiteTime_constant (c : ℂ) : finiteTime (algebraMap ℂ L c)=0 := by

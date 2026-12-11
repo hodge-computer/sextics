@@ -4,8 +4,8 @@ import Proposal.GeometricAllPoleFrame
 import Proposal.GeometricNormalPolePrimitive
 import Proposal.GeometricHiggsAlgebraSpecialization
 import Proposal.GeometricExteriorSheaf
-import HodgeComputer.Constructions.HoldoutCover.FiniteDifferentials
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.FiniteDifferentials
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
 import Mathlib.RingTheory.Localization.Away.Basic
 import Mathlib.RingTheory.Localization.Module
 import Mathlib.Algebra.CharP.Algebra
@@ -98,10 +98,10 @@ private def polynomialPartial : Derivation ℤ PolynomialRing PolynomialRing :=
 
 /-- The initial affine-coordinate derivative extends to the ambient rational ring. -/
 def ambientPartial : Derivation ℤ Ambient Ambient :=
-  HoldoutConstruction.extendRingDerivation (P := PolynomialRing) (L := Ambient) polynomialPartial
+  ResidueCalculus.extendRingDerivation (P := PolynomialRing) (L := Ambient) polynomialPartial
 
 private theorem ambientPartial_polynomial (p : PolynomialRing) : ambientPartial (ι p) = ι (normal p) :=
-  HoldoutConstruction.extendRingDerivation_apply (L := Ambient) polynomialPartial p
+  ResidueCalculus.extendRingDerivation_apply (L := Ambient) polynomialPartial p
 
 /-- The rational normal direction for the chart equation (f=0). -/
 def normalDirection : Derivation ℤ Ambient Ambient :=
@@ -490,7 +490,7 @@ private abbrev F := universalAffine
 private abbrev n := normal F
 private abbrev v := fieldValue F
 private abbrev ι := algebraMap PolynomialRing Ambient
-private abbrev dx := HoldoutConstruction.integerPartial (R := Coeff) (0 : Fin 4)
+private abbrev dx := ResidueCalculus.integerPartial (R := Coeff) (0 : Fin 4)
 
 private theorem hnAmbient : ι n ≠ 0 := by
   intro h
@@ -498,14 +498,14 @@ private theorem hnAmbient : ι n ≠ 0 := by
   exact universal_normal_ne_zero ((congrArg v hz).trans v.map_zero)
 
 private abbrev ambientLift (Δ : Derivation ℤ PolynomialRing PolynomialRing) :=
-  HoldoutConstruction.extendRingDerivation (L := Ambient) Δ
+  ResidueCalculus.extendRingDerivation (L := Ambient) Δ
 
 /-- The ambient parameter derivative at fixed value of the actual weighted equation. -/
 def ambientTangent (Δ : Derivation ℤ PolynomialRing PolynomialRing) : Derivation ℤ Ambient Ambient :=
   tangent (ι F) ambientPartial (ambientLift Δ)
 
 private theorem ambientDx (p : PolynomialRing) : ambientPartial (ι p) = ι (dx p) :=
-  HoldoutConstruction.extendRingDerivation_apply (L := Ambient) dx p
+  ResidueCalculus.extendRingDerivation_apply (L := Ambient) dx p
 
 theorem ambient_commutes (Δ : Derivation ℤ PolynomialRing PolynomialRing) (h : Function.Commute Δ dx) :
     Function.Commute (ambientTangent Δ) normalDirection := by
@@ -515,21 +515,21 @@ theorem ambient_commutes (Δ : Derivation ℤ PolynomialRing PolynomialRing) (h 
     rw [ambientDx]
     rfl
   rw [← he]
-  exact commutes _ _ _ hn (HoldoutConstruction.extendRingDerivation_commute Δ dx h)
+  exact commutes _ _ _ hn (ResidueCalculus.extendRingDerivation_commute Δ dx h)
 
 /-- Quotient descent of a parameter or coordinate tangent to the actual hypersurface field. -/
 def fiberTangent (Δ : Derivation ℤ PolynomialRing PolynomialRing) : Derivation ℤ W W :=
-  HoldoutConstruction.residueTangent (projection F) (projection_surjective F) dx Δ F
+  ResidueCalculus.residueTangent (projection F) (projection_surjective F) dx Δ F
     (projection_kernel F) universal_normal_ne_zero
 
 private theorem fiberTangent_poly (Δ : Derivation ℤ PolynomialRing PolynomialRing) (p : PolynomialRing) :
     fiberTangent Δ (v p) = v (Δ p) - v (Δ F) / v n * v (dx p) :=
-  HoldoutConstruction.residueTangent_apply _ _ dx Δ F _ _ p
+  ResidueCalculus.residueTangent_apply _ _ dx Δ F _ _ p
 
 private theorem ambientTangent_poly (Δ : Derivation ℤ PolynomialRing PolynomialRing) (p : PolynomialRing) :
     ambientTangent Δ (ι p) = ι (Δ p) - ι (Δ F) / ι n * ι (dx p) := by
   rw [ambientTangent,tangent_apply,ambientDx,ambientDx]
-  simp only [ambientLift,HoldoutConstruction.extendRingDerivation_apply,div_eq_mul_inv]
+  simp only [ambientLift,ResidueCalculus.extendRingDerivation_apply,div_eq_mul_inv]
   change _ - _ * (_ * (ι n)⁻¹) = _
   ring
 
@@ -618,9 +618,9 @@ theorem fiberTangent_residue (Δ : Derivation ℤ PolynomialRing PolynomialRing)
       atField ι (minus (normalFraction k (Δ p)) (normalFraction (k+1) (Δ F*p))) := by
     rw [tangentStep_at ι hnAmbient Δ (ambientTangent Δ) (ambientTangent_poly Δ),minus_at ι hnAmbient]
     simp only [normalFraction_at,ambientTangent,map_mul]
-    simpa only [ambientLift,HoldoutConstruction.extendRingDerivation_apply,map_mul] using
+    simpa only [ambientLift,ResidueCalculus.extendRingDerivation_apply,map_mul] using
       tangent_jet (ι F) ambientPartial (ambientLift Δ) hn
-        (HoldoutConstruction.extendRingDerivation_commute Δ dx h) k (ι p)
+        (ResidueCalculus.extendRingDerivation_commute Δ dx h) k (ι p)
   have he := specialize heA
   rw [tangentStep_at v universal_normal_ne_zero Δ (fiberTangent Δ) (fiberTangent_poly Δ),
     minus_at v universal_normal_ne_zero] at he
@@ -637,12 +637,12 @@ open CycleQ2MonicWeightedAffineEquation (chart)
 
 /-- The literal partial derivative in one coefficient of the monic family; it fixes all four chart variables. -/
 abbrev coefficientPartial (e : FullSexticTailIndex) : Derivation ℤ PolynomialRing PolynomialRing :=
-  coefficientDerivation (HoldoutConstruction.integerPartial (R := ℂ) e)
+  coefficientDerivation (ResidueCalculus.integerPartial (R := ℂ) e)
 
 private theorem coefficient_commutes (e : FullSexticTailIndex) (i : Fin 4) :
-    Function.Commute (coefficientPartial e) (HoldoutConstruction.integerPartial i) := by
+    Function.Commute (coefficientPartial e) (ResidueCalculus.integerPartial i) := by
   let D := coefficientPartial e
-  let E : Derivation ℤ PolynomialRing PolynomialRing := HoldoutConstruction.integerPartial i
+  let E : Derivation ℤ PolynomialRing PolynomialRing := ResidueCalculus.integerPartial i
   intro p
   change D (E p) = E (D p)
   induction p using MvPolynomial.induction_on with
@@ -663,7 +663,7 @@ private theorem coefficient_commutes (e : FullSexticTailIndex) (i : Fin 4) :
 /-- The actual coefficient derivative commutes with dehomogenizing a polynomial numerator. -/
 theorem coefficient_chart (e : FullSexticTailIndex) (p : MvPolynomial (Fin 5) Coeff) :
     coefficientPartial e (chart p) =
-      chart (coefficientDerivation (HoldoutConstruction.integerPartial (R := ℂ) e) p) := by
+      chart (coefficientDerivation (ResidueCalculus.integerPartial (R := ℂ) e) p) := by
   induction p using MvPolynomial.induction_on with
   | C a =>
     simp only [chart,aeval_C,coefficientPartial,coefficientDerivation_C]
@@ -688,9 +688,9 @@ theorem coefficient_equation (e : FullSexticTailIndex) :
   simp only [normalizedFullSextic,map_add,map_sum,coefficientDerivation_monomial,
     Derivation.map_one_eq_zero,map_zero,zero_add]
   rw [Finset.sum_eq_single e]
-  · rw [HoldoutConstruction.integerPartial_X_self]
+  · rw [ResidueCalculus.integerPartial_X_self]
   · intro j _ hje
-    rw [HoldoutConstruction.integerPartial_X_of_ne _ _ hje,map_zero]
+    rw [ResidueCalculus.integerPartial_X_of_ne _ _ hje,map_zero]
   · simp
 
 theorem coefficient_residue (e : FullSexticTailIndex) (k : ℕ) (p : PolynomialRing) :
@@ -705,8 +705,8 @@ theorem coefficient_residue (e : FullSexticTailIndex) (k : ℕ) (p : PolynomialR
 theorem spatial_residue (j : Fin 3) (k : ℕ) (p : PolynomialRing) :
     direction F universal_normal_ne_zero j (fiberResidue k p) =
       fiberResidue k (pderiv j.succ p) - ((k+1:ℕ):W) * fiberResidue (k+1) (pderiv j.succ F * p) :=
-  fiberTangent_residue (HoldoutConstruction.integerPartial j.succ)
-    (HoldoutConstruction.integerPartials_commute j.succ 0) k p
+  fiberTangent_residue (ResidueCalculus.integerPartial j.succ)
+    (ResidueCalculus.integerPartials_commute j.succ 0) k p
 
 /-- The two normal derivatives at the protected pole give the original rational source density. -/
 theorem fiberResidue_two : fiberResidue 2 b = density v F := by
@@ -724,7 +724,7 @@ theorem fiberResidue_two : fiberResidue 2 b = density v F := by
 
 /-- Removing the normal component from the normal coordinate derivative gives zero on the fiber. -/
 theorem fiberTangent_normal : fiberTangent dx = 0 := by
-  apply HoldoutConstruction.FieldValuedFraction.derivation_ext (P := CycleQ2MonicWeightedPrimitiveSpecialization.ChartRing F)
+  apply ResidueCalculus.FieldValuedFraction.derivation_ext (P := CycleQ2MonicWeightedPrimitiveSpecialization.ChartRing F)
   intro a
   obtain ⟨q,rfl⟩ := projection_surjective F a
   change fiberTangent dx (v q) = 0
@@ -890,8 +890,8 @@ theorem normalized_spatial_residue (j : Fin 3) (k : ℕ) (p : PolynomialRing) :
     direction F universal_normal_ne_zero j (normalizedFiberResidue k p) =
       normalizedFiberResidue k (pderiv j.succ p) -
         normalizedFiberResidue (k+1) (pderiv j.succ F*p) :=
-  normalized_tangent_residue (HoldoutConstruction.integerPartial j.succ)
-    (HoldoutConstruction.integerPartials_commute j.succ 0) k p
+  normalized_tangent_residue (ResidueCalculus.integerPartial j.succ)
+    (ResidueCalculus.integerPartials_commute j.succ 0) k p
 
 theorem normalized_normal_residue (k : ℕ) (p : PolynomialRing) :
     normalizedFiberResidue (k+1) (n*p) = normalizedFiberResidue k (normal p) := by
@@ -923,10 +923,10 @@ private theorem chart_weighted_euler (p : MvPolynomial (Fin 5) Coeff) (d : ℕ)
 private theorem normalized_affine_coordinate_residue (i : Fin 4) (k : ℕ) (p : PolynomialRing) :
     normalizedFiberResidue (k+1) ((X i*pderiv i F)*p) =
       normalizedFiberResidue k p + normalizedFiberResidue k (X i*pderiv i p) -
-        fiberTangent (HoldoutConstruction.integerPartial i) (normalizedFiberResidue k (X i*p)) := by
-  have h := normalized_tangent_residue (HoldoutConstruction.integerPartial i)
-    (HoldoutConstruction.integerPartials_commute i 0) k (X i*p)
-  change fiberTangent (HoldoutConstruction.integerPartial i) (normalizedFiberResidue k (X i*p)) =
+        fiberTangent (ResidueCalculus.integerPartial i) (normalizedFiberResidue k (X i*p)) := by
+  have h := normalized_tangent_residue (ResidueCalculus.integerPartial i)
+    (ResidueCalculus.integerPartials_commute i 0) k (X i*p)
+  change fiberTangent (ResidueCalculus.integerPartial i) (normalizedFiberResidue k (X i*p)) =
     normalizedFiberResidue k (pderiv i (X i*p)) -
       normalizedFiberResidue (k+1) (pderiv i F*(X i*p)) at h
   have hd : pderiv i (X i*p) = p+X i*pderiv i p := by
@@ -942,7 +942,7 @@ private theorem normalized_chart_zero_residue (k : ℕ) (p : MvPolynomial (Fin 5
     normalizedFiberResidue (k+1) (chart (pderiv (0 : Fin 5) homogeneousEquation)*chart p) -
       normalizedFiberResidue k (chart (pderiv (0 : Fin 5) p)) =
         ∑ i : Fin 4, (geometricWeight i.succ : W) *
-          fiberTangent (HoldoutConstruction.integerPartial i)
+          fiberTangent (ResidueCalculus.integerPartial i)
             (normalizedFiberResidue k (X i*chart p)) := by
   have hF : homogeneousEquation.IsWeightedHomogeneous geometricWeight 6 :=
     homogeneous_of_character (CycleQ2IncidenceNormalForm.normalizedFullSextic_homogeneous _)
@@ -977,7 +977,7 @@ private theorem normalized_chart_zero_residue (k : ℕ) (p : MvPolynomial (Fin 5
           (((6*k+1 : ℕ) : W)*normalizedFiberResidue k (chart p) -
             normalizedFiberResidue k (chart (pderiv (0 : Fin 5) p))) -
           ∑ i : Fin 4, (geometricWeight i.succ : W) *
-            fiberTangent (HoldoutConstruction.integerPartial i)
+            fiberTangent (ResidueCalculus.integerPartial i)
               (normalizedFiberResidue k (X i*chart p)))) -
         6*(((k+1 : ℕ) : W)*normalizedFiberResidue k (chart p)) := by
       simp only [Nat.cast_add,Nat.cast_mul,Nat.cast_one,Nat.cast_ofNat]
@@ -1005,9 +1005,9 @@ theorem normalized_zero_residue (k : ℕ) (p : MvPolynomial (Fin 5) Coeff)
 
 theorem coefficient_commutes_spatial (e : FullSexticTailIndex) (j : Fin 3) :
     Function.Commute (fiberTangent (coefficientPartial e)) (direction F universal_normal_ne_zero j) :=
-  HoldoutConstruction.residueTangent_commute (projection F) (projection_surjective F)
-    dx (coefficientPartial e) (HoldoutConstruction.integerPartial j.succ) F (projection_kernel F)
-    universal_normal_ne_zero (coefficient_commutes e 0) (HoldoutConstruction.integerPartials_commute _ 0)
+  ResidueCalculus.residueTangent_commute (projection F) (projection_surjective F)
+    dx (coefficientPartial e) (ResidueCalculus.integerPartial j.succ) F (projection_kernel F)
+    universal_normal_ne_zero (coefficient_commutes e 0) (ResidueCalculus.integerPartials_commute _ 0)
     (coefficient_commutes e j.succ)
 
 open CycleQ2UniversalWeightedDeRham (K coordinateBasis coordinateDerivation exteriorDerivative sourceForm)
@@ -1318,14 +1318,14 @@ theorem connection_specialize {A B : Type*} [CommRing A] [CommRing B]
       coefficient_derivation_map θ D E h,map_mul]
 
 private theorem coefficient_change_base (e : FullSexticTailIndex) (p : MvPolynomial (Fin 5) Coeff) :
-    coefficientDerivation (HoldoutConstruction.integerPartial (R := ℂ) e) p =
+    coefficientDerivation (ResidueCalculus.integerPartial (R := ℂ) e) p =
       coefficientDerivation (pderiv e) p := by
   induction p using MvPolynomial.induction_on' with
   | monomial m c => rw [coefficientDerivation_monomial,coefficientDerivation_monomial]; rfl
   | add p q hp hq => simp only [map_add,hp,hq]
 
 theorem integer_connection_eq (e : FullSexticTailIndex) :
-    connection (HoldoutConstruction.integerPartial (R := ℂ) e) (monicFamily ℂ) =
+    connection (ResidueCalculus.integerPartial (R := ℂ) e) (monicFamily ℂ) =
       connection (pderiv e) (monicFamily ℂ) := by
   apply AddMonoidHom.ext
   intro x
@@ -1334,7 +1334,7 @@ theorem integer_connection_eq (e : FullSexticTailIndex) :
   | zero => simp
   | add p q hp hq => simp only [map_add,hp,hq]
   | single k p =>
-    change connection (HoldoutConstruction.integerPartial (R := ℂ) e) (monicFamily ℂ)
+    change connection (ResidueCalculus.integerPartial (R := ℂ) e) (monicFamily ℂ)
       (symbol Coeff (monicFamily ℂ) k p) =
         connection (pderiv e) (monicFamily ℂ) (symbol Coeff (monicFamily ℂ) k p)
     simp only [connection_symbol,coefficient_change_base]
@@ -1465,13 +1465,13 @@ theorem genericResidueRealization_specialize (x : Symbols Coeff (monicFamily ℂ
 
 /-- The coefficient partial on the actual coefficient fraction field. -/
 def fractionCoefficientPartial (e : FullSexticTailIndex) : Derivation ℤ K K :=
-  HoldoutConstruction.extendRingDerivation (L := K)
-    (HoldoutConstruction.integerPartial (R := ℂ) e)
+  ResidueCalculus.extendRingDerivation (L := K)
+    (ResidueCalculus.integerPartial (R := ℂ) e)
 
 theorem fractionCoefficientPartial_apply (e : FullSexticTailIndex) (a : Coeff) :
     fractionCoefficientPartial e (algebraMap Coeff K a) =
-      algebraMap Coeff K (HoldoutConstruction.integerPartial (R := ℂ) e a) :=
-  HoldoutConstruction.extendRingDerivation_apply _ _
+      algebraMap Coeff K (ResidueCalculus.integerPartial (R := ℂ) e a) :=
+  ResidueCalculus.extendRingDerivation_apply _ _
 
 def genericResidueKernel : Submodule K GenericPoleSymbols :=
   LinearMap.ker genericResidueRealization
@@ -1489,14 +1489,14 @@ theorem genericResidueKernel_coefficient_stable (e : FullSexticTailIndex)
     rw [← genericResidueRealization_specialize y,hy,map_smul,hx,smul_zero]
   have hy1 : genericResidueRealization
       (CycleQ2PolynomialPoleSymbols.specialize (algebraMap Coeff K) (monicFamily ℂ)
-        (connection (HoldoutConstruction.integerPartial (R := ℂ) e) (monicFamily ℂ) y)) = 0 := by
+        (connection (ResidueCalculus.integerPartial (R := ℂ) e) (monicFamily ℂ) y)) = 0 := by
     rw [genericResidueRealization_specialize,fieldResidueRealization_eq_zero_iff,
       integer_connection_eq]
     exact residueKernel_coefficient_stable e y hy0
   have hd := congrArg (fun z => genericResidueRealization
     (connection (fractionCoefficientPartial e) genericPoleEquation z)) hy
   rw [connection_specialize (algebraMap Coeff K)
-    (HoldoutConstruction.integerPartial (R := ℂ) e) (fractionCoefficientPartial e)
+    (ResidueCalculus.integerPartial (R := ℂ) e) (fractionCoefficientPartial e)
     (fractionCoefficientPartial_apply e),hy1,CycleQ2PolynomialPoleSymbols.connection_smul,
     map_add,map_smul,map_smul,hx,smul_zero,add_zero] at hd
   have haK : algebraMap Coeff K a ≠ 0 := by

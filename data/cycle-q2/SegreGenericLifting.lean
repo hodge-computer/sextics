@@ -1,6 +1,6 @@
 import Proposal.SegreCartierEquations
 import HodgeComputer.Constructions.PolynomialCurves.ArithmeticLifting
-import HodgeComputer.Constructions.HoldoutCover.GenericIncidence
+import HodgeComputer.Constructions.ResidueCalculus.GenericIncidence
 import Mathlib.RingTheory.Smooth.AdicCompletion
 import Mathlib.RingTheory.AdicCompletion.Completeness
 import Mathlib.Algebra.Polynomial.Roots
@@ -156,7 +156,7 @@ noncomputable section
 
 namespace CycleQ2OpenSquareLifting
 
-open MvPolynomial HoldoutConstruction
+open MvPolynomial ResidueCalculus
 
 variable {R T : Type*} [CommRing R] [CommRing T] [Algebra R T]
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -315,7 +315,7 @@ noncomputable section
 
 namespace CycleQ2SquareAdicLifting
 
-open MvPolynomial HoldoutConstruction
+open MvPolynomial ResidueCalculus
 
 variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]

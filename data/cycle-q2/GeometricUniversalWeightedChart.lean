@@ -1,11 +1,11 @@
 import Proposal.GeometricHodgeThreefoldCubicChart
-import HodgeComputer.Constructions.HoldoutCover.HypersurfaceDomain
+import HodgeComputer.Constructions.ResidueCalculus.HypersurfaceDomain
 import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.RingTheory.Ideal.GoingUp
 import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.RingTheory.Localization.Integer
 import Mathlib.Algebra.MvPolynomial.CommRing
-import HodgeComputer.Constructions.HoldoutCover.ResidueDerivatives
+import HodgeComputer.Constructions.ResidueCalculus.ResidueDerivatives
 import HodgeComputer.Constructions.HigherResidues.HigherResidue
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.RingTheory.AlgebraicIndependent.Defs
@@ -169,7 +169,7 @@ theorem universalEquation_specialize :
 theorem universalEquation_irreducible : Irreducible universalEquation := by
   apply (monic (fun e : FullSexticTailIndex => (X e : Coeff))).irreducible_of_irreducible_map specialize
   rw [universalEquation_specialize]
-  exact HoldoutConstruction.irreducible_power_add_constant (Polynomial.X : Polynomial ℂ)
+  exact ResidueCalculus.irreducible_power_add_constant (Polynomial.X : Polynomial ℂ)
     (by simp) (by simp) 3 (by decide)
 
 instance universalEquation_domain : IsDomain (AdjoinRoot universalEquation) :=
@@ -474,14 +474,14 @@ def value : Pol A →+* K := (algebraMap S K).comp π
 variable (hn : value (K := K) π (normal f) ≠ 0)
 
 def tangent (j : Fin 3) : Derivation ℤ K K :=
-  HoldoutConstruction.residueTangent π surj ((pderiv 0).restrictScalars ℤ)
+  ResidueCalculus.residueTangent π surj ((pderiv 0).restrictScalars ℤ)
     ((pderiv j.succ).restrictScalars ℤ) f kernel hn
 
 omit [CharZero K] in
 theorem tangent_apply (j : Fin 3) (q : Pol A) :
     tangent π surj f kernel hn j (value π q) =
       value π (pderiv j.succ q) - value π (pderiv j.succ f) / value π (normal f) * value π (normal q) :=
-  HoldoutConstruction.residueTangent_apply π surj _ _ f kernel hn q
+  ResidueCalculus.residueTangent_apply π surj _ _ f kernel hn q
 
 theorem primitive_iff_divides (p : Fin 3 → Pol A) (d : Pol A) (hd : value (K := K) π d ≠ 0) :
     (∑ j, tangent π surj f kernel hn j (value π (p j) / value π d)) = density (value π) f ↔

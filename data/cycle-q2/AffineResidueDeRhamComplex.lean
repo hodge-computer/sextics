@@ -23,7 +23,7 @@ noncomputable section
 namespace CycleQ2AffineWeightedTransfer
 
 open MvPolynomial HodgeComputer CycleQ2AffineClearing CycleQ2AffineHypersurface
-  CycleQ2AffineResidueClosure CycleQ2AffineDifferentials HoldoutConstruction
+  CycleQ2AffineResidueClosure CycleQ2AffineDifferentials ResidueCalculus
 open scoped BigOperators
 
 abbrev K := AffineFunctionField
@@ -332,7 +332,7 @@ namespace CycleQ2ExplicitPoleReduction
 open MvPolynomial HodgeComputer CycleQ2Bridge CycleQ2ComplexDerivations
 open CycleQ2AffineClearing CycleQ2AffineGeometry CycleQ2ActualResidueClosure
 open CycleQ2AffineResidue CycleQ2AffineResidueClosure
-open HoldoutConstruction SplitHigherResidue
+open ResidueCalculus SplitHigherResidue
 
 section FieldCalculus
 
@@ -475,7 +475,7 @@ theorem simpleCoefficientRegular_val (A : AmbientPoly 4) :
     (normalInverse : RF) = _
   rw [residueExpressionRegular_val, normalInverse_val]
   simp [actualResidueExpression, residueDivergence,
-    HoldoutConstruction.fieldDivergence, normalGradient, div_eq_mul_inv]
+    ResidueCalculus.fieldDivergence, normalGradient, div_eq_mul_inv]
 
 /-- The first-order residue coefficient has no pole along the protected
 equation. Its possible auxiliary poles are already legal. -/
@@ -492,7 +492,7 @@ theorem residue_simpleCoefficientRegular (A : AmbientPoly 4) :
   rw [simpleCoefficientRegular, map_mul,
     residue_residueExpressionRegular, residue_normalInverse]
   simp [affineResidueExpression, residueDivergence,
-    HoldoutConstruction.fieldDivergence,
+    ResidueCalculus.fieldDivergence,
     CycleQ2AffineExactness.normalDensity, div_eq_mul_inv]
 
 /-- The simple-pole coefficient gives exactly the already-defined top

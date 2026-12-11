@@ -3,7 +3,7 @@ import Mathlib.Algebra.Module.LinearMap.Rat
 import Proposal.GeometricUniversalJacobianFrames
 import Proposal.IncidenceBasepointCharts
 import Proposal.GeometricLocalizedDerivations
-import HodgeComputer.Constructions.HoldoutCover.FiniteDifferentials
+import HodgeComputer.Constructions.ResidueCalculus.FiniteDifferentials
 import Mathlib.Algebra.Module.LocalizedModule.Submodule
 import Mathlib.RingTheory.Localization.BaseChange
 import Mathlib.RingTheory.Localization.Module
@@ -571,7 +571,7 @@ open CycleQ2FermatHiggs (basisMonomial tangentMonomial tangent_properties)
 open CycleQ2FermatJacobian (Poly exponent fermat)
 open CycleQ2FermatPrimeCoefficient (Tuple Sector source pole)
 open CycleQ2FermatPrimeCoefficient (differentiate_pole coordinate_pole_step)
-open HoldoutConstruction (timePolynomialDerivation extendRingDerivation)
+open ResidueCalculus (timePolynomialDerivation extendRingDerivation)
 open CycleQ2IncidenceNormalForm (fullInvariantPolynomial fullExponentOf fullInvariantPolynomial_of_homogeneous)
 
 def mon (a : Tuple) : Poly := monomial (exponent a) 1
@@ -603,7 +603,7 @@ def spatial (i : Fin 5) : Derivation ℚ K K :=
   overRat (extendRingDerivation (L:=K) ((pderiv i : Derivation ℂ Poly Poly).restrictScalars ℤ))
 
 private theorem time_apply (f : P) : time (lc f) = lc (Polynomial.derivative f) :=
-  HoldoutConstruction.extendRingDerivation_apply (timePolynomialDerivation (E:=Poly)) f
+  ResidueCalculus.extendRingDerivation_apply (timePolynomialDerivation (E:=Poly)) f
 
 @[simp] theorem dt_constant (v : Poly) : time (constant v) = 0 := by
   rw [constant,time_apply]
@@ -612,7 +612,7 @@ private theorem time_apply (f : P) : time (lc f) = lc (Polynomial.derivative f) 
   rw [time_apply]
   simp [pencil,constant]
 @[simp] theorem partial_apply (i : Fin 5) (f : Poly) : spatial i (kc f) = kc (pderiv i f) :=
-  HoldoutConstruction.extendRingDerivation_apply ((pderiv i : Derivation ℂ Poly Poly).restrictScalars ℤ) _
+  ResidueCalculus.extendRingDerivation_apply ((pderiv i : Derivation ℂ Poly Poly).restrictScalars ℤ) _
 
 def rationalPole (s : Sector) (m : Fin 35) : L :=
   constant (mon (source s)) * (lc (pencil m))⁻¹^(pole s)
@@ -2281,13 +2281,13 @@ attribute [local instance high] Ring.toIntAlgebra
 
 def genericCoefficientPartial (e : FullSexticTailIndex) :
     Derivation ℤ GenericCoefficients GenericCoefficients :=
-  HoldoutConstruction.extendRingDerivation (L := GenericCoefficients)
-    (HoldoutConstruction.integerPartial (R := ℂ) e)
+  ResidueCalculus.extendRingDerivation (L := GenericCoefficients)
+    (ResidueCalculus.integerPartial (R := ℂ) e)
 
 theorem genericCoefficientPartial_algebraMap (e : FullSexticTailIndex) (a : Parameters) :
     genericCoefficientPartial e (algebraMap Parameters GenericCoefficients a) =
       algebraMap Parameters GenericCoefficients (pderiv e a) :=
-  HoldoutConstruction.extendRingDerivation_apply _ _
+  ResidueCalculus.extendRingDerivation_apply _ _
 
 /-- The regular coefficient partial and the generic partial agree through
 the actual embedding of the monic coefficient open. -/

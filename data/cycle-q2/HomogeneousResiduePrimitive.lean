@@ -1,6 +1,6 @@
 import Proposal.ProtectedHypersurfaceCertificate
 import HodgeComputer.Constructions.HigherResidues.HigherResidue
-import HodgeComputer.Constructions.HoldoutCover.ResidueDerivatives
+import HodgeComputer.Constructions.ResidueCalculus.ResidueDerivatives
 import Mathlib.RingTheory.MvPolynomial.EulerIdentity
 import Mathlib.RingTheory.Derivation.Basic
 import Mathlib.RingTheory.UniqueFactorizationDomain.Multiplicity
@@ -1024,7 +1024,7 @@ section
 An explicit algebraic closure of a second normal-residue primitive.
 
 The source coefficient and weighted residue divergence are the actual
-definitions from the protected HigherResidues and HoldoutCover libraries.
+definitions from the protected HigherResidues and ResidueCalculus libraries.
 The construction below derives its complete pole-two defect; the defect
 identity is not an input. An application still has to prove existence of
 the residue primitive and regularity of its lifts along the hypersurface.
@@ -1035,7 +1035,7 @@ set_option linter.unusedSectionVars false
 
 namespace CycleQ2ResidueClosure
 
-open HoldoutConstruction SplitHigherResidue
+open ResidueCalculus SplitHigherResidue
 open scoped BigOperators
 
 variable {K : Type*} [Field K] [CharZero K]
@@ -1209,7 +1209,7 @@ noncomputable section
 namespace CycleQ2ActualResidueClosure
 
 open MvPolynomial HodgeComputer CycleQ2Bridge CycleQ2Regularity
-open HoldoutConstruction SplitHigherResidue CycleQ2ResidueClosure
+open ResidueCalculus SplitHigherResidue CycleQ2ResidueClosure
 open scoped BigOperators
 
 variable {n : ℕ}
@@ -1369,7 +1369,7 @@ theorem regular_actualResidueExpression (F A : AmbientPoly n)
     RegularAlong F (actualResidueExpression F A w) := by
   unfold actualResidueExpression
   apply (regular_actualNormalSource F A hg hlegal).add
-  unfold residueDivergence HoldoutConstruction.fieldDivergence
+  unfold residueDivergence ResidueCalculus.fieldDivergence
   exact (RegularAlong.sum Finset.univ _ (fun i _ =>
     regular_actualTangent (hw i) hg hlegal i)).sub
     (regular_div_normal (RegularAlong.sum Finset.univ _ (fun i _ =>
@@ -1510,7 +1510,7 @@ theorem polynomialPartials_commute (i j : Fin 6) (P : AmbientPoly 5) :
 /-- The five actual tangent derivations, obtained by descent through (F)
 followed by fraction-field extension. Coordinate zero is the eliminated normal. -/
 def coneTangent (j : Fin 5) : Derivation ℤ ConeFunctionField ConeFunctionField :=
-  HoldoutConstruction.residueTangent (K := ConeFunctionField)
+  ResidueCalculus.residueTangent (K := ConeFunctionField)
     coneProjection coneProjection_surjective (polynomialPartial 0)
     (polynomialPartial j.succ) HodgeSubmission.F coneProjection_kernel normal_ne_zero
 
@@ -1520,7 +1520,7 @@ theorem coneTangent_apply (j : Fin 5) (P : AmbientPoly 5) :
     coneTangent j (coneMap P) = coneMap (pderiv j.succ P) -
       coneMap (pderiv j.succ HodgeSubmission.F) /
         coneMap (pderiv 0 HodgeSubmission.F) * coneMap (pderiv 0 P) :=
-  HoldoutConstruction.residueTangent_apply (K := ConeFunctionField)
+  ResidueCalculus.residueTangent_apply (K := ConeFunctionField)
     coneProjection coneProjection_surjective (polynomialPartial 0)
     (polynomialPartial j.succ) HodgeSubmission.F coneProjection_kernel normal_ne_zero P
 
@@ -1532,7 +1532,7 @@ theorem coneTangent_apply (j : Fin 5) (P : AmbientPoly 5) :
 cone function field; no derivative-compatibility assumption remains. -/
 theorem coneTangents_commute (i j : Fin 5) :
     Function.Commute (coneTangent i) (coneTangent j) :=
-  HoldoutConstruction.residueTangent_commute (K := ConeFunctionField)
+  ResidueCalculus.residueTangent_commute (K := ConeFunctionField)
     coneProjection coneProjection_surjective (polynomialPartial 0)
     (polynomialPartial i.succ) (polynomialPartial j.succ) HodgeSubmission.F
     coneProjection_kernel normal_ne_zero (polynomialPartials_commute i.succ 0)
@@ -1884,7 +1884,7 @@ namespace CycleQ2ProtectedResidueClosure
 
 open MvPolynomial HodgeComputer CycleQ2Bridge CycleQ2Regularity
 open CycleQ2Hypersurface CycleQ2Residue CycleQ2ActualResidueClosure
-open HoldoutConstruction SplitHigherResidue
+open ResidueCalculus SplitHigherResidue
 open scoped BigOperators
 
 local instance rationalFunctionIntAlgebra : Algebra ℤ RatFun := Ring.toIntAlgebra _
@@ -1976,7 +1976,7 @@ theorem residueExpressionRegular_val (A : Poly) (w : Fin 5 → RegularAtF) :
   simp only [residueExpressionRegular, map_add, map_sub, map_mul,
     map_sum, Subring.subtype_apply, regularTangent_apply, normalSourceRegular_val, normalInverse_val,
     polynomialRegular, actualResidueExpression, residueDivergence,
-    HoldoutConstruction.fieldDivergence, div_eq_mul_inv]
+    ResidueCalculus.fieldDivergence, div_eq_mul_inv]
   ring
 
 /-- The ambient source and tangent divergence transport to the actual quotient
@@ -1987,7 +1987,7 @@ theorem residue_residueExpressionRegular (A : Poly) (w : Fin 5 → RegularAtF) :
   simp only [residueExpressionRegular, map_add, map_sub, map_mul, map_sum,
     residue_normalSourceRegular, residue_regularTangent, residue_polynomial,
     residue_normalInverse, coneResidueExpression, residueDivergence,
-    HoldoutConstruction.fieldDivergence, div_eq_mul_inv]
+    ResidueCalculus.fieldDivergence, div_eq_mul_inv]
   ring
 
 /-- A solved cone residue equation for actual regular lifts gives an actual

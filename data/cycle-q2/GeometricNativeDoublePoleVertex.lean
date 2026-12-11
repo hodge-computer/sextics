@@ -77,7 +77,7 @@ theorem vertex_eq_frame (p : poly) :
   simp only [commute, native_eval, chartDiff]
   change _ = patchPolynomial g (normalNumerator 1 (chart p)) * (inverseNormal g)^3
   rw [normalNumerator_succ 0, normalNumerator_zero]
-  simp only [HoldoutConstruction.integerPartial_apply, Nat.mul_zero, Nat.zero_add, Nat.cast_one,
+  simp only [ResidueCalculus.integerPartial_apply, Nat.mul_zero, Nat.zero_add, Nat.cast_one,
     one_mul, map_sub, map_mul]
   rfl
 

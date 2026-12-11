@@ -63,7 +63,7 @@ end CycleQ2EtaleDerivation
 
 namespace CycleQ2IncidenceEtaleParameter
 
-open MvPolynomial Matrix HoldoutConstruction
+open MvPolynomial Matrix ResidueCalculus
   CycleQ2IncidenceNormalForm CycleQ2IncidenceMonomials
   CycleQ2IncidenceUniversalChart CycleQ2IncidenceCoefficientRelations
   CycleQ2IncidencePolynomialRelations CycleQ2IncidencePolynomialJacobianBinding

@@ -1,6 +1,6 @@
 import Proposal.Workspace
 import HodgeComputer.CertificateOperations
-import HodgeComputer.Constructions.HoldoutCover.HypersurfaceDomain
+import HodgeComputer.Constructions.ResidueCalculus.HypersurfaceDomain
 import HodgeComputer.Constructions.RationalFields.Calculus
 import HodgeComputer.Constructions.FiniteAlgebra.FractionDerivation
 import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Topology
@@ -161,7 +161,7 @@ monic in X0, then specialize the other variables by
 `(X1,X2,Y0,Y1,Y2) = (0,0,t+1,0,I)`. The image is
 `X0^6 + (t+1)^6 - 1`, Eisenstein at `t`. Monic specialization reflects
 irreducibility. The Eisenstein helper is the existing proved project theorem
-`HoldoutConstruction.irreducible_power_add_constant`.
+`ResidueCalculus.irreducible_power_add_constant`.
 
 This supplies a genuine premise for coprimality and polynomial divisibility in
 the certificate bridge. It does not assert certificate existence.
@@ -221,7 +221,7 @@ theorem univariateF_specialization :
 theorem univariateF_irreducible : Irreducible univariateF := by
   apply univariateF_monic.irreducible_of_irreducible_map coefficientSpecialization
   rw [univariateF_specialization]
-  exact HoldoutConstruction.irreducible_power_add_constant ((X + 1) ^ 6 - 1 : ℂ[X])
+  exact ResidueCalculus.irreducible_power_add_constant ((X + 1) ^ 6 - 1 : ℂ[X])
     (by simp [coeff_X_add_one_pow])
     (by norm_num [coeff_X_add_one_pow, coeff_one]) 6 (by decide)
 

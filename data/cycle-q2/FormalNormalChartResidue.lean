@@ -444,7 +444,7 @@ noncomputable section
 namespace CycleQ2FormalResidue
 
 open MvPolynomial HodgeComputer CycleQ2AffineClearing CycleQ2AffineHypersurface
-  CycleQ2AffineResidueClosure CycleQ2NormalExpansion HoldoutConstruction
+  CycleQ2AffineResidueClosure CycleQ2NormalExpansion ResidueCalculus
 open SplitHigherResidue
 
 abbrev K := AffineFunctionField

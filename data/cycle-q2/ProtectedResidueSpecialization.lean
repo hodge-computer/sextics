@@ -1,5 +1,5 @@
 import Mathlib.Data.Finsupp.Encodable
-import HodgeComputer.Constructions.HoldoutCover.FiniteTrace
+import HodgeComputer.Constructions.ResidueCalculus.FiniteTrace
 import Proposal.FormalNormalChartResidue
 import Proposal.SegreGenericLifting
 
@@ -242,20 +242,20 @@ theorem extend_commute (D E : Derivation ℤ K K)
 operators, rather than assumed extensions of the base derivations. -/
 theorem residue_solution_descends {ι : Type*} [Fintype ι]
     (D : ι → Derivation ℤ K K) (g r : K) (w : ι → L)
-    (hw : HoldoutConstruction.residueDivergence (fun i => extend (D i))
+    (hw : ResidueCalculus.residueDivergence (fun i => extend (D i))
       (algebraMap K L g) w = algebraMap K L r) :
-    HoldoutConstruction.residueDivergence D g
+    ResidueCalculus.residueDivergence D g
       (fun i => Algebra.normalizedTrace K L (w i)) = r := by
-  exact HoldoutConstruction.finiteNormalizedTrace_residue_solution D
+  exact ResidueCalculus.finiteNormalizedTrace_residue_solution D
     (fun i => extend (D i)) (fun i x => extend_algebraMap (D i) x) g r w hw
 
 theorem residue_solution_ascends {ι : Type*} [Fintype ι]
     (D : ι → Derivation ℤ K K) (g : K) (w : ι → K) :
-    HoldoutConstruction.residueDivergence (fun i => extend (L := L) (D i))
+    ResidueCalculus.residueDivergence (fun i => extend (L := L) (D i))
       (algebraMap K L g) (fun i => algebraMap K L (w i)) =
-      algebraMap K L (HoldoutConstruction.residueDivergence D g w) := by
-  simp only [HoldoutConstruction.residueDivergence,
-    HoldoutConstruction.fieldDivergence, extend_algebraMap,
+      algebraMap K L (ResidueCalculus.residueDivergence D g w) := by
+  simp only [ResidueCalculus.residueDivergence,
+    ResidueCalculus.fieldDivergence, extend_algebraMap,
     map_sub, map_sum, map_div₀, map_mul]
 
 end General
@@ -299,14 +299,14 @@ theorem tangents_commute (i j : Fin 4) :
 protected data, transported through the field's algebra map. -/
 def residueExpression (A : AmbientPoly 4) (w : Fin 4 → L) : L :=
   algebraMap K L (affineNormalSource A) +
-    HoldoutConstruction.residueDivergence (tangent L)
+    ResidueCalculus.residueDivergence (tangent L)
       (algebraMap K L (affineMap (pderiv 0 affineF))) w
 
 theorem primitive_descends (A : AmbientPoly 4) (w : Fin 4 → L)
     (hw : residueExpression L A w = 0) :
     affineResidueExpression A
       (fun i => Algebra.normalizedTrace K L (w i)) = 0 := by
-  have he : HoldoutConstruction.residueDivergence (tangent L)
+  have he : ResidueCalculus.residueDivergence (tangent L)
       (algebraMap K L (affineMap (pderiv 0 affineF))) w =
       algebraMap K L (-affineNormalSource A) := by
     rw [map_neg]
@@ -374,7 +374,7 @@ namespace CycleQ2GenericSpecialization
 
 open MvPolynomial HodgeComputer HodgeTestbed.Conic CycleQ2Bridge CycleQ2AffineClearing
   CycleQ2AffineGeometry CycleQ2AffineHypersurface CycleQ2AffineDifferentials
-  CycleQ2AffineResidueClosure CycleQ2FormalSpecialization HoldoutConstruction
+  CycleQ2AffineResidueClosure CycleQ2FormalSpecialization ResidueCalculus
 open scoped BigOperators
 
 abbrev Poly := AmbientPoly 4
@@ -1196,7 +1196,7 @@ theorem affine_primitive_of_generic_primitive (direction : Direction) (A : Poly)
   let v : Fin 4 → K := fun j => ((specialize direction) (u j)).coeff 0
   refine ⟨fun j => affineMap (pderiv 0 affineF) * (-v j), ?_⟩
   rw [affineResidueExpression, residueDivergence_cancel_density _ _ normal_ne_zero]
-  simp only [HoldoutConstruction.fieldDivergence, map_neg, Finset.sum_neg_distrib, mul_neg, ← sub_eq_add_neg]
+  simp only [ResidueCalculus.fieldDivergence, map_neg, Finset.sum_neg_distrib, mul_neg, ← sub_eq_add_neg]
   change affineNormalSource A -
     affineMap (pderiv 0 affineF) * (∑ j, complexTangent j (v j)) = 0
   rw [hc]
@@ -1398,7 +1398,7 @@ theorem primitive_descends (direction : Direction) (A : Poly) (u : Fin 4 → L)
     (hu : ∑ j, tangent L direction j (u j) = algebraMap RF L (genericDensity direction A)) :
     ∑ j, CycleQ2GenericSpecialization.tangent direction j
       (Algebra.normalizedTrace RF L (u j)) = genericDensity direction A := by
-  have ht := HoldoutConstruction.finiteNormalizedTrace_firstOrder
+  have ht := ResidueCalculus.finiteNormalizedTrace_firstOrder
     (fun j => (CycleQ2GenericSpecialization.tangent direction j).restrictScalars ℤ)
     (tangent L direction)
     (fun j z => tangent_algebraMap L direction j z)

@@ -1,6 +1,6 @@
 import Proposal.FermatJacobianHiggsForms
 import Mathlib.RingTheory.MvPolynomial.WeightedHomogeneous
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
 
 /-! # The double-pole residue of the first upper monomial -/
 

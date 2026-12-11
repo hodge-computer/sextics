@@ -1,4 +1,4 @@
-import HodgeComputer.Constructions.HoldoutCover.FiniteTrace
+import HodgeComputer.Constructions.ResidueCalculus.FiniteTrace
 import Mathlib.RingTheory.Etale.Field
 import Mathlib.RingTheory.Etale.Kaehler
 import Mathlib.LinearAlgebra.TensorProduct.Basis
@@ -37,7 +37,7 @@ theorem derivation (D : Derivation ℤ K K) (E : Derivation ℤ L L)
   rw [hx, Algebra.normalizedTrace_map]
   change _ = D (Algebra.normalizedTrace K L (M.val z))
   rw [Algebra.normalizedTrace_map]
-  exact HoldoutConstruction.finiteNormalizedTrace_derivation D Differential.deriv
+  exact ResidueCalculus.finiteNormalizedTrace_derivation D Differential.deriv
     (fun a => deriv_algebraMap a) z
 
 /-- Existence of a divergence primitive after an algebraic extension is equivalent to

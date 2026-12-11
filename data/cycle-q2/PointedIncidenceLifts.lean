@@ -133,7 +133,7 @@ noncomputable section
 
 namespace CycleQ2SegreGenericLifting
 
-open MvPolynomial Matrix HoldoutConstruction
+open MvPolynomial Matrix ResidueCalculus
 
 variable {R T K ι κ : Type*} [CommRing R] [CommRing T] [Nontrivial T]
   [Algebra R T] [Field K] [Algebra R K]
@@ -309,7 +309,7 @@ noncomputable section
 
 namespace CycleQ2PointedSquareGeneric
 
-open MvPolynomial HoldoutConstruction CycleQ2PointedEtaleGeneric
+open MvPolynomial ResidueCalculus CycleQ2PointedEtaleGeneric
 open scoped TensorProduct
 
 variable {R K T ι : Type*} [CommRing R] [IsDomain R]
@@ -388,7 +388,7 @@ noncomputable section
 
 namespace CycleQ2PointedOpenLifting
 
-open MvPolynomial HoldoutConstruction CycleQ2OpenSquareLifting
+open MvPolynomial ResidueCalculus CycleQ2OpenSquareLifting
   CycleQ2PointedSquareGeneric
 
 variable {R K T ι : Type*} [CommRing R] [IsDomain R]
@@ -564,7 +564,7 @@ identity, rather than supplied as additional minor hypotheses. -/
 noncomputable section
 
 namespace CycleQ2CompatibleAffineGenericLifting
-open MvPolynomial Matrix HoldoutConstruction
+open MvPolynomial Matrix ResidueCalculus
 open CycleQ2PolynomialAffineSlice CycleQ2CompatibleEquationCoordinates
 open CycleQ2SlicedCompatibleSystem
 
@@ -651,7 +651,7 @@ proved containment of prime ideals in the Jacobian-localized algebra. -/
 noncomputable section
 
 namespace CycleQ2PointedCompatibleAffineLifting
-open MvPolynomial Matrix HoldoutConstruction
+open MvPolynomial Matrix ResidueCalculus
   CycleQ2PolynomialAffineSlice CycleQ2CompatibleEquationCoordinates
   CycleQ2SlicedCompatibleSystem CycleQ2CompatibleAffineGenericLifting
 

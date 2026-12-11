@@ -37,7 +37,7 @@ theorem regular_vertex (g : A) :
   rw [chart_numerator]
   change (patchPolynomial g (normalNumerator 1 chartTest) * (inverseNormal g)^3) • _ = _
   rw [normalNumerator_succ 0, normalNumerator_zero]
-  simp only [HoldoutConstruction.integerPartial_apply, normal_chartTest, mul_zero,
+  simp only [ResidueCalculus.integerPartial_apply, normal_chartTest, mul_zero,
     Nat.zero_add, Nat.cast_one, one_mul, zero_sub, map_neg, map_mul, regularForm]
   rfl
 

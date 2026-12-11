@@ -20,7 +20,7 @@ import Mathlib.RingTheory.Trace.Basic
 import Mathlib.Algebra.Polynomial.Div
 import Mathlib.RingTheory.PowerBasis
 import Mathlib.FieldTheory.Differential.Basic
-import HodgeComputer.Constructions.HoldoutCover.FiniteTrace
+import HodgeComputer.Constructions.ResidueCalculus.FiniteTrace
 import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.RingTheory.Kaehler.Basic
 import Mathlib.Algebra.Polynomial.Laurent
@@ -507,7 +507,7 @@ theorem primitive_of_finite_extension (u : Fin 3 → L)
     (hu : ∑ j, liftedDirection L j (u j) = algebraMap W L (density v F)) :
     UniversalWeightedPrimitiveExists := by
   refine ⟨fun j => Algebra.normalizedTrace W L (u j), ?_⟩
-  have ht := HoldoutConstruction.finiteNormalizedTrace_firstOrder d (liftedDirection L)
+  have ht := ResidueCalculus.finiteNormalizedTrace_firstOrder d (liftedDirection L)
     (liftedDirection_algebraMap L) (fun _ => (0 : W)) (density v F) u
     (by simpa only [map_zero, mul_zero, add_zero] using hu)
   simpa only [mul_zero, add_zero] using ht
@@ -3808,7 +3808,7 @@ private theorem trace_derivation_finite {F M : Type*} [Field F] [Field M] [CharZ
     Algebra.trace F M (E x) = D (Algebra.trace F M x) := by
   have hn : (Module.finrank F M : F) ≠ 0 :=
     Nat.cast_ne_zero.mpr (ne_of_gt (Module.finrank_pos (R := F) (M := M)))
-  have ht := HoldoutConstruction.finiteNormalizedTrace_derivation D E h x
+  have ht := ResidueCalculus.finiteNormalizedTrace_derivation D E h x
   simp only [Algebra.normalizedTrace_eq_of_finiteDimensional_apply, smul_eq_mul] at ht
   rw [D.leibniz, D.leibniz_inv, D.map_natCast, smul_zero] at ht
   simp only [smul_eq_mul, mul_zero, add_zero] at ht

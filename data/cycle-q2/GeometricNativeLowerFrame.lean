@@ -35,7 +35,7 @@ theorem normalNumerator_two (p : PolynomialRing) :
       3 * F₁ * pderiv 0 p * F₂ + 3 * p * F₂ ^ 2 := by
   intro F₁ F₂
   rw [normalNumerator_succ 1,normalNumerator_succ 0,normalNumerator_zero]
-  simp only [HoldoutConstruction.integerPartial_apply, Nat.mul_zero, Nat.zero_add, Nat.cast_one,
+  simp only [ResidueCalculus.integerPartial_apply, Nat.mul_zero, Nat.zero_add, Nat.cast_one,
     Nat.reduceMul, Nat.reduceAdd, Nat.cast_ofNat, one_mul]
   show F₁ * pderiv 0 (F₁ * pderiv 0 p - p * F₂) - 3 * (F₁ * pderiv 0 p - p * F₂) * F₂ = _
   simp only [map_sub, Derivation.leibniz, smul_eq_mul]

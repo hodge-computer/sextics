@@ -754,7 +754,7 @@ theorem polynomialPartials_commute (i j : Fin 5) (P : AmbientPoly 4) :
 /-- The four actual tangent derivations, obtained by descent through (F)
 followed by fraction-field extension. Coordinate zero is the eliminated normal. -/
 def affineTangent (j : Fin 4) : Derivation ℤ AffineFunctionField AffineFunctionField :=
-  HoldoutConstruction.residueTangent (K := AffineFunctionField)
+  ResidueCalculus.residueTangent (K := AffineFunctionField)
     affineProjection affineProjection_surjective (polynomialPartial 0)
     (polynomialPartial j.succ) affineF affineProjection_kernel normal_ne_zero
 
@@ -764,7 +764,7 @@ theorem affineTangent_apply (j : Fin 4) (P : AmbientPoly 4) :
     affineTangent j (affineMap P) = affineMap (pderiv j.succ P) -
       affineMap (pderiv j.succ affineF) /
         affineMap (pderiv 0 affineF) * affineMap (pderiv 0 P) :=
-  HoldoutConstruction.residueTangent_apply (K := AffineFunctionField)
+  ResidueCalculus.residueTangent_apply (K := AffineFunctionField)
     affineProjection affineProjection_surjective (polynomialPartial 0)
     (polynomialPartial j.succ) affineF affineProjection_kernel normal_ne_zero P
 
@@ -776,7 +776,7 @@ theorem affineTangent_apply (j : Fin 4) (P : AmbientPoly 4) :
 affine chart function field; no derivative-compatibility assumption remains. -/
 theorem affineTangents_commute (i j : Fin 4) :
     Function.Commute (affineTangent i) (affineTangent j) :=
-  HoldoutConstruction.residueTangent_commute (K := AffineFunctionField)
+  ResidueCalculus.residueTangent_commute (K := AffineFunctionField)
     affineProjection affineProjection_surjective (polynomialPartial 0)
     (polynomialPartial i.succ) (polynomialPartial j.succ) affineF
     affineProjection_kernel normal_ne_zero (polynomialPartials_commute i.succ 0)
@@ -1130,7 +1130,7 @@ namespace CycleQ2AffineResidueClosure
 open MvPolynomial HodgeComputer CycleQ2Bridge CycleQ2Regularity
 open CycleQ2AffineHypersurface CycleQ2AffineResidue CycleQ2ActualResidueClosure
 open CycleQ2AffineClearing CycleQ2AffineCertificate
-open HoldoutConstruction SplitHigherResidue
+open ResidueCalculus SplitHigherResidue
 open scoped BigOperators
 
 local instance rationalFunctionIntAlgebra : Algebra ℤ RatFun := Ring.toIntAlgebra _
@@ -1222,7 +1222,7 @@ theorem residueExpressionRegular_val (A : Poly) (w : Fin 4 → RegularAtF) :
   simp only [residueExpressionRegular, map_add, map_sub, map_mul,
     map_sum, Subring.subtype_apply, regularTangent_apply, normalSourceRegular_val, normalInverse_val,
     polynomialRegular, actualResidueExpression, residueDivergence,
-    HoldoutConstruction.fieldDivergence, div_eq_mul_inv]
+    ResidueCalculus.fieldDivergence, div_eq_mul_inv]
   ring
 
 /-- The ambient source and tangent divergence transport to the actual quotient
@@ -1233,7 +1233,7 @@ theorem residue_residueExpressionRegular (A : Poly) (w : Fin 4 → RegularAtF) :
   simp only [residueExpressionRegular, map_add, map_sub, map_mul, map_sum,
     residue_normalSourceRegular, residue_regularTangent, residue_polynomial,
     residue_normalInverse, affineResidueExpression, residueDivergence,
-    HoldoutConstruction.fieldDivergence, div_eq_mul_inv]
+    ResidueCalculus.fieldDivergence, div_eq_mul_inv]
   ring
 
 /-- A solved affine residue equation for actual regular lifts gives an actual
@@ -1776,7 +1776,7 @@ namespace CycleQ2AffineExactness
 
 open MvPolynomial HodgeComputer CycleQ2AffineDifferentials CycleQ2AffineExterior
 open CycleQ2AffineHypersurface CycleQ2AffineClearing CycleQ2AffineResidueClosure
-open HoldoutConstruction
+open ResidueCalculus
 open scoped BigOperators
 
 local instance intAlgebra : Algebra ℤ K := Ring.toIntAlgebra _

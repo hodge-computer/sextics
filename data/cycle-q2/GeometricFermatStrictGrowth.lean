@@ -9,7 +9,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.RingTheory.Valuation.ValuationSubring
 import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 import Mathlib.RingTheory.Noetherian.Basic
-import HodgeComputer.Constructions.HoldoutCover.Piola
+import HodgeComputer.Constructions.ResidueCalculus.Piola
 
 /-!
 # The Fermat Higgs maps grow strictly
@@ -656,7 +656,7 @@ private theorem derivation_det_variation (D : Derivation ℤ R R)
     (A : Matrix (Fin r) (Fin r) R) :
     D A.det = variation A (A.map D) := by
   simpa only [variation, cramer_apply, map_apply] using
-    HoldoutConstruction.derivation_det_columns D A
+    ResidueCalculus.derivation_det_columns D A
 
 end Square
 
