@@ -5,7 +5,7 @@ Adapted from the accepted tangent construction of hodgepodgeconjecture and
 fqlx. Its finite extension fixes the actual algebraic shear coefficient. -/
 noncomputable section
 namespace MixedPolarPhysicalTangent
-open HoldoutConstruction MixedPolarPhysical MixedPolarPhysicalCoordinates
+open ResidueCalculus MixedPolarPhysical MixedPolarPhysicalCoordinates
 open scoped BigOperators
 local notation "p" => coordinate
 local instance : Algebra ℤ FunctionField := Ring.toIntAlgebra _

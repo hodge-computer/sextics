@@ -2,7 +2,7 @@
 
 These tools come from `HeadOfNaps`’s accepted [quadric-contact-broken](../../../../../data/quadric-contact-broken/solution.md) and [holdout-q2](../../../../../data/holdout-q2/solution.md) constructions. Both applications now import one implementation. Their explanations retain the original mathematical credit and disclosed AI assistance; this extraction was prepared for `benediamond` with Codex assistance.
 
-Import individual modules, or `HodgeComputer.Constructions.FiniteAlgebra` for the whole package. The original declaration namespaces (`QuadricContact`, `QuadricContactMatrixBezout`, `FiniteAlgebraInverse`, and `CheckedPolynomialLists`) are retained.
+Import the individual modules below as needed. The original declaration namespaces (`QuadricContact`, `QuadricContactMatrixBezout`, `FiniteAlgebraInverse`, and `CheckedPolynomialLists`) are retained.
 
 | Module | Reusable result | What the application supplies |
 | --- | --- | --- |

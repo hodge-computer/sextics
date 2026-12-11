@@ -176,4 +176,3 @@ theorem gradientCoefficients_map {S : Type*} [CommRing S] (φ : R →+* S)
   fin_cases i <;> fin_cases j <;> simp [gradientCoefficients, map_ofNat]
 
 end HodgeComputer.CubicSurfaces.LineContact
-#print axioms HodgeComputer.CubicSurfaces.LineContact.certificate_equations

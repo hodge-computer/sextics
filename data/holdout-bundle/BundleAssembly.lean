@@ -1,13 +1,13 @@
 import HodgeComputer.Sextic
 import HodgeComputer.CertificateOperations
-import HodgeComputer.Constructions.HoldoutCover.ConicResidue
-import HodgeComputer.Constructions.HoldoutCover.CoverCertificate
+import HodgeComputer.Constructions.FermatCover.GeneralizedCover
+import HodgeComputer.Constructions.FermatCover.SplitSeed
 
 /-!
-The unchanged holdout-bundle target and certificate addition.  The first
-summand is supplied by fqlx's accepted Fermat-cover construction.
-The short addition lemmas follow the exact non-strict construction in the
-accepted one-reflection proof; both quotient remainders are retained.
+The unchanged holdout-bundle target and certificate addition. The first
+summand is supplied by `fqlx`'s accepted Fermat-cover construction (via
+`FermatCover.certificate_of_source_pair`). Addition uses the shared
+`HodgeComputer.HasCertificate.add` operation.
 
 Prepared with OpenAI ChatGPT collaborating-agent assistance.
 -/
@@ -17,77 +17,91 @@ open HodgeComputer.Sextic
 
 namespace HoldoutBundle
 
-open HodgeComputer HodgeTestbed HoldoutConstruction HoldoutConicIncidence MvPolynomial
+open HodgeComputer HodgeTestbed ResidueCalculus FermatCover FermatCover.Seed MvPolynomial
 open scoped BigOperators
 
-def Astar : HodgeComputer.Sextic.Poly := X 0^3 * X 3 * X 4^2
+attribute [local instance] fermatCurve_adjoinRoot_isDomain fermat_base_charZero
+attribute [local instance] physicalCoordinateRing_isDomain genericCommonCoverRing_isDomain
+attribute [local instance] quotient_adjoinRoot_isDomain quotient_charZero
+attribute [local instance] commonCoverFunctionField_finite
+
+local instance : CharZero (CommonCoverFunctionField .split) :=
+  charZero_of_injective_ringHom (f := algebraMap ℂ (CommonCoverFunctionField .split))
+    (algebraMap ℂ (CommonCoverFunctionField .split)).injective
+
+def holdoutSource : HodgeComputer.Sextic.Poly := X 0 ^ 3 * X 3 ^ 3
+
+theorem holdoutSource_isHomogeneous : holdoutSource.IsHomogeneous 6 :=
+  (isHomogeneous_X_pow (R := ℂ) (0 : Fin 6) 3).mul (isHomogeneous_X_pow (R := ℂ) (3 : Fin 6) 3)
+
+def Astar : HodgeComputer.Sextic.Poly := X 0 ^ 3 * X 3 * X 4 ^ 2
 
 def Abundle : HodgeComputer.Sextic.Poly := holdoutSource + Astar
 
-theorem Astar_isHomogeneous : Astar.IsHomogeneous 6 := by
-  exact ((isHomogeneous_X_pow (R := ℂ) (0 : Fin 6) 3).mul
+theorem Astar_isHomogeneous : Astar.IsHomogeneous 6 :=
+  ((isHomogeneous_X_pow (R := ℂ) (0 : Fin 6) 3).mul
     (isHomogeneous_X ℂ (3 : Fin 6))).mul
       (isHomogeneous_X_pow (R := ℂ) (4 : Fin 6) 2)
 
 theorem Abundle_isHomogeneous : Abundle.IsHomogeneous 6 :=
   holdoutSource_isHomogeneous.add Astar_isHomogeneous
 
-theorem directional_add (P : Poly) (N M : Fin 6 → Poly) :
-    directional P (fun i => N i + M i) = directional P N + directional P M := by
-  simp [directional, mul_add, Finset.sum_add_distrib]
+private def firstReflected : HodgeComputer.Sextic.Poly := X 0 ^ 3 * X 3 ^ 3 * X 4 ^ 4
+private def firstQuotientSource : MvPolynomial (Fin 5) (FermatCoefficientField ℂ) :=
+  C (1 / (2 * (genericBaseAlpha ℂ) ^ 2)) * X 0 ^ 3 * X 3
 
-theorem divergence_add (N M : Fin 6 → Poly) :
-    divergence (fun i => N i + M i) = divergence N + divergence M := by
-  simp [divergence, map_add, Finset.sum_add_distrib]
-
-theorem divergenceNumerator_add (D : Poly) (N M : Fin 6 → Poly) :
-    divergenceNumerator D (fun i => N i + M i) =
-      divergenceNumerator D N + divergenceNumerator D M := by
-  simp only [divergenceNumerator, divergence_add, directional_add]
+private theorem firstTarget_partial : integerPartial 0 holdoutSource = 3 * X 0 ^ 2 * X 3 ^ 3 := by
+  norm_num [integerPartial_apply, holdoutSource, MvPolynomial.pderiv_pow,
+    MvPolynomial.pderiv_mul, Pi.single_apply, Fin.ext_iff]
   ring
 
-theorem defect_add_same_denominator (F A B D : Poly) (q : ℕ)
-    (N M : Fin 6 → Poly) :
-    defect F (A+B) D q (fun i => N i + M i) =
-      defect F A D q N + defect F B D q M := by
-  exact HodgeComputer.defect_add_same_denominator F A B D q N M
-
-theorem defect_scale_denominator (F A D H : Poly) (q : ℕ)
-    (N : Fin 6 → Poly) :
-    defect F A (H*D) q (fun i => H*N i) = H^2 * defect F A D q N := by
-  simp only [defect, HodgeTestbed.directional_mul,
-    HodgeTestbed.divergenceNumerator_mul]
+private theorem firstReflected_partial :
+    integerPartial 0 firstReflected = 3 * X 0 ^ 2 * X 3 ^ 3 * X 4 ^ 4 := by
+  norm_num [integerPartial_apply, firstReflected, MvPolynomial.pderiv_pow,
+    MvPolynomial.pderiv_mul, Pi.single_apply, Fin.ext_iff]
   ring
 
-theorem defect_add (F A B D E : Poly) (q : ℕ) (N M : Fin 6 → Poly) :
-    defect F (A+B) (D*E) q (fun i => E*N i + D*M i) =
-      E^2 * defect F A D q N + D^2 * defect F B E q M := by
-  rw [defect_add_same_denominator]
-  conv_lhs => lhs; rw [mul_comm D E]
-  rw [defect_scale_denominator, defect_scale_denominator]
-
-theorem verify_add_q1 {F A B D E Q R : Poly}
-    {N M : Fin 6 → Poly}
-    (h : Verify F A 6 1 D N Q) (k : Verify F B 6 1 E M R) :
-    Verify F (A+B) 6 1 (D*E) (fun i => E*N i + D*M i)
-      (E^2*Q+D^2*R) := HodgeComputer.Verify.add h k
-
-theorem certificate_add_q1 {F A B : Poly}
-    (h : HasCertificate F 1 A) (k : HasCertificate F 1 B) :
-    HasCertificate F 1 (A+B) := HodgeComputer.HasCertificate.add h k
+private theorem firstQuotient_partial :
+    integerPartial 0 firstQuotientSource =
+      3 * C (1 / (2 * (genericBaseAlpha ℂ) ^ 2)) * X 0 ^ 2 * X 3 := by
+  norm_num [integerPartial_apply, firstQuotientSource, MvPolynomial.pderiv_pow,
+    MvPolynomial.pderiv_mul, Pi.single_apply, Fin.ext_iff]
+  ring
 
 theorem first_summand_certificate :
-    HasCertificate holdoutSextic 1 holdoutSource := by
-  obtain ⟨p⟩ := HoldoutConic.exists_seed
-  obtain ⟨w, hw⟩ := conic_target_residue_solution p coverQuotientSource
-  exact holdout_hasCertificate_of_quotient_divergence w hw
+    HasCertificate (physicalSextic .split) 1 holdoutSource := by
+  obtain ⟨p⟩ := exists_split_seed
+  apply certificate_of_source_pair p holdoutSource firstReflected firstQuotientSource
+    ((coverT .split ^ 4)⁻¹)
+  · exact holdoutSource_isHomogeneous
+  · exact commonCover_trace_inverse_fourth .split
+  · rw [actualCoverJacobian_det]
+    simp only [holdoutSource, firstReflected, firstQuotientSource, map_mul, map_pow, map_one,
+      map_ofNat, quotientCoverFieldMap_residue_X, quotientCoverFieldMap_residue_C,
+      physicalCoverFieldMap_residue_X, map_div₀]
+    change (2 * coverAlpha .split ^ 5 * (coverT .split ^ 2 - coverY .split ^ 2) / coverT .split) *
+        ((1 / (2 * coverAlpha .split ^ 2)) * coverX0 .split ^ 3 *
+          (coverY .split ^ 2 + coverT .split ^ 2)) =
+      coverX0 .split ^ 3 * (coverAlpha .split * coverT .split) ^ 3 -
+        (coverX0 .split ^ 3 * (coverAlpha .split * coverT .split) ^ 3 * coverY .split ^ 4) *
+          ((coverT .split ^ 4)⁻¹)
+    field_simp [coverAlpha_ne_zero .split, coverT_ne_zero .split]
+    ring
+  · rw [actualCoverJacobian_det, firstQuotient_partial, firstTarget_partial, firstReflected_partial]
+    simp only [map_mul, map_pow, map_one, map_ofNat, quotientCoverFieldMap_residue_X,
+      quotientCoverFieldMap_residue_C, physicalCoverFieldMap_residue_X, map_div₀]
+    change (2 * coverAlpha .split ^ 5 * (coverT .split ^ 2 - coverY .split ^ 2) / coverT .split) *
+        (3 * (1 / (2 * coverAlpha .split ^ 2)) * coverX0 .split ^ 2 *
+          (coverY .split ^ 2 + coverT .split ^ 2)) =
+      3 * coverX0 .split ^ 2 * (coverAlpha .split * coverT .split) ^ 3 -
+        (3 * coverX0 .split ^ 2 * (coverAlpha .split * coverT .split) ^ 3 * coverY .split ^ 4) *
+          ((coverT .split ^ 4)⁻¹)
+    field_simp [coverAlpha_ne_zero .split, coverT_ne_zero .split]
+    ring
 
 theorem bundle_certificate_of_star
-    (hstar : HasCertificate holdoutSextic 1 Astar) :
-    HasCertificate holdoutSextic 1 Abundle :=
-  certificate_add_q1 first_summand_certificate hstar
+    (hstar : HasCertificate (physicalSextic .split) 1 Astar) :
+    HasCertificate (physicalSextic .split) 1 Abundle :=
+  HasCertificate.add first_summand_certificate hstar
 
 end HoldoutBundle
-
-#print axioms HoldoutBundle.first_summand_certificate
-#print axioms HoldoutBundle.bundle_certificate_of_star

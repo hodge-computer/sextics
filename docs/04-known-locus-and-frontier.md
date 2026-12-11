@@ -280,7 +280,7 @@ p_g(T)=q(T)=0.
 \]
 It has \(\chi(\mathcal O_T)=1\) and \(b_2(T)=10\), since the free cover has degree three, \(\chi(\mathcal O_S)=3\), and \(K_S^2=0\). The surface-fibration theorem of §3.2 supports all fourth cohomology on a smooth projective model of \(X/\Gamma\). Quotient transfer proves the claimed support on \(X\).
 
-Since \(S\to T\) is étale, \(K_S\) is the pullback of \(K_T\), and \(T\) has Kodaira dimension one. Its genus-one fibration has multiple fibers of order three over the images of \(b=0,\infty\). The support input is the algebraicity of \(H^2(T)\); this example shows why the surface-fibration theorem also applies beyond uniruled fibers. The quotient construction follows the [surface-quotient argument of `hodgepodgeconjecture`](https://github.com/hodge-computer/sextics/discussions/55#discussioncomment-19077807).
+Since \(S\to T\) is étale, \(K_S\) is the pullback of \(K_T\), and \(T\) has Kodaira dimension one. Its genus-one fibration has multiple fibers of order three over the images of \(b=0,\infty\). The support input is the algebraicity of \(H^2(T)\); this example shows why the surface-fibration theorem also applies beyond uniruled fibers.
 
 **Openness and dimensions.** At the Fermat member,
 \[

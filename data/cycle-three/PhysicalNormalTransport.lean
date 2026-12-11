@@ -1,5 +1,5 @@
 import Proposal.PhysicalChart
-import HodgeComputer.Constructions.HoldoutCover.ResiduePiolaPullback
+import HodgeComputer.Constructions.ResidueCalculus.ResiduePiolaPullback
 import HodgeComputer.Constructions.ResidueTransport.NormalChange
 
 /-! Exact correction from the physical X0-normal to the paired-sign normal.
@@ -9,7 +9,7 @@ interface is the shared construction credited to fqlx and collaborators.
 Prepared with OpenAI Codex assistance for hodgepodgeconjecture. -/
 noncomputable section
 namespace CyclePhysicalNormalTransport
-open HoldoutConstruction CyclePhysical CyclePhysicalCoordinates
+open ResidueCalculus CyclePhysical CyclePhysicalCoordinates
 open scoped BigOperators
 
 instance physical_charZero : CharZero FunctionField :=
@@ -81,7 +81,7 @@ lemma tangent_gradient (j : Fin 6) :
   tangent_apply 2 _
 lemma hessian_commute (i j : Fin 6) : hessian i j=hessian j i := by
   unfold hessian
-  rw [HoldoutConstruction.pderiv_commute]
+  rw [ResidueCalculus.pderiv_commute]
 
 lemma correction_divergence :
     residueDivergence tangent (gradient 0) correctionVector =

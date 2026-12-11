@@ -116,4 +116,3 @@ lemma ringEval_denote (ctx : Context R) (e : Expr) :
   induction e <;> simp only [ringEval,Expr.denote,Var.denote,denoteInt_eq, *]
 end Ring
 end PolynomialEncoding.SignedExpressions
-#print axioms PolynomialEncoding.SignedExpressions.splitEval_difference

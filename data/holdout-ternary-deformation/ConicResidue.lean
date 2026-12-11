@@ -1,5 +1,5 @@
 import Proposal.ConicTransport
-import HodgeComputer.Constructions.HoldoutCover.FiniteTrace
+import HodgeComputer.Constructions.ResidueCalculus.FiniteTrace
 
 /-!
 Polynomial integration on the replacement conic, followed by normalized
@@ -10,7 +10,7 @@ for hodgepodgeconjecture.
 -/
 noncomputable section
 namespace DeformedConic
-open HoldoutConstruction Polynomial
+open ResidueCalculus FermatCover Polynomial
 local instance conicResidue_local_1 : Algebra ℤ TargetField := Ring.toIntAlgebra _
 local instance conicResidue_local_2 : Algebra ℤ FunctionField := Ring.toIntAlgebra _
 

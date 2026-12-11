@@ -6,7 +6,7 @@ rational function, without expanding that function's covariants.
 Prepared with OpenAI Codex assistance. -/
 noncomputable section
 namespace CyclePhysicalCubicVolume
-open HoldoutConstruction CyclePhysical CyclePhysicalCoordinates
+open ResidueCalculus CyclePhysical CyclePhysicalCoordinates
 open CyclePhysicalNormalTransport CyclePhysicalCubicTangent
 open scoped BigOperators
 local instance : Algebra ℤ FunctionField := Ring.toIntAlgebra _

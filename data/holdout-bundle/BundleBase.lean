@@ -6,7 +6,7 @@ noncomputable section
 
 namespace HoldoutBundle
 
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 abbrev ParameterRing := Polynomial ℂ
 abbrev BaseRing := Localization.Away (Polynomial.X : ParameterRing)

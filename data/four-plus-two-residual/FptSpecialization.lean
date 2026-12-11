@@ -1,6 +1,6 @@
 import Proposal.FptSuspension
-import HodgeComputer.Constructions.HoldoutCover.FiniteDifferentials
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.FiniteDifferentials
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
 import Mathlib.Algebra.MvPolynomial.Funext
 import Mathlib.Algebra.Polynomial.Degree.TrailingDegree
 import Mathlib.Algebra.Polynomial.Div
@@ -31,7 +31,7 @@ noncomputable section
 
 namespace FptSpecialization
 
-open MvPolynomial HoldoutConstruction FptSuspension
+open MvPolynomial ResidueCalculus FptSuspension
 open scoped BigOperators
 
 abbrev CoreRat := FractionRing CorePoly

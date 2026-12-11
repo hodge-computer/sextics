@@ -7,7 +7,8 @@
       /[&<>"']/g,
       (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
     );
-  function create({ records, accountFor, avatar, loadProfiles, rememberAccounts, clearAccounts }) {
+  function create({ records, accountFor, avatar, math, loadProfiles, rememberAccounts, clearAccounts }) {
+    const renderQ = (qVal) => (typeof math === 'function' ? math(`q = ${qVal}`) : `q = ${escape(qVal)}`);
     function renderContributor(login, rows) {
       const row = rows.find((r) => r.githubLogin.toLowerCase() === login?.toLowerCase()),
         panel = $('contributorDetails');
@@ -19,8 +20,9 @@
       const account = accountFor(row.githubLogin);
       panel.innerHTML = `<header class="contributor-heading"><p class="dialog-eyebrow">THE CONTRIBUTIONS</p><div class="contributor-title-line"><h2>Constructions by ${escape(account.name)}</h2><a href="https://github.com/${encodeURIComponent(account.githubLogin)}" target="_blank" rel="noopener noreferrer">@${escape(account.githubLogin)} ↗</a></div></header><div class="contribution-list">${row.instanceIds
         .map((id) => {
-          const r = records().find((r) => r.id === id);
-          return `<div class="contribution-row"><a class="contribution-solution" href="#case/${encodeURIComponent(id)}/solution" aria-haspopup="dialog"><span class="contribution-check" aria-hidden="true">✓</span><span><strong>${escape(r.title)}</strong><small>Contributed construction · q = ${r.q}</small></span><span class="contribution-read">Read the construction ↗</span></a><a href="#case/${encodeURIComponent(id)}" aria-label="View instance: ${escape(r.title)}">Instance →</a></div>`;
+          const r = records().find((item) => item.id === id);
+          if (!r) return '';
+          return `<div class="contribution-row"><a class="contribution-solution" href="#case/${encodeURIComponent(id)}/solution" aria-haspopup="dialog"><span class="contribution-check" aria-hidden="true">✓</span><span><strong>${escape(r.title)}</strong><small>Contributed construction · ${renderQ(r.q)}</small></span><span class="contribution-read">Read the construction ↗</span></a></div>`;
         })
         .join('')}</div>`;
     }
@@ -38,7 +40,7 @@
       )
         .map((c) => {
           const record = records().find((r) => r.id === c.instanceId);
-          return `<article class="comment-contribution"><a href="#case/${encodeURIComponent(c.instanceId)}/discussion/${c.number}"><strong>${escape(record?.title || c.instanceId)}</strong><small>${escape(new Date(c.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }))} · ${c.isReply ? 'Reply' : 'Comment'} · Read comment →</small></a><div class="comment-preview discussion-markdown"></div></article>`;
+          return `<article class="comment-contribution"><a href="#case/${encodeURIComponent(c.instanceId)}/discussion/${encodeURIComponent(c.number)}"><strong>${escape(record?.title || c.instanceId)}</strong><small>${escape(new Date(c.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }))} · ${c.isReply ? 'Reply' : 'Comment'} · Read comment →</small></a><div class="comment-preview discussion-markdown"></div></article>`;
         })
         .join('')}</div>`;
       panel.querySelectorAll('.comment-preview').forEach((node, i) => {
@@ -56,17 +58,20 @@
       if (!scroll) return;
       row.focus({ preventScroll: true });
       const panel = $('contributorDetails');
-      if (!panel.hidden)
-        panel.scrollIntoView({
-          block: 'start',
-          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-        });
+      if (!panel.hidden) {
+        if (window.HodgeScroll) window.HodgeScroll.intoContainer(panel, { block: 'start' });
+        else
+          panel.scrollIntoView({
+            block: 'start',
+            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+          });
+      }
     }
     function paintRanking(rows, comments) {
       $('leaderboardRows').innerHTML = rows
         .map((row) => {
           const account = accountFor(row.githubLogin);
-          return `<tr id="contributor-${escape(row.githubLogin.toLowerCase())}" tabindex="-1"><td class="leaderboard-rank">${row.rank}</td><td><a class="github-account" href="${'#leaderboard/' + encodeURIComponent(row.githubLogin) + (comments ? '/comments' : '')}" aria-label="View ${comments ? 'comments by' : 'constructions by'} ${escape(account.name)}">${avatar(account)}<span><strong>${escape(account.name)}</strong><span class="account-handle">@${escape(account.githubLogin)}</span></span><span class="account-arrow" aria-hidden="true">↗</span></a></td><td class="leaderboard-score">${row.score}<span>${comments ? (row.score === 1 ? 'comment' : 'comments') : row.score === 1 ? 'solve' : 'solves'}</span></td></tr>`;
+          return `<tr id="contributor-${escape(row.githubLogin.toLowerCase())}" tabindex="-1"><td class="leaderboard-rank">${escape(row.rank)}</td><td><a class="github-account" href="${'#leaderboard/' + encodeURIComponent(row.githubLogin) + (comments ? '/comments' : '')}" aria-label="View ${comments ? 'comments by' : 'constructions by'} ${escape(account.name)}">${avatar(account)}<span><strong>${escape(account.name)}</strong><span class="account-handle">@${escape(account.githubLogin)}</span></span><span class="account-arrow" aria-hidden="true">↗</span></a></td><td class="leaderboard-score">${escape(row.score)}<span>${comments ? (row.score === 1 ? 'comment' : 'comments') : row.score === 1 ? 'solve' : 'solves'}</span></td></tr>`;
         })
         .join('');
     }
@@ -202,9 +207,10 @@
           message.setAttribute('role', 'status');
           message.textContent = 'Comments could not be refreshed. ';
           const retry = document.createElement('button');
+          retry.type = 'button';
           retry.className = 'discussion-button';
           retry.textContent = 'Try again';
-          retry.onclick = () => show(current, { refresh: true, quiet: true });
+          retry.onclick = () => current && show(current, { refresh: true, quiet: true });
           message.append(retry);
           panel.append(message);
         }
@@ -243,7 +249,12 @@
       $(id).addEventListener('click', () => {
         location.hash = HodgeRoutes.leaderboard(mode);
       });
-    $('leaderboardRetry').addEventListener('click', () => show(current, { refresh: true }));
+    $('leaderboardRetry').addEventListener('click', () => current && show(current, { refresh: true }));
+    $('leaderboardRows').addEventListener('click', (event) => {
+      if (event.target.closest('a')) return;
+      const link = event.target.closest('tr')?.querySelector('a.github-account');
+      if (link) link.click();
+    });
     setInterval(refresh, 60000);
     window.addEventListener('focus', refresh);
     document.addEventListener('visibilitychange', refresh);

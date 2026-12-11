@@ -6,7 +6,7 @@ Codex assistance for fqlx. The exact old coordinate ring is retained. -/
 noncomputable section
 open scoped BigOperators
 namespace SplitFCompanion
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 lemma cone_hypersurface_eq : SplitCompanionPoleTwo.hypersurfaceT true=
     7*CrossedMonicHypersurface.equation coneEquation := by
@@ -102,7 +102,7 @@ end SplitFCompanion
 #print axioms SplitFCompanion.coneFieldMap_residue
 
 namespace SplitFCompanion
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 local instance : Algebra ℤ RadialField := Ring.toIntAlgebra _
 local instance : Algebra ℤ (SplitCompanionDomain.FunctionField true) := Ring.toIntAlgebra _
 
@@ -209,7 +209,7 @@ end SplitFCompanion
 #print axioms SplitFCompanion.affine_residue_of_cone
 
 namespace SplitFCompanion
-open HoldoutConstruction
+open ResidueCalculus
 local instance : Algebra ℤ (SplitCompanionDomain.FunctionField true) := Ring.toIntAlgebra _
 /-- The exact single geometric input consumed by the first companion. -/
 def ConeDensityPrimitive : Prop :=

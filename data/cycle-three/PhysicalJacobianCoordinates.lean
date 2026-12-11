@@ -11,7 +11,7 @@ namespace CyclePhysicalJacobianCoordinates
 export WeierstrassChart (rawMatrix raw_determinant)
 open scoped BigOperators
 
-open HoldoutConstruction CyclePhysical CyclePhysicalCoordinates CyclePhysicalNormalTransport
+open ResidueCalculus CyclePhysical CyclePhysicalCoordinates CyclePhysicalNormalTransport
 open CyclePhysicalCubicTangent CyclePhysicalCubicVolume CycleCubicFieldDifferential.Physical
 local instance : Algebra ℤ FunctionField := Ring.toIntAlgebra _
 local notation "p" => coordinate

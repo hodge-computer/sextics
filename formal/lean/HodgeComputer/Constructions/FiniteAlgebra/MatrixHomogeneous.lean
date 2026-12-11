@@ -106,8 +106,3 @@ theorem column_contact_numerator_homogeneous
       hU (adjugate_homogeneous L d hL) a j).C_mul (w a))
 
 end QuadricContact
-
-#print axioms QuadricContact.adjugate_homogeneous
-#print axioms QuadricContact.determinant_ne_zero_of_map_eq_one
-
-#print axioms QuadricContact.column_contact_numerator_homogeneous

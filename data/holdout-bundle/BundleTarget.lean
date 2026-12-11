@@ -5,10 +5,10 @@ import Proposal.BundleAssembly
 
 noncomputable section
 namespace HoldoutBundle
-open HoldoutConstruction
+open ResidueCalculus FermatCover
 
-theorem protected_polynomial : HodgeSubmission.F = holdoutSextic := by
-  unfold HodgeSubmission.F holdoutSextic
+theorem protected_polynomial : HodgeSubmission.F = (physicalSextic .split) := by
+  unfold HodgeSubmission.F physicalSextic
   ring
 
 theorem protected_source : HodgeSubmission.A = Abundle := by
@@ -18,7 +18,7 @@ theorem protected_source : HodgeSubmission.A = Abundle := by
 theorem protected_pole : HodgeSubmission.q = 1 := rfl
 
 theorem protected_certificate_of_bundle
-    (h : HodgeComputer.HasCertificate holdoutSextic 1 Abundle) :
+    (h : HodgeComputer.HasCertificate (physicalSextic .split) 1 Abundle) :
     HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A := by
   rw [protected_polynomial, protected_source, protected_pole]
   exact h

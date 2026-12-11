@@ -1,7 +1,7 @@
 import HodgeComputer.Constructions.EllipticCompanions.Calculus
 import Proposal.CompanionPrimitives
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
-import HodgeComputer.Constructions.HoldoutCover.ResidueClearing
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.ResidueClearing
 import Mathlib.RingTheory.Derivation.Basic
 import Mathlib.Tactic
 
@@ -13,7 +13,7 @@ section
 
 noncomputable section
 namespace CrossedFanoElliptic
-open HoldoutConstruction CrossedElliptic CrossedConicIncidence
+open ResidueCalculus CrossedElliptic CrossedConicIncidence
 open scoped BigOperators
 variable {K : Type*} [Field K] [CharZero K]
 local instance : Algebra ℤ (E K) := Ring.toIntAlgebra _
@@ -152,7 +152,7 @@ section
 
 noncomputable section
 namespace CrossedFanoElliptic
-open HoldoutConstruction CrossedElliptic CrossedEvaluatedJets CrossedScalarCompanionJet
+open ResidueCalculus CrossedElliptic CrossedEvaluatedJets CrossedScalarCompanionJet
 open scoped BigOperators
 variable {K : Type*} [Field K] [CharZero K]
 local instance : Algebra ℤ (E K) := Ring.toIntAlgebra _

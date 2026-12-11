@@ -13,7 +13,7 @@ Prepared with OpenAI ChatGPT assistance.
 noncomputable section
 
 namespace HoldoutBundle
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 def integralA : IntegralEndpoint := algebraMap BaseRing IntegralEndpoint baseA
 def integralB : IntegralEndpoint := algebraMap BaseRing IntegralEndpoint baseB

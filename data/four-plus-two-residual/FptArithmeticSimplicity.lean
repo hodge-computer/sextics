@@ -3,7 +3,7 @@ import Proposal.FptStrictGrowth
 import Proposal.FptSymbols
 import Proposal.FptFermatPcurv
 import Proposal.FptJacobianFrame
-import HodgeComputer.Constructions.HoldoutCover.Piola
+import HodgeComputer.Constructions.ResidueCalculus.Piola
 import Mathlib.ModelTheory.Algebra.Field.IsAlgClosed
 import Mathlib.ModelTheory.Algebra.Ring.FreeCommRing
 import Mathlib.NumberTheory.LSeries.PrimesInAP
@@ -77,7 +77,7 @@ private theorem derivation_det_variation [Algebra ℤ R] (D : Derivation ℤ R R
     D A.det = variation A (A.map D) := by
   let D' : @Derivation ℤ R R _ _ _ (Ring.toIntAlgebra R) _ _ :=
     retagIntDeriv (i2 := Ring.toIntAlgebra R) D
-  have h := HoldoutConstruction.derivation_det_columns D' A
+  have h := ResidueCalculus.derivation_det_columns D' A
   simpa only [D', retagIntDeriv_apply, variation, cramer_apply, map_apply] using h
 
 end Square

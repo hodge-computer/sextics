@@ -1183,4 +1183,3 @@ lemma uEval_evalExpr3PolyT_P3Z (n0 n1 : ℕ) (e : Expr) :
   uEval_evalExpr3SPoly_P3Z n0 n1 e
 
 end PolynomialEncoding.PolyOps
-#print axioms PolynomialEncoding.PolyOps.evalBivL_combineBivDot_dotW

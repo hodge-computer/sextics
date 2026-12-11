@@ -1,8 +1,6 @@
 import Proposal.ConicSeed
 
 noncomputable section
-set_option profiler true
-set_option profiler.threshold 100
 namespace DeformedConic
 open Polynomial
 local instance deformedConic_local_1 : Fact (Nat.Prime 5) := ⟨by decide⟩

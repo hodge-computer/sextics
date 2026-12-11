@@ -1,6 +1,6 @@
 import Proposal.BundlePhysicalTransport
 import Proposal.BundleQuotientModel
-import HodgeComputer.Constructions.HoldoutCover.FermatCoefficientDerivations
+import HodgeComputer.Constructions.FermatCover.CoverDifferentials
 
 /-!
 The residue transport depends only on the values of the actual diagonal
@@ -13,16 +13,16 @@ noncomputable section
 
 namespace HoldoutBundle
 
-open HoldoutConstruction MvPolynomial
+open ResidueCalculus FermatCover MvPolynomial
 open scoped BigOperators
 
-attribute [local instance] holdoutCoordinateRing_isDomain
+attribute [local instance] physicalCoordinateRing_isDomain
 
-local instance : Algebra ℤ HoldoutFunctionField := Ring.toIntAlgebra _
+local instance : Algebra ℤ (PhysicalFunctionField .split) := Ring.toIntAlgebra _
 local instance : Algebra ℤ QuotientField := Ring.toIntAlgebra _
-local instance : CharZero HoldoutFunctionField :=
-  charZero_of_injective_ringHom (f := algebraMap ℂ HoldoutFunctionField)
-    (algebraMap ℂ HoldoutFunctionField).injective
+local instance : CharZero (PhysicalFunctionField .split) :=
+  charZero_of_injective_ringHom (f := algebraMap ℂ (PhysicalFunctionField .split))
+    (algebraMap ℂ (PhysicalFunctionField .split)).injective
 
 def quotientDensity : MvPolynomial (Fin 5) BaseField :=
   C (-(6*lambda)⁻¹)*X 0^3*X 3
@@ -41,10 +41,10 @@ theorem five_tuple_castSucc {R : Type*} (a b c d e : R) (j : Fin 4) :
   fin_cases j <;> rfl
 
 structure DiagonalFieldMap where
-  baseMap : BaseField →+* HoldoutFunctionField
-  fieldMap : QuotientField →+* HoldoutFunctionField
+  baseMap : BaseField →+* (PhysicalFunctionField .split)
+  fieldMap : QuotientField →+* (PhysicalFunctionField .split)
   complex : ∀ c : ℂ, baseMap (algebraMap ℂ BaseField c)=
-    algebraMap ℂ HoldoutFunctionField c
+    algebraMap ℂ (PhysicalFunctionField .split) c
   lambda : baseMap HoldoutBundle.lambda=physicalLambda
   coefficient : ∀ c : BaseField,
     fieldMap (algebraMap BaseField QuotientField c)=baseMap c
@@ -56,7 +56,7 @@ namespace DiagonalFieldMap
 
 variable (m : DiagonalFieldMap)
 
-def residue : MvPolynomial (Fin 5) BaseField →+* HoldoutFunctionField :=
+def residue : MvPolynomial (Fin 5) BaseField →+* (PhysicalFunctionField .split) :=
   m.fieldMap.comp quotientResidueMap
 
 @[simp] theorem residue_C (c : BaseField) : m.residue (C c)=m.baseMap c := by
@@ -161,8 +161,8 @@ theorem second_normal_polynomial :
     Pi.single_apply, Fin.ext_iff, hthree, hsix]
   ring
 
-theorem normal_binding : m.fieldMap quotientNormal=physicalNormal := by
-  change m.residue (integerPartial 0 (kPoly genericA genericB))=physicalNormal
+theorem normal_binding : m.fieldMap quotientNormal=(physicalNormal .split) := by
+  change m.residue (integerPartial 0 (kPoly genericA genericB))=(physicalNormal .split)
   rw [normal_polynomial, physical_normal_value]
   simp only [map_add, map_mul, map_pow, map_ofNat, m.residue_X,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
@@ -170,15 +170,17 @@ theorem normal_binding : m.fieldMap quotientNormal=physicalNormal := by
 
 theorem second_normal_binding :
     m.residue (integerPartial 0 (integerPartial 0 (kPoly genericA genericB)))=
-      physicalResidueMap (integerPartial 0 (integerPartial 0 holdoutSextic)) := by
+      (physicalResidueMap .split) (integerPartial 0 (integerPartial 0 (physicalSextic .split))) := by
   rw [second_normal_polynomial, physical_second_normal_value]
   simp only [map_add, map_mul, map_pow, map_ofNat, m.residue_X,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, Matrix.cons_val]
 
 theorem density_partial : integerPartial 0 quotientDensity=
-    3*C (-(6*HoldoutBundle.lambda)⁻¹)*X 0^2*X 3 :=
-  scaledCoverQuotientSource_partial (-(6*HoldoutBundle.lambda)⁻¹)
+    3*C (-(6*HoldoutBundle.lambda)⁻¹)*X 0^2*X 3 := by
+  norm_num [integerPartial_apply, quotientDensity, MvPolynomial.pderiv_pow,
+    MvPolynomial.pderiv_mul, Pi.single_apply, Fin.ext_iff]
+  ring
 
 theorem density_binding : m.residue quotientDensity=physicalDiagonalDensity := by
   simp only [quotientDensity, map_mul, map_pow, m.residue_C, m.residue_X,
@@ -215,7 +217,7 @@ end DiagonalFieldMap
 theorem certificate_of_quotient_residue (m : DiagonalFieldMap)
     (w : Fin 4 → QuotientField)
     (equation : quotientResidueSource+residueDivergence quotientTangent quotientNormal w=0) :
-    HodgeComputer.HasCertificate holdoutSextic 1 Astar := by
+    HodgeComputer.HasCertificate (physicalSextic .split) 1 Astar := by
   exact physical_certificate_of_diagonal_residue Astar Astar_isHomogeneous
     m.fieldMap quotientTangent physicalDiagonalTangent
     physicalDiagonalJacobian inversePhysicalDiagonalJacobian

@@ -5,7 +5,7 @@
 This construction addresses the fixed cycle-three equation and the individual
 source \(A=X_0^3Y_0^3\), with \(q=1\). The three cyclic couplings all retain
 coefficient \(1/2\). The final theorem is the exact protected
-`HodgeComputer.HasCertificate` statement in [Solution.lean](Solution.lean).
+`HodgeComputer.HasCertificate` statement in [`Solution.lean`](Solution.lean).
 
 The argument proves existence of a legal homogeneous polynomial certificate.
 It does not export a displayed polynomial witness or assert a particular
@@ -34,17 +34,17 @@ and
  d&=v^2c_1/2,& e&=v^2c_1c_2/2,& f&=v^2c_2/2.
 \end{aligned}
 \]
-[PhysicalField.lean](PhysicalField.lean) proves irreducibility of the actual
+[`PhysicalField.lean`](PhysicalField.lean) proves irreducibility of the actual
 sextic using a monic Eisenstein specialization. Consequently its quotient is
-a domain. [PhysicalCoordinates.lean](PhysicalCoordinates.lean) and
-[PhysicalChart.lean](PhysicalChart.lean) establish the coordinate identities
+a domain. [`PhysicalCoordinates.lean`](PhysicalCoordinates.lean) and
+[`PhysicalChart.lean`](PhysicalChart.lean) establish the coordinate identities
 and nonvanishing needed to use this chart. These conditions are proved in the
 function field; they are not extra hypotheses on the final theorem.
 
 ## Covariants and their exact identities
 
 The integral covariants \(H,\Theta,J\) are specified in
-[Covariants.lean](CyclicCubicCovariants.lean). Their normalization is fixed
+[`CyclicCubicCovariants.lean`](CyclicCubicCovariants.lean). Their normalization is fixed
 throughout. Define
 \[
 \begin{aligned}
@@ -64,23 +64,22 @@ Thus
  \eta^2=\xi^3+s_4\xi-s_6/4.
 \]
 The proof establishes the full polynomial syzygy, including the term divisible
-by \(U\), in [Syzygy.lean](CyclicCubicSyzygy.lean). In particular, the
+by \(U\), in [`CyclicCubicSyzygy.lean`](CyclicCubicSyzygy.lean). In particular, the
 specialization to the physical field is not a numerical check at a selected
 cubic.
 
-The large polynomial identity is verified by an exact encoding argument.
-[BivariateExpressions.lean](../../formal/lean/HodgeComputer/Constructions/PolynomialEncoding/BivariateExpressions.lean) proves the semantics of
-the polynomial operations used to form its 190 coefficients. Each coefficient
-has a fixed diagonal weight in the six parameters. At a fixed weight, the
-exponents of \(a,b,c\) are determined by those of \(d,e,f\); the latter are
-less than 19. [Kronecker.lean](CyclicCubicKronecker.lean) therefore proves
-injectivity of their encoding with exponents \(1,19,361\). Signed expressions
-are split into two polynomials with natural coefficients. A proved coefficient
-bound makes evaluation at \(2^{42}\) injective on these polynomials.
-[PolynomialDigitCheck.lean](../../formal/lean/HodgeComputer/Constructions/PolynomialEncoding/PolynomialDigitCheck.lean) proves this last step.
-The coefficient files use kernel reduction to check the resulting finite
-equalities and bounds. The syntax, grading, products, and evaluation bindings
-are all proved in Lean; generated data are not trusted as an external oracle.
+The large polynomial identity is verified by an exact unimodular torus-scaling
+and hybrid Kronecker–grid argument in [`CyclicCubicSyzygy.lean`](CyclicCubicSyzygy.lean)
+using [`KroneckerCheck.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialEncoding/KroneckerCheck.lean).
+The covariants are homogeneous under a 3-parameter torus scaling that fixes the
+gauge \(d = x = y = z = 1\), reducing the 8-variable affine identity to
+\(\mathbb{Z}[a,b,c,e,f]\). A single polymorphic straight-line program evaluates
+\(9(J^2 - \mathrm{RHS})\) over polynomial, coefficient-bound, and integer
+backends; a 2D Kronecker substitution in \((a,b)\) paired with a
+\(11 \times 19 \times 19\) integer grid in \((c,e,f)\) certifies exact
+vanishing via kernel reduction, after which the torus endomorphism lifts back to
+\(\mathbb{Z}[a,b,c,d,e,f,x,y]\), cancels \(9 \neq 0\), and specializes to any
+commutative ring.
 
 Let \(g=U_x\). The physical derivation \(D_y\) fixes \(R,v,c_1,c_2\), sends
 \(y\) to 1, and sends \(x\) to \(-U_y/g\). The covariant differential identity
@@ -88,8 +87,8 @@ gives
 \[
  \frac{D_y\xi}{2\eta}=\frac3g.
 \]
-See [PhysicalCubicTangent.lean](PhysicalCubicTangent.lean) and
-[CubicFieldDifferential.lean](CubicFieldDifferential.lean). The nonvanishing of
+See [`PhysicalCubicTangent.lean`](PhysicalCubicTangent.lean) and
+[`CubicFieldDifferential.lean`](CubicFieldDifferential.lean). The nonvanishing of
 \(g,H,J\), and hence of \(\eta\) and \(D_y\xi\), is proved separately.
 
 ## A polynomial primitive on the auxiliary Jacobian
@@ -99,7 +98,7 @@ Put
  T=Rv^6,\qquad X=R^2\xi,\qquad Y=R^3\eta.
 \]
 The homogeneous coefficient polynomials `a8` and `b256` in
-[JacobianModel.lean](JacobianModel.lean) give the equation
+[`JacobianModel.lean`](JacobianModel.lean) give the equation
 \[
  V=Y^2-X^3-\frac18 a_8(c_1,c_2,1,R,T)X
              -\frac1{256}b_{256}(c_1,c_2,1,R,T)=0.
@@ -108,7 +107,8 @@ Their physical values are \(8R^4s_4\) and \(-64R^6s_6\), respectively.
 
 The key existence result on this model is stronger than the one source needed
 here: every polynomial source has a rational residue primitive.
-[JacobianResidue.lean](JacobianResidue.lean) proves this via a polynomial family,
+[`WeierstrassJacobian.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/WeierstrassJacobian.lean) and
+[`JacobianSource.lean`](JacobianSource.lean) prove this via a polynomial family,
 polynomial integration, and normalized finite trace.
 
 The family has coordinate degrees \((2,4,6)\) in \((R,X,Y)\), with parameter
@@ -122,7 +122,7 @@ seed over \(\mathbb F_5\), at \((c_1,c_2,R(0),X(0))=(2,3,1,3)\), is
  Y(T)&=2+3T+3T^2+4T^3+4T^4+T^5+T^6.
 \end{aligned}
 \]
-[JacobianSeedBinding.lean](JacobianSeedBinding.lean) binds the displayed
+[`JacobianSeedBinding.lean`](JacobianSeedBinding.lean) binds the displayed
 matrix and its checked inverse to the actual derivatives of the incidence
 equations. The shared arithmetic lifting theorem then supplies a nonsingular
 generic solution over a finite separable extension of
@@ -134,10 +134,9 @@ The coefficient Jacobian also constructs a polynomial normal whose pairing
 with the hypersurface gradient is 1. The retained endpoint parameters give
 the required independence and finite function-field extension. Polynomial
 integration constructs the primitive on the family; normalized finite trace
-returns it to the Jacobian function field. These steps are developed in
-[JacobianFamily.lean](JacobianFamily.lean),
-[JacobianDimension.lean](JacobianDimension.lean), and
-[JacobianNormal.lean](JacobianNormal.lean).
+returns it to the Jacobian function field. These steps are developed in the
+shared module
+[`WeierstrassJacobian.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/WeierstrassJacobian.lean).
 
 ## First variation at the fixed coefficient
 
@@ -147,7 +146,7 @@ variation. This procedure leaves the submitted equation unchanged.
 
 It is important that differentiation is not postulated as a derivation of the
 already specialized function field. Instead,
-[CubicJetCalculus.lean](CubicJetCalculus.lean) uses the dual-number ring
+[`CubicJetCalculus.lean`](CubicJetCalculus.lean) uses the dual-number ring
 \(K[\epsilon]/(\epsilon^2)\), with
 \[
  a_\epsilon=a+\epsilon,\qquad
@@ -165,10 +164,10 @@ Writing \(a_W=s_4\), \(b_W=-s_6/4\), this yields the exact source relation
  \qquad
  \dot g=3x^2-\frac{x^3U_{xx}}g.
 \]
-[PhysicalCubicJets.lean](PhysicalCubicJets.lean) proves this relation for the
+[`PhysicalCubicJets.lean`](PhysicalCubicJets.lean) proves this relation for the
 actual physical map. The auxiliary polynomial source is
 \(P_J=-V_\alpha/(144R)\), whose explicit polynomial form is in
-[JacobianSource.lean](JacobianSource.lean). Its image in the physical field is
+[`JacobianSource.lean`](JacobianSource.lean). Its image in the physical field is
 \[
  P_J=\frac{R^5}{144}(\dot a_W\xi+\dot b_W).
 \]
@@ -185,16 +184,16 @@ For a vector \(w\), the residue divergence with normal \(F_0\) is
 \]
 
 The matrix \(M_{ji}=\delta_i(T,c_1,c_2,R,X)_j\) is invertible.
-[PhysicalJacobianCoordinates.lean](PhysicalJacobianCoordinates.lean) proves
+[`PhysicalJacobianCoordinates.lean`](PhysicalJacobianCoordinates.lean) proves
 its determinant and the exact residue-volume multiplier
 \[
  \frac{F_0\det M}{2Y}=-144Rv^3.
 \]
 The inverse matrix supplies coordinate derivations. A characteristic-zero
-degree-descent argument in [CoordinateIndependence.lean](../../formal/lean/HodgeComputer/Constructions/ResidueTransport/CoordinateIndependence.lean)
+degree-descent argument in [`CoordinateIndependence.lean`](../../formal/lean/HodgeComputer/Constructions/ResidueTransport/CoordinateIndependence.lean)
 proves independence of the five passive coordinates. The monic irreducible
 Jacobian equation then gives the function-field embedding.
-[PhysicalJacobianMap.lean](PhysicalJacobianMap.lean) proves that this embedding
+[`PhysicalJacobianMap.lean`](PhysicalJacobianMap.lean) proves that this embedding
 intertwines the tangent derivations. Piola transport of the Jacobian primitive
 therefore has physical residue divergence
 \[
@@ -208,7 +207,7 @@ Set \(h=p_0F_0+p_3F_3\), \(h_1=p_1F_1+p_4F_4\), and
 \]
 has zero residue divergence and acts on functions as \(v^3gD_y\).
 Consequently adding \(\dot\xi W/(6\eta)\) supplies exactly the first-variation
-correction. [PhysicalCubicVolume.lean](PhysicalCubicVolume.lean) proves both
+correction. [`PhysicalCubicVolume.lean`](PhysicalCubicVolume.lean) proves both
 identities for arbitrary rational functions.
 
 There is also a normal-chart correction
@@ -219,7 +218,7 @@ There is also a normal-chart correction
    +\operatorname{div}_{F_0}(0,0,C,0,0).
 \]
 Subtracting this vector completes the physical primitive. The full assembly
-is [PhysicalPrimitive.lean](PhysicalPrimitive.lean).
+is [`PhysicalPrimitive.lean`](PhysicalPrimitive.lean).
 
 ## Clearing and homogeneity
 
@@ -232,10 +231,22 @@ extracts the required homogeneous data: a nonzero denominator \(D\), six
 numerators of degree \(\deg D+1\), and a polynomial quotient for the cleared
 defect. This permits a nonzero quotient, as required by the formal contract.
 
-[PhysicalClearing.lean](PhysicalClearing.lean) carries out that final step.
+[`PhysicalClearing.lean`](PhysicalClearing.lean) carries out that final step.
 The construction uses classical existence and finite trace, so no explicit
 expanded \(D,N,Q\) is claimed or supplied. All nonvanishing, relative-primality,
 degree, and divisibility obligations are part of the resulting certificate.
+
+## Classical motivation vs. formal algebraic construction
+
+This cyclic sextic and target \(A = X_0^3 Y_0^3\) lie in the paired-sign and order-six diagonal family of [Chapter 4, §4.2](../../docs/04-known-locus-and-frontier.md#paired-signs-and-a-surface-quotient). On that family, the classical Hodge-theoretic existence proof applies the [surface-fibration theorem](../../docs/03-geometric-support.md#surface-fibers-with-algebraic-second-cohomology) to the smooth Kodaira-dimension-\(1\) elliptic surface quotient \(T = S / \langle \phi \rangle\) with \(p_g(T) = q(T) = 0\) (combining Lefschetz's \((1,1)\) theorem, Hodge-index finiteness of monodromy, Brauer-group splitting, and Leray–Hirsch), followed by quotient transfer and the [support-to-certificate theorem](../../docs/01-certificates.md#prescribed-support-and-pole-multiplicity). In Lean, every cohomological, analytic, and invariant-theoretic step has a concrete algebraic counterpart:
+
+| Stage | Classical Hodge-theoretic / geometric route | Formal algebraic construction in Lean | Formalization location |
+| --- | --- | --- | --- |
+| **1. Plane cubic to Jacobian** | Analytic Abel–Jacobi / \(\operatorname{Pic}^0\) map of a genus-one curve without a rational origin | Full integral covariant syzygy \(J^2 = 4\Theta^3 + 4 s_4 \Theta H^4 - s_6 H^6 \pmod{U}\) and differential identity \(D_y\xi / (2\eta) = 3 / g\), kernel-checked via unimodular torus scaling and 2D Kronecker × 3D grid evaluation | [`CyclicCubicSyzygy.lean`](CyclicCubicSyzygy.lean), [`KroneckerCheck.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialEncoding/KroneckerCheck.lean), [`CubicFieldDifferential.lean`](CubicFieldDifferential.lean) |
+| **2. Surface-fibration cohomology** | Lefschetz \((1,1)\) algebraicity on \(p_g = q = 0\) fibers, Hodge-index finite monodromy, Brauer splitting, and Leray–Hirsch | Mod-\(5\) degree-\((2, 4, 6)\) polynomial curve on \(V = 0\) with kernel-checked \(13 \times 13\) inverse Jacobian, lifted generically over independent endpoints by étale flatness | [`JacobianSeed.lean`](JacobianSeed.lean), [`JacobianSeedBinding.lean`](JacobianSeedBinding.lean), [`WeierstrassJacobian.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/WeierstrassJacobian.lean) |
+| **3. Family variation** | Gauss–Manin / period differentiation along a coefficient family | Dual-number calculus over \(K[\varepsilon]/(\varepsilon^2)\) at \(a_\varepsilon = a + \varepsilon\), \(x_\varepsilon = x - \varepsilon x^3 / g\), proving the moving-map relation without postulating a parameter derivation on the fixed field | [`CubicJetCalculus.lean`](CubicJetCalculus.lean), [`PhysicalCubicJets.lean`](PhysicalCubicJets.lean) |
+| **4. Support to primitive** | Affine de Rham vanishing, étale trace, and Griffiths's support-to-certificate theorem | Explicit polynomial normal vector, coefficientwise polynomial integration in \(T\), and normalized finite trace over the Jacobian function field | [`WeierstrassJacobian.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/WeierstrassJacobian.lean), [`JacobianSource.lean`](JacobianSource.lean) |
+| **5. Quotient transfer & clearing** | Equivariant blowup resolution and cohomological pushforward ([Chapter 3, §3.1](../../docs/03-geometric-support.md#31-divisor-support-and-its-source)) | Degree-descent coordinate independence, Piola transport (multiplier \(-144 R v^3\)), divergence-free moving-map field \(W\), normal-chart correction \(C\), Eisenstein irreducibility, and homogeneous clearing | [`PhysicalJacobianMap.lean`](PhysicalJacobianMap.lean), [`PhysicalCubicVolume.lean`](PhysicalCubicVolume.lean), [`PhysicalPrimitive.lean`](PhysicalPrimitive.lean), [`PhysicalClearing.lean`](PhysicalClearing.lean) |
 
 ## Attribution and verification scope
 

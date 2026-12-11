@@ -1,7 +1,7 @@
 # Complementary diagonal quotient and moving-conic certificate
 
 This construction serves the `holdout-bundle` instance, in
-the variable order `(X0,X1,X2,Y0,Y1,Y2)`, with pole parameter `q=1`:
+the variable order \((X_0, X_1, X_2, Y_0, Y_1, Y_2)\), with pole parameter \(q = 1\):
 
 \[
 F=\sum_{j=0}^2X_j^6+\sum_{j=0}^2Y_j^6
@@ -128,7 +128,7 @@ There is an exact nonsingular point over \(\mathbb F_5\):
 \qquad\det\Delta=3.
 \]
 
-`BundleConicSeed.lean` checks all coefficients, all 144 Jacobian
+[`BundleConicSeed.lean`](BundleConicSeed.lean) checks all coefficients, all 144 Jacobian
 entries, and an explicit inverse matrix. The modular calculation is
 only an input to the characteristic-zero construction:
 
@@ -145,7 +145,7 @@ only an input to the characteristic-zero construction:
    gives a finite separable extension \(E/H\), its twelve
    coefficients, \(K(\Phi)=0\), and invertible \(\Delta\).
 
-This is formalized in `BundleConicLift.lean` and `BundleIncidence.lean`.
+This is formalized in [`BundleConicLift.lean`](BundleConicLift.lean) and [`BundleIncidence.lean`](BundleIncidence.lean).
 Neither \(a\) nor \(\lambda^2+1\) is inverted at the seed.
 
 ## 3. Polynomial normal, determinant, and finite correspondence
@@ -201,7 +201,7 @@ injectivity on the four remaining coordinates. Monicity and
 irreducibility of \(K\) give the hypersurface-field embedding. Both
 fields have transcendence degree four over \(k\), and the source is
 finitely generated, so this extension is finite. These are proved
-in `BundleConicEmbedding.lean`; dominance is not assumed.
+in [`BundleConicEmbedding.lean`](BundleConicEmbedding.lean); dominance is not assumed.
 
 ## 4. An effective primitive
 
@@ -249,7 +249,7 @@ Here, for \(j\in\{X_1,X_2,p,v\}\), the tangent derivation is
 \]
 
 The normalized finite field trace from \(E(t)\) to \(L\) preserves
-this equation. `BundleQuotientPrimitive.lean` proves the resulting
+this equation. [`BundleQuotientPrimitive.lean`](BundleQuotientPrimitive.lean) proves the resulting
 existence in the actual quotient field. Its theorem works for any
 polynomial density over \(\mathbb C(\lambda)\); the final application
 is exactly \(\rho=-X_0^3p/(6\lambda)\).
@@ -271,7 +271,7 @@ five parameters are algebraically independent. This proves injectivity
 before localizing rational-function denominators. The monic quotient
 model then gives the actual embedding of \(L\) into the sextic field.
 
-`BundlePhysicalTransport.lean` checks the full five-tail Jacobian and
+[`BundlePhysicalTransport.lean`](BundlePhysicalTransport.lean) checks the full five-tail Jacobian and
 its inverse, including the \(\lambda\) coordinate, all derivative
 compatibilities, its determinant \(-6\lambda Y_1\), and the
 normal-source identity. The quotient vector has zero \(\lambda\)
@@ -336,7 +336,7 @@ Q=D_*^2Q_0+D_0^2Q_*.
 \]
 
 Homogeneity, nonvanishing, complex denominator legality, and the full
-identity are proved in `BundleAssembly.lean`. `BundleTarget.lean`
+identity are proved in [`BundleAssembly.lean`](BundleAssembly.lean). [`BundleTarget.lean`](BundleTarget.lean)
 identifies both polynomials and the pole parameter with the generated
 protected target. The exported theorem is
 
@@ -345,9 +345,21 @@ Submission.certificate :
   HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A
 ```
 
-`BundleCertificate.lean` assembles the new quotient primitive and the
-actual physical field map; `Solution.lean` binds the result to that
+[`BundleCertificate.lean`](BundleCertificate.lean) assembles the new quotient primitive and the
+actual physical field map; [`Solution.lean`](Solution.lean) binds the result to that
 protected statement.
+
+## 7. Classical motivation vs. formal algebraic construction
+
+In the [cyclic-six support theorem](../../docs/04-known-locus-and-frontier.md#a-cyclic-six-family-and-complementary-quotients), classical Hodge theory supplies divisor support for \(A_* = X_0^3 Y_0 Y_1^2\) via [Kollár–Larsen's uniruledness criterion](../../docs/03-geometric-support.md#finite-quotients-beyond-reflections) (the complementary cyclic action \(g\) has a fixed point of tangent age \(5/6 < 1\), making \(X/\langle g \rangle\) uniruled), covering-curve de Rham vanishing, equivariant quotient transfer, and union of supporting divisors with the Fermat-cover sector for \(X_0^3 Y_0^3\), followed by the [support-to-certificate theorem](../../docs/01-certificates.md#prescribed-support-and-pole-multiplicity). Complementing the remark in §1, the table below maps each classical geometric step onto its explicit Lean algebraic replacement:
+
+| Stage | Classical Hodge-theoretic / geometric route | Formal algebraic construction in Lean | Formalization location |
+| --- | --- | --- | --- |
+| **1. Uniruledness of \(X/\langle g \rangle\)** | Kollár–Larsen uniruledness from a fixed point of tangent age \(5/6 < 1\) ([Chapter 3, §3.3](../../docs/03-geometric-support.md#finite-quotients-beyond-reflections); [Chapter 4, §4.2](../../docs/04-known-locus-and-frontier.md#a-cyclic-six-family-and-complementary-quotients)) | Explicit rational fibration \(K = 0\) over \(k = \mathbb{C}(\lambda)\) and a mod-\(5\) moving conic at \((a, b) = (0, 3)\) with kernel-checked \(12 \times 12\) inverse Jacobian | [`BundleQuotientModel.lean`](BundleQuotientModel.lean), [`BundleConicSeed.lean`](BundleConicSeed.lean) |
+| **2. Covering family of rational curves** | Resolution of quotient singularities, Hilbert-scheme spreading, and analytic deformation of a free rational curve | Two-step étale-flatness lifting (from \(\mathbb{F}_5\) to a complex conic at \(\lambda = i\), then to a finite separable extension \(E / H\) of the generic endpoint field) plus algebraic dominance and finiteness | [`BundleConicLift.lean`](BundleConicLift.lean), [`BundleIncidence.lean`](BundleIncidence.lean), [`BundleConicEmbedding.lean`](BundleConicEmbedding.lean) |
+| **3. Covering-curve support to primitive** | Affine de Rham vanishing \(H^4_{\mathrm{dR}}(\mathbb{A}^1 \times S) = 0\), étale trace, and Griffiths's support-to-certificate theorem | Explicit polynomial normal vector \(\Psi \in E[t]^5\) with anchored determinant \(J(0) = 1 / (6 c_0^5)\), coefficientwise polynomial integration in \(t\), and normalized finite trace over \(L\) | [`BundleNormal.lean`](BundleNormal.lean), [`BundleFlow.lean`](BundleFlow.lean), [`BundleIntegration.lean`](BundleIntegration.lean), [`BundleQuotientPrimitive.lean`](BundleQuotientPrimitive.lean) |
+| **4. Quotient transfer to \(X\)** | Equivariant blowup resolution and cohomological pushforward along \(X \to X/\langle g \rangle\) ([Chapter 3, §3.1](../../docs/03-geometric-support.md#31-divisor-support-and-its-source)) | Full five-tail Piola transport (retaining \(\lambda\)-derivatives and determinant \(-6\lambda Y_1\)), legal denominator clearing, and finite homogeneous extraction | [`BundlePhysicalDominance.lean`](BundlePhysicalDominance.lean), [`BundlePhysicalTransport.lean`](BundlePhysicalTransport.lean), [`BundleResidueClosure.lean`](BundleResidueClosure.lean), [`BundleCertificate.lean`](BundleCertificate.lean) |
+| **5. Combining complementary sectors** | Union of supporting divisors across the deck/exchange and cyclic-quotient sectors ([Chapter 3, §3.1](../../docs/03-geometric-support.md#descent-through-a-deck-action-and-an-exchange)) | Direct polynomial certificate addition \((D_0 D_*,\, D_* N^{(0)} + D_0 N^{(*)},\, D_*^2 Q_0 + D_0^2 Q_*)\) retaining both quotient remainders | [`BundleAssembly.lean`](BundleAssembly.lean) |
 
 ## Sources, attribution, and verification scope
 

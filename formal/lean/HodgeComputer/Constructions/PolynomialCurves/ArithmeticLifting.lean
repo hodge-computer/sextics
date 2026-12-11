@@ -1,5 +1,5 @@
-import HodgeComputer.Constructions.HoldoutCover.GenericIncidence
-import HodgeComputer.Constructions.HoldoutCover.PolynomialFieldMap
+import HodgeComputer.Constructions.ResidueCalculus.GenericIncidence
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialFieldMap
 
 /-!
 Extracted from fqlx's accepted reflection-coupled-fano proof. The original declaration namespace
@@ -15,14 +15,14 @@ field; a finite-field solution alone is not enough.
 The second theorem permits an arbitrary nonzero anchored curve coordinate,
 not only the linear coordinate used in the original Holdout construction.
 Prepared with OpenAI ChatGPT assistance for fqlx, using the maintained
-HoldoutConstruction machinery and its original attribution.
+ResidueCalculus machinery and its original attribution.
 -/
 
 noncomputable section
 
 namespace ReflectionCoupledFano
 
-open HoldoutConstruction
+open ResidueCalculus
 
 section ArithmeticLift
 
@@ -102,6 +102,3 @@ theorem anchored_polynomial_family_injective
 end AnchoredDominance
 
 end ReflectionCoupledFano
-
-#print axioms ReflectionCoupledFano.square_system_generic_lift
-#print axioms ReflectionCoupledFano.anchored_polynomial_family_injective

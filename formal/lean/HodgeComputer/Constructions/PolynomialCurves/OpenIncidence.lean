@@ -12,7 +12,7 @@ Jacobian condition; transversality is not inferred from rank alone.
 
 noncomputable section
 namespace ReflectionCoupledFano
-open HoldoutConstruction
+open ResidueCalculus
 open scoped TensorProduct
 
 variable {R K T : Type*} [CommRing R] [Field K] [CommRing T]
@@ -146,5 +146,3 @@ theorem openSquare_exists_fieldFactor [Nontrivial T]
     openGeneric_jacobian eqs i I, openGeneric_coordinate_unit eqs i I⟩
 
 end ReflectionCoupledFano
-
-#print axioms ReflectionCoupledFano.openSquare_exists_fieldFactor

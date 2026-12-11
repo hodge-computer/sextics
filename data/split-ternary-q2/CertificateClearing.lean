@@ -104,7 +104,7 @@ lemma common_denominator {ι : Type*} [Fintype ι] (θ : Poly →+* M) (ρ : Pol
 end SplitCompatibleHomogeneous
 
 namespace SplitTernaryPhysical
-open MvPolynomial Polynomial HoldoutConstruction
+open MvPolynomial Polynomial ResidueCalculus
 open scoped BigOperators
 
 abbrev F4 := BaseField
@@ -160,12 +160,16 @@ lemma hypBase_p : hypBase p=leftTernary (hypConstant (5/7 : ℂ)) (hypCoordinate
   have hc : hypBase (algebraMap Base F4 (MvPolynomial.C (5/7 : ℂ)))=(5/7 : HypField) := by
     change hypConstant (5/7 : ℂ)=(5/7 : HypField)
     norm_num only [map_div₀,map_ofNat]
-  simp [p,pPolynomial,leftTernary,hypCoordinate,hypConstant,map_ofNat,hc]
+  simp [EllipticCompanions.ProductSplitting.p,EllipticCompanions.ProductSplitting.firstMap,
+    firstPolynomial,EllipticCompanions.ProductSplitting.firstIndex,leftTernary,
+    hypCoordinate,hypConstant,map_ofNat,hc]
 lemma hypBase_q : hypBase q=rightTernary (hypConstant (5/7 : ℂ)) (hypCoordinate 2) (hypCoordinate 3) 1 := by
   have hc : hypBase (algebraMap Base F4 (MvPolynomial.C (5/7 : ℂ)))=(5/7 : HypField) := by
     change hypConstant (5/7 : ℂ)=(5/7 : HypField)
     norm_num only [map_div₀,map_ofNat]
-  simp [q,qPolynomial,rightTernary,hypCoordinate,hypConstant,map_ofNat,hc]
+  simp [EllipticCompanions.ProductSplitting.q,EllipticCompanions.ProductSplitting.secondMap,
+    secondPolynomial,EllipticCompanions.ProductSplitting.secondIndex,rightTernary,
+    hypCoordinate,hypConstant,map_ofNat,hc]
 lemma rho_F : rho physicalF=0 := by
   have he : rho physicalF=hypRadial^6*(hypBase p+hypLambda^6*hypBase q) := by
     simp [physicalF,leftTernary,rightTernary,rho_X,rho_C,hypBase_p,hypBase_q,map_ofNat]
@@ -283,7 +287,10 @@ lemma degreeZeroVector_relation (W : Fin 4 → BaseField) (i : Fin 6) :
 
 lemma transportedVector_degree (W : Fin 4 → BaseField) (i : Fin 6) :
     transportedVector W i=coordinate 5^7*degreeZeroVector W i := by
-  fin_cases i <;> simp [transportedVector,physicalVector,degreeZeroVector] <;> ring
+  fin_cases i <;>
+    simp [transportedVector,EllipticCompanions.ProductChart.physicalVector,
+      EllipticCompanions.ProductChart.canonicalVector,degreeZeroVector] <;>
+    ring
 
 /-- Homogeneous data with a legal hypersurface denominator, for any W. -/
 theorem homogeneous_vector_data (W : Fin 4 → BaseField) :
@@ -303,7 +310,7 @@ theorem homogeneous_vector_data (W : Fin 4 → BaseField) :
 end SplitTernaryPhysical
 
 namespace SplitTernaryPhysical
-open MvPolynomial HoldoutConstruction
+open MvPolynomial ResidueCalculus
 open scoped BigOperators
 local instance : Algebra ℤ M := Ring.toIntAlgebra _
 
@@ -453,7 +460,7 @@ lemma equation_irreducible : Irreducible equation := by
   obtain ⟨a,ha,hda⟩ := exists_simple_seed
   apply equation_monic.irreducible_of_irreducible_map (specialization a)
   rw [equation_specialization]
-  exact HoldoutConstruction.irreducible_power_add_constant (shiftedConstant a)
+  exact ResidueCalculus.irreducible_power_add_constant (shiftedConstant a)
     (shifted_constant_zero a ha) (shifted_linear_nonzero a hda) 6 (by decide)
 
 end SplitTernaryDomain

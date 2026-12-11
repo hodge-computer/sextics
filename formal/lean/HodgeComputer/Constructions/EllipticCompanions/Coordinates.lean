@@ -1,6 +1,6 @@
 import HodgeComputer.Constructions.EllipticCompanions.Residues
-import HodgeComputer.Constructions.HoldoutCover.ResidueClearing
-import HodgeComputer.Constructions.HoldoutCover.ResiduePiolaPullback
+import HodgeComputer.Constructions.ResidueCalculus.ResidueClearing
+import HodgeComputer.Constructions.ResidueCalculus.ResiduePiolaPullback
 import Mathlib.RingTheory.Trace.Basic
 import Mathlib.Tactic
 

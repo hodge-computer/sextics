@@ -1,5 +1,5 @@
 import Proposal.GenericConic
-import HodgeComputer.Constructions.HoldoutCover.PolynomialNormal
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialNormal
 
 /-!
 The nonsingular full coefficient matrix produces a polynomial normal vector.
@@ -9,7 +9,7 @@ Prepared with OpenAI Codex assistance for hodgepodgeconjecture.
 -/
 noncomputable section
 namespace DeformedConic
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus FermatCover
 open scoped BigOperators
 
 theorem full_polynomial_combination_one {R : Type*} [CommRing R] {n : ℕ} (hn : 0<n)

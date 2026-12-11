@@ -10,17 +10,17 @@ namespace SplitTernaryProduct
 open CrossedElliptic
 local instance : Algebra ℤ K := Ring.toIntAlgebra _
 
-lemma secondPolynomial_binding : secondPolynomial=SplitGCompanion.p := by
-  simp only [secondPolynomial,SplitTernaryPhysical.rightTernary,SplitGCompanion.p]
+lemma secondPolynomial_binding : SplitTernaryPhysical.secondPolynomial=SplitGCompanion.p := by
+  simp only [SplitTernaryPhysical.secondPolynomial,SplitTernaryPhysical.rightTernary,SplitGCompanion.p]
   ring
 
-lemma firstPolynomial_binding : firstPolynomial=SplitFCompanion.p := by
-  simp only [firstPolynomial,SplitTernaryPhysical.leftTernary,SplitFCompanion.p]
+lemma firstPolynomial_binding : SplitTernaryPhysical.firstPolynomial=SplitFCompanion.p := by
+  simp only [SplitTernaryPhysical.firstPolynomial,SplitTernaryPhysical.leftTernary,SplitFCompanion.p]
   ring
 
 lemma alpha_binding : alpha=phi SplitFCompanion.h/u^5 := by
-  simp only [alpha,SplitFCompanion.h,map_mul,map_pow,phi_X,firstIndex,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
+  simp only [alpha,SplitFCompanion.h,map_mul,map_pow,phi_X,
+    EllipticCompanions.ProductSplitting.firstIndex,Matrix.cons_val_zero,Matrix.cons_val_one]
 
 theorem ordinary_primitive : OrdinaryPrimitive := by
   have hv : v^3=psi SplitGCompanion.p := by
@@ -30,7 +30,8 @@ theorem ordinary_primitive : OrdinaryPrimitive := by
     v v_ne_zero hv (DY 0) (DY 1) (DY_psi_C 0) (DY_psi_C 1)
     (DY_psi_X 0) (DY_psi_X 1)
   refine ⟨bf,cr,cz,?_,hkill⟩
-  simpa only [psi_X,secondIndex,Matrix.cons_val_zero,Matrix.cons_val_one,beta] using he
+  simpa only [psi_X,EllipticCompanions.ProductSplitting.secondIndex,
+    Matrix.cons_val_zero,Matrix.cons_val_one,beta] using he
 
 theorem theta_primitive : ThetaPrimitive := by
   have hu : u^3=phi SplitFCompanion.p := by

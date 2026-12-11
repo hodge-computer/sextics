@@ -10,7 +10,7 @@ Original cycle-three construction prepared with OpenAI Codex assistance.
 The transitive-cubic adaptation is due to fqlx. Adapted here to holdout-moving-branch for benediamond with OpenAI Codex assistance. -/
 noncomputable section
 namespace CyclePhysicalPrimitive
-open HoldoutConstruction CyclePhysical CyclePhysicalCoordinates
+open ResidueCalculus CyclePhysical CyclePhysicalCoordinates
 open CyclePhysicalNormalTransport CyclePhysicalCubicTangent
 open CyclePhysicalCubicJets CyclePhysicalCubicVolume
 open CyclePhysicalJacobianCoordinates CyclePhysicalJacobianMap

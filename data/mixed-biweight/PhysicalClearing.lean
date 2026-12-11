@@ -1,6 +1,6 @@
 import Proposal.PhysicalField
-import HodgeComputer.Constructions.HoldoutCover.ResidueClearing
-import HodgeComputer.Constructions.HoldoutCover.ResiduePiolaPullback
+import HodgeComputer.Constructions.ResidueCalculus.ResidueClearing
+import HodgeComputer.Constructions.ResidueCalculus.ResiduePiolaPullback
 
 /-! The final reduction on the exact mixed-biweight field. A solution of its
 specified residue-divergence equation suffices for the protected certificate;
@@ -10,7 +10,7 @@ Original cycle-three work prepared with OpenAI Codex assistance for hodgepodgeco
 Adapted to mixed-biweight for fqlx with OpenAI Codex assistance. -/
 noncomputable section
 namespace CyclePhysical
-open HoldoutConstruction
+open ResidueCalculus
 open scoped BigOperators
 local instance : Algebra ℤ FunctionField := Ring.toIntAlgebra _
 

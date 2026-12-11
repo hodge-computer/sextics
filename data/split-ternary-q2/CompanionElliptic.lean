@@ -36,7 +36,7 @@ lemma cubic_zero_of_evaluation (q : Poly) (hq : evaluation q=0) : cubicProjectio
 end SplitGCompanion
 
 namespace SplitGElliptic
-open Polynomial HoldoutConstruction CrossedElliptic SplitGCompanion
+open Polynomial ResidueCalculus CrossedElliptic SplitGCompanion
 variable {K : Type*} [Field K] [CharZero K]
 local instance : Algebra ℤ (E K) := Ring.toIntAlgebra _
 abbrev P4 := SplitGCompanion.Poly

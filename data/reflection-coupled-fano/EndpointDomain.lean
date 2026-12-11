@@ -1,9 +1,9 @@
 import Proposal.QuarticIncidence
-import HodgeComputer.Constructions.HoldoutCover.AlgebraicFields
-import HodgeComputer.Constructions.HoldoutCover.HypersurfaceDomain
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
-import HodgeComputer.Constructions.HoldoutCover.ResidueDerivatives
-import HodgeComputer.Constructions.HoldoutCover.ResidueClearing
+import HodgeComputer.Constructions.ResidueCalculus.AlgebraicFields
+import HodgeComputer.Constructions.ResidueCalculus.HypersurfaceDomain
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.ResidueDerivatives
+import HodgeComputer.Constructions.ResidueCalculus.ResidueClearing
 
 /-!
 The transverse endpoint section X1=0 of the reflection quotient cone.
@@ -20,7 +20,7 @@ noncomputable section
 
 namespace ReflectionCoupledFano.Endpoint
 
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 variable {R S : Type*} [CommRing R] [CommRing S]
 

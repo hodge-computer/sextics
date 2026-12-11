@@ -16,7 +16,7 @@ F=P(X_0,X_1,Y_0)+P(Y_1,Y_2,X_2),\qquad
 A=X_0^4X_1Y_1,\qquad q=1.
 $$
 
-The second displayed summand is exactly the instance's second ternary polynomial, with its variables ordered to match the first. No coefficient, variable, or numerator is changed. The theorem [Submission.certificate](Solution.lean) proves the verifier-generated statement
+The second displayed summand is exactly the instance's second ternary polynomial, with its variables ordered to match the first. No coefficient, variable, or numerator is changed. The theorem `Submission.certificate` in [`Solution.lean`](Solution.lean) proves the verifier-generated statement
 
 ```lean
 HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A
@@ -54,7 +54,7 @@ $$
 
 It is obtained by constructing primitives on an elliptic companion for each block and contracting their elliptic factors through rational residues. Multiplication by \(u^4v^2\) and normalized trace then give a weighted divergence equation over the original rational function field \(\mathbb C(x,a,r,z)\). An explicit change of coordinates turns that equation into a rational vector field for the physical sextic. A separate hypersurface evaluation proves that clearing its denominators preserves legality.
 
-The Lean proof imports the shared [elliptic companion library](../../formal/lean/HodgeComputer/Constructions/EllipticCompanions/README.md). The companion equations, incidence seeds, scalar sources and physical certificate closure remain in this instance’s helper modules; comments identify their mathematical components.
+The Lean proof imports the shared elliptic companion library [`EllipticCompanions`](../../formal/lean/HodgeComputer/Constructions/EllipticCompanions/README.md). The companion equations, incidence seeds, scalar sources and physical certificate closure remain in this instance’s helper modules; comments identify their mathematical components.
 
 ## A polynomial family on the companion cone
 
@@ -93,13 +93,13 @@ $$
 
 Thus \(x=4t\), \(a=2-t^2\), \(y=4+2t^2\), \(S=2+t^2+3t^4\), and \(T=3+t^2+2t^4\) modulo five. The incidence Jacobian is invertible, as is the twelve-column matrix needed to construct a polynomial normal vector while fixing \(x\). The submitted Lean proof checks explicit right inverses over the finite field; it does not rely on floating-point ranks or external CAS output.
 
-[ConicSeed.lean](ConicSeed.lean) contains the seed and matrix checks. [MovingConic.lean](MovingConic.lean) forms the localized incidence algebra, proves its required opens remain nonzero, and obtains a finite characteristic-zero coefficient field over \(\mathbb C(k_0,k_1,k_2)\). It also proves the polynomial-family equation and the normal-vector identities.
+[`ConicSeed.lean`](ConicSeed.lean) contains the seed and matrix checks. [`MovingConic.lean`](MovingConic.lean) forms the localized incidence algebra, proves its required opens remain nonzero, and obtains a finite characteristic-zero coefficient field over \(\mathbb C(k_0,k_1,k_2)\). It also proves the polynomial-family equation and the normal-vector identities.
 
 ### Evaluation, integration, and trace
 
 The three endpoint parameters and the curve parameter supply four independent coordinates. The evaluation map is proved injective, the induced companion function-field extension is proved finite, and the normal-plus-tangent evaluation matrix is proved nonsingular. These conditions allow the maintained polynomial-family residue bridge to integrate a polynomial density along the curve parameter. Normalized trace descends the result to the companion function field.
 
-The resulting theorem supplies a companion residue primitive for every polynomial source, not just the two sources eventually selected. This is the role of `CrossedFixedConic.companion_residue_solution` in [MovingConic.lean](MovingConic.lean).
+The resulting theorem supplies a companion residue primitive for every polynomial source, not just the two sources eventually selected. This is the role of `CrossedFixedConic.companion_residue_solution` in [`MovingConic.lean`](MovingConic.lean).
 
 Radial descent through \(y\) gives the affine companion
 
@@ -107,7 +107,7 @@ $$
 P(x,a,1)+S^3+T^3=0.
 $$
 
-For the two sources \(7x^4a\) and \(7xST\), [CompanionPrimitives.lean](CompanionPrimitives.lean) obtains actual polynomial numerator/denominator data: the reduced denominator is nonzero, the normal-source identity holds exactly, and the reduced divergence numerator vanishes. The factor seven agrees with the cleared companion equation and cancels in the scalar conversion below.
+For the two sources \(7x^4a\) and \(7xST\), [`CompanionPrimitives.lean`](CompanionPrimitives.lean) obtains actual polynomial numerator/denominator data: the reduced denominator is nonzero, the normal-source identity holds exactly, and the reduced divergence numerator vanishes. The factor seven agrees with the cleared companion equation and cancels in the scalar conversion below.
 
 ## Passing from companion data to elliptic primitives
 
@@ -141,7 +141,7 @@ $$
  =\frac{B}{u^4}-\frac{a_eB_S+b_eB_T}{u^3}.
 $$
 
-[ScalarCalculus.lean](ScalarCalculus.lean) proves this first-jet identity and binds it to the evaluated polynomial data. It works with the actual evaluated first jets, so it does not assume a globally defined substitution homomorphism on an ambient rational function field.
+[`ScalarCalculus.lean`](ScalarCalculus.lean) proves this first-jet identity and binds it to the evaluated polynomial data. It works with the actual evaluated first jets, so it does not assume a globally defined substitution homomorphism on an ambient rational function field.
 
 The first source yields
 
@@ -163,7 +163,7 @@ $$
 \qquad \theta=\frac{b_e}{a_e^2}.
 $$
 
-These are the checked `first_scalar_primitive` and `second_scalar_primitive` theorems in [EllipticKernels.lean](EllipticKernels.lean). The same construction proves that \(g\) is killed by the first block's coefficient derivatives and \(f\) by the second block's derivatives. Those independence properties are retained throughout base change and translation.
+These are the checked `first_scalar_primitive` and `second_scalar_primitive` theorems in [`EllipticKernels.lean`](EllipticKernels.lean). The same construction proves that \(g\) is killed by the first block's coefficient derivatives and \(f\) by the second block's derivatives. Those independence properties are retained throughout base change and translation.
 
 ## Algebraic residue contraction, including boundaries
 
@@ -171,7 +171,7 @@ These are the checked `first_scalar_primitive` and `second_scalar_primitive` the
 
 Translate the first primitive and its accompanying functions by an independent generic elliptic point. The translation is an actual field homomorphism, preserves the invariant derivation, and commutes with the coefficient derivatives because the generic point is constant for those derivatives.
 
-[Translation.lean](../../formal/lean/HodgeComputer/Constructions/EllipticCompanions/Translation.lean) proves more than a finite numerical avoidance test: at each affine point over the old coefficient field, the translated functions specialize to translation of the old functions by that point. The resulting field images are nonzero whenever the original functions are nonzero. Simultaneous specialization on both branches proves regularity on the whole old finite fibre, including fibres with a zero \(y_e\) coordinate.
+[`Translation.lean`](../../formal/lean/HodgeComputer/Constructions/EllipticCompanions/Translation.lean) proves more than a finite numerical avoidance test: at each affine point over the old coefficient field, the translated functions specialize to translation of the old functions by that point. The resulting field images are nonzero whenever the original functions are nonzero. Simultaneous specialization on both branches proves regularity on the whole old finite fibre, including fibres with a zero \(y_e\) coordinate.
 
 Finite splitting fields then supply the old poles, the needed elliptic points above them, and the finite residue supports after translation. The chosen residue functional \(R\) sums finite residues over fibres containing nonzero residues of \(f\theta\) and excludes the three theta fibres. It satisfies
 
@@ -215,7 +215,7 @@ R(f\theta)=3\alpha-\operatorname{div}_{x,a}\xi,
 \xi_i=\sum_{r^3=1728}C_i(r,-36)+B(C_i).
 $$
 
-[Infinity.lean](../../formal/lean/HodgeComputer/Constructions/EllipticCompanions/Infinity.lean) contains the local and infinity calculations. [Contraction.lean](../../formal/lean/HodgeComputer/Constructions/EllipticCompanions/Contraction.lean) constructs the pole sets and completes the global pairing and contraction.
+[`Infinity.lean`](../../formal/lean/HodgeComputer/Constructions/EllipticCompanions/Infinity.lean) contains the local and infinity calculations. [`Contraction.lean`](../../formal/lean/HodgeComputer/Constructions/EllipticCompanions/Contraction.lean) constructs the pole sets and completes the global pairing and contraction.
 
 ### The product divergence and descent
 
@@ -234,7 +234,7 @@ $$
 
 The auxiliary finite extensions descend by normalized trace. The independent generic elliptic point descends by normalized trace to its rational \(x_e\)-line followed by the constant Laurent coefficient there. This is a linear retraction to the base field commuting with all coefficient derivatives. It avoids an unproved specialization of the final primitive.
 
-For the actual two blocks, [ProductDivergence.lean](ProductDivergence.lean) proves this product divergence, multiplies its vector by \(u^4v^2\), and descends through the cubic-root extension. It obtains \(W\) over \(\mathbb C(x,a,r,z)\) with
+For the actual two blocks, [`ProductDivergence.lean`](ProductDivergence.lean) proves this product divergence, multiplies its vector by \(u^4v^2\), and descends through the cubic-root extension. It obtains \(W\) over \(\mathbb C(x,a,r,z)\) with
 
 $$
 \sum_i\left(\partial_iW_i
@@ -282,7 +282,7 @@ $$
  =F\left(-\frac{3ps+P_d}{9p^2q\lambda^5t^6}\right).
 $$
 
-[PhysicalTransport.lean](PhysicalTransport.lean) proves that the chart substitution is injective, constructs the six physical partial derivations, binds the fixed polynomial and numerator, and proves these identities. It also proves irreducibility of the exact physical sextic: viewing it as monic in \(Y_0\), the specialization \(X_0=X_1=Y_1=0\), \(X_2=T-1\), \(Y_2=\mathrm i\) gives
+[`PhysicalTransport.lean`](PhysicalTransport.lean) proves that the chart substitution is injective, constructs the six physical partial derivations, binds the fixed polynomial and numerator, and proves these identities. It also proves irreducibility of the exact physical sextic: viewing it as monic in \(Y_0\), the specialization \(X_0=X_1=Y_1=0\), \(X_2=T-1\), \(Y_2=\mathrm i\) gives
 
 $$
 Y_0^6+(T-1)^6-1,
@@ -300,9 +300,9 @@ A compatible fraction has a common physical polynomial representative \(N/D\) in
 
 A common denominator for the six components is legal because \(\rho(F)=0\) and \(\rho(D)\ne0\) imply \(F\nmid D\). Irreducibility upgrades this to relative primality. Injectivity of the ambient chart gives the exact polynomial normal identity. Clearing the divergence quotient's own legal denominator, and using primality of \(F\), proves that the polynomial divergence numerator is divisible by \(F\).
 
-These are the checked `normalized_data` and `physical_certificate` theorems in [CertificateClosure.lean](CertificateClosure.lean). The maintained `homogeneous_data_of_normalized` theorem then replaces the denominator by one with a legal initial homogeneous component and performs finite homogeneous extraction. This supplies the required degrees and retains the full non-strict quotient. The normal chart is legal because its derivative is nonzero of degree at most five whereas \(F\) is nonzero homogeneous of degree six.
+These are the checked `normalized_data` and `physical_certificate` theorems in [`CertificateClosure.lean`](CertificateClosure.lean). The maintained `homogeneous_data_of_normalized` theorem then replaces the denominator by one with a legal initial homogeneous component and performs finite homogeneous extraction. This supplies the required degrees and retains the full non-strict quotient. The normal chart is legal because its derivative is nonzero of degree at most five whereas \(F\) is nonzero homogeneous of degree six.
 
-Finally, [Solution.lean](Solution.lean) identifies the polynomial definitions with the protected generated target by exact ring identities and applies the certificate theorem. No target replacement or extra hypothesis is present.
+Finally, [`Solution.lean`](Solution.lean) identifies the polynomial definitions with the protected generated target by exact ring identities and applies the certificate theorem. No target replacement or extra hypothesis is present.
 
 ## Prior work and assistance
 

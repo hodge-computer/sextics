@@ -67,9 +67,19 @@ def verification_plan(root, changed):
     return {"modules": modules, "instances": applications}
 
 
-def verification_jobs(plan):
-    jobs = [{"phase": "shared", "instance": ""}] if plan["modules"] else []
-    jobs.extend({"phase": "applications", "instance": instance} for instance in plan["instances"])
+def verification_jobs(plan, policy=None):
+    policy = policy or {}
+    large_runner = policy.get("largeRunner", "ubuntu-24.04-16core-64gb")
+    large_instances = set(policy.get("largeRunnerInstances", ()))
+    jobs = [{"phase": "shared", "instance": "", "runner": "ubuntu-24.04"}] if plan["modules"] else []
+    jobs.extend(
+        {
+            "phase": "applications",
+            "instance": instance,
+            "runner": large_runner if instance in large_instances else "ubuntu-24.04",
+        }
+        for instance in plan["instances"]
+    )
     return jobs
 
 
@@ -106,8 +116,9 @@ def main():
         ["git", "diff", "--name-only", args.base, "HEAD"], cwd=ROOT, text=True
     ).splitlines()
     plan = verification_plan(ROOT, changed)
+    policy = json.loads((ROOT / ".github/solve-policy.json").read_text())
     if args.plan:
-        print(json.dumps({**plan, "matrix": {"include": verification_jobs(plan)}}))
+        print(json.dumps({**plan, "matrix": {"include": verification_jobs(plan, policy)}}))
         return
     if args.instance and args.instance not in plan["instances"]:
         parser.error("--instance must name an affected accepted solve")
@@ -122,7 +133,6 @@ def main():
     replayed = replay_modules(ROOT, modules)
     for module in replayed:
         subprocess.run(["lake", "env", "leanchecker", "--verbose", module], cwd=lean, check=True)
-    policy = json.loads((ROOT / ".github/solve-policy.json").read_text())
     applications = 0
     for instance_id in selected:
         folder = ROOT / "data" / instance_id

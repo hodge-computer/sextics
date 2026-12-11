@@ -1,7 +1,7 @@
 import Proposal.ConicFlow
 import Proposal.FermatParameters
 import Proposal.DeformedQuotient
-import HodgeComputer.Constructions.HoldoutCover.PolynomialFieldMap
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialFieldMap
 import Mathlib.RingTheory.MvPolynomial.Localization
 
 /-!
@@ -13,7 +13,7 @@ Prepared with OpenAI Codex assistance for hodgepodgeconjecture.
 -/
 noncomputable section
 namespace DeformedConic
-open HoldoutConstruction Polynomial
+open ResidueCalculus FermatCover Polynomial
 
 def endpointEmbedding : MvPolynomial (Fin 3) BaseField →+* CoefficientField :=
   MvPolynomial.eval₂Hom (algebraMap BaseField CoefficientField) scalarParameter

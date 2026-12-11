@@ -229,24 +229,30 @@
         } catch {}
       }
       const date = new Date(comment.createdAt),
-        dateLink = link(
+        dateLabel = element(
+          'time',
+          'discussion-comment-date',
           Number.isNaN(+date)
-            ? 'View comment'
+            ? ''
             : date.toLocaleDateString(undefined, {
                 month: 'short',
                 day: 'numeric',
                 year: 'numeric'
-              }),
-          comment.url
+              })
         );
-      dateLink.classList.add('discussion-comment-date');
-      if (!Number.isNaN(+date)) dateLink.title = date.toLocaleString();
-      header.append(identity, dateLink);
+      if (!Number.isNaN(+date)) {
+        dateLabel.dateTime = comment.createdAt;
+        dateLabel.title = date.toLocaleString();
+      }
+      header.append(identity);
+      if (dateLabel.textContent) header.append(dateLabel);
       if (comment.updatedAt !== comment.createdAt)
         header.append(element('span', 'discussion-edited', 'edited'));
       const content = element('div', 'discussion-comment-content');
       content.id = 'discussion-comment-content-' + ++commentSequence;
-      const toggle = button('', () => {
+      const toggle = element('button', 'discussion-comment-toggle');
+      toggle.type = 'button';
+      toggle.addEventListener('click', () => {
         expandedComments.set(comment.id, content.hidden);
         updateExpansion();
         if (number)
@@ -256,7 +262,6 @@
             `#case/${encodeURIComponent(id)}/discussion/${number}`
           );
       });
-      toggle.classList.add('discussion-comment-toggle');
       toggle.setAttribute('aria-controls', content.id);
       toggle.insertAdjacentHTML(
         'beforeend',
@@ -359,8 +364,19 @@
       countChanged(id, total);
       q('.discussion-more').hidden = !data.comments.pageInfo.hasNextPage;
       const github = q('.discussion-github');
-      github.href = data.url;
-      github.hidden = false;
+      try {
+        const u = new URL(data.url);
+        if (u.protocol === 'https:' && u.hostname === 'github.com') {
+          github.href = u.href;
+          github.hidden = false;
+        } else {
+          github.removeAttribute('href');
+          github.hidden = true;
+        }
+      } catch {
+        github.removeAttribute('href');
+        github.hidden = true;
+      }
       const intro = q('.discussion-intro');
       intro.hidden = !data.body;
       if (data.body)
@@ -478,19 +494,26 @@
           renderFeed();
           message('');
           const article = document.getElementById('discussioncomment-' + number);
-          article.classList.add('discussion-comment-linked');
-          article.focus({ preventScroll: true });
-          article.scrollIntoView({
-            block: 'start',
-            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-          });
-          setTimeout(() => article.classList.remove('discussion-comment-linked'), 3200);
+          if (article) {
+            article.classList.add('discussion-comment-linked');
+            article.focus({ preventScroll: true });
+            if (window.HodgeScroll) window.HodgeScroll.intoContainer(article, { block: 'start' });
+            else
+              article.scrollIntoView({
+                block: 'start',
+                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+                  ? 'instant'
+                  : 'smooth'
+              });
+            setTimeout(() => article.classList.remove('discussion-comment-linked'), 3200);
+          }
         } else {
           message('This comment is no longer available in the conversation. ');
           notice.append(
             link('Check on GitHub ↗', data.url + '#discussioncomment-' + number, true)
           );
-          notice.scrollIntoView({ block: 'center' });
+          if (window.HodgeScroll) window.HodgeScroll.intoContainer(notice, { block: 'center' });
+          else notice.scrollIntoView({ block: 'center' });
         }
       } catch (error) {
         if (valid()) {
@@ -498,7 +521,8 @@
           notice.append(
             link('View comment on GitHub ↗', data.url + '#discussioncomment-' + number, true)
           );
-          notice.scrollIntoView({ block: 'center' });
+          if (window.HodgeScroll) window.HodgeScroll.intoContainer(notice, { block: 'center' });
+          else notice.scrollIntoView({ block: 'center' });
         }
       }
     }

@@ -35,23 +35,49 @@
     panel.hidden = true;
     message.hidden = true;
     if (session) {
-      const image = document.createElement('img');
-      image.src = session.user.avatar;
-      image.alt = '';
-      image.width = 22;
-      image.height = 22;
+      try {
+        const avatarUrl = new URL(session.user.avatar);
+        if (avatarUrl.protocol === 'https:') {
+          const image = document.createElement('img');
+          image.src = avatarUrl.href;
+          image.alt = '';
+          image.width = 22;
+          image.height = 22;
+          image.referrerPolicy = 'no-referrer';
+          button.append(image);
+        }
+      } catch {}
       const label = document.createElement('span');
       label.textContent = '@' + session.user.login;
-      button.append(image, label);
+      button.append(label);
       button.setAttribute('aria-label', 'GitHub account: ' + session.user.login);
       button.setAttribute('aria-haspopup', 'true');
       identity.textContent = session.user.name;
-      profile.href = session.user.url;
-      profile.hidden = false;
+      try {
+        const profileUrl = new URL(session.user.url);
+        if (profileUrl.protocol === 'https:' && profileUrl.hostname === 'github.com') {
+          profile.href = profileUrl.href;
+          profile.hidden = false;
+        } else {
+          profile.removeAttribute('href');
+          profile.hidden = true;
+        }
+      } catch {
+        profile.removeAttribute('href');
+        profile.hidden = true;
+      }
       logout.hidden = false;
     } else {
-      button.textContent = 'Sign in with GitHub ↗';
-      button.removeAttribute('aria-label');
+      const label = document.createElement('span');
+      const full = document.createElement('span');
+      full.className = 'topbar-label-full';
+      full.textContent = ' with GitHub';
+      label.append('Sign in', full);
+      const arrow = document.createElement('span');
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = '↗';
+      button.append(label, arrow);
+      button.setAttribute('aria-label', 'Sign in with GitHub');
       button.removeAttribute('aria-haspopup');
       profile.hidden = true;
       logout.hidden = true;
@@ -99,10 +125,13 @@
           : {})
       }
     });
-    const data = await response.json();
-    if (!response.ok) {
+    let data = null;
+    try {
+      data = await response.json();
+    } catch {}
+    if (!response.ok || !data || typeof data !== 'object') {
       const error = new Error(
-        data.error || 'The discussion could not be reached. Please try again.'
+        data?.error || 'The discussion could not be reached. Please try again.'
       );
       error.status = response.status;
       throw error;

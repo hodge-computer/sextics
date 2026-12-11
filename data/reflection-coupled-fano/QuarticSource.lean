@@ -1,5 +1,5 @@
 import Proposal.QuarticFamily
-import HodgeComputer.Constructions.HoldoutCover.EvaluationMatrix
+import HodgeComputer.Constructions.ResidueCalculus.EvaluationMatrix
 
 /-!
 The five commuting source derivations, polynomial normal, and nonsingular
@@ -11,7 +11,7 @@ the transverse curve coefficient divided by the endpoint normal gradient.
 
 noncomputable section
 namespace ReflectionCoupledFano
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 attribute [local irreducible] Endpoint.polynomial
 

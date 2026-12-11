@@ -215,4 +215,3 @@ lemma q2_sq_mul_syl5 {R : Type*} [CommRing R] (q2 q1 q0 e3 e2 e1 e0 : R) :
   simp only [syl5]; ring
 
 end QuadraticCovers
-#print axioms QuadraticCovers.PairAlg.eulerTr_div

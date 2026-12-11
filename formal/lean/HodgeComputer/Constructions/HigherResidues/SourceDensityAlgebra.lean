@@ -26,5 +26,4 @@ theorem source_jets (g A A₁ A₂ l m r₀ r₁ r₂ a d₀ d₁ h : K)
       field_simp [hg]
       ring
 
-#print axioms source_jets
 end SplitSourceDensityAlgebra

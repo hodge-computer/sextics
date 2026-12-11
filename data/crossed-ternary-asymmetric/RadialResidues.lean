@@ -1,8 +1,8 @@
 import HodgeComputer.Constructions.EllipticCompanions.Residues
 import Proposal.CompanionFields
-import HodgeComputer.Constructions.HoldoutCover.FiniteDifferentials
-import HodgeComputer.Constructions.HoldoutCover.FiniteTrace
-import HodgeComputer.Constructions.HoldoutCover.Piola
+import HodgeComputer.Constructions.ResidueCalculus.FiniteDifferentials
+import HodgeComputer.Constructions.ResidueCalculus.FiniteTrace
+import HodgeComputer.Constructions.ResidueCalculus.Piola
 import Mathlib.Algebra.Polynomial.AlgebraMap
 import Mathlib.Algebra.Polynomial.PartialFractions
 import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Basic
@@ -22,7 +22,7 @@ section
 
 noncomputable section
 namespace CrossedFanoRadial
-open HoldoutConstruction CrossedRadialResidue
+open ResidueCalculus CrossedRadialResidue
 local instance : Algebra ℤ CrossedFano.FunctionField := Ring.toIntAlgebra _
 local instance : Algebra ℤ AffineField := Ring.toIntAlgebra _
 local instance : Algebra ℤ RadialField := Ring.toIntAlgebra _

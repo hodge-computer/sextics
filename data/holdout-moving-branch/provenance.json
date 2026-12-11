@@ -15,7 +15,7 @@
   "checkCommand": "python3 scripts/audit-cover-frontier.py",
   "references": [
     "data/holdout/solution.md",
-    "formal/lean/HodgeComputer/Constructions/HoldoutCover/README.md",
+    "formal/lean/HodgeComputer/Constructions/ResidueCalculus/README.md",
     "docs/02-explicit-constructions.md",
     "docs/03-geometric-support.md",
     "docs/04-known-locus-and-frontier.md"

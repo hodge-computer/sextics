@@ -261,7 +261,3 @@ theorem pderiv_contact_column {K σ : Type*} [CommRing K] [Fintype σ]
       (fun a => MvPolynomial.pderiv_C) M
 
 end QuadricContact
-
-#print axioms QuadricContact.pderiv_contact
-
-#print axioms QuadricContact.pderiv_contact_column

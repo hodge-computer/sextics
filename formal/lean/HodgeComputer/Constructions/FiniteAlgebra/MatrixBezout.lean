@@ -72,5 +72,3 @@ theorem relPrime_cubic_det (z a b : R) (M K : Matrix n n R)
   exact cubic_matrix_bezout z a b M K hK
 
 end QuadricContactMatrixBezout
-
-#print axioms QuadricContactMatrixBezout.relPrime_cubic_det

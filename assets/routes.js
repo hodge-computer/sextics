@@ -42,6 +42,18 @@
       };
     }
     if (
+      parts[0] === 'chapter' &&
+      parts.length >= 2 &&
+      parts.length <= 3 &&
+      parts.slice(1).every((part) => /^[\p{L}\p{N}_-]+$/u.test(part))
+    ) {
+      return {
+        page: 'technical-information',
+        chapterId: parts[1],
+        anchor: parts[2] || null
+      };
+    }
+    if (
       parts[0] === 'technical-information' &&
       parts.length <= 3 &&
       parts.slice(1).every((part) => /^[\p{L}\p{N}_-]+$/u.test(part))

@@ -1,7 +1,7 @@
 import Proposal.ConicNormal
-import HodgeComputer.Constructions.HoldoutCover.FiniteDifferentials
-import HodgeComputer.Constructions.HoldoutCover.EvaluationMatrix
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.FiniteDifferentials
+import HodgeComputer.Constructions.ResidueCalculus.EvaluationMatrix
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
 
 /-!
 The source derivatives and the nonzero evaluation determinant of the new
@@ -11,10 +11,8 @@ and determinant lemmas. Prepared with OpenAI Codex assistance for
 hodgepodgeconjecture.
 -/
 noncomputable section
-set_option profiler true
-set_option profiler.threshold 100
 namespace DeformedConic
-open HoldoutConstruction Polynomial
+open ResidueCalculus FermatCover Polynomial
 attribute [local instance] fermatCurve_adjoinRoot_isDomain fermat_base_charZero
 local instance conicFlow_local_1 : Algebra ℤ ParameterField := Ring.toIntAlgebra _
 local instance conicFlow_local_2 : Algebra ℤ CoefficientField := Ring.toIntAlgebra _

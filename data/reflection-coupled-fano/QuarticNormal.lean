@@ -1,5 +1,5 @@
 import Proposal.QuarticIncidence
-import HodgeComputer.Constructions.HoldoutCover.PolynomialNormal
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialNormal
 
 /-!
 An exact polynomial normal vector for the weighted quartic incidence.
@@ -10,7 +10,7 @@ No power-series or approximate normal vector is used.
 
 noncomputable section
 namespace ReflectionCoupledFano
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 open scoped BigOperators
 
 variable {R : Type*} [Field R]

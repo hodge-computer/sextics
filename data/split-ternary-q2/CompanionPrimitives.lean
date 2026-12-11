@@ -14,7 +14,7 @@ noncomputable section
 open scoped BigOperators
 
 namespace SplitGCompanion
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 abbrev P2 := MvPolynomial (Fin 2) ℂ
 abbrev Poly := MvPolynomial (Fin 4) ℂ
 abbrev Coeff := MvPolynomial (Fin 3) ℂ
@@ -163,7 +163,7 @@ lemma clearNormal_ne_zero : clearNormal≠0 := by
 end SplitGCompanion
 
 namespace SplitGCompanion
-open Polynomial HoldoutConstruction CrossedRadialResidue
+open Polynomial ResidueCalculus CrossedRadialResidue
 abbrev RadialField := RatFunc AffineField
 local instance : Algebra ℤ RadialField := Ring.toIntAlgebra _
 local instance : Algebra ℤ AffineField := Ring.toIntAlgebra _
@@ -299,7 +299,7 @@ lemma radialDerivation_compatible (i : Fin 4) (z : SplitCompanionDomain.Function
 end SplitGCompanion
 
 namespace SplitGCompanion
-open Polynomial HoldoutConstruction CrossedRadialResidue
+open Polynomial ResidueCalculus CrossedRadialResidue
 local instance : Algebra ℤ AffineField := Ring.toIntAlgebra _
 local instance : Algebra ℤ RadialField := Ring.toIntAlgebra _
 

@@ -1,5 +1,5 @@
 import Proposal.LineIncidence
-import HodgeComputer.Constructions.HoldoutCover.PolynomialNormal
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialNormal
 
 /-!
 An exact polynomial normal vector for the weighted-line incidence.
@@ -10,7 +10,7 @@ No power-series or approximate normal vector is used.
 
 noncomputable section
 namespace CyclicTriple
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 open scoped BigOperators
 
 variable {R : Type*} [Field R]

@@ -1,6 +1,6 @@
 import HodgeComputer.Constructions.EllipticCompanions.Coordinates
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
-import HodgeComputer.Constructions.HoldoutCover.ResidueClearing
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.ResidueClearing
 import Mathlib.RingTheory.Derivation.Basic
 import Mathlib.Tactic
 
@@ -22,7 +22,7 @@ section
 
 noncomputable section
 namespace CrossedEvaluatedJets
-open HoldoutConstruction
+open ResidueCalculus
 open scoped BigOperators
 variable {R L : Type*} [CommRing R] [Field L]
 
@@ -313,7 +313,7 @@ section
 
 noncomputable section
 namespace CrossedElliptic
-open Polynomial HoldoutConstruction CrossedEllipticTranslation
+open Polynomial ResidueCalculus CrossedEllipticTranslation
 
 section Polynomial
 variable {R F L : Type*} [CommRing R] [Field F] [Field L]

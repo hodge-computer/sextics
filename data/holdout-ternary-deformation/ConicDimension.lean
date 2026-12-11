@@ -9,7 +9,7 @@ Prepared with OpenAI Codex assistance for hodgepodgeconjecture.
 -/
 noncomputable section
 namespace DeformedConic
-open HoldoutConstruction Algebra
+open ResidueCalculus FermatCover Algebra
 
 lemma parameterField_trdeg_ring : trdeg FermatRing ParameterField=3 := by
   letI : Algebra.IsAlgebraic ParameterRing ParameterField :=

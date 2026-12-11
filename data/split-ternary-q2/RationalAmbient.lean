@@ -1,12 +1,12 @@
-import HodgeComputer.Constructions.HoldoutCover.ResidueClearing
-import HodgeComputer.Constructions.HoldoutCover.Piola
+import HodgeComputer.Constructions.ResidueCalculus.ResidueClearing
+import HodgeComputer.Constructions.ResidueCalculus.Piola
 
 /- Polynomial representative data for a rational residue source. Prepared
 with OpenAI Codex assistance for fqlx. Every source denominator is required
 to be nonzero after hypersurface evaluation. -/
 noncomputable section
 namespace SplitRationalAmbient
-open HoldoutConstruction
+open ResidueCalculus
 open scoped BigOperators
 variable {R K ι : Type*} [CommRing R] [Field K] [Fintype ι]
 

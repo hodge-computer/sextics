@@ -125,5 +125,3 @@ theorem extend_div (D : Derivation ℚ P P) (a b : P) (hb : b ≠ 0) :
   quotientD_div D a b hb
 
 end QuadricContactFraction
-#print axioms QuadricContactFraction.extend_map
-#print axioms QuadricContactFraction.extend_div

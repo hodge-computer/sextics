@@ -11,7 +11,7 @@ an unrelated deformation.
 
 noncomputable section
 namespace ReflectionCoupledFano.Arithmetic
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 attribute [local irreducible] Endpoint.polynomial integralEquations coupling complexMap
 

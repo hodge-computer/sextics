@@ -10,7 +10,7 @@ not posit an auxiliary parameter derivation on a specialized field.
 Prepared with OpenAI Codex assistance for hodgepodgeconjecture. -/
 noncomputable section
 namespace CyclePhysicalCubicTangent
-open HoldoutConstruction CyclePhysical CyclePhysicalCoordinates CyclePhysicalNormalTransport
+open ResidueCalculus CyclePhysical CyclePhysicalCoordinates CyclePhysicalNormalTransport
 open scoped BigOperators
 local notation "p" => coordinate
 local instance : Algebra ℤ FunctionField := Ring.toIntAlgebra _

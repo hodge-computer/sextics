@@ -13,7 +13,7 @@ noncomputable section
 open scoped BigOperators
 
 namespace SplitCompanionDomain
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 def coordinateSwap : Equiv.Perm (Fin 5) := Equiv.swap 0 1
 
@@ -107,7 +107,7 @@ lemma tangent_apply (which : Bool) (i : Fin 4) (p : MvPolynomial (Fin 5) ℂ) :
 end SplitCompanionDomain
 
 namespace SplitCompanion
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 local instance : Algebra ℤ ParamField := Ring.toIntAlgebra _
 local instance (which : Bool) : Algebra ℤ (CoefficientField which) := Ring.toIntAlgebra _
 local instance (which : Bool) : Algebra ℤ (ConicFunctionField which) := Ring.toIntAlgebra _
@@ -180,7 +180,7 @@ lemma sourceDerivations_commute (which : Bool) (i j : Fin 4) :
 end SplitCompanion
 
 namespace SplitCompanion
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 local instance (which : Bool) : Algebra ℤ (CoefficientField which) := Ring.toIntAlgebra _
 local instance (which : Bool) : Algebra ℤ (ConicFunctionField which) := Ring.toIntAlgebra _
 
@@ -285,7 +285,7 @@ lemma evaluationMatrix_det_ne_zero (which : Bool) : (evaluationMatrix which).det
 end SplitCompanion
 
 namespace SplitCompanion
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 open SplitCompanionDomain (coordinateSwap)
 local instance (which : Bool) : Algebra ℤ (SplitCompanionDomain.FunctionField which) := Ring.toIntAlgebra _
 local instance (which : Bool) : Algebra ℤ (ConicFunctionField which) := Ring.toIntAlgebra _

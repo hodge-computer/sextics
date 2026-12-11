@@ -82,6 +82,7 @@
     "short-power-presentation",
     "quadratic-cubic-pullback",
     "eight-plane-configuration",
-    "diagonal-permutation"
+    "diagonal-permutation",
+    "klein-conjugate-invariant"
   ]
 }

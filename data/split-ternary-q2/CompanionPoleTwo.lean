@@ -8,7 +8,7 @@ proved ones; only the coordinate order changes. Prepared with OpenAI Codex
 assistance for fqlx. -/
 noncomputable section
 namespace SplitCompanionPoleTwo
-open HoldoutConstruction
+open ResidueCalculus
 open scoped BigOperators
 abbrev P5 := MvPolynomial (Fin 5) ℂ
 abbrev CoordinateRing := SplitCompanionDomain.CoordinateRing

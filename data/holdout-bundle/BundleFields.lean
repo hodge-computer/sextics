@@ -1,6 +1,6 @@
 import Proposal.BundleConic
-import HodgeComputer.Constructions.HoldoutCover.HypersurfaceDomain
-import HodgeComputer.Constructions.HoldoutCover.AlgebraicFields
+import HodgeComputer.Constructions.ResidueCalculus.HypersurfaceDomain
+import HodgeComputer.Constructions.ResidueCalculus.AlgebraicFields
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.RingTheory.Localization.Away.Basic
 import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -15,7 +15,7 @@ noncomputable section
 
 namespace HoldoutBundle
 
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus
 
 section Equations
 

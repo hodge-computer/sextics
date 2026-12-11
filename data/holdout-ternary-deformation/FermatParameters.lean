@@ -1,5 +1,5 @@
 import Proposal.GenericConic
-import HodgeComputer.Constructions.HoldoutCover.AlgebraicFields
+import HodgeComputer.Constructions.ResidueCalculus.AlgebraicFields
 
 /-!
 The fraction field of the Fermat base embeds in the conic coefficient
@@ -8,10 +8,8 @@ specialized at the finite-field seed. Prepared with OpenAI Codex assistance
 for hodgepodgeconjecture, using fqlx's generic-incidence construction.
 -/
 noncomputable section
-set_option profiler true
-set_option profiler.threshold 100
 namespace DeformedConic
-open HoldoutConstruction Polynomial
+open ResidueCalculus FermatCover Polynomial
 attribute [local instance] fermatCurve_adjoinRoot_isDomain fermat_base_charZero
 
 abbrev BaseField := FractionRing FermatRing

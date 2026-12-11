@@ -1,8 +1,8 @@
 import Proposal.DeformedDomains
 import Proposal.DeformedEquation
-import HodgeComputer.Constructions.HoldoutCover.PolynomialCalculus
-import HodgeComputer.Constructions.HoldoutCover.ResidueDerivatives
-import HodgeComputer.Constructions.HoldoutCover.ResidueClearing
+import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
+import HodgeComputer.Constructions.ResidueCalculus.ResidueDerivatives
+import HodgeComputer.Constructions.ResidueCalculus.ResidueClearing
 
 /-!
 The deformed weighted quotient and its genuine tangent derivations.
@@ -12,7 +12,7 @@ Prepared with OpenAI Codex assistance for hodgepodgeconjecture.
 -/
 noncomputable section
 namespace DeformedGeometry
-open Polynomial HoldoutConstruction
+open Polynomial ResidueCalculus FermatCover
 variable {R : Type*} [CommRing R]
 
 def weightedEquation (d a b : R) : MvPolynomial (Fin 5) R :=

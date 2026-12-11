@@ -9,7 +9,6 @@ import Mathlib.Tactic.LinearCombination
 namespace HoldoutQ2.NewLineAlgebra
 open Polynomial NewLineChart NewEliminant
 noncomputable section
-set_option linter.unusedSimpArgs false
 
 abbrev PolynomialRing := MvPolynomial (Fin 4) ℚ
 def point : PolynomialRing →+* ℚ := MvPolynomial.eval₂Hom (RingHom.id ℚ) ![2,2,1,1]
@@ -107,8 +106,8 @@ def lineH : E := root*lineG+K*Ring.inverse de
 
 theorem toSpecial_K : toSpecial K=AdjoinRoot.mk NewSpecialization.P NewSpecialization.K_factor := by
   rw [NewSpecialization.K_factor_actual]
-  simp only [K,kappa,map_mul,map_add,map_sub,map_pow,map_ofNat,
-    toSpecial_root,ae,be,ce,de,toSpecial_algebraMap,specialize_a,specialize_b,specialize_c,specialize_d,
+  simp only [K,kappa,map_mul,map_sub,map_pow,map_ofNat,
+    toSpecial_root,ae,be,ce,toSpecial_algebraMap,specialize_a,specialize_b,specialize_c,
     AdjoinRoot.mk_X,AdjoinRoot.mk_C,← AdjoinRoot.algebraMap_eq]
 
 theorem toSpecial_Num : toSpecial Num=AdjoinRoot.mk NewSpecialization.P NewSpecialization.Num_factor := by
@@ -252,15 +251,15 @@ theorem toSpecial_lineE : toSpecial lineE=AdjoinRoot.mk NewSpecialization.P NewS
   apply (isUnit_Den.map toSpecial).mul_left_cancel
   rw [← map_mul,Den_mul_lineE,toSpecial_Num,toSpecial_Den]
   have h := congrArg (AdjoinRoot.mk NewSpecialization.P) NewSpecialization.coordinate_e_reduction
-  simp only [map_sub,map_add,map_mul,map_neg,map_one,AdjoinRoot.mk_self,zero_mul,
+  simp only [map_add,map_mul,map_neg,AdjoinRoot.mk_self,zero_mul,
     NewSpecialization.coordinate_e,NewSpecialization.coordinate_eData,
-    CheckedPolynomialLists.encode,map_zero,sub_zero,neg_mul,one_mul] at h
+    CheckedPolynomialLists.encode,sub_zero,neg_mul,one_mul] at h
   linear_combination -h
 
 theorem toSpecial_lineF : toSpecial lineF=AdjoinRoot.mk NewSpecialization.P NewSpecialization.f := by
   simp only [lineF,map_mul,toSpecial_root,toSpecial_lineE]
   have h := congrArg (AdjoinRoot.mk NewSpecialization.P) NewSpecialization.coordinate_f_reduction
-  simp only [map_sub,map_add,map_mul,map_neg,map_one,AdjoinRoot.mk_self,zero_mul,
+  simp only [map_add,map_mul,map_neg,map_one,AdjoinRoot.mk_self,zero_mul,
     NewSpecialization.coordinate_f,NewSpecialization.coordinate_fData,
     CheckedPolynomialLists.encode,map_zero,sub_zero,neg_mul,one_mul,
     NewSpecialization.rPoly,NewSpecialization.rPolyData,AdjoinRoot.mk_X] at h
@@ -276,9 +275,9 @@ theorem toSpecial_lineG : toSpecial lineG=AdjoinRoot.mk NewSpecialization.P NewS
   apply (((isUnit_six.mul isUnit_K).mul isUnit_lineE).map toSpecial).mul_left_cancel
   rw [← map_mul,lineG_mul]
   have h := congrArg (AdjoinRoot.mk NewSpecialization.P) NewSpecialization.coordinate_g_reduction
-  simp only [map_sub,map_add,map_mul,map_neg,map_one,map_ofNat,AdjoinRoot.mk_self,zero_mul,
+  simp only [map_add,map_mul,map_neg,map_one,map_ofNat,AdjoinRoot.mk_self,zero_mul,
     NewSpecialization.coordinate_g,NewSpecialization.coordinate_gData,
-    CheckedPolynomialLists.encode,map_zero,sub_zero,neg_mul,one_mul,
+    CheckedPolynomialLists.encode,map_zero,sub_zero,
     NewSpecialization.rPoly,NewSpecialization.rPolyData,AdjoinRoot.mk_X] at h
   simp only [map_mul,map_sub,map_ofNat,uu,toSpecial_root,toSpecial_lineE,toSpecial_K,
     ae,ce,de,toSpecial_algebraMap,specialize_a,specialize_c,specialize_d,map_one,map_ofNat]
@@ -289,7 +288,7 @@ theorem toSpecial_lineH : toSpecial lineH=AdjoinRoot.mk NewSpecialization.P NewS
   rw [FiniteAlgebraInverse.map_ringInverse _ _ isUnit_de]
   simp only [de,toSpecial_algebraMap,specialize_d,map_one,Ring.inverse_one,mul_one]
   have h := congrArg (AdjoinRoot.mk NewSpecialization.P) NewSpecialization.coordinate_h_reduction
-  simp only [map_sub,map_add,map_mul,map_neg,map_one,AdjoinRoot.mk_self,zero_mul,
+  simp only [map_add,map_mul,map_neg,map_one,AdjoinRoot.mk_self,zero_mul,
     NewSpecialization.coordinate_h,NewSpecialization.coordinate_hData,
     CheckedPolynomialLists.encode,map_zero,sub_zero,neg_mul,one_mul,
     NewSpecialization.rPoly,NewSpecialization.rPolyData,AdjoinRoot.mk_X] at h
