@@ -1,4 +1,4 @@
-import Proposal.GeometricAffineExteriorAcyclicity
+import Proposal.GeometricCanonicalSectionTrace
 import Proposal.GeometricOrdinaryCechComparison
 import Proposal.GeometricMarkedFundamentalClass
 import Mathlib.Algebra.Homology.Embedding.CochainComplex

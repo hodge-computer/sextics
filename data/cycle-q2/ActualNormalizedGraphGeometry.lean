@@ -4,7 +4,11 @@ import Proposal.GeometricMarkedFundamentalClass
 /-!
 # Retaining the actual normalized curve through the full graph construction
 
-SOURCE-ONLY: elaboration and independent kernel replay are pending.
+Elaborated with the pinned toolchain, after two repairs taken over from the corresponding
+statements in `GeometricMarkedFundamentalClass.lean` (with Claude assistance). The declarations
+up to and including `exists_compatible_marked_point_with_geometry` also pass the kernel check.
+The kernel check of `exists_full_product_class_with_geometry` was stopped at a 6.5 GB memory
+limit and is still pending.
 
 The original normalization, marked point, and supported full graph are
 retained together with the original valuation stalk and affine dimension
@@ -101,9 +105,9 @@ theorem exists_compatible_marked_point_with_geometry :
   have : LocallyQuasiFinite a := by dsimp only [a]; infer_instance
   have hW' : Set.range a ⊆ (U : Set (Time toRaw V)) := by rintro _ ⟨w,rfl⟩; exact (k w).property
   obtain ⟨d,_⟩ := j.denseRange.exists_mem_open isOpen_univ (Set.univ_nonempty : (Set.univ : Set C).Nonempty)
-  have := smoothOfRelativeDimension_isStableUnderBaseChange 1
   have : SmoothOfRelativeDimension 1 (pullback.fst a (curveMap toRaw V t)) :=
-    MorphismProperty.pullback_fst _ _ hsCurve
+    (smoothOfRelativeDimension_isStableUnderBaseChange 1).of_isPullback
+      (IsPullback.of_hasPullback a (curveMap toRaw V t)).flip hsCurve
   have : SmoothOfRelativeDimension 1 (j ≫ c) := smoothOfRelativeDimension_comp 0 1 j c
   have hd := smoothOfRelativeDimension_comp 1 1 (pullback.fst a (curveMap toRaw V t)) (j ≫ c)
   obtain ⟨z,_,hrel⟩ := hq a hW' d
@@ -167,7 +171,7 @@ theorem exists_full_product_class_with_geometry :
       topologicalKrullDim ((Set.range m.toImage)ᶜ : Set m.image) ≤ 1 ∧
       topologicalKrullDim B ≤ 1 ∧
       (2 : WithBot ℕ∞) ≤ topologicalKrullDim (Set.range (m ≫ g)) ∧
-      ∃ (hm : IsOpenImmersion m) (hb : IsClosedImmersion b)
+      ∃ (hm : IsOpenImmersion m.toImage) (hb : IsClosedImmersion b)
         (h₄ : SmoothOfRelativeDimension 4 q),
         letI := hm
         letI := hb
@@ -197,6 +201,9 @@ theorem exists_full_product_class_with_geometry :
   let π := pullback.snd c ambientToField
   letI : IsOpenImmersion m :=
     MorphismProperty.of_isPullback (test_square V t r j a ha) hj
+  letI : NoetherianSpace (Graph V t r) :=
+    CycleQ2LiteralIncidenceGenericModel.noetherian_of_proper (toCurve V t r ≫ c)
+  letI : NoetherianSpace (TestSurface V t a) := m.isOpenEmbedding.isInducing.noetherianSpace
   letI : IsClosedImmersion b := inferInstanceAs (IsClosedImmersion (m.imageι ≫ G))
   letI : SmoothOfRelativeDimension 3 ambientToField := CycleQ2NativeGenericSmooth.ambient_smooth
   letI : IsProper ambientToField := CycleQ2NativeWeightedCover.ambient_proper

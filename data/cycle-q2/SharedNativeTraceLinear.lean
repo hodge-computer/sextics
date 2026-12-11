@@ -4,7 +4,8 @@ import Proposal.NativeStructureTraceLinear
 /-!
 # The existing native canonical trace on the shared linear de Rham carrier
 
-SOURCE-ONLY: not yet elaborated or kernel checked.
+Elaborated and kernel checked with the pinned toolchain (one statement repaired with
+Claude assistance).
 
 The relative volume, all projective overlap identities, the native trace,
 and its two boundary cancellations already exist at the pinned commit.
@@ -45,10 +46,16 @@ local instance sectionAlgebra (W : (threefold φ).Opens) : Algebra K Γ(threefol
 /-- Scalar compatibility of the actual carrier change from `Sec` to
 the original scheme sections. The displayed action is the structural one. -/
 private theorem lift_smul (W : (threefold φ).Opens) (a : K)
-    (ω : deRhamSec (toBase φ) W 3) :
-    CycleQ2NativeCarrierTransport.lift (toBase φ) 3 W (a • ω) =
-      a • CycleQ2NativeCarrierTransport.lift (toBase φ) 3 W ω :=
-  (deRhamMap (CycleQ2NativeCarrierTransport.canonicalRingEquiv (toBase φ) W).toAlgHom 3).map_smul a ω
+    (ω : deRhamSec (toBase φ) W 3) (c : Γ(threefold φ,W))
+    (v : deRhamModule K Γ(threefold φ,W) 3)
+    (hc : CycleQ2NativeCarrierTransport.lift (toBase φ) 3 W ω = c • v) :
+    CycleQ2NativeCarrierTransport.lift (toBase φ) 3 W (a • ω) = (a • c) • v := by
+  have h := (deRhamMap
+    (CycleQ2NativeCarrierTransport.canonicalRingEquiv (toBase φ) W).toAlgHom 3).map_smul a ω
+  have hc' : deRhamMap
+      (CycleQ2NativeCarrierTransport.canonicalRingEquiv (toBase φ) W).toAlgHom 3 ω = c • v := hc
+  rw [hc'] at h
+  exact h.trans (smul_assoc a c v).symm
 
 /-- The coefficient of a shared ordinary form in the actual projectively
 oriented native frame is linear over the original structural field. -/
@@ -78,7 +85,7 @@ def affineCoefficient (i : Fin 4) (W : (threefold φ).Opens)
         (CycleQ2NativeCarrierTransport.lift (toBase φ) 3 W (a • ω)) =
       (toSheaf (toBase φ) 3 3).app (op W) ((a • c) • v)
     apply congrArg ((toSheaf (toBase φ) 3 3).app (op W))
-    rw [lift_smul,hc,smul_assoc]
+    exact lift_smul φ W a ω c v hc
 
 @[simp] theorem affineCoefficient_apply (i : Fin 4) (W : (threefold φ).Opens)
     (hi : W ≤ coordinateOpen φ i) (hW : IsAffineOpen W)
@@ -87,7 +94,8 @@ def affineCoefficient (i : Fin 4) (W : (threefold φ).Opens)
       (affineFrame φ hg i W hi hW).symm
         (CycleQ2NativeCarrierTransport.sectionMap (toBase φ) 3 3 W ω) := rfl
 
-private abbrev Torus := Finset.univ.inf (coordinateOpen φ)
+/-- The common intersection of the four weight-one charts. -/
+abbrev Torus := Finset.univ.inf (coordinateOpen φ)
 
 variable (hm : φ vertexCoefficient = 1)
 
@@ -117,8 +125,11 @@ def coordinateCover : FinAffineCover (threefold φ) where
   isAffine := coordinate_affine φ
   covers := coordinateOpens_cover φ (monicUnit φ hm)
 
-private abbrev V := coordinateCover φ hm
-private abbrev I : Fin 4 → Fin (V φ hm).m := id
+/-- The coordinate cover, under the short name used by the trace statements. -/
+abbrev V := coordinateCover φ hm
+
+/-- The ordered quadruple of all four charts. -/
+abbrev I : Fin 4 → Fin (V φ hm).m := id
 
 /-- The restriction to the native finite-set intersection uses the exact
 ordered-to-native map already used by `MarkedTopClass.orderedTrace`. -/
@@ -162,7 +173,8 @@ local instance separated : (threefold φ).IsSeparated := by
   change (Proj _).IsSeparated
   infer_instance
 
-private abbrev C := cechDeRhamComplex (toBase φ) (V φ hm)
+/-- The total Čech–de Rham complex of the coordinate cover. -/
+abbrev C := cechDeRhamComplex (toBase φ) (V φ hm)
 
 /-- Evaluate the actual `(3,3)` coefficient on the ordered tuple `0123`. -/
 def totalTrace : (C φ hm).obj 6 →ₗ[K] K where
@@ -234,11 +246,15 @@ open CycleQ2NativeWeightedCover (ambientToField ambient_separated)
 open CycleQ2GenericHodgeModel (genericHodgeIso genericHodgeIso_over)
 open CycleQ2GenericHodgeCanonicalTrace (normalGradient_span)
 
-local instance : SmoothOfRelativeDimension 3 (toBase coeff) := explicit_projective_smooth
-local instance : genericAmbient.IsSeparated := ambient_separated
-local instance : (threefold coeff).IsSeparated := by
-  change (Proj _).IsSeparated
-  infer_instance
+/-- Smoothness of the monic generic model, under one name for every statement about its trace. -/
+local instance modelSmooth : SmoothOfRelativeDimension 3 (toBase coeff) :=
+  explicit_projective_smooth
+
+/-- Separatedness of the generic ambient threefold, under one name for every statement about
+its trace. -/
+local instance ambientSeparated : genericAmbient.IsSeparated := ambient_separated
+
+attribute [local instance] CycleQ2SharedNativeTraceLinear.separated
 
 /-- Specialization uses exactly the published generic section trace. -/
 theorem modelTorusTrace_native
@@ -267,6 +283,11 @@ scheme isomorphism. -/
 def originalTrace (cov : Nonempty (FinAffineCover genericAmbient)) :
     H_dR ambientToField cov 6 →ₗ[K] K :=
   modelTrace.comp (H_dR_pullback genericHodgeIso_over hasCoordinateCover cov 6)
+
+/-- The transported trace as a composite of linear maps. -/
+theorem originalTrace_eq (cov : Nonempty (FinAffineCover genericAmbient)) :
+    originalTrace cov =
+      modelTrace.comp (H_dR_pullback genericHodgeIso_over hasCoordinateCover cov 6) := rfl
 
 theorem originalTrace_model (cov : Nonempty (FinAffineCover genericAmbient))
     (x : H_dR ambientToField cov 6) :

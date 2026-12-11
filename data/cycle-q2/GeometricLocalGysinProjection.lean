@@ -1,6 +1,9 @@
 import Proposal.GeometricSmoothSurfaceGysin
 import Proposal.GeometricLiteralThreefoldResidueContraction
 import Proposal.GeometricAffineExteriorAcyclicity
+import Proposal.GeometricLiteralTorusTopTrace
+import Proposal.GeometricDerivedTopComparison
+import Proposal.GeometricCanonicalSectionTrace
 
 /-! On an adapted affine chart for a smooth closed surface in a smooth fourfold, the
 double logarithmic form multiplied by any regular two-form has a unique regular

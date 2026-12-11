@@ -9,7 +9,7 @@ import Proposal.GeometricSupportedUpperRank
 /-!
 # Cyclic invariance of the actual shared canonical trace
 
-SOURCE-ONLY: native elaboration and independent kernel replay are pending.
+Elaborated and kernel checked with the pinned toolchain.
 
 The coefficient below is the published affineFrame coefficient after the
 original ordinary-to-intrinsic carrier map. Its expansion is proved by the
@@ -19,7 +19,13 @@ structure trace contributes z. Thus the actual trace is invariant because
 z³ = 1. Restriction and cohomology use the original shared pullback maps.
 No trace-equivariance or coefficient-comparison premise is introduced.
 
-Prepared with OpenAI ChatGPT assistance.
+The statements for the generic member are identities of linear functionals. Stated on
+classes, they made the kernel unfold the trace itself, because the coefficient field of the
+generic member carries its ring structure along a different instance path than the general
+statements do; an identity of linear maps is compared argument by argument instead.
+
+Prepared with OpenAI ChatGPT assistance; the linear-map form of the generic statements and
+one proof step were written with Claude assistance.
 -/
 
 set_option autoImplicit false
@@ -43,7 +49,7 @@ open CycleQ2NativeRelativeCarrier (canonicalRingEquiv lift lift_bijective)
 open CycleQ2NativeActualVolumeAction (sharedVolume sharedVolume_native sharedVolume_pullback)
 open CycleQ2SharedNativeTraceLinear
   (affineCoefficient affineCoefficient_apply torusTrace coordinateCover orderedSectionTrace
-    totalTrace coordinateCohomologyTrace coordinateCohomologyTrace_mkH deRhamTrace)
+    totalTrace coordinateCohomologyTrace coordinateCohomologyTrace_mkH deRhamTrace Torus V I C)
 open CycleQ2GenericOrbitAction (modelIso model_over model_preimage_coordinate)
 
 variable {K : Type} [Field K] [CharZero K] (φ : CoeffRing →+* K)
@@ -140,8 +146,6 @@ theorem affineCoefficient_pullback (W : (threefold φ).Opens)
       exact congrArg (fun a : Γ(threefold φ,W) => z ^ 2 • a)
         (carrier_pullback φ z hz W hτW (affineCoefficient φ hg 0 W hi hW ω))
 
-private abbrev Torus := Finset.univ.inf (coordinateOpen φ)
-
 /-- The coefficient factor z² and the independently computed structure
 trace factor z cancel on the actual torus because z³ = 1. -/
 theorem torusTrace_pullback (ω : deRhamSec (toBase φ) (Torus φ) 3) :
@@ -180,9 +184,6 @@ private theorem forms_pullback_restrict (U W : (threefold φ).Opens) (h : W ≤ 
     ((deRhamMap _ 3).comp (deRhamMap _ 3)) ω
   rw [← deRhamMap_comp, ← deRhamMap_comp, he]
 
-private abbrev V := coordinateCover φ hm
-private abbrev I : Fin 4 → Fin (V φ hm).m := id
-
 theorem coordinate_stable (i : Fin 4) :
     coordinateOpen φ i ≤ (modelIso φ z hz).hom ⁻¹ᵁ coordinateOpen φ i :=
   (model_preimage_coordinate φ z hz i).ge
@@ -210,11 +211,7 @@ theorem orderedSectionTrace_pullback
     (CycleQ2NativeStructureTraceAction.preimage_face φ z hz Finset.univ).ge]
   exact torusTrace_pullback φ hg hm z hz _
 
-local instance separated : (threefold φ).IsSeparated := by
-  change (Proj _).IsSeparated
-  infer_instance
-
-private abbrev C := cechDeRhamComplex (toBase φ) (V φ hm)
+attribute [local instance] CycleQ2SharedNativeTraceLinear.separated
 
 /-- Invariance on the actual degree-six total cochains, under the original
 coordinate-cover instance of pullbackChainMap. -/
@@ -239,8 +236,12 @@ theorem coordinateCohomologyTrace_pullback (x : (C φ hm).H 6) :
         ((pullbackChainMap (model_over φ z hz) (V φ hm) (V φ hm) id
           (coordinate_stable φ z hz)).mapH 6 ((C φ hm).mkH 6 c.1 c.2)) =
       coordinateCohomologyTrace φ hg hm ((C φ hm).mkH 6 c.1 c.2)
-    rw [KChainMap.mapH_mkH, coordinateCohomologyTrace_mkH,
-      coordinateCohomologyTrace_mkH, totalTrace_pullback]
+    refine (congrArg (coordinateCohomologyTrace φ hg hm)
+      (KChainMap.mapH_mkH (pullbackChainMap (model_over φ z hz) (V φ hm) (V φ hm) id
+        (coordinate_stable φ z hz)) 6 c.1 c.2)).trans ?_
+    refine (coordinateCohomologyTrace_mkH φ hg hm _ _).trans ?_
+    refine Eq.trans ?_ (coordinateCohomologyTrace_mkH φ hg hm c.1 c.2).symm
+    exact totalTrace_pullback φ hg hm z hz c.1
 
 /-- The original cover-independent pullback preserves the actual shared
 canonical trace on any cover witness. -/
@@ -259,6 +260,14 @@ theorem deRhamTrace_pullback (cov : Nonempty (FinAffineCover (threefold φ)))
   rw [LinearEquiv.symm_apply_apply]
   exact coordinateCohomologyTrace_pullback φ hg hm z hz _
 
+/-- The same invariance as an identity of linear functionals. Statements about the generic
+member are derived from this form, in which no functional is applied to a class. -/
+theorem deRhamTrace_comp_pullback (cov : Nonempty (FinAffineCover (threefold φ))) :
+    (deRhamTrace φ hg hm cov).comp (H_dR_pullback (model_over φ z hz) cov cov 6) =
+      deRhamTrace φ hg hm cov :=
+  LinearMap.ext fun x ↦
+    (LinearMap.comp_apply _ _ x).trans (deRhamTrace_pullback φ hg hm z hz cov x)
+
 end CycleQ2NativeSharedTraceAction
 
 namespace CycleQ2GenericSharedTraceAction
@@ -275,11 +284,8 @@ open CycleQ2GenericOrbitAction
   (primitive primitive_root modelIso model_over generator generator_over)
 open CycleQ2GenericSharedCanonicalTrace (hasCoordinateCover modelTrace originalTrace)
 
-local instance : SmoothOfRelativeDimension 3 (toBase coeff) := explicit_projective_smooth
-local instance : genericAmbient.IsSeparated := ambient_separated
-local instance : (threefold coeff).IsSeparated := by
-  change (Proj _).IsSeparated
-  infer_instance
+attribute [local instance] CycleQ2GenericSharedCanonicalTrace.modelSmooth
+  CycleQ2GenericSharedCanonicalTrace.ambientSeparated CycleQ2SharedNativeTraceLinear.separated
 
 private theorem action_intertwines :
     genericHodgeIso.hom ≫ generator.hom =
@@ -287,53 +293,46 @@ private theorem action_intertwines :
   change genericHodgeIso.hom ≫ (genericHodgeIso.inv ≫ _ ≫ genericHodgeIso.hom) = _
   rw [Iso.hom_inv_id_assoc]
 
-/-- The original incidence-fiber action preserves the transported trace.
-The intertwining identity is proved for the original scheme maps. -/
-theorem originalTrace_pullback (cov : Nonempty (FinAffineCover genericAmbient))
-    (x : H_dR ambientToField cov 6) :
-    originalTrace cov (H_dR_pullback generator_over cov cov 6 x) = originalTrace cov x := by
-  have he := CycleQ2SchemeIsoFixedDeRham.cohomologyEquiv_intertwines
-    genericHodgeIso genericHodgeIso_over hasCoordinateCover cov
-    (model_over coeff primitive primitive_root.pow_eq_one) generator_over
-    action_intertwines 6 x
-  simp only [CycleQ2SchemeIsoFixedDeRham.cohomologyEquiv_apply] at he
-  change modelTrace
-      (H_dR_pullback genericHodgeIso_over hasCoordinateCover cov 6
-        (H_dR_pullback generator_over cov cov 6 x)) =
-    modelTrace (H_dR_pullback genericHodgeIso_over hasCoordinateCover cov 6 x)
-  rw [he]
-  exact CycleQ2NativeSharedTraceAction.deRhamTrace_pullback coeff normalGradient_span
-    genericCoeff_vertex primitive primitive_root.pow_eq_one hasCoordinateCover _
+/-- A functional fixed by an endomorphism is fixed by its order-three average. -/
+theorem comp_orderThreeAverage {k : Type} {V : Type*} [Field k] [CharZero k] [AddCommGroup V]
+    [Module k V]
+    (g : V →ₗ[k] V) (pair : V →ₗ[k] k) (hf : pair.comp g = pair) :
+    pair.comp (CycleQ2SupportedFrame.orderThreeAverage g) = pair :=
+  LinearMap.ext fun x ↦
+    (LinearMap.comp_apply _ _ x).trans (CycleQ2SupportedFrame.orderThreeAverage_pair g pair hf x)
 
+/-- The model automorphism preserves the trace of the monic generic model. -/
+theorem modelTrace_comp_pullback :
+    modelTrace.comp (H_dR_pullback (model_over coeff primitive primitive_root.pow_eq_one)
+      hasCoordinateCover hasCoordinateCover 6) = modelTrace :=
+  CycleQ2NativeSharedTraceAction.deRhamTrace_comp_pullback coeff normalGradient_span
+    genericCoeff_vertex primitive primitive_root.pow_eq_one hasCoordinateCover
+
+/-- Pullback along the comparison isomorphism intertwines the original incidence-fiber action
+with the model automorphism. The identity is proved for the original scheme maps. -/
+theorem pullback_intertwines (cov : Nonempty (FinAffineCover genericAmbient)) :
+    (H_dR_pullback genericHodgeIso_over hasCoordinateCover cov 6).comp
+        (H_dR_pullback generator_over cov cov 6) =
+      (H_dR_pullback (model_over coeff primitive primitive_root.pow_eq_one)
+        hasCoordinateCover hasCoordinateCover 6).comp
+        (H_dR_pullback genericHodgeIso_over hasCoordinateCover cov 6) := by
+  rw [← H_dR_pullback_comp, ← H_dR_pullback_comp]
+  exact CycleQ2SchemeIsoFixedDeRham.pullback_congr hasCoordinateCover cov action_intertwines _ _ 6
+
+/-- The original incidence-fiber action preserves the transported trace. -/
 theorem originalTrace_comp_pullback (cov : Nonempty (FinAffineCover genericAmbient)) :
     (originalTrace cov).comp (H_dR_pullback generator_over cov cov 6) = originalTrace cov := by
-  ext x
-  exact originalTrace_pullback cov x
+  rw [CycleQ2GenericSharedCanonicalTrace.originalTrace_eq, LinearMap.comp_assoc,
+    pullback_intertwines cov, ← LinearMap.comp_assoc, modelTrace_comp_pullback]
 
 /-- The same actual trace evaluates the original order-three average and
 the original class equally, with no normalization or invariance premise. -/
-theorem originalTrace_average (cov : Nonempty (FinAffineCover genericAmbient))
-    (x : H_dR ambientToField cov 6) :
-    originalTrace cov
-        (CycleQ2SupportedFrame.orderThreeAverage (H_dR_pullback generator_over cov cov 6) x) =
-      originalTrace cov x :=
-  CycleQ2SupportedFrame.orderThreeAverage_pair
-    (H_dR_pullback generator_over cov cov 6) (originalTrace cov)
-    (originalTrace_comp_pullback cov) x
-
 theorem originalTrace_comp_average (cov : Nonempty (FinAffineCover genericAmbient)) :
     (originalTrace cov).comp
         (CycleQ2SupportedFrame.orderThreeAverage (H_dR_pullback generator_over cov cov 6)) =
-      originalTrace cov := by
-  ext x
-  exact originalTrace_average cov x
+      originalTrace cov :=
+  comp_orderThreeAverage _ _ (originalTrace_comp_pullback cov)
 
 end CycleQ2GenericSharedTraceAction
 
 end
-
-#print axioms CycleQ2NativeSharedTraceAction.affineCoefficient_expansion
-#print axioms CycleQ2NativeSharedTraceAction.affineCoefficient_pullback
-#print axioms CycleQ2NativeSharedTraceAction.torusTrace_pullback
-#print axioms CycleQ2NativeSharedTraceAction.deRhamTrace_pullback
-#print axioms CycleQ2GenericSharedTraceAction.originalTrace_average
