@@ -12,8 +12,6 @@ section
 No rank assertion is trusted here; the separate check modules prove every
 normal form and an explicit square inverse product in the ordinary kernel. -/
 
-set_option maxRecDepth 100000
-
 set_option Elab.async false
 
 namespace CycleQ2SeedLinkageModularData
@@ -681,9 +679,6 @@ end
 
 /- Component: continuation_3/SeedLinkageModularSeed.lean -/
 section
-set_option maxRecDepth 100000
-
-set_option maxHeartbeats 0
 
 set_option Elab.async false
 
@@ -734,9 +729,6 @@ end
 
 /- Component: continuation_3/SeedLinkageModularLeft.lean -/
 section
-set_option maxRecDepth 100000
-
-set_option maxHeartbeats 0
 
 set_option Elab.async false
 
@@ -1914,9 +1906,6 @@ end
 
 /- Component: continuation_3/SeedLinkageModularRight.lean -/
 section
-set_option maxRecDepth 100000
-
-set_option maxHeartbeats 0
 
 set_option Elab.async false
 
@@ -2439,8 +2428,6 @@ membership in the actual three-component linkage ideal on every coordinate
 chart.  The orbit transfer uses the literal diagonal action. -/
 
 noncomputable section
-set_option maxHeartbeats 100000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 
@@ -2567,8 +2554,6 @@ section
 dimensions.  Checked generator minors give the lower bounds; actual curve
 restriction kernels give the matching upper bounds. -/
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 10000000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 
@@ -2669,7 +2654,6 @@ cycle class or assume equal numerical contributions to an Abel--Jacobi
 pairing. -/
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedLinkageOrbitProduct

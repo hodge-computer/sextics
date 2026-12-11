@@ -28,7 +28,6 @@ attribute [local instance] MvPolynomial.weightedGradedAlgebra
 
 variable {R : Type} [CommRing R] [Algebra ℂ R] (y : ParameterIndex → R)
 
-
 theorem equation_eq : equation (sexticEval y) = pointEquationF y := by
   rw [equation, universalF, map_fullInvariantPolynomial, pointEquationF, pointMap_familyF]
   congr 1

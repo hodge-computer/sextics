@@ -19,8 +19,6 @@ actual homogeneous polynomial representative.
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 
 namespace CycleQ2SeedCechGlobalGluing
 
@@ -153,8 +151,6 @@ actual homogeneous polynomial representative.
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 
 namespace CycleQ2CurveCechGlobalGluing
 
@@ -281,8 +277,6 @@ fractions retain ideal membership when their image under the action belongs
 to that ideal, by clearing a homogeneous numerator and a unit denominator. -/
 
 noncomputable section
-set_option maxHeartbeats 500000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 
@@ -335,8 +329,6 @@ section
 on every nonempty coordinate localization of the complex seed. -/
 
 noncomputable section
-set_option maxHeartbeats 100000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 
@@ -469,8 +461,6 @@ section
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 
 namespace CycleQ2SeedLocalizedClearing
 
@@ -560,7 +550,6 @@ section
 /-! # The two base-coordinate opens cover each actual projective curve -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2CurveCoordinateCover
@@ -634,7 +623,6 @@ section
 /-! # Two-chart gluing with one explicit overlap equality -/
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2CurvePairGluing
@@ -716,8 +704,6 @@ coordinate-product denominator, with the expected shifted numerator grades.
 -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedHomogeneousDenominator
@@ -795,8 +781,6 @@ power of the homogeneous denominator reduces it to polynomial projection.
 -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedLinkageGrading

@@ -181,7 +181,6 @@ theorem delta2_injective (h : IsUnit (φ vertexCoefficient)) :
     (conormalChain φ) (toOneChain φ)
     (conormalChain_injective φ hg) (toOneChain_surjective φ hg) (chain_exact φ hg)
 
-
 end CycleQ2SmoothConormalCech
 
 #print axioms CycleQ2NativeEulerCechVanishing.ambient_two_primitive

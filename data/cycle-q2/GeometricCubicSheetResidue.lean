@@ -917,8 +917,6 @@ open CycleQ2CubicSheetIntegration
 open CycleQ2CubicTranslation (chartJac vPoly speed speed_formula velocity)
 
 set_option synthInstance.maxHeartbeats 100000
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 2000
 
 private abbrev halfF := algebraMap ℂ F (1/2)
 private abbrev kF := halfF*parameter

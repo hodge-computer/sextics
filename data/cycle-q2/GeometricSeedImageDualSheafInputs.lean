@@ -77,7 +77,6 @@ def orbitDualLocalizationMap (i : Fin 3) (S : Submonoid (AffineRing i)) :
     (LocalizedModule.mkLinearMap S (OrbitIdeal i))
     (Algebra.linearMap (AffineRing i) (Localization S)) (Localization S)
 
-set_option maxHeartbeats 1000000 in
 /-- The required Hom-localization hypothesis is discharged for the
 original orbit ideal by its proved finite presentation. -/
 instance orbitDualLocalizationMap_isLocalized (i : Fin 3) (S : Submonoid (AffineRing i)) :

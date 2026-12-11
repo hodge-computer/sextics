@@ -14,7 +14,6 @@ with finite polynomial certificates for the surviving normal monomials.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
 noncomputable section
 namespace CycleQ2SeedTrace
 open MvPolynomial
@@ -111,8 +110,6 @@ This still concerns the sparse seed; no smoothness conclusion is asserted.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 8000000
-set_option maxRecDepth 100000
 set_option linter.unusedSimpArgs false
 set_option linter.unusedVariables false
 noncomputable section
@@ -1814,7 +1811,6 @@ end
 /- Component: seed_trace/SparseSeedDegreeNineCertificates.lean -/
 section
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
 noncomputable section
 namespace CycleQ2SeedTrace
 open MvPolynomial
@@ -2069,8 +2065,6 @@ geometric residue comparison is asserted.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 8000000
-set_option maxRecDepth 100000
 noncomputable section
 namespace CycleQ2SeedTrace
 open MvPolynomial

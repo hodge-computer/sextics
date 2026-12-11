@@ -8,8 +8,6 @@ set_option Elab.async false
 
 /- Component: continuation_3/SegreModularCorrelationExpressions.lean -/
 section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2SegreModularCorrelationExpressions
@@ -127,8 +125,6 @@ end
 /- Component: continuation_3/SegreModularDetectorDifferential.lean -/
 section
 noncomputable section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 
@@ -154,8 +150,6 @@ end
 end
 
 section
-set_option maxHeartbeats 2000000000
-set_option maxRecDepth 100000
 set_option Elab.async false
 
 namespace CycleQ2SegreModularCorrelationChecks
@@ -445,8 +439,6 @@ end
 /- Component: continuation_3/SegreModularDetectorEntryBinding.lean -/
 section
 noncomputable section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -516,8 +508,6 @@ end
 
 /- Component: continuation_3/SegreModularCorrelationChecks.lean -/
 section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2SegreModularCorrelationChecks
@@ -619,8 +609,6 @@ inverse. All finite arithmetic is replayable by Lean's ordinary kernel.
 -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

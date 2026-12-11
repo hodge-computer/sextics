@@ -3,7 +3,6 @@ import Proposal.PencilMarkedOrbitDivisorSequence
 /-! The three projections of the marked pole residue commute with restriction.
 They split the global quotient into individual twisted normal sheaves. -/
 set_option autoImplicit false
-set_option maxHeartbeats 1200000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section

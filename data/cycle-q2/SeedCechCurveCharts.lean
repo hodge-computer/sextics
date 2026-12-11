@@ -19,9 +19,6 @@ Segre incidence seed, whose cubic has the additional term `x₀³`.
 
 noncomputable section
 
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 10000
-
 namespace CycleQ2SeedCech
 
 open Polynomial
@@ -396,9 +393,6 @@ it applies to all powers of the denominator.
 
 noncomputable section
 
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 10000
-
 namespace CycleQ2SeedCech
 
 abbrev PS := PowerSeries ℂ
@@ -481,8 +475,6 @@ section
 noncomputable section
 
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 800000
-set_option maxRecDepth 10000
 
 namespace CycleQ2SeedCech
 open Polynomial
@@ -607,8 +599,6 @@ section
 /-! Homogeneous normal forms for the actual published sparse curve. -/
 
 noncomputable section
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 10000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedCech
@@ -755,8 +745,6 @@ family h+θx₀³ after reduction modulo x₀²-rx₁x₃. -/
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 10000
 
 namespace CycleQ2CechLinearCubic
 open Polynomial CycleQ2SeedCech

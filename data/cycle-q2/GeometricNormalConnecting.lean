@@ -23,8 +23,6 @@ noncomputable section
 open scoped BigOperators TensorProduct
 
 section
-set_option maxHeartbeats 400000
-set_option maxRecDepth 10000
 set_option backward.isDefEq.respectTransparency false
 namespace CycleQ2NormalConnecting
 
@@ -210,7 +208,6 @@ end CycleQ2NormalConnecting
 end
 
 section
-set_option maxHeartbeats 400000
 set_option backward.isDefEq.respectTransparency false
 namespace CycleQ2ConormalJacobian
 open CycleQ2SeedTrace CycleQ2NormalConnecting
@@ -276,7 +273,6 @@ end CycleQ2NaturalNormalMap
 end
 
 section
-set_option maxHeartbeats 600000
 set_option backward.isDefEq.respectTransparency false
 namespace CycleQ2GenuineNormalConnecting
 open CycleQ2ConormalJacobian CycleQ2NaturalNormalMap
@@ -471,7 +467,6 @@ end CycleQ2GenuineNormalConnecting
 end
 
 section
-set_option maxHeartbeats 700000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2NormalRestriction
@@ -733,7 +728,6 @@ end CycleQ2NormalRestriction
 end
 
 section
-set_option maxHeartbeats 50000
 set_option backward.isDefEq.respectTransparency false
 namespace CycleQ2ActualNormalCech
 open CycleQ2ConormalJacobian CycleQ2NaturalNormalMap CycleQ2NormalConnecting

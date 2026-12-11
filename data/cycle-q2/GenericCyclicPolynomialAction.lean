@@ -53,7 +53,6 @@ theorem polynomialAction_homogeneous (ζ : R) (hζ : ζ^3=1)
       congrArg (fun g : ℕ × ZMod 3 => g.2.val) hg
   rw [pow_eq_mod_three ζ hζ,hc]
 
-
 end CycleQ2SeedCyclicAction
 
 namespace CycleQ2SeedCyclicLocalization
@@ -64,7 +63,6 @@ theorem cube_root_isUnit (ζ : R) (hζ : ζ^3=1) : IsUnit ζ := by
   calc
     ζ*ζ^2=ζ^3 := by ring
     _=1 := hζ
-
 
 end CycleQ2SeedCyclicLocalization
 end

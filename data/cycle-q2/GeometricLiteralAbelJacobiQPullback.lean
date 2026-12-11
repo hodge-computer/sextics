@@ -70,7 +70,6 @@ private def rawComponent (U : Y.Opens) :
       (exteriorMap (j.app U).hom (onSections j φ U) n (r • x)) = j.app U r • _
     rw [map_smulₛₗ, map_smul]
 
-set_option maxHeartbeats 850000 in
 private def rawPull : exteriorPresheaf Y.sheaf.obj M.val n ⟶
     ((Scheme.Modules.pushforward j).obj (extN (N := N) n)).val where
   app U := ConcreteCategory.ofHom (C := ModuleCat Γ(Y,U.unop))

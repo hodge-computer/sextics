@@ -6,7 +6,6 @@ and surface two-forms modulo multiples of its Cartier equation. -/
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option maxHeartbeats 600000
 noncomputable section
 namespace CycleQ2PencilMarkedCurveDivisorResidue
 open Module CycleQ2GeometricSurfaceAdjunction CycleQ2GeometricAffineOverlap

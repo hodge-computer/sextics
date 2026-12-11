@@ -184,7 +184,6 @@ theorem avoiding
       exact outside (m (v s)) (hpoint ▸ hx)
     exact off
 
-set_option maxHeartbeats 1200000 in
 include hs in
 /-- The graph square gives a single target open containing the function point on
 which the ordinary image of the specified supported class restricts to zero. -/

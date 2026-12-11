@@ -183,7 +183,6 @@ theorem fiberEdgeOnChartCoords (n : Fin 33) (i j : Fin 16) (b : Fin 4)
 end CycleQ2RelativeColumn
 #print axioms CycleQ2RelativeColumn.fiberEdge_value
 
-
 noncomputable section
 namespace CycleQ2RelativeColumn
 open CategoryTheory AlgebraicGeometry HodgeComputer.CechDeRham

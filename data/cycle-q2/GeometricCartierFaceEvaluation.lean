@@ -6,8 +6,6 @@ import Proposal.GeometricColumnCartierContraction
 scheme-theoretic closed fiber. Prepared for fqlx with OpenAI ChatGPT assistance. -/
 set_option autoImplicit false
 set_option Elab.async false
-set_option maxRecDepth 5500
-set_option maxHeartbeats 1500000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
@@ -47,7 +45,6 @@ theorem contracted_face (h : W ≤ signedInclusion ⁻¹ᵁ overlap α)
   exact CycleQ2ColumnCartierContraction.contract_log _ v _ _
 
 section Pole
-set_option maxHeartbeats 95000
 open CycleQ2RelativeRowSpecialization (changeForms)
 open CycleQ2IncidenceTimeCurve (SexticRing)
 
@@ -137,7 +134,6 @@ private theorem triple {R : Type} [CommRing R] {Y : Scheme} (b : Y ⟶ Spec (Com
       g (eqn (α 2) (H 2)) • F (CycleQ2CartierCechCup.faces b U c un α) :=
   transport_triangle F g hl (hb (α 0) (α 1) (α 2) (opensInter_le U α 0) (opensInter_le U α 1) (opensInter_le U α 2))
 
-set_option maxHeartbeats 120000 in
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
 /-- The projective boundary identity after time contraction on the closed surface.

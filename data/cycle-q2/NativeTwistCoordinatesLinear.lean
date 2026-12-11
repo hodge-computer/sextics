@@ -198,4 +198,3 @@ theorem nativeTopLinearQuotient_finite (n : ℕ) :
     (nativeTopQuotientEquivNegative φ h (-(n : ℤ))).injective
 
 end CycleQ2NativeTwistCoordinatesLinear
-

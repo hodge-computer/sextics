@@ -3,7 +3,6 @@ import Proposal.GeometricProtectedPencilVertex
 /-! Polynomial relations of the protected function-field point specialize to all points
 of the weighted pencil chart with nonzero w. A specialized denominator is inverted only
 when its value at the chosen point is nonzero. -/
-set_option maxHeartbeats 450000
 set_option synthInstance.maxHeartbeats 250000
 noncomputable section
 namespace CycleQ2ProtectedPencilSpecialization

@@ -91,8 +91,6 @@ private theorem dehomogenize_eq_chartVariables (i : Fin 3) :
     | rfl
     | (change X none - (1 : SurfacePoly) ^ 2 = X none - 1; rw [one_pow])
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 4000 in
 /-- Explicit weighted Euler and chain-rule identity before taking the quotient.
 The finite reductions use exactly the original equations at (57,1). -/
 theorem gradientLift_polynomial (i : Fin 3) (a : Fin 2) (j : Fin 5) :

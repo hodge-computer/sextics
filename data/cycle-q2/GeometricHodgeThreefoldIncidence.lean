@@ -11,8 +11,6 @@ set_option backward.isDefEq.respectTransparency.types false
 /-! Native homogeneous chart maps, placed before the fixed-fiber trace
 comparison so that the original Proj morphism can be reused there. -/
 
-set_option maxRecDepth 6500
-set_option maxHeartbeats 1000000
 noncomputable section
 namespace CycleQ2NativeSexticChartComparison
 

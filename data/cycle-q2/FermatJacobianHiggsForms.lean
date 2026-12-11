@@ -19,8 +19,6 @@ These declarations check finite algebra only, not Hodge-theoretic comparison.
 Every finite check below is kernel-reduced `decide`, with no native evaluator.
 -/
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
 set_option Elab.async false
 
 namespace CycleQ2FermatHiggs
@@ -363,7 +361,6 @@ remains a different assertion.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 noncomputable section
 namespace CycleQ2FermatJacobian
@@ -523,7 +520,6 @@ actual quotient rather than a separately introduced finite algebra.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 noncomputable section
 namespace CycleQ2FermatJacobian
@@ -660,7 +656,6 @@ their independence comes from the normal-form theorem for the quotient.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 
 noncomputable section
 namespace CycleQ2FermatJacobian

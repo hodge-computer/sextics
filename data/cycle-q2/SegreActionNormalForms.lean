@@ -14,8 +14,6 @@ section
 /-! Skip empty coefficient layers before computing their monic normal forms.
 The original scalar normalizer and its semantic theorem are unchanged. -/
 
-set_option maxHeartbeats 500000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2SparseGaussianPolynomial
@@ -102,8 +100,6 @@ end
 
 /- Component: continuation_3/SegreGaussianActionChecks22.lean -/
 section
-set_option maxHeartbeats 0
-set_option maxRecDepth 100000
 set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
@@ -154,8 +150,6 @@ end
 
 /- Component: continuation_3/SegreModularActionFlat.lean -/
 section
-set_option maxRecDepth 100000
-set_option maxHeartbeats 200000000
 set_option Elab.async false
 
 namespace CycleQ2SegreModularDetectorExpressions
@@ -271,8 +265,6 @@ end
 
 /- Component: continuation_3/SegreModularFastActions10.lean -/
 section
-set_option maxRecDepth 100000
-set_option maxHeartbeats 200000000
 set_option Elab.async false
 namespace CycleQ2SegreModularFastActions
 open CycleQ2SparseModularFastDot CycleQ2SegreModularDetectorExpressions
@@ -393,8 +385,6 @@ end
 
 /- Component: continuation_3/SegreModularFastActions11.lean -/
 section
-set_option maxRecDepth 100000
-set_option maxHeartbeats 200000000
 set_option Elab.async false
 namespace CycleQ2SegreModularFastActions
 open CycleQ2SparseModularFastDot CycleQ2SegreModularDetectorExpressions
@@ -515,8 +505,6 @@ end
 
 /- Component: continuation_3/SegreModularFastActions12.lean -/
 section
-set_option maxRecDepth 100000
-set_option maxHeartbeats 200000000
 set_option Elab.async false
 namespace CycleQ2SegreModularFastActions
 open CycleQ2SparseModularFastDot CycleQ2SegreModularDetectorExpressions
@@ -637,8 +625,6 @@ end
 
 /- Component: continuation_3/SegreModularFastActions20.lean -/
 section
-set_option maxRecDepth 100000
-set_option maxHeartbeats 200000000
 set_option Elab.async false
 namespace CycleQ2SegreModularFastActions
 open CycleQ2SparseModularFastDot CycleQ2SegreModularDetectorExpressions
@@ -759,8 +745,6 @@ end
 
 /- Component: continuation_3/SegreModularFastActions21.lean -/
 section
-set_option maxRecDepth 100000
-set_option maxHeartbeats 200000000
 set_option Elab.async false
 namespace CycleQ2SegreModularFastActions
 open CycleQ2SparseModularFastDot CycleQ2SegreModularDetectorExpressions
@@ -881,8 +865,6 @@ end
 
 /- Component: continuation_3/SegreModularFastActions22.lean -/
 section
-set_option maxRecDepth 100000
-set_option maxHeartbeats 200000000
 set_option Elab.async false
 namespace CycleQ2SegreModularFastActions
 open CycleQ2SparseModularFastDot CycleQ2SegreModularDetectorExpressions
@@ -1010,8 +992,6 @@ in the actual polynomial quotient used by the incidence normal form.
 -/
 
 noncomputable section
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedSimpArgs false
@@ -1219,8 +1199,6 @@ end
 section
 /-! Computable sparse coefficient functionals and their exact polynomial semantics.
 The lookup tree is merely a function: no ordering or exhaustiveness assumption is used. -/
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 
@@ -1302,8 +1280,6 @@ end
 
 /- Component: continuation_3/SegreGaussianActionBinding.lean -/
 section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
@@ -1435,8 +1411,6 @@ end
 
 /- Component: continuation_3/SegreModularDetectorExpressions.lean -/
 section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2SegreModularDetectorExpressions
@@ -1512,8 +1486,6 @@ below have no assumption about the order of a saved monomial enumeration.
 -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -1723,8 +1695,6 @@ to the original polynomial and its original coefficient functional.
 -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -1831,8 +1801,6 @@ end
 
 /- Component: continuation_3/SegreModularDetectorCheckSoundness.lean -/
 section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 
@@ -1956,8 +1924,6 @@ end
 
 /- Component: continuation_3/SegreModularFastExpressions.lean -/
 section
-set_option maxRecDepth 100000
-set_option maxHeartbeats 1000000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 namespace CycleQ2SegreModularFastExpressions

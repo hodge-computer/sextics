@@ -15,7 +15,6 @@ set_option autoImplicit false
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option maxHeartbeats 1400000
 
 noncomputable section
 namespace CycleQ2LiteralThreefoldCubicPullback
@@ -99,7 +98,6 @@ private def ChartAgreement (n a : SurfacePoly) (j : Fin 3) : Prop :=
     (chartResidueLocalFrame (CycleQ2GeometricSurfaceCoefficients.projectiveToComplex 57 1) (E j.succ) n a
       (frameChart n a j) (frameComplex n a j)).app V.left V.hom.le x
 
-set_option maxHeartbeats 400000 in
 private theorem first_agreement : ChartAgreement n a 0 := by
   intro V x
   obtain ⟨hW,h⟩ := changed_frame n a 0 V (firstEquations 57 1) (dehomogenizedEquations_one 57 1)
@@ -107,7 +105,6 @@ private theorem first_agreement : ChartAgreement n a 0 := by
   exact (CycleQ2SurfaceCoordinateFrames.coordinateExteriorFrame_app 0 n a V.left hW x).trans
     (h (CycleQ2SurfaceResidueSheafOverlap.firstPatchChart_overComplex 57 1 n a))
 
-set_option maxHeartbeats 400000 in
 private theorem second_agreement : ChartAgreement n a 1 := by
   intro V x
   obtain ⟨hW,h⟩ := changed_frame n a 1 V (secondEquations 57 1) (dehomogenizedEquations_two 57 1)

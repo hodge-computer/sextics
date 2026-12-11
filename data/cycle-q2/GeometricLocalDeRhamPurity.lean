@@ -538,7 +538,6 @@ private theorem lowRows_of_restrictions (f g : Γ(X,W.1))
 
 include hu
 
-set_option maxHeartbeats 500000 in
 theorem native_exact : lowFormRows p W (u 0) (u 1) := by
   let f := u 0
   let g := u 1

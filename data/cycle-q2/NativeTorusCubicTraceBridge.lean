@@ -156,4 +156,3 @@ theorem pairedNativeSection_cubic {n : ℕ} (p : cone φ) (hp : p ∈ grade φ n
   rw [← nativeToCubic_trace, nativeToCubic_multiply]
 
 end CycleQ2NativeTorusCubicTraceBridge
-

@@ -43,7 +43,6 @@ def seedTangent : Fin 9 → ℂ := ![0, 0, 0, 0, 0, 0, Complex.I, Complex.I - 1,
 
 def tangentImage : Fin 8 → ℂ := ![0, 0, 0, 0, 0, 0, 0, 2]
 
-set_option maxHeartbeats 4000000 in
 theorem seed_right_inverse : seedMatrix * seedRightInverse = 1 := by
   ext i j
   rw [Matrix.mul_apply]
@@ -51,7 +50,6 @@ theorem seed_right_inverse : seedMatrix * seedRightInverse = 1 := by
     norm_num [Matrix.mul_apply, Fin.sum_univ_succ, seedMatrix, seedRightInverse] <;>
     ring_nf <;> norm_num [Complex.I_sq]
 
-set_option maxHeartbeats 1000000 in
 theorem seed_tangent_image : seedMatrix.mulVec seedTangent = tangentImage := by
   ext i
   fin_cases i <;>

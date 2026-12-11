@@ -152,7 +152,6 @@ theorem seedChart_app_onOpen (W : (firstOrderCurve t).Opens) (hW : W ≤ firstOr
   rw [← ha]
   exact (Iso.hom_inv_id_apply f _).symm
 
-set_option maxHeartbeats 1200000 in
 theorem onOpen_restrict {W V : (firstOrderCurve t).Opens} (hWV : W ≤ V)
     (hV : V ≤ firstOrderCurveCoordinateOpen t i) (x : GermRing t V) :
     onOpen t i v W (hWV.trans hV) ((firstOrderCurve t).presheaf.map (homOfLE hWV).op x) =

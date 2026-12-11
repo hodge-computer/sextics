@@ -16,8 +16,6 @@ and any global rank conclusion are deliberately separate obligations.
 -/
 
 noncomputable section
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SegreTangentLocal
@@ -187,8 +185,6 @@ section
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 
 namespace CycleQ2SegreWeightedProjection
 
@@ -275,8 +271,6 @@ the actual classes of `x₀^a*w^b` for `a,b<3`.
 -/
 
 noncomputable section
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedQuotientFiniteFree
@@ -327,8 +321,6 @@ commutative ring.
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 
 namespace CycleQ2SegreRelationsLocal
 

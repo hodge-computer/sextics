@@ -15,7 +15,6 @@ ambient chart lifts. Differences are the original Kodaira–Spencer derivation.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option maxHeartbeats 500000
 set_option autoImplicit false
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
@@ -41,7 +40,6 @@ open MvPolynomial HomogeneousLocalization CycleQ2LiteralProjectiveIntersections
 
 attribute [local instance] nativeReductionAlgebra thickComplexAlgebra closedComplexAlgebra
   thickComplexSMul closedComplexSMul thickComplexModule closedComplexModule complexReductionTower
-
 
 def coefficient (s : Finset Vertex) (a : Fin 4) (ha : Admissible s a) :
     Derivation ℂ (ThickRing s) (ClosedRing s) :=

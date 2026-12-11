@@ -44,8 +44,6 @@ The consequence concerns every prime on these three coordinate opens.
 -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 30000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedSurfaceBranchGradient
@@ -180,8 +178,6 @@ thetaH1 and holds at every relevant prime over the complex coefficients.
 -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 30000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedSurfaceGradient

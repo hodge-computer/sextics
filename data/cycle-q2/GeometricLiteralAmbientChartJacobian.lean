@@ -39,7 +39,6 @@ namespace CycleQ2MarkedGradientOpen
 open MvPolynomial CycleQ2IncidenceEquations CycleQ2GeometricIncidenceProj
   CycleQ2IncidenceDehomogenizedChart CycleQ2IncidenceChartDerivatives
 
-set_option maxHeartbeats 3000000 in
 /-- On the actual shifted weight-one chart, a cone Jacobian certificate
 for a power of its anchor gives a Bézout identity for its four partials. -/
 theorem chart_span_of_coordinate_power {S : Type} [CommRing S] [Algebra ℂ S]

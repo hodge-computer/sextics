@@ -5,8 +5,6 @@ import Mathlib.RingTheory.Localization.Away.Basic
 normal derivatives are units. Evaluation on a fiber includes the change of constants.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md. -/
-set_option maxHeartbeats 450000
-set_option maxRecDepth 5000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 noncomputable section

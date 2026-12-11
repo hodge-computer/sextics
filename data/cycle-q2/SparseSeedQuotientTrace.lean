@@ -21,8 +21,6 @@ is singular; no smoothness or geometric trace comparison is asserted here.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 100000
 set_option linter.unusedSimpArgs false
 set_option linter.unusedVariables false
 
@@ -350,8 +348,6 @@ multiple of every defining relation, not just on selected finite products.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 100000
 
 noncomputable section
 namespace CycleQ2SeedTrace
@@ -494,8 +490,6 @@ the coefficient functional has already been proved to vanish.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 100000
 
 noncomputable section
 namespace CycleQ2SeedTrace
@@ -595,7 +589,6 @@ end
 /- Component: seed_trace/SparseSeedEvaluation.lean -/
 section
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
 noncomputable section
 namespace CycleQ2SeedTrace
 open MvPolynomial
@@ -725,8 +718,6 @@ trace as a Noether--Lefschetz or Abel--Jacobi derivative remains separate.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 8000000
-set_option maxRecDepth 100000
 set_option linter.unusedSimpArgs false
 
 noncomputable section
@@ -789,8 +780,6 @@ trace value is supplied as an assumption.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 100000
 
 noncomputable section
 namespace CycleQ2SeedTrace

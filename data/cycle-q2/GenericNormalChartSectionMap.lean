@@ -46,7 +46,6 @@ theorem normalSection_raw (W : (threefold φ).Opens) (hW : W ≤ coordinateOpen 
   rw [hid, ConcreteCategory.id_apply] at he
   convert he using 1 <;> rfl
 
-
 end CycleQ2HodgeMonicFaceTrace
 
 namespace CycleQ2HodgeCanonicalChartVolumes
@@ -86,7 +85,6 @@ theorem sectionMap_normalized (i : Fin 4) (W : (threefold φ).Opens)
     ← CycleQ2HodgeEulerChartBinding.chartEquiv_fraction φ i n p hp,
     CycleQ2HodgeCubicSectionComparison.affineChartSection]
   rfl
-
 
 end CycleQ2HodgeCanonicalChartVolumes
 end

@@ -31,7 +31,6 @@ open scoped TensorProduct
 
 variable {K : Type} [CommRing K]
 
-
 variable {R : Type} [CommRing R] [Algebra K R]
 
 theorem eval_linear (i l : Fin 4) (x : Option (Fin 3) → R) :
@@ -85,7 +84,6 @@ theorem equation_change (φ : CoeffRing →+* K) (i j : Fin 4)
     aeval (changedCoordinate i j x t ∘ finSuccEquiv 3) (polynomial φ j) =
       t^6 * aeval (x ∘ finSuccEquiv 3) (polynomial φ i) :=
   homogeneous_change i j x t ht (equation φ) (equation_homogeneous φ)
-
 
 end CycleQ2HodgeNormalCoordinateChange
 end

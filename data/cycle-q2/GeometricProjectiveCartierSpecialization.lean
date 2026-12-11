@@ -7,8 +7,6 @@ The differential is taken over the field of constants of the marked sextic,
 so the infinitesimal parameter survives until contraction.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md. -/
 set_option autoImplicit false
-set_option maxRecDepth 2200
-set_option maxHeartbeats 100000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -82,7 +80,6 @@ def specializeH : (cechCohomComplex base atlas 3).H 2 →+
     (cechCohomComplex markedBase markedAtlas 3).H 2 :=
   onH (s := markedBase) (b := base) (f := firstOrderSurfaceToSurface) mark over_coefficients atlas
 
-set_option maxHeartbeats 1800000 in
 theorem specializeH_cartierClass : specializeH cartierClass = markedClass := by
   unfold specializeH cartierClass markedClass markedAtlas
   exact onH_mk (s := markedBase) (b := base) (f := firstOrderSurfaceToSurface)

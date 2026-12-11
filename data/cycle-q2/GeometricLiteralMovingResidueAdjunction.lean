@@ -230,7 +230,6 @@ open CycleQ2LiteralNativeDifferentialSections (globalCoefficient)
 abbrev equation {W : Surface.Opens} (t : Fin 3 → ℂ) (j : FrameData W) : Γ(Surface,W) :=
   sectionRows t j.chart W j.within j.pivot.1
 
-
 theorem curveKer_eq_span {W : Surface.Opens} (t : Fin 3 → ℂ) (ht : ∀ i, ChartRegular t i)
     (j : FrameData W) :
     RingHom.ker ((curveToSurface t).app W).hom = Ideal.span {equation t j} := by

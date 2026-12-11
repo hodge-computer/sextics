@@ -11,7 +11,6 @@ section
 /-! Genuine ideal-conormal bases from unit Jacobian data. -/
 noncomputable section
 open scoped BigOperators TensorProduct
-set_option maxHeartbeats 1000000
 set_option backward.isDefEq.respectTransparency false
 namespace CycleQ2ConormalJacobian
 
@@ -125,7 +124,6 @@ minor opens of the moving surface.
 
 noncomputable section
 set_option autoImplicit false
-set_option maxHeartbeats 600000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -252,7 +250,6 @@ rings, not an assumed Abel--Jacobi or global de Rham comparison.
 
 noncomputable section
 set_option autoImplicit false
-set_option maxHeartbeats 600000
 
 namespace CycleQ2SegreKodairaSpencer
 
@@ -428,7 +425,6 @@ evaluation into dual numbers, not a postulated coefficient operator.
 
 noncomputable section
 set_option autoImplicit false
-set_option maxHeartbeats 600000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -546,7 +542,6 @@ differentials over the complex constants.
 
 noncomputable section
 set_option autoImplicit false
-set_option maxHeartbeats 400000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -619,7 +614,6 @@ are induced by genuine polynomial partial derivations.
 
 noncomputable section
 open scoped BigOperators TensorProduct
-set_option maxHeartbeats 1000000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2ConormalJacobian
@@ -906,8 +900,6 @@ nonzero two-column normal Jacobian minor. This is the algebraic cover
 needed before applying a geometric smoothness/Jacobian theorem. -/
 
 noncomputable section
-set_option maxHeartbeats 1500000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 namespace CycleQ2SeedCurveGradient
@@ -1096,7 +1088,6 @@ minor open; no tangent derivation or quotient compatibility is assumed.
 
 noncomputable section
 set_option autoImplicit false
-set_option maxHeartbeats 600000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1276,7 +1267,6 @@ minor open, a derivation on the actual quotient is constructed explicitly.
 
 noncomputable section
 set_option autoImplicit false
-set_option maxHeartbeats 800000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1393,7 +1383,6 @@ every relevant prime of the curve, including nonclosed primes. -/
 
 noncomputable section
 open scoped BigOperators TensorProduct
-set_option maxHeartbeats 1000000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2ConormalCover
@@ -1520,7 +1509,6 @@ class require further chart compatibility and gluing.
 noncomputable section
 open scoped TensorProduct
 set_option autoImplicit false
-set_option maxHeartbeats 400000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2NaturalNormalMap
@@ -1591,7 +1579,6 @@ length two and three. It does not require the ambient quotient to be smooth.
 
 noncomputable section
 open scoped BigOperators TensorProduct
-set_option maxHeartbeats 1000000
 set_option backward.isDefEq.respectTransparency false
 
 #print axioms CycleQ2ConormalRegular.conormalBasis
@@ -1616,8 +1603,6 @@ earlier lemmas.  No admitted declaration is used by these proofs.
 
 noncomputable section
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 #print axioms CycleQ2SeedRegularLeading.f1_leading_data

@@ -15,8 +15,6 @@ improves its ability to combine equal monomials and is never a proof premise.
 No external arithmetic result or evaluator axiom is used.
 -/
 
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2SparseGaussianPolynomial
@@ -152,8 +150,6 @@ end
 section
 /-! Horner blocks for small independent kernel checks of sparse identities. -/
 
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2SparseGaussianPolynomial
@@ -245,8 +241,6 @@ end
 section
 /-! Two independent Horner variables keep concrete kernel reductions small. -/
 
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2SparseGaussianPolynomial
@@ -346,8 +340,6 @@ end
 section
 /-! Three Horner variables for independent exact Gaussian coefficient checks. -/
 
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2SparseGaussianPolynomial
@@ -462,7 +454,6 @@ end
 
 /- Component: continuation_3/SparseGaussianNaturality.lean -/
 section
-set_option maxHeartbeats 1000000
 set_option Elab.async false
 
 namespace CycleQ2SparseGaussianPolynomial
@@ -512,8 +503,6 @@ the unreduced monomial. Concrete zero checks therefore do not need to trust a
 termination estimate, an externally supplied quotient, or a normal-form oracle.
 -/
 
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2SparseGaussianPolynomial
@@ -660,8 +649,6 @@ end
 
 /- Component: continuation_3/SparseGaussianAction.lean -/
 section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2SparseGaussianPolynomial

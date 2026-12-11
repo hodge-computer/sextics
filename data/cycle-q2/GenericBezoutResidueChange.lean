@@ -159,6 +159,5 @@ theorem bezout_residue_change (b : Basis (Fin 4) R M) (q : M →ₗ[R] N)
 
 end Bezout
 
-
 end CycleQ2LiteralThreefoldResidueGluing
 #print axioms CycleQ2LiteralThreefoldResidueGluing.bezout_residue_change

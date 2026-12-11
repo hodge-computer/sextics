@@ -5,7 +5,6 @@ import Proposal.GeometricDiagonalResidue
 triple-pole vertex divided by four. In particular it is closed before
 restricting to the complement of the moving surface. -/
 
-set_option maxHeartbeats 400000
 noncomputable section
 namespace CycleQ2MovingCurveResidue
 

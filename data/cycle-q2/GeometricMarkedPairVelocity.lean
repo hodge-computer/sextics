@@ -4,7 +4,6 @@ import Proposal.GeometricLiteralThreefoldTestEdges
 import Proposal.GeometricCurveCylinderPullback
 import Proposal.GeometricLiteralAbelJacobiEvaluationNormalized
 
-
 /-! Pullback of the native two-form and the normalized velocity on its original marked pair.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md. -/
 
@@ -12,7 +11,6 @@ set_option autoImplicit false
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option maxHeartbeats 1000000
 
 noncomputable section
 namespace CycleQ2LiteralThreefoldPairMotion
@@ -75,7 +73,6 @@ theorem pair_contract (w : Derivation ℂ (bp t i k) (ap t i k)) :
   rw [← nativeEdge_restrict]
   change contractRestrict w (exteriorDifferentialMap (IsScalarTower.toAlgHom ℂ (u i k) (bp t i k)) 2 _) = _
   exact contract_exterior w (nativeEdge i k)
-
 
 end CycleQ2LiteralThreefoldPairMotion
 

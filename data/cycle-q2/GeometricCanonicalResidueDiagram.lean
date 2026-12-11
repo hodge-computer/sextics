@@ -260,7 +260,6 @@ theorem normalContractionOfGlobal_eq_cubic :
 
 end CubicIdentification
 
-set_option maxHeartbeats 1000000 in
 /-- The concrete commutative diagram of the two actual module sequences. -/
 def globalFormDiagram (σ : GlobalForm) :
     literalInverseIdealComplex (57 : ℂ) 1 ⟶ canonicalResidueComplex where

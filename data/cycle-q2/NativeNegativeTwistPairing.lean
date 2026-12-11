@@ -219,4 +219,3 @@ def pairingIntoHomogeneousDual (n : ℕ) :
 end CycleQ2NativeNegativeTwistPairing
 
 #print axioms CycleQ2NativeNegativeTwistPairing.homogeneousPairing
-

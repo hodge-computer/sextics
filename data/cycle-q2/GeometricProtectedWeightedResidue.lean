@@ -3,7 +3,6 @@ import Proposal.AffineResidueDeRhamComplex
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Defs
 
 /-! The pole-three residue on the weighted quotient in the actual protected function field. -/
-set_option maxHeartbeats 500000
 noncomputable section
 
 namespace CycleQ2ProtectedWeightedResidue

@@ -5,7 +5,6 @@ import Proposal.SegreGenericLifting
 
 /-! # Pointed generic lifts of the compatible incidence equations -/
 
-
 /- Component: continuation_3/PointedEtaleGeneric.lean -/
 section
 /-! A finite separable generic point specializing to a prescribed seed.
@@ -110,8 +109,6 @@ seed right inverse. The resulting determinant evaluates to one at the seed.
 No evaluated choice of a maximal minor is required. -/
 
 noncomputable section
-
-
 
 #print axioms CycleQ2PolynomialSurjectivityOpen.exists_surjectivity_open
 end

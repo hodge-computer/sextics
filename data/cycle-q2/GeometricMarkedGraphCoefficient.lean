@@ -80,7 +80,6 @@ abbrev velocity (ht : AlgebraicIndependent ℚ t) :=
 
 def nativeCoefficient (ht : AlgebraicIndependent ℚ t) := curveCoefficient (velocity t i k ht) (testEdge i k)
 
-set_option maxRecDepth 4096 in
 theorem edge_coefficient (ht : AlgebraicIndependent ℚ t) :
     toCurveForm (nativeCoefficient t i k ht) =
       contractRestrict ((pairVelocity t ht i k).compAlgebraMap (FixedOverlap i k)) (nativeEdge i k) := by

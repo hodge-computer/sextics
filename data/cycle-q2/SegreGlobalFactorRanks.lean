@@ -11,8 +11,6 @@ section
 /-! # The actual local cofactor differential preserves the required grade -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option Elab.async false
@@ -79,8 +77,6 @@ section
 /-! # H1 vanishing for the actual graded factor module -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option Elab.async false
 
@@ -152,8 +148,6 @@ section
 /-! # Actual lifts from cofactor-kernel cocycles to scalar top cochains -/
 
 noncomputable section
-set_option maxHeartbeats 500000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option Elab.async false
@@ -254,8 +248,6 @@ The numerical kernel and obstruction bounds are supplied separately.
 -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -395,8 +387,6 @@ The pairs lie in the finite curve restriction kernels, which suffices for
 an upper bound on the cofactor kernel. No global orbit-ideal equality is used. -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -456,8 +446,6 @@ cofactor differential kernel. The source has dimension 3*56+3*23=237;
 its only possible ambiguity is the proved constant scalar gauge. -/
 
 noncomputable section
-set_option maxHeartbeats 300000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -516,8 +504,6 @@ literal global relation equations.
 -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option Elab.async false
@@ -619,8 +605,6 @@ section
 /-! # The literal coefficient relation matrix has the actual quotient-map rank -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -838,8 +822,6 @@ section
 /-! # The actual top connecting class detects precisely kernel boundaries -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option Elab.async false
@@ -998,8 +980,6 @@ no assertion that every ambient pair is globally divisible by the linkage
 element is made or needed. -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option synthInstance.maxSize 1024
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
@@ -1181,8 +1161,6 @@ exact dimension236. This statement concerns the factor image; equality
 with the whole cofactor kernel is established separately. -/
 
 noncomputable section
-set_option maxHeartbeats 300000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -1267,8 +1245,6 @@ surjectivity direction of the already checked connecting injection.
 -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option Elab.async false
@@ -1328,8 +1304,6 @@ section
 /-! # The literal matrix-entry Jacobian block and its actual quotient rank -/
 
 noncomputable section
-set_option maxHeartbeats 1500000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1488,8 +1462,6 @@ criterion makes descent independent of the noncanonical local lifts.
 -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option Elab.async false
@@ -1569,8 +1541,6 @@ contracted, and the corrected factors glue into the proved global ideal
 pieces. Consequently the actual entry differential has rank exactly 1915. -/
 
 noncomputable section
-set_option maxHeartbeats 500000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -1660,8 +1630,6 @@ computed seven-dimensional quotient of scalar localization sections.
 -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option Elab.async false
@@ -1707,8 +1675,6 @@ or geometric comparison is assumed.
 -/
 
 noncomputable section
-set_option maxHeartbeats 300000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1753,8 +1719,6 @@ residue pairing.
 -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option Elab.async false
@@ -1836,8 +1800,6 @@ the seven additional cubic directions to establish rank1922.
 -/
 
 noncomputable section
-set_option maxHeartbeats 500000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1926,8 +1888,6 @@ does not assert that such a detector has already been checked.
 -/
 
 noncomputable section
-set_option maxHeartbeats 300000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SegreCubicAnnihilator
@@ -1975,7 +1935,6 @@ and complex sides are identified by the proved coefficient naturality.
 -/
 
 noncomputable section
-set_option maxHeartbeats 300000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SegreJacobianRankTransfer
@@ -2022,8 +1981,6 @@ from the checked exact-rank theorems.
 -/
 
 noncomputable section
-set_option maxHeartbeats 300000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

@@ -289,8 +289,6 @@ private theorem card_bounded (n : ℕ) (χ : ZMod 3) : Nat.card (Bounded n χ) =
 def poleCounts : Fin 4 → Fin 3 → ℕ :=
   ![![1, 0, 0], ![35, 33, 35], ![35, 33, 35], ![0, 0, 1]]
 
-set_option maxRecDepth 30000 in
-set_option maxHeartbeats 2400000 in
 private theorem boxCount_eq (k : Fin 4) (c : Fin 3) :
     boxCount (6 * k.val) c.val = poleCounts k c := by
   fin_cases k <;> fin_cases c <;> decide

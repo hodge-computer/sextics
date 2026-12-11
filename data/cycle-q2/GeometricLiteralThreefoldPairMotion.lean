@@ -17,7 +17,6 @@ set_option autoImplicit false
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option maxHeartbeats 1000000
 
 noncomputable section
 namespace CycleQ2LiteralThreefoldPairMotion
@@ -39,7 +38,6 @@ attribute [local instance] CycleQ2IncidenceSeedFiber.seedAlgebra
   CycleQ2FirstOrderTensorReduction.parameterFirstOrderTower
   familyRing closedRing threefoldRing CycleQ2CurveParameterTangent.chartComplexAlgebra
   familyAlgebra familyComplexTower fixedAlgebra fixedTower reductionAlgebra fixedCurveTower familyReductionTower
-
 
 attribute [local instance 2000] Algebra.toSMul Algebra.toModule
 

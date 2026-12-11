@@ -14,7 +14,6 @@ No preselected entry correction or large invertible matrix is assumed.
 -/
 
 noncomputable section
-set_option maxHeartbeats 300000
 
 namespace CycleQ2LinearAnnihilatorKernel
 
@@ -97,7 +96,6 @@ section
 /-! # Rank gained by directions detected by an annihilator of an existing image -/
 
 noncomputable section
-set_option maxHeartbeats 300000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -183,7 +181,6 @@ proved exactness; no numerical pivot or inverse is an extra premise.
 -/
 
 noncomputable section
-set_option maxHeartbeats 600000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -382,7 +379,6 @@ linear algebra and require no chosen matrix minor or explicit kernel vector.
 -/
 
 noncomputable section
-set_option maxHeartbeats 300000
 
 namespace CycleQ2LinearKernelTrace
 
@@ -508,7 +504,6 @@ localization of submodules, so local image trivializations apply to the
 global image module itself. -/
 
 noncomputable section
-set_option maxHeartbeats 500000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2MatrixImageLocalization
@@ -544,7 +539,6 @@ section
 linear-map product description and commutes with coefficient maps. -/
 
 noncomputable section
-set_option maxHeartbeats 400000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2MatrixTraceAugment

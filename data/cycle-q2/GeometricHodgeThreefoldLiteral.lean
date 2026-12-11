@@ -56,8 +56,6 @@ theorem nativeToIncidence_preimage (i : Fin 4) :
     (MvPolynomial.map cubicEval (X i.castSucc))) = _
   rw [MvPolynomial.map_X] <;> rfl
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 800000 in
 theorem literalIso_preimage (i : Fin 4) :
     literalIso.hom ⁻¹ᵁ fixedOpen i = coordinateOpen literalEval i := by
   rw [literalIso, Iso.trans_hom, Scheme.Hom.comp_preimage, nativeToIncidence_preimage, nativeIso_preimage]

@@ -40,8 +40,6 @@ local instance pointSurfaceCommRing {S : Type} [CommRing S] [Algebra ℂ S]
 local instance genericCurveCommRing {S : Type} [CommRing S] [Algebra ℂ S]
     (y : ParameterIndex → S) : CommRing (GenericCurveRing y) := inferInstance
 
-
-
 section CoefficientExtension
 
 variable {R S : Type} [CommRing R] [CommRing S]
@@ -96,7 +94,6 @@ end CoefficientExtension
 section SexticHypersurface
 
 variable {S : Type} [CommRing S] [Algebra ℂ S]
-
 
 def weightedThreefoldToAmbient (y : ParameterIndex → S) :
     weightedThreefold y ⟶ weightedAmbient S :=

@@ -161,7 +161,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md. -/
 
 noncomputable section
 
-
 #print axioms CycleQ2MonicGenericAmbientChartBaseChange.tensorChartEquiv
 
 end
@@ -184,7 +183,6 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry MvPolynomial
   CycleQ2LiteralIncidenceRelativeCylinder CycleQ2MonicGenericAmbientChartBaseChange
 
 open scoped TensorProduct
-
 
 private def rawOpen : Spec (CommRingCat.of (chart rawPoint 0)) ⟶ weightedThreefold universalPoint :=
   (affineChart rawPoint 0).inv ≫ (coordinateOpen rawPoint 0).ι ≫ (nativeIso universalPoint).hom
@@ -4102,7 +4100,6 @@ variable {R : Type} [CommRing R] (φ : CoeffRing →+* R)
 
 include hg
 
-
 end CycleQ2GeometricHodgeThreefold
 end
 
@@ -4147,8 +4144,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 
 noncomputable section
 
-
-
 #print axioms CycleQ2ProjCoefficientPoint.coefficient_mem
 
 end
@@ -4174,7 +4169,6 @@ open CycleQ2IncidenceNormalForm CycleQ2LiteralIncidenceNormalizedSlice
 open CycleQ2GenericSexticGradient CycleQ2GeometricHodgeThreefold
 open CycleQ2MonicGenericAmbientChart
 open CycleQ2HodgeEuler CycleQ2HodgeEulerChartBinding CycleQ2HodgeEulerContractionCharts
-
 
 theorem chart_smooth (i : Fin 4) :
     SmoothOfRelativeDimension 3 (Spec.map (CommRingCat.ofHom (algebraMap K (chart coeff i)))) := by
@@ -4350,7 +4344,6 @@ to the generic coefficient field is split or surjective.
 -/
 
 noncomputable section
-
 
 #print axioms CycleQ2GenericHodgeModel.generic_cartesian
 #print axioms CycleQ2GenericHodgeModel.genericHodgeIso_over
@@ -6277,7 +6270,6 @@ Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 noncomputable section
-
 
 #print axioms CycleQ2RelativeSectionPullback.sectionPull_restrict_source
 #print axioms CycleQ2RelativeSectionPullback.sectionPull_restrict_target
@@ -11445,7 +11437,6 @@ private abbrev M := ModuleCat.of A Ω[A⁄k]
 
 abbrev sheaf : (X A).Modules := tilde (M k A)
 
-
 instance sectionTower (U : (X A).Opens) :
     IsScalarTower k A (B A U) :=
   IsScalarTower.of_algebraMap_eq' (RingHom.ext (sectionCoefficients_affine k A U))
@@ -15625,7 +15616,6 @@ theorem cotangentSplit_horizontal (b : Basis (Fin 1) A Ω[A⁄k]) (v : B) :
     rw [CycleQ2ProductCotangent.toLeft_D,Derivation.map_algebraMap,map_zero]
   · exact CycleQ2ProductCotangent.toRight_D k A B _
 
-
 /-- In positive degree, all forms come from either the horizontal degree or
 one curve form wedged with the preceding horizontal degree. -/
 def exteriorSplit (b : Basis (Fin 1) A Ω[A⁄k]) (n : ℕ) :
@@ -18227,7 +18217,6 @@ so the comparison agrees with the usual universal pullback on forms.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
 
 #print axioms CycleQ2ExteriorBaseChange.comparison_wedge
 

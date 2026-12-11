@@ -33,7 +33,6 @@ abbrev composeIntoPush {A : X.Modules} {B : Y.Modules} {C : Z.Modules}
     C ⟶ (Scheme.Modules.pushforward (f ≫ g)).obj A :=
   ψ ≫ (Scheme.Modules.pushforward g).map φ ≫ (Scheme.Modules.pushforwardComp f g).hom.app A
 
-set_option maxHeartbeats 1500000 in
 /-- Functoriality for arbitrary modules and semilinear maps into direct images. -/
 theorem exteriorPull_comp {A : X.Modules} {B : Y.Modules} {C : Z.Modules}
     (φ : B ⟶ (Scheme.Modules.pushforward f).obj A)

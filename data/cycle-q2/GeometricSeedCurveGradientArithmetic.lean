@@ -20,8 +20,6 @@ section
 The generators are f,h and the six2x2 minors of their4-variable Jacobian.
 The only algebraic input is i^2+1=0. -/
 
-set_option maxHeartbeats 2500000
-set_option maxRecDepth 20000
 namespace CycleQ2SeedCurveGradientArithmetic
 open scoped BigOperators
 

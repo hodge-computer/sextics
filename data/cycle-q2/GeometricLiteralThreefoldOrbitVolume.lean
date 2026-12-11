@@ -70,7 +70,6 @@ private theorem column_det (i : Fin 4) (y : Option (Fin 3) → P) (d : ℂ) (s :
 
 private abbrev mk (i : Fin 4) := Ideal.Quotient.mkₐ ℂ (fixedIdeal i)
 
-set_option maxHeartbeats 1100000 in
 theorem chartVolume_triangular (i : Fin 4) (a : P →ₐ[ℂ] P) (f : T i →ₐ[ℂ] T i)
     (hf : ∀ p, f (mk i p) = mk i (a p)) (heq : a (seedF i) = seedF i)
     (d : ℂ) (s : Fin 3 → ℂ) (h₀ : pderiv none (a (X none)) = C d)

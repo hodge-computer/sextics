@@ -141,7 +141,6 @@ private theorem gradedAway_equivariant {A σ : Type} [CommRing A] [SetLike σ A]
       rw [Category.assoc, Proj.awayι_comp_map]
     _ = _ := by rw [← Category.assoc, ← Spec.map_comp]; rfl
 
-set_option maxHeartbeats 800000 in
 private theorem nativeAway_equivariant (z : ℂ) (hz : z^3 = 1) (i : Fin 4) :
     Proj.awayι G (sexticX point i) (sexticX_mem point i) (by decide) ≫ (nativeAction z hz).hom =
       Spec.map (CommRingCat.ofHom (nativeChartAction z hz i)) ≫

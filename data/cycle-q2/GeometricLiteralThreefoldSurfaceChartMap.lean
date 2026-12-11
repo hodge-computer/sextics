@@ -73,7 +73,6 @@ private theorem fiber_chart_eq {A T C K : CommRingCat} {X F B : Scheme}
   · simp only [Category.assoc, hkm, hkp, ← Spec.map_comp, hk]
   · rw [Category.assoc, Category.assoc, hxm, hxp, ← hd, Spec.map_comp, Category.assoc]
 
-set_option maxHeartbeats 1200000 in
 /-- Evaluating the test chart at the reduced point gives the restriction of
 the closed immersion of the trace surface into the fixed threefold. -/
 theorem fixedPoint_over_threefold (s : Finset Vertex) (hs : s.Nonempty) (v : Vertex) (hv : v ∈ s) :

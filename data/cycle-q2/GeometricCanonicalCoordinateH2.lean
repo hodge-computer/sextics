@@ -109,7 +109,6 @@ theorem cubicH2_coordinateConnecting (p : WeightedCubic) (q : HomogeneousCoordin
     (CoordinateOpen 0) (CoordinateOpen 1) (CoordinateOpen 2) coordinateCover
     (tripleSections 57 1 q)
 
-set_option maxHeartbeats 600000 in
 /-- The exact sign of the retained original Cartier descent is preserved
 when its actual global cubic image is expressed on the coordinate cover. -/
 theorem original_cubicH2_eq_coordinate

@@ -18,8 +18,6 @@ the proved homogeneous closure of the actual linkage ideals.
 -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option Elab.async false
 
@@ -194,8 +192,6 @@ the proved homogeneous closure of the actual linkage ideals.
 -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option Elab.async false
 
@@ -362,8 +358,6 @@ section
 /-! # The scalar gauge has the actual degree-zero grade -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option Elab.async false
 
@@ -454,8 +448,6 @@ section
 /-! # Canonical restrictions of the actual factor sequence -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option Elab.async false
 
@@ -583,8 +575,6 @@ Divisibility and regularity define the quotient globally; no unit-entry
 hypothesis at the affine origin is used. -/
 
 noncomputable section
-set_option maxHeartbeats 300000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -803,8 +793,6 @@ section
 /-! # Canonical restrictions of the actual factor sequence -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option Elab.async false
 
@@ -928,8 +916,6 @@ section
 /-! # The scalar gauge has the actual degree-zero grade -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option Elab.async false
 
@@ -1018,8 +1004,6 @@ section
 /-! # The graded factor and scalar modules on the actual Čech opens -/
 
 noncomputable section
-set_option maxHeartbeats 500000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option Elab.async false
@@ -1150,8 +1134,6 @@ constant scalar gauge. Local gauges agree on genuine overlaps and glue to
 a degree-zero polynomial in the actual seed quotient. -/
 
 noncomputable section
-set_option maxHeartbeats 300000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -1312,8 +1294,6 @@ section
 /-! # The graded factor and scalar modules on the actual Čech opens -/
 
 noncomputable section
-set_option maxHeartbeats 500000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option Elab.async false
@@ -1443,7 +1423,6 @@ by the checked coordinate-chart construction.  The displayed grading is
 the shift underlying I_left^∨(4) and I_right(8). -/
 
 noncomputable section
-set_option maxHeartbeats 900000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1542,9 +1521,7 @@ section
 /-! # Actual factor and scalar differentials on the three-open cover -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
 set_option synthInstance.maxSize 1024
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option Elab.async false
@@ -1712,8 +1689,6 @@ homogeneous localized sections, using the separately checked cyclic action.
 -/
 
 noncomputable section
-set_option maxHeartbeats 3000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedLinkageCechVanishing
@@ -1860,8 +1835,6 @@ section
 /-! # Actual factor and scalar differentials on the three-open cover -/
 
 noncomputable section
-set_option maxHeartbeats 500000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option Elab.async false
@@ -2005,8 +1978,6 @@ cofactor image therefore gives an injection into actual kernel Čech H1.
 -/
 
 noncomputable section
-set_option maxHeartbeats 500000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option Elab.async false
@@ -2130,8 +2101,6 @@ section
 lifts. The corrected graded factor sections agree on all three overlaps. -/
 
 noncomputable section
-set_option maxHeartbeats 300000
-set_option maxRecDepth 20000
 set_option synthInstance.maxSize 1024
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
@@ -2242,7 +2211,6 @@ private theorem factorMap_sub_gauge (s : Finset (Fin 3)) (hs : s.Nonempty)
     ((congrArg (fun x : Matrix (Fin 3) (Fin 3) (Chart s) => gradedFactorMap s hs F-x)
       (gradedFactorMap_gaugeMap s hs q)).trans (sub_zero _))
 
-set_option maxHeartbeats 1000000 in
 theorem correct_local_factors (F0 : GradedFactors {0}) (F1 : GradedFactors {1})
     (F2 : GradedFactors {2})
     (h01 : gradedFactorMap {0,1} (by decide) (factorD0 F0 F1 F2).1=0)
@@ -2356,8 +2324,6 @@ section
 lifts. The corrected graded factor sections agree on all three overlaps. -/
 
 noncomputable section
-set_option maxHeartbeats 300000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -2464,7 +2430,6 @@ private theorem factorMap_sub_gauge (s : Finset (Fin 3)) (hs : s.Nonempty)
     ((congrArg (fun x : Matrix (Fin 3) (Fin 3) (Chart s) => gradedFactorMap s hs F-x)
       (gradedFactorMap_gaugeMap s hs q)).trans (sub_zero _))
 
-set_option maxHeartbeats 1000000 in
 theorem correct_local_factors (F0 : GradedFactors {0}) (F1 : GradedFactors {1})
     (F2 : GradedFactors {2})
     (h01 : gradedFactorMap {0,1} (by decide) (factorD0 F0 F1 F2).1=0)
@@ -2569,8 +2534,6 @@ pieces. Global ideal membership uses the checked finite-piece restriction
 kernel and faithfulness of the actual curve base-coordinate localization. -/
 
 noncomputable section
-set_option maxHeartbeats 300000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

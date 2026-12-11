@@ -25,8 +25,6 @@ end
 section
 /-! Ordinary-kernel support and degree checks for one actual cubic-table row. -/
 
-set_option maxHeartbeats 1000000000
-set_option maxRecDepth 1000000
 set_option Elab.async false
 
 namespace CycleQ2SegreModularCubicStandard
@@ -60,8 +58,6 @@ end
 section
 /-! Ordinary-kernel support and degree checks for one actual cubic-table row. -/
 
-set_option maxHeartbeats 1000000000
-set_option maxRecDepth 1000000
 set_option Elab.async false
 
 namespace CycleQ2SegreModularCubicStandard
@@ -95,8 +91,6 @@ end
 section
 /-! Ordinary-kernel support and degree checks for one actual cubic-table row. -/
 
-set_option maxHeartbeats 1000000000
-set_option maxRecDepth 1000000
 set_option Elab.async false
 
 namespace CycleQ2SegreModularCubicStandard
@@ -128,8 +122,6 @@ end
 
 /- Component: continuation_3/SegreModularCubicChecks.lean -/
 section
-set_option maxHeartbeats 2000000000
-set_option maxRecDepth 100000
 set_option Elab.async false
 namespace CycleQ2SegreModularCubicData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
@@ -177,8 +169,6 @@ section
 /-! The nine supplied cubic towers are the actual indexed monomials. -/
 
 noncomputable section
-set_option maxHeartbeats 300000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SegreModularCubicMonomialBinding
@@ -281,8 +271,6 @@ end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks0.lean -/
 section
-set_option maxHeartbeats 2000000000
-set_option maxRecDepth 100000
 set_option Elab.async false
 
 namespace CycleQ2SegreModularCubicPairing
@@ -333,8 +321,6 @@ end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks1.lean -/
 section
-set_option maxHeartbeats 2000000000
-set_option maxRecDepth 100000
 set_option Elab.async false
 
 namespace CycleQ2SegreModularCubicPairing
@@ -385,8 +371,6 @@ end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks2.lean -/
 section
-set_option maxHeartbeats 2000000000
-set_option maxRecDepth 100000
 set_option Elab.async false
 
 namespace CycleQ2SegreModularCubicPairing
@@ -437,8 +421,6 @@ end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks3.lean -/
 section
-set_option maxHeartbeats 2000000000
-set_option maxRecDepth 100000
 set_option Elab.async false
 
 namespace CycleQ2SegreModularCubicPairing
@@ -489,8 +471,6 @@ end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks4.lean -/
 section
-set_option maxHeartbeats 2000000000
-set_option maxRecDepth 100000
 set_option Elab.async false
 
 namespace CycleQ2SegreModularCubicPairing
@@ -541,8 +521,6 @@ end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks5.lean -/
 section
-set_option maxHeartbeats 2000000000
-set_option maxRecDepth 100000
 set_option Elab.async false
 
 namespace CycleQ2SegreModularCubicPairing
@@ -593,8 +571,6 @@ end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks6.lean -/
 section
-set_option maxHeartbeats 2000000000
-set_option maxRecDepth 100000
 set_option Elab.async false
 
 namespace CycleQ2SegreModularCubicPairing
@@ -652,8 +628,6 @@ then identifies each value with the unique incidence normal representative.
 -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -726,8 +700,6 @@ end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks.lean -/
 section
-set_option maxHeartbeats 2000000000
-set_option maxRecDepth 100000
 set_option Elab.async false
 
 namespace CycleQ2SegreModularCubicPairing

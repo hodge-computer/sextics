@@ -76,7 +76,6 @@ theorem overlapRingMap_complex (z : ℂ) :
   pulledSection_complex _ _ _ (compatible V t) W (overlapAlgebraMap i k W h).toRingHom
     (overlapAlgebraMap i k W h).commutes z
 
-set_option maxHeartbeats 750000 in
 /-- Pullback of every true native overlap form is given by the actual q on its coefficients. -/
 theorem qForms_overlapSection (ω : NativeForms i k) :
     (qForms V t).val.app (op W) (overlapSection i k W h ω) =

@@ -170,7 +170,6 @@ abbrev PolynomialGrade (S : Type) [CommRing S] (d : ℕ) :
     Submodule S (MvPolynomial (Fin 5) S) :=
   weightedHomogeneousSubmodule S geometricWeight d
 
-
 end CycleQ2GeometricIncidenceProj
 end
 #print axioms CycleQ2IncidenceNormalForm.fullInvariantPolynomial_of_homogeneous

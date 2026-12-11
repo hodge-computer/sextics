@@ -109,7 +109,6 @@ private theorem spec_factor {A B C : Type} [CommRing A] [CommRing B] [CommRing C
   rw [Spec.map_comp, Category.assoc, ← h, ← Category.assoc, hk]
 
 set_option backward.isDefEq.respectTransparency true in
-set_option maxHeartbeats 1600000 in
 private theorem coordinate_square (i : Fin 4) :
     Proj.awayι (surfaceGrade 57 1) (coordinateDen 57 1 i) (sg i) (by decide) ≫ surfaceToFamily =
       Spec.map (CommRingCat.ofHom (coordinateSpecialization i)) ≫
@@ -118,7 +117,6 @@ private theorem coordinate_square (i : Fin 4) :
     toSurfaceGraded CycleQ2LiteralAmbientSurface.irrelevant_le (familyCoordinate 57 i.castSucc)
       (coordinateDen 57 1 i) (coordinate_specializes i) (by decide : 0 < 1) (fg i) (sg i)
 
-set_option maxHeartbeats 1200000 in
 /-- The restricted ambient chart and the native closed surface immersion
 give the same map to the full parameter family. -/
 theorem restriction_toFamily (s : Finset Vertex) (hs : s.Nonempty) (v : Vertex) (hv : v ∈ s) :

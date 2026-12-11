@@ -20,8 +20,6 @@ complex of the literal seed localizations, not an assumed sheaf exactness.
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 
 namespace CycleQ2SegreCechConnecting
 
@@ -200,8 +198,6 @@ degrees and characters. This is the graded form needed to compare the
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 3000000
-set_option maxRecDepth 20000
 
 namespace CycleQ2SegreCechConnecting
 
@@ -365,8 +361,6 @@ fourteen and invariant character, because the literal seed ideal is homogeneous.
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 3000000
-set_option maxRecDepth 20000
 
 namespace CycleQ2SegreLocalizedGradedLift
 
@@ -482,8 +476,6 @@ actual local-kernel boundaries.
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 3000000
-set_option maxRecDepth 20000
 set_option synthInstance.maxHeartbeats 100000
 
 namespace CycleQ2SegreCechConnecting
@@ -694,8 +686,6 @@ clearing and grading premises are discharged for the literal seed matrices.
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 3000000
-set_option maxRecDepth 20000
 
 namespace CycleQ2SegreGradedChartExact
 
@@ -793,7 +783,6 @@ section
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option maxHeartbeats 1000000
 set_option synthInstance.maxHeartbeats 100000
 
 namespace CycleQ2SegreCechConnecting
@@ -827,8 +816,6 @@ injectivity and the literal triple cocycle equations.
 -/
 
 noncomputable section
-set_option maxHeartbeats 500000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SegreCechConnecting
@@ -949,8 +936,6 @@ then determine the complete ordered-pair cocycle.
 -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option Elab.async false
@@ -1029,8 +1014,6 @@ linear family of local preimages.
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 300000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option synthInstance.maxHeartbeats 100000
 
@@ -1128,8 +1111,6 @@ linear family of local preimages.
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option maxHeartbeats 300000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option synthInstance.maxHeartbeats 100000
 

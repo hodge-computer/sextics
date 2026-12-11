@@ -556,13 +556,9 @@ def D : List ℤ :=
 def ca : ℤ := 9260131508869545918
 def cd : ℤ := 27780394526608637754
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 theorem certificateA :
     bvEq (add (mul UP inputP) (mul UQ inputQ)) (mul (C ca) [A]) = true := by decide
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 theorem certificateD :
     bvEq (add (mul UH inputH) (mul VQ inputQ)) (mul (C cd) [D]) = true := by decide
 
@@ -691,8 +687,6 @@ private theorem coeffPoly_aeval {K : Type*} [Field K] [CharZero K] (x : K) (as :
   | nil => simp [coeffPoly, Q2IntPoly.val]
   | cons a as ih => simp [coeffPoly, Q2IntPoly.val, ih]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 theorem eliminants_no_common_root {K : Type*} [Field K] [CharZero K] (x : K) :
     Q2IntPoly.val x A ≠ 0 ∨ Q2IntPoly.val x D ≠ 0 := by
   let _ : Fact (Nat.Prime 13) := ⟨by decide⟩

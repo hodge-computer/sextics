@@ -6,9 +6,6 @@ set_option Elab.async false
 
 /- Component: continuation_3/CurveRestrictionModularLeft.lean -/
 section
-set_option maxRecDepth 100000
-
-set_option maxHeartbeats 0
 
 set_option Elab.async false
 

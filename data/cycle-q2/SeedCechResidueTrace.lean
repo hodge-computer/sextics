@@ -7,8 +7,6 @@ set_option Elab.async false
 /- Component: continuation_3/cylinder_bridge/SeedCechFractions.lean -/
 section
 noncomputable section
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 10000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedCech
@@ -201,9 +199,6 @@ end
 section
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 800000
-
-set_option maxRecDepth 10000
 
 namespace CycleQ2SeedCech
 open TrivSqZeroExt
@@ -381,8 +376,6 @@ end
 section
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1200000
-set_option maxRecDepth 10000
 
 namespace CycleQ2SeedCech
 open MvPolynomial CycleQ2SeedTrace
@@ -511,8 +504,6 @@ powers are allowed in the definition of a coboundary. -/
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 10000
 
 namespace CycleQ2SeedCech
 open MvPolynomial CycleQ2SeedTrace CycleQ2HomogeneousComponent
@@ -570,8 +561,6 @@ endpoints.  No residue value is supplied as a hypothesis. -/
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 10000
 
 namespace CycleQ2SeedCech
 open MvPolynomial CycleQ2SeedTrace
@@ -702,8 +691,6 @@ cubic remains monic in x₂ without changing the curve ideal. -/
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 10000
 
 namespace CycleQ2SeedCechTheta
 open CycleQ2CechLinearCubic
@@ -922,8 +909,6 @@ all-poles Čech residue functional on the sparse seed curve. -/
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 10000
 
 namespace CycleQ2SeedCech
 open MvPolynomial CycleQ2SeedTrace

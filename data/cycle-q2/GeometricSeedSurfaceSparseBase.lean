@@ -19,8 +19,6 @@ improves its ability to combine equal monomials and is never a proof premise.
 No external arithmetic result or evaluator axiom is used.
 -/
 
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2SeedSurfaceSparsePolynomial
@@ -156,8 +154,6 @@ All coefficient pairs come unchanged from the stored characteristic-zero
 certificate. Small generators are the first argument of sparse multiplication.
 -/
 
-set_option maxHeartbeats 12000000
-set_option maxRecDepth 30000
 set_option Elab.async false
 namespace CycleQ2SeedSurfaceBranchSparse
 open CycleQ2SeedSurfaceSparsePolynomial

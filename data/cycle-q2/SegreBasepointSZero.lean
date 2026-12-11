@@ -8,7 +8,6 @@ set_option Elab.async false
 /- Component: continuation_3/SegreModularBasepointData.lean -/
 section
 /-! Literal finite-field projective basepoint witnesses. No rank or lift is assumed. -/
-set_option maxRecDepth 20000
 set_option Elab.async false
 namespace CycleQ2SegreModularBasepointData
 open CycleQ2SparseModularPolynomial
@@ -204,7 +203,6 @@ end
 /- Component: continuation_3/SegreModularBasepointData.lean -/
 section
 /-! Literal finite-field projective basepoint witnesses. No rank or lift is assumed. -/
-set_option maxRecDepth 20000
 set_option Elab.async false
 namespace CycleQ2SegreModularBasepointData
 open CycleQ2SparseModularPolynomial
@@ -505,8 +503,6 @@ end
 
 /- Component: continuation_3/SegreModularBasepointChecks0.lean -/
 section
-set_option maxHeartbeats 0
-set_option maxRecDepth 100000
 set_option Elab.async false
 namespace CycleQ2SegreModularBasepointData
 open CycleQ2SparseModularPolynomial CycleQ2SegreModularTangentData

@@ -77,7 +77,6 @@ private theorem onExterior_wedge (U : Y.Opens) (v : Fin 2 → M.val.obj (op U)) 
   rw [exteriorMap_wedge, detPair, exteriorPower.alternatingMapLinearEquiv_apply_ιMulti]
   rfl
 
-set_option maxHeartbeats 1300000 in
 private def raw : exteriorPresheaf Y.sheaf.obj M.val 2 ⟶ ((Scheme.Modules.pushforward j).obj N).val where
   app U := ConcreteCategory.ofHom (C := ModuleCat Γ(Y,U.unop))
     (X := (exteriorPresheaf Y.sheaf.obj M.val 2).obj U)
@@ -110,7 +109,6 @@ def alongSheaf : exteriorSheaf Y.sheaf M.val 2 ⟶ (Scheme.Modules.pushforward j
   val := (PresheafOfModules.homEquivOfIsLocallyBijective (toExteriorSheaf Y.sheaf M.val 2)
     ((Scheme.Modules.pushforward j).obj N).isSheaf).symm (raw j u p)
 
-set_option maxHeartbeats 500000 in
 private theorem alongSheaf_section (U : Y.Opens) (w : ⋀[Γ(Y,U)]^2 (M.val.obj (op U))) :
     (alongSheaf j u p).val.app (op U) (exteriorSection Y.sheaf M.val 2 U w) =
       onExterior j u p U w := by

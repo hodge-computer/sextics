@@ -43,7 +43,6 @@ def coefficientOn (u v : Vertex) (h : chartIndex u < chartIndex v) (W : (Curve t
     (over_chart t V hV u v W hu hv) (on_chart t u W hu))
     (projectedMovingCoefficient t i k ht)
 
-set_option maxRecDepth 4096 in
 theorem on_increasing_edge (u v : Vertex) (h : chartIndex u < chartIndex v) (W : (Curve t).Opens)
     (hu : W ≤ vertexOpen t u) (hv : W ≤ vertexOpen t v) :
     edgeValue (curveForms t) (vertexOpen t) (nativeTest t V hV ht) u v W hu hv =
@@ -68,7 +67,6 @@ def numeratorCochain : One (curveForms t) (vertexOpen t) := fun u v =>
   else if h : chartIndex v < chartIndex u then -coefficientOn t V hV ht v u h W inf_le_right inf_le_left
   else 0
 
-set_option maxRecDepth 4096 in
 theorem numerator_cochain_eq : numeratorCochain t V hV ht = nativeTest t V hV ht := by
   funext u v
   let W := vertexOpen t u ⊓ vertexOpen t v

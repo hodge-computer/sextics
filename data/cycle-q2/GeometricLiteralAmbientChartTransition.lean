@@ -139,7 +139,6 @@ private theorem common_restrictions {A B C S : CommRingCat} {X : Scheme}
   subst v
   simp only [Spec.map_comp, Category.assoc, h]
 
-set_option maxHeartbeats 1200000 in
 private theorem pairValue_away_square (i : Fin 4) (k : Fin 3) :
     Spec.map (CommRingCat.ofHom (targetValue i k)) ≫
         Proj.awayι (familyGrade 57) (familyCoordinate 57 (i.succAbove k).castSucc)
@@ -167,7 +166,6 @@ private theorem affine_fiber_eq {K S U V C D : CommRingCat} {X P : Scheme}
   · simp only [Category.assoc, hu, hv, ← Spec.map_comp, hk]
   · simpa only [Category.assoc, hx, hy, Spec.map_comp] using hc
 
-set_option maxHeartbeats 1200000 in
 /-- The weighted coordinate substitution in the residue calculation gives the
 same morphism to the fixed threefold as the canonical localization on the
 source chart. -/

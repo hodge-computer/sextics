@@ -241,4 +241,3 @@ end CycleQ2NativeStructureTraceAction
 
 #print axioms CycleQ2NativeStructureTraceAction.coordinate_pullback
 #print axioms CycleQ2NativeStructureTraceAction.structureTrace_pullback
-

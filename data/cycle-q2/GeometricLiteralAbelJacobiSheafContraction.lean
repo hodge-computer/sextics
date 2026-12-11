@@ -54,7 +54,6 @@ def evaluateOn (V : Over U) : DifferentialSheaf.val.obj (op V.left) →ₗ[Γ(Su
   map_add' x y := (δ.val.app (op V)).hom.map_add x y
   map_smul' x y := δ.property V x y
 
-set_option maxHeartbeats 400000 in
 private def rawContract :
     overPresheaf (ringSheaf Surface.sheaf) raw U ⟶ (DifferentialSheaf.over U).val where
   app V := ModuleCat.ofHom (contract (R := Γ(Surface,V.unop.left)) (evaluateOn U δ V.unop))

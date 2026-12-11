@@ -1544,7 +1544,6 @@ private theorem overlap_le_second (r θ : ℂ) :
     overlapProjectivePatch r θ ≤ secondProjectivePatch r θ :=
   (overlapProjectivePatch_eq r θ).le.trans inf_le_right
 
-set_option maxHeartbeats 400000 in
 /-- The genuine differential-sheaf frames satisfy the exact gluing
 equation defining the original degree-one module sheaf. -/
 theorem denominator_frame_transition (r θ : ℂ)

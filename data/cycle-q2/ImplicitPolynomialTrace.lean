@@ -13,7 +13,6 @@ affine derivative.  The adjugate identity records the actual differentiated
 equations and makes the nonvanishing condition an ordinary principal open. -/
 
 noncomputable section
-set_option maxHeartbeats 500000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2ImplicitTraceNumerator
@@ -117,7 +116,6 @@ belong to a parameter coefficient ring; it need not be a constant complex
 point.  Thus the same construction fixes the external family parameters. -/
 
 noncomputable section
-set_option maxHeartbeats 600000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2PolynomialAffineSlice
@@ -264,7 +262,6 @@ first coefficient equal to its formal partial derivative at the base point. -/
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 500000
 
 namespace CycleQ2PolynomialDualEvaluation
 open MvPolynomial
@@ -316,7 +313,6 @@ section
 fact that a zero direction row fixes the corresponding external parameter. -/
 
 noncomputable section
-set_option maxHeartbeats 300000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2PolynomialAffineSlice
@@ -353,7 +349,6 @@ Jacobian equation.  In affine coordinates this is exactly the relation
 used by the adjugate trace numerator. -/
 
 noncomputable section
-set_option maxHeartbeats 600000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2PolynomialDerivationChainRule
@@ -447,7 +442,6 @@ value one.  On a genuine differentiated solution, its being a unit forces
 the fixed linear trace of that derivative to be a unit. -/
 
 noncomputable section
-set_option maxHeartbeats 600000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2PolynomialImplicitTrace
@@ -549,7 +543,6 @@ linear coefficient functionals, so scalar rescaling cannot account for
 the nonvanishing. -/
 
 noncomputable section
-set_option maxHeartbeats 500000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2PolynomialProjectiveTrace

@@ -74,6 +74,5 @@ theorem jacobianColumns_det (i : Fin 4) (k : Fin 3) (x : Option (Fin 3) → R) (
       add_zero, zero_add, one_mul] <;>
     simp (disch := decide) only [Fin.succAbove, ite_eq_left, ite_eq_right, Fin.val_castSucc, Fin.val_succ] <;> ring
 
-
 end CycleQ2LiteralThreefoldResidueCoordinates
 #print axioms CycleQ2LiteralThreefoldResidueCoordinates.jacobianColumns_det

@@ -26,7 +26,6 @@ attribute [local instance] CycleQ2SharedNativeConormalFaces.structuralModule
 
 variable {K : Type} [Field K] (φ : CoeffRing →+* K)
 
-
 def polynomialSection (n : ℕ) (V : (threefold φ).Opens) (p : PolynomialSpace (K := K) n) :
     Γ(twist φ (n : ℤ),V) :=
   homogeneousSection φ (quotient φ p.val) (quotient_mem_grade φ p.val p.property) V

@@ -154,4 +154,3 @@ theorem shared_intersection_surjective (i : Fin 4) (S : Finset (Fin 4)) (hi : i 
     (intersection_surjective φ i S hi)
 
 end CycleQ2SharedNativeConormalFaces
-

@@ -2,7 +2,6 @@ import Proposal.GeometricTriplePoleCech
 import Proposal.GeometricNativeUpperFrame
 
 /-! # The 33 triple-pole columns on the generic weighted sextic -/
-set_option maxRecDepth 8000
 
 noncomputable section
 namespace CycleQ2NativeTriplePoleVertex

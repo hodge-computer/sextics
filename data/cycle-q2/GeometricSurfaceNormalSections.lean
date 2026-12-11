@@ -2168,7 +2168,6 @@ section OriginalIntrinsicNormalChartFrame
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option maxRecDepth 2048
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2309,7 +2308,6 @@ section OriginalIntrinsicNormalCurveScalars
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option maxRecDepth 2048
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2462,7 +2460,6 @@ section CheckedNormalSheafFramesV5Part1
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option maxRecDepth 2048
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2542,7 +2539,6 @@ section CheckedNormalSheafFramesV5Part2
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option maxRecDepth 2048
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -2889,7 +2885,6 @@ section CheckedNormalSheafFramesV5Part4
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option maxRecDepth 2048
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

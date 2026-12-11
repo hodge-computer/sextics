@@ -11,7 +11,6 @@ translates therefore have the same pullback at the protected field point. -/
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option synthInstance.maxHeartbeats 300000
-set_option maxHeartbeats 500000
 noncomputable section
 namespace CycleQ2ProtectedPencilProjector
 open MvPolynomial HodgeComputer.CechDeRham

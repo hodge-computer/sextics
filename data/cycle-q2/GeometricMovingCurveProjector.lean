@@ -7,7 +7,6 @@ import Proposal.GeometricAffineResidueEvaluation
 protected chart even if the curve used to construct it has bad reduction.
 The left factor may be the entire projective threefold. -/
 
-set_option maxHeartbeats 750000
 noncomputable section
 namespace CycleQ2MovingCurveProjector
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits HodgeComputer.CechDeRham

@@ -51,7 +51,6 @@ theorem mapped_homogeneous {n : ℕ} (p : FamilyPolynomial)
   exact he (by rw [coeff_map, hz, map_zero])
 
 set_option backward.isDefEq.respectTransparency true in
-set_option maxHeartbeats 1600000 in
 theorem coordinate_square (i : Fin 4) :
     Proj.awayι (surfaceGrade 57 1) (coordinateDen 57 1 i) (sg i) (by decide) ≫ surfaceToFamily =
       Spec.map (CommRingCat.ofHom (coordinateSpecialization i)) ≫

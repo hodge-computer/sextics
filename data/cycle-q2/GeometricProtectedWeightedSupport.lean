@@ -5,7 +5,6 @@ import Mathlib.RingTheory.Localization.Away.Basic
 /-! The support-to-certificate implication for the actual weighted pencil. -/
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option maxHeartbeats 450000
 noncomputable section
 
 namespace CycleQ2ProtectedWeightedSupport

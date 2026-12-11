@@ -14,7 +14,6 @@ over arbitrary commutative rings; no integral or smooth surface assumption
 is needed. -/
 
 noncomputable section
-set_option maxHeartbeats 600000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2GenericLinearSection
@@ -112,7 +111,6 @@ works in arbitrary commutative rings, including reducible seed rings.
 -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
 
 namespace CycleQ2LinkageIdealPrincipal
 
@@ -308,8 +306,6 @@ does not supply an Abel--Jacobi comparison.
 -/
 
 noncomputable section
-set_option maxHeartbeats 600000
-set_option maxRecDepth 10000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SegreTransitionDerivative
@@ -420,7 +416,6 @@ its checked compatibility with scalar extension.
 -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2UnitFiberRegular
@@ -472,7 +467,6 @@ proved matrix transition units.  The section parameters are independent
 polynomial variables, so regularity needs no domain assumption. -/
 
 noncomputable section
-set_option maxHeartbeats 700000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SegreGenericSection

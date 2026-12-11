@@ -25,7 +25,6 @@ open CycleQ2NativeTwistCechAction
 open CycleQ2NativeSixTwistAction (Face)
 open CycleQ2SeedCyclicAction (polynomialAction characterExponent polynomialAction_monomial)
 
-
 attribute [local instance] CycleQ2SharedNativeConormalFaces.structuralModule
 
 variable {K : Type} [Field K] (φ : CoeffRing →+* K) (z : K) (hz : z ^ 3 = 1)

@@ -30,7 +30,6 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry MvPolynomial
 
 attribute [local instance] CycleQ2IncidenceTimeCurve.timeParameterCommRing
 
-
 theorem universal_to_incidence :
     map sexticToParameter (pointEquationF universalPoint) = pointEquationF incidencePoint := by
   simp only [pointEquationF, pointMap_familyF, map_fullInvariantPolynomial]

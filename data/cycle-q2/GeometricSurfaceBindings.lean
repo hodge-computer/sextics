@@ -29,15 +29,10 @@ set_option Elab.async false
 
 noncomputable section
 
-
-
-
-
 namespace CycleQ2IncidenceEquations
 
 open MvPolynomial CycleQ2IncidenceNormalForm
 variable {R : Type*} [CommRing R]
-
 
 private lemma regrade {p : Poly R} {a b : Grade} (hp : HG p a) (h : a = b) : HG p b := h ▸ hp
 private lemma hx0 : HG (X 0 : Poly R) (1, 2) := isWeightedHomogeneous_X R fullGrading 0
@@ -92,7 +87,6 @@ namespace CycleQ2IncidenceUniversalChart
 
 open MvPolynomial CycleQ2IncidenceNormalForm CycleQ2IncidenceMonomials CycleQ2IncidenceEquations
 
-
 section Specialization
 variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
 
@@ -124,7 +118,6 @@ namespace CycleQ2IncidenceBasepointOpen
 
 open MvPolynomial CycleQ2IncidenceNormalForm CycleQ2IncidenceMonomials CycleQ2IncidenceEquations CycleQ2IncidenceUniversalChart
 
-
 def rawCubicCoefficient (e : FullInvariantIndex 3) : Coeff := X (Sum.inl e)
 def familyH : Poly Coeff := fullInvariantPolynomial 3 rawCubicCoefficient
 
@@ -145,14 +138,12 @@ variable {S : Type*} [CommRing S]
 def pointCubic (y : ParameterIndex → S) : FullInvariantIndex 3 → S :=
   fun j => y (Sum.inl j)
 
-
 end CycleQ2IncidenceGenericPointSemantics
 
 namespace CycleQ2IncidenceImageLine
 
 open MvPolynomial CycleQ2IncidenceNormalForm CycleQ2IncidenceUniversalChart CycleQ2IncidenceBasepointOpen CycleQ2IncidenceGenericPointSemantics
 variable {S : Type} [CommRing S] [Algebra ℂ S]
-
 
 theorem pointMap_familyH (y : ParameterIndex → S) :
     map (pointMap y) familyH=fullInvariantPolynomial 3 (pointCubic y) := by
@@ -219,7 +210,6 @@ variable {S : Type} [CommRing S] [Algebra ℂ S]
 def pointEquationH (y : ParameterIndex → S) : MvPolynomial (Fin 5) S :=
   map (pointMap y) CycleQ2IncidenceBasepointOpen.familyH
 
-
 def pointEquations (y : ParameterIndex → S) : Ideal (MvPolynomial (Fin 5) S) :=
   equationsIdeal (pointEquationH y) (pointEquationF y)
 
@@ -227,7 +217,6 @@ theorem pointEquationH_homogeneous (y : ParameterIndex → S) :
     pointEquationH y ∈ PolynomialGrade S 3 := by
   rw [pointEquationH, pointMap_familyH]
   exact homogeneous_of_character (fullInvariantPolynomial_homogeneous 3 (pointCubic y))
-
 
 theorem pointEquations_homogeneous (y : ParameterIndex → S) :
     (pointEquations y).IsHomogeneous (PolynomialGrade S) := by

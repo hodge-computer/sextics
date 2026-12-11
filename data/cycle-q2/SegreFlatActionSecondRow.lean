@@ -10,8 +10,6 @@ set_option Elab.async false
 
 /- Component: continuation_3/SegreModularActionFlat10.lean -/
 section
-set_option maxRecDepth 100000
-set_option maxHeartbeats 200000000
 set_option Elab.async false
 
 namespace CycleQ2SegreModularDetectorExpressions
@@ -47,8 +45,6 @@ end
 
 /- Component: continuation_3/SegreModularActionFlat10.lean -/
 section
-set_option maxRecDepth 100000
-set_option maxHeartbeats 200000000
 set_option Elab.async false
 
 namespace CycleQ2SegreModularDetectorExpressions
@@ -80,8 +76,6 @@ end
 
 /- Component: continuation_3/SegreModularActionFlat11.lean -/
 section
-set_option maxRecDepth 100000
-set_option maxHeartbeats 200000000
 set_option Elab.async false
 
 namespace CycleQ2SegreModularDetectorExpressions
@@ -117,8 +111,6 @@ end
 
 /- Component: continuation_3/SegreModularActionFlat11.lean -/
 section
-set_option maxRecDepth 100000
-set_option maxHeartbeats 200000000
 set_option Elab.async false
 
 namespace CycleQ2SegreModularDetectorExpressions
@@ -150,8 +142,6 @@ end
 
 /- Component: continuation_3/SegreModularActionFlat12.lean -/
 section
-set_option maxRecDepth 100000
-set_option maxHeartbeats 200000000
 set_option Elab.async false
 
 namespace CycleQ2SegreModularDetectorExpressions

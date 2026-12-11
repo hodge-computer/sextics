@@ -33,7 +33,6 @@ theorem polynomialLinear_cube (n : ℕ) (p : PolynomialSpace (K := K) n) :
     polynomialLinear z n (polynomialLinear z n (polynomialLinear z n p)) = p :=
   Subtype.ext (polynomial_cube z hz p.val)
 
-
 end CycleQ2NativeTwistPolynomialAction
 
 #print axioms CycleQ2NativeTwistPolynomialAction.polynomialLinear_cube

@@ -10,8 +10,6 @@ retraction satisfy the split identities there.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-set_option maxHeartbeats 600000
-set_option maxRecDepth 4096
 set_option autoImplicit false
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false

@@ -18,7 +18,6 @@ theorem vertexUnit :
   rw [CycleQ2MonicGenericAmbientChart.genericCoeff_vertex]
   exact isUnit_one
 
-
 end CycleQ2GenericNativeCanonicalTwoHOne
 #print axioms CycleQ2GenericNativeCanonicalTwoHOne.chartGradientUnit
 #print axioms CycleQ2GenericNativeCanonicalTwoHOne.vertexUnit

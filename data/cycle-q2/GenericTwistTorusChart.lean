@@ -35,7 +35,6 @@ open CycleQ2GeometricSheafLocalIso (res res_self)
 open CycleQ2GeometricModuleLocalIso (addSheaf)
 open CycleQ2HodgeTwistAnchor (torus torus_le torus_le_face commonCoefficient face_frame_evaluation)
 
-
 variable {R : Type} [CommRing R] [Nontrivial R] (φ : CoeffRing →+* R)
   (h : IsUnit (φ vertexCoefficient)) (k : ℤ)
 
@@ -623,7 +622,6 @@ end CycleQ2HodgeTwistTorusChart
 
 #print axioms CycleQ2HodgeTwistTorusChart.nativeLaurentSections
 #print axioms CycleQ2HodgeTwistTorusChart.globalSections
-
 
 #print axioms CycleQ2HodgeTwistTorusChart.structureLaurentSections
 #print axioms CycleQ2HodgeTwistTorusChart.structureTopTraceEquiv

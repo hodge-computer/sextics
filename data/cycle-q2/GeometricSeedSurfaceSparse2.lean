@@ -10,8 +10,6 @@ section
 The Gaussian multipliers and denominator are unchanged from the stored
 degree17 characteristic-zero certificate; no modular inference is used. -/
 
-set_option maxHeartbeats 12000000
-set_option maxRecDepth 30000
 set_option Elab.async false
 namespace CycleQ2SeedSurfaceBranchSparse
 open CycleQ2SeedSurfaceSparsePolynomial

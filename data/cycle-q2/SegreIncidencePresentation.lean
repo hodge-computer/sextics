@@ -15,8 +15,6 @@ degree twenty-eight, are the incidence equations.
 -/
 
 noncomputable section
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2IncidenceEquations
@@ -381,8 +379,6 @@ of all 9522 incidence equations over any square-zero thickening.
 -/
 
 noncomputable section
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2IncidenceFirstOrder
@@ -571,7 +567,6 @@ imposing the inverse equations or performing this localization.
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1000000
 
 namespace CycleQ2IncidenceUniversalChart
 
@@ -642,8 +637,6 @@ a square-zero element; it is not an assumed identification of a numerical matrix
 -/
 
 noncomputable section
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2IncidenceJacobian
@@ -812,7 +805,6 @@ polynomial in unconstrained inverse variables.
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1000000
 
 namespace CycleQ2IncidencePolynomialPresentation
 
@@ -933,8 +925,6 @@ universal, not restricted to the numerical seed or to points on one fiber.
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 
 namespace CycleQ2IncidenceCoefficientRelations
 

@@ -68,7 +68,6 @@ theorem chartCoefficient_spec {i : Fin 4} (V : Index → P) (H : P)
     residueCoefficient i V H = chartCoefficient i :=
   (existsUnique_residueCoefficient i).exists.choose_spec V H hV hH
 
-set_option maxHeartbeats 1200000 in
 /-- Normalized first-order variation on an arbitrary Jacobian pivot, without
 polynomial representatives or gradient-unit hypotheses in the statement. -/
 theorem canonical_chart_variation (i j : Fin 4) :

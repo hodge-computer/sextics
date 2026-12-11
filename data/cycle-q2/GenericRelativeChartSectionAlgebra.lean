@@ -67,7 +67,6 @@ theorem sectionPull_restrict_target {U U' : X.Opens} {V : Y.Opens}
 
 end CycleQ2RelativeSectionPullback
 
-
 namespace CycleQ2GenericAffineKahlerLocalization
 open CategoryTheory AlgebraicGeometry TopologicalSpace Opposite
 open CycleQ2SmoothRelativeFrames (sectionCoefficients)
@@ -98,7 +97,6 @@ theorem sectionCoefficients_affine (U : (X A).Opens) (c : k) :
       CommRingCat.ofHom (algebraMap A (B A U)) :=
     StructureSheaf.algebraMap_self_map A (op U) (op ⊤) (homOfLE (show U ≤ ⊤ from le_top)).op
   exact ConcreteCategory.congr_hom h (algebraMap k A c)
-
 
 end CycleQ2GenericAffineKahlerLocalization
 
@@ -149,7 +147,6 @@ def chartAlgHom (V : Over U) :
   letI : Algebra k Γ(X,V.left) := (sectionCoefficients f V.left).toAlgebra
   exact { toRingHom := chartSection e V
           commutes' := chartSection_coefficients e f h V }
-
 
 end CycleQ2RelativeAffineChartSections
 end

@@ -10,7 +10,6 @@ import Proposal.PointedIncidenceLifts
 # Exactness on the seed charts and transfer of rank
 -/
 
-
 /- Component: continuation_3/cylinder_bridge/SegreRelationsSeedCharts.lean -/
 section
 /-! # Actual linear-map exactness on the smooth seed's nine pivot charts -/
@@ -439,7 +438,6 @@ end
 section
 /-! A proved nonzero minor of the actual normal-form coefficient map gives
 surjectivity of the actual homogeneous curve restriction. -/
-
 
 namespace CycleQ2CurveRestriction
 
@@ -957,7 +955,6 @@ section
 minors come from independently checked modular polynomial identities and
 inverse products, transported through the Gaussian integral family. -/
 
-
 namespace CycleQ2CurveRestriction
 
 open CycleQ2CurveRestrictionReflection CycleQ2CurveRestrictionModularData
@@ -1057,8 +1054,6 @@ this proof. Concrete large-degree applications use the theorem directly.
 -/
 
 noncomputable section
-
-
 
 #print axioms CycleQ2HomogeneousIdealOpen.exists_multiplication_open
 #print axioms CycleQ2HomogeneousIdealOpen.exists_homogeneous_open

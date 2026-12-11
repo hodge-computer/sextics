@@ -17,8 +17,6 @@ cofactor quotients, cubic, and sextic used by the basepoint proof.
 The actual characteristic-zero trace-one tangent is proved separately. -/
 
 noncomputable section
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedSimpArgs false
@@ -163,8 +161,6 @@ inclusion, and the result is bound to the literal smooth seed quotient.
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 3000000
-set_option maxRecDepth 20000
 
 namespace CycleQ2SegreRelationsLocal
 
@@ -322,7 +318,6 @@ end
 
 /- Component: continuation_3/SparseGaussianActionSemantics.lean -/
 section
-set_option maxHeartbeats 1000000
 set_option Elab.async false
 
 namespace CycleQ2SparseGaussianPolynomial
@@ -360,8 +355,6 @@ end
 
 /- Component: continuation_3/SparseGaussianStandardness.lean -/
 section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 namespace CycleQ2SparseGaussianPolynomial
 open CycleQ2IncidenceNormalForm CycleQ2IncidenceJacobian
@@ -424,8 +417,6 @@ This is a proved arithmetic implementation. Packed multiplication computes all
 shifts together; the coefficient bound rules out carries between base digits.
 -/
 
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2SparseModularCorrelation

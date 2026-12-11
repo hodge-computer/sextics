@@ -63,7 +63,6 @@ open CycleQ2MarkedColumnSpread (seedCoefficients)
 open CycleQ2LiteralThreefoldResidueChartMaps CycleQ2LiteralThreefoldLiftDifference
 open CycleQ2LiteralThreefoldLiftTransition CycleQ2LiteralThreefoldTestEdges
 attribute [local instance] CycleQ2LiteralThreefoldHodgeCech.complexOn
-set_option maxHeartbeats 220000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -197,7 +196,6 @@ open CycleQ2ChartExteriorBinding CycleQ2GeometricModuleLocalIso CycleQ2Geometric
 attribute [local instance] CycleQ2LiteralThreefoldHodgeCech.complexOn
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option maxHeartbeats 400000
 abbrev markedBase := CycleQ2LiteralThreefoldHodgeCech.structureMap
 private theorem seed_spec : Spec.map (CommRingCat.ofHom incidenceSeed) = CycleQ2LiteralIncidenceTimeCurve.seedSextic := by
   change Spec.map (CommRingCat.ofHom (CycleQ2LiteralIncidenceNormalizedSlice.monicSeedEval.comp _)) = _
@@ -251,7 +249,6 @@ open CycleQ2GenericDoublePoleAtlas (normalIndex)
 attribute [local instance] CycleQ2LiteralThreefoldHodgeCech.complexOn
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option maxHeartbeats 120000
 
 local notation "rawFamily" => CycleQ2GeometricHodgeThreefoldIncidence.sexticEval CycleQ2LiteralIncidenceCylinderMap.universalPoint
 abbrev markedNativeOpens := fun i => markedToProjective ⁻¹ᵁ patch rawFamily i

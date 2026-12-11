@@ -135,7 +135,6 @@ def normalizationSection : OverlapForms :=
     (overlapDegreeOneSectionsEquiv 57 1
       (degreeNineRepresentative 57 1 (mon 0 0 0 9) (mon_homogeneous 0 0 0 9)))
 
-set_option maxRecDepth 2048 in
 theorem sourceBoundary_normalization :
     sourceBoundary normalizationSection = literalCanonicalNormalization := by
   have h := sectionBoundary_map (X := (show TopCat from Curve))

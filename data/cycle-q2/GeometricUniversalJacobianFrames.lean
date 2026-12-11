@@ -25,8 +25,6 @@ determinant defines a principal open of the full coefficient space.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
-
 /-!
 # Degree and character in the Jacobian ideal of the invariant sextic
 
@@ -142,8 +140,6 @@ Jacobian ideal removes the latter columns.
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
-
-
 /-!
 # Indices of the three graded Fermat monomial bases
 
@@ -153,8 +149,6 @@ Jacobian frames. The lower label retains its complementary socle exponent.
 
 Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-
 
 noncomputable section
 

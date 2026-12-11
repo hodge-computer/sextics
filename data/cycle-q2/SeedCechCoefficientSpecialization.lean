@@ -14,7 +14,6 @@ section
 /-! # Exact Laurent calculations for the actual six curve summands -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2CurveCechTwoOpen
@@ -114,8 +113,6 @@ section
 /-! # Coefficient and quotient ranks of the actual cofactor differential over any field -/
 
 noncomputable section
-set_option maxHeartbeats 1500000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -384,7 +381,6 @@ In particular it does not lift an arbitrary modular kernel vector.
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1000000
 
 namespace CycleQ2IncidenceGaussianArithmetic
 
@@ -490,8 +486,6 @@ denominators does not change the seed Jacobian.
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 
 namespace CycleQ2IncidencePolynomialJacobianBinding
 
@@ -671,8 +665,6 @@ exactly the Laurent polynomials whose poles occur only in those coordinates.
 -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 #print axioms CycleQ2SeedCechLocalization.mem_range_localizationToLaurent
@@ -684,8 +676,6 @@ section
 /-! The all-poles coboundary check for every h+θx₀³ curve. -/
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 10000
 namespace CycleQ2SeedCechTheta
 open MvPolynomial CycleQ2SeedTrace CycleQ2CechLinearCubic
 open CycleQ2SeedCech (PS LS endpointX endpointY seriesMap uniformizerUnit scalar_endpoint_residue)
@@ -796,8 +786,6 @@ system.  This computes their residue directly in the h+θx₀³ curve charts. -/
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 3000000
-set_option maxRecDepth 10000
 
 namespace CycleQ2SeedCechTheta
 open CycleQ2CechLinearCubic

@@ -19,7 +19,6 @@ numerical matrices. -/
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
 
 namespace CycleQ2IncidenceJacobianNaturality
 
@@ -160,7 +159,6 @@ calculation.  At the literal seed the clearing factor is one.
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 1500000
 
 namespace CycleQ2UniformDenominators
 

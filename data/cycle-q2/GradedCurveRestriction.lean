@@ -17,8 +17,6 @@ are compared with the previously checked six-coordinate curve complex.
 -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2CurveLocalizedRestriction
@@ -177,8 +175,6 @@ section
 /-! # Homogeneous projection and regular division in actual coordinate rings -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedLocalizedProjection
@@ -330,8 +326,6 @@ coordinate to the middle seed chart loses no sections.
 -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2CurveOpenFaithfulness
@@ -402,8 +396,6 @@ section
 /-! # Grading and naturality of the actual curve restriction -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2CurveLocalizedRestriction
@@ -472,8 +464,6 @@ section
 /-! # The actual component ideals are the kernels of the curve restrictions -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2CurveRestrictionKernel
@@ -637,8 +627,6 @@ restriction kernels over F109. Only the forward ideal-to-curve-kernel
 inclusion is used; no orbit or global linkage-ideal comparison is assumed. -/
 
 noncomputable section
-set_option maxHeartbeats 300000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -771,7 +759,6 @@ section
 /-! Linear closure and restriction of the actual localized homogeneous grades. -/
 
 noncomputable section
-set_option maxHeartbeats 500000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedLocalizedProjection
@@ -839,8 +826,6 @@ is included explicitly in the homogeneous numerator below.
 -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2CurveLocalizedRestriction
@@ -935,8 +920,6 @@ section
 ideal is exactly the kernel of restriction to the chosen actual curve. -/
 
 noncomputable section
-set_option maxHeartbeats 100000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 
@@ -993,8 +976,6 @@ section
 /-! # Gluing the actual restrictions from all three seed charts -/
 
 noncomputable section
-set_option maxHeartbeats 3000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2CurveRestrictionGluing

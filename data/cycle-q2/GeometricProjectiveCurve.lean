@@ -52,7 +52,6 @@ Abel--Jacobi identifications remain separate obligations.
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option maxHeartbeats 1000000
 
 noncomputable section
 

@@ -146,7 +146,6 @@ open CycleQ2LiteralAbelJacobiContraction CycleQ2LiteralThreefoldKodairaSpencer
   CycleQ2LiteralThreefoldLiftTransition CycleQ2LiteralThreefoldLiftDifference
   CycleQ2LiteralThreefoldTestEdges CycleQ2LiteralThreefoldResidueMinors
   CycleQ2LiteralThreefoldResidueFrame CycleQ2MarkedNormalGauge
-set_option maxHeartbeats 1500000
 
 /-- The projective Euler two-form has the native chart orientation for all twelve spatial pivots. -/
 theorem oriented_spatial_w (k : Type) {A : Type} [Field k] [CommRing A] [Algebra k A]

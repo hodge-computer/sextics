@@ -8,7 +8,6 @@ fiber. Restricting a divisor-supported projective residue to this point gives th
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option synthInstance.maxHeartbeats 250000
-set_option maxHeartbeats 500000
 noncomputable section
 
 namespace CycleQ2ProtectedPencilDensity

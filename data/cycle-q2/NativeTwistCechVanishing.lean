@@ -189,7 +189,7 @@ theorem one_primitive (c : moduleCochains φ (twist φ k) 1)
   have hr := cochain_restrict_congr φ M c eh
     (pair_le φ (α 0) (α 1) (opensInter_le _ α 0) (opensInter_le _ α 1)) le_rfl
   have hr' := hr.trans (moduleRes_refl M (opensInter (coordinateOpen φ) α) (c α))
-  have he' := he.trans hr' 
+  have he' := he.trans hr'
   change (∑ a : Fin 2, (-1 : ℤ)^a.val •
     moduleRes M (opensInter_le_face (coordinateOpen φ) α a) (b (α ∘ a.succAbove))) = c α
   rw [Fin.sum_univ_two]
@@ -230,7 +230,7 @@ theorem two_primitive (c : moduleCochains φ (twist φ k) 2)
     (triple_le φ (α 0) (α 1) (α 2) (opensInter_le _ α 0)
       (opensInter_le _ α 1) (opensInter_le _ α 2)) le_rfl
   have hr' := hr.trans (moduleRes_refl M (opensInter (coordinateOpen φ) α) (c α))
-  have he' := he.trans hr' 
+  have he' := he.trans hr'
   change (∑ a : Fin 3, (-1 : ℤ)^a.val •
     moduleRes M (opensInter_le_face (coordinateOpen φ) α a) (b (α ∘ a.succAbove))) = c α
   rw [Fin.sum_univ_three]

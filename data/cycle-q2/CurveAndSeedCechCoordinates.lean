@@ -18,8 +18,6 @@ exactly the Laurent polynomials whose poles occur only in those coordinates.
 -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2CurveCechLocalization
@@ -254,8 +252,6 @@ section
 /-! # The actual localized seed quotient in the nine Laurent coordinates -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 #print axioms CycleQ2SeedCechLocalizedBasis.mem_range_localizedCoordinates
@@ -272,8 +268,6 @@ assumed from the saved numerical array. -/
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 3000000
-set_option maxRecDepth 10000
 
 namespace CycleQ2SeedCechTheta
 open MvPolynomial CycleQ2SeedTrace CycleQ2CechLinearCubic
@@ -394,8 +388,6 @@ section
 /-! # The actual localized curve quotients in six Laurent coordinates -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2CurveCechLocalizedBasis
@@ -509,8 +501,6 @@ section
 /-! # Canonical restriction maps and the actual coordinate Čech kernel -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedCechRestrictions
@@ -628,8 +618,6 @@ character, the actual nine shifts leave precisely seven such monomials.
 -/
 
 noncomputable section
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedCechTopCohomology
@@ -936,8 +924,6 @@ asserted here.
 -/
 
 noncomputable section
-set_option maxHeartbeats 400000
-set_option maxRecDepth 10000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2NormalConnecting
@@ -1042,8 +1028,6 @@ section
 /-! # Canonical restriction maps and the actual coordinate Čech kernel -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2CurveCechRestrictions
@@ -1152,7 +1136,6 @@ section
 coefficient.  The enumeration is checked independently of any tangent data. -/
 
 noncomputable section
-set_option maxHeartbeats 600000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2IncidenceCubicCechTrace
@@ -1188,8 +1171,6 @@ section
 /-! # Scalar compatibility of the actual localized seed coordinates -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedCechLinearCoordinates
@@ -1261,8 +1242,6 @@ conormal module without imposing that restriction.
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 
 namespace CycleQ2NormalConnecting
 
@@ -1320,8 +1299,6 @@ identify this coefficient functional with an Abel--Jacobi pairing.
 -/
 
 noncomputable section
-set_option maxHeartbeats 600000
-set_option maxRecDepth 10000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2NormalConnecting
@@ -1522,8 +1499,6 @@ section
 the chosen nonconstructive tangent can be substituted directly. -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 10000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1600,8 +1575,6 @@ section
 /-! # The seven-dimensional quotient of the actual seed localization complex -/
 
 noncomputable section
-set_option maxHeartbeats 3000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedCechActualTop

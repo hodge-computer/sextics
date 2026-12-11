@@ -92,7 +92,6 @@ private theorem vertex_congr {C : Type} [CommRing C] [Algebra ℂ C] {i : Fin 4}
   intro ν
   rfl
 
-set_option maxHeartbeats 1600000 in
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
 theorem same_chart (h : chartIndex u = chartIndex v) :

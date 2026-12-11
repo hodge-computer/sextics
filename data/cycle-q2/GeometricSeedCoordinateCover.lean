@@ -9,7 +9,6 @@ section
 /-! # The three base-coordinate opens cover every relevant seed prime -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedCoordinateCover

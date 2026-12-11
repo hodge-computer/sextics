@@ -6,7 +6,6 @@ import Proposal.GeometricGenericTimeDerivation
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option maxRecDepth 10000
 set_option synthInstance.maxHeartbeats 200000
 noncomputable section
 open MvPolynomial CycleQ2IncidenceEtaleParameter CycleQ2IncidenceDehomogenizedChart

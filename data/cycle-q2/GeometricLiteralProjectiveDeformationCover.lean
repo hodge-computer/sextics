@@ -86,7 +86,6 @@ theorem deformation_chartOpen_cover :
   rw [closedFiber_preimage_chartOpen]
   exact hl
 
-set_option maxHeartbeats 600000 in
 /-- The global closed-fibre map respects the original complex structure
 morphisms, as witnessed on the actual twelve affine charts. -/
 theorem closedFiber_overComplex :

@@ -29,7 +29,6 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 -- These explicit dependent submodule maps need more elaboration steps.
-set_option maxHeartbeats 1000000
 
 noncomputable section
 

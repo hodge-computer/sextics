@@ -15,8 +15,6 @@ commutative ring; no matrix-rank oracle is used.
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 100000
 
 namespace CycleQ2IncidenceTraceData
 
@@ -437,7 +435,6 @@ by the Lean kernel after ordinary polynomial normalization. -/
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option maxHeartbeats 4000000
 
 namespace CycleQ2IncidenceDualData
 
@@ -962,7 +959,6 @@ with a geometric Serre trace is asserted. -/
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option maxHeartbeats 4000000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

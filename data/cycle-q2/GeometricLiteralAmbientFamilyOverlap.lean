@@ -102,7 +102,6 @@ private theorem restrictions_square {A σ : Type} [CommRing A] [SetLike σ A]
       Proj.awayι G b hb (by decide) := by
   rw [Proj.SpecMap_awayMap_awayι, Proj.SpecMap_awayMap_awayι]
 
-set_option maxHeartbeats 1200000 in
 /-- The two overlap restrictions induce the same morphism to the projective family. -/
 theorem normalized_away_square (r : ℂ) (i j : Fin 4) :
     Spec.map (CommRingCat.ofHom (leftRestriction r i j)) ≫

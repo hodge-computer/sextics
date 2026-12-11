@@ -27,7 +27,6 @@ variable {G : TopCat.Sheaf AddCommGrpCat.{0} Surface} (f : canonicalAdditiveShea
   (i : Fin 3) (V : Surface.Opens) (hV : IsAffineOpen V) (hi : V ≤ CycleQ2SeedProjectiveImageCocycle.Patch i)
 
 include i hV hi
-set_option maxHeartbeats 1200000
 
 /-- Every section of the residue cokernel on these affine opens has a pole representative. -/
 theorem lift_section : Function.Surjective ((cokernel.π f).hom.app (op V)) := by

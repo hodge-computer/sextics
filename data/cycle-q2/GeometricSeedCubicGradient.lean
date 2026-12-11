@@ -12,8 +12,6 @@ smoothH used by the r=57 incidence seed.  These certify the algebraic
 projective Jacobian condition; a geometric smoothness criterion is separate. -/
 
 noncomputable section
-set_option maxHeartbeats 1500000
-set_option maxRecDepth 20000
 namespace CycleQ2SeedCubicGradient
 open MvPolynomial CycleQ2IncidenceNormalForm CycleQ2IncidenceEquations
 

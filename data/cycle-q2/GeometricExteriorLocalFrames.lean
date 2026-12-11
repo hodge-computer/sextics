@@ -149,7 +149,6 @@ variable (v : Fin 2 → SurfacePoly) (n t : SurfacePoly)
   (hR : eR.inv ≫ U.ι ≫ f =
     Spec.map (CommRingCat.ofHom (algebraMap ℂ (AdjunctionPatch v n t))))
 
-set_option maxHeartbeats 1000000 in
 theorem chartResidueCoordinate_restrict {V W : Over U} (a : V ⟶ W)
     (ω : ⋀[Γ(X,W.left)]^2 ((ChartDifferentialModule f).val.obj (op W))) :
     chartResidueCoordinate f v n t eR hR V

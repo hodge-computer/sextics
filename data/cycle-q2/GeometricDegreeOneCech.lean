@@ -35,8 +35,6 @@ open MvPolynomial CycleQ2SeedTrace CycleQ2NormalConnecting CycleQ2SeedCechTheta
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-
-
 abbrev PolynomialGrade (n : ℕ) : Submodule ℂ Poly :=
   homogeneousSubmodule (Fin 4) ℂ n
 

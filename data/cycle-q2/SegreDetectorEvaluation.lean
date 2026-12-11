@@ -119,8 +119,6 @@ end
 section
 /-! The concrete sparse witnesses are standard homogeneous chart polynomials. -/
 
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 
@@ -359,8 +357,6 @@ end
 section
 /-! The concrete sparse witnesses are standard homogeneous chart polynomials. -/
 
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 

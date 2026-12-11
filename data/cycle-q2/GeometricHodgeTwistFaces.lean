@@ -81,7 +81,6 @@ theorem face_localization :
     IsLocalization.Away (denominator φ i B) (FaceRing φ i B) :=
   Away.isLocalization_mul (weightOne_mem_grade φ i) (product_mem φ i B) rfl (by decide)
 
-set_option maxHeartbeats 600000 in
 /-- Every further standard intersection restricts the original Proj fraction. -/
 theorem toFace_section (p : ChartRing φ i) :
     sectionsEquiv φ i B (toFace φ i B p) =

@@ -63,7 +63,6 @@ private theorem exterior_map_sign (f : R →ₐ[ℂ] S) (a : ℕ) (ω : Forms R 
   rw [(exteriorDifferentialMap f 3).map_smulₛₗ]
   simp only [map_pow, map_neg, map_one]
 
-set_option maxHeartbeats 800000 in
 /-- The orientation signs on the two chart volumes already occur in the genuine
 overlap theorem before contraction by the tangent point. -/
 private theorem oriented_change (i : Fin 4) (k : Fin 3) :
@@ -73,7 +72,6 @@ private theorem oriented_change (i : Fin 4) (k : Fin 3) :
   exact (exterior_map_sign (fixedTargetMap i k) _ _).trans
     ((fixedChartVolume_overlap i k).trans (exterior_map_sign (sourceMap i k) _ _).symm)
 
-set_option maxHeartbeats 800000 in
 /-- The evaluated regular two-form is independent of either weight-one chart on
 the true overlap. No gradient pivot has to be inverted for this equality. -/
 theorem evaluate_overlap (i : Fin 4) (k : Fin 3)

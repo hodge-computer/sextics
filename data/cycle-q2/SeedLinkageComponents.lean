@@ -12,9 +12,7 @@ section
 /-! The literal linkage ideals in the actual smooth seed quotient. -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
 set_option Elab.async false
-set_option maxRecDepth 20000
 
 namespace CycleQ2SeedLinkageIdeals
 
@@ -183,8 +181,6 @@ section
 cubic-root components on the open where their common vertex is absent. -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2LinkageComponentDecomposition
@@ -411,7 +407,6 @@ applied before passing to the actual smooth quotient.
 -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
 
 namespace CycleQ2SeedFactorHomogeneous
 
@@ -558,7 +553,6 @@ principality uses the checked regularity of the actual denominator.
 -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
 
 namespace CycleQ2SeedLinkagePrincipal
 
@@ -697,8 +691,6 @@ section
 linkage sections.  Polynomial equality is proved over every ring of
 characteristic109; finite computations do not assume any matrix rank. -/
 
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2SeedLinkageReflection
@@ -801,8 +793,6 @@ section
 /-! Homogeneous monomial multiples of the literal linkage generators, and
 the exact finite-minor criterion for their independence in the seed quotient. -/
 
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2SeedLinkageSections
@@ -937,8 +927,6 @@ section
 /-! # Agreement of the coordinate grading with the polynomial grading -/
 
 noncomputable section
-set_option maxHeartbeats 3000000
-set_option maxRecDepth 20000
 
 namespace CycleQ2SeedQuotientGrading
 
@@ -1266,7 +1254,6 @@ sum coming from that unit-ideal identity; no duality or invertibility of
 the two factor ideals is assumed. -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
 
 namespace CycleQ2SegreLinkageDuality
 open Matrix CycleQ2SegreFactorSequence
@@ -1417,8 +1404,6 @@ section
 /-! # The actual polynomial grading in the six curve coordinates -/
 
 noncomputable section
-set_option maxHeartbeats 3000000
-set_option maxRecDepth 20000
 
 namespace CycleQ2CurveQuotientGrading
 
@@ -1683,8 +1668,6 @@ section
 root for the elementary component decomposition. -/
 
 noncomputable section
-set_option maxHeartbeats 500000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2LinkageComponentAlgebra
@@ -1800,8 +1783,6 @@ actual localized linkage ideals.
 -/
 
 noncomputable section
-set_option maxHeartbeats 300000
-set_option maxRecDepth 20000
 
 namespace CycleQ2ModularFactorChartExact
 
@@ -1910,8 +1891,6 @@ factor ambient spaces are the literal curve restriction kernels; no equality
 with the global linkage ideal pieces is needed for the dimension argument. -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2ModularGlobalFactorSpaces
@@ -2060,9 +2039,7 @@ section
 polynomial of the actual degree/character grading. -/
 
 noncomputable section
-set_option maxHeartbeats 200000
 set_option synthInstance.maxHeartbeats 10000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2SeedCyclicAction
@@ -2100,9 +2077,7 @@ section
 from every nonempty actual seed coordinate chart. -/
 
 noncomputable section
-set_option maxHeartbeats 100000
 set_option synthInstance.maxHeartbeats 10000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2SeedLinkageOrbitCover
@@ -2248,8 +2223,6 @@ actual localized linkage ideals.
 -/
 
 noncomputable section
-set_option maxHeartbeats 300000
-set_option maxRecDepth 20000
 
 namespace CycleQ2SegreFactorChartExact
 
@@ -2359,7 +2332,6 @@ literal columns; surjectivity and injectivity follow from the same
 unit-ideal reconstruction that proved perfect duality. -/
 
 noncomputable section
-set_option maxHeartbeats 700000
 
 namespace CycleQ2SegreLinkageImage
 open Matrix CycleQ2SegreFactorSequence CycleQ2SegreLinkageDuality

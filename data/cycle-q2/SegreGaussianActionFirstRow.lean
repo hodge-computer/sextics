@@ -11,7 +11,6 @@ set_option Elab.async false
 
 /- Component: continuation_3/SegreGaussianActionData.lean -/
 section
-set_option maxRecDepth 20000
 set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
@@ -35,7 +34,6 @@ end
 
 /- Component: continuation_3/SegreGaussianActionData.lean -/
 section
-set_option maxRecDepth 20000
 set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
@@ -70,7 +68,6 @@ end
 
 /- Component: continuation_3/SegreGaussianActionData.lean -/
 section
-set_option maxRecDepth 20000
 set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
@@ -97,7 +94,6 @@ end
 
 /- Component: continuation_3/SegreGaussianActionData.lean -/
 section
-set_option maxRecDepth 20000
 set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
@@ -129,7 +125,6 @@ end
 
 /- Component: continuation_3/SegreGaussianActionData.lean -/
 section
-set_option maxRecDepth 20000
 set_option Elab.async false
 namespace CycleQ2SegreGaussianActionData
 open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData

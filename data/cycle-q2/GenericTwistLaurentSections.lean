@@ -31,7 +31,6 @@ open CycleQ2GeometricSheafLocalIso (res res_self)
 open CycleQ2GeometricModuleLocalIso (addSheaf)
 open CycleQ2HodgeTwistAnchor (torus torus_le torus_le_face commonCoefficient face_frame_evaluation)
 
-
 variable {R : Type} [CommRing R] [Nontrivial R] (φ : CoeffRing →+* R)
   (h : IsUnit (φ vertexCoefficient)) (k : ℤ)
 
@@ -110,7 +109,6 @@ def globalSections :
     CycleQ2InjectiveCech.Sections (F φ k) ⊤ ≃+ sections R k ∅ :=
   CycleQ2HodgeTwistGlobal.globalCoordinates (nativeLaurentSections φ h k) (by
     exact CycleQ2GeometricHodgeThreefold.coordinateOpens_cover φ h)
-
 
 end CycleQ2HodgeTwistTorusChart
 

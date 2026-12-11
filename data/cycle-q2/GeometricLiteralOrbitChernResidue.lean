@@ -71,7 +71,6 @@ private theorem delta_pull (u : cotangentAdditiveComplex.X₃.H' 1 ⊤) :
     delta (chernPull z hz u) = CycleQ2LiteralOrbitConnectingAction.boundaryPull z hz (delta u) :=
   CycleQ2LiteralOrbitConnectingAction.chernPull_connecting z hz u
 
-set_option maxHeartbeats 1200000 in
 private def orbitCoordinateProof (q : HomogeneousCoordinateTop 57)
     (hq : structureCoordinateClass q = chernDerivedClass.comp cotangentAdditiveShortExact.extClass rfl) :=
   connecting_orbit delta chernDerivedClass (orbitDerivedClass z hz)

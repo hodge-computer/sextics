@@ -10,8 +10,6 @@ section
 /-! Soundness of the finite polynomial and coefficient checks used by the
 curve restriction minors. All executable checks use natural numbers and lists. -/
 
-set_option maxRecDepth 20000
-set_option maxHeartbeats 2000000
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency false
 
@@ -168,8 +166,6 @@ end
 section
 /-! Structural-recursion checking of the two small modular inverse matrices. -/
 
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2CurveRestrictionMatrixCheck
@@ -242,8 +238,6 @@ section
 /-! Literal coefficient data for the two small restriction minors. All claimed
 
 identities and inverses are checked in separate ordinary-kernel proof modules. -/
-
-set_option maxRecDepth 100000
 
 set_option Elab.async false
 

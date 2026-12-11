@@ -481,7 +481,6 @@ theorem marked_velocity :
 /-- Insert the unit time tangent and restrict the other two slots to the marked surface. -/
 def markedContraction := ofDerivation 2 (marked_velocity b q).choose
 
-set_option maxHeartbeats 1600000 in
 /-- With epsilon in the first slot, contraction is ordinary reduction of the spatial slots. -/
 theorem markedContraction_time (ω : Forms (FirstOrderMinor b q) 2) :
     markedContraction b q (deRhamWedge ℂ _ 1 2
@@ -490,7 +489,6 @@ theorem markedContraction_time (ω : Forms (FirstOrderMinor b q) 2) :
   apply contract_time _ _ (marked_velocity b q).choose (marked_velocity b q).choose_spec
   exact (reduction_ker b q).ge (Ideal.subset_span (Set.mem_singleton _))
 
-set_option maxHeartbeats 1600000 in
 /-- Every canonical two-form on the marked Jacobian patch is the contraction
 of a moving three-form with the original time differential in the first slot. -/
 theorem markedContraction_surjective : Function.Surjective (markedContraction b q) := by
@@ -545,7 +543,6 @@ theorem marked_section_residue (t : Fin 3 → ℂ) (p : Fin 3) (i j : Fin 5)
     (reduction_surj b q) (reduction_ker b q) hc hC (marked_velocity b q).choose w _ hg
   rw [(marked_velocity b q).choose_spec, map_one, hw]
 
-set_option maxHeartbeats 4000000 in
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
 /-- On the actual marked minor a single lift of the native curve edge works

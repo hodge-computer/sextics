@@ -7,7 +7,6 @@ import Proposal.FermatJacobianHiggsForms
 # The gradient open and the incidence basepoint charts
 -/
 
-
 /- Component: continuation_3/GenericSexticGradient.lean -/
 section
 /-! The actual generic invariant sextic has no nonzero common gradient
@@ -18,8 +17,6 @@ field extension. This proves the algebraic gradient condition; it does not
 silently invoke a geometric smoothness or cohomology comparison theorem. -/
 
 noncomputable section
-
-
 
 #print axioms CycleQ2GenericSexticGradient.gradientOpen_seed
 #print axioms CycleQ2GenericSexticGradient.nonzero_gradient_of_injective

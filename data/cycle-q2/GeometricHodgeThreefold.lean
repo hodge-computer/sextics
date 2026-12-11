@@ -122,7 +122,6 @@ private theorem homogeneous_mem_variableIdeal {R : Type} [CommRing R]
     exact not_not.mp (not_exists.mp h i)
   exact ⟨i, Set.mem_univ i, hi⟩
 
-
 theorem irrelevant_le_coordinateIdeal :
     (HomogeneousIdeal.irrelevant (grade φ)).toIdeal ≤ Ideal.span (Set.range (coord φ)) := by
   apply (HomogeneousIdeal.toIdeal_irrelevant_le _).mpr

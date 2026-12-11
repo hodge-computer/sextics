@@ -6,7 +6,6 @@ import Mathlib.Tactic
 
 /-! # Graded normal forms and dimension counts for the incidence quotient -/
 
-
 /- Component: continuation_3/HomogeneousComponentProduct.lean -/
 section
 /-!
@@ -687,8 +686,6 @@ end
 /- Component: continuation_3/WeightedComponentProduct.lean -/
 section
 /-! # Homogeneous projection for the actual degree-and-character grading -/
-
-
 
 #print axioms CycleQ2WeightedComponent.component_mul
 #print axioms CycleQ2WeightedComponent.component_mul_left

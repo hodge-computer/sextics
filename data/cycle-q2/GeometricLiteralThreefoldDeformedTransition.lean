@@ -104,7 +104,6 @@ private theorem overlapMap_inverse (k : Fin 3) (x : Index → Jet S) (hu : IsUni
 attribute [local instance] CycleQ2LiteralThreefoldDeformedVolume.dualAlgebra
   CycleQ2LiteralThreefoldDeformedVolume.dualTower
 
-set_option maxHeartbeats 1200000 in
 /-- Both oriented relative residues pull back to the same actual relative
 Kähler three-form at a lifted point in a weight-one chart overlap. -/
 theorem volume_change (i : Fin 4) (k : Fin 3) (x : Lift i S) (u : Jet S)

@@ -17,8 +17,6 @@ non-coboundary on the actual sparse seed curve. -/
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 10000
 
 namespace CycleQ2SeedCech
 open MvPolynomial CycleQ2SeedTrace CycleQ2GeometricSeed
@@ -167,8 +165,6 @@ end
 section
 /-! Arbitrary denominator-clearing cochains for the actual h+θx₀³ curve. -/
 noncomputable section
-set_option maxHeartbeats 3000000
-set_option maxRecDepth 10000
 set_option backward.isDefEq.respectTransparency false
 namespace CycleQ2SeedCechTheta
 open MvPolynomial CycleQ2SeedTrace CycleQ2CechLinearCubic
@@ -290,8 +286,6 @@ compute the two nonzero entries of the smooth incidence derivative row. -/
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 10000
 
 namespace CycleQ2SeedCechTheta
 open CycleQ2CechLinearCubic
@@ -481,8 +475,6 @@ section
 /-! Homogeneous normal forms throughout the actual `h + θ*x₀³` family. -/
 
 noncomputable section
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 10000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedCechTheta
@@ -596,8 +588,6 @@ weighted degree and cubic character of every one of the nine summands.
 -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 #print axioms CycleQ2SeedCechThreeOpen.nineSummand_kernel

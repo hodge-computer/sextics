@@ -22,7 +22,6 @@ in the original seed quotient. No irreducibility of the seed is assumed.
 -/
 
 noncomputable section
-set_option maxHeartbeats 2000000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedLinkageRegular

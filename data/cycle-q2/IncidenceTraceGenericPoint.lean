@@ -19,7 +19,6 @@ so no naturality of a nonconstructively chosen denominator presentation is
 assumed.  Affine directions change precisely cubic and matrix parameters. -/
 
 noncomputable section
-set_option maxHeartbeats 600000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -149,7 +148,6 @@ relations, seed values, affine coordinate compatibility, and fixed sextic
 coordinates are discharged here. -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -257,7 +255,6 @@ section
 leading-coefficient open, is exactly the original cofactor incidence. -/
 
 noncomputable section
-set_option maxHeartbeats 700000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -340,7 +337,6 @@ Appending this row to the literal fixed-sextic Jacobian gives a second
 rank-transfer statement, without lifting a modular kernel vector. -/
 
 noncomputable section
-set_option maxHeartbeats 500000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2IncidenceTraceRow
@@ -411,7 +407,6 @@ no assumed enumeration or ordering property.
 -/
 
 noncomputable section
-set_option maxHeartbeats 300000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -454,7 +449,6 @@ section
 incidence with the generic sextic, with both leading coefficients units. -/
 
 noncomputable section
-set_option maxHeartbeats 700000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -518,7 +512,6 @@ property.  This statement concerns the actual prime-localized matrix image;
 regularity of a chosen section is a separate Cartier-divisor question. -/
 
 noncomputable section
-set_option maxHeartbeats 800000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -625,7 +618,6 @@ actual modular incidence tangent by dimension, without a saved correction
 vector. All hypotheses below are the small detector identities. -/
 
 noncomputable section
-set_option maxHeartbeats 600000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -751,8 +743,6 @@ inequality. All statements below concern the original maps at r=57, i=I.
 -/
 
 noncomputable section
-set_option maxHeartbeats 500000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -896,7 +886,6 @@ An augmented Gaussian matrix then forces a nonzero trace on the complex
 kernel. Scaling and classical choice need no explicit complex correction. -/
 
 noncomputable section
-set_option maxHeartbeats 500000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SegreNonconstructiveTangent
@@ -962,7 +951,6 @@ Jacobian kernel, with no additional hypothesis. This is a tangent statement;
 no nonlinear integration is asserted here. -/
 
 noncomputable section
-set_option maxHeartbeats 300000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1045,7 +1033,6 @@ characteristic-zero kernel.  Its residue is bound to the actual smooth
 curve calculation; no saved matrix correction is needed. -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1162,7 +1149,6 @@ coefficient is one.  The projective implicit numerator therefore equals
 one at the seed and detects motion modulo rescaling of the cubic. -/
 
 noncomputable section
-set_option maxHeartbeats 300000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2IncidenceProjectiveTrace
@@ -1294,7 +1280,6 @@ both the ordinary and projective implicit trace numerators and the retained
 Jacobian determinant. -/
 
 noncomputable section
-set_option maxHeartbeats 800000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1441,7 +1426,6 @@ the sextic coefficients are fixed. The protected projective numerator
 also excludes mere rescaling of the cubic. -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1637,7 +1621,6 @@ fraction field and every finite field extension.  No derivative on the
 finite field, or compatibility assumption for it, is supplied as input. -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -1719,7 +1702,6 @@ An arbitrary additional original-parameter open may be preserved, so the
 actual basepoint-free open can be included without repeating the lifting. -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
 set_option backward.isDefEq.respectTransparency true
 set_option backward.isDefEq.respectTransparency.types true
 
@@ -1979,7 +1961,6 @@ is included using its proved seed value.  No cylinder or primitive claim
 is made by these algebraic existence statements. -/
 
 noncomputable section
-set_option maxHeartbeats 500000
 set_option backward.isDefEq.respectTransparency true
 set_option backward.isDefEq.respectTransparency.types true
 
@@ -2058,7 +2039,6 @@ regular principal equations for the literal generic-column section ideal.
 No line bundle or regular section is an input hypothesis. -/
 
 noncomputable section
-set_option maxHeartbeats 1000000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

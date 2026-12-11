@@ -15,7 +15,6 @@ No domain or injectivity hypothesis on any localization map is used.
 
 noncomputable section
 set_option autoImplicit false
-set_option maxHeartbeats 700000
 
 namespace CycleQ2LocalizationBoundary
 
@@ -106,7 +105,6 @@ maps. This does not invoke geometric smoothness as an assumed conclusion.
 
 noncomputable section
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2HomogeneousPrimeCoverOpen
@@ -260,7 +258,6 @@ describe changes of lifts; graded sheaf gluing is a separate construction.
 noncomputable section
 open scoped TensorProduct BigOperators
 set_option autoImplicit false
-set_option maxHeartbeats 600000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2GenuineNormalConnecting
@@ -335,7 +332,6 @@ a separate input to this purely polynomial step.
 
 noncomputable section
 set_option autoImplicit false
-set_option maxHeartbeats 700000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedBoundaryProjection
@@ -416,7 +412,6 @@ The statement applies to the weighted five-variable presentation as well.
 
 noncomputable section
 set_option autoImplicit false
-set_option maxHeartbeats 500000
 set_option backward.isDefEq.respectTransparency false
 
 #print axioms CycleQ2SeedTwoOpenCover.relevant_prime_cover
@@ -433,7 +428,6 @@ monomials. All polynomial and cotangent modules are the actual modules.
 noncomputable section
 open MvPolynomial
 open scoped BigOperators TensorProduct MonomialOrder
-set_option maxHeartbeats 1500000
 set_option backward.isDefEq.respectTransparency false
 
 #print axioms CycleQ2MonicRegular.pair_relation_coefficients
@@ -449,7 +443,6 @@ boundary witnesses. In particular no fixed pole-order bound is imposed.
 
 noncomputable section
 set_option autoImplicit false
-set_option maxHeartbeats 800000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedLocalizationBoundary
@@ -547,7 +540,6 @@ with exact coefficient-map and literal seed bindings. -/
 
 noncomputable section
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2IncidenceSurfaceGradientOpen
@@ -669,7 +661,6 @@ or connecting-class comparison is assumed.
 noncomputable section
 open scoped TensorProduct
 set_option autoImplicit false
-set_option maxHeartbeats 700000
 set_option backward.isDefEq.respectTransparency false
 
 #print axioms CycleQ2NormalRestriction.naturalNormalMap_restriction
@@ -687,7 +678,6 @@ These use polynomial regularity and therefore need no Jacobian chart.
 
 noncomputable section
 open scoped BigOperators TensorProduct
-set_option maxHeartbeats 1000000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedGlobalConormal
@@ -744,7 +734,6 @@ connecting representative, using the previously constructed Laurent maps.
 noncomputable section
 open scoped TensorProduct
 set_option autoImplicit false
-set_option maxHeartbeats 50000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2ActualNormalCech
@@ -862,7 +851,6 @@ cohomology component for the eventual comparison is character one.
 
 noncomputable section
 set_option autoImplicit false
-set_option maxHeartbeats 500000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2SeedNormalNonzero

@@ -48,7 +48,6 @@ theorem pull_exactWedge (j : X ⟶ Y) (cX : ℂ →+* Γ(X,⊤)) (cY : ℂ →+*
 variable {B A : Type} [CommRing B] [CommRing A] [Algebra ℂ B] [Algebra ℂ A] [Algebra B A]
   [IsScalarTower ℂ B A]
 
-set_option maxHeartbeats 750000 in
 /-- The sign and both coefficient functions on an arbitrary chart subopen. -/
 theorem evaluation_exactWedge (v : Derivation ℂ B A) (U : (Spec (CommRingCat.of B)).Opens)
     (a : Fin 2 → Γ(Spec (CommRingCat.of B),U)) :

@@ -31,7 +31,6 @@ open CategoryTheory AlgebraicGeometry MvPolynomial
 
 attribute [local instance] CycleQ2IncidenceTimeCurve.timeParameterCommRing
 
-
 abbrev rawSeedEval : CycleQ2IncidenceTimeCurve.SexticRing →+* ℂ :=
   seedMap.comp sexticToParameter
 
@@ -50,7 +49,6 @@ theorem seed_leading : seedSexticCoefficients (57 : ℂ) Complex.I fullSexticLea
 
 theorem rawSeedEval_leading : rawSeedEval (X fullSexticLeadingIndex) = 1 :=
   (rawSeedEval_X _).trans seed_leading
-
 
 theorem rawToMonic_surjective : Function.Surjective rawToMonic := by
   let inc := (rename (Subtype.val : FullSexticTailIndex → FullInvariantIndex 6) :

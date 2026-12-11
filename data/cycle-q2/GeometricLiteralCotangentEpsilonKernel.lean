@@ -41,7 +41,6 @@ theorem chartReduction_dualCoefficient (a : Fin 4) (l : Fin 3) (z : ℂ[ε]) :
   rw [chartReduction_epsilon, zero_mul, add_zero, chartReduction_complex]
   rfl
 
-set_option maxHeartbeats 600000 in
 theorem closedFiber_firstOrderStructure :
     closedFiber ≫ firstOrderStructure =
       CycleQ2GeometricSurfaceCoefficients.projectiveToComplex 57 1 ≫

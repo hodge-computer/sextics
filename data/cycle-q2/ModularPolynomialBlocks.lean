@@ -14,8 +14,6 @@ improves its ability to combine equal monomials and is never a proof premise.
 No external arithmetic result or evaluator axiom is used.
 -/
 
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2SparseModularPolynomial
@@ -156,8 +154,6 @@ end
 section
 /-! Horner blocks for small independent kernel checks of sparse identities. -/
 
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2SparseModularPolynomial
@@ -248,8 +244,6 @@ end
 section
 /-! Two independent Horner variables keep concrete kernel reductions small. -/
 
-set_option maxHeartbeats 1000000
-set_option maxRecDepth 20000
 set_option Elab.async false
 
 namespace CycleQ2SparseModularPolynomial

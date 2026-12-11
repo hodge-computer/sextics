@@ -153,7 +153,6 @@ open CycleQ2LiteralAbelJacobiContraction (fixedIdeal)
 open CycleQ2LiteralAbelJacobiQCoordinates (fixedCoefficient)
 open CycleQ2GeometricIncidenceProj (geometricWeight)
 open CycleQ2IncidenceDehomogenizedChart (dehomogenize)
-set_option maxHeartbeats 400000
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

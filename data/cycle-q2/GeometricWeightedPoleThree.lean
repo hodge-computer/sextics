@@ -345,7 +345,6 @@ def ExactWedgeRule : Prop :=
 
 variable (hδ : ExactWedgeRule δ)
 
-set_option maxHeartbeats 8000000 in
 include hδ in
 /-- Exterior differentiation commutes with restriction to the generic point
 as soon as the source derivative has the ordinary exact-wedge rule. -/
@@ -1443,7 +1442,6 @@ theorem residueKernel_coefficient_stable (e : FullSexticTailIndex)
 
 /-- Found here once, so that later instance searches for it are immediate. -/
 local instance formFieldModule (p : ℕ) : Module K (Form K W p) := inferInstance
-
 
 /-- Integer scalars act on the coefficient fraction field through its ring structure, as in the
 shared library's derivation lemmas (and not through the localization of `Coeff`). -/

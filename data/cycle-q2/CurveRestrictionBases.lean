@@ -10,8 +10,6 @@ section
 uses a scaled linear change of coordinates, so every formula is integral. -/
 
 noncomputable section
-set_option maxHeartbeats 4000000
-set_option maxRecDepth 10000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2CurveRestriction
@@ -487,8 +485,6 @@ end
 section
 /-! Exhaustive finite monomial indices for the two curve restrictions. -/
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 10000000
 set_option backward.isDefEq.respectTransparency false
 
 noncomputable section
@@ -722,8 +718,6 @@ section
 character one. The source ring is the existing smooth seed quotient. -/
 
 noncomputable section
-set_option maxHeartbeats 3000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2CurveRestriction
@@ -933,8 +927,6 @@ vectors are x0^a*x2^b, with the respective bounds(2,3) and(3,2).
 -/
 
 noncomputable section
-set_option maxHeartbeats 3000000
-set_option maxRecDepth 20000
 set_option backward.isDefEq.respectTransparency false
 
 namespace CycleQ2CurveQuotientFiniteFree

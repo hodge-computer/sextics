@@ -81,7 +81,6 @@ abbrev jacobianOpen (i : Fin 4) (n a : P) :=
 abbrev jacobianChart (i : Fin 4) (n a : P) :=
   principalChart (coordinateAffineChart 57 1 i) (augmentedJacobian (E i) n a)
 
-set_option maxHeartbeats 1000000 in
 theorem toSurface_over_threefold (i : Fin 4) (n a : P) :
     (jacobianChart i n a).inv ≫ (jacobianOpen i n a).ι ≫ surfaceToFiber =
       Spec.map (CommRingCat.ofHom (toSurface i n a).toRingHom) ≫ chartInclusion i := by

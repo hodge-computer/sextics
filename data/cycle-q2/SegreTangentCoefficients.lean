@@ -21,7 +21,6 @@ section
 polynomial identity involving these coefficients is checked separately in the
 kernel. The independent characteristic-zero tangent is proved in
 SegreGaussianTangent; no modular lifting premise is used. -/
-set_option maxRecDepth 20000
 set_option Elab.async false
 namespace CycleQ2SegreModularTangentData
 open CycleQ2SparseModularPolynomial
@@ -1050,7 +1049,6 @@ end
 /- Component: continuation_3/SegreGaussianTangentData.lean -/
 section
 /-! Literal Gaussian seed polynomials and monic reduction coefficients for the actual detector proof. The characteristic-zero tangent is chosen from a proved rank inequality. -/
-set_option maxRecDepth 20000
 set_option Elab.async false
 namespace CycleQ2SegreGaussianTangentData
 open CycleQ2SparseGaussianPolynomial
