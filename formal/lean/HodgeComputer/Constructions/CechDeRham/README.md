@@ -35,6 +35,7 @@ Import the individual modules; declarations lie in the namespace `HodgeComputer.
 | [`CartierTrace.lean`](CartierTrace.lean) | Cartier–Trace compatibility \((\mathrm{CT})\), relative Frobenius base change, Laurent residue compatibility, and semilinear non-exactness criteria for invertible Cartier matrices. |
 | [`ProjectiveResidue.lean`](ProjectiveResidue.lean) | `ProjectiveRegularPair`, projective two-open fraction classes, Artinian trace, and denominator step-down criteria transporting nonvanishing. |
 | [`RegularImmersionClass.lean`](RegularImmersionClass.lean) | Local codimension-\(c\) logarithmic fundamental classes in supported degree \(2c\), invariance under \(\mathrm{GL}_c\) changes of generators, excision, and global fundamental classes glued from transition matrices and purity. |
+| [`RegularImmersionCharts.lean`](RegularImmersionCharts.lean) | Differential charts: permutation regularity and purity from a basis of Kähler differentials, generator independence from equality of ideals, finite atlases, and the supported fundamental class glued from an atlas (`atlasFundamentalClass`). |
 | [`ResidueTraceBinding.lean`](ResidueTraceBinding.lean) | Supported cup products, iterated logarithmic residues, Künneth pushforward trace–residue binding \((\mathrm{BT})\), and supported eigenvector extraction retaining a nonzero trace pairing. |
 
 ## Cartier–Trace, Gysin classes, and trace–residue binding
@@ -45,9 +46,9 @@ The Cartier construction starts over a ring of prime characteristic with the rel
 
 `FiniteTraceResidue` and `CurveTrace` construct trace from an actual finite separable extension and a two-open residue that kills both chart restrictions. `CartierTrace` proves that Cartier commutes with this trace and residue, yielding \((\mathrm{CT})\) on descended classes. Its invertible-matrix criteria keep the Frobenius semilinearity and the dimensions of relation spaces explicit; invertibility alone does not assert that every listed trace form is non-exact. `ProjectiveResidue` computes projective traces through Artinian reduction when the two chosen homogeneous parameters form a `ProjectiveRegularPair`.
 
-In characteristic zero, `RegularImmersionClass` constructs the local class represented by the wedge of logarithmic differentials of a regular sequence. Invertible transition matrices preserve this class, and excision and purity give a unique global glued class. `ResidueTraceBinding` pairs that class with pullbacks and proves the Künneth pushforward identity \((\mathrm{BT})\). A compatible top trace and an idempotent preserving support and the pairing then extract a nonzero supported eigenvector. The immersion, regularity, transition matrices, residue comparison, and character projector remain application obligations.
+In characteristic zero, `RegularImmersionClass` constructs the local class represented by the wedge of logarithmic differentials of a regular sequence. Invertible transition matrices preserve this class, and excision and purity give a unique global glued class. `ResidueTraceBinding` pairs that class with pullbacks and proves the Künneth pushforward identity \((\mathrm{BT})\). A compatible top trace and an idempotent preserving support and the pairing then extract a nonzero supported eigenvector. The immersion, regularity, transition matrices, residue comparison, and character projector remain application obligations. When the local equations are part of a system of differential coordinates, `RegularImmersionCharts` derives regularity, purity, and overlap compatibility from that hypothesis alone: `atlasFundamentalClass` glues the class from a `DifferentialChart` around each point of the closed subscheme, with no transition matrices supplied.
 
-The certificate and residue framework is due to `benediamond` and the repository authors. These extensions build on `fqlx`'s shared Čech–de Rham constructions and certificate conventions, and were prepared for `kejace` with AI agent assistance. The linked application gives the full mathematical attribution.
+The certificate and residue framework is due to `benediamond` and the repository authors. These extensions build on `fqlx`'s shared Čech–de Rham constructions and certificate conventions, and were prepared for `kejace` with AI agent assistance. The linked application gives the full mathematical attribution. `RegularImmersionCharts` restates arguments of that application for an arbitrary characteristic-zero field and codimension; it was prepared for `fqlx` with AI assistance (Claude).
 
 Build all modules with:
 
@@ -82,6 +83,7 @@ lake build \
   HodgeComputer.Constructions.CechDeRham.CartierTrace \
   HodgeComputer.Constructions.CechDeRham.ProjectiveResidue \
   HodgeComputer.Constructions.CechDeRham.RegularImmersionClass \
+  HodgeComputer.Constructions.CechDeRham.RegularImmersionCharts \
   HodgeComputer.Constructions.CechDeRham.ResidueTraceBinding
 ```
 
