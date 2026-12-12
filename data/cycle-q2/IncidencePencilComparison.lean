@@ -47,10 +47,14 @@ variable (V : parameterScheme.Opens) (t : Fin 3 → ℂ) {C D : Scheme.{0}}
 local notation "m" => fromTest V t r j a ha
 local notation "line" => CycleQ2ProjectiveLineStructure.structureMap genericField
 
+open CycleQ2MonicGenericSmooth (coeff)
+open CycleQ2RelativeHodgePencil (lineMap)
+
 include hs hstalk hdim in
 /-- One finite projection works for every component of the generic incidence
-curve and for every omitted point of the same normalized time curve. -/
-theorem exists_regular_projection [Nonempty (TestSurface V t a)]
+curve and for every omitted point of the same normalized time curve.
+Its line coordinate is the pencil of two explicit linear forms. -/
+theorem exists_regular_projection_linear [Nonempty (TestSurface V t a)]
     (x₀ : C) (hx₀ : x₀ ∉ j.opensRange) :
     let p := 𝟙 (m).image ≫ (m).imageι ≫ toCurve V t r
     letI : IsProper p := inferInstance
@@ -58,15 +62,17 @@ theorem exists_regular_projection [Nonempty (TestSurface V t a)]
     let hq := spatialMap_over V t r c hc j a ha (𝟙 (m).image)
     ∃ (f : XL c p ⟶ pullback (fromGeneric c ≫ c) (line)) (_ : IsFinite f)
       (hf : f ≫ pullback.fst _ _ = pullback.snd p (fromGeneric c)),
+      (∃ a₀ a₁ : Fin 4 → genericField, ∃ h,
+        f ≫ pullback.snd _ _ = lineMap coeff (pullback.fst p (fromGeneric c) ≫ q) a₀ a₁ h) ∧
       let S := componentValues c p q hq gradientCover column f hf
       S.Nonempty ∧ ∀ ξ ∈ Submodule.span genericField S, ∀ x, x ∉ j.opensRange → RegularAt c x ξ := by
   let p := 𝟙 (m).image ≫ (m).imageι ≫ toCurve V t r
   let : IsProper p := inferInstanceAs (IsProper (𝟙 (m).image ≫ (m).imageι ≫ toCurve V t r))
   let q := spatialMap V t r c hc j a ha (𝟙 (m).image)
   have hq := spatialMap_over V t r c hc j a ha (𝟙 (m).image)
-  obtain ⟨f, hfin, hf, haff⟩ :=
-    exists_simultaneous_projection V t r c hc j a ha hs (𝟙 (m).image) x₀ hx₀
-  refine ⟨f, hfin, hf, ?_, ?_⟩
+  obtain ⟨f, hfin, hf, hlinear, haff⟩ :=
+    exists_simultaneous_projection_linear V t r c hc j a ha hs (𝟙 (m).image) x₀ hx₀
+  refine ⟨f, hfin, hf, hlinear, ?_, ?_⟩
   · have : Algebra.FormallyEtale (Stalk c x₀) (GenericField c) :=
       Algebra.FormallyEtale.of_isLocalization (Rₘ := GenericField c)
         (nonZeroDivisors (Stalk c x₀))
@@ -80,6 +86,23 @@ theorem exists_regular_projection [Nonempty (TestSurface V t a)]
     let b' : pullback p (C.fromSpecStalk x) ⟶ pullback (localMap c x ≫ c) (line) := b
     let : IsFinite b' := hfb
     exact regularAt_pencil c p q hq gradientCover column f hf j hstalk hdim x hx b' hb hbs ξ hξ
+
+include hs hstalk hdim in
+/-- One finite projection works for every component of the generic incidence
+curve and for every omitted point of the same normalized time curve. -/
+theorem exists_regular_projection [Nonempty (TestSurface V t a)]
+    (x₀ : C) (hx₀ : x₀ ∉ j.opensRange) :
+    let p := 𝟙 (m).image ≫ (m).imageι ≫ toCurve V t r
+    letI : IsProper p := inferInstance
+    let q := spatialMap V t r c hc j a ha (𝟙 (m).image)
+    let hq := spatialMap_over V t r c hc j a ha (𝟙 (m).image)
+    ∃ (f : XL c p ⟶ pullback (fromGeneric c ≫ c) (line)) (_ : IsFinite f)
+      (hf : f ≫ pullback.fst _ _ = pullback.snd p (fromGeneric c)),
+      let S := componentValues c p q hq gradientCover column f hf
+      S.Nonempty ∧ ∀ ξ ∈ Submodule.span genericField S, ∀ x, x ∉ j.opensRange → RegularAt c x ξ := by
+  obtain ⟨f, hfin, hf, _, h⟩ :=
+    exists_regular_projection_linear V t r c hc j a ha hs hstalk hdim x₀ hx₀
+  exact ⟨f, hfin, hf, h⟩
 
 end CycleQ2IncidenceBoundaryRegular
 

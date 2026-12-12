@@ -1,4 +1,5 @@
 import HodgeComputer.Constructions.CechDeRham.CurveTrace
+import HodgeComputer.Constructions.CechDeRham.RegularImmersionClass
 import Proposal.IncidenceMarkedFiber
 import Proposal.IncidenceFinitePencil
 import HodgeComputer.Constructions.CechDeRham.CurveTraceRefinement
@@ -408,37 +409,179 @@ variable [Algebra (Sec sX (U₀ sD f ⊓ Uinf sD f)) M]
 
 variable [X.IsSeparated] (A : FinAffineCover X)
 
-theorem pencil_degree :
-    ∃ z : (timeComplex sX (f ≫ pullback.fst sD (structureMap k)) A.open_ 2).H 1,
-      pencilTimeTrace sD hD f hf L M e hM A z =
+/-- Pullback of the ordered logarithmic two-form `dz/z ∧ ds` on the pencil.
+Here `ds` denotes the chosen time basis vector. -/
+def logForm : deRhamSec sX (U₀ sD f ⊓ Uinf sD f) 2 :=
+  deRhamMap (overlapHom sD hD f hf) 2
+    (-((LaurentPolynomial.T (-1) : D[T;T⁻¹]) • laurentVolumeForm e))
+
+omit [CharZero k] [IsDomain D] [UniqueFactorizationMonoid D] [X.IsSeparated] in
+private theorem laurent_wedge {R : Type} [CommRing R] [Algebra k R]
+    (φ : D[T;T⁻¹] →ₐ[k] R) (t : D →ₐ[k] R)
+    (ht : ∀ d, t d = φ (algebraMap D D[T;T⁻¹] d))
+    (z : Rˣ) (hz : (z : R) = φ (LaurentPolynomial.T 1)) :
+    deRhamMap φ 2 (-((LaurentPolynomial.T (-1) : D[T;T⁻¹]) • laurentVolumeForm e)) =
+      deRhamWedge k R 1 1
+        (-deRhamMap t 1 (⟨ExteriorAlgebra.ι D (e 0), by simp⟩ : deRhamModule k D 1))
+        (regularImmersionTheta (K := k) (fun _ : Fin 1 ↦ z)) := by
+  have hi : φ (LaurentPolynomial.T (-1)) = (↑z⁻¹ : R) := by
+    apply z.isUnit.mul_left_cancel
+    rw [Units.mul_inv, hz, ← map_mul, ← LaurentPolynomial.T_add,
+      add_neg_cancel, LaurentPolynomial.T_zero, map_one]
+  have hd : kaehlerMap φ (KaehlerDifferential.map k k D D[T;T⁻¹] (e 0)) =
+      kaehlerMap t (e 0) := by
+    have hmem : e 0 ∈ Submodule.span D (Set.range (KaehlerDifferential.D k D)) := by
+      rw [KaehlerDifferential.span_range_derivation]
+      trivial
+    refine Submodule.span_induction ?_ ?_ ?_ ?_ hmem
+    · rintro _ ⟨d, rfl⟩
+      rw [KaehlerDifferential.map_D, kaehlerMap_D, kaehlerMap_D, ht]
+    · simp
+    · intro u v _ _ hu hv
+      rw [map_add, map_add, map_add, hu, hv]
+    · intro d u _ hu
+      rw [map_smul, ← algebraMap_smul D[T;T⁻¹] d, kaehlerMap_smul, hu, kaehlerMap_smul, ht]
+  rw [map_neg, deRhamMap_smul, hi]
+  apply Subtype.ext
+  change -((↑z⁻¹ : R) • deRhamAlgMap φ (laurentVolumeForm e).1) =
+    -deRhamAlgMap t (ExteriorAlgebra.ι D (e 0)) *
+      ExteriorAlgebra.ιMulti R 1 (fun _ ↦ regularImmersionDLog (K := k) z)
+  rw [laurentVolumeForm_coe, map_mul, deRhamAlgMap_ι, deRhamAlgMap_ι,
+    laurentKaehlerBasis_zero, laurentKaehlerBasis_one, hd, kaehlerMap_D, ← hz,
+    deRhamAlgMap_ι, ExteriorAlgebra.ιMulti_succ_apply, ExteriorAlgebra.ιMulti_zero_apply,
+    mul_one, regularImmersionDLog, map_smul, mul_smul_comm, neg_mul, smul_neg]
+
+omit [CharZero k] [IsDomain D] [UniqueFactorizationMonoid D] [X.IsSeparated] [IsFinite f] in
+/-- With the time factor on the left, the logarithmic form acquires a
+minus sign. The unit `z` is the Laurent coordinate on the overlap. -/
+theorem logForm_wedge (t : D →ₐ[k] B)
+    (ht : ∀ d, t d = timeScalar sX (f ≫ pullback.fst sD (structureMap k)) (U₀ sD f ⊓ Uinf sD f) d)
+    (z : Bˣ) (hz : (z : B) = overlapHom sD hD f hf (LaurentPolynomial.T 1)) :
+    logForm sD hD f hf e =
+      deRhamWedge k B 1 1
+        (-deRhamMap t 1 (⟨ExteriorAlgebra.ι D (e 0), by simp⟩ : deRhamModule k D 1))
+        (regularImmersionTheta (K := k) (fun _ : Fin 1 ↦ z)) :=
+  laurent_wedge e _ t (fun d => (ht d).trans (overlap_timeScalar sD hD f hf d).symm) z hz
+
+private def logOpen (i : Bool) := if i then Uinf sD f else U₀ sD f
+private def logIndex : Fin 2 → Bool := ![false, true]
+
+omit [CharZero k] [IsDomain D] [UniqueFactorizationMonoid D] [Algebra k D] [X.IsSeparated] in
+private theorem log_le (i : Fin 2) :
+    (affineCover sD f).open_ i ≤ logOpen sD f (logIndex i) := by
+  fin_cases i <;> exact le_rfl
+
+/-- The logarithmic cocycle on the two inverse images of the line charts. -/
+def logRow : cechObj sX (affineCover sD f).open_ 2 1 :=
+  overlapRow (logOpen sD f) (logForm sD hD f hf e) (affineCover sD f).open_ logIndex (log_le sD f)
+
+omit [CharZero k] [IsDomain D] [UniqueFactorizationMonoid D] [X.IsSeparated] in
+theorem logRow_closed :
+    cechDiff sX (affineCover sD f).open_ 2 1 (logRow sD hD f hf e) = 0 :=
+  overlapRow_closed (logOpen sD f) _ _ _ _
+
+omit [CharZero k] [IsDomain D] [UniqueFactorizationMonoid D] [X.IsSeparated] in
+theorem logRow_pos (α : Fin 2 → Fin 2) (h₀ : α 0 = 0) (h₁ : α 1 = 1)
+    (h : opensInter (affineCover sD f).open_ α ≤ U₀ sD f ⊓ Uinf sD f) :
+    logRow sD hD f hf e α = deRhamSecRes sX h 2 (logForm sD hD f hf e) := by
+  obtain rfl : α = ![0, 1] := by funext i; fin_cases i; exact h₀; exact h₁
+  rfl
+
+omit [CharZero k] [IsDomain D] [UniqueFactorizationMonoid D] [X.IsSeparated] in
+theorem logRow_neg (α : Fin 2 → Fin 2) (h₀ : α 0 = 1) (h₁ : α 1 = 0)
+    (h : opensInter (affineCover sD f).open_ α ≤ U₀ sD f ⊓ Uinf sD f) :
+    logRow sD hD f hf e α = -deRhamSecRes sX h 2 (logForm sD hD f hf e) := by
+  obtain rfl : α = ![1, 0] := by funext i; fin_cases i; exact h₀; exact h₁
+  rfl
+
+omit [CharZero k] [IsDomain D] [UniqueFactorizationMonoid D] [X.IsSeparated] in
+theorem logRow_same (α : Fin 2 → Fin 2) (h : α 0 = α 1) :
+    logRow sD hD f hf e α = 0 := by
+  obtain ⟨i, rfl⟩ : ∃ i : Fin 2, α = fun _ => i := by
+    refine ⟨α 1, ?_⟩
+    funext j
+    fin_cases j
+    · exact h
+    · rfl
+  fin_cases i <;> rfl
+
+/-- The logarithmic class on any auxiliary cover. We compare that cover
+with the pencil cover through their common refinement. -/
+def logClass : (timeComplex sX (f ≫ pullback.fst sD (structureMap k)) A.open_ 2).H 1 :=
+  let P := affineCover sD f
+  let z := (cechFormComplex sX P 2).mkH 1 _ (logRow_closed sD hD f hf e)
+  let r : Refinement A (A.interCover P) := ⟨A.interCoverLeft P, A.interCoverLeft_le P⟩
+  let r' : Refinement P (A.interCover P) := ⟨A.interCoverRight P, A.interCoverRight_le P⟩
+  (CycleQ2MarkedTimeCohomology.forgetTime _ _ _ _).symm
+    ((r.formEquiv sX 2 1).symm (r'.formEquiv sX 2 1 z))
+
+omit [CharZero k] in
+private theorem restrict_compared {P Q : FinAffineCover X}
+    (ρ : Refinement P A) (r : Refinement A Q) (r' : Refinement P Q) (z : H_cech sX P 2 1) :
+    (r.formEquiv sX 2 1).symm (r'.formEquiv sX 2 1 z) = ρ.mapH 2 1 z := by
+  apply (r.formEquiv sX 2 1).symm_apply_eq.mpr
+  exact LinearMap.congr_fun
+    ((Refinement.mapH_eq sX r' 2 (r.comp ρ) 1).trans (Refinement.mapH_comp r ρ 2 1)) z
+
+omit [CharZero k] [X.IsSeparated] in
+private theorem restrict_mkH {P : FinAffineCover X} (ρ : Refinement P A)
+    (x : cechObj sX P.open_ 2 1) (hx : cechDiff sX P.open_ 2 1 x = 0)
+    (hy : cechDiff sX A.open_ 2 1 (ρ.cochainMap 2 1 x) = 0) :
+    ρ.mapH 2 1 ((cechFormComplex sX P 2).mkH 1 x hx) =
+      (cechFormComplex sX A 2).mkH 1 (ρ.cochainMap 2 1 x) hy :=
+  KChainMap.mapH_mkH (ρ.formComplexMap 2) 1 x hx
+
+omit [CharZero k] [IsDomain D] [UniqueFactorizationMonoid D] in
+/-- When the auxiliary cover already refines the pencil cover, one may
+simply restrict the ordered logarithmic cocycle along that refinement. -/
+theorem logClass_of_refinement (ρ : Refinement (affineCover sD f) A) :
+    logClass sD hD f hf e A =
+      (timeComplex sX (f ≫ pullback.fst sD (structureMap k)) A.open_ 2).mkH 1
+        (ρ.cochainMap 2 1 (logRow sD hD f hf e)) (by
+          change cechDiff sX A.open_ 2 1 (ρ.cochainMap 2 1 (logRow sD hD f hf e)) = 0
+          rw [ρ.cochainMap_diff, logRow_closed, map_zero]) := by
+  let P := affineCover sD f
+  let r : Refinement A (A.interCover P) := ⟨A.interCoverLeft P, A.interCoverLeft_le P⟩
+  let r' : Refinement P (A.interCover P) := ⟨A.interCoverRight P, A.interCoverRight_le P⟩
+  let x := logRow sD hD f hf e
+  have hx := logRow_closed sD hD f hf e
+  have hy : cechDiff sX A.open_ 2 1 (ρ.cochainMap 2 1 x) = 0 := by
+    rw [ρ.cochainMap_diff, show cechDiff sX P.open_ 2 1 x = 0 from hx, map_zero]
+  let p := f ≫ pullback.fst sD (structureMap k)
+  let v := CycleQ2MarkedTimeCohomology.forgetTime sX p A.open_ 2
+  let z := (cechFormComplex sX P 2).mkH 1 x hx
+  have hm := restrict_mkH A ρ x hx hy
+  have ht := CycleQ2MarkedTimeCohomology.forgetTime_mkH sX p A.open_ 2 _ hy
+  exact (congrArg v.symm ((restrict_compared A ρ r r' z).trans hm)).trans
+    (v.symm_apply_eq.mpr ht.symm)
+
+/-- The time trace of the logarithmic class counts the field degree. -/
+theorem pencil_logClass :
+    pencilTimeTrace sD hD f hf L M e hM A (logClass sD hD f hf e A) =
       Module.finrank (RatFunc L) M •
         (⟨ExteriorAlgebra.ι D (e 0), by simp⟩ : deRhamModule k D 1) := by
   let P := affineCover sD f
-  let U : Bool → X.Opens := fun i => if i then Uinf sD f else U₀ sD f
-  let σ : Fin P.m → Bool := ![false, true]
-  have hσ : ∀ i, P.open_ i ≤ U (σ i) := by
-    change ∀ i : Fin 2, _ ≤ _
-    intro i
-    fin_cases i <;> exact le_rfl
-  let := overlapAlgebra sD hD f hf
-  have := overlap_tower sD hD f hf
-  have := overlap_integral sD hD f hf
-  let θ : deRhamSec sX (U false ⊓ U true) 2 :=
-    deRhamMap (IsScalarTower.toAlgHom k D[T;T⁻¹] B) 2
-      (-((LaurentPolynomial.T (-1) : D[T;T⁻¹]) • laurentVolumeForm e))
-  let l := liftOverlap U θ P.open_ σ hσ
-  let z := (cechFormComplex sX P 2).mkH 1 _ (overlapRow_closed U θ P.open_ σ hσ)
   let r : Refinement A (A.interCover P) := ⟨A.interCoverLeft P, A.interCoverLeft_le P⟩
   let r' : Refinement P (A.interCover P) := ⟨A.interCoverRight P, A.interCoverRight_le P⟩
   let R := pencilResidue sD hD f hf L M e hM
   let a := affine_zero sD f
   let b := affine_infty sD f
-  let v := (r.formEquiv sX 2 1).symm (r'.formEquiv sX 2 1 z)
-  refine ⟨(CycleQ2MarkedTimeCohomology.forgetTime _ _ _ _).symm v, ?_⟩
-  change R.mapH a b A v = _
+  let z := (cechFormComplex sX P 2).mkH 1 _ (logRow_closed sD hD f hf e)
+  change R.mapH a b A ((r.formEquiv sX 2 1).symm (r'.formEquiv sX 2 1 z)) = _
   refine (R.mapH_formEquiv_symm a b r _).trans ((R.mapH_formEquiv a b r' _).trans ?_)
-  exact (R.mapH_mkH a b P _ (overlapRow_closed U θ P.open_ σ hσ) l).trans
+  let l := liftOverlap (logOpen sD f) (logForm sD hD f hf e) P.open_ logIndex (log_le sD f)
+  let := overlapAlgebra sD hD f hf
+  have := overlap_tower sD hD f hf
+  have := overlap_integral sD hD f hf
+  exact (R.mapH_mkH a b P _ (logRow_closed sD hD f hf e) l).trans
     (laurent_normalization L M e B hM)
+
+theorem pencil_degree :
+    ∃ z : (timeComplex sX (f ≫ pullback.fst sD (structureMap k)) A.open_ 2).H 1,
+      pencilTimeTrace sD hD f hf L M e hM A z =
+      Module.finrank (RatFunc L) M •
+        (⟨ExteriorAlgebra.ι D (e 0), by simp⟩ : deRhamModule k D 1) :=
+  ⟨logClass sD hD f hf e A, pencil_logClass sD hD f hf L M e hM A⟩
 
 omit [CharZero k] [IsDomain D] [UniqueFactorizationMonoid D] in
 private theorem basis_form :
@@ -473,6 +616,9 @@ end Residue
 end CycleQ2IncidenceTimeTrace
 end
 
+#print axioms CycleQ2IncidenceTimeTrace.logClass_of_refinement
+#print axioms CycleQ2IncidenceTimeTrace.logForm_wedge
+#print axioms CycleQ2IncidenceTimeTrace.pencil_logClass
 #print axioms CycleQ2IncidenceTimeTrace.pencil_surjective
 
 /-!

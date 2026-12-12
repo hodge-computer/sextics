@@ -29,7 +29,9 @@ variable [Algebra A S]
   [Module A M] [Module A N] [Module A Q] [Module S N] [Module S Q]
   [IsScalarTower A S N] [IsScalarTower A S Q]
 
-private theorem descend (hs : Function.Surjective (algebraMap A S))
+/-- An alternating pair that kills a surjection kernel in each argument
+descends to the quotient, including the quotient scalar action. -/
+theorem descendAlternatingPair (hs : Function.Surjective (algebraMap A S))
     (p : M →ₗ[A] N) (hp : Function.Surjective p)
     (F : M [⋀^Fin 2]→ₗ[A] Q) (hF : ∀ (v : Fin 2 → M) i, p (v i) = 0 → F v = 0) :
     ∃ G : N [⋀^Fin 2]→ₗ[S] Q, ∀ v, G (p ∘ v) = F v := by
@@ -158,7 +160,7 @@ private theorem wedge_tensor_zero (t : Fin 2 → A)
     have e := kill_ker K t hker hs L hL (v i) h
     change G (Function.update v i (v i)) = 0 at e
     rwa [Function.update_eq_self] at e
-  obtain ⟨H, hH⟩ := descend hs p (map_surjective_of_surjective K K A S hs) G hG
+  obtain ⟨H, hH⟩ := descendAlternatingPair hs p (map_surjective_of_surjective K K A S hs) G hG
   let T := (exteriorPower.alternatingMapLinearEquiv H).restrictScalars A
   have eq : F = T.comp (deRhamMapA K A S 2) := by
     apply exteriorPower.linearMap_ext

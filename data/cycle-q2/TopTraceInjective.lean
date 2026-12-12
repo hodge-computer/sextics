@@ -38,7 +38,7 @@ private theorem face_eq {m q : ℕ} {β : Fin (q + 2) → Fin m}
   exact ⟨rfl, Equiv.ext fun l => i.succAbove_right_injective (hβ (congrFun he l))⟩
 
 /-- Prescribed values on all ordered faces admit an alternating extension. -/
-private theorem extend_faces {p q : ℕ} (β : Fin (q + 2) → Fin V.m) (hβ : Function.Injective β)
+theorem extend_faces {p q : ℕ} (β : Fin (q + 2) → Fin V.m) (hβ : Function.Injective β)
     (t : ∀ i : Fin (q + 2), deRhamSec sY (V.inter (β ∘ i.succAbove)) p) :
     ∃ b : cechObj sY V.open_ p q, IsAltCech sY V.open_ b ∧
       ∀ i : Fin (q + 2), b (β ∘ i.succAbove) = t i := by

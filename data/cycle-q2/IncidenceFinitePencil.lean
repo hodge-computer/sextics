@@ -281,12 +281,16 @@ variable [IsIntegral C] [IsOpenImmersion j] [IsProper c] [SmoothOfRelativeDimens
 
 include hc in
 /-- The projection of the common generic fiber and its extensions to each
-local model commute in both coordinates after passing to the fraction field. -/
-theorem exists_simultaneous_projection (hs : SmoothOfRelativeDimension 1 (curveMap toRaw V t))
+local model commute in both coordinates after passing to the fraction field.
+The second projection remembers the two linear forms defining the pencil. -/
+theorem exists_simultaneous_projection_linear (hs : SmoothOfRelativeDimension 1 (curveMap toRaw V t))
     {N : Scheme.{0}} (ν : N ⟶ (M).image) [IsFinite ν] (x₀ : C) (hx₀ : x₀ ∉ j.opensRange) :
     let p := ν ≫ (M).imageι ≫ toCurve V t r
+    let q := spatialMap V t r c hc j a ha ν
     ∃ P : XL c p ⟶ pullback (fromGeneric c ≫ c) (L),
       IsFinite P ∧ P ≫ pullback.fst _ _ = pullback.snd p (fromGeneric c) ∧
+      (∃ a₀ a₁ : Fin 4 → genericField, ∃ h,
+        P ≫ pullback.snd _ _ = lineMap coeff (pullback.fst p (fromGeneric c) ≫ q) a₀ a₁ h) ∧
       ∀ x : C, x ∉ j.opensRange →
         ∃ Q : pullback p (C.fromSpecStalk x) ⟶ pullback (C.fromSpecStalk x ≫ c) (L),
           IsFinite Q ∧ Q ≫ pullback.fst _ _ = pullback.snd p (C.fromSpecStalk x) ∧
@@ -309,7 +313,7 @@ theorem exists_simultaneous_projection (hs : SmoothOfRelativeDimension 1 (curveM
   have hP : HasProjection c p q (fromGeneric c) a₀ a₁ :=
     projection_over_affine V t r c hc j a ha ν a₀ a₁ W hW (fromGeneric c) hgeneric
   obtain ⟨P, hPf, hP₁, _, _, hPG, hP₂⟩ := hP
-  refine ⟨P, hPf, hP₁, ?_⟩
+  refine ⟨P, hPf, hP₁, ⟨a₀, a₁, hPG, hP₂⟩, ?_⟩
   intro x hx
   have hQ : HasProjection c p q (C.fromSpecStalk x) a₀ a₁ :=
     projection_over_affine V t r c hc j a ha ν a₀ a₁ W hW (C.fromSpecStalk x) (hlocal x hx)
@@ -318,6 +322,23 @@ theorem exists_simultaneous_projection (hs : SmoothOfRelativeDimension 1 (curveM
   · rw [hQ₁, g_snd, ← Category.assoc P, hP₁]
   · rw [hQ₂, hP₂]
     exact lineMap_comp coeff (g c p x) _ _ (g_fst_assoc c p x q) a₀ a₁ hQG hPG
+
+include hc in
+/-- The projection of the common generic fiber and its extensions to each
+local model commute in both coordinates after passing to the fraction field. -/
+theorem exists_simultaneous_projection (hs : SmoothOfRelativeDimension 1 (curveMap toRaw V t))
+    {N : Scheme.{0}} (ν : N ⟶ (M).image) [IsFinite ν] (x₀ : C) (hx₀ : x₀ ∉ j.opensRange) :
+    let p := ν ≫ (M).imageι ≫ toCurve V t r
+    ∃ P : XL c p ⟶ pullback (fromGeneric c ≫ c) (L),
+      IsFinite P ∧ P ≫ pullback.fst _ _ = pullback.snd p (fromGeneric c) ∧
+      ∀ x : C, x ∉ j.opensRange →
+        ∃ Q : pullback p (C.fromSpecStalk x) ⟶ pullback (C.fromSpecStalk x ≫ c) (L),
+          IsFinite Q ∧ Q ≫ pullback.fst _ _ = pullback.snd p (C.fromSpecStalk x) ∧
+          g c p x ≫ Q ≫ pullback.fst _ _ = P ≫ pullback.fst _ _ ≫ fractionMap c x ∧
+          g c p x ≫ Q ≫ pullback.snd _ _ = P ≫ pullback.snd _ _ := by
+  obtain ⟨P, hPf, hP₁, _, hext⟩ :=
+    exists_simultaneous_projection_linear V t r c hc j a ha hs ν x₀ hx₀
+  exact ⟨P, hPf, hP₁, hext⟩
 
 end CycleQ2IncidenceBoundaryProjection
 

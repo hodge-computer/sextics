@@ -1,4 +1,4 @@
-import Proposal.SharedNativeTraceLinear
+import Proposal.IncidenceTraceRow
 import Proposal.GeometricGenericDoublePoleCover
 import HodgeComputer.Constructions.CechDeRham.CornerSlant
 
@@ -14,7 +14,7 @@ curve-valued cup trace of `exists_incidence_cup_trace` on cochains: restricted t
 the parameter curve and taken modulo exact one-forms, it is the slant corner functional of
 `genericCorner` evaluated on a representative over the product cover.
 
-Prepared for `fqlx` with AI assistance (Claude).
+Prepared for `fqlx` with AI assistance (Claude and OpenAI Codex).
 -/
 
 set_option autoImplicit false
@@ -24,13 +24,12 @@ noncomputable section
 namespace CycleQ2GenericTraceCorner
 
 open CategoryTheory AlgebraicGeometry Limits HodgeComputer.CechDeRham
-open CycleQ2MonicGenericAmbientChart (K genericCoeff_vertex)
+open CycleQ2MonicGenericAmbientChart (K)
 open CycleQ2MonicGenericSmooth (coeff explicit_projective_smooth)
 open CycleQ2GeometricHodgeThreefold (threefold toBase)
 open CycleQ2LiteralIncidenceGenericCorrespondence (genericAmbient)
 open CycleQ2NativeWeightedCover (ambientToField ambient_separated)
 open CycleQ2GenericHodgeModel (genericHodgeIso genericHodgeIso_over)
-open CycleQ2GenericHodgeCanonicalTrace (normalGradient_span)
 open CycleQ2GenericSharedCanonicalTrace (modelTrace hasCoordinateCover originalTrace)
 
 /-- Smoothness of the monic generic model. -/
@@ -41,25 +40,20 @@ local instance modelSmooth : SmoothOfRelativeDimension 3 (toBase coeff) :=
 local instance ambientSeparated : genericAmbient.IsSeparated := ambient_separated
 
 attribute [local instance] CycleQ2SharedNativeTraceLinear.separated
+attribute [local irreducible] H_dR H_dR_equiv H_dR_pullback kunnethPushforward
 
 /-- The four coordinate charts of the monic model. -/
 abbrev modelCover : FinAffineCover (threefold coeff) :=
-  CycleQ2SharedNativeTraceLinear.coordinateCover coeff genericCoeff_vertex
+  CycleQ2IncidenceTraceRow.coordinates
 
 /-- The section trace on the intersection of the four coordinate charts of the model, as a
 corner functional in form degree three and Čech degree three. -/
-def modelCorner : CornerFunctional (toBase coeff) modelCover 2 2 K where
-  index := CycleQ2SharedNativeTraceLinear.I coeff genericCoeff_vertex
-  toLinearMap :=
-    CycleQ2SharedNativeTraceLinear.orderedSectionTrace coeff normalGradient_span genericCoeff_vertex
-  exact := CycleQ2SharedNativeTraceLinear.orderedSectionTrace_differential coeff
-    normalGradient_span genericCoeff_vertex
-  face := CycleQ2SharedNativeTraceLinear.orderedSectionTrace_face coeff normalGradient_span
-    genericCoeff_vertex
+def modelCorner : CornerFunctional (toBase coeff) modelCover 2 2 K :=
+  CycleQ2IncidenceTraceRow.coefficientTrace
 
 /-- The model trace is induced by the corner functional. -/
 theorem modelTrace_eq_corner : modelTrace = modelCorner.onH_dR hasCoordinateCover 5 rfl :=
-  rfl
+  CycleQ2IncidenceTraceRow.modelTrace_eq
 
 /-- The image of the coordinate cover in the generic ambient threefold. -/
 abbrev genericCover : FinAffineCover genericAmbient :=
@@ -72,8 +66,9 @@ def genericCorner : CornerFunctional ambientToField genericCover 2 2 K :=
 
 /-- **The canonical trace is induced by a corner functional** on any cover carrier. -/
 theorem originalTrace_eq_corner (cov : Nonempty (FinAffineCover genericAmbient)) :
-    originalTrace cov = genericCorner.onH_dR cov 5 rfl :=
-  (CornerFunctional.comap_onH_dR modelCorner (sY := ambientToField) hasCoordinateCover cov
+    originalTrace cov = genericCorner.onH_dR cov 5 rfl := by
+  rw [CycleQ2GenericSharedCanonicalTrace.originalTrace_eq, modelTrace_eq_corner]
+  exact (CornerFunctional.comap_onH_dR modelCorner (sY := ambientToField) hasCoordinateCover cov
     genericHodgeIso_over genericCover id
     (fun k => (CycleQ2GenericDoublePoleAtlas.transport_preimage genericHodgeIso modelCover k).ge)
     5 rfl).symm
