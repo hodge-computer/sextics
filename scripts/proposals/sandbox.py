@@ -106,6 +106,21 @@ def _parallel_limits(policy, *, host_memory_mb=None, host_cpus=None):
     }
 
 
+def _library_deps(library_order, library_files):
+    """Extract intra-library dependency edges among staged companion modules."""
+    lib_set = set(library_order)
+    deps = {}
+    for mod in library_order:
+        code = strip_comments(library_files[mod].decode())
+        imports = {
+            item
+            for line in re.findall(r'^import\s+([^\n]+)', code, re.M)
+            for item in line.split()
+        }
+        deps[mod] = sorted(imports & lib_set)
+    return deps
+
+
 def _run_dag(order, deps_map, workers, fn):
     """Execute `fn(item)` respecting `deps_map` with up to `workers` concurrent calls."""
     if workers <= 1:
@@ -190,10 +205,10 @@ def verify(root, files, instance, metadata, order, imports, policy, output, *,
         for directory in (protected,checked):
             directory.mkdir()
             directory.chmod(0o777)
-        lib_src = None; lib_art = None; lib_overlay = None
+        lib_src = None; lib_overlay = None
         if library_order:
-            lib_src = tmp/'lib_source'; lib_art = tmp/'lib_artifacts'; lib_overlay = tmp/'lib_overlay'
-            lib_src.mkdir(); lib_art.mkdir(); lib_overlay.mkdir()
+            lib_src = tmp/'lib_source'; lib_overlay = tmp/'lib_overlay'
+            lib_src.mkdir(); lib_overlay.mkdir()
             # Populate a read-only HodgeComputer overlay with all trusted base .olean* files
             # outside library_order so Lean 4's package-root LEAN_PATH lookup finds both
             # base HodgeComputer.* modules and freshly compiled companion modules without
@@ -221,9 +236,7 @@ def verify(root, files, instance, metadata, order, imports, policy, output, *,
                 src_path = lib_src / rel
                 src_path.parent.mkdir(parents=True, exist_ok=True)
                 src_path.write_bytes(library_files[mod])
-                (lib_art / rel.parent).mkdir(parents=True, exist_ok=True)
                 (lib_overlay / rel.parent).mkdir(parents=True, exist_ok=True)
-            _chmod_tree_writable(lib_art)
         for name, raw in files.items():
             if name.endswith('.lean'): (sources/'Proposal'/name).write_bytes(raw)
         (sources/'HodgeTarget.lean').write_text(target_source(instance))
@@ -248,7 +261,7 @@ def verify(root, files, instance, metadata, order, imports, policy, output, *,
                'LEAN_PATH':':'.join(search_entries),'LANG':'en_US.UTF-8'}
         mounted_dirs = [root,prefix,sources,artifacts,protected,checked]
         if lib_src is not None:
-            mounted_dirs.extend([lib_src, lib_art, lib_overlay])
+            mounted_dirs.extend([lib_src, lib_overlay])
         def run(args, label, writable=None, workdir=None, *, mem_mb=None, cpus=None, extra_mounts=()):
             cwd = workdir or sources
             run_mem_mb = single_mem_mb if mem_mb is None else mem_mb
@@ -308,18 +321,29 @@ def verify(root, files, instance, metadata, order, imports, policy, output, *,
                  file], 'compile-'+file.removesuffix('.lean'),protected)
         check_outputs(protected, protected_names)
         if library_order:
-            for mod in library_order:
-                rel = Path(*mod.split('.')).with_suffix('.lean').as_posix()
-                run([str(lean),'-j',str(single_cpus),'-M',str(single_mem_mb),*options,
-                     '-o',str(lib_art/rel.replace('.lean','.olean')),
-                     rel], 'compile-lib-'+mod, lib_art, workdir=lib_src)
-                check_outputs(lib_art, [rel])
-                for produced in list(lib_art.rglob('*')):
-                    if produced.is_file():
-                        rel_out = produced.relative_to(lib_art)
-                        dst = lib_overlay / rel_out
-                        dst.parent.mkdir(parents=True, exist_ok=True)
-                        shutil.move(str(produced), str(dst))
+            library_deps = _library_deps(library_order, library_files)
+            lib_workers = 1 if len(library_order) <= 1 else limits['compile_workers']
+            lib_mem_mb = single_mem_mb if lib_workers == 1 else limits['compile_mem_mb']
+            lib_cpus = single_cpus if lib_workers == 1 else limits['compile_cpus']
+            def compile_library(mod):
+                rel = Path(*mod.split('.')).with_suffix('.lean')
+                rel_posix = rel.as_posix()
+                stage = stage_root / f'lib-{mod}-{uuid.uuid4().hex[:8]}'
+                (stage / rel.parent).mkdir(parents=True, exist_ok=True)
+                _chmod_tree_writable(stage)
+                try:
+                    run([str(lean),'-j',str(lib_cpus),'-M',str(lib_mem_mb),*options,
+                         '-o',str(stage/rel_posix.replace('.lean','.olean')),
+                         rel_posix], 'compile-lib-'+mod, writable=stage, workdir=lib_src,
+                        mem_mb=lib_mem_mb, cpus=lib_cpus, extra_mounts=(stage,))
+                    check_outputs(stage, [rel_posix])
+                    for produced in list(stage.rglob('*')):
+                        if produced.is_file():
+                            rel_out = produced.relative_to(stage)
+                            shutil.move(str(produced), str(lib_overlay / rel_out))
+                finally:
+                    shutil.rmtree(stage, ignore_errors=True)
+            _run_dag(library_order, library_deps, lib_workers, compile_library)
         proposal_deps = {
             file: parse_header_imports(file, files[file], allow_proposal=True)[0]
             for file in order

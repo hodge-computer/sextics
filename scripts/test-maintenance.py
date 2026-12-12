@@ -174,6 +174,30 @@ class MaintenanceChecks(unittest.TestCase):
         self.assertNotIn("C", started)
         self.assertNotIn("D", started)
 
+    def test_library_deps_extracts_intra_library_edges_ignoring_comments(self):
+        order = [
+            "HodgeComputer.Constructions.Pkg.A",
+            "HodgeComputer.Constructions.Pkg.B",
+            "HodgeComputer.Constructions.Pkg.C",
+        ]
+        files = {
+            order[0]: b"import HodgeComputer.Verify\n-- import HodgeComputer.Constructions.Pkg.C\ndef a : Nat := 1\n",
+            order[1]: b"/- import HodgeComputer.Constructions.Pkg.A -/\nimport Mathlib.Data.Nat.Basic\ndef b : Nat := 2\n",
+            order[2]: (
+                b"import HodgeComputer.Constructions.Pkg.A HodgeComputer.Constructions.Pkg.B\n"
+                b"import HodgeComputer.Verify\n"
+                b"def c : Nat := a + b\n"
+            ),
+        }
+        self.assertEqual(
+            sandbox._library_deps(order, files),
+            {
+                order[0]: [],
+                order[1]: [],
+                order[2]: [order[0], order[1]],
+            },
+        )
+
     def test_import_only_umbrellas_do_not_replay_entire_subtrees(self):
         self.write("formal/lean/HodgeComputer/Verify.lean", "def example : Nat := 0\n")
         self.write("formal/lean/HodgeComputer.lean", "/- umbrella -/\nimport HodgeComputer.Verify\n")
