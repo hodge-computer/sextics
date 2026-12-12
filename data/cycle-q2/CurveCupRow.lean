@@ -143,6 +143,34 @@ def readForm (ω : cechObj c U.open_ 1 0) : deRhamSec (j ≫ c) ⊤ 1 :=
     (show ⊤ ≤ j ⁻¹ᵁ U.inter (fun _ : Fin 1 => i) from
       fun _ hx => le_inter_const U i 0 (hi hx))) 1 (ω (fun _ => i))
 
+omit [CharZero k] [IsIntegral C] [Nonempty X] [IsProper c] [SmoothOfRelativeDimension 1 c]
+  [IsOpenImmersion j] in
+/-- Restriction of the class of a regular family is represented by its section
+on the chosen chart, with no refinement of the affine source. -/
+theorem onAffine_regular (ω : cechObj c U.open_ 1 0)
+    (hδ : cechDiff c U.open_ 1 0 ω = 0) (hd : cechDeRhamDH c U 1 0 ω = 0) :
+    let hX := Nonempty.intro (FinAffineCover.ofAffine X)
+    onAffine (j ≫ c) hX (H_dR_pullback (f := j) (sY := c) rfl hX ⟨U⟩ 1
+      (H_dR_equiv c ⟨U⟩ U 1 ((cechDeRhamComplex c U).mkH 1 (regularCochain c U ω)
+        (regularCochain_closed c U ω hδ hd)))) =
+      (exactForms k (Sec (j ≫ c) ⊤) 1).mkQ (readForm c j U i hi ω) := by
+  let A := FinAffineCover.ofAffine X
+  intro hX
+  rw [H_dR_pullback_eq_pullbackChainMap (f := j) (sY := c) rfl ⟨A⟩ ⟨U⟩
+    A U (fun _ => i) (fun _ => hi)]
+  simp only [onAffine, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+  erw [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+  let J := U.inter (fun _ : Fin 1 => i)
+  have ht : ⊤ ≤ j ⁻¹ᵁ J := fun _ hx => le_inter_const U i 0 (hi hx)
+  have ht' : A.inter (fun _ : Fin 1 => (0 : Fin 1)) ≤ j ⁻¹ᵁ J := le_top.trans ht
+  change (exactForms k (Sec (j ≫ c) ⊤) 1).mkQ
+    (deRhamSecRes (j ≫ c) (le_inter_const A (0 : Fin 1) 0) 1
+      (deRhamMap (secPullback (f := j) (sY := c) rfl ht') 1 (ω (fun _ => i)))) =
+    (exactForms k (Sec (j ≫ c) ⊤) 1).mkQ (readForm c j U i hi ω)
+  erw [deRhamSecRes_secPullback (f := j) (sX := c) rfl (le_refl J) _ ht ht',
+    deRhamSecRes_id]
+  rfl
+
 /-- No primitive on this open can have differential equal to the restriction of a
 nonzero regular one-form on the complete curve. -/
 theorem readForm_not_exact
@@ -157,18 +185,7 @@ theorem readForm_not_exact
   intro he
   apply h
   apply onAffine_injective ⟨A⟩ (j ≫ c)
-  rw [map_zero, H_dR_pullback_eq_pullbackChainMap (f := j) (sY := c) rfl ⟨A⟩ ⟨U⟩
-    A U (fun _ => i) (fun _ => hi)]
-  simp only [onAffine, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
-  erw [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
-  let J := U.inter (fun _ : Fin 1 => i)
-  have ht : ⊤ ≤ j ⁻¹ᵁ J := fun _ hx => le_inter_const U i 0 (hi hx)
-  have ht' : A.inter (fun _ : Fin 1 => (0 : Fin 1)) ≤ j ⁻¹ᵁ J := le_top.trans ht
-  change (exactForms k (Sec (j ≫ c) ⊤) 1).mkQ
-    (deRhamSecRes (j ≫ c) (le_inter_const A (0 : Fin 1) 0) 1
-      (deRhamMap (secPullback (f := j) (sY := c) rfl ht') 1 (ω (fun _ => i)))) = 0
-  erw [deRhamSecRes_secPullback (f := j) (sX := c) rfl (le_refl J) _ ht ht',
-    deRhamSecRes_id]
+  rw [map_zero, onAffine_regular c j U i hi ω hδ hd]
   exact he
 
 end Regular
