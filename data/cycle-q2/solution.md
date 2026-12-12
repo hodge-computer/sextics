@@ -567,7 +567,15 @@ For the comparison over \(E\), the ordered trace [detects equality in coherent c
 \]
 Its ordered trace is three, the leading coefficient of the derivative of the monic cubic. The trace remains three after changing coefficients. Thus if the split spatial class has the local residues of \(m\) simple points, three times its class equals \(m\) times the logarithmic generator. Suppose \(d\tau\) spans \(\Omega^1_{E/K}\). Wedging with \(d\tau\) [kills the kernel of passage to relative three-forms](IncidenceCupTimeWedgeKernel.lean). A primitive for the spatial comparison then [lifts to a primitive for the absolute four-forms](IncidencePointTimeDegree.lean) on the extended threefold.
 
-It remains to verify the open and local residue conditions for the actual incidence cut, identify its four-form with the time wedge on the extended threefold and transport that calculation back to the ambient cup. [Naturality of the trace row](IncidenceCupFunctionalWedge.lean) handles pullback in the time variable. The scalar \(a\) in the comparison on the original product has not yet been shown to lie in \(K^\times\).
+The [time lift of a point class](IncidenceTimePoint.lean) has residue equal to the negative of the local weighted symbol prefixed by \(d\tau\). The [absolute comparison](IncidenceSplitTimeWedge.lean) uses these residues directly. If the negative residues of an absolute cocycle \(z\) agree with the sum of the lifted point residues, then
+\[
+  3(-[z])=m[d\tau\wedge w],
+\]
+where \(w\) is the pullback of the ground-field logarithmic generator. This only needs the local equalities on a common refinement.
+
+The [trace calculation](IncidenceCupTraceDescent.lean) allows independent refinements on the two products. [Separable descent](IncidenceTimeExtension.lean) and the [generic pullback of the marked family](IncidenceSplitTrace.lean) reduce the desired coefficient to the displayed identity for the pullback of the hyperplane cup. For the test hyperplane the time form is the negative pullback of the original form \(u\). The two signs cancel, giving the predicted value \(m u\).
+
+It remains to verify the open and local residue conditions for the actual incidence cut and identify its comparison on the extended threefold with the required equality on the generic pullback of the product. The scalar \(a\) in the comparison on the original product has not yet been shown to lie in \(K^\times\).
 
 ### From a regular one-form to the statement
 
