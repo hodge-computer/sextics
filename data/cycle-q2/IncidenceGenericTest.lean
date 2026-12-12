@@ -544,6 +544,33 @@ variable [IsOpenImmersion j] [CharZero k] [SmoothOfRelativeDimension 1 c]
 
 include hmv in
 /-- One differential and one basis for both ways of evaluating the time coordinate. -/
+theorem exists_time_coordinate
+    (hscalar : ∀ (W : D.Opens) [Nonempty W], ∀ b : B,
+      toTargetField c j W (timeScalar (j ≫ c) m W b) = algebraMap B (GenericField c) b)
+    (sL : Spec (CommRingCat.of (GenericField c)) ⟶ Spec (CommRingCat.of k))
+    (hL : sL = specBase k (GenericField c)) (hv' : v ≫ j ≫ c = sL) :
+    ∃ (ω : deRhamSec (j ≫ c) ⊤ 1) (e : Module.Basis (Fin 1) (GenericField c) Ω[GenericField c⁄k]),
+      (∃ τ : GenericField c, e 0 = KaehlerDifferential.D k (GenericField c) τ) ∧
+      deRhamMap (secPullback hv' (le_preimage_top v ⊤)) 1 ω =
+        deRhamMap (baseEquiv sL hL).toAlgHom 1
+          (⟨ExteriorAlgebra.ι (GenericField c) (e 0), by simp⟩ : deRhamModule k (GenericField c) 1) ∧
+      ∀ (W : D.Opens) [Nonempty W],
+        deRhamMap (toTargetField c j W) 1 (deRhamSecRes (j ≫ c) le_top 1 ω) =
+          (⟨ExteriorAlgebra.ι (GenericField c) (e 0), by simp⟩ : deRhamModule k (GenericField c) 1) := by
+  obtain ⟨b, e, he⟩ := basis_of_fraction B (CycleQ2CurveNormalGeometry.generic_rank_of_smooth c 1)
+  have he' : (⟨ExteriorAlgebra.ι (GenericField c) (e 0), by simp⟩ :
+      deRhamModule k (GenericField c) 1) = differential k (algebraMap B (GenericField c) b) :=
+    Subtype.ext (congrArg (ExteriorAlgebra.ι (GenericField c)) he)
+  refine ⟨differential k (timeScalar (j ≫ c) m ⊤ b), e, ⟨_, he⟩, ?_, ?_⟩
+  · rw [he', map_differential, map_differential, pull_scalar c j m v hmv sL hL hv']
+    rfl
+  · intro W _
+    have hr : secRes (j ≫ c) (le_top : W ≤ ⊤) (timeScalar (j ≫ c) m ⊤ b) =
+        timeScalar (j ≫ c) m W b := (secRes m (le_top : W ≤ ⊤)).commutes b
+    rw [he', deRhamSecRes, map_differential, map_differential, hr, hscalar]
+
+include hmv in
+/-- Forget the particular choice of primitive for the basis vector. -/
 theorem exists_time
     (hscalar : ∀ (W : D.Opens) [Nonempty W], ∀ b : B,
       toTargetField c j W (timeScalar (j ≫ c) m W b) = algebraMap B (GenericField c) b)
@@ -556,17 +583,8 @@ theorem exists_time
       ∀ (W : D.Opens) [Nonempty W],
         deRhamMap (toTargetField c j W) 1 (deRhamSecRes (j ≫ c) le_top 1 ω) =
           (⟨ExteriorAlgebra.ι (GenericField c) (e 0), by simp⟩ : deRhamModule k (GenericField c) 1) := by
-  obtain ⟨b, e, he⟩ := basis_of_fraction B (CycleQ2CurveNormalGeometry.generic_rank_of_smooth c 1)
-  have he' : (⟨ExteriorAlgebra.ι (GenericField c) (e 0), by simp⟩ :
-      deRhamModule k (GenericField c) 1) = differential k (algebraMap B (GenericField c) b) :=
-    Subtype.ext (congrArg (ExteriorAlgebra.ι (GenericField c)) he)
-  refine ⟨differential k (timeScalar (j ≫ c) m ⊤ b), e, ?_, ?_⟩
-  · rw [he', map_differential, map_differential, pull_scalar c j m v hmv sL hL hv']
-    rfl
-  · intro W _
-    have hr : secRes (j ≫ c) (le_top : W ≤ ⊤) (timeScalar (j ≫ c) m ⊤ b) =
-        timeScalar (j ≫ c) m W b := (secRes m (le_top : W ≤ ⊤)).commutes b
-    rw [he', deRhamSecRes, map_differential, map_differential, hr, hscalar]
+  obtain ⟨ω, e, _, hω, he⟩ := exists_time_coordinate c j m v hmv hscalar sL hL hv'
+  exact ⟨ω, e, hω, he⟩
 
 end Test
 
@@ -607,6 +625,7 @@ theorem exists_of_seed (v : Spec (CommRingCat.of (GenericField c)) ⟶ D)
 end CycleQ2IncidenceTestDifferential
 end
 
+#print axioms CycleQ2IncidenceTestDifferential.exists_time_coordinate
 #print axioms CycleQ2IncidenceTestDifferential.exists_time
 #print axioms CycleQ2IncidenceTestDifferential.exists_of_seed
 

@@ -16,6 +16,7 @@ import Proposal.GeometricWeightedPoleThree
 import Proposal.NativeGenericFixedH3Dimension
 import Proposal.GeometricIncidenceAtlasClass
 import Proposal.NativeSharedTraceAction
+import Proposal.IncidenceMarkedDegree
 
 /-!
 # Certificate from the supported incidence correspondence
@@ -421,8 +422,17 @@ theorem exists_incidence_cup_trace :
             ⟨(KProdData.ofPullback (j ≫ c) ambientToField).cover (Classical.choice coverD)
               (Classical.choice coverT)⟩ coverT 3
             (CycleQ2NativeUpperFrame.upperClass 0))) ≠ 0 := by
-  -- The remaining obligation: identify the curve-valued cup trace of the incidence
-  -- class with the trace form of the first upper column and show that it is not exact.
+  obtain ⟨t, V, C, D, r, c, hc, j, a, ha, hj, hp, hc₁, hsepD, hs, hD, hT, hI, hnD, hnT,
+    hV, ht, reg, seed, v, hv, h⟩ := CycleQ2IncidenceCupGlobal.exists_marked_cup_test
+  refine ⟨t, V, C, D, r, c, hc, j, a, ha, hj, hp, hc₁, hsepD, hs, hD, hT, ?_⟩
+  suffices hgeo : CycleQ2IncidenceCupGlobal.GenericVertical V t r c hc j a ha ∧
+      CycleQ2IncidenceCupGlobal.AtlasPullback V t r c hc j a ha hs v hv
+        (AlgebraicClosure (CycleQ2CurveGenericSections.GenericField c)) by
+    have hn := h hgeo.1 hgeo.2
+    unfold CycleQ2IncidenceCupFormula.theta at hn
+    exact hn
+  -- Each component must meet the unramified chart, and the pulled
+  -- incidence row must agree with an atlas row up to a Čech boundary.
   sorry
 
 /-- A degree-four class on the product of a parameter scheme with the generic threefold that
@@ -502,5 +512,6 @@ end Submission
 #print axioms Submission.certificate_of_weighted_divisor_support
 #print axioms Submission.certificate_of_projective_divisor_support
 #print axioms Submission.certificate_of_transcendental_pencil_boundary
+#print axioms Submission.exists_incidence_cup_trace
 #print axioms Submission.genericFrameKernel_ne_bot
 #print axioms Submission.certificate

@@ -154,7 +154,9 @@ attribute [local irreducible] H_dR H_dR_equiv theta
 
 /-- The geometric and cohomological data for the hyperplane computation.
 A value in the ground field suffices, independently of the field degree
-or the sign convention on the ordered hyperplane symbol. -/
+or the sign convention on the ordered hyperplane symbol. Retain the
+pencil and a primitive of the time basis so they can be pulled to the
+same splitting field. -/
 def DegreeTest (i : Fin U.m) : Prop :=
     letI : IsProper (p) := inferInstance
     ∃ (π : XL c (p) ⟶ pullback (sL) (line)) (_ : IsFinite π)
@@ -164,6 +166,11 @@ def DegreeTest (i : Fin U.m) : Prop :=
       (ω : deRhamSec (j ≫ c) ⊤ 1),
       let u := deRhamMap (toTargetField c j (U.open_ i)) 1 (deRhamSecRes (j ≫ c) le_top 1 ω)
       let S := componentValues c (p) (q) (hq) gradientCover column π hπ
+      (∃ a₀ a₁ : Fin 4 → genericField, ∃ h,
+        π ≫ pullback.snd _ _ = lineMap coeff ((x₁) ≫ (q)) a₀ a₁ h) ∧
+      (∃ (e : Module.Basis (Fin 1) L Ω[L⁄genericField]) (s : L),
+        e 0 = KaehlerDifferential.D genericField L s ∧
+        u = ⟨ExteriorAlgebra.ι L (e 0), by simp⟩) ∧
       u ≠ 0 ∧ S.Nonempty ∧ (∀ ξ ∈ S, ξ ≠ 0) ∧
       (∃ ξ ∈ S, ∃ (n : ℕ) (a' : L), n ≠ 0 ∧
         (∀ b', hyperplaneValue V t r c hc j a ha hs U R ν ρ i ω b' = a' • u) ∧
@@ -191,8 +198,9 @@ theorem exists_degree_test (i : Fin U.m) :
     CycleQ2IncidenceTestAffine.exists_model t V hV c r j a seed v hv
   obtain ⟨f, cart, hsp, hes, htime⟩ := exists_generic_test V t r c hc j a ha v hv m hmv π hπ
   have hv' : v ≫ j ≫ c = (sL) := by rw [← Category.assoc, hv]
-  obtain ⟨ω, e, hω, he⟩ := CycleQ2IncidenceTestDifferential.exists_time c j m v hmv hscalar
-    (sL) (fromGeneric_base c) hv'
+  obtain ⟨ω, e, ⟨s, hs'⟩, hω, he⟩ :=
+    CycleQ2IncidenceTestDifferential.exists_time_coordinate c j m v hmv hscalar
+      (sL) (fromGeneric_base c) hv'
   obtain ⟨R, ν, ρ, σ, hσ, w, b, hw, hb, hδ, hθ⟩ :=
     exists_row V t r c hc j a ha hs hD hT U
   let u := deRhamMap (toTargetField c j (U.open_ i)) 1 (deRhamSecRes (j ≫ c) le_top 1 ω)
@@ -211,7 +219,8 @@ theorem exists_degree_test (i : Fin U.m) :
   have hu : u ≠ 0 :=
     ne_of_eq_of_ne (he (U.open_ i)) (CycleQ2IncidenceBoundaryTrace.basis_one_ne_zero c e)
   obtain ⟨a', hη, hratio⟩ := ratio e ξ η u (he (U.open_ i)) n d hn hd hx'
-  refine ⟨π, hfin, hπ, R, ν, ρ, ω, hu, hS, hne, ⟨ξ, hξ, n, a', hn,
+  refine ⟨π, hfin, hπ, R, ν, ρ, ω, ⟨a₀, a₁, h, hline⟩, ⟨e, s, hs', he (U.open_ i)⟩,
+    hu, hS, hne, ⟨ξ, hξ, n, a', hn,
     fun b' => (htrace b').symm.trans hη, ?_⟩, ?_⟩
   · intro l
     exact (genericChart_eq c j U hD (θ) rowω hδ hθ i l).trans
@@ -235,10 +244,10 @@ theorem exists_marked_degree_test :
       (_ : D.IsSeparated) (hs : SmoothOfRelativeDimension 1 (curveMap toRaw V t))
       (U : FinAffineCover D) (_ : IsIntegral C) (_ : ∀ i, Nonempty (U.open_ i))
       (hD : Nonempty (FinAffineCover D)) (hT : Nonempty (FinAffineCover genericAmbient))
-      (i : Fin U.m), DegreeTest V t r c hc j a ha hs U hD hT i := by
+      (_ : Nonempty (TestSurface V t a)) (i : Fin U.m), DegreeTest V t r c hc j a ha hs U hD hT i := by
   obtain ⟨t, V, C, D, r, c, hc, j, a, ha, hj, hp, hc₁, hsepD, hs, U, hI, hU, hnD,
     hnT, hsepC, hV, ht, reg, seed, hstalk, hdim, hC, hD, hT, ⟨i⟩⟩ := exists_marked_context
-  exact ⟨t, V, C, D, r, c, hc, j, a, ha, hj, hp, hc₁, hsepD, hs, U, hI, hU, hD, hT, i,
+  exact ⟨t, V, C, D, r, c, hc, j, a, ha, hj, hp, hc₁, hsepD, hs, U, hI, hU, hD, hT, hnT, i,
     exists_degree_test V t r c hc j a ha hs U hV ht reg seed hstalk hdim hC hD hT i⟩
 
 end CycleQ2IncidenceCupGlobal
