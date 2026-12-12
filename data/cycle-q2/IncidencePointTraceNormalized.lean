@@ -995,7 +995,7 @@ open CycleQ2SharedNativeTraceLinear (V I orderedSectionTrace orderedSectionTrace
 
 variable {k : Type} [Field k] [CharZero k]
 
-private theorem class_eq_of_faces {X : Scheme.{0}} [X.IsSeparated] (s : X ⟶ Spec (CommRingCat.of k))
+theorem class_eq_of_faces {X : Scheme.{0}} [X.IsSeparated] (s : X ⟶ Spec (CommRingCat.of k))
     (U : FinAffineCover X) (β : Fin 4 → Fin U.m) (hβ : Function.Bijective β)
     (x y : cechObj s U.open_ 3 3)
     (hx : cechDiff s U.open_ 3 3 x = 0) (hy : cechDiff s U.open_ 3 3 y = 0)
