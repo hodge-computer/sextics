@@ -16,14 +16,15 @@ import Proposal.GeometricWeightedPoleThree
 import Proposal.NativeGenericFixedH3Dimension
 import Proposal.GeometricIncidenceAtlasClass
 import Proposal.NativeSharedTraceAction
-import Proposal.IncidenceMarkedDegree
+import Proposal.IncidenceAtlasGeneric
+import Proposal.IncidenceVerticalGeneric
 
 /-!
 # Certificate from the supported incidence correspondence
 
 The arithmetic dichotomy for the weighted residue frame reduces exactness to a
-nonzero kernel vector. The geometric obligation is to realize and detect the
-supported class on the marked parameter curve times the generic threefold.
+nonzero kernel vector. The incidence class on the product of the test curve and the generic
+threefold gives such a vector through its nonzero cup trace.
 -/
 
 noncomputable section
@@ -384,15 +385,10 @@ theorem genericFrameKernel_ne_bot_of_product_class
 
 end Assembly
 
-/-- The remaining geometric input, isolated.
-
-For some seed-compatible incidence data, the class of the incidence correspondence over the
-test open of the parameter curve has a nonzero curve-valued cup trace against the first
-upper column: the Künneth pushforward of the cup product along the canonical trace of the
-generic threefold is a nonzero class in the first de Rham cohomology of the test open. The
-class itself is constructed in `GeometricIncidenceAtlasClass` and the trace in
-`SharedNativeTraceLinear`; this statement is the identification and nonvanishing of the
-resulting trace class. -/
+/-- The incidence surface has nonzero curve-valued cup trace against the first
+upper column. Every component meets the vertical gradient chart and the
+incidence row agrees with the split atlas row up to a Čech boundary. The
+marked degree calculation then gives a nonzero class on the test open. -/
 theorem exists_incidence_cup_trace :
     ∃ (t : Fin 3 → ℂ) (V : CycleQ2IncidenceEtaleParameter.parameterScheme.Opens)
       (C D : Scheme.{0})
@@ -423,25 +419,21 @@ theorem exists_incidence_cup_trace :
               (Classical.choice coverT)⟩ coverT 3
             (CycleQ2NativeUpperFrame.upperClass 0))) ≠ 0 := by
   obtain ⟨t, V, C, D, r, c, hc, j, a, ha, hj, hp, hc₁, hsepD, hs, hD, hT, hI, hnD, hnT,
-    hV, ht, reg, seed, v, hv, h⟩ := CycleQ2IncidenceCupGlobal.exists_marked_cup_test
+    hV, ht, _, seed, v, hv, h⟩ := CycleQ2IncidenceCupGlobal.exists_marked_cup_test
   refine ⟨t, V, C, D, r, c, hc, j, a, ha, hj, hp, hc₁, hsepD, hs, hD, hT, ?_⟩
-  suffices hgeo : CycleQ2IncidenceCupGlobal.GenericVertical V t r c hc j a ha ∧
-      CycleQ2IncidenceCupGlobal.AtlasPullback V t r c hc j a ha hs v hv
-        (AlgebraicClosure (CycleQ2CurveGenericSections.GenericField c)) by
-    have hn := h hgeo.1 hgeo.2
-    unfold CycleQ2IncidenceCupFormula.theta at hn
-    exact hn
-  -- Each component must meet the unramified chart, and the pulled
-  -- incidence row must agree with an atlas row up to a Čech boundary.
-  sorry
+  have hn := h
+    (CycleQ2IncidenceCupGlobal.genericVertical V t r c hc j a ha hs ht hV seed v hv)
+    (CycleQ2IncidenceCupGlobal.atlasPullback V t r c hc j a ha hs v hv
+      (AlgebraicClosure (CycleQ2CurveGenericSections.GenericField c)))
+  unfold CycleQ2IncidenceCupFormula.theta at hn
+  exact hn
 
 /-- A degree-four class on the product of a parameter scheme with the generic threefold that
 vanishes over a neighbourhood of the chart function point and has a nonzero averaged
 curve-valued cup trace against the first upper column. The class is the incidence class
 over the test open of the parameter curve and the functional is the canonical trace of the
-generic threefold, which is invariant under the order-three action; the vanishing off the
-graph is proved, and the nonvanishing of the trace class is the remaining input
-`exists_incidence_cup_trace`. -/
+generic threefold, which is invariant under the order-three action. Vanishing off the
+graph supplies the support condition, and `exists_incidence_cup_trace` detects the class. -/
 theorem exists_supported_product_class :
     ∃ (P : Scheme) (_ : P.IsSeparated) (c : P ⟶ Spec (CommRingCat.of K))
       (coverP : Nonempty (FinAffineCover P)) (coverT : Nonempty (FinAffineCover genericAmbient))
