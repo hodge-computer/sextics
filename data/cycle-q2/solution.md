@@ -573,9 +573,13 @@ The [time lift of a point class](IncidenceTimePoint.lean) has residue equal to t
 \]
 where \(w\) is the pullback of the ground-field logarithmic generator. This only needs the local equalities on a common refinement.
 
+The [local hyperplane comparison](IncidenceCutLocal.lean) works on the intersections of the two punctured covers. Changing the labels gives an explicit Čech boundary. The [separating refinement](IncidenceCutCover.lean) then adds the local comparisons over a finite set of points. On the monic chart, [every function in the point ideal annihilates the selector](IncidenceCutResidues.lean) modulo the three horizontal parameters. Thus a sheet contributes zero near every other point, even one with the same horizontal coordinates. At the selected point, equality of the cut ideal and the maximal ideal modulo its square suffices. The [exceptional fibers of the projection](IncidenceProjectionFiber.lean) are finite closed sets because \(1,y,y^2\) span the algebra of each fiber.
+
+The [transverse cut theorem](IncidenceTransverseCut.lean) applies these calculations on the extended threefold. Suppose the cut is supported at the listed points, their vertical derivatives are nonzero and the three equations span the cotangent space at each point. Then the absolute class identity above holds on the original cover. The choice of separating neighborhoods disappears by injectivity of refinement.
+
 The [trace calculation](IncidenceCupTraceDescent.lean) allows independent refinements on the two products. [Separable descent](IncidenceTimeExtension.lean) and the [generic pullback of the marked family](IncidenceSplitTrace.lean) reduce the desired coefficient to the displayed identity for the pullback of the hyperplane cup. For the test hyperplane the time form is the negative pullback of the original form \(u\). The two signs cancel, giving the predicted value \(m u\).
 
-It remains to verify the open and local residue conditions for the actual incidence cut and identify its comparison on the extended threefold with the required equality on the generic pullback of the product. The scalar \(a\) in the comparison on the original product has not yet been shown to lie in \(K^\times\).
+It remains to realize the split fiber of the actual incidence pencil as a transverse cut in the monic chart and identify the calculation on the extended threefold with the required equality on the generic pullback of the product. The scalar \(a\) in the comparison on the original product has not yet been shown to lie in \(K^\times\).
 
 ### From a regular one-form to the statement
 
