@@ -23,7 +23,8 @@ values are forms on the chart `i` modulo exact forms. The main result,
 component modulo exact forms), it is `cornerSlant` evaluated on a representative. In the
 Alexander–Whitney cup product of a cross product only the summand with Čech degree `0` on the
 left reaches the corner; the other summands are killed by the bidegree of the slant or by the
-faces of `τ`.
+faces of `τ`. On an affine scheme the class at a chart that is the whole scheme determines the
+cohomology class (`chartClass_injective`, by the augmentation quasi-isomorphism).
 
 Prepared for `fqlx` with AI assistance (Claude).
 -/
@@ -711,6 +712,61 @@ theorem cornerSlant_cechCup [Y.IsSeparated] (D : KProdData sX sY sP) (U : FinAff
     · rw [dite_eq_right hc, map_zero]
   · intro h
     exact absurd (Finset.mem_univ _) h
+
+theorem deRhamMap_mem_exactForms {A B : Type u} [CommRing A] [CommRing B] [Algebra K A]
+    [Algebra K B] (φ : A →ₐ[K] B) (a : ℕ) {ω : deRhamModule K A a}
+    (hω : ω ∈ exactForms K A a) : deRhamMap φ a ω ∈ exactForms K B a := by
+  cases a with
+  | zero =>
+    have h0 : ω = 0 := hω
+    rw [h0, map_zero]
+    exact Submodule.zero_mem _
+  | succ k =>
+    obtain ⟨η, rfl⟩ := hω
+    rw [deRhamMap_diff]
+    exact deRhamDiff_mem_exactForms K B k _
+
+private lemma mem_exactForms_of_chart (U : FinAffineCover X) (i : Fin U.m)
+    (hi : U.open_ i = ⊤) (a : ℕ) (ω : deRhamSec sX ⊤ a)
+    (h : (exactForms K (Sec sX (U.open_ i)) a).mkQ (deRhamSecRes sX (le_inter_const U i 0) a
+      (deRhamSecRes sX (opensInter_le_of_le (fun _ => le_top) (fun _ : Fin 1 => i)) a ω)) = 0) :
+    ω ∈ exactForms K (Sec sX ⊤) a := by
+  rw [deRhamSecRes_comp_apply, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero] at h
+  have h4 := deRhamMap_mem_exactForms (secRes sX (show (⊤ : X.Opens) ≤ U.open_ i from hi.ge)) a h
+  rwa [← deRhamSecRes, deRhamSecRes_comp_apply, deRhamSecRes_id, LinearMap.id_apply] at h4
+
+/-- On an affine scheme, the class at a chart that is the whole scheme determines the
+cohomology class: by the augmentation quasi-isomorphism every class comes from a closed global
+form, and a global form that is exact on the chart is exact. -/
+theorem chartClass_injective [IsAffine X] (U : FinAffineCover X) (i : Fin U.m)
+    (hi : U.open_ i = ⊤) (a : ℕ) : Function.Injective (chartClass (sX := sX) U i a) := by
+  rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
+  intro z hz
+  obtain ⟨w, rfl⟩ := ((cechDeRhamAug_isQuasiIso sX U) (Int.ofNat a)).2 z
+  induction w using Submodule.Quotient.induction_on with | H w => ?_
+  obtain ⟨ω, hω⟩ := w
+  have h3 : ω ∈ exactForms K (Sec sX ⊤) a := mem_exactForms_of_chart U i hi a ω hz
+  have h5 : (⟨ω, hω⟩ : (deRhamComplex K (Sec sX ⊤)).cycles (Int.ofNat a)) ∈
+      (deRhamComplex K (Sec sX ⊤)).boundariesInCycles (Int.ofNat a) := by
+    cases a with
+    | zero =>
+      have h0 : ω = 0 := h3
+      change ω ∈ (deRhamComplex K (Sec sX ⊤)).boundaries (Int.ofNat 0)
+      rw [h0]
+      exact Submodule.zero_mem _
+    | succ k =>
+      obtain ⟨η, hη⟩ := h3
+      exact ((deRhamComplex K (Sec sX ⊤)).mem_boundaries_succ_iff (Int.ofNat k) ω).mpr ⟨η, hη⟩
+  rw [(Submodule.Quotient.mk_eq_zero _).mpr h5, map_zero]
+
+/-- On an affine scheme, two classes with the same class at a chart that is the whole scheme
+are equal. -/
+theorem H_dR_eq_of_chartClass_eq [IsAffine X] [X.IsSeparated] (hX : Nonempty (FinAffineCover X))
+    (U : FinAffineCover X) (i : Fin U.m) (hi : U.open_ i = ⊤) (a : ℕ)
+    {θ θ' : H_dR sX hX (Int.ofNat a)}
+    (h : chartClass U i a ((H_dR_equiv sX hX U (Int.ofNat a)).symm θ) =
+      chartClass U i a ((H_dR_equiv sX hX U (Int.ofNat a)).symm θ')) : θ = θ' :=
+  (H_dR_equiv sX hX U (Int.ofNat a)).symm.injective (chartClass_injective U i hi a h)
 
 end SchemeSlant
 

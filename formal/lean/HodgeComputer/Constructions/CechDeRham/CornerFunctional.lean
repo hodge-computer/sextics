@@ -14,6 +14,12 @@ Residue and trace functionals on top cohomology are of this form: on a scheme of
 intersection. No vanishing of forms above the dimension is used, because only the two
 components of a coboundary that land in the chosen corner enter.
 
+A corner functional transports along a morphism `f : X ⟶ Y` and a refinement of covers
+(`CornerFunctional.comap`): a form on the corner downstairs is pulled back and evaluated on the
+corner upstairs. The induced map on `H_dR` is the original one composed with pullback
+(`CornerFunctional.comap_onH_dR`), so a trace defined on one scheme can be evaluated on an
+isomorphic one.
+
 Prepared for `fqlx` with AI assistance (Claude).
 -/
 
@@ -103,6 +109,69 @@ theorem onH_dR_equiv [X.IsSeparated] (hX : Nonempty (FinAffineCover X)) (n : ℕ
   change F.onH n h ((H_dR_equiv sX hX U (Int.ofNat (n + 1))).symm
     (H_dR_equiv sX hX U (Int.ofNat (n + 1)) z)) = F.onH n h z
   rw [LinearEquiv.symm_apply_apply]
+
+section Comap
+
+variable {Y : Scheme.{u}} {sY : Y ⟶ Spec (CommRingCat.of K)} {f : X ⟶ Y}
+
+private lemma secRes_comp_secPullback_aux {X' X₀ : Scheme.{u}}
+    {sX' : X' ⟶ Spec (CommRingCat.of K)} {sX₀ : X₀ ⟶ Spec (CommRingCat.of K)}
+    {g : X' ⟶ X₀} (hg : g ≫ sX₀ = sX') {U₁ U₂ : X₀.Opens} {V₁ V₂ : X'.Opens}
+    (hU : U₁ ≤ U₂) (hV : V₁ ≤ V₂) (h₁ : V₁ ≤ g ⁻¹ᵁ U₁) (h₂ : V₂ ≤ g ⁻¹ᵁ U₂) (n : ℕ)
+    (θ : deRhamSec sX₀ U₂ n) :
+    deRhamSecRes sX' hV n (deRhamMap (secPullback hg h₂) n θ) =
+      deRhamMap (secPullback hg h₁) n (deRhamSecRes sX₀ hU n θ) := by
+  have hcomp : (secRes sX' hV).comp (secPullback hg h₂) = (secPullback hg h₁).comp (secRes sX₀ hU) := by
+    ext x
+    change (g.appLE U₂ V₂ h₂ ≫ X'.presheaf.map (homOfLE hV).op).hom x =
+      (X₀.presheaf.map (homOfLE hU).op ≫ g.appLE U₁ V₁ h₁).hom x
+    rw [Scheme.Hom.appLE_map, Scheme.Hom.map_appLE]
+  rw [deRhamSecRes, deRhamSecRes, ← LinearMap.comp_apply, ← deRhamMap_comp, hcomp, deRhamMap_comp,
+    LinearMap.comp_apply]
+
+theorem inter_le_preimage_inter (U : FinAffineCover X) (V : FinAffineCover Y)
+    {ρ : Fin U.m → Fin V.m} (hρ : ∀ i, U.open_ i ≤ f ⁻¹ᵁ V.open_ (ρ i)) {q : ℕ}
+    (α : Fin (q + 1) → Fin U.m) : U.inter α ≤ f ⁻¹ᵁ V.inter (ρ ∘ α) := by
+  intro x hx
+  change f x ∈ V.inter (ρ ∘ α)
+  rw [mem_opensInter]
+  exact fun k ↦ hρ (α k) ((mem_opensInter U.open_ α x).mp hx k)
+
+/-- Transport of a corner functional along a `K`-morphism `f : X ⟶ Y` and a refinement `ρ` of
+covers with `U_i ≤ f⁻¹ V_{ρ i}`: a form on the corner of `V` is pulled back to the corner of `U`
+and evaluated there. -/
+def comap (hf : f ≫ sY = sX) (V : FinAffineCover Y) (ρ : Fin U.m → Fin V.m)
+    (hρ : ∀ i, U.open_ i ≤ f ⁻¹ᵁ V.open_ (ρ i)) : CornerFunctional sY V p q N where
+  index := ρ ∘ F.index
+  toLinearMap := F.toLinearMap ∘ₗ
+    deRhamMap (secPullback hf (inter_le_preimage_inter U V hρ F.index)) (p + 1)
+  exact η := by
+    change F.toLinearMap (deRhamMap _ (p + 1) (deRhamDiff K _ p η)) = 0
+    rw [deRhamMap_diff]
+    exact F.exact _
+  face k θ := by
+    change F.toLinearMap (deRhamMap _ (p + 1) (deRhamSecRes sY _ (p + 1) θ)) = 0
+    rw [← secRes_comp_secPullback_aux hf (opensInter_le_face V.open_ (ρ ∘ F.index) k)
+      (opensInter_le_face U.open_ F.index k) (inter_le_preimage_inter U V hρ F.index)
+      (inter_le_preimage_inter U V hρ (F.index ∘ k.succAbove))]
+    exact F.face k _
+
+/-- The transported corner functional induces the original one after pullback in cohomology. -/
+theorem comap_onH_dR [X.IsSeparated] [Y.IsSeparated] (hX : Nonempty (FinAffineCover X))
+    (hY : Nonempty (FinAffineCover Y)) (hf : f ≫ sY = sX) (V : FinAffineCover Y)
+    (ρ : Fin U.m → Fin V.m) (hρ : ∀ i, U.open_ i ≤ f ⁻¹ᵁ V.open_ (ρ i)) (n : ℕ)
+    (h : p + 1 + (q + 1) = n + 1) :
+    (F.comap hf V ρ hρ).onH_dR hY n h =
+      (F.onH_dR hX n h).comp (H_dR_pullback hf hX hY (Int.ofNat (n + 1))) := by
+  rw [H_dR_pullback_eq_pullbackChainMap hf hX hY U V ρ hρ]
+  refine LinearMap.ext fun z => ?_
+  obtain ⟨z', rfl⟩ := (H_dR_equiv sY hY V (Int.ofNat (n + 1))).surjective z
+  induction z' using Submodule.Quotient.induction_on with | H z' => ?_
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
+    onH_dR_equiv]
+  rfl
+
+end Comap
 
 end CornerFunctional
 
