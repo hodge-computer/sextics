@@ -577,9 +577,11 @@ The [local hyperplane comparison](IncidenceCutLocal.lean) works on the intersect
 
 The [transverse cut theorem](IncidenceTransverseCut.lean) applies these calculations on the extended threefold. Suppose the cut is supported at the listed points, their vertical derivatives are nonzero and the three equations span the cotangent space at each point. Then the absolute class identity above holds on the original cover. The choice of separating neighborhoods disappears by injectivity of refinement.
 
+The [ideal calculation](IncidenceReducedCut.lean) recovers the support and the cotangent space condition from the kernel of simultaneous evaluation. In particular, the [closed fiber theorem](IncidenceFiberComparison.lean) applies when a hyperplane cuts out the fiber on the incidence scheme, its image lies in the unramified part of the monic chart and its algebra of sections is a product of \(m>0\) copies of \(E\). It constructs the points from the factors and proves the class identity with this \(m\). In the same file, `sections_of_split` proves the splitting and locates every prime over the chosen open of the pencil, given a presentation of the section algebra as the quotient of \(E\otimes_L B\) by the cut equation.
+
 The [trace calculation](IncidenceCupTraceDescent.lean) allows independent refinements on the two products. [Separable descent](IncidenceTimeExtension.lean) and the [generic pullback of the marked family](IncidenceSplitTrace.lean) reduce the desired coefficient to the displayed identity for the pullback of the hyperplane cup. For the test hyperplane the time form is the negative pullback of the original form \(u\). The two signs cancel, giving the predicted value \(m u\).
 
-It remains to realize the split fiber of the actual incidence pencil as a transverse cut in the monic chart and identify the calculation on the extended threefold with the required equality on the generic pullback of the product. The scalar \(a\) in the comparison on the original product has not yet been shown to lie in \(K^\times\).
+For the actual incidence pencil we still need to choose the good open, identify the hyperplane fiber and its section algebra with this principal quotient after base change, and compare the two sides of the class identity with the pulled-back cup and time wedge on the product. The scalar \(a\) in the comparison on the original product has not yet been shown to lie in \(K^\times\).
 
 ### From a regular one-form to the statement
 
