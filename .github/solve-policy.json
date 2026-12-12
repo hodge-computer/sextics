@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "mode": "live",
   "repository": "hodge-computer/sextics",
-  "maxFiles": 996,
+  "maxFiles": 2000,
   "timeoutSeconds": 19800,
   "memoryMb": 57344,
   "maxCpus": 8,

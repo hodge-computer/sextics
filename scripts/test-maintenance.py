@@ -206,7 +206,7 @@ class CombinedSolveProposalChecks(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        self.policy = {"schemaVersion": 1, "mode": "live", "maxFiles": 996, "timeoutSeconds": 60, "memoryMb": 4096}
+        self.policy = {"schemaVersion": 1, "mode": "live", "maxFiles": 2000, "timeoutSeconds": 60, "memoryMb": 4096}
         self.write("formal/lean/HodgeComputer/Verify.lean", "def verifyMarker : Nat := 0\n")
         self.write("formal/lean/HodgeComputer/Constructions/Base.lean", "import HodgeComputer.Verify\ndef baseMarker : Nat := 1\n")
         self.write("formal/lean/HodgeComputer/Constructions/Dependent.lean", "import HodgeComputer.Constructions.Base\ndef depMarker : Nat := 2\n")
