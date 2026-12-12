@@ -587,7 +587,9 @@ For the [pullback of the cup](IncidenceCupBaseChange.lean), each linear transiti
 
 The [trace calculation](IncidenceCupTraceDescent.lean) allows independent refinements on the two products. [Separable descent](IncidenceTimeExtension.lean) and the [generic pullback of the marked family](IncidenceSplitTrace.lean) reduce the desired coefficient to the displayed identity for the pullback of the hyperplane cup. For the test hyperplane the time form is the negative pullback of the original form \(u\). The two signs cancel, giving the predicted value \(m u\).
 
-For the actual incidence pencil we still need to choose the good open, identify the hyperplane fiber and its section algebra with this principal quotient after base change, and identify the pulled-back incidence row with the new atlas row modulo a Čech boundary. The time differential and the linear frames must also match those used by the marked test. The scalar \(a\) in the comparison on the original product has not yet been shown to lie in \(K^\times\).
+The [combined fiber calculation](IncidenceFiberTrace.lean) gives the degree identity directly for the pullback of the original cup. It requires agreement of the incidence rows modulo a boundary, a split closed fiber in the good chart and the cochain comparison on the coordinate cover. For the map from the monic product, the spatial projection is coefficient extension. The time projection sends the signed test form to the negative of its extended generic value on every nonempty time chart. When the time basis is \(d\tau\), the coordinate \(-\tau\) realizes this sign and its differential still spans after the separable extension.
+
+For the actual incidence pencil we still need to choose an open in the unramified chart containing the whole generic fiber, identify the hyperplane fiber and its section algebra with the principal quotient after base change, and prove that the pulled-back incidence row differs from the new atlas row by a Čech boundary. The marked test must retain the chosen time coordinate and use compatible linear frames and refinements. The scalar \(a\) in the comparison on the original product has not yet been shown to lie in \(K^\times\).
 
 ### From a regular one-form to the statement
 
@@ -614,6 +616,8 @@ The full polynomial all-pole module, the Fermat pole reduction, and the universa
 The fourteen modules for the normalized cup, restriction comparison, omitted-point regularity and marked quotient computations compiled under Lean 4.36 and passed individual kernel replay. The axiom checks for the cup formula, the pencil test and the marked quotient dimension list only `propext`, `Classical.choice` and `Quot.sound`.
 
 The twenty-two further modules for the marked family, the finite pencil and the hyperplane calculation passed Lean 4.36 compilation and individual kernel replay. The six modules added for splitting the cut, changing coefficients and lifting the spatial comparison also passed these checks. The [marked family comparison](IncidenceMarkedPencil.lean), the [nonzero finite-pencil trace](IncidencePencilLine.lean) and the [generic cup identity](IncidenceCupDegree.lean) use only `propext`, `Classical.choice` and `Quot.sound`. These checks use the pinned dependencies. The entry point still admits [`Submission.exists_incidence_cup_trace`](Solution.lean#L395), so `Submission.certificate` still depends on `sorryAx`.
+
+The sixteen modules from [time lifts](IncidenceTimePoint.lean) through the [combined fiber calculation](IncidenceFiberTrace.lean) compiled on Lean 4.36 and passed individual kernel replay with the pinned dependencies. The axiom checks for `pulled_fiber_degree`, the projection formulas and the signed coordinate lemmas list only `propext`, `Classical.choice` and `Quot.sound`. These modules are separate from the certificate entry point. The application of the fiber calculation to the marked family is still open.
 
 ## Attribution
 
