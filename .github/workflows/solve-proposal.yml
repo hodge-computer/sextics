@@ -20,12 +20,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
+  prepare:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
-    name: Protected proposal verification
-    runs-on: ubuntu-24.04-16core-64gb
-    # GitHub ends a hosted job at six hours. The proof budget in solve-policy.json is 330 minutes.
-    timeout-minutes: 355
+    name: Classify and validate proposal
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      base: ${{ steps.context.outputs.base }}
+      head: ${{ steps.context.outputs.head }}
+      author: ${{ steps.context.outputs.author }}
+      pr: ${{ steps.context.outputs.pr }}
+      solve: ${{ steps.proposal.outputs.solve }}
+      runner: ${{ steps.route.outputs.runner }}
+      environment: ${{ steps.route.outputs.environment }}
     steps:
       - name: Resolve current immutable PR commits
         id: context
@@ -82,6 +89,7 @@ jobs:
             echo 'Maintenance PR: no solve to verify. See Repository build for release validation.' >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Mark this exact commit pending
+        if: steps.proposal.outputs.solve == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD: ${{ steps.context.outputs.head }}
@@ -113,14 +121,107 @@ jobs:
           HEAD: ${{ steps.context.outputs.head }}
           AUTHOR: ${{ steps.context.outputs.author }}
         run: python3 scripts/proposals/check-explanation.py --base "$BASE" --head "$HEAD" --author "$AUTHOR" --output /tmp/proposal-report
-      - name: Make room for Lean and its dependency cache
+      - name: Route solve to standard or large runner
+        id: route
         if: steps.proposal.outputs.solve == 'true'
         run: |
-          # These unrelated SDKs are preinstalled on the disposable GitHub runner.
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
-          df -h /
+          python3 - <<'PYCODE'
+          import json, os
+          report = json.load(open('/tmp/proposal-report/report.json'))
+          policy = json.load(open('.github/solve-policy.json'))
+          large = report['instanceId'] in set(policy.get('largeRunnerInstances', ()))
+          runner = policy.get('largeRunner', 'ubuntu-24.04-16core-64gb') if large else 'ubuntu-24.04'
+          env_name = 'large-runner' if large else ''
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              print(f'runner={runner}', file=f)
+              print(f'environment={env_name}', file=f)
+          PYCODE
+      - name: Explain a failed pre-check
+        if: failure()
+        env:
+          CONTEXT: ${{ steps.context.outcome }}
+          STRUCTURE: ${{ steps.structure.outcome }}
+          EXPLANATION: ${{ steps.explanation.outcome }}
+        run: |
+          message='Workflow preparation failed. Read the first failed step; this does not establish that the proof is invalid.'
+          if [ "$CONTEXT" = failure ]; then
+            message='The PR or main no longer matches the scheduled run. Read the commit-resolution error; if main advanced, start a fresh Solve proposal run on main.'
+          elif [ "$STRUCTURE" = failure ]; then
+            message='Submission format validation failed before Lean ran. See the structure-check error and CONTRIBUTING.md for the permitted files and manifest.'
+          elif [ "$EXPLANATION" = failure ]; then
+            message='The solution explanation contains a broken local link or invalid displayed mathematics. Read the explanation-check error for the file and link/formula to fix. Lean has not run.'
+          fi
+          echo "::error::$message"
+          printf '### Check not accepted\n\n%s\n' "$message" >> "$GITHUB_STEP_SUMMARY"
+      - name: Record pre-check failure or maintenance bypass on the submitted commit
+        if: always() && !cancelled() && steps.context.outputs.head != '' && (job.status != 'success' || steps.proposal.outputs.solve != 'true')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ steps.context.outputs.head }}
+          REPO: ${{ github.repository }}
+          RESULT: ${{ job.status }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$RESULT" = success ]; then
+            gh api "repos/$REPO/statuses/$HEAD" -f state=success -f context=solve/lean -f description='No solve changes; see Repository build' -f target_url="$RUN"
+          else
+            gh api "repos/$REPO/statuses/$HEAD" -f state=failure -f context=solve/lean -f description='Proposal pre-check failed; see workflow details' -f target_url="$RUN"
+          fi
+
+  verify:
+    needs: prepare
+    if: needs.prepare.outputs.solve == 'true'
+    name: Protected proposal verification
+    runs-on: ${{ needs.prepare.outputs.runner }}
+    environment: ${{ needs.prepare.outputs.environment }}
+    # GitHub ends a hosted job at six hours. The proof budget in solve-policy.json is 330 minutes.
+    timeout-minutes: 355
+    steps:
+      - name: Confirm PR and base are still current
+        id: start_freshness
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ needs.prepare.outputs.head }}
+          BASE: ${{ needs.prepare.outputs.base }}
+          PR: ${{ needs.prepare.outputs.pr }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [[ "$PR" =~ ^[0-9]+$ && "$HEAD" =~ ^[0-9a-f]{40}$ && "$BASE" =~ ^[0-9a-f]{40}$ ]]
+          gh api "repos/$REPO/pulls/$PR" > /tmp/start-pr.json
+          gh api "repos/$REPO/git/ref/heads/main" > /tmp/start-main.json
+          python3 - <<'PYCODE'
+          import json, os
+          p=json.load(open('/tmp/start-pr.json'))
+          main=json.load(open('/tmp/start-main.json'))
+          assert p['state']=='open' and p['base']['ref']=='main' and p['base']['repo']['full_name']==os.environ['REPO'] and p['head']['sha']==os.environ['HEAD'], 'PR changed before verification started; start a fresh Solve proposal run'
+          assert main['ref']=='refs/heads/main' and main['object']['type']=='commit' and main['object']['sha']==os.environ['BASE'], 'Main advanced while waiting to verify; start a fresh Solve proposal run on main'
+          PYCODE
+      # Never execute the PR's workflow, scripts, setup files, or Lake configuration.
+      - name: Check out the trusted base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.base }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch immutable proposal commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.prepare.outputs.pr }}
+          HEAD: ${{ needs.prepare.outputs.head }}
+        run: |
+          set -euo pipefail
+          [[ "$PR" =~ ^[0-9]+$ && "$HEAD" =~ ^[0-9a-f]{40}$ ]]
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" fetch origin "pull/$PR/head"
+          test "$(git rev-parse FETCH_HEAD)" = "$HEAD"
+      - name: Prepare Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Install trusted Python dependencies
+        run: python3 -m pip install -r scripts/requirements-content.txt
       - name: Install pinned Lean toolchain
-        if: steps.proposal.outputs.solve == 'true'
         run: |
           set -euo pipefail
           # Official installer; no candidate code runs in this preparation step.
@@ -128,7 +229,6 @@ jobs:
           sh /tmp/elan-init.sh -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Reuse pinned protected Lean dependencies
-        if: steps.proposal.outputs.solve == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -136,34 +236,32 @@ jobs:
             ~/.elan/toolchains
           key: protected-lean-v3-${{ runner.os }}-${{ hashFiles('formal/lean/lean-toolchain', 'formal/lean/lake-manifest.json', 'formal/lean/lakefile.toml', 'formal/lean/HodgeComputer.lean', 'formal/lean/HodgeTestbed.lean', 'formal/lean/HodgeComputer/**/*.lean', 'formal/lean/HodgeTestbed/**/*.lean') }}
       - name: Prepare protected dependencies
-        if: steps.proposal.outputs.solve == 'true'
         working-directory: formal/lean
         run: |
           lake exe cache get
           lake build HodgeComputer.Verify
       - name: Verify exact statement, kernel replay, and axioms
         id: proof
-        if: steps.proposal.outputs.solve == 'true'
         env:
-          BASE: ${{ steps.context.outputs.base }}
-          HEAD: ${{ steps.context.outputs.head }}
-          AUTHOR: ${{ steps.context.outputs.author }}
-          PR: ${{ steps.context.outputs.pr }}
+          BASE: ${{ needs.prepare.outputs.base }}
+          HEAD: ${{ needs.prepare.outputs.head }}
+          AUTHOR: ${{ needs.prepare.outputs.author }}
+          PR: ${{ needs.prepare.outputs.pr }}
         run: python3 scripts/proposals/check.py --base "$BASE" --head "$HEAD" --author "$AUTHOR" --pr "$PR" --output /tmp/proposal-report
       - name: Preserve check receipts
-        if: always() && steps.proposal.outputs.solve == 'true'
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: solve-${{ steps.context.outputs.pr }}-${{ steps.context.outputs.head }}
+          name: solve-${{ needs.prepare.outputs.pr }}-${{ needs.prepare.outputs.head }}
           path: /tmp/proposal-report
           retention-days: 30
       - name: Reject a result for a superseded PR or base
         id: freshness
         env:
           GH_TOKEN: ${{ github.token }}
-          HEAD: ${{ steps.context.outputs.head }}
-          BASE: ${{ steps.context.outputs.base }}
-          PR: ${{ steps.context.outputs.pr }}
+          HEAD: ${{ needs.prepare.outputs.head }}
+          BASE: ${{ needs.prepare.outputs.base }}
+          PR: ${{ needs.prepare.outputs.pr }}
           REPO: ${{ github.repository }}
         run: |
           gh api "repos/$REPO/pulls/$PR" > /tmp/current-pr.json
@@ -178,19 +276,13 @@ jobs:
       - name: Explain a failed check
         if: failure()
         env:
-          CONTEXT: ${{ steps.context.outcome }}
-          STRUCTURE: ${{ steps.structure.outcome }}
-          EXPLANATION: ${{ steps.explanation.outcome }}
+          START_FRESHNESS: ${{ steps.start_freshness.outcome }}
           PROOF: ${{ steps.proof.outcome }}
           FRESHNESS: ${{ steps.freshness.outcome }}
         run: |
-          message='Workflow preparation or reporting failed. Read the first failed step; this does not establish that the proof is invalid.'
-          if [ "$CONTEXT" = failure ]; then
-            message='The PR or main no longer matches the scheduled run. Read the commit-resolution error; if main advanced, start a fresh Solve proposal run on main.'
-          elif [ "$STRUCTURE" = failure ]; then
-            message='Submission format validation failed before Lean ran. See the structure-check error and CONTRIBUTING.md for the permitted files and manifest.'
-          elif [ "$EXPLANATION" = failure ]; then
-            message='The solution explanation contains a broken local link or invalid displayed mathematics. Read the explanation-check error for the file and link/formula to fix. Lean has not run.'
+          message='Workflow verification failed. Read the first failed step; this does not establish that the proof is invalid.'
+          if [ "$START_FRESHNESS" = failure ]; then
+            message='The PR or main changed before verification started. This run is stale; start a fresh Solve proposal run on main before merging.'
           elif [ "$PROOF" = failure ]; then
             message='Proof verification did not complete successfully. See the Lean/kernel/audit error and the preserved solve artifact for compiler logs.'
           elif [ "$FRESHNESS" = failure ]; then
@@ -199,20 +291,18 @@ jobs:
           echo "::error::$message"
           printf '### Check not accepted\n\n%s\n' "$message" >> "$GITHUB_STEP_SUMMARY"
       - name: Record result on the submitted commit
-        if: always() && !cancelled() && steps.context.outputs.head != ''
+        if: always() && !cancelled()
         env:
           GH_TOKEN: ${{ github.token }}
-          HEAD: ${{ steps.context.outputs.head }}
+          HEAD: ${{ needs.prepare.outputs.head }}
           REPO: ${{ github.repository }}
           RESULT: ${{ job.status }}
-          IS_SOLVE: ${{ steps.proposal.outputs.solve }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           state=failure
-          if [ "$RESULT" = success ]; then state=success; fi
           description='Proposal verification failed; see workflow details'
-          if [ "$state" = success ]; then
+          if [ "$RESULT" = success ]; then
+            state=success
             description='Lean verification passed'
-            if [ "$IS_SOLVE" != true ]; then description='No solve changes; see Repository build'; fi
           fi
           gh api "repos/$REPO/statuses/$HEAD" -f state="$state" -f context=solve/lean -f description="$description" -f target_url="$RUN"

@@ -38,7 +38,7 @@ def verification_plan(root, changed):
     }
     verifier_changed = any(
         p.startswith("scripts/proposals/") or
-        p in ("scripts/check-library.py", ".github/solve-policy.json")
+        p == "scripts/check-library.py"
         for p in changed
     )
     if verifier_changed or any(

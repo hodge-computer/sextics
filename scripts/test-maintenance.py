@@ -71,6 +71,9 @@ class MaintenanceChecks(unittest.TestCase):
     def test_verifier_edit_rechecks_existing_solves(self):
         self.assertEqual(self.plan("scripts/proposals/Audit.lean")["instances"], ["first", "second"])
 
+    def test_policy_only_edit_does_not_recheck_existing_solves(self):
+        self.assertEqual(self.plan(".github/solve-policy.json"), {"modules": [], "instances": []})
+
     def test_shared_build_includes_dependencies_of_affected_instances(self):
         self.write("data/first/Solution.lean", "import HodgeTarget\nimport HodgeComputer.Helper\n")
         self.assertEqual(library.required_modules(self.root, ["first"], []),
