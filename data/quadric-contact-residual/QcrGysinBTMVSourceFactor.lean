@@ -20,7 +20,6 @@ In particular, this module does not construct `curveGysinToAmbient`, establish
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 noncomputable section
 open CategoryTheory AlgebraicGeometry
 open HodgeComputer.CechDeRham

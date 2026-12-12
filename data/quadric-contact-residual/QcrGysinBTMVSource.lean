@@ -27,8 +27,6 @@ comparison remain open. This module does not export
 `ambientIncidenceClass_eq_δ_MV`.
 -/
 
-set_option Elab.async false
-
 noncomputable section
 
 open CategoryTheory AlgebraicGeometry

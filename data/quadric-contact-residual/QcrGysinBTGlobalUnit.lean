@@ -12,7 +12,6 @@ chart restriction sealing `curveGlobalGysin_one_eq_gammaSupported_of_oneOpenLoca
 -/
 
 set_option autoImplicit false
-set_option Elab.async false
 
 noncomputable section
 
