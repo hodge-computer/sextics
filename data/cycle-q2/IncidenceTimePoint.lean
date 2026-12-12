@@ -1,17 +1,511 @@
-import Proposal.IncidencePointTimeDegree
-import Proposal.IncidencePointTraceGenerator
+import Proposal.IncidencePointTrace
+import Proposal.IncidenceNativeIntegration
+import Proposal.IncidenceCupHyperplaneSelected
+import Proposal.MonicTopTrace
+import Proposal.IncidenceCupTimeWedgeKernel
 
 /-!
-# Point classes with the time differential first
+# The degree of a sum of point residues after wedging with the time differential
+
+Prepared for `fqlx` with OpenAI ChatGPT and Codex assistance.
+-/
+
+set_option autoImplicit false
+
+/-!
+## A spatial generator compatible with the horizontal coordinates
+
+On the ordered fourfold intersection the three horizontal units define
+the product of their logarithmic differentials. Its trace is three,
+the degree of the monic projection. Indeed, the coefficient of the
+normal square in the normal derivative is three. This computation
+requires no choice of a sheet and works after any field extension in
+characteristic zero.
+-/
+
+noncomputable section
+namespace CycleQ2IncidencePointTrace
+
+open AlgebraicGeometry HodgeComputer.CechDeRham
+open CycleQ2GenericSexticGradient (CoeffRing)
+open CycleQ2GeometricHodgeThreefold (threefold toBase vertexCoefficient coordinateOpen)
+open CycleQ2HodgeNormalFirstChart (polynomial monicUnit localizedMap localizedMap_gradient_normal)
+open CycleQ2HodgeEulerChartDerivations (mk)
+open CycleQ2HodgeEulerContractionCharts (gradientEntry dx)
+open CycleQ2HodgeTwistLocalization (inverted)
+open CycleQ2SeedQuotientFiniteFree (Base)
+open CycleQ2SeedCechLocalization (localizationToLaurent)
+open CycleQ2CubicCoefficientTrace (top_normal)
+open CycleQ2TorusCubicTrace (Cubic Coefficients coefficients powerBasis root
+  powerBasis_apply topCoefficient residueTrace)
+open CycleQ2HodgeHypersurfaceVolume (coordinate_triple)
+open CycleQ2HodgeMonicFaceTrace (nativeVolume sectionTrace sectionTrace_realize_volume)
+open CycleQ2HodgeCubicIntrinsicForms (realize)
+open CycleQ2SharedNativeTraceLinear (Torus torusTrace V I orderedSectionTrace)
+open CycleQ2NativeActualVolumeAction (sectionMapSec)
+
+variable {k : Type} [Field k] (φ : CoeffRing →+* k) (hm : φ vertexCoefficient = 1)
+
+local notation "h" => monicUnit φ hm
+local notation "P" => polynomial φ 0
+
+section Localized
+
+variable (S : Finset (Fin 3))
+local notation "A" => Coefficients (R := k) S
+local notation "B" => Cubic φ 0 (h) S
+local notation "C" => coefficients φ 0 (h) S
+local notation "β" => algebraMap (A) (B)
+local notation "f" => localizedMap φ hm 0 S
+
+theorem residue_gradient (hS : S = Finset.univ) :
+    residueTrace φ 0 (h) S ((β) (reciprocal k S) * (f) (gradientEntry (P) 0)) = 3 := by
+  have ht : topCoefficient φ 0 (h) S ((f) (gradientEntry (P) 0)) = 3 := by
+    rw [localizedMap_gradient_normal]
+    exact top_normal (powerBasis φ 0 (h) S) (root φ 0 (h) S) (powerBasis_apply φ 0 (h) S)
+      ![(C) 1, 2 * (C) 2, 3]
+  change (localizationToLaurent k S (topCoefficient φ 0 (h) S
+    (reciprocal k S • (f) (gradientEntry (P) 0)))).coeff (fun _ => -1) = 3
+  rw [map_smul, ht, smul_eq_mul]
+  simpa only [map_ofNat] using constant_residue S hS (3 : Base k)
+
+end Localized
+
+variable [CharZero k]
+  (hg : ∀ i : Fin 4, Ideal.span (Set.range (gradientEntry (polynomial φ i))) = ⊤)
+  [SmoothOfRelativeDimension 3 (toBase φ)]
+
+section Generator
+
+local notation "S" => inverted 0 Finset.univ
+local notation "A" => Coefficients (R := k) (S)
+local notation "B" => Cubic φ 0 (h) (S)
+local notation "β" => algebraMap (A) (B)
+local notation "f" => localizedMap φ hm 0 (S)
+
+omit [CharZero k] [SmoothOfRelativeDimension 3 (toBase φ)] in
+private theorem log_volume :
+    regularImmersionTheta (K := k) (units φ hm (S) all_inverted) =
+      ((β) (reciprocal k (S)) * (f) (gradientEntry (P) 0)) •
+        nativeVolume φ hm 0 Finset.univ (hg 0) := by
+  have hc := coordinate_triple (P) (hg 0) (f) 0
+  rw [Fin.val_zero, pow_zero, one_mul] at hc
+  rw [regularImmersionTheta_eq, inverse_units, ← smul_smul]
+  simp only [units_val]
+  exact congrArg (fun w : deRhamModule k (B) 3 => (β) (reciprocal k (S)) • w) hc
+
+theorem cubic_log_trace :
+    sectionTrace φ hm 0 Finset.univ (Finset.mem_univ 0) (hg 0)
+      (realize φ (h) 0 Finset.univ (Finset.mem_univ 0) 3
+        (regularImmersionTheta (K := k) (units φ hm (S) all_inverted))) = 3 := by
+  rw [log_volume φ hm hg, sectionTrace_realize_volume]
+  exact residue_gradient φ hm (S) all_inverted
+
+local notation "g" => sectionMapSec φ (Torus φ) (Finset.inf_le (Finset.mem_univ 0))
+
+theorem torus_log_trace (u : Fin 3 → (Sec (toBase φ) (Torus φ))ˣ)
+    (hu : ∀ i, (u i).val = (g) (mk (P) (MvPolynomial.X i.succ))) :
+    torusTrace φ hg hm (regularImmersionTheta (K := k) u) = 3 := by
+  have he (i : Fin 3) : (u i).val = toTorus φ hm (units φ hm (S) all_inverted i).val := by
+    rw [units_val, baseCoordinate, toTorus_localizedMap, hu]
+  have ht := torusTrace_symbol φ hm hg 1 _ u he
+  rw [map_one, one_smul, one_smul] at ht
+  exact ht.trans (cubic_log_trace φ hm hg)
+
+private theorem log_trace_of_eq (W : (threefold φ).Opens) (hW : W ≤ coordinateOpen φ 0)
+    (h' : Torus φ ≤ W) (he : W = Torus φ) (u : Fin 3 → (Sec (toBase φ) W)ˣ)
+    (hu : ∀ i, (u i).val = sectionMapSec φ W hW (mk (P) (MvPolynomial.X i.succ))) :
+    torusTrace φ hg hm (deRhamSecRes (toBase φ) h' 3 (regularImmersionTheta (K := k) u)) = 3 := by
+  subst W
+  rw [deRhamSecRes_id, LinearMap.id_apply]
+  exact torus_log_trace φ hm hg u hu
+
+local notation "W" => FinAffineCover.inter (V φ hm) (I φ hm)
+local notation "g₀" => sectionMapSec φ (W)
+  (opensInter_le (FinAffineCover.open_ (V φ hm)) (I φ hm) 0)
+
+/-- The ordered horizontal logarithmic symbol has trace three. -/
+theorem ordered_log_trace (u : Fin 3 → (Sec (toBase φ) (W))ˣ)
+    (hu : ∀ i, (u i).val = (g₀) (mk (P) (MvPolynomial.X i.succ))) :
+    orderedSectionTrace φ hg hm (regularImmersionTheta (K := k) u) = 3 := by
+  have h₁ : Torus φ ≤ (W) := CycleQ2MarkedTopClass.top_le_ordered (V φ hm).open_ (I φ hm)
+  have h₂ : (W) ≤ Torus φ :=
+    Finset.le_inf fun j _ => opensInter_le (V φ hm).open_ (I φ hm) j
+  exact log_trace_of_eq φ hm hg (W) (opensInter_le (V φ hm).open_ (I φ hm) 0)
+    h₁ (le_antisymm h₂ h₁) u hu
+
+theorem exists_horizontal_units :
+    ∃ u : Fin 3 → (Sec (toBase φ) (W))ˣ,
+      ∀ i, (u i).val = (g₀) (mk (P) (MvPolynomial.X i.succ)) := by
+  have aux (O : (threefold φ).Opens) (ho : O ≤ coordinateOpen φ 0) (he : O = Torus φ) :
+      ∃ u : Fin 3 → (Sec (toBase φ) O)ˣ,
+        ∀ i, (u i).val = sectionMapSec φ O ho (mk (P) (MvPolynomial.X i.succ)) := by
+    subst O
+    refine ⟨fun i => Units.map (toTorus φ hm).toAlgHom.toMonoidHom (units φ hm (S) all_inverted i), ?_⟩
+    intro i
+    change toTorus φ hm (units φ hm (S) all_inverted i).val = _
+    rw [units_val, baseCoordinate, toTorus_localizedMap]
+  have h₁ : Torus φ ≤ (W) := CycleQ2MarkedTopClass.top_le_ordered (V φ hm).open_ (I φ hm)
+  have h₂ : (W) ≤ Torus φ :=
+    Finset.le_inf fun j _ => opensInter_le (V φ hm).open_ (I φ hm) j
+  exact aux (W) (opensInter_le (V φ hm).open_ (I φ hm) 0) (le_antisymm h₂ h₁)
+
+/-- A closed spatial three-form row with the specified logarithmic value
+on the ordered quadruple, normalized by the degree of the projection. -/
+theorem exists_log_generator :
+    ∃ u : Fin 3 → (Sec (toBase φ) (W))ˣ,
+      (∀ i, (u i).val = (g₀) (mk (P) (MvPolynomial.X i.succ))) ∧
+      ∃ z : cechObj (toBase φ) (V φ hm).open_ 3 3,
+        cechDiff (toBase φ) (V φ hm).open_ 3 3 z = 0 ∧
+        z (I φ hm) = regularImmersionTheta (K := k) u ∧
+        orderedSectionTrace φ hg hm (z (I φ hm)) = 3 := by
+  obtain ⟨u, hu⟩ := exists_horizontal_units φ hm
+  obtain ⟨z, hz, he⟩ := exists_last_cocycle (sY := toBase φ) (V φ hm) (I φ hm) Function.bijective_id
+    (regularImmersionTheta (K := k) u)
+  exact ⟨u, hu, z, hz, he, he.symm ▸ ordered_log_trace φ hm hg u hu⟩
+
+end Generator
+
+section ScalarExtension
+
+open CategoryTheory
+open CycleQ2RelativeRowSpecialization (changeForms onRow)
+open CycleQ2RelativeCoefficientQuotient (section_scalars)
+open CycleQ2MarkedRelativeResidue.OverRing (relative)
+open CycleQ2NativeActualVolumeAction (sectionMapSec_coordinate homogeneousIndex)
+open CycleQ2HodgeTwistCoefficientChange (morphism morphism_preimage_coordinate)
+open CycleQ2GenericHodgeModel (morphism_overBase)
+
+private theorem relative_theta {R L A : Type} [CommRing R] [CommRing L] [CommRing A]
+    [Algebra R L] [Algebra R A] [Algebra L A] [IsScalarTower R L A]
+    {n : ℕ} (u : Fin n → Aˣ) :
+    relative R L n (regularImmersionTheta (K := R) u) = regularImmersionTheta (K := L) u := by
+  rw [relative, regularImmersionTheta, regularImmersionTheta, exteriorPower.map_apply_ιMulti]
+  apply congrArg (exteriorPower.ιMulti A n)
+  funext i
+  simp only [Function.comp_apply, regularImmersionDLog, map_smul, KaehlerDifferential.map_D,
+    Algebra.algebraMap_self_apply]
+
+/-- Changing the coefficient ring preserves logarithmic symbols. -/
+theorem changeForms_theta {R L : Type} [CommRing R] [CommRing L] (a : R →+* L)
+    {X : Scheme.{0}} (s : X ⟶ Spec (CommRingCat.of L)) (O : X.Opens)
+    {n : ℕ} (u : Fin n → (Sec s O)ˣ) :
+    changeForms a s O n
+      (regularImmersionTheta (A := Sec (s ≫ Spec.map (CommRingCat.ofHom a)) O) (K := R) u) =
+        regularImmersionTheta (K := L) u := by
+  let : Algebra R L := a.toAlgebra
+  let : Algebra R (Sec s O) := Sec.algebra (s ≫ Spec.map (CommRingCat.ofHom a)) O
+  let : IsScalarTower R L (Sec s O) := IsScalarTower.of_algebraMap_eq' (section_scalars a s O)
+  exact relative_theta (R := R) (L := L) u
+
+variable {E : Type} [Field E] [CharZero E] [Algebra k E]
+
+local notation "W" => FinAffineCover.inter (V φ hm) (I φ hm)
+local notation "g₀" => sectionMapSec φ (W)
+  (opensInter_le (FinAffineCover.open_ (V φ hm)) (I φ hm) 0)
+local notation "ρ" => algebraMap k E
+local notation "φE" => RingHom.comp (algebraMap k E) φ
+local notation "π" => morphism φ (ρ)
+
+variable (hmE : ((algebraMap k E).comp φ) vertexCoefficient = 1)
+  (hgE : ∀ i : Fin 4,
+    Ideal.span (Set.range (gradientEntry (polynomial ((algebraMap k E).comp φ) i))) = ⊤)
+  [smE : SmoothOfRelativeDimension 3 (toBase ((algebraMap k E).comp φ))]
+
+local notation "WE" => FinAffineCover.inter (@V E _ _ (φE) smE hmE) (@I E _ _ (φE) smE hmE)
+local notation "gE" => sectionMapSec (φE) (WE)
+  (opensInter_le (FinAffineCover.open_ (@V E _ _ (φE) smE hmE)) (@I E _ _ (φE) smE hmE) 0)
+local notation "hπ" => morphism_overBase (S := E) φ
+
+theorem horizontal_corner_le : (WE) ≤ (π) ⁻¹ᵁ (W) :=
+  CycleQ2RelativeHodgePullback.inter_le (coordinateOpen (φE)) (coordinateOpen φ) id
+    (fun i => (morphism_preimage_coordinate φ (ρ) i).ge) (id : Fin 4 → Fin 4)
+
+/-- The three pulled horizontal units are precisely the new horizontal
+coordinates, even when the normal polynomial changes coefficients. -/
+theorem horizontal_change (hle : (WE) ≤ (π) ⁻¹ᵁ (W))
+    (u : Fin 3 → (Sec (toBase φ) (W))ˣ)
+    (hu : ∀ i, (u i).val = (g₀) (mk (P) (MvPolynomial.X i.succ))) (i : Fin 3) :
+    secPullback (hπ) hle (u i).val =
+      (gE) (mk (polynomial (φE) 0) (MvPolynomial.X i.succ)) := by
+  have h₀ : (W) ≤ coordinateOpen φ 0 := opensInter_le (V φ hm).open_ (I φ hm) 0
+  have h₁ : (WE) ≤ coordinateOpen (φE) 0 :=
+    opensInter_le (@V E _ _ (φE) smE hmE).open_ (@I E _ _ (φE) smE hmE) 0
+  have hx := (hu i).trans (sectionMapSec_coordinate φ (W) h₀ i.succ)
+  refine (congrArg (secPullback (hπ) hle) hx).trans ?_
+  refine Eq.trans ?_ (sectionMapSec_coordinate (φE) (WE) h₁ i.succ).symm
+  exact CycleQ2IncidenceTimeTrace.pull_coordinate φ (ρ) 0 (W) (WE) h₀ h₁ hle
+    (homogeneousIndex i.succ)
+
+/-- Trace three on the new ordered corner for the actual image of the
+original logarithmic symbol. -/
+theorem ordered_log_trace_change (hle : (WE) ≤ (π) ⁻¹ᵁ (W))
+    (u : Fin 3 → (Sec (toBase φ) (W))ˣ)
+    (hu : ∀ i, (u i).val = (g₀) (mk (P) (MvPolynomial.X i.succ))) :
+    @orderedSectionTrace E _ _ (φE) hgE smE hmE
+      (changeForms (ρ) (toBase (φE)) (WE) 3
+        (deRhamMap (secPullback (hπ) hle) 3 (regularImmersionTheta (K := k) u))) = 3 := by
+  let u' : Fin 3 → (Sec (toBase (φE)) (WE))ˣ :=
+    fun i => Units.map (secPullback (hπ) hle).toMonoidHom (u i)
+  rw [regularImmersionTheta_map]
+  exact (congrArg (@orderedSectionTrace E _ _ (φE) hgE smE hmE)
+    (changeForms_theta (ρ) (toBase (φE)) (WE) u')).trans
+    (@ordered_log_trace E _ (φE) hmE _ hgE smE u' (horizontal_change φ hm hmE hle u hu))
+
+/-- The coefficient extension of a row with the prescribed ordered value
+has the same degree on the new coordinate cover. -/
+theorem log_generator_onRow (u : Fin 3 → (Sec (toBase φ) (W))ˣ)
+    (hu : ∀ i, (u i).val = (g₀) (mk (P) (MvPolynomial.X i.succ)))
+    (z : cechObj (toBase φ) (V φ hm).open_ 3 3) (he : z (I φ hm) = regularImmersionTheta (K := k) u) :
+    @orderedSectionTrace E _ _ (φE) hgE smE hmE
+      (onRow (ρ) (toBase (φE)) (toBase φ) (hπ) (@V E _ _ (φE) smE hmE).open_ (V φ hm).open_ id
+        (fun i => (morphism_preimage_coordinate φ (ρ) i).ge) 3 3 z (@I E _ _ (φE) smE hmE)) = 3 := by
+  let hle := horizontal_corner_le φ hm hmE
+  change @orderedSectionTrace E _ _ (φE) hgE smE hmE
+    (changeForms (ρ) (toBase (φE)) (WE) 3
+    (deRhamMap (secPullback (hπ) hle) 3 (z (I φ hm)))) = 3
+  rw [he]
+  exact ordered_log_trace_change φ hm hmE hgE hle u hu
+
+end ScalarExtension
+
+end CycleQ2IncidencePointTrace
+end
+
+/-!
+## Computing the spatial coherent class from its degree
+
+The ordered trace detects a coherent class even after changing covers.
+In particular, a finite sum of simple point classes is a prescribed
+multiple of any class of ordered trace three. The equality is in
+coherent cohomology before taking the wedge with the time form.
+-/
+
+noncomputable section
+namespace CycleQ2IncidencePointTrace
+
+open CategoryTheory AlgebraicGeometry HodgeComputer.CechDeRham
+open CycleQ2GenericSexticGradient (CoeffRing)
+open CycleQ2GeometricHodgeThreefold (threefold toBase vertexCoefficient)
+open CycleQ2HodgeNormalFirstChart (polynomial)
+open CycleQ2HodgeEulerContractionCharts (gradientEntry)
+open CycleQ2HodgeEulerChartDerivations (Hyp)
+open CycleQ2SharedNativeTraceLinear (V I orderedSectionTrace)
+
+variable {k : Type} [Field k]
+
+private theorem rowH_surjective {X : Scheme.{0}} (s : X ⟶ Spec (CommRingCat.of k))
+    (U : FinAffineCover X) (x : H_cech s U 3 3) :
+    ∃ (w : cechObj s U.open_ 3 3) (hw : cechDiff s U.open_ 3 3 w = 0), rowH s U w hw = x := by
+  induction x using Submodule.Quotient.induction_on with
+  | H x => exact ⟨x.val, x.property, rfl⟩
+
+section General
+
+variable [CharZero k] {X : Scheme.{0}} [X.IsSeparated] (s : X ⟶ Spec (CommRingCat.of k))
+  (T U : FinAffineCover X) (ρ : Refinement T U) (β : Fin 4 → Fin T.m)
+  (hβ : Function.Bijective β) (τ : deRhamSec s (T.inter β) 3 →ₗ[k] k)
+  (hf : ∀ a, τ a = 0 →
+    ∃ t : ∀ j : Fin 4, deRhamSec s (T.inter (β ∘ j.succAbove)) 3,
+      (∑ j : Fin 4, (-1 : ℤ) ^ j.val •
+        deRhamSecRes s (opensInter_le_face T.open_ β j) 3 (t j)) = a)
+  (F : H_cech s U 3 3 →ₗ[k] k)
+  (hF : ∀ (z : cechObj s T.open_ 3 3) (hz : cechDiff s T.open_ 3 3 z = 0),
+    F (ρ.mapH (sX := s) 3 3 (rowH s T z hz)) = τ (z β))
+
+include hβ hf hF in
+private theorem trace_injective : Function.Injective F := by
+  intro x y he
+  obtain ⟨x', rfl⟩ := (ρ.formEquiv s 3 3).surjective x
+  obtain ⟨y', rfl⟩ := (ρ.formEquiv s 3 3).surjective y
+  obtain ⟨w, hw, rfl⟩ := rowH_surjective s T x'
+  obtain ⟨v, hv, rfl⟩ := rowH_surjective s T y'
+  have ht : τ (w β - v β) = 0 := by
+    rw [map_sub, ← hF w hw, ← hF v hv]
+    exact sub_eq_zero.mpr he
+  obtain ⟨t, ht'⟩ := hf _ ht
+  exact congrArg (ρ.formEquiv s 3 3) (class_eq_of_faces s T β hβ w v hw hv t ht'.symm)
+
+omit [CharZero k] [X.IsSeparated] in
+include hF in
+private theorem degree_boundary (hi : Function.Injective F)
+    (z : cechObj s U.open_ 3 3) (hz : cechDiff s U.open_ 3 3 z = 0)
+    (w : cechObj s T.open_ 3 3) (hw : cechDiff s T.open_ 3 3 w = 0)
+    (ht : τ (w β) = 3) (m : ℕ) (he : F (rowH s U z hz) = (m : k)) :
+    ∃ b : cechObj s U.open_ 3 2, cechDiff s U.open_ 3 2 b =
+      (3 : ℕ) • z - m • ρ.cochainMap 3 3 w := by
+  let C := cechFormComplex s U 3
+  have hz' : cechDiff s U.open_ 3 3 ((3 : ℕ) • z) = 0 := by
+    rw [map_nsmul, hz, smul_zero]
+  have hw' : cechDiff s U.open_ 3 3 (m • ρ.cochainMap 3 3 w) = 0 := by
+    rw [map_nsmul, Refinement.cochainMap_diff, hw, map_zero, smul_zero]
+  have e : (3 : ℕ) • rowH s U z hz = m • ρ.mapH (sX := s) 3 3 (rowH s T w hw) := by
+    apply hi
+    rw [map_nsmul, map_nsmul, hF, ht, he, nsmul_eq_mul, nsmul_eq_mul]
+    simp only [Nat.cast_ofNat, mul_comm]
+  exact (C.mem_boundaries_succ_iff 2 _).mp ((C.mkH_eq_mkH_iff 3 _ _ hz' hw').mp e)
+
+open CycleQ2IncidencePointSupport
+
+omit [CharZero k] in
+/-- Compare local residues on independent refinements, counting each
+simple point with its trace on the common refinement. -/
+theorem degree_of_local_residues {ι : Type} (J : Finset ι)
+    (B : Charts X) (hs : B.Separating) (R : H_cech s B.U 3 3 →ₗ[k] k)
+    {D : ι → Charts X} (σ : ∀ i, PairRefinement (D i) B)
+    (y : ∀ i, Cocycle s (D i) 3) (z : Cocycle s B 3)
+    (hy : ∀ i ∈ J, R ((σ i).ambient.mapH (sX := s) 3 3 (y i).ambientClass) = 1)
+    (h : ∀ j, B.residueMap s 3 j z.supported =
+      ∑ i ∈ J, (B.localComplex s 3 j).mkH 2
+        ((σ i).localize (y i) j) ((σ i).localize_closed (y i) j)) :
+    R z.ambientClass = (J.card : k) := by
+  rw [z.ambientClass_eq_sum hs J σ y h, map_sum]
+  exact (Finset.sum_congr rfl hy).trans (by simp)
+
+end General
+
+attribute [local instance] CycleQ2SharedNativeTraceLinear.separated
+
+variable [CharZero k] (φ : CoeffRing →+* k) (hm : φ vertexCoefficient = 1)
+  (hg : ∀ i : Fin 4, Ideal.span (Set.range (gradientEntry (polynomial φ i))) = ⊤)
+  [SmoothOfRelativeDimension 3 (toBase φ)]
+  (U : FinAffineCover (threefold φ)) (ρ : Refinement (V φ hm) U)
+
+local notation "s" => toBase φ
+local notation "T" => V φ hm
+
+/-- The four signed faces detect equality on any common refinement. -/
+theorem spatialTrace_injective : Function.Injective (spatialTrace φ hm hg U ρ) := by
+  exact trace_injective (s) (T) U ρ (I φ hm) Function.bijective_id
+    (orderedSectionTrace φ hg hm) (CycleQ2MonicTopTrace.ordered_faces φ hm hg)
+    _ (spatialTrace_apply φ hm hg U ρ)
+
+/-- Convert a spatial degree to an equality of coherent classes. -/
+theorem eq_trace_three_multiple (z : H_cech (s) U 3 3)
+    (w : cechObj (s) (T).open_ 3 3) (hw : cechDiff (s) (T).open_ 3 3 w = 0)
+    (ht : orderedSectionTrace φ hg hm (w (I φ hm)) = 3) (m : ℕ)
+    (he : spatialTrace φ hm hg U ρ z = (m : k)) :
+    z = ((m : k) / 3) • ρ.mapH (sX := (s)) 3 3 (rowH (s) (T) w hw) := by
+  apply spatialTrace_injective φ hm hg U ρ
+  rw [map_smul, spatialTrace_apply, ht, he, smul_eq_mul, div_mul_cancel₀ _ (by norm_num)]
+
+/-- An integral comparison on cochains. Clearing the fixed denominator
+lets us change the coefficient field using only additive maps. -/
+theorem spatial_degree_boundary
+    (z : cechObj (s) U.open_ 3 3) (hz : cechDiff (s) U.open_ 3 3 z = 0)
+    (w : cechObj (s) (T).open_ 3 3) (hw : cechDiff (s) (T).open_ 3 3 w = 0)
+    (ht : orderedSectionTrace φ hg hm (w (I φ hm)) = 3) (m : ℕ)
+    (he : spatialTrace φ hm hg U ρ (rowH (s) U z hz) = (m : k)) :
+    ∃ b : cechObj (s) U.open_ 3 2, cechDiff (s) U.open_ 3 2 b =
+      (3 : ℕ) • z - m • ρ.cochainMap 3 3 w := by
+  exact degree_boundary (s) (T) U ρ (I φ hm) (orderedSectionTrace φ hg hm) _
+    (spatialTrace_apply φ hm hg U ρ) (spatialTrace_injective φ hm hg U ρ)
+    z hz w hw ht m he
+
+end CycleQ2IncidencePointTrace
+end
+
+/-!
+## Comparing the absolute time wedges over a splitting field
+
+Compare the spatial rows over the extension, where the cut can be
+tested point by point. Clear the degree three of the coordinate
+projection. Wedging with the time form kills the ambiguity in lifting
+a relative primitive back to an absolute one.
+-/
+
+noncomputable section
+namespace CycleQ2IncidencePointTrace
+
+open CategoryTheory AlgebraicGeometry HodgeComputer.CechDeRham
+open CycleQ2GenericSexticGradient (CoeffRing)
+open CycleQ2GeometricHodgeThreefold (threefold toBase vertexCoefficient)
+open CycleQ2HodgeNormalFirstChart (polynomial)
+open CycleQ2HodgeEulerContractionCharts (gradientEntry)
+open CycleQ2SharedNativeTraceLinear (V I orderedSectionTrace)
+open CycleQ2IncidenceSupported.Triple.Labels (prefixForm)
+open CycleQ2IncidenceSupported.TimeKernel (timeForm changeRow prefix_boundary)
+open CycleQ2RelativeRowSpecialization (changeForms_res)
+open scoped KaehlerDifferential
+
+variable (K : Type) [Field K] {E : Type} [Field E] [Algebra K E]
+
+section General
+
+variable {X : Scheme.{0}} (p : X ⟶ Spec (CommRingCat.of E)) (τ : E)
+  (hτ : ∀ ω : Ω[E⁄K], ∃ z : E, z • KaehlerDifferential.D K E τ = ω)
+  (V U : FinAffineCover X) (ρ : Refinement V U)
+
+local notation "r" => p ≫ Spec.map (CommRingCat.ofHom (algebraMap K E))
+local notation "dτ" => timeForm K p τ ⊤
+local notation "C" => changeRow K p
+
+private theorem change_refine (w : cechObj (r) V.open_ 3 3) :
+    (C) U.open_ 3 3 (ρ.cochainMap 3 3 w) =
+      ρ.cochainMap 3 3 ((C) V.open_ 3 3 w) :=
+  funext fun α => changeForms_res (algebraMap K E) p (ρ.inter_le α) 3 _
+
+include hτ in
+theorem time_wedge_comparison (z : cechObj (r) U.open_ 3 3)
+    (w : cechObj (r) V.open_ 3 3) (m : ℕ) (b : cechObj p U.open_ 3 2)
+    (hb : cechDiff p U.open_ 3 2 b =
+      (3 : ℕ) • (C) U.open_ 3 3 z - m • ρ.cochainMap 3 3 ((C) V.open_ 3 3 w)) :
+    ∃ c : cechObj (r) U.open_ 4 2, cechDiff (r) U.open_ 4 2 c =
+      (3 : ℕ) • prefixForm (dτ) (fun _ => le_top) z -
+        m • prefixForm (dτ) (fun _ => le_top) (ρ.cochainMap 3 3 w) := by
+  obtain ⟨c, hc⟩ := prefix_boundary K p τ hτ U.open_
+    ((3 : ℕ) • z - m • ρ.cochainMap 3 3 w) b (by
+      rw [map_sub, map_nsmul, map_nsmul, change_refine, hb])
+  refine ⟨c, hc.trans ?_⟩
+  funext α
+  let a := deRhamSecRes (r) (le_top : opensInter U.open_ α ≤ ⊤) 1 (dτ)
+  let g := deRhamWedge K (Sec (r) (opensInter U.open_ α)) 1 3 a
+  change g ((3 : ℕ) • z α - m • ρ.cochainMap 3 3 w α) =
+    (3 : ℕ) • g (z α) - m • g (ρ.cochainMap 3 3 w α)
+  rw [map_sub, map_nsmul, map_nsmul]
+
+end General
+
+attribute [local instance] CycleQ2SharedNativeTraceLinear.separated
+
+variable [CharZero E] (φ : CoeffRing →+* E) (hm : φ vertexCoefficient = 1)
+  (hg : ∀ i : Fin 4, Ideal.span (Set.range (gradientEntry (polynomial φ i))) = ⊤)
+  [SmoothOfRelativeDimension 3 (toBase φ)]
+  (U : FinAffineCover (threefold φ)) (ρ : Refinement (V φ hm) U) (τ : E)
+  (hτ : ∀ ω : Ω[E⁄K], ∃ z : E, z • KaehlerDifferential.D K E τ = ω)
+
+local notation "s" => toBase φ
+local notation "r" => (s) ≫ Spec.map (CommRingCat.ofHom (algebraMap K E))
+local notation "T" => V φ hm
+local notation "C" => changeRow K (s)
+local notation "dτ" => timeForm K (s) τ ⊤
+
+include hτ in
+/-- A spatial evaluation over the extension determines the coherent
+four-form up to an explicit Čech boundary over the original base. -/
+theorem time_wedge_degree (z : cechObj (r) U.open_ 3 3)
+    (hz : cechDiff (s) U.open_ 3 3 ((C) U.open_ 3 3 z) = 0)
+    (w : cechObj (r) (T).open_ 3 3)
+    (hw : cechDiff (s) (T).open_ 3 3 ((C) (T).open_ 3 3 w) = 0)
+    (ht : orderedSectionTrace φ hg hm ((C) (T).open_ 3 3 w (I φ hm)) = 3)
+    (m : ℕ) (he : spatialTrace φ hm hg U ρ (rowH (s) U _ hz) = (m : E)) :
+    ∃ c : cechObj (r) U.open_ 4 2, cechDiff (r) U.open_ 4 2 c =
+      (3 : ℕ) • prefixForm (dτ) (fun _ => le_top) z -
+        m • prefixForm (dτ) (fun _ => le_top) (ρ.cochainMap 3 3 w) := by
+  obtain ⟨b, hb⟩ := spatial_degree_boundary φ hm hg U ρ _ hz _ hw ht m he
+  exact time_wedge_comparison K (s) τ hτ (T) U ρ z w m b hb
+
+end CycleQ2IncidencePointTrace
+end
+
+/-!
+## Point classes with the time differential first
 
 The local residue of the coordinate connecting cocycle is the negative
 of the chosen symbol. We keep this sign when comparing an absolute cup
 with the spatial classes of a finite set of points.
-
-Prepared for `fqlx` with OpenAI Codex assistance.
 -/
 
-set_option autoImplicit false
 noncomputable section
 open CategoryTheory AlgebraicGeometry HodgeComputer.CechDeRham
 open CycleQ2IncidenceSupported.Triple.Labels (prefixForm prefixForm_differential)
@@ -346,8 +840,3 @@ end Cohomology
 
 end CycleQ2IncidencePointSupport
 end
-
-#print axioms CycleQ2IncidencePointSupport.timeRow_symbol
-#print axioms CycleQ2IncidencePointSupport.timeLift_residue
-#print axioms CycleQ2IncidencePointSupport.time_coordinate_residue
-#print axioms CycleQ2IncidencePointSupport.degree_of_time_residues

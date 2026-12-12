@@ -1,10 +1,261 @@
+import Proposal.GeometricLiteralThreefoldExteriorDerivative
+import Proposal.GeometricLiteralThreefoldDifferentialFrame
+import Proposal.GeometricAffineOpenOrdinaryDifferentials
 import Proposal.GeometricOrdinaryExteriorSections
-import Proposal.GeometricAffineExactCotangentFrames
 import Proposal.GeometricLiteralThreefoldGradientAtlas
 import Mathlib.Topology.Sheaves.SheafCondition.Sites
 
 /-!
-# The actual first exterior differential on the original fixed threefold
+# Exterior differentiation of one-forms on the fixed threefold
+
+Prepared for `fqlx` with OpenAI ChatGPT and Codex assistance.
+-/
+
+set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+
+/-!
+## Exterior differentiation of one-forms in an exact threefold frame
+
+The actual Kähler basis defines an additive differential by differentiating
+its coefficients. Commutation of the three coordinate derivations proves
+that exact one-forms and logarithmic differentials are closed. The formula
+on arbitrary a db also proves independence of the chosen exact frame.
+-/
+noncomputable section
+namespace CycleQ2ThreefoldExteriorOneFrame
+open Module CycleQ2LiteralThreefoldCartan
+open CycleQ2LiteralThreefoldExteriorDerivative (partials_commute)
+open CycleQ2ExteriorSectionNaturality CycleQ2GeometricAffineOverlap
+variable {A : Type} [CommRing A] [Algebra ℂ A]
+
+def wedge (α β : OneForms A) : Forms A 2 := exteriorPower.ιMulti A 2 ![α,β]
+
+def wedgeLeft (β : OneForms A) : OneForms A →ₗ[A] Forms A 2 where
+  toFun α := wedge α β
+  map_add' α γ := (exteriorPower.ιMulti A 2).map_vecCons_add ![β] α γ
+  map_smul' a α := (exteriorPower.ιMulti A 2).map_vecCons_smul ![β] a α
+
+def wedgeRight (α : OneForms A) : OneForms A →ₗ[A] Forms A 2 where
+  toFun β := wedge α β
+  map_add' β γ := ((exteriorPower.ιMulti A 2).curryLeft α).map_vecCons_add ![] β γ
+  map_smul' a β := ((exteriorPower.ιMulti A 2).curryLeft α).map_vecCons_smul ![] a β
+
+theorem wedge_self (α : OneForms A) : wedge α α = 0 :=
+  (exteriorPower.ιMulti A 2).map_eq_zero_of_eq ![α,α] (by rfl : ![α,α] (0 : Fin 2) = ![α,α] 1) (by decide)
+
+theorem wedge_swap (α β : OneForms A) : wedge β α = -wedge α β := by
+  have he : ![β,α] = ![α,β] ∘ Equiv.swap (0 : Fin 2) 1 := by funext i; fin_cases i <;> rfl
+  unfold wedge
+  rw [he,AlternatingMap.map_swap _ _ (by decide : (0 : Fin 2) ≠ 1)]
+
+variable (b : Basis (Fin 3) A (OneForms A))
+
+def differential : OneForms A →+ Forms A 2 :=
+  ∑ i : Fin 3, (wedgeLeft (b i)).toAddMonoidHom.comp
+    ((KaehlerDifferential.D ℂ A).toLinearMap.toAddMonoidHom.comp (b.coord i).toAddMonoidHom)
+
+theorem differential_apply (ω : OneForms A) :
+    differential b ω = ∑ i : Fin 3, wedge (KaehlerDifferential.D ℂ A (b.coord i ω)) (b i) := by
+  simp [differential,wedgeLeft]
+
+private theorem derivative_expansion (f : A) :
+    KaehlerDifferential.D ℂ A f = ∑ i : Fin 3, coordinateDerivation b i f • b i :=
+  (b.sum_repr _).symm
+
+theorem differential_D (u : Fin 3 → A) (hu : ∀ i, b i = KaehlerDifferential.D ℂ A (u i)) (f : A) :
+    differential b (KaehlerDifferential.D ℂ A f) = 0 := by
+  rw [differential_apply]
+  change (∑ i : Fin 3, wedge (KaehlerDifferential.D ℂ A (coordinateDerivation b i f)) (b i)) = 0
+  simp_rw [derivative_expansion b]
+  change (∑ i : Fin 3, wedgeLeft (b i) (∑ j : Fin 3,
+    coordinateDerivation b j (coordinateDerivation b i f) • b j)) = 0
+  simp only [map_sum,map_smul]
+  change (∑ i : Fin 3, ∑ j : Fin 3,
+    coordinateDerivation b j (coordinateDerivation b i f) • wedge (b j) (b i)) = 0
+  simp only [Fin.sum_univ_three,wedge_self,smul_zero,zero_add,add_zero]
+  rw [wedge_swap (b 1) (b 0),wedge_swap (b 2) (b 0),wedge_swap (b 2) (b 1),
+    partials_commute b u hu 1 0,partials_commute b u hu 2 0,partials_commute b u hu 2 1]
+  simp only [smul_neg]
+  abel
+
+theorem differential_smul (a : A) (ω : OneForms A) :
+    differential b (a • ω) = a • differential b ω + wedge (KaehlerDifferential.D ℂ A a) ω := by
+  rw [differential_apply]
+  simp only [map_smul,smul_eq_mul,Derivation.leibniz]
+  change (∑ i : Fin 3, wedgeLeft (b i)
+    (a • KaehlerDifferential.D ℂ A (b.coord i ω) + b.coord i ω • KaehlerDifferential.D ℂ A a)) = _
+  simp only [map_add,map_smul,Finset.sum_add_distrib,← Finset.smul_sum]
+  change a • differential b ω + (∑ i : Fin 3, b.coord i ω • wedgeRight (KaehlerDifferential.D ℂ A a) (b i)) = _
+  simp only [← map_smul,← map_sum]
+  have he : (∑ i : Fin 3, b.coord i ω • b i) = ω := b.sum_repr ω
+  rw [he]
+  rfl
+
+theorem differential_symbol (u : Fin 3 → A) (hu : ∀ i, b i = KaehlerDifferential.D ℂ A (u i)) (a f : A) :
+    differential b (a • KaehlerDifferential.D ℂ A f) =
+      wedge (KaehlerDifferential.D ℂ A a) (KaehlerDifferential.D ℂ A f) := by
+  rw [differential_smul,differential_D b u hu,smul_zero,zero_add]
+
+theorem differential_log (u : Fin 3 → A) (hu : ∀ i, b i = KaehlerDifferential.D ℂ A (u i)) (v : Aˣ) :
+    differential b ((v⁻¹ : Aˣ).val • KaehlerDifferential.D ℂ A (v : A)) = 0 := by
+  rw [differential_symbol b u hu]
+  have hv : KaehlerDifferential.D ℂ A ((v⁻¹ : Aˣ).val) =
+      -((v⁻¹ : Aˣ).val ^ 2) • KaehlerDifferential.D ℂ A (v : A) :=
+    (KaehlerDifferential.D ℂ A).leibniz_of_mul_eq_one (by simp)
+  rw [hv]
+  change wedgeLeft (KaehlerDifferential.D ℂ A (v : A))
+    (-((v⁻¹ : Aˣ).val ^ 2) • KaehlerDifferential.D ℂ A (v : A)) = 0
+  rw [map_smul]
+  change -((v⁻¹ : Aˣ).val ^ 2) • wedge (KaehlerDifferential.D ℂ A (v : A)) (KaehlerDifferential.D ℂ A (v : A)) = 0
+  rw [wedge_self,smul_zero]
+
+theorem differential_scalar_log (u : Fin 3 → A) (hu : ∀ i, b i = KaehlerDifferential.D ℂ A (u i))
+    (c : ℂ) (v : Aˣ) :
+    differential b (algebraMap ℂ A c • ((v⁻¹ : Aˣ).val • KaehlerDifferential.D ℂ A (v : A))) = 0 := by
+  rw [differential_smul,differential_log b u hu,smul_zero,zero_add,Derivation.map_algebraMap]
+  exact map_zero (wedgeLeft _)
+
+/-- Pullback of one-forms commutes with the actual differential for any
+pair of exact coordinate frames. -/
+theorem differential_natural {B : Type} [CommRing B] [Algebra ℂ B]
+    (u : Fin 3 → A) (hu : ∀ i, b i = KaehlerDifferential.D ℂ A (u i))
+    (f : A →ₐ[ℂ] B) (c : Basis (Fin 3) B (OneForms B))
+    (v : Fin 3 → B) (hv : ∀ i, c i = KaehlerDifferential.D ℂ B (v i)) (ω : OneForms A) :
+    exteriorDifferentialMap f 2 (differential b ω) = differential c (differentialMap f ω) := by
+  rw [← b.sum_repr ω]
+  simp only [map_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [hu,differential_symbol b u hu,differentialMap_smul,differentialMap_D,
+    differential_symbol c v hv]
+  unfold wedge
+  rw [exteriorDifferentialMap_wedge]
+  congr 1
+  funext j
+  fin_cases j <;> exact differentialMap_D f _
+
+/-- The next exterior differential kills the derivative of every one-form. -/
+theorem differential_two_one (u : Fin 3 → A) (hu : ∀ i, b i = KaehlerDifferential.D ℂ A (u i))
+    (ω : OneForms A) :
+    CycleQ2LiteralThreefoldExteriorDerivative.additive b (differential b ω) = 0 := by
+  rw [← b.sum_repr ω,map_sum,map_sum]
+  apply Finset.sum_eq_zero
+  intro i _
+  rw [hu,differential_symbol b u hu]
+  have he := CycleQ2LiteralThreefoldExteriorDerivative.exteriorD2_exact_wedge b u hu
+    1 (b.coord i ω) (u i)
+  rw [one_smul,Derivation.map_one_eq_zero] at he
+  have hz : exteriorPower.ιMulti A 3 ![0,KaehlerDifferential.D ℂ A (b.coord i ω),
+      KaehlerDifferential.D ℂ A (u i)] = 0 := by
+    exact (exteriorPower.ιMulti A 3).map_coord_zero 0 (by rfl)
+  exact he.trans hz
+
+end CycleQ2ThreefoldExteriorOneFrame
+end
+
+/-!
+## Actual Kähler frames and their one-form differential on affine subopens
+
+A chart with an exact three-element Kähler basis gives such a basis on
+every affine subopen. The ordinary-to-sheaf map is bijective there, and
+the existing actual section frame transports the basis back to ordinary
+Kähler differentials of that subopen's original function ring.
+-/
+noncomputable section
+namespace CycleQ2AffineExactCotangentFrames
+open AlgebraicGeometry CategoryTheory Opposite Module
+open CycleQ2GeometricAffineChartSections
+open CycleQ2GeometricSectionDifferentials
+open CycleQ2GeometricDifferentialSheaf
+open CycleQ2GeometricDifferentialChartTransport
+open CycleQ2GeometricSheafKaehlerMap
+open CycleQ2LiteralThreefoldDifferentialFrame (sectionBasis sectionBasis_apply)
+variable {X : Scheme.{0}} {U : X.Opens} {A : Type} [CommRing A] [Algebra ℂ A]
+  (e : U.toScheme ≅ Spec (CommRingCat.of A)) (f : X ⟶ Spec (CommRingCat.of ℂ))
+  (h : e.inv ≫ U.ι ≫ f = Spec.map (CommRingCat.ofHom (algebraMap ℂ A)))
+  (b : Basis (Fin 3) A (KaehlerDifferential ℂ A))
+
+def nativeEquiv (V : Over U) (hV : IsAffineOpen V.left) :
+    letI := sectionAlgebra X.sheaf (schemeCoefficient f) V.left
+    SectionForms X.sheaf (schemeCoefficient f) V.left ≃ₗ[SectionRing X.sheaf V.left]
+      (ChartDifferentialModule f).val.obj (op V) := by
+  letI := sectionAlgebra X.sheaf (schemeCoefficient f) V.left
+  exact LinearEquiv.ofBijective (toSheaf X.sheaf (schemeCoefficient f) V.left)
+    (CycleQ2AffineOpenOrdinaryDifferentials.toSheaf_bijective_of_isAffineOpen
+      (schemeCoefficient f) V.left hV)
+
+def nativeFrame (V : Over U) (hV : IsAffineOpen V.left) :
+    letI := sectionAlgebra X.sheaf (schemeCoefficient f) V.left
+    Basis (Fin 3) (SectionRing X.sheaf V.left) (SectionForms X.sheaf (schemeCoefficient f) V.left) := by
+  letI := sectionAlgebra X.sheaf (schemeCoefficient f) V.left
+  let B : Basis (Fin 3) (SectionRing X.sheaf V.left) ((ChartDifferentialModule f).val.obj (op V)) :=
+    sectionBasis e f h b V
+  exact B.map (nativeEquiv f V hV).symm
+
+theorem nativeFrame_apply (u : Fin 3 → A) (hu : ∀ i, b i = KaehlerDifferential.D ℂ A (u i))
+    (V : Over U) (hV : IsAffineOpen V.left) (i : Fin 3) :
+    letI := sectionAlgebra X.sheaf (schemeCoefficient f) V.left
+    nativeFrame e f h b V hV i =
+      KaehlerDifferential.D ℂ (SectionRing X.sheaf V.left) (chartSection e V (u i)) := by
+  letI := sectionAlgebra X.sheaf (schemeCoefficient f) V.left
+  apply (nativeEquiv f V hV).injective
+  rw [nativeFrame,Basis.map_apply,LinearEquiv.apply_symm_apply,sectionBasis_apply,hu]
+  change sectionLift X.sheaf (schemeCoefficient f)
+    (differentialSheaf X.sheaf (schemeCoefficient f)) (universalDifferential X.sheaf (schemeCoefficient f))
+    V.left (chartSection e V) (chartSection_complex e f h V) (KaehlerDifferential.D ℂ A (u i)) = _
+  rw [sectionLift_D]
+  rfl
+
+def differential (V : Over U) (hV : IsAffineOpen V.left) :
+    letI := sectionAlgebra X.sheaf (schemeCoefficient f) V.left
+    SectionForms X.sheaf (schemeCoefficient f) V.left →+
+      ⋀[SectionRing X.sheaf V.left]^2 (SectionForms X.sheaf (schemeCoefficient f) V.left) := by
+  letI := sectionAlgebra X.sheaf (schemeCoefficient f) V.left
+  exact CycleQ2ThreefoldExteriorOneFrame.differential (nativeFrame e f h b V hV)
+
+theorem differential_D (u : Fin 3 → A) (hu : ∀ i, b i = KaehlerDifferential.D ℂ A (u i))
+    (V : Over U) (hV : IsAffineOpen V.left) (a : SectionRing X.sheaf V.left) :
+    letI := sectionAlgebra X.sheaf (schemeCoefficient f) V.left
+    differential e f h b V hV (KaehlerDifferential.D ℂ (SectionRing X.sheaf V.left) a) = 0 := by
+  letI := sectionAlgebra X.sheaf (schemeCoefficient f) V.left
+  exact CycleQ2ThreefoldExteriorOneFrame.differential_D (nativeFrame e f h b V hV)
+    (fun i => chartSection e V (u i)) (nativeFrame_apply e f h b u hu V hV) a
+
+/-- The operator commutes with the actual section-ring restriction map. -/
+theorem differential_restrict (u : Fin 3 → A) (hu : ∀ i, b i = KaehlerDifferential.D ℂ A (u i))
+    {V W : Over U} (a : V ⟶ W) (hV : IsAffineOpen V.left) (hW : IsAffineOpen W.left)
+    (ω : SectionForms X.sheaf (schemeCoefficient f) W.left) :
+    letI := sectionAlgebra X.sheaf (schemeCoefficient f) W.left
+    letI := sectionAlgebra X.sheaf (schemeCoefficient f) V.left
+    CycleQ2ExteriorSectionNaturality.exteriorDifferentialMap
+        (sectionRestriction X.sheaf (schemeCoefficient f) a.left.le) 2 (differential e f h b W hW ω) =
+      differential e f h b V hV (CycleQ2GeometricAffineOverlap.differentialMap
+        (sectionRestriction X.sheaf (schemeCoefficient f) a.left.le) ω) := by
+  letI := sectionAlgebra X.sheaf (schemeCoefficient f) W.left
+  letI := sectionAlgebra X.sheaf (schemeCoefficient f) V.left
+  exact CycleQ2ThreefoldExteriorOneFrame.differential_natural (nativeFrame e f h b W hW)
+    (fun i => chartSection e W (u i)) (nativeFrame_apply e f h b u hu W hW)
+    (sectionRestriction X.sheaf (schemeCoefficient f) a.left.le) (nativeFrame e f h b V hV)
+    (fun i => chartSection e V (u i)) (nativeFrame_apply e f h b u hu V hV) ω
+
+/-- Canonical scalar multiples of unit dlogs are closed in the actual
+ordinary Kähler module of each affine subopen. -/
+theorem differential_scalar_log (u : Fin 3 → A) (hu : ∀ i, b i = KaehlerDifferential.D ℂ A (u i))
+    (V : Over U) (hV : IsAffineOpen V.left) (c : ℂ) (v : (SectionRing X.sheaf V.left)ˣ) :
+    letI := sectionAlgebra X.sheaf (schemeCoefficient f) V.left
+    differential e f h b V hV ((coefficientOn X.sheaf (schemeCoefficient f) V.left c) •
+      ((v⁻¹ : (SectionRing X.sheaf V.left)ˣ).val • KaehlerDifferential.D ℂ (SectionRing X.sheaf V.left) (v : SectionRing X.sheaf V.left))) = 0 := by
+  letI := sectionAlgebra X.sheaf (schemeCoefficient f) V.left
+  exact CycleQ2ThreefoldExteriorOneFrame.differential_scalar_log (nativeFrame e f h b V hV)
+    (fun i => chartSection e V (u i)) (nativeFrame_apply e f h b u hu V hV) c v
+
+end CycleQ2AffineExactCotangentFrames
+end
+
+/-!
+## The actual first exterior differential on the original fixed threefold
 
 Affine subopens of the sixteen original gradient charts form a basis.
 On each such open the ordinary exact-frame differential is transported
@@ -12,12 +263,7 @@ through the actual ordinary-to-sheaf isomorphism, then mapped to the
 actual exterior-square sheaf. Naturality for any two exact frames makes
 these operators agree under every restriction, so they extend to one
 genuine morphism of additive sheaves on the original fixed fiber.
-
-Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 noncomputable section
 namespace CycleQ2LiteralThreefoldFirstDifferential
 open CategoryTheory Opposite TopologicalSpace AlgebraicGeometry Module
@@ -240,7 +486,3 @@ theorem scalar_log_closed (W : X.Opens) (c : ℂ) (v : Γ(X,W)ˣ) :
 
 end CycleQ2LiteralThreefoldFirstDifferential
 end
-#print axioms CycleQ2LiteralThreefoldFirstDifferential.differential_on
-#print axioms CycleQ2LiteralThreefoldFirstDifferential.function_differential_zero
-
-#print axioms CycleQ2LiteralThreefoldFirstDifferential.scalar_log_closed

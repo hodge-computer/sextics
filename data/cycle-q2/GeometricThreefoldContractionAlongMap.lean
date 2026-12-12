@@ -1,2 +1,0 @@
-import Proposal.GeometricContractionAlongMorphism
-import Proposal.GeometricLiteralThreefoldResidueContraction

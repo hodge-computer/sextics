@@ -1,20 +1,370 @@
-import Proposal.GeometricDerivationTransport
+import Proposal.GeometricDifferentialSheaf
+import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
+import Mathlib.Topology.Sheaves.Over
 import Proposal.GeometricAffineChartSections
-import Proposal.GeometricDifferentialRestriction
 import Proposal.GeometricSheafKaehlerMap
 
 /-!
-# An actual differential frame transported through an affine scheme chart
+# Transport of derivations and differentials to affine charts
+
+Prepared for `fqlx` with OpenAI ChatGPT and Codex assistance.
+-/
+
+set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+
+/-!
+## Derivations transported through an equivalence of ringed sites
+
+This supplies the change of section rings needed for actual affine charts.
+The inverse transport detects equality of derivations with values in any
+sheaf of modules; derivations into the structure module transport directly.
+-/
+
+noncomputable section
+namespace CycleQ2GeometricDerivationTransport
+
+open CategoryTheory Opposite
+
+variable {C D : Type} [Category.{0} C] [Category.{0} D]
+  {J : GrothendieckTopology C} {K : GrothendieckTopology D}
+  (S : Sheaf J CommRingCat.{0}) (R : Sheaf K CommRingCat.{0})
+  (E : C ≌ D) [E.inverse.IsContinuous K J]
+  (α : S.obj ≅ E.functor.op ⋙ R.obj)
+
+abbrev ringSheaf {B : Type} [Category.{0} B] {L : GrothendieckTopology B}
+    (T : Sheaf L CommRingCat.{0}) : Sheaf L RingCat.{0} :=
+  (sheafCompose L (forget₂ CommRingCat RingCat)).obj T
+
+/-- The inverse chart section isomorphism, with the counit restriction
+needed to align the actual open objects. -/
+def inverseRingIso : R.obj ≅ E.inverse.op ⋙ S.obj :=
+  (Functor.leftUnitor R.obj).symm ≪≫
+    Functor.isoWhiskerRight (NatIso.op E.counitIso) R.obj ≪≫
+      Functor.associator E.inverse.op E.functor.op R.obj ≪≫
+        Functor.isoWhiskerLeft E.inverse.op α.symm
+
+omit [E.inverse.IsContinuous K J] in
+theorem inverseRingIso_apply (V : Dᵒᵖ) (a : R.obj.obj V) :
+    (inverseRingIso S R E α).hom.app V a =
+      (α.app (E.inverse.op.obj V)).inv (R.obj.map (E.counit.app V.unop).op a) := rfl
+
+omit [E.inverse.IsContinuous K J] in
+theorem inverseRingIso_unit (V : Cᵒᵖ) (a : S.obj.obj V) :
+    S.obj.map (E.unit.app V.unop).op
+        ((inverseRingIso S R E α).hom.app (E.functor.op.obj V) ((α.app V).hom a)) = a := by
+  apply (α.app V).commRingCatIsoToRingEquiv.injective
+  have hn (b : S.obj.obj (E.inverse.op.obj (E.functor.op.obj V))) :
+      (α.app V).hom (S.obj.map (E.unit.app V.unop).op b) =
+        R.obj.map (E.functor.map (E.unit.app V.unop)).op
+          ((α.app (E.inverse.op.obj (E.functor.op.obj V))).hom b) :=
+    congrArg (fun f => f b) (α.hom.naturality (E.unit.app V.unop).op)
+  change (α.app V).hom (S.obj.map (E.unit.app V.unop).op _) = (α.app V).hom a
+  rw [hn, inverseRingIso_apply, Iso.inv_hom_id_apply]
+  change (R.obj.map (E.counit.app (E.functor.obj V.unop)).op ≫
+    R.obj.map (E.functor.map (E.unit.app V.unop)).op) ((α.app V).hom a) = _
+  rw [← R.obj.map_comp, ← op_comp]
+  have hid : R.obj.map (𝟙 (E.functor.op.obj V)) ((α.app V).hom a) = (α.app V).hom a :=
+    congrArg (fun f : R.obj.obj (E.functor.op.obj V) ⟶ R.obj.obj (E.functor.op.obj V) =>
+      f ((α.app V).hom a)) (R.obj.map_id (E.functor.op.obj V))
+  exact (congrArg (fun f => R.obj.map f.op ((α.app V).hom a))
+    (E.functor_unitIso_comp V.unop)).trans hid
+
+def inverseRingSheafMap :
+    ringSheaf R ⟶
+      (E.inverse.sheafPushforwardContinuous RingCat.{0} K J).obj (ringSheaf S) where
+  hom := Functor.whiskerRight (inverseRingIso S R E α).hom (forget₂ CommRingCat RingCat)
+
+def inverseModule (M : SheafOfModules.{0} (ringSheaf S)) :
+    SheafOfModules.{0} (ringSheaf R) :=
+  (SheafOfModules.pushforward (inverseRingSheafMap S R E α)).obj M
+
+variable
+  (cS : (Functor.const Cᵒᵖ).obj (CommRingCat.of ℂ) ⟶ S.obj)
+  (cR : (Functor.const Dᵒᵖ).obj (CommRingCat.of ℂ) ⟶ R.obj)
+  (hc : ∀ (V : Cᵒᵖ) (c : ℂ), (α.app V).hom (cS.app V c) =
+    cR.app (E.functor.op.obj V) c)
+
+omit [E.inverse.IsContinuous K J] in
+include hc in
+theorem inverseRingIso_coefficient (V : Dᵒᵖ) (c : ℂ) :
+    (inverseRingIso S R E α).hom.app V (cR.app V c) =
+      cS.app (E.inverse.op.obj V) c := by
+  rw [inverseRingIso_apply]
+  have hn : R.obj.map (E.counit.app V.unop).op (cR.app V c) =
+      cR.app (E.functor.op.obj (E.inverse.op.obj V)) c :=
+    (congrArg (fun f => f c) (cR.naturality (E.counit.app V.unop).op)).symm
+  rw [hn, ← hc, Iso.hom_inv_id_apply]
+
+abbrev DerivationOn {B : Type} [Category.{0} B] {L : GrothendieckTopology B}
+    (T : Sheaf L CommRingCat.{0})
+    (cT : (Functor.const Bᵒᵖ).obj (CommRingCat.of ℂ) ⟶ T.obj)
+    (M : SheafOfModules.{0} (ringSheaf T)) :=
+  PresheafOfModulesOfCommRing.Derivation' (R := T.obj) M.val cT
+
+/-- Transport an arbitrary module-valued derivation to the affine site. -/
+def inverseDerivation (M : SheafOfModules.{0} (ringSheaf S))
+    (d : DerivationOn S cS M) : DerivationOn R cR (inverseModule S R E α M) where
+  d {V} := (d.d (X := E.inverse.op.obj V)).comp
+    ((inverseRingIso S R E α).hom.app V).hom.toAddMonoidHom
+  d_mul {V} a b := by
+    change d.d ((inverseRingIso S R E α).hom.app V (a * b)) =
+      (inverseRingIso S R E α).hom.app V a •
+          d.d ((inverseRingIso S R E α).hom.app V b) +
+        (inverseRingIso S R E α).hom.app V b •
+          d.d ((inverseRingIso S R E α).hom.app V a)
+    rw [map_mul, d.d_mul]
+  d_map {V W} f a := by
+    change d.d ((inverseRingIso S R E α).hom.app W (R.obj.map f a)) =
+      M.val.map (E.inverse.op.map f)
+        (d.d ((inverseRingIso S R E α).hom.app V a))
+    exact (congrArg (d.d (X := E.inverse.op.obj W))
+      (congrArg (fun k => k a) ((inverseRingIso S R E α).hom.naturality f))).trans
+        (d.d_map (E.inverse.op.map f) ((inverseRingIso S R E α).hom.app V a))
+  d_app {V} c := by
+    change d.d ((inverseRingIso S R E α).hom.app V (cR.app V c)) = 0
+    exact (congrArg (d.d (X := E.inverse.op.obj V))
+      (inverseRingIso_coefficient S R E α cS cR hc V c)).trans (d.d_app c)
+
+/-- Equality of derivations can be checked after moving to the affine
+site; no faithfulness or uniqueness hypothesis is supplied. -/
+theorem inverseDerivation_injective (M : SheafOfModules.{0} (ringSheaf S)) :
+    Function.Injective (inverseDerivation S R E α cS cR hc M) := by
+  intro d e h
+  ext V a
+  have h' := congrArg (M.val.map (E.unit.app V.unop).op)
+    (PresheafOfModulesOfCommRing.Derivation.congr_d h ((α.app V).hom a))
+  change M.val.map (E.unit.app V.unop).op
+      (d.d ((inverseRingIso S R E α).hom.app (E.functor.op.obj V) ((α.app V).hom a))) =
+    M.val.map (E.unit.app V.unop).op
+      (e.d ((inverseRingIso S R E α).hom.app (E.functor.op.obj V) ((α.app V).hom a))) at h'
+  calc
+    _ = M.val.map (E.unit.app V.unop).op
+        (d.d ((inverseRingIso S R E α).hom.app (E.functor.op.obj V) ((α.app V).hom a))) :=
+      (congrArg (d.d (X := V)) (inverseRingIso_unit S R E α V a)).symm.trans
+        (d.d_map (E.unit.app V.unop).op _)
+    _ = _ := h'
+    _ = _ := (e.d_map (E.unit.app V.unop).op _).symm.trans
+      (congrArg (e.d (X := V)) (inverseRingIso_unit S R E α V a))
+
+/-- The coefficient derivation on regular affine sections transports
+to a genuine derivation of the structure module on the chart. -/
+def structureDerivation
+    (d : DerivationOn R cR (SheafOfModules.unit (ringSheaf R))) :
+    DerivationOn S cS (SheafOfModules.unit (ringSheaf S)) where
+  d {V} := ((α.app V).inv.hom.toAddMonoidHom.comp
+    (d.d (X := E.functor.op.obj V))).comp (α.app V).hom.hom.toAddMonoidHom
+  d_mul {V} a b := by
+    let dV : R.obj.obj (E.functor.op.obj V) →+ R.obj.obj (E.functor.op.obj V) :=
+      d.d (X := E.functor.op.obj V)
+    let a' : R.obj.obj (E.functor.op.obj V) := (α.app V).hom a
+    let b' : R.obj.obj (E.functor.op.obj V) := (α.app V).hom b
+    have hd : dV (a' * b') = a' * dV b' + b' * dV a' := d.d_mul _ _
+    have hab : (α.app V).hom (a * b) = a' * b' := map_mul _ _ _
+    change (α.app V).inv (dV ((α.app V).hom (a * b))) =
+      a * (α.app V).inv (dV ((α.app V).hom b)) +
+        b * (α.app V).inv (dV ((α.app V).hom a))
+    rw [hab, hd]
+    rw [map_add, map_mul, map_mul, Iso.hom_inv_id_apply, Iso.hom_inv_id_apply]
+  d_map {V W} f a := by
+    apply (α.app W).commRingCatIsoToRingEquiv.injective
+    have hn (b : S.obj.obj V) :
+        (α.app W).hom (S.obj.map f b) =
+          R.obj.map (E.functor.op.map f) ((α.app V).hom b) :=
+      congrArg (fun k => k b) (α.hom.naturality f)
+    change (α.app W).hom ((α.app W).inv (d.d ((α.app W).hom (S.obj.map f a)))) =
+      (α.app W).hom (S.obj.map f ((α.app V).inv (d.d ((α.app V).hom a))))
+    rw [Iso.inv_hom_id_apply, hn, d.d_map, hn, Iso.inv_hom_id_apply]
+    rfl
+  d_app {V} c := by
+    change (α.app V).inv (d.d ((α.app V).hom (cS.app V c))) = 0
+    rw [hc, d.d_app, map_zero]
+
+end CycleQ2GeometricDerivationTransport
+end
+
+/-!
+## Universal differentials on an actual open restriction
+
+Restriction to the over-site of an open retains the universal property of
+the constructed differential sheaf. The lift is obtained from the actual
+restriction/direct-image adjunction and the global universal differential.
+This is the local universal property needed to compare affine differential
+frames with the differential sheaf on the whole projective curve.
+-/
+
+noncomputable section
+namespace CycleQ2GeometricDifferentialRestriction
+
+open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
+  CycleQ2GeometricDifferentialSheaf
+
+variable {X : TopCat.{0}} (R : X.Sheaf CommRingCat.{0})
+  (c : ℂ →+* R.obj.obj (op ⊤)) (U : Opens X)
+
+def overCoefficient :
+    (Over.forget U).op ⋙ constantComplex X ⟶ (Over.forget U).op ⋙ R.obj :=
+  Functor.whiskerLeft (Over.forget U).op (coefficientMap R c)
+
+abbrev OverModule := SheafOfModules.{0} ((ringSheaf R).over U)
+
+abbrev OverDerivation (M : OverModule R U) :=
+  PresheafOfModulesOfCommRing.Derivation' (R := (Over.forget U).op ⋙ R.obj)
+    M.val (overCoefficient R c U)
+
+def restrictDerivation (M : SheafOfModules.{0} (ringSheaf R))
+    (d : PresheafOfModulesOfCommRing.Derivation' M.val (coefficientMap R c)) :
+    OverDerivation R c U (M.over U) where
+  d {V} := d.d (X := (Over.forget U).op.obj V)
+  d_mul a b := d.d_mul a b
+  d_map f x := d.d_map ((Over.forget U).op.map f) x
+  d_app a := d.d_app a
+
+def restrictedUniversal :
+    OverDerivation R c U ((differentialSheaf R c).over U) :=
+  restrictDerivation R c U (differentialSheaf R c) (universalDifferential R c)
+
+abbrev directImage (M : OverModule R U) : SheafOfModules.{0} (ringSheaf R) :=
+  (SheafOfModules.pushforward (SheafOfModules.pushforwardOver
+    (R := ringSheaf R) U)).obj M
+
+/-- Restrict a section to its intersection with the open and apply the
+given derivation there. The target is the actual direct image module. -/
+def directImageDerivation (M : OverModule R U) (d : OverDerivation R c U M) :
+    PresheafOfModulesOfCommRing.Derivation' (directImage R U M).val (coefficientMap R c) where
+  d {V} := (d.d (X := op ((Over.star U).obj V.unop))).comp
+    (R.obj.map (prod.snd : U ⨯ V.unop ⟶ V.unop).op).hom.toAddMonoidHom
+  d_mul {V} a b := by
+    change d.d (X := op ((Over.star U).obj V.unop))
+      (R.obj.map (prod.snd : U ⨯ V.unop ⟶ V.unop).op (a * b)) = _
+    rw [map_mul, d.d_mul]
+    rfl
+  d_map {V W} f x := by
+    change d.d (X := op ((Over.star U).obj W.unop))
+      (R.obj.map (prod.snd : U ⨯ W.unop ⟶ W.unop).op (R.obj.map f x)) =
+      M.val.map ((Over.star U).map f.unop).op
+        (d.d (X := op ((Over.star U).obj V.unop))
+          (R.obj.map (prod.snd : U ⨯ V.unop ⟶ V.unop).op x))
+    have hnat := d.d_map ((Over.star U).map f.unop).op
+      (R.obj.map (prod.snd : U ⨯ V.unop ⟶ V.unop).op x)
+    change d.d (X := op ((Over.star U).obj W.unop))
+      (R.obj.map ((Over.star U).map f.unop).left.op
+        (R.obj.map (prod.snd : U ⨯ V.unop ⟶ V.unop).op x)) = _ at hnat
+    apply Eq.trans ?_ hnat
+    apply congrArg (d.d (X := op ((Over.star U).obj W.unop)))
+    change (R.obj.map f ≫ R.obj.map prod.snd.op) x =
+      (R.obj.map prod.snd.op ≫ R.obj.map
+        ((Over.star U).map f.unop).left.op) x
+    rw [← R.obj.map_comp, ← R.obj.map_comp]
+    congr 2
+  d_app {V} a := by
+    change d.d (X := op ((Over.star U).obj V.unop))
+      (R.obj.map (prod.snd : U ⨯ V.unop ⟶ V.unop).op
+        (coefficientOn R c V.unop a)) = 0
+    have h := d.d_app (X := op ((Over.star U).obj V.unop)) a
+    change d.d (X := op ((Over.star U).obj V.unop))
+      (coefficientOn R c (U ⨯ V.unop) a) = 0 at h
+    have hc : R.obj.map (prod.snd : U ⨯ V.unop ⟶ V.unop).op
+        (coefficientOn R c V.unop a) =
+        coefficientOn R c (U ⨯ V.unop) a := by
+      unfold coefficientOn
+      change (R.obj.map (homOfLE le_top).op ≫ R.obj.map prod.snd.op) (c a) =
+        R.obj.map (homOfLE le_top).op (c a)
+      rw [← R.obj.map_comp]
+      congr 2
+    rw [hc]
+    exact h
+
+/-- The lift to the genuine restricted differential sheaf, using the
+existing restriction/direct-image adjunction. -/
+def restrictedLift (M : OverModule R U) (d : OverDerivation R c U M) :
+    (differentialSheaf R c).over U ⟶ M :=
+  ((SheafOfModules.overPushforwardOverAdj (R := ringSheaf R) U).homEquiv
+    (differentialSheaf R c) M).symm
+      (differentialLift R c (directImage R U M) (directImageDerivation R c U M d))
+
+theorem restrictedLift_fac (M : OverModule R U) (d : OverDerivation R c U M) :
+    (restrictedUniversal R c U).postcomp (restrictedLift R c U M d).val = d := by
+  ext V x
+  change ((restrictedLift R c U M d).val.app V)
+    ((universalDifferential R c).d (X := op V.unop.left) x) = d.d x
+  rw [restrictedLift, Adjunction.homEquiv_counit]
+  change M.val.map ((Over.forgetAdjStar U).unit.app V.unop).op
+    ((differentialLift R c (directImage R U M) (directImageDerivation R c U M d)).val.app
+      (op V.unop.left) ((universalDifferential R c).d x)) = d.d x
+  have hfac := PresheafOfModulesOfCommRing.Derivation.congr_d
+    (differentialLift_fac R c (directImage R U M) (directImageDerivation R c U M d)) x
+  change (differentialLift R c (directImage R U M)
+      (directImageDerivation R c U M d)).val.app (op V.unop.left)
+        ((universalDifferential R c).d x) =
+      d.d (X := op ((Over.star U).obj V.unop.left))
+        (R.obj.map (prod.snd : U ⨯ V.unop.left ⟶ V.unop.left).op x) at hfac
+  have hnat := d.d_map ((Over.forgetAdjStar U).unit.app V.unop).op
+    (R.obj.map (prod.snd : U ⨯ V.unop.left ⟶ V.unop.left).op x)
+  change d.d (X := V)
+    (R.obj.map ((Over.forgetAdjStar U).unit.app V.unop).left.op
+      (R.obj.map (prod.snd : U ⨯ V.unop.left ⟶ V.unop.left).op x)) = _ at hnat
+  apply (congrArg (M.val.map ((Over.forgetAdjStar U).unit.app V.unop).op) hfac).trans
+  apply hnat.symm.trans
+  have hx : R.obj.map ((Over.forgetAdjStar U).unit.app V.unop).left.op
+      (R.obj.map prod.snd.op x) = x := by
+    change (R.obj.map prod.snd.op ≫
+      R.obj.map ((Over.forgetAdjStar U).unit.app V.unop).left.op) x = x
+    rw [← R.obj.map_comp, ← op_comp, Over.forgetAdjStar_unit_app_left,
+      prod.lift_snd]
+    exact congrArg
+      (fun f : R.obj.obj (op V.unop.left) ⟶ R.obj.obj (op V.unop.left) => f x)
+      (R.obj.map_id (op V.unop.left))
+  exact congrArg (d.d (X := V)) hx
+
+theorem restrictedLift_unique (M : OverModule R U)
+    (f g : (differentialSheaf R c).over U ⟶ M)
+    (h : (restrictedUniversal R c U).postcomp f.val =
+      (restrictedUniversal R c U).postcomp g.val) : f = g := by
+  apply ((SheafOfModules.overPushforwardOverAdj (R := ringSheaf R) U).homEquiv
+    (differentialSheaf R c) M).injective
+  apply differentialLift_unique R c (directImage R U M)
+  ext V x
+  rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]
+  change f.val.app (op ((Over.star U).obj V.unop))
+      ((differentialSheaf R c).val.map prod.snd.op ((universalDifferential R c).d x)) =
+    g.val.app (op ((Over.star U).obj V.unop))
+      ((differentialSheaf R c).val.map prod.snd.op ((universalDifferential R c).d x))
+  have hnat := (universalDifferential R c).d_map
+    (prod.snd : U ⨯ V.unop ⟶ V.unop).op x
+  have hlocal := PresheafOfModulesOfCommRing.Derivation.congr_d
+    (X := op ((Over.star U).obj V.unop)) h
+    (R.obj.map (prod.snd : U ⨯ V.unop ⟶ V.unop).op x)
+  change f.val.app (op ((Over.star U).obj V.unop))
+      ((universalDifferential R c).d
+        (R.obj.map (prod.snd : U ⨯ V.unop ⟶ V.unop).op x)) =
+    g.val.app (op ((Over.star U).obj V.unop))
+      ((universalDifferential R c).d
+        (R.obj.map (prod.snd : U ⨯ V.unop ⟶ V.unop).op x)) at hlocal
+  exact (congrArg (f.val.app (op ((Over.star U).obj V.unop))) hnat).symm.trans
+    (hlocal.trans (congrArg (g.val.app (op ((Over.star U).obj V.unop))) hnat))
+
+/-- The actual restricted differential is universal for natural complex
+derivations on all subopens of U. -/
+def restrictedHomEquiv (M : OverModule R U) :
+    ((differentialSheaf R c).over U ⟶ M) ≃ OverDerivation R c U M where
+  toFun f := (restrictedUniversal R c U).postcomp f.val
+  invFun := restrictedLift R c U M
+  left_inv f := restrictedLift_unique R c U M _ f (restrictedLift_fac R c U M _)
+  right_inv := restrictedLift_fac R c U M
+
+end CycleQ2GeometricDifferentialRestriction
+end
+
+/-!
+## An actual differential frame transported through an affine scheme chart
 
 The coefficient derivation is transported through the actual section-ring
 isomorphisms on all subopens. Its universal lift is inverse to the section
 obtained from the ordinary affine Kähler frame. The inverse generator is
 identified explicitly, including its restrictions to every subopen.
 -/
-
-set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 namespace CycleQ2GeometricDifferentialChartTransport

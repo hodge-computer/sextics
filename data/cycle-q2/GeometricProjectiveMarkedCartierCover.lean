@@ -1,11 +1,49 @@
-import Proposal.GeometricProjectiveCartierSheaf
+import Proposal.GeometricProjectiveCartierSpecialization
+import Proposal.GeometricCechThreeForms
+import Proposal.GeometricCechTwoRealization
 import Proposal.GeometricMarkedNativeColumn
 
-/-! Coverage of the marked Cartier and gradient atlas on the entire projective
-first-order surface. Prepared for fqlx with OpenAI ChatGPT assistance. -/
+/-!
+# Realization of the marked Cartier class in sheaf cohomology
+
+Prepared for `fqlx` with OpenAI ChatGPT and Codex assistance.
+-/
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
+
+/-! The derived realization of the specialized faces on their projective cover.
+-/
+noncomputable section
+namespace CycleQ2ProjectiveCartierSheaf
+open CategoryTheory AlgebraicGeometry CycleQ2FirstOrderSurface CycleQ2ProjectiveColumnFaces
+  CycleQ2ProjectiveCartierSpecialization CycleQ2CechThreeForms
+  CycleQ2GeometricExteriorSheaf CycleQ2GeometricDifferentialSheaf CycleQ2GeometricAffineChartSections
+  CycleQ2GeometricModuleLocalIso CycleQ2InjectiveCech
+
+local instance (X : Scheme.{0}) : HasExt.{1} (AbSheaf X) := HasExt.standard _
+
+abbrev absoluteThreeForms := addSheaf (exteriorSheaf firstOrderSurface.sheaf
+  (differentialSheaf firstOrderSurface.sheaf (schemeCoefficient markedBase)).val 3)
+
+def classOn (cover : iSup markedAtlas = ⊤) : absoluteThreeForms.H' 2 ⊤ :=
+  CycleQ2CechTwoRealization.sheafClass markedBase markedAtlas 3 _ (realize markedBase)
+    (realize_restrict markedBase) markedFaces marked_closed cover
+
+/-- A boundary in the moving Čech complex is zero after specialization and derived realization. -/
+theorem zero_of_moving_zero (cover : iSup markedAtlas = ⊤) (hz : cartierClass = 0) :
+    classOn cover = 0 := by
+  apply CycleQ2CechTwoRealization.zero_of_cechClass_zero markedBase markedAtlas 3 _ (realize markedBase)
+    (realize_restrict markedBase) markedFaces marked_closed cover
+  change markedClass = 0
+  rw [← specializeH_cartierClass, hz, map_zero]
+
+end CycleQ2ProjectiveCartierSheaf
+end
+
+/-! Coverage of the marked Cartier and gradient atlas on the entire projective
+first-order surface. Prepared for fqlx with OpenAI ChatGPT assistance. -/
 noncomputable section
 namespace CycleQ2ProjectiveMarkedCartierCover
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
@@ -68,6 +106,3 @@ theorem moving_ne_zero_of_marked (h : markedSheafClass ≠ 0) : cartierClass ≠
 
 end CycleQ2ProjectiveMarkedCartierCover
 end
-#print axioms CycleQ2ProjectiveMarkedCartierCover.markedAtlas_cover
-#print axioms CycleQ2ProjectiveMarkedCartierCover.markedSheafClass
-#print axioms CycleQ2ProjectiveMarkedCartierCover.moving_ne_zero_of_marked

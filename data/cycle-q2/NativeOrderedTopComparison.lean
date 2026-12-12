@@ -1,12 +1,349 @@
+import Mathlib.Tactic
+import Proposal.GeometricHodgeTwistCech
 import Proposal.NativeModuleCech
 import Proposal.NativeTwistCoordinatesLinear
 import Proposal.NativeStructureTraceLinear
-import Proposal.LaurentOrderedTopPrimitive
 
 /-!
-# The actual full ordered top twist row maps injectively to the native quotient
+# Detection of top Čech cohomology by ordered Laurent coefficients
 
-SOURCE-ONLY: elaboration and independent kernel replay are pending.
+Prepared for `fqlx` with OpenAI ChatGPT and Codex assistance.
+-/
+
+set_option autoImplicit false
+
+/-!
+## A normalized ordered four-vertex top cocycle is determined by one value
+
+This finite calculation retains all ordered tuples. The five-term cocycle
+identity and vanishing on tuples with repeated vertices imply that the
+value on (0,1,2,3) determines the entire cocycle. It will be applied only
+after the actual Laurent support condition proves degeneracy vanishing.
+-/
+
+noncomputable section
+
+namespace CycleQ2OrderedFourCocycleDetermination
+
+variable {A : Type*} [AddCommGroup A]
+
+/-- The genuine ordered cocycle relation, with signs +,-,+,-,+, controls
+all 24 nondegenerate orderings. -/
+theorem zero_of_closed_degenerate
+    (f : Fin 4 → Fin 4 → Fin 4 → Fin 4 → A)
+    (hc : ∀ a b c d e, f b c d e - f a c d e + f a b d e - f a b c e + f a b c d = 0)
+    (hd : ∀ a b c d, ¬Function.Injective ![a,b,c,d] → f a b c d = 0)
+    (hbase : f 0 1 2 3 = 0) : ∀ a b c d, f a b c d = 0 := by
+  have h01 (a b c : Fin 4) : f a a b c = 0 := by
+    apply hd
+    intro hinj
+    have he : (0 : Fin 4) = 1 := hinj (show ![a,a,b,c] 0 = ![a,a,b,c] 1 from rfl)
+    exact (by decide : (0 : Fin 4) ≠ 1) he
+  have h02 (a b c : Fin 4) : f a b a c = 0 := by
+    apply hd
+    intro hinj
+    have he : (0 : Fin 4) = 2 := hinj (show ![a,b,a,c] 0 = ![a,b,a,c] 2 from rfl)
+    exact (by decide : (0 : Fin 4) ≠ 2) he
+  have h03 (a b c : Fin 4) : f a b c a = 0 := by
+    apply hd
+    intro hinj
+    have he : (0 : Fin 4) = 3 := hinj (show ![a,b,c,a] 0 = ![a,b,c,a] 3 from rfl)
+    exact (by decide : (0 : Fin 4) ≠ 3) he
+  have h12 (a b c : Fin 4) : f a b b c = 0 := by
+    apply hd
+    intro hinj
+    have he : (1 : Fin 4) = 2 := hinj (show ![a,b,b,c] 1 = ![a,b,b,c] 2 from rfl)
+    exact (by decide : (1 : Fin 4) ≠ 2) he
+  have h13 (a b c : Fin 4) : f a b c b = 0 := by
+    apply hd
+    intro hinj
+    have he : (1 : Fin 4) = 3 := hinj (show ![a,b,c,b] 1 = ![a,b,c,b] 3 from rfl)
+    exact (by decide : (1 : Fin 4) ≠ 3) he
+  have h23 (a b c : Fin 4) : f a b c c = 0 := by
+    apply hd
+    intro hinj
+    have he : (2 : Fin 4) = 3 := hinj (show ![a,b,c,c] 2 = ![a,b,c,c] 3 from rfl)
+    exact (by decide : (2 : Fin 4) ≠ 3) he
+  have swapFirst (a b c d : Fin 4) : f b a c d = -f a b c d := by
+    have he := hc a b a c d
+    rw [h01, h02, h02] at he
+    simp only [sub_zero, add_zero] at he
+    exact eq_neg_of_add_eq_zero_left he
+  have swapMiddle (a b c d : Fin 4) : f a c b d = -f a b c d := by
+    have he := hc a b c b d
+    rw [h02, h12, h13] at he
+    apply eq_neg_of_add_eq_zero_left
+    apply neg_eq_zero.mp
+    simpa only [zero_sub, add_zero, zero_add, sub_eq_add_neg, neg_add] using he
+  have swapLast (a b c d : Fin 4) : f a b d c = -f a b c d := by
+    have he := hc a b c d c
+    rw [h13, h13, h23] at he
+    simp only [sub_zero, zero_add] at he
+    exact eq_neg_of_add_eq_zero_left he
+  have z0123 : f 0 1 2 3 = 0 := hbase
+  have z1023 : f 1 0 2 3 = 0 := by
+    rw [swapFirst 0 1 2 3, z0123, neg_zero]
+  have z0213 : f 0 2 1 3 = 0 := by
+    rw [swapMiddle 0 1 2 3, z0123, neg_zero]
+  have z0132 : f 0 1 3 2 = 0 := by
+    rw [swapLast 0 1 2 3, z0123, neg_zero]
+  have z1203 : f 1 2 0 3 = 0 := by
+    rw [swapMiddle 1 0 2 3, z1023, neg_zero]
+  have z1032 : f 1 0 3 2 = 0 := by
+    rw [swapLast 1 0 2 3, z1023, neg_zero]
+  have z2013 : f 2 0 1 3 = 0 := by
+    rw [swapFirst 0 2 1 3, z0213, neg_zero]
+  have z0231 : f 0 2 3 1 = 0 := by
+    rw [swapLast 0 2 1 3, z0213, neg_zero]
+  have z0312 : f 0 3 1 2 = 0 := by
+    rw [swapMiddle 0 1 3 2, z0132, neg_zero]
+  have z2103 : f 2 1 0 3 = 0 := by
+    rw [swapFirst 1 2 0 3, z1203, neg_zero]
+  have z1230 : f 1 2 3 0 = 0 := by
+    rw [swapLast 1 2 0 3, z1203, neg_zero]
+  have z1302 : f 1 3 0 2 = 0 := by
+    rw [swapMiddle 1 0 3 2, z1032, neg_zero]
+  have z2031 : f 2 0 3 1 = 0 := by
+    rw [swapLast 2 0 1 3, z2013, neg_zero]
+  have z0321 : f 0 3 2 1 = 0 := by
+    rw [swapMiddle 0 2 3 1, z0231, neg_zero]
+  have z3012 : f 3 0 1 2 = 0 := by
+    rw [swapFirst 0 3 1 2, z0312, neg_zero]
+  have z2130 : f 2 1 3 0 = 0 := by
+    rw [swapLast 2 1 0 3, z2103, neg_zero]
+  have z1320 : f 1 3 2 0 = 0 := by
+    rw [swapMiddle 1 2 3 0, z1230, neg_zero]
+  have z3102 : f 3 1 0 2 = 0 := by
+    rw [swapFirst 1 3 0 2, z1302, neg_zero]
+  have z2301 : f 2 3 0 1 = 0 := by
+    rw [swapMiddle 2 0 3 1, z2031, neg_zero]
+  have z3021 : f 3 0 2 1 = 0 := by
+    rw [swapFirst 0 3 2 1, z0321, neg_zero]
+  have z2310 : f 2 3 1 0 = 0 := by
+    rw [swapMiddle 2 1 3 0, z2130, neg_zero]
+  have z3120 : f 3 1 2 0 = 0 := by
+    rw [swapFirst 1 3 2 0, z1320, neg_zero]
+  have z3201 : f 3 2 0 1 = 0 := by
+    rw [swapFirst 2 3 0 1, z2301, neg_zero]
+  have z3210 : f 3 2 1 0 = 0 := by
+    rw [swapFirst 2 3 1 0, z2310, neg_zero]
+  intro a b c d
+  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
+    first
+    | exact h01 _ _ _
+    | exact h02 _ _ _
+    | exact h03 _ _ _
+    | exact h12 _ _ _
+    | exact h13 _ _ _
+    | exact h23 _ _ _
+    | exact z0123
+    | exact z1023
+    | exact z0213
+    | exact z0132
+    | exact z1203
+    | exact z1032
+    | exact z2013
+    | exact z0231
+    | exact z0312
+    | exact z2103
+    | exact z1230
+    | exact z1302
+    | exact z2031
+    | exact z0321
+    | exact z3012
+    | exact z2130
+    | exact z1320
+    | exact z3102
+    | exact z2301
+    | exact z3021
+    | exact z2310
+    | exact z3120
+    | exact z3201
+    | exact z3210
+
+end CycleQ2OrderedFourCocycleDetermination
+
+end
+
+/-!
+## Actual ordered Laurent top cocycles and their four-face coefficient
+
+The degree-three primitive removes every monomial with a nonnegative
+coordinate by the original prepend-a-vertex contraction. The remainder
+has all four exponents negative, so its support condition forces repeated
+vertex tuples to vanish. The genuine five-term cocycle relation determines
+this remainder by its value on (0,1,2,3). Thus a zero native top coefficient
+has an actual finite Laurent primitive on all ordered triples.
+-/
+
+noncomputable section
+
+namespace CycleQ2LaurentOrderedTopPrimitive
+
+open CycleQ2HodgeTwistCech
+
+variable {A : Type*} [AddCommGroup A] {t : ℤ}
+
+attribute [local instance] Classical.propDecidable
+
+/-- The original five-term Čech cocycle identity, after retaining every
+Laurent coefficient in the common normal-form module. -/
+def ClosedThree (c : C3 A t) : Prop := ∀ a b d e f : Vertex,
+  (c b d e f).val - (c a d e f).val + (c a b e f).val -
+    (c a b d f).val + (c a b d e).val = 0
+
+def topValue (c : C3 A t) : Top A t :=
+  restrict (Finset.subset_univ _) (c 0 1 2 3)
+
+private def nonnegativeVertex (e : Exp) : Vertex :=
+  if h : ∃ i, 0 ≤ e i then Classical.choose h else 0
+
+private theorem nonnegativeVertex_nonneg (e : Exp) (h : ¬AllNegative e) :
+    0 ≤ e (nonnegativeVertex e) := by
+  have he : ∃ i, 0 ≤ e i := by
+    simpa only [AllNegative, not_forall, not_lt] using h
+  simpa only [nonnegativeVertex, dite_eq_left he] using Classical.choose_spec he
+
+private def splitNonnegative (v : Vertex → NormalForm A) : NormalForm A := fun j =>
+  ∑ a : Vertex, (v a j).filter (fun e => ¬AllNegative e ∧ nonnegativeVertex e = a)
+
+private theorem splitNonnegative_coeff (v : Vertex → NormalForm A) (j : Fin 3) (e : Exp) :
+    splitNonnegative v j e = if AllNegative e then 0 else v (nonnegativeVertex e) j e := by
+  classical
+  by_cases he : AllNegative e
+  · simp [splitNonnegative, Finsupp.finsetSum_apply, he]
+  · simp [splitNonnegative, Finsupp.finsetSum_apply, Finsupp.filter_apply, he, eq_comm]
+
+/-- A concrete finite Laurent two-cochain on the original ordered triples. -/
+def contractThree (c : C3 A t) : C2 A t := fun a b d => by
+  refine ⟨splitNonnegative (fun v => (c v a b d).val), ?_⟩
+  intro j e hn
+  rw [splitNonnegative_coeff]
+  split_ifs with he
+  · rfl
+  · apply (c (nonnegativeVertex e) a b d).property j e
+    intro hp
+    apply hn
+    refine ⟨hp.1, fun i hi => ?_⟩
+    rcases Finset.mem_insert.mp (hp.2 i hi) with hvi | hm
+    · have hv := nonnegativeVertex_nonneg e he
+      rw [← hvi] at hv
+      exact False.elim ((not_lt_of_ge hv) hi)
+    · exact hm
+
+/-- The contraction removes precisely the part with at least one
+nonnegative exponent. The sign is the original ordered d² sign. -/
+theorem d2_contractThree_coeff (c : C3 A t) (hc : ClosedThree c)
+    (a b d f : Vertex) (j : Fin 3) (e : Exp) :
+    (d2 (contractThree c) a b d f).val j e =
+      if AllNegative e then 0 else (c a b d f).val j e := by
+  change splitNonnegative (fun v => (c v b d f).val) j e -
+    splitNonnegative (fun v => (c v a d f).val) j e +
+    splitNonnegative (fun v => (c v a b f).val) j e -
+    splitNonnegative (fun v => (c v a b d).val) j e = _
+  rw [splitNonnegative_coeff, splitNonnegative_coeff,
+    splitNonnegative_coeff, splitNonnegative_coeff]
+  by_cases he : AllNegative e
+  · simp only [ite_eq_left he, sub_self, add_zero]
+  · simp only [ite_eq_right he]
+    have h := congrArg (fun v : NormalForm A => v j e)
+      (hc (nonnegativeVertex e) a b d f)
+    change (c a b d f).val j e - (c (nonnegativeVertex e) b d f).val j e +
+      (c (nonnegativeVertex e) a d f).val j e -
+      (c (nonnegativeVertex e) a b f).val j e +
+      (c (nonnegativeVertex e) a b d).val j e = 0 at h
+    abel_nf at h ⊢
+    grind
+
+private theorem tuple_injective_of_allowed (a b c d : Vertex) (e : Exp)
+    (he : AllNegative e) (hp : ∀ i, e i < 0 → i ∈ ({a,b,c,d} : Finset Vertex)) :
+    Function.Injective ![a,b,c,d] := by
+  have hs : Function.Surjective ![a,b,c,d] := by
+    intro i
+    have h := hp i (he i)
+    simp only [Finset.mem_insert, Finset.mem_singleton] at h
+    rcases h with h | h | h | h
+    · exact ⟨0,h.symm⟩
+    · exact ⟨1,h.symm⟩
+    · exact ⟨2,h.symm⟩
+    · exact ⟨3,h.symm⟩
+  exact ((Fintype.bijective_iff_surjective_and_card ![a,b,c,d]).mpr ⟨hs,rfl⟩).1
+
+private theorem negative_coefficient_degenerate (c : C3 A t)
+    (a b d f : Vertex) (h : ¬Function.Injective ![a,b,d,f])
+    (j : Fin 3) (e : Exp) (he : AllNegative e) : (c a b d f).val j e = 0 :=
+  (c a b d f).property j e (fun hp => h (tuple_injective_of_allowed a b d f e he hp.2))
+
+/-- Vanishing of the increasing top coefficient forces every
+all-negative coefficient of a closed ordered three-cochain to vanish. -/
+theorem negative_coefficients_zero (c : C3 A t) (hc : ClosedThree c)
+    (hz : negativePart (topValue c) = 0) (j : Fin 3) (e : Exp) (he : AllNegative e) :
+    ∀ a b d f : Vertex, (c a b d f).val j e = 0 := by
+  let v : Vertex → Vertex → Vertex → Vertex → A := fun a b d f => (c a b d f).val j e
+  have hv : ∀ a b d f g, v b d f g - v a d f g + v a b f g - v a b d g + v a b d f = 0 := by
+    intro a b d f g
+    exact congrArg (fun p : NormalForm A => p j e) (hc a b d f g)
+  have hd : ∀ a b d f, ¬Function.Injective ![a,b,d,f] → v a b d f = 0 := by
+    intro a b d f h
+    exact negative_coefficient_degenerate c a b d f h j e he
+  have hb : v 0 1 2 3 = 0 := by
+    have h := congrArg (fun p : Top A t => p.val j e) hz
+    simpa [negativePart, Finsupp.filter_apply, he, topValue, restrict, v] using h
+  exact CycleQ2OrderedFourCocycleDetermination.zero_of_closed_degenerate v hv hd hb
+
+/-- This is an actual primitive in the full ordered complex, including
+all repeated indices; it is not an assumed comparison with derived H³. -/
+theorem three_primitive_of_negative_top_zero (c : C3 A t) (hc : ClosedThree c)
+    (hz : negativePart (topValue c) = 0) : d2 (contractThree c) = c := by
+  funext a b d f
+  apply Subtype.ext
+  funext j
+  apply Finsupp.ext
+  intro e
+  rw [d2_contractThree_coeff c hc]
+  by_cases he : AllNegative e
+  · rw [ite_eq_left he]
+    exact (negative_coefficients_zero c hc hz j e he a b d f).symm
+  · rw [ite_eq_right he]
+
+private theorem triple_negative_coefficient (a b c : Vertex)
+    (p : sections A t {a,b,c}) (j : Fin 3) (e : Exp) (he : AllNegative e) : p.val j e = 0 := by
+  apply p.property j e
+  intro hp
+  have hsub : Finset.univ ⊆ ({a,b,c} : Finset Vertex) := fun i _ => hp.2 i (he i)
+  have hc := Finset.card_le_card hsub
+  have h1 := Finset.card_insert_le a ({b,c} : Finset Vertex)
+  have h2 := Finset.card_insert_le b ({c} : Finset Vertex)
+  simp only [Finset.card_univ, Fintype.card_fin, Finset.card_singleton] at hc h1 h2
+  omega
+
+/-- Evaluation of an actual ordered boundary has zero all-negative top
+part. This is the exact well-definedness needed for the native quotient. -/
+theorem negative_top_d2 (b : C2 A t) : negativePart (topValue (d2 b)) = 0 := by
+  classical
+  apply Subtype.ext
+  funext j
+  apply Finsupp.ext
+  intro e
+  by_cases he : AllNegative e
+  · change (if AllNegative e then (topValue (d2 b)).val j e else 0) = 0
+    rw [ite_eq_left he]
+    change (b 1 2 3).val j e - (b 0 2 3).val j e +
+      (b 0 1 3).val j e - (b 0 1 2).val j e = 0
+    rw [triple_negative_coefficient 1 2 3 (b 1 2 3) j e he,
+      triple_negative_coefficient 0 2 3 (b 0 2 3) j e he,
+      triple_negative_coefficient 0 1 3 (b 0 1 3) j e he,
+      triple_negative_coefficient 0 1 2 (b 0 1 2) j e he]
+    abel
+  · change (if AllNegative e then (topValue (d2 b)).val j e else 0) = 0
+    rw [ite_eq_right he]
+
+end CycleQ2LaurentOrderedTopPrimitive
+
+end
+
+/-!
+## The actual full ordered top twist row maps injectively to the native quotient
 
 The common Laurent chart reads every original ordered tuple section.
 The explicit Laurent degree-three primitive is lifted through the original
@@ -16,7 +353,6 @@ actual ordered H³ to the original four-face top quotient. This is a direct
 cochain comparison; no additive Ext identification is an assumption.
 -/
 
-set_option autoImplicit false
 noncomputable section
 
 namespace CycleQ2NativeOrderedTopComparison
@@ -418,9 +754,4 @@ theorem negative_hThree_finite (n : ℕ) :
 
 end CycleQ2NativeOrderedTopComparison
 
-#print axioms CycleQ2NativeOrderedTopComparison.three_primitive
-#print axioms CycleQ2NativeOrderedTopComparison.topEvaluation_boundary
-
-#print axioms CycleQ2NativeOrderedTopComparison.topCohomology
-#print axioms CycleQ2NativeOrderedTopComparison.topCohomology_injective
-#print axioms CycleQ2NativeOrderedTopComparison.negative_hThree_finite
+end

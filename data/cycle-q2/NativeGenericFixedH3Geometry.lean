@@ -1,21 +1,44 @@
+import Mathlib.AlgebraicGeometry.Morphisms.Separated
 import Proposal.NativeFixedDeRham
 import Proposal.SchemeIsoFixedDeRham
-import Proposal.SchemeIsoSeparated
 import Proposal.GeometricGenericOrbitAction
 
 /-!
-# Original generic incidence geometry for fixed-space transport
+# Equivariance of the generic threefold isomorphism
+
+Prepared for `fqlx` with OpenAI ChatGPT and Codex assistance.
+-/
+
+set_option autoImplicit false
+
+/-! Separatedness transported along an actual scheme isomorphism, with
+the composition factors provided explicitly before specialization.
+-/
+noncomputable section
+namespace CycleQ2SchemeIsoSeparated
+open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
+universe u
+
+theorem target {X Y : Scheme.{u}} [X.IsSeparated] (e : X ≅ Y) : Y.IsSeparated := by
+  refine ⟨?_⟩
+  have hi : IsSeparated e.inv := IsSeparated.isSeparated_of_mono e.inv
+  have ht : IsSeparated (terminal.from X) :=
+    Scheme.IsSeparated.isSeparated_terminal_from
+  have hc : IsSeparated (e.inv ≫ terminal.from X) :=
+    IsSeparated.stableUnderComposition.comp_mem e.inv (terminal.from X) hi ht
+  exact (terminal.comp_from e.inv) ▸ hc
+
+end CycleQ2SchemeIsoSeparated
+end
+
+/-!
+## Original generic incidence geometry for fixed-space transport
 
 The weighted model is related to the incidence ambient fiber by the
 published genericHodgeIso. Its original cyclic action is conjugated by
 that same isomorphism. The conclusion is the literal fixed kernel on
 the incidence fiber, for any cover witness used by the submission.
-
-Prepared with OpenAI ChatGPT assistance. Development elaboration and
-independent kernel replay are recorded separately from full verification.
 -/
-
-set_option autoImplicit false
 
 noncomputable section
 namespace CycleQ2NativeGenericFixedH3Dimension
@@ -48,9 +71,5 @@ theorem action_intertwines :
   change genericHodgeIso.hom ≫ (genericHodgeIso.inv ≫ _ ≫ genericHodgeIso.hom) = _
   rw [Iso.hom_inv_id_assoc]
 
-#print axioms action_intertwines
-
 end CycleQ2NativeGenericFixedH3Dimension
 end
-
-#print axioms CycleQ2NativeGenericFixedH3Dimension.action_intertwines

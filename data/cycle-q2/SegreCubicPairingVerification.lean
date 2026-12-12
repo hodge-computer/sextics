@@ -1,11 +1,501 @@
+import Proposal.SegreModularCubicFirstRow
+import Proposal.SegreModularCubicSecondRow
+import Proposal.SegreModularCubicThirdRow
 import Proposal.SegreActionNormalForms
-import Proposal.SegreCubicFirstRowVerification
-import Proposal.SegreCubicSecondRowVerification
-import Proposal.SegreCubicThirdRowVerification
 
 /-!
-# The cubic pairing in the modular quotient
+# Verification of the Segre cubic pairing in the modular quotient
+
+Prepared for `fqlx` with OpenAI ChatGPT and Codex assistance.
 -/
+
+/-!
+## Verification of the first cubic row
+-/
+
+/- Component: continuation_3/SegreModularCubicChecks0.lean -/
+section
+namespace CycleQ2SegreModularCubicData
+open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
+
+def kqError0 : Towers := addTowers (normalizeTower a0 a1 b0 32 (mulTowers k q00)) (negTowers kq0)
+theorem kq_check0 : checkTowers kqError0=true := by decide +kernel
+
+theorem eval_kq0 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v kq0=evalTowers φ x w z v k * evalTowers φ x w z v q00 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32 (mulTowers k q00) kq0 kq_check0,eval_mulTowers]
+
+def cubicError0_0 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic0 kq0)) (negTowers cubic0_0)
+theorem cubic_check0_0 : checkTowers cubicError0_0=true := by decide +kernel
+
+theorem eval_cubic0_0 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic0_0=evalTowers φ x w z v monomialCubic0 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q00 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic0 kq0) cubic0_0 cubic_check0_0,
+    eval_mulTowers,eval_kq0 φ x w z v hz hw,mul_assoc]
+
+def cubicError0_1 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic1 kq0)) (negTowers cubic0_1)
+theorem cubic_check0_1 : checkTowers cubicError0_1=true := by decide +kernel
+
+theorem eval_cubic0_1 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic0_1=evalTowers φ x w z v monomialCubic1 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q00 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic1 kq0) cubic0_1 cubic_check0_1,
+    eval_mulTowers,eval_kq0 φ x w z v hz hw,mul_assoc]
+
+def cubicError0_2 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic2 kq0)) (negTowers cubic0_2)
+theorem cubic_check0_2 : checkTowers cubicError0_2=true := by decide +kernel
+
+theorem eval_cubic0_2 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic0_2=evalTowers φ x w z v monomialCubic2 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q00 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic2 kq0) cubic0_2 cubic_check0_2,
+    eval_mulTowers,eval_kq0 φ x w z v hz hw,mul_assoc]
+
+def cubicError0_3 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic3 kq0)) (negTowers cubic0_3)
+theorem cubic_check0_3 : checkTowers cubicError0_3=true := by decide +kernel
+
+theorem eval_cubic0_3 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic0_3=evalTowers φ x w z v monomialCubic3 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q00 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic3 kq0) cubic0_3 cubic_check0_3,
+    eval_mulTowers,eval_kq0 φ x w z v hz hw,mul_assoc]
+
+def cubicError0_4 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic4 kq0)) (negTowers cubic0_4)
+theorem cubic_check0_4 : checkTowers cubicError0_4=true := by decide +kernel
+
+theorem eval_cubic0_4 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic0_4=evalTowers φ x w z v monomialCubic4 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q00 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic4 kq0) cubic0_4 cubic_check0_4,
+    eval_mulTowers,eval_kq0 φ x w z v hz hw,mul_assoc]
+
+def cubicError0_5 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic5 kq0)) (negTowers cubic0_5)
+theorem cubic_check0_5 : checkTowers cubicError0_5=true := by decide +kernel
+
+theorem eval_cubic0_5 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic0_5=evalTowers φ x w z v monomialCubic5 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q00 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic5 kq0) cubic0_5 cubic_check0_5,
+    eval_mulTowers,eval_kq0 φ x w z v hz hw,mul_assoc]
+
+def cubicError0_6 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic6 kq0)) (negTowers cubic0_6)
+theorem cubic_check0_6 : checkTowers cubicError0_6=true := by decide +kernel
+
+theorem eval_cubic0_6 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic0_6=evalTowers φ x w z v monomialCubic6 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q00 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic6 kq0) cubic0_6 cubic_check0_6,
+    eval_mulTowers,eval_kq0 φ x w z v hz hw,mul_assoc]
+
+def cubicError0_7 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic7 kq0)) (negTowers cubic0_7)
+theorem cubic_check0_7 : checkTowers cubicError0_7=true := by decide +kernel
+
+theorem eval_cubic0_7 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic0_7=evalTowers φ x w z v monomialCubic7 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q00 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic7 kq0) cubic0_7 cubic_check0_7,
+    eval_mulTowers,eval_kq0 φ x w z v hz hw,mul_assoc]
+
+def cubicError0_8 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic8 kq0)) (negTowers cubic0_8)
+theorem cubic_check0_8 : checkTowers cubicError0_8=true := by decide +kernel
+
+theorem eval_cubic0_8 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic0_8=evalTowers φ x w z v monomialCubic8 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q00 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic8 kq0) cubic0_8 cubic_check0_8,
+    eval_mulTowers,eval_kq0 φ x w z v hz hw,mul_assoc]
+
+end CycleQ2SegreModularCubicData
+
+end
+
+/-!
+## Verification of the second cubic row
+-/
+
+/- Component: continuation_3/SegreModularCubicChecks1.lean -/
+section
+namespace CycleQ2SegreModularCubicData
+open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
+
+def kqError1 : Towers := addTowers (normalizeTower a0 a1 b0 32 (mulTowers k q01)) (negTowers kq1)
+theorem kq_check1 : checkTowers kqError1=true := by decide +kernel
+
+theorem eval_kq1 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v kq1=evalTowers φ x w z v k * evalTowers φ x w z v q01 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32 (mulTowers k q01) kq1 kq_check1,eval_mulTowers]
+
+def cubicError1_0 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic0 kq1)) (negTowers cubic1_0)
+theorem cubic_check1_0 : checkTowers cubicError1_0=true := by decide +kernel
+
+theorem eval_cubic1_0 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic1_0=evalTowers φ x w z v monomialCubic0 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q01 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic0 kq1) cubic1_0 cubic_check1_0,
+    eval_mulTowers,eval_kq1 φ x w z v hz hw,mul_assoc]
+
+def cubicError1_1 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic1 kq1)) (negTowers cubic1_1)
+theorem cubic_check1_1 : checkTowers cubicError1_1=true := by decide +kernel
+
+theorem eval_cubic1_1 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic1_1=evalTowers φ x w z v monomialCubic1 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q01 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic1 kq1) cubic1_1 cubic_check1_1,
+    eval_mulTowers,eval_kq1 φ x w z v hz hw,mul_assoc]
+
+def cubicError1_2 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic2 kq1)) (negTowers cubic1_2)
+theorem cubic_check1_2 : checkTowers cubicError1_2=true := by decide +kernel
+
+theorem eval_cubic1_2 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic1_2=evalTowers φ x w z v monomialCubic2 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q01 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic2 kq1) cubic1_2 cubic_check1_2,
+    eval_mulTowers,eval_kq1 φ x w z v hz hw,mul_assoc]
+
+def cubicError1_3 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic3 kq1)) (negTowers cubic1_3)
+theorem cubic_check1_3 : checkTowers cubicError1_3=true := by decide +kernel
+
+theorem eval_cubic1_3 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic1_3=evalTowers φ x w z v monomialCubic3 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q01 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic3 kq1) cubic1_3 cubic_check1_3,
+    eval_mulTowers,eval_kq1 φ x w z v hz hw,mul_assoc]
+
+def cubicError1_4 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic4 kq1)) (negTowers cubic1_4)
+theorem cubic_check1_4 : checkTowers cubicError1_4=true := by decide +kernel
+
+theorem eval_cubic1_4 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic1_4=evalTowers φ x w z v monomialCubic4 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q01 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic4 kq1) cubic1_4 cubic_check1_4,
+    eval_mulTowers,eval_kq1 φ x w z v hz hw,mul_assoc]
+
+def cubicError1_5 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic5 kq1)) (negTowers cubic1_5)
+theorem cubic_check1_5 : checkTowers cubicError1_5=true := by decide +kernel
+
+theorem eval_cubic1_5 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic1_5=evalTowers φ x w z v monomialCubic5 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q01 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic5 kq1) cubic1_5 cubic_check1_5,
+    eval_mulTowers,eval_kq1 φ x w z v hz hw,mul_assoc]
+
+def cubicError1_6 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic6 kq1)) (negTowers cubic1_6)
+theorem cubic_check1_6 : checkTowers cubicError1_6=true := by decide +kernel
+
+theorem eval_cubic1_6 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic1_6=evalTowers φ x w z v monomialCubic6 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q01 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic6 kq1) cubic1_6 cubic_check1_6,
+    eval_mulTowers,eval_kq1 φ x w z v hz hw,mul_assoc]
+
+def cubicError1_7 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic7 kq1)) (negTowers cubic1_7)
+theorem cubic_check1_7 : checkTowers cubicError1_7=true := by decide +kernel
+
+theorem eval_cubic1_7 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic1_7=evalTowers φ x w z v monomialCubic7 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q01 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic7 kq1) cubic1_7 cubic_check1_7,
+    eval_mulTowers,eval_kq1 φ x w z v hz hw,mul_assoc]
+
+def cubicError1_8 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic8 kq1)) (negTowers cubic1_8)
+theorem cubic_check1_8 : checkTowers cubicError1_8=true := by decide +kernel
+
+theorem eval_cubic1_8 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic1_8=evalTowers φ x w z v monomialCubic8 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q01 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic8 kq1) cubic1_8 cubic_check1_8,
+    eval_mulTowers,eval_kq1 φ x w z v hz hw,mul_assoc]
+
+end CycleQ2SegreModularCubicData
+
+end
+
+/-!
+## Verification of the third cubic row
+-/
+
+/- Component: continuation_3/SegreModularCubicChecks2.lean -/
+section
+namespace CycleQ2SegreModularCubicData
+open CycleQ2SparseGaussianPolynomial CycleQ2SegreGaussianTangentData
+
+def kqError2 : Towers := addTowers (normalizeTower a0 a1 b0 32 (mulTowers k q02)) (negTowers kq2)
+private theorem kq_length2 : kqError2.length≤3 := by decide +kernel
+private theorem kq_inner2 : ∀ b : Fin 3, (kqError2[b.val]?.getD []).length≤3 := by
+  decide +kernel
+private theorem kq_block2_0_0 : checkTowerBlock kqError2 0 0=true := by
+  decide +kernel
+private theorem kq_block2_0_1 : checkTowerBlock kqError2 0 1=true := by
+  decide +kernel
+private theorem kq_block2_0_2 : checkTowerBlock kqError2 0 2=true := by
+  decide +kernel
+private theorem kq_block2_1_0 : checkTowerBlock kqError2 1 0=true := by
+  decide +kernel
+private theorem kq_block2_1_1 : checkTowerBlock kqError2 1 1=true := by
+  decide +kernel
+private theorem kq_block2_1_2 : checkTowerBlock kqError2 1 2=true := by
+  decide +kernel
+private theorem kq_block2_2_0 : checkTowerBlock kqError2 2 0=true := by
+  decide +kernel
+private theorem kq_block2_2_1 : checkTowerBlock kqError2 2 1=true := by
+  decide +kernel
+private theorem kq_block2_2_2 : checkTowerBlock kqError2 2 2=true := by
+  decide +kernel
+private theorem kq_blocks2 (b a : Fin 3) : checkTowerBlock kqError2 b a=true := by
+  fin_cases b <;> fin_cases a
+  · exact kq_block2_0_0
+  · exact kq_block2_0_1
+  · exact kq_block2_0_2
+  · exact kq_block2_1_0
+  · exact kq_block2_1_1
+  · exact kq_block2_1_2
+  · exact kq_block2_2_0
+  · exact kq_block2_2_1
+  · exact kq_block2_2_2
+
+theorem eval_kq2 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v kq2=evalTowers φ x w z v k * evalTowers φ x w z v q02 := by
+  have he := evalTowers_eq_zero_of_block_checks φ x w z v 3 3 kqError2
+    kq_length2 kq_inner2 kq_blocks2
+  rw [kqError2,eval_addTowers,eval_negTowers,
+    eval_normalizeTower φ x w z v a0 a1 b0 hz hw,eval_mulTowers] at he
+  exact (sub_eq_zero.mp (by simpa only [sub_eq_add_neg] using he)).symm
+
+def cubicError2_0 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic0 kq2)) (negTowers cubic2_0)
+theorem cubic_check2_0 : checkTowers cubicError2_0=true := by decide +kernel
+
+theorem eval_cubic2_0 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic2_0=evalTowers φ x w z v monomialCubic0 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q02 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic0 kq2) cubic2_0 cubic_check2_0,
+    eval_mulTowers,eval_kq2 φ x w z v hz hw,mul_assoc]
+
+def cubicError2_1 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic1 kq2)) (negTowers cubic2_1)
+theorem cubic_check2_1 : checkTowers cubicError2_1=true := by decide +kernel
+
+theorem eval_cubic2_1 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic2_1=evalTowers φ x w z v monomialCubic1 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q02 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic1 kq2) cubic2_1 cubic_check2_1,
+    eval_mulTowers,eval_kq2 φ x w z v hz hw,mul_assoc]
+
+def cubicError2_2 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic2 kq2)) (negTowers cubic2_2)
+theorem cubic_check2_2 : checkTowers cubicError2_2=true := by decide +kernel
+
+theorem eval_cubic2_2 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic2_2=evalTowers φ x w z v monomialCubic2 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q02 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic2 kq2) cubic2_2 cubic_check2_2,
+    eval_mulTowers,eval_kq2 φ x w z v hz hw,mul_assoc]
+
+def cubicError2_3 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic3 kq2)) (negTowers cubic2_3)
+theorem cubic_check2_3 : checkTowers cubicError2_3=true := by decide +kernel
+
+theorem eval_cubic2_3 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic2_3=evalTowers φ x w z v monomialCubic3 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q02 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic3 kq2) cubic2_3 cubic_check2_3,
+    eval_mulTowers,eval_kq2 φ x w z v hz hw,mul_assoc]
+
+def cubicError2_4 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic4 kq2)) (negTowers cubic2_4)
+theorem cubic_check2_4 : checkTowers cubicError2_4=true := by decide +kernel
+
+theorem eval_cubic2_4 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic2_4=evalTowers φ x w z v monomialCubic4 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q02 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic4 kq2) cubic2_4 cubic_check2_4,
+    eval_mulTowers,eval_kq2 φ x w z v hz hw,mul_assoc]
+
+def cubicError2_5 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic5 kq2)) (negTowers cubic2_5)
+theorem cubic_check2_5 : checkTowers cubicError2_5=true := by decide +kernel
+
+theorem eval_cubic2_5 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic2_5=evalTowers φ x w z v monomialCubic5 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q02 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic5 kq2) cubic2_5 cubic_check2_5,
+    eval_mulTowers,eval_kq2 φ x w z v hz hw,mul_assoc]
+
+def cubicError2_6 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic6 kq2)) (negTowers cubic2_6)
+theorem cubic_check2_6 : checkTowers cubicError2_6=true := by decide +kernel
+
+theorem eval_cubic2_6 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic2_6=evalTowers φ x w z v monomialCubic6 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q02 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic6 kq2) cubic2_6 cubic_check2_6,
+    eval_mulTowers,eval_kq2 φ x w z v hz hw,mul_assoc]
+
+def cubicError2_7 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic7 kq2)) (negTowers cubic2_7)
+theorem cubic_check2_7 : checkTowers cubicError2_7=true := by decide +kernel
+
+theorem eval_cubic2_7 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic2_7=evalTowers φ x w z v monomialCubic7 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q02 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic7 kq2) cubic2_7 cubic_check2_7,
+    eval_mulTowers,eval_kq2 φ x w z v hz hw,mul_assoc]
+
+def cubicError2_8 : Towers := addTowers
+  (normalizeTower a0 a1 b0 32 (mulTowers monomialCubic8 kq2)) (negTowers cubic2_8)
+theorem cubic_check2_8 : checkTowers cubicError2_8=true := by decide +kernel
+
+theorem eval_cubic2_8 {R : Type*} [CommRing R]
+    (φ : GaussianInt →+* R) (x : Fin 5 → R) (w z v : R)
+    (hz : z^3=evalLayers φ x v a0+evalLayers φ x v a1*z)
+    (hw : w^3=evalLayers φ x v b0-z^6) :
+    evalTowers φ x w z v cubic2_8=evalTowers φ x w z v monomialCubic8 *
+      evalTowers φ x w z v k * evalTowers φ x w z v q02 := by
+  rw [evaluation_of_normal_error_check φ x w z v a0 a1 b0 hz hw 32
+    (mulTowers monomialCubic8 kq2) cubic2_8 cubic_check2_8,
+    eval_mulTowers,eval_kq2 φ x w z v hz hw,mul_assoc]
+
+end CycleQ2SegreModularCubicData
+
+end
+
+/-!
+## The cubic pairing in the modular quotient
+-/
+
+section
 
 /- Component: continuation_3/SegreModularCubicData.lean -/
 section
@@ -47,7 +537,6 @@ theorem good0_8 : goodTowers 28 cubic0_8=true := by decide +kernel
 
 end CycleQ2SegreModularCubicStandard
 
-#print axioms CycleQ2SegreModularCubicStandard.good0_8
 end
 
 /- Component: continuation_3/SegreModularCubicStandard1.lean -/
@@ -78,7 +567,6 @@ theorem good1_8 : goodTowers 28 cubic1_8=true := by decide +kernel
 
 end CycleQ2SegreModularCubicStandard
 
-#print axioms CycleQ2SegreModularCubicStandard.good1_8
 end
 
 /- Component: continuation_3/SegreModularCubicStandard2.lean -/
@@ -109,7 +597,6 @@ theorem good2_8 : goodTowers 28 cubic2_8=true := by decide +kernel
 
 end CycleQ2SegreModularCubicStandard
 
-#print axioms CycleQ2SegreModularCubicStandard.good2_8
 end
 
 /- Component: continuation_3/SegreModularCubicChecks.lean -/
@@ -152,7 +639,7 @@ theorem eval_cubicTable {R : Type*} [CommRing R]
   · exact eval_cubic2_7 φ x w z v hz hw
   · exact eval_cubic2_8 φ x w z v hz hw
 end CycleQ2SegreModularCubicData
-#print axioms CycleQ2SegreModularCubicData.eval_cubicTable
+
 end
 
 /- Component: continuation_3/SegreModularCubicMonomialBinding.lean -/
@@ -189,7 +676,6 @@ theorem value_monomialCubic (q : Fin 9) :
 
 end CycleQ2SegreModularCubicMonomialBinding
 
-#print axioms CycleQ2SegreModularCubicMonomialBinding.value_monomialCubic
 end
 end
 
@@ -257,7 +743,6 @@ theorem cubicTable_good (s : Fin 3) (q : Fin 9) :
 
 end CycleQ2SegreModularCubicStandard
 
-#print axioms CycleQ2SegreModularCubicStandard.cubicTable_good
 end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks0.lean -/
@@ -306,7 +791,7 @@ theorem pairing0 (c : Fin 9) : cubicDot weights0 c=cubicPairing 0 c := by
   · exact pairing0_8
 
 end CycleQ2SegreModularCubicPairing
-#print axioms CycleQ2SegreModularCubicPairing.pairing0
+
 end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks1.lean -/
@@ -355,7 +840,7 @@ theorem pairing1 (c : Fin 9) : cubicDot weights1 c=cubicPairing 1 c := by
   · exact pairing1_8
 
 end CycleQ2SegreModularCubicPairing
-#print axioms CycleQ2SegreModularCubicPairing.pairing1
+
 end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks2.lean -/
@@ -404,7 +889,7 @@ theorem pairing2 (c : Fin 9) : cubicDot weights2 c=cubicPairing 2 c := by
   · exact pairing2_8
 
 end CycleQ2SegreModularCubicPairing
-#print axioms CycleQ2SegreModularCubicPairing.pairing2
+
 end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks3.lean -/
@@ -453,7 +938,7 @@ theorem pairing3 (c : Fin 9) : cubicDot weights3 c=cubicPairing 3 c := by
   · exact pairing3_8
 
 end CycleQ2SegreModularCubicPairing
-#print axioms CycleQ2SegreModularCubicPairing.pairing3
+
 end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks4.lean -/
@@ -502,7 +987,7 @@ theorem pairing4 (c : Fin 9) : cubicDot weights4 c=cubicPairing 4 c := by
   · exact pairing4_8
 
 end CycleQ2SegreModularCubicPairing
-#print axioms CycleQ2SegreModularCubicPairing.pairing4
+
 end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks5.lean -/
@@ -551,7 +1036,7 @@ theorem pairing5 (c : Fin 9) : cubicDot weights5 c=cubicPairing 5 c := by
   · exact pairing5_8
 
 end CycleQ2SegreModularCubicPairing
-#print axioms CycleQ2SegreModularCubicPairing.pairing5
+
 end
 
 /- Component: continuation_3/SegreModularCubicPairingChecks6.lean -/
@@ -600,7 +1085,7 @@ theorem pairing6 (c : Fin 9) : cubicDot weights6 c=cubicPairing 6 c := by
   · exact pairing6_8
 
 end CycleQ2SegreModularCubicPairing
-#print axioms CycleQ2SegreModularCubicPairing.pairing6
+
 end
 
 /- Component: continuation_3/SegreModularCubicSemantics.lean -/
@@ -676,8 +1161,6 @@ theorem detector_cubic_numeric (k : Fin 7) (q : Fin 9) :
 
 end CycleQ2SegreModularCubicSemantics
 
-#print axioms CycleQ2SegreModularCubicSemantics.nf_cubic_product
-#print axioms CycleQ2SegreModularCubicSemantics.detector_cubic_numeric
 end
 end
 
@@ -699,5 +1182,7 @@ theorem all_pairing_checks (k : Fin 7) (c : Fin 9) :
   · exact pairing6 c
 
 end CycleQ2SegreModularCubicPairing
-#print axioms CycleQ2SegreModularCubicPairing.all_pairing_checks
+
+end
+
 end

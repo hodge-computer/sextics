@@ -1,22 +1,200 @@
+import Proposal.GeometricGenericWeightedCoordinates
+import Proposal.GeometricGenericWeightedSource
 import Proposal.GeometricUniversalWeightedChart
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import HodgeComputer.Constructions.HigherResidues.HigherResidue
 import Proposal.GeometricNormalizedPencilCoordinates
-import Proposal.GeometricGenericWeightedSource
-import Proposal.GeometricGenericWeightedTransfer
+
+/-!
+# Specialization of weighted primitives to the original hypersurface
+
+Prepared for `fqlx` with OpenAI ChatGPT and Codex assistance.
+-/
+
+set_option autoImplicit false
+
+/-!
+## Divergence in weighted coordinates on the generic pencil
+
+The weighted radial coordinate is the square of the affine coordinate `u`.
+The transfer multiplies the relative divergence and the contraction with the
+differential of any density by the ratio of the two affine coordinates.
+-/
+
+noncomputable section
+
+namespace CycleQ2GenericWeightedDivergence
+
+open CycleQ2GenericSpecialization CycleQ2GenericWeightedCoordinates
+open scoped BigOperators
+
+/-- The four generic pencil coefficients corresponding to three weighted
+relative coefficients. -/
+def transferVector (w : Fin 3 → RF) : Fin 4 → RF :=
+  ![lambda * w 2 / (2 * u), lambda * w 0, lambda * w 1, lambda ^ 2 * w 2 / (2 * u)]
+
+@[simp] theorem transferVector_zero (w : Fin 3 → RF) :
+    transferVector w 0 = lambda * w 2 / (2 * u) := rfl
+
+@[simp] theorem transferVector_one (w : Fin 3 → RF) :
+    transferVector w 1 = lambda * w 0 := rfl
+
+@[simp] theorem transferVector_two (w : Fin 3 → RF) :
+    transferVector w 2 = lambda * w 1 := rfl
+
+@[simp] theorem transferVector_three (w : Fin 3 → RF) :
+    transferVector w 3 = lambda ^ 2 * w 2 / (2 * u) := rfl
+
+/-- The derivatives of the coordinate coefficients cancel in the divergence. -/
+theorem transferred_divergence (d : Direction) (w : Fin 3 → RF) :
+    (∑ i, tangent d i (transferVector w i)) =
+      lambda * ∑ j, relativeDerivation d j (w j) := by
+  change (∑ i, E d i (transferVector w i)) = _
+  rw [Fin.sum_univ_four, Fin.sum_univ_three]
+  simp only [transferVector_zero, transferVector_one, transferVector_two, transferVector_three,
+    relativeDerivation_zero, relativeDerivation_one, relativeDerivation_two,
+    Derivation.leibniz_div, Derivation.leibniz, Derivation.leibniz_pow,
+    E_lambda_zero, E_lambda_one, E_lambda_two, E_lambda_three, E_two, E_u,
+    smul_eq_mul, nsmul_eq_mul, Fin.reduceEq, if_true, if_false, Nat.cast_ofNat,
+    Nat.reduceSub, pow_one]
+  field_simp [u_ne_zero]
+  ring
+
+/-- Contraction with the differential of any rational density transforms by
+the same factor as the ordinary divergence. -/
+theorem contract_factor (d : Direction) (ρ : RF) (w : Fin 3 → RF) :
+    (∑ i, transferVector w i * tangent d i ρ) =
+      lambda * ∑ j, w j * relativeDerivation d j ρ := by
+  change (∑ i, transferVector w i * E d i ρ) = _
+  rw [Fin.sum_univ_four, Fin.sum_univ_three]
+  simp only [transferVector_zero, transferVector_one, transferVector_two, transferVector_three,
+    relativeDerivation_zero, relativeDerivation_one, relativeDerivation_two]
+  ring
+
+/-- The density-corrected divergence scales by the same factor. -/
+theorem transferred_density_divergence (d : Direction) (ρ : RF) (w : Fin 3 → RF) :
+    (∑ i, tangent d i (transferVector w i)) - (∑ i, transferVector w i * tangent d i ρ) / ρ =
+      lambda * ((∑ j, relativeDerivation d j (w j)) -
+        (∑ j, w j * relativeDerivation d j ρ) / ρ) := by
+  rw [transferred_divergence, contract_factor]
+  ring
+
+end CycleQ2GenericWeightedDivergence
+
+end
+
+/-!
+## Weighted relative primitives on the actual deformed function field
+
+In the double-cover coordinates, the fixed-parameter residue density of the
+protected numerator is λ times the weighted density. Transferring a weighted
+primitive in the three fibre directions gives its four-coordinate primitive.
+Laurent specialization then yields an exterior primitive of the protected
+residue on the original, undeformed hypersurface.
+-/
+
+noncomputable section
+namespace CycleQ2GenericWeightedTransfer
+
+open HodgeComputer CycleQ2GenericSpecialization CycleQ2GenericWeightedCoordinates
+  CycleQ2GenericWeightedDivergence CycleQ2GenericWeightedSource CycleQ2AffineClearing
+open CycleQ2AffineWeightedTransfer (weightedSource)
+open scoped BigOperators
+
+/-- The normal derivative of the deformed equation at fixed deformation parameter. -/
+abbrev normal (d : Direction) : RF := familyNormalJet d 0
+
+theorem normal_ne_zero (d : Direction) : normal d ≠ 0 :=
+  familyPartial_zero_ne_zero d
+
+/-- The signed residue-primitive equation in the three weighted directions. -/
+def relativeResidueExpression (d : Direction) (w : Fin 3 → RF) : RF :=
+  normal d * genericDensity d weightedSource +
+    ((∑ j, relativeDerivation d j (w j)) -
+      (∑ j, w j * relativeDerivation d j (normal d)) / normal d)
+
+/-- The corresponding equation for the four tangent directions of the generic hypersurface. -/
+def residueExpression (d : Direction) (A : Poly) (v : Fin 4 → RF) : RF :=
+  normal d * genericDensity d A +
+    ((∑ j, tangent d j (v j)) - (∑ j, v j * tangent d j (normal d)) / normal d)
+
+theorem generic_residue_transfer (d : Direction) (w : Fin 3 → RF) :
+    residueExpression d affineA (transferVector w) = lambda * relativeResidueExpression d w := by
+  rw [residueExpression, relativeResidueExpression, genericDensity_source_ratio,
+    transferred_density_divergence]
+  ring
+
+/-- A three-variable weighted primitive yields the four-variable primitive of the actual
+protected numerator, in the field of the deformed hypersurface. -/
+theorem generic_primitive_of_weighted_primitive (d : Direction)
+    (hp : ∃ v : Fin 3 → RF, ∑ j, relativeDerivation d j (v j) = genericDensity d weightedSource) :
+    ∃ w : Fin 4 → RF, ∑ i, tangent d i (w i) = genericDensity d affineA := by
+  obtain ⟨v, hv⟩ := hp
+  exact ⟨transferVector v, by rw [transferred_divergence, hv, genericDensity_source_ratio]⟩
+
+theorem weighted_primitive_iff (d : Direction) :
+    (∃ w : Fin 3 → RF, relativeResidueExpression d w = 0) ↔
+      ∃ v : Fin 3 → RF, ∑ j, relativeDerivation d j (v j) = genericDensity d weightedSource := by
+  let n := normal d
+  have hn : n ≠ 0 := normal_ne_zero d
+  have calc_div (w : Fin 3 → RF) :
+      relativeResidueExpression d w =
+        n * (genericDensity d weightedSource + ∑ j, relativeDerivation d j (w j / n)) := by
+    have hc : (∑ j, relativeDerivation d j (w j)) -
+          (∑ j, w j * relativeDerivation d j n) / n =
+        n * ∑ j, relativeDerivation d j (w j / n) := by
+      rw [Finset.sum_div, ← Finset.sum_sub_distrib, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [Derivation.leibniz_div]
+      simp only [smul_eq_mul]
+      field_simp [hn]
+    exact (congrArg (n * genericDensity d weightedSource + ·) hc).trans (mul_add ..).symm
+  constructor
+  · rintro ⟨w, hw⟩
+    rw [calc_div] at hw
+    have hz := (mul_eq_zero.mp hw).resolve_left hn
+    refine ⟨fun j => -(w j / n), ?_⟩
+    simp only [map_neg, Finset.sum_neg_distrib]
+    exact (eq_neg_of_add_eq_zero_left hz).symm
+  · rintro ⟨v, hv⟩
+    refine ⟨fun j => -v j * n, ?_⟩
+    rw [calc_div]
+    simp only [mul_div_cancel_right₀ _ hn, map_neg, Finset.sum_neg_distrib, hv, add_neg_cancel, mul_zero]
+
+/-- Specializing a rational weighted primitive gives exactness of the original protected
+exterior four-form, allowing Laurent poles in the deformation parameter. -/
+theorem exact_form_of_weighted_primitive (d : Direction)
+    (hp : ∃ v : Fin 3 → RF, ∑ j, relativeDerivation d j (v j) = genericDensity d weightedSource) :
+    ∃ η : CycleQ2AffineExterior.Form 3, CycleQ2AffineExterior.exteriorD3 η =
+      CycleQ2AffineExactness.residueSourceForm affineA :=
+  (CycleQ2AffineExactness.exact_residueSourceForm_iff affineA).mpr
+    (affine_primitive_of_generic_primitive d affineA (generic_primitive_of_weighted_primitive d hp))
+
+theorem exact_form_of_relative_primitive (d : Direction)
+    (hp : ∃ w : Fin 3 → RF, relativeResidueExpression d w = 0) :
+    ∃ η : CycleQ2AffineExterior.Form 3, CycleQ2AffineExterior.exteriorD3 η =
+      CycleQ2AffineExactness.residueSourceForm affineA :=
+  exact_form_of_weighted_primitive d ((weighted_primitive_iff d).mp hp)
+
+theorem protected_certificate_of_relative_primitive (d : Direction)
+    (hp : ∃ w : Fin 3 → RF, relativeResidueExpression d w = 0) :
+    HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A :=
+  CycleQ2AffineExactness.protected_certificate_of_exact_residueSourceForm
+    (exact_form_of_relative_primitive d hp)
+
+end CycleQ2GenericWeightedTransfer
+end
+
+section
 
 section
 /-!
-# Evaluation and normal jets on the affine weighted chart
+## Evaluation and normal jets on the affine weighted chart
 
 Setting the first coordinate to one commutes with every partial derivative
 in the other four coordinates. This identifies affine iterated normal jets
 with the corresponding homogeneous-coordinate jets.
-
-Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option autoImplicit false
 
 noncomputable section
 
@@ -81,21 +259,17 @@ end CycleQ2WeightedAffineChartJets
 
 end
 
-#print axioms CycleQ2WeightedAffineChartJets.eval_chart
-#print axioms CycleQ2WeightedAffineChartJets.iterate_pderiv_chart
 end
 
 section
 /-!
-# Rescaling the defining equation of a cubic-pole density
+## Rescaling the defining equation of a cubic-pole density
 
 Scaling the equation by a nonzero constant scales its first three normal
 jets by the same constant. With the numerator jets fixed, the residue
 density of the third-order pole scales by the inverse cube. Relative
 derivations that annihilate the scalar carry this scaling through the
 ordinary divergence of the three primitive coefficients.
-
-Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
@@ -158,20 +332,16 @@ end CycleQ2WeightedDensityNormalization
 
 end
 
-#print axioms CycleQ2WeightedDensityNormalization.normalDensity_scale
-#print axioms CycleQ2WeightedDensityNormalization.normalDensity_primitive_iff
 end
 
 section
 /-!
-# The normalized affine sextic in the deformed function field
+## The normalized affine sextic in the deformed function field
 
 On the first weight-one chart, the leading coefficient scales every normal
 jet of the monic equation to the corresponding jet of the actual pencil.
 The three tangent operators agree after this normalization and the cubic-pole
 densities differ by the cube of the leading coefficient.
-
-Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
@@ -321,20 +491,15 @@ theorem primitive_of_monic
 end CycleQ2GenericWeightedMonicDensity
 end
 
-#print axioms CycleQ2GenericWeightedMonicDensity.tangent_apply
-#print axioms CycleQ2GenericWeightedMonicDensity.density_eq
-#print axioms CycleQ2GenericWeightedMonicDensity.primitive_of_monic
 end
 
 section
 /-!
-# Spatial denominators on the actual deformed pencil
+## Spatial denominators on the actual deformed pencil
 
 A multiple in the three free spatial coordinates detects a denominator in the
 monic chart ring. If one coefficient of the multiple survives the chosen pencil,
 algebraic independence makes its evaluation and hence the denominator nonzero.
-
-Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
@@ -405,20 +570,15 @@ theorem spatial_multiple_eval
 end CycleQ2GenericWeightedSpatialDenominator
 end
 
-#print axioms CycleQ2GenericWeightedSpatialDenominator.coe_coefficientSpecialization
-#print axioms CycleQ2GenericWeightedSpatialDenominator.map_universal_affine
-#print axioms CycleQ2GenericWeightedSpatialDenominator.spatial_multiple_eval
 end
 
 section
 /-!
-# Evaluating a cleared primitive on the actual protected deformation
+## Evaluating a cleared primitive on the actual protected deformation
 
 A divisibility identity on the normalized affine weighted equation yields
 the protected exterior primitive whenever its common spatial denominator
 survives evaluation in the deformed function field.
-
-Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
@@ -485,15 +645,11 @@ theorem exists_monic_direction_with_transfer
 end CycleQ2GenericWeightedCleared
 end
 
-#print axioms CycleQ2GenericWeightedCleared.exact_form_of_monic_primitive
-#print axioms CycleQ2GenericWeightedCleared.exact_form_of_monic_divisibility
-
-#print axioms CycleQ2GenericWeightedCleared.exists_monic_direction_with_transfer
 end
 
 section
 /-!
-# From a universal weighted primitive to the protected exterior form
+## From a universal weighted primitive to the protected exterior form
 
 A rational three-direction primitive in the universal normalized weighted
 chart has polynomial numerators and a common spatial denominator. A nonzero
@@ -502,8 +658,6 @@ coefficient space. On a protected deformation meeting that open the three
 spatial coordinates remain algebraically independent, so the denominator
 survives. The specialized identity supplies an exterior primitive on the
 original protected hypersurface through Laurent coefficient extraction.
-
-Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
 
 set_option autoImplicit false
@@ -549,6 +703,6 @@ theorem certificate_of_universal_weighted_primitive (h : UniversalWeightedPrimit
 end CycleQ2UniversalWeightedTransfer
 end
 
-#print axioms CycleQ2UniversalWeightedTransfer.exact_form_of_universal_weighted_primitive
-#print axioms CycleQ2UniversalWeightedTransfer.certificate_of_universal_weighted_primitive
+end
+
 end

@@ -1,19 +1,148 @@
-import Proposal.GeometricLiteralCanonicalDegreeProjection
-import Proposal.GeometricLiteralCanonicalCoefficientRange
+import Proposal.GeometricCanonicalCoordinateCoefficients
+import Proposal.GeometricGradedLocalizationDegree
+import Proposal.GeometricGradedCechDescent
 
 /-!
-# Homogeneous cubic fractions in a canonical frame
+# Degree-three projection in the canonical frame
 
-After clearing three additional powers of the coordinate denominator,
-every weight-three fraction factors as the cube of a chart coordinate
-times a genuine degree-zero fraction.
-
-Prepared for fqlx with OpenAI ChatGPT assistance; see solution.md.
+Prepared for `fqlx` with OpenAI ChatGPT and Codex assistance.
 -/
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
+
+/-!
+## Recovering actual canonical sections from their coordinate coefficients
+
+On each nonempty coordinate intersection of the literal surface, the local
+frame identifies canonical two-forms with scalar sections. The signed
+coordinate cube is a unit on that intersection. Hence the coefficient
+determines the form, and every signed cube times a degree-zero homogeneous
+fraction comes from a form.
+-/
+
+noncomputable section
+
+namespace CycleQ2LiteralCanonicalCoefficientRange
+
+open Opposite AlgebraicGeometry
+open CycleQ2GeometricSurfaceCoordinates CycleQ2GeometricCartierNormalLift
+  CycleQ2GeometricSeedNormalIdeals CycleQ2ProjectiveCoordinateCohomology
+  CycleQ2ProjectiveCoordinateH2 CycleQ2SurfaceSectionCoefficients
+  CycleQ2SurfaceCoordinateFrames CycleQ2SurfaceCoordinateCubicFrames
+  CycleQ2CanonicalCoordinateCoefficients
+
+/-- The coordinate cube, the local frame, and the homogeneous inclusion
+are all cancellable on this intersection. -/
+theorem canonicalCoefficientOn_injective (s : Finset (Fin 3)) (hs : s.Nonempty) :
+    Function.Injective (canonicalCoefficientOn s hs) := by
+  let i := hs.choose
+  have hi : i ∈ s := hs.choose_spec
+  let e := (coordinateExteriorFrame i).app (coordinateIntersection 57 1 s)
+    (intersection_le_chart 57 1 i hi)
+  let k := (orientation i : CoordinateLocal 57 1 s) *
+    algebraMap (SurfaceRing 57 1) (CoordinateLocal 57 1 s) ((coordinateElement 57 1 i)^3)
+  have ho : IsUnit (orientation i : CoordinateLocal 57 1 s) :=
+    isUnit_iff_exists_inv.mpr ⟨_, orientation_local_mul_self s i⟩
+  have hk : IsUnit k := by
+    dsimp only [k]
+    rw [map_pow]
+    exact ho.mul ((coordinateElement_isUnit 57 1 i hi).pow 3)
+  intro ω η h
+  change k * sectionCoefficient 57 1 s hs (e ω) = k * sectionCoefficient 57 1 s hs (e η) at h
+  apply e.injective
+  apply (coordinateSections 57 1 s hs).symm.injective
+  apply HomogeneousLocalization.val_injective
+  exact hk.mul_left_cancel h
+
+theorem canonicalCoefficientAt_injective (s : Finset (Fin 3)) (hs : s.Nonempty)
+    (O : CycleQ2CanonicalCoordinateCoefficients.Surface.Opens)
+    (hO : O = coordinateIntersection 57 1 s) :
+    Function.Injective (canonicalCoefficientAt s hs O hO) := by
+  subst O
+  exact canonicalCoefficientOn_injective s hs
+
+/-- Apply the inverse chart frame to the actual scalar section of the
+specified homogeneous fraction. -/
+theorem exists_canonicalCoefficientOn_eq (s : Finset (Fin 3)) (hs : s.Nonempty)
+    (i : Fin 3) (hi : i ∈ s) (q : HomogeneousCoordinateLocal 57 1 s) :
+    ∃ ω, canonicalCoefficientOn s hs ω =
+      (orientation i : CoordinateLocal 57 1 s) *
+      algebraMap (SurfaceRing 57 1) (CoordinateLocal 57 1 s) ((coordinateElement 57 1 i)^3) *
+      q.val := by
+  let e := (coordinateExteriorFrame i).app (coordinateIntersection 57 1 s)
+    (intersection_le_chart 57 1 i hi)
+  refine ⟨e.symm (coordinateSections 57 1 s hs q), ?_⟩
+  rw [canonicalCoefficientOn_eq s hs i hi]
+  change _ * _ * sectionCoefficient 57 1 s hs (e (e.symm (coordinateSections 57 1 s hs q))) = _
+  rw [LinearEquiv.apply_symm_apply, sectionCoefficient_sections]
+
+end CycleQ2LiteralCanonicalCoefficientRange
+
+end
+
+/-!
+## Degree-three projection on the literal coordinate localizations
+
+Projecting the numerator of a fraction of pole order `n` onto its component of
+degree `t + n*d` extracts its degree-`t` component. On the actual coordinate
+cover this gives an additive projection that commutes with restriction and
+fixes the signed cubic coefficient of every canonical form.
+-/
+
+noncomputable section
+
+namespace CycleQ2LiteralCanonicalDegreeProjection
+
+open CycleQ2GradedLocalizationProjection
+
+open CategoryTheory Opposite CycleQ2GeometricSurfaceCoordinates CycleQ2CartierSurfaceGrading
+  CycleQ2GeometricCartierNormalLift CycleQ2ProjectiveCoordinateCohomology
+  CycleQ2CanonicalCoordinateCoefficients CycleQ2SurfaceSectionCoefficients
+  CycleQ2SurfaceCoordinateFrames CycleQ2SurfaceCoordinateCubicFrames
+
+/-- Degree three in the actual coordinate localization. -/
+def degreeThree (s : Finset (Fin 3)) (_hs : s.Nonempty) :
+    CoordinateLocal 57 1 s →+ CoordinateLocal 57 1 s :=
+  degreePlus (surfaceGrade 57 1) (coordinateProduct_mem_grade 57 1 s) 3
+
+theorem degreeThree_restrict {s t : Finset (Fin 3)} (hs : s.Nonempty) (ht : t.Nonempty)
+    (hst : s ⊆ t) (p : CoordinateLocal 57 1 s) :
+    degreeThree t ht (coordinateRestriction 57 1 hst p) =
+      coordinateRestriction 57 1 hst (degreeThree s hs p) :=
+  degreePlus_restrict _ _ 3 (coordinateProduct_mem_grade 57 1 (t \ s)) _
+    (coordinateProduct_factor 57 1 hst)
+    (by rw [Nat.add_comm, Finset.card_sdiff_add_card_eq_card hst]) _ p
+
+theorem degreeThree_canonicalCoefficientOn (s : Finset (Fin 3)) (hs : s.Nonempty)
+    (ω : CycleQ2CanonicalCoordinateCoefficients.CanonicalForms.val.obj
+      (op (coordinateIntersection 57 1 s))) :
+    degreeThree s hs (canonicalCoefficientOn s hs ω) = canonicalCoefficientOn s hs ω := by
+  let i := hs.choose
+  let hi : i ∈ s := hs.choose_spec
+  let q := (coordinateSections 57 1 s hs).symm
+    ((coordinateExteriorFrame i).app _ (intersection_le_chart 57 1 i hi) ω)
+  let x := algebraMap (CycleQ2GeometricSeedNormalIdeals.SurfaceRing 57 1)
+    (CoordinateLocal 57 1 s) ((coordinateElement 57 1 i)^3)
+  have hf : degreeThree s hs (x * q.val) = x * q.val :=
+    degreePlus_mul_homogeneous_val _ _ _ (by
+      simpa using SetLike.pow_mem_graded 3 (coordinateElement_mem_grade 57 1 i)) q
+  change degreeThree s hs ((orientation i : _) * x * q.val) = _
+  change _ = (orientation i : _) * x * q.val
+  rw [mul_assoc, ← zsmul_eq_mul, map_zsmul, hf]
+
+end CycleQ2LiteralCanonicalDegreeProjection
+
+end
+
+/-!
+## Homogeneous cubic fractions in a canonical frame
+
+After clearing three additional powers of the coordinate denominator,
+every weight-three fraction factors as the cube of a chart coordinate
+times a genuine degree-zero fraction.
+-/
 
 noncomputable section
 
@@ -79,6 +208,3 @@ theorem degreeThree_mem_range (s : Finset (Fin 3)) (hs : s.Nonempty) (p : Coordi
 end CycleQ2LiteralCanonicalDegreeProjection
 
 end
-
-#print axioms CycleQ2LiteralCanonicalDegreeProjection.coordinateFraction_eq_cube_mul
-#print axioms CycleQ2LiteralCanonicalDegreeProjection.degreeThree_mem_range

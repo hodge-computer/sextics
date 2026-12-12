@@ -1,10 +1,186 @@
+import Proposal.GeometricCanonicalResidueNonzero
+import Proposal.GeometricLiteralCanonicalProjectionFrame
 import Proposal.GeometricLiteralCotangentConnecting
 import Proposal.GeometricLiteralCanonicalH2Surjective
-import Proposal.GeometricLiteralCanonicalTraceInjective
 import Proposal.GeometricLiteralCanonicalResidueGenerator
 
 /-!
-# The algebraic residue trace on the canonical cohomology of the original surface
+# The Laurent residue trace on canonical surface cohomology
+
+Prepared for `fqlx` with OpenAI ChatGPT and Codex assistance.
+-/
+
+set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+
+/-!
+## Homogeneous weight of actual canonical sections
+
+In the first chart frame a canonical section on the triple intersection
+has coefficient `X₁³` times a degree-zero homogeneous fraction. Clearing
+its denominator fixes the Laurent weight at three. Restriction to the
+triple intersection preserves the Laurent coordinates for every subcover.
+-/
+
+noncomputable section
+
+namespace CycleQ2LiteralCanonicalCoefficientWeight
+
+open CategoryTheory Opposite AlgebraicGeometry MvPolynomial
+  CycleQ2GeometricSeedNormalIdeals CycleQ2GeometricSurfaceCoordinates
+  CycleQ2GeometricCartierNormalLift CycleQ2GeometricLaurentTop
+  CycleQ2GeometricHomogeneousWeight CycleQ2CartierSurfaceGrading
+  CycleQ2ProjectiveCoordinateCohomology CycleQ2ProjectiveCoordinateH2
+  CycleQ2SurfaceSectionCoefficients CycleQ2CoordinateCechTrace
+  CycleQ2CanonicalCoordinateCoefficients
+
+private theorem coordinateCube_weight (q : HomogeneousCoordinateTop 57) :
+    algebraMap (SurfaceRing 57 1) (CoordinateLocal 57 1 Finset.univ)
+      ((coordinateElement 57 1 0)^3) * q.val ∈ coordinateLocalWeight 57 3 Finset.univ := by
+  obtain ⟨n,p,hp,hfrac⟩ := homogeneous_coordinate_fraction 57 q
+  let g := CycleQ2SurfaceCoordinateCubicFrames.coordinateCube 0
+  have hg : g.val.IsWeightedHomogeneous CycleQ2GeometricCoordinateWeight.weight 3 :=
+    g.property
+  have hcube : (coordinateElement 57 1 0)^3 = quotientMap 57 1 g.val := by
+    rw [coordinateElement_eq]
+    change (quotientMap 57 1 (X 1))^3 = quotientMap 57 1 ((X 1)^3)
+    rw [map_pow]
+  apply (mem_coordinateLocalWeight_iff 57 3 Finset.univ _).mpr
+  intro ab e he
+  apply coordinate_fraction_weight 57 _ (g.val * p) n 3
+    (by simpa only [Nat.add_comm] using hg.mul hp) ?_ ab e he
+  rw [hcube, mul_assoc, hfrac]
+  simp only [map_mul]
+
+private theorem canonicalCoefficientOn_univ_weight
+    (ω : CanonicalForms.val.obj (op (coordinateIntersection 57 1 Finset.univ))) :
+    canonicalCoefficientOn Finset.univ (by simp) ω ∈
+      coordinateLocalWeight 57 3 Finset.univ := by
+  let u := coordinateIntersection 57 1 Finset.univ
+  let h := intersection_le_chart 57 1 0 (Finset.mem_univ _)
+  let a := (CycleQ2SurfaceCoordinateFrames.coordinateExteriorFrame 0).app u h ω
+  let q := (coordinateSections 57 1 Finset.univ (by simp)).symm a
+  rw [canonicalCoefficientOn_eq Finset.univ (by simp) 0 (Finset.mem_univ _)]
+  change ((1 : ℤ) : CoordinateLocal 57 1 Finset.univ) * _ * q.val ∈ _
+  simpa only [Int.cast_one,one_mul] using coordinateCube_weight q
+
+/-- Every actual section of the canonical sheaf has Laurent weight three. -/
+theorem canonicalCoefficientOn_weight (I : Finset (Fin 3)) (hI : I.Nonempty)
+    (ω : CanonicalForms.val.obj (op (coordinateIntersection 57 1 I))) :
+    canonicalCoefficientOn I hI ω ∈ coordinateLocalWeight 57 3 I := by
+  let h := Finset.subset_univ I
+  have hu := canonicalCoefficientOn_univ_weight
+    (CanonicalForms.val.map (homOfLE (coordinateIntersection_mono 57 1 h)).op ω)
+  rw [canonicalCoefficientOn_restrict hI (by simp) h] at hu
+  intro ab e he
+  have hz := hu ab e he
+  rw [coordinateLaurent_restriction] at hz
+  exact hz
+
+theorem canonicalCoefficient_weight (s : CanonicalSheaf.obj.obj (op TripleOpen)) :
+    canonicalCoefficient s ∈ coordinateLocalWeight 57 3 Finset.univ := by
+  suffices ∀ (O : Surface.Opens) (ho : O = coordinateIntersection 57 1 Finset.univ)
+    (ω : CanonicalForms.val.obj (op O)),
+    canonicalCoefficientAt Finset.univ (by simp) O ho ω ∈
+      coordinateLocalWeight 57 3 Finset.univ from
+    this TripleOpen (coordinateIntersection_univ 57 1).symm s
+  rintro O rfl ω
+  exact canonicalCoefficientOn_univ_weight ω
+
+end CycleQ2LiteralCanonicalCoefficientWeight
+
+end
+
+/-!
+## The Laurent residue detects canonical Čech classes
+
+The Laurent description of weight three has one strictly negative monomial.
+When its coefficient vanishes, the ordinary localization boundary has pair
+primitives. Projecting those primitives to degree three realizes each of them
+by a canonical section on its pair open.
+-/
+
+noncomputable section
+
+namespace CycleQ2LiteralCanonicalTraceInjective
+
+open CategoryTheory Opposite AlgebraicGeometry
+  CycleQ2GeometricSurfaceCoordinates CycleQ2GeometricLaurentTop
+  CycleQ2ProjectiveCoordinateCohomology CycleQ2ProjectiveCoordinateH2
+  CycleQ2CanonicalCoordinateCoefficients
+  CycleQ2CanonicalResidueNonzero CycleQ2SeedCechThreeOpen CycleQ2CoordinateCechTrace
+  CycleQ2LiteralCanonicalDegreeProjection CycleQ2LiteralCanonicalCoefficientWeight
+  CycleQ2LiteralCanonicalCoefficientRange
+
+private theorem degreeThree_mem_range_at (I : Finset (Fin 3)) (hI : I.Nonempty)
+    (O : Surface.Opens) (hO : O = coordinateIntersection 57 1 I)
+    (p : CoordinateLocal 57 1 I) :
+    degreeThree I hI p ∈ (canonicalCoefficientAt I hI O hO).range := by
+  subst O
+  exact degreeThree_mem_range I hI p
+
+private theorem degreeThree_fixed_at (I : Finset (Fin 3)) (hI : I.Nonempty)
+    (O : Surface.Opens) (hO : O = coordinateIntersection 57 1 I)
+    (s : CanonicalForms.val.obj (op O)) :
+    degreeThree I hI (canonicalCoefficientAt I hI O hO s) =
+      canonicalCoefficientAt I hI O hO s := by
+  subst O
+  exact degreeThree_canonicalCoefficientOn I hI s
+
+private theorem pair_primitive (i j : Fin 3) (p : CoordinateLocal 57 1 {i,j}) :
+    ∃ s, canonicalPairCoefficient i j s = degreeThree {i,j} (by simp) p :=
+  degreeThree_mem_range_at {i,j} (by simp) _ (coordinateIntersection_pair 57 1 i j).symm p
+
+/-- Vanishing of the distinguished coefficient yields genuine canonical
+pair sections with the prescribed triple boundary. -/
+theorem canonicalSection_mem_boundary_of_trace_zero
+    (s : CanonicalSheaf.obj.obj (op TripleOpen)) (hs : canonicalSectionTrace s = 0) :
+    s ∈ (CycleQ2ThreeOpenSectionH2.boundary CanonicalSheaf
+      (CoordinateOpen 0) (CoordinateOpen 1) (CoordinateOpen 2)).range := by
+  have hw := canonicalCoefficient_weight s
+  obtain ⟨p01,p02,p12,hp⟩ := (coordinate_all_negative_zero_iff 57 (canonicalCoefficient s)).mp
+    (by
+      intro ab e he
+      by_contra hne
+      have hdeg := (mem_coordinateLocalWeight_iff 57 3 Finset.univ _).mp hw ab e hne
+      obtain ⟨rfl, rfl⟩ := strictlyNegative_weight_three_unique ab e he hdeg
+      exact hne hs)
+  obtain ⟨s01,h01⟩ := pair_primitive 0 1 p01
+  obtain ⟨s02,h02⟩ := pair_primitive 0 2 p02
+  obtain ⟨s12,h12⟩ := pair_primitive 1 2 p12
+  refine ⟨(s01,s02,s12), ?_⟩
+  apply canonicalCoefficientAt_injective Finset.univ (by simp) TripleOpen
+    (coordinateIntersection_univ 57 1).symm
+  change canonicalCoefficient _ = canonicalCoefficient s
+  rw [canonicalCoefficient_boundary, h01, h02, h12]
+  have h := congrArg (degreeThree Finset.univ (by simp)) hp
+  rw [map_add, map_sub, degreeThree_restrict, degreeThree_restrict, degreeThree_restrict] at h
+  exact h.trans (degreeThree_fixed_at Finset.univ (by simp) TripleOpen
+    (coordinateIntersection_univ 57 1).symm s)
+
+theorem canonicalConnecting_zero_of_sectionTrace_zero
+    (s : CanonicalSheaf.obj.obj (op TripleOpen)) (hs : canonicalSectionTrace s = 0) :
+    CycleQ2CanonicalCoordinateH2.canonicalConnecting s = 0 := by
+  obtain ⟨⟨a,b,c⟩,h⟩ := canonicalSection_mem_boundary_of_trace_zero s hs
+  exact (CycleQ2CanonicalCoordinateH2.canonicalConnecting_eq_zero_iff s).mpr ⟨a,b,c,h⟩
+
+theorem canonicalSectionTrace_eq_zero_iff (s : CanonicalSheaf.obj.obj (op TripleOpen)) :
+    canonicalSectionTrace s = 0 ↔ CycleQ2CanonicalCoordinateH2.canonicalConnecting s = 0 :=
+  ⟨canonicalConnecting_zero_of_sectionTrace_zero s, canonicalSectionTrace_zero_of_connecting_zero s⟩
+
+/-- The fixed residue embeds the canonical three-open Čech quotient in ℂ. -/
+theorem canonicalCechTrace_injective : Function.Injective canonicalCechTrace :=
+  (QuotientAddGroup.injective_lift_iff _ _ _).2
+    (le_antisymm canonicalBoundary_le_trace_kernel
+      (fun s hs => canonicalSection_mem_boundary_of_trace_zero s hs))
+
+end CycleQ2LiteralCanonicalTraceInjective
+
+end
+
+/-!
+## The algebraic residue trace on the canonical cohomology of the original surface
 
 Every class in H²(K_D) is represented on the triple coordinate intersection.
 Its residue is the Laurent coefficient with basis index (2,2) and exponent
@@ -12,13 +188,7 @@ Its residue is the Laurent coefficient with basis index (2,2) and exponent
 The class with coefficient x₀²w²/(x₁x₂x₃) has residue one. These facts determine
 a complex-linear trace isomorphism and give a nonzero value on the retained
 cubic times the Chern connecting class.
-
-Prepared for fqlx with OpenAI ChatGPT assistance. See solution.md.
 -/
-
-set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 
@@ -112,6 +282,3 @@ theorem chernCubic_trace_ne_zero :
 end CycleQ2LiteralCotangentTrace
 
 end
-
-#print axioms CycleQ2LiteralCotangentTrace.algebraicTraceEquiv
-#print axioms CycleQ2LiteralCotangentTrace.chernCubic_trace_ne_zero
