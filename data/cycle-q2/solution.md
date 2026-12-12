@@ -579,9 +579,13 @@ The [transverse cut theorem](IncidenceTransverseCut.lean) applies these calculat
 
 The [ideal calculation](IncidenceReducedCut.lean) recovers the support and the cotangent space condition from the kernel of simultaneous evaluation. In particular, the [closed fiber theorem](IncidenceFiberComparison.lean) applies when a hyperplane cuts out the fiber on the incidence scheme, its image lies in the unramified part of the monic chart and its algebra of sections is a product of \(m>0\) copies of \(E\). It constructs the points from the factors and proves the class identity with this \(m\). In the same file, `sections_of_split` proves the splitting and locates every prime over the chosen open of the pencil, given a presentation of the section algebra as the quotient of \(E\otimes_L B\) by the cut equation.
 
+The [extended monic model](IncidenceMonicProduct.lean) is the product of the generic ambient threefold with the spectrum of the splitting field. The four weight-one charts prove the Cartesian square. Transport along its isomorphism to the pullback gives the tensor product description of sections on affine rectangles.
+
+For the [pullback of the cup](IncidenceCupBaseChange.lean), each linear transition pulls back to the corresponding transition on a subordinate cover. If the two incidence rows differ by \(\delta b\) and the pulled edge is \(y\), their cups differ by \(\delta(b\smile y)\) since \(\delta y=0\). This lets the comparison use agreement of the incidence classes in coherent cohomology.
+
 The [trace calculation](IncidenceCupTraceDescent.lean) allows independent refinements on the two products. [Separable descent](IncidenceTimeExtension.lean) and the [generic pullback of the marked family](IncidenceSplitTrace.lean) reduce the desired coefficient to the displayed identity for the pullback of the hyperplane cup. For the test hyperplane the time form is the negative pullback of the original form \(u\). The two signs cancel, giving the predicted value \(m u\).
 
-For the actual incidence pencil we still need to choose the good open, identify the hyperplane fiber and its section algebra with this principal quotient after base change, and compare the two sides of the class identity with the pulled-back cup and time wedge on the product. The scalar \(a\) in the comparison on the original product has not yet been shown to lie in \(K^\times\).
+For the actual incidence pencil we still need to choose the good open, identify the hyperplane fiber and its section algebra with this principal quotient after base change, and identify the pulled-back incidence row with the new atlas row modulo a Čech boundary. The time differential and the linear frames must also match those used by the marked test. The scalar \(a\) in the comparison on the original product has not yet been shown to lie in \(K^\times\).
 
 ### From a regular one-form to the statement
 
