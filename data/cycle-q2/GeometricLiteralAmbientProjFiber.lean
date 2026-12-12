@@ -149,7 +149,7 @@ private theorem fraction_sum {x : A} {d : ℕ} (hx : x ∈ 𝒜 d) [Algebra R (A
   rw [map_sum, fraction_val, he, map_sum, Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro j _
-  simp only [map_mul, algebraMap_apply, hscalar, fraction_val, mul_assoc]
+  simp only [map_mul, HomogeneousLocalization.algebraMap_apply, hscalar, fraction_val, mul_assoc]
 
 private theorem native_kernel_in_tensor (φ : 𝒜 →+*ᵍ ℬ)
     (hker : HasHomogeneousKernelDecomposition (R := R) (K := K) φ)
