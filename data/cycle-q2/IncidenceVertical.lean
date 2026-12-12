@@ -76,15 +76,7 @@ private theorem exceptional_algebraic (x : Fin 4 → L) (w u : L) (i : Fin 4) (h
     field_simp
     linear_combination hh
   have h (j : Fin 4) : IsAlgebraic ℚ (x j / x 2) := by
-    fin_cases j
-    · exact h₀
-    · exact h₁
-    · change IsAlgebraic ℚ (x 2 / x 2)
-      rw [div_self h₂]
-      exact isAlgebraic_one (R := ℚ) (A := L)
-    · change IsAlgebraic ℚ (x 3 / x 2)
-      rw [h₃, zero_div]
-      exact isAlgebraic_zero
+    fin_cases j <;> simp [h₀, h₁, h₂, h₃, isAlgebraic_zero, isAlgebraic_one]
   have ha := h i
   rw [hi, one_div] at ha
   have h₂a : IsAlgebraic ℚ (x 2) := by simpa using ha.inv
@@ -95,43 +87,32 @@ private theorem exceptional_algebraic (x : Fin 4 → L) (w u : L) (i : Fin 4) (h
 
 variable [Algebra ℂ L]
 
-private theorem entry_algebraic (i : Fin 4) (a b : Fin 3) (x : Option (Fin 3) → L)
-    (hx : ∀ j, IsAlgebraic ℚ (x j)) : IsAlgebraic ℚ (aeval x (entry i a b)) := by
-  have h : map (algebraMap ℚ ℂ) (dehomogenize i (rawSeedMatrix (57 : ℚ) a b)) =
-      entry i a b := by
-    rw [map_dehomogenize, entry, CycleQ2SeedConeSection.pointMatrixPolynomial_seed]
-    congr 1
-    have he := congrArg (fun M => M a b) (map_rawSeedMatrix (algebraMap ℚ ℂ) (57 : ℚ))
-    change map (algebraMap ℚ ℂ) (rawSeedMatrix 57 a b) =
-      rawSeedMatrix ((algebraMap ℚ ℂ) 57) a b at he
-    simpa only [map_ofNat] using he
-  rw [← h]
-  generalize dehomogenize i (rawSeedMatrix (57 : ℚ) a b) = p
-  induction p using MvPolynomial.induction_on with
-  | C q =>
-    rw [map_C, aeval_C, ← IsScalarTower.algebraMap_apply ℚ ℂ L]
-    exact isAlgebraic_algebraMap q
-  | add p q hp hq => rw [map_add, map_add]; exact hp.add hq
-  | mul_X p j hp => rw [map_mul, map_X, map_mul, aeval_X]; exact hp.mul (hx j)
-
+/-- An active row of the seed matrix gives a nontrivial relation among the
+section coefficients if the chart coordinates are all algebraic. -/
 private theorem not_algebraic (t : Fin 3 → ℂ) (ht : AlgebraicIndependent ℚ t) (i : Fin 4)
     (a b : Fin 3) (x : Option (Fin 3) → L)
     (hr : aeval x (row i t a) = 0) (hn : aeval x (entry i a b) ≠ 0)
     (hx : ∀ j, IsAlgebraic ℚ (x j)) : False := by
   let K := algebraicClosure ℚ L
-  let u : Fin 3 → K := fun j =>
-    ⟨aeval x (entry i a j), mem_algebraicClosure_iff.mpr (entry_algebraic i a j x hx)⟩
+  let v : Option (Fin 3) → K := fun j => ⟨x j, mem_algebraicClosure_iff.mpr (hx j)⟩
+  let u (j : Fin 3) := aeval v (dehomogenize i (rawSeedMatrix (57 : ℚ) a j))
+  have hu (j) : algebraMap K L (u j) = aeval x (entry i a j) := by
+    have he := congrArg (fun M => M a j) (map_rawSeedMatrix (algebraMap ℚ ℂ) (57 : ℚ))
+    change map (algebraMap ℚ ℂ) (rawSeedMatrix 57 a j) =
+      rawSeedMatrix ((algebraMap ℚ ℂ) 57) a j at he
+    rw [map_ofNat] at he
+    rw [entry, CycleQ2SeedConeSection.pointMatrixPolynomial_seed, ← he,
+      ← map_dehomogenize, aeval_map_algebraMap, show x = algebraMap K L ∘ v from rfl,
+      aeval_algebraMap_apply]
   let g := IsScalarTower.toAlgHom ℚ ℂ L
   have hi := ((g.algebraicIndependent_iff g.injective).mpr ht).extendScalars K
   have h : ∑ j, u j • (g ∘ t) j = 0 := by
     rw [row_expansion, map_sum] at hr
     simp only [map_mul, aeval_C] at hr
-    simp only [Algebra.smul_def, Function.comp_apply]
-    change ∑ j, aeval x (entry i a j) * algebraMap ℂ L (t j) = 0
-    simp_rw [mul_comm (aeval x _)]
+    simp only [Algebra.smul_def, hu, mul_comm (aeval x _)]
     exact hr
-  exact hn (congrArg (fun y : K => (y : L))
-    (Fintype.linearIndependent_iff.mp hi.linearIndependent u h b))
+  apply hn
+  rw [← hu, Fintype.linearIndependent_iff.mp hi.linearIndependent u h b, map_zero]
 
 /-- Physical weight-two coordinate in the shifted affine coordinates. -/
 def weightTwo (i : Fin 4) : ChartPolynomial ℂ := X none - linearCoordinate i 2 ^ 2
@@ -153,27 +134,14 @@ private theorem bad_point (t : Fin 3 → ℂ) (ht : AlgebraicIndependent ℚ t)
   change aeval x (dehomogenize i (pointEquationF seed)) = 0 at hF
   rw [literal_pointEquationF, smoothF, map_add, map_mul, map_add, map_mul, hH, zero_mul,
     add_zero, CycleQ2IncidenceEquations.seedG, CycleQ2SegreSeed.seedG_expanded] at hF
-  have he (j : Fin 4) :
-      aeval x (dehomogenize (S := ℂ) i (X j.castSucc)) = y j := by rw [dehomogenize_castSucc]
-  have hw : aeval x (dehomogenize (S := ℂ) i (X (Fin.last 4))) = w := by rw [dehomogenize_last]; rfl
-  have hy0 : aeval x (dehomogenize (S := ℂ) i (X 0)) = y 0 := he 0
-  have hy1 : aeval x (dehomogenize (S := ℂ) i (X 1)) = y 1 := he 1
-  have hy2 : aeval x (dehomogenize (S := ℂ) i (X 2)) = y 2 := he 2
-  have hy3 : aeval x (dehomogenize (S := ℂ) i (X 3)) = y 3 := he 3
-  have hy4 : aeval x (dehomogenize (S := ℂ) i (X 4)) = w := hw
   have h3 : y 3 = 0 := h₃
-  have hf : y 0 ^ 6 + y 2 ^ 6 + w ^ 3 = 0 := by
-    simp only [map_add, map_mul, map_sub, map_pow] at hF
-    rw [hy0, hy1, hy3, hy2, hy4, h3, zero_pow (by decide : 3 ≠ 0),
-      mul_zero, sub_zero] at hF
-    exact hF
-  have hh : y 2 ^ 3 + y 0 * y 1 ^ 2 + y 0 ^ 3 - u * y 1 ^ 3 = 0 := by
-    simp only [smoothH, smoothB, smoothA, map_add, map_sub, map_mul, map_pow,
-      algHom_C, AlgHom.commutes] at hH
-    rw [hy3, hy2, hy1, hy0, h3] at hH
-    simp only [zero_pow (by decide : 3 ≠ 0), mul_zero, add_zero, zero_add] at hH
-    exact hH
-  obtain ⟨hy, hw'⟩ := exceptional_algebraic y w u i (by simp [y]) hu h3 hex hf hh
+  have he (j : Fin 5) : aeval x (dehomogenize (S := ℂ) i (X j)) =
+      ![y 0, y 1, y 2, y 3, w] j := by
+    induction j using Fin.lastCases with
+    | last => rw [dehomogenize_last]; rfl
+    | cast j => rw [dehomogenize_castSucc]; fin_cases j <;> rfl
+  simp [smoothH, smoothB, smoothA, algHom_C, he, h3] at hF hH
+  obtain ⟨hy, hw'⟩ := exceptional_algebraic y w u i (by simp [y]) hu h3 hex hF hH
   apply not_algebraic t ht i a b x hr hn
   rintro (_ | j)
   · have heq : x none = w + y 2 ^ 2 := by simp [w, y, weightTwo]
@@ -195,19 +163,13 @@ theorem seed_chart (t : Fin 3 → ℂ) (ht : AlgebraicIndependent ℚ t) (i : Fi
   let : CharZero L := charZero_of_injective_algebraMap (algebraMap ℂ L).injective
   let φ : AffineCurveChart seed t i →ₐ[ℂ] L := IsScalarTower.toAlgHom ℂ _ _
   let x := polynomialPoint t i φ ∘ X
-  have hx (f : ChartPolynomial ℂ) : aeval x f = φ (polynomialMap t i f) :=
-    (congrArg (fun g : ChartPolynomial ℂ →ₐ[ℂ] L => g f) (aeval_unique (polynomialPoint t i φ))).symm
-  have hn : aeval x (entry i p.1 p.2) ≠ 0 := by
-    rw [hx]
-    intro h
-    apply hp
-    rw [seedPivot, affineMatrixEntry_polynomial]
-    exact Ideal.algebraMap_residueField_eq_zero.mp h
-  have hz (f : ChartPolynomial ℂ) (h : polynomialMap t i f ∈ z.asIdeal) : aeval x f = 0 := by
-    rw [hx]
-    exact Ideal.algebraMap_residueField_eq_zero.mpr h
-  have h := bad_point t ht i p.1 p.2 x (surface_aeval t i φ) (row_aeval t i φ p.1) hn (hz _ h₃)
-  exact ⟨fun he => h (.inl (hz _ he)), fun he => h (.inr (hz _ he))⟩
+  have hz (f : ChartPolynomial ℂ) : aeval x f = 0 ↔ polynomialMap t i f ∈ z.asIdeal := by
+    rw [show x = polynomialPoint t i φ ∘ X from rfl, ← aeval_unique, polynomialPoint_apply]
+    exact Ideal.algebraMap_residueField_eq_zero
+  rw [seedPivot, affineMatrixEntry_polynomial] at hp
+  have hn : aeval x (entry i p.1 p.2) ≠ 0 := mt (hz _).mp hp
+  have h := bad_point t ht i p.1 p.2 x (surface_aeval t i φ) (row_aeval t i φ p.1) hn ((hz _).mpr h₃)
+  exact ⟨fun he => h (.inl ((hz _).mpr he)), fun he => h (.inr ((hz _).mpr he))⟩
 
 open CycleQ2MarkedGradientCover (den)
 open CycleQ2MarkedPivotAlgebra (pivotDerivative derivative_dehomogenize)
@@ -235,14 +197,10 @@ theorem seed_vertical (t : Fin 3 → ℂ) (ht : AlgebraicIndependent ℚ t)
     toCurve t 0 (den 0 none) ∉ z.asIdeal := by
   have hw := (seed_chart t ht 0 z h₃).2
   change polynomialMap t 0 (pivotDerivative 0 none (seedF 0)) ∉ z.asIdeal
-  rw [vertical, map_mul, map_pow, map_ofNat]
-  intro h
-  rcases z.isPrime.mem_or_mem h with h3 | h2
-  · have hu := (isUnit_iff_ne_zero.mpr (by norm_num : (3 : ℂ) ≠ 0)).map
-      (algebraMap ℂ (AffineCurveChart seed t 0))
-    rw [map_ofNat] at hu
-    exact z.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ h3 hu)
-  · exact hw (z.isPrime.mem_of_pow_mem _ h2)
+  rw [vertical, map_mul, map_pow, map_ofNat, sq]
+  refine z.isPrime.mul_notMem (z.asIdeal.notMem_of_isUnit ?_) (z.isPrime.mul_notMem hw hw)
+  simpa only [map_ofNat] using (isUnit_iff_ne_zero.mpr (by norm_num : (3 : ℂ) ≠ 0)).map
+    (algebraMap ℂ (AffineCurveChart seed t 0))
 
 end CycleQ2IncidenceVertical
 end

@@ -59,40 +59,17 @@ private theorem ratio_value (y : ParameterIndex → ℂ) (i j : Fin 4) :
   rw [ratio_surface, specializedCoordinateChartEquiv_map, coordinateRatio,
     familyCoordinateChartEquiv_homogeneousFraction, dehomogenize_castSucc]
 
-private theorem map_ratio {R S σ τ : Type} [CommRing R] [CommRing S]
-    [SetLike σ R] [SetLike τ S] [AddSubgroupClass σ R] [AddSubgroupClass τ S]
-    {𝒜 : ℕ → σ} {ℬ : ℕ → τ} [GradedRing 𝒜] [GradedRing ℬ] (g : 𝒜 →+*ᵍ ℬ)
-    {x y : R} (hx : x ∈ 𝒜 1) (hy : y ∈ 𝒜 1) :
-    Away.isLocalizationElem (g.2 hx) (g.2 hy) = Away.map g x (Away.isLocalizationElem hx hy) := by
-  unfold Away.isLocalizationElem
-  rw [Away.map_mk]
-  apply HomogeneousLocalization.val_injective
-  simp only [Away.val_mk, pow_one]
-  rfl
-
-private theorem preimage_ratio {R S σ τ C : Type} [CommRing R] [CommRing S] [CommRing C]
-    [SetLike σ R] [SetLike τ S] [AddSubgroupClass σ R] [AddSubgroupClass τ S]
-    {𝒜 : ℕ → σ} {ℬ : ℕ → τ} [GradedRing 𝒜] [GradedRing ℬ] (g : 𝒜 →+*ᵍ ℬ)
-    {x y : R} (hx : x ∈ 𝒜 1) (hy : y ∈ 𝒜 1) (e : Away ℬ (g x) ≃+* C)
-    {z : C} (he : e (Away.map g x (Away.isLocalizationElem hx hy)) = z) :
-    (Scheme.Spec.mapIso e.toCommRingCatIso.symm.op).inv ⁻¹ᵁ
-      (Proj.awayι ℬ (g x) (g.2 hx) (by decide) ⁻¹ᵁ Proj.basicOpen ℬ (g y)) =
-        PrimeSpectrum.basicOpen z := by
-  erw [Proj.awayι_preimage_basicOpen _ (g.2 hx) (by decide) (g.2 hy) (by decide),
-    map_ratio g hx hy]
-  exact congrArg (fun a => PrimeSpectrum.basicOpen a) he
-
 private theorem seed_preimage_aux (y : ParameterIndex → ℂ) (i j : Fin 4) :
     ((specializedCoordinateAffineChart y t i).inv ≫ (specializedCoordinatePatch y t i).ι) ⁻¹ᵁ
       specializedCoordinatePatch y t j = PrimeSpectrum.basicOpen
         (Ideal.Quotient.mk (affineSectionIdeal y t i) (dehomogenizedMap y i (linearCoordinate i j))) := by
-  erw [specializedCoordinateAffineChart, Iso.trans_inv, Category.assoc]
-  dsimp only [specializedCoordinatePatch]
-  erw [Proj.basicOpenIsoSpec_inv_ι, Scheme.Hom.comp_preimage]
-  exact preimage_ratio (𝒜 := surfaceGrade y) (ℬ := specializedCurveGrade y t)
-    (specializedCurveRingMap y t) (coordinate_mem_grade y i)
-    (coordinate_mem_grade y j) (specializedCoordinateChartEquiv y t i).toRingEquiv
-    (ratio_value t y i j)
+  erw [specializedCoordinatePatch_eq_preimage y t j, ← Scheme.Hom.comp_preimage,
+    specializedCoordinateAffineChart, Iso.trans_inv, Category.assoc, Category.assoc]
+  dsimp only [specializedCoordinatePatch, specializedCurveToSurface, familyCoordinatePatch]
+  erw [Proj.basicOpenIsoSpec_inv_ι_assoc, Proj.awayι_comp_map _ _ (by decide) _ (coordinate_mem_grade y i),
+    Scheme.Hom.comp_preimage, Scheme.Hom.comp_preimage,
+    Proj.awayι_preimage_basicOpen _ (coordinate_mem_grade y i) (by decide) (coordinate_mem_grade y j) (by decide)]
+  exact congrArg (fun a => PrimeSpectrum.basicOpen a) (ratio_value t y i j)
 
 /-- The preimage of the Xⱼ-chart in the Xᵢ-chart is cut out by Xⱼ/Xᵢ. -/
 theorem seed_preimage (i j : Fin 4) :

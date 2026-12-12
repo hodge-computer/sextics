@@ -3,7 +3,6 @@ import Mathlib.Data.ZMod.Basic
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
-import Lean.Elab.Tactic.Omega
 
 /-!
 # The original full invariant polynomial and weighted grading

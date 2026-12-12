@@ -82,14 +82,10 @@ private theorem pullback_cover [IsAffine Z] [C.IsSeparated] (R A : FinAffineCove
   let : IsAffineHom e := IsAffineHom.of_comp _ (terminal.from C)
   let : IsAffineHom f := MorphismProperty.of_isPullback sq inferInstance
   have cover : ⨆ i, f ⁻¹ᵁ U i = ⊤ := by
-    apply top_unique
-    intro y _
-    obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp
-      (show f y ∈ ⨆ i, R.open_ i by rw [R.covers]; trivial)
-    refine TopologicalSpace.Opens.mem_iSup.mpr ⟨i, hi, ?_⟩
-    change (f ≫ p) y ∈ W
-    rw [← sq.w]
-    exact he (show q y ∈ (⊤ : Z.Opens) from trivial)
+    unfold U
+    rw [← Scheme.Hom.preimage_iSup, ← iSup_inf_eq, R.covers, top_inf_eq,
+      ← Scheme.Hom.comp_preimage, ← sq.w, Scheme.Hom.comp_preimage, top_unique he,
+      Scheme.Hom.preimage_top]
   let B : FinAffineCover Y := ⟨R.m, fun i => f ⁻¹ᵁ U i, fun i => (hU i).preimage f, cover⟩
   refine ⟨B, id, fun i => f.preimage_mono (show U i ≤ R.open_ i from inf_le_left), fun i => ?_⟩
   exact restrict_app (A.isAffine _) (hU i) (inf_le_left.trans (ρ.le_open i))
@@ -107,6 +103,10 @@ variable {k : Type} [Field k] {C : Scheme.{0}} [IsIntegral C]
   [Algebra.IsSeparable (GenericField c) E]
 local notation "L" => GenericField c
 
+private theorem formallyEtale_of_iso {A B : CommRingCat.{0}} (u : A ⟶ B) [IsIso u] :
+    u.hom.FormallyEtale :=
+  formallyEtale_of_etale (.of_bijective (ConcreteCategory.bijective_of_isIso u))
+
 private theorem specApp {A B : Type} [Field A] [Field B] [Algebra A B]
     [Algebra.IsSeparable A B] (h : ⊤ ≤ specBase A B ⁻¹ᵁ ⊤) :
     ((specBase A B).appLE ⊤ ⊤ h).hom.FormallyEtale := by
@@ -119,8 +119,7 @@ private theorem specApp {A B : Type} [Field A] [Field B] [Algebra A B]
   have alg : (algebraMap A B).FormallyEtale :=
     RingHom.formallyEtale_algebraMap.mpr (Algebra.FormallyEtale.of_isSeparable A B)
   rw [eq, CommRingCat.hom_comp, CommRingCat.hom_comp]
-  exact (formallyEtale_of_etale (.of_bijective (ConcreteCategory.bijective_of_isIso _))).comp
-    (alg.comp (formallyEtale_of_etale (.of_bijective (ConcreteCategory.bijective_of_isIso _))))
+  exact (formallyEtale_of_iso _).comp (alg.comp (formallyEtale_of_iso _))
 
 private theorem genericApp {W : C.Opens} (hW : IsAffineOpen W) [Nonempty W]
     (h : ⊤ ≤ fromGeneric c ⁻¹ᵁ W) :
@@ -137,9 +136,7 @@ private theorem genericApp {W : C.Opens} (hW : IsAffineOpen W) [Nonempty W]
     RingHom.formallyEtale_algebraMap.mpr
       (Algebra.FormallyEtale.of_isLocalization (Rₘ := C.functionField) (nonZeroDivisors Γ(C,W)))
   rw [eq]
-  exact alg.comp (g := (Scheme.ΓSpecIso (CommRingCat.of L)).inv.hom)
-    (formallyEtale_of_etale (.of_bijective
-      (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (CommRingCat.of L)).inv)))
+  exact alg.comp (formallyEtale_of_iso (Scheme.ΓSpecIso (CommRingCat.of L)).inv)
 
 private theorem genericTime {W : C.Opens} (hW : IsAffineOpen W) [Nonempty W] :
     ∃ h : ⊤ ≤ (specBase L E ≫ fromGeneric c) ⁻¹ᵁ W,

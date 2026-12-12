@@ -1,3 +1,0 @@
-import Proposal.GeometricAtlasLineKernel
-import Proposal.GeometricTwistedModuleCore
-import Proposal.GeometricSeedSectionSheafLimits

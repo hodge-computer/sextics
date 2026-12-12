@@ -43,8 +43,9 @@ theorem generic_of_affine_complement (U V : X.Opens) (hV : IsAffineOpen V)
   let : IsFinite (i ≫ p) := IsFinite.iff_isProper_and_isAffineHom.mpr
     ⟨inferInstance, isAffineHom_of_isAffine _⟩
   let : IsLocallyArtinian Z := IsLocallyArtinian.of_locallyQuasiFinite (i ≫ p)
-  have hs (y : Z) : y = _root_.genericPoint Z :=
-    ((genericPoint_spec Z).specializes (Set.mem_univ y)).eq.symm
+  have hdZ : _root_.IsDiscrete (closure ({x} : Set X)) := by
+    rw [← range_inclusion X x]
+    exact i.isClosedEmbedding.isInducing.isDiscrete_range
   let : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian p
   let : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace p
   let : IsNoetherian X := {}
@@ -52,12 +53,7 @@ theorem generic_of_affine_complement (U V : X.Opens) (hV : IsAffineOpen V)
     NoetherianSpace.exists_isOpen_nonempty_subset_irreducibleComponent _ hx
   let O : X.Opens := ⟨W, ho⟩
   let : Nonempty O.toScheme := ⟨⟨w, hw⟩⟩
-  have hval (z : O.toScheme) : z.val = i (_root_.genericPoint Z) := by
-    have hr : z.val ∈ Set.range i := by rw [show Set.range i = _ from range_inclusion X x]; exact hW z.property
-    obtain ⟨y, hy⟩ := hr
-    exact hy.symm.trans (congrArg i (hs y))
-  let : Subsingleton O.toScheme :=
-    ⟨fun y z => Subtype.ext ((hval y).trans (hval z).symm)⟩
+  let : DiscreteTopology O.toScheme := (hdZ.mono hW).to_subtype
   let : SmoothOfRelativeDimension 1 (O.ι ≫ p) := smoothOfRelativeDimension_comp 0 1 O.ι p
   have hd : 1 ≤ topologicalKrullDim O.toScheme := by
     simpa only [Nat.cast_one] using CycleQ2SmoothDimensionLower.le_topologicalKrullDim 1 (O.ι ≫ p)

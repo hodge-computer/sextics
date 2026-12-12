@@ -1,3 +1,0 @@
-import Proposal.GeometricAtlasCoordinateFrames
-import Proposal.GeometricHodgeAtlasLine
-import Proposal.GeometricSeedSectionSheafLocal
