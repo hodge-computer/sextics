@@ -121,8 +121,19 @@ def _library_deps(library_order, library_files):
     return deps
 
 
-def _run_dag(order, deps_map, workers, fn):
-    """Execute `fn(item)` respecting `deps_map` with up to `workers` concurrent calls."""
+def _is_oom_error(exc):
+    """Detect memory-limit failures (Docker OOM exit 137 or Lean -M cap) eligible for solo retry."""
+    msg = str(exc)
+    return 'Command failed (137):' in msg or 'excessive memory consumption' in msg
+
+
+def _run_dag(order, deps_map, workers, fn, *, solo_fn=None):
+    """Execute `fn(item)` respecting `deps_map` with up to `workers` concurrent calls.
+
+    When `workers > 1` and `solo_fn` is provided, an item that hits a memory-limit error
+    under partitioned worker RAM is retried sequentially with `solo_fn` once in-flight
+    workers drain, giving it the full single-container memory budget.
+    """
     if workers <= 1:
         for item in order:
             fn(item)
@@ -134,31 +145,47 @@ def _run_dag(order, deps_map, workers, fn):
         for dep in deps:
             dependents[dep].append(item)
     ready = sorted((item for item, deps in remaining_deps.items() if not deps), key=rank.__getitem__)
+    solo_queue = []
     in_flight = {}
     first_error = None
+
+    def mark_done(item):
+        for child in dependents[item]:
+            remaining_deps[child].discard(item)
+            if not remaining_deps[child]:
+                ready.append(child)
+        ready.sort(key=rank.__getitem__)
+
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-        while (ready and first_error is None) or in_flight:
-            while ready and first_error is None and len(in_flight) < workers:
+        while ((ready or solo_queue) and first_error is None) or in_flight:
+            while ready and not solo_queue and first_error is None and len(in_flight) < workers:
                 item = ready.pop(0)
                 in_flight[pool.submit(fn, item)] = item
-            if not in_flight:
-                break
-            done, _ = concurrent.futures.wait(
-                in_flight, return_when=concurrent.futures.FIRST_COMPLETED
-            )
-            for fut in done:
-                item = in_flight.pop(fut)
+            if in_flight:
+                done, _ = concurrent.futures.wait(
+                    in_flight, return_when=concurrent.futures.FIRST_COMPLETED
+                )
+                for fut in done:
+                    item = in_flight.pop(fut)
+                    try:
+                        fut.result()
+                    except Exception as exc:
+                        if solo_fn is not None and first_error is None and _is_oom_error(exc):
+                            solo_queue.append(item)
+                        elif first_error is None:
+                            first_error = exc
+                    else:
+                        mark_done(item)
+            elif solo_queue and first_error is None:
+                solo_item = solo_queue.pop(0)
                 try:
-                    fut.result()
+                    solo_fn(solo_item)
                 except Exception as exc:
-                    if first_error is None:
-                        first_error = exc
+                    first_error = exc
                 else:
-                    for child in dependents[item]:
-                        remaining_deps[child].discard(item)
-                        if not remaining_deps[child]:
-                            ready.append(child)
-                    ready.sort(key=rank.__getitem__)
+                    mark_done(solo_item)
+            else:
+                break
     if first_error is not None:
         raise first_error
 
@@ -325,17 +352,20 @@ def verify(root, files, instance, metadata, order, imports, policy, output, *,
             lib_workers = 1 if len(library_order) <= 1 else limits['compile_workers']
             lib_mem_mb = single_mem_mb if lib_workers == 1 else limits['compile_mem_mb']
             lib_cpus = single_cpus if lib_workers == 1 else limits['compile_cpus']
-            def compile_library(mod):
+            def compile_library(mod, *, mem_mb=lib_mem_mb, cpus=lib_cpus, solo=False):
                 rel = Path(*mod.split('.')).with_suffix('.lean')
                 rel_posix = rel.as_posix()
+                if solo:
+                    with print_lock:
+                        print(f'compile-lib-{mod}: retrying solo with {mem_mb} MiB', flush=True)
                 stage = stage_root / f'lib-{mod}-{uuid.uuid4().hex[:8]}'
                 (stage / rel.parent).mkdir(parents=True, exist_ok=True)
                 _chmod_tree_writable(stage)
                 try:
-                    run([str(lean),'-j',str(lib_cpus),'-M',str(lib_mem_mb),*options,
+                    run([str(lean),'-j',str(cpus),'-M',str(mem_mb),*options,
                          '-o',str(stage/rel_posix.replace('.lean','.olean')),
                          rel_posix], 'compile-lib-'+mod, writable=stage, workdir=lib_src,
-                        mem_mb=lib_mem_mb, cpus=lib_cpus, extra_mounts=(stage,))
+                        mem_mb=mem_mb, cpus=cpus, extra_mounts=(stage,))
                     check_outputs(stage, [rel_posix])
                     for produced in list(stage.rglob('*')):
                         if produced.is_file():
@@ -343,7 +373,14 @@ def verify(root, files, instance, metadata, order, imports, policy, output, *,
                             shutil.move(str(produced), str(lib_overlay / rel_out))
                 finally:
                     shutil.rmtree(stage, ignore_errors=True)
-            _run_dag(library_order, library_deps, lib_workers, compile_library)
+            _run_dag(
+                library_order,
+                library_deps,
+                lib_workers,
+                compile_library,
+                solo_fn=(lambda mod: compile_library(mod, mem_mb=single_mem_mb, cpus=single_cpus, solo=True))
+                if lib_workers > 1 else None,
+            )
         proposal_deps = {
             file: parse_header_imports(file, files[file], allow_proposal=True)[0]
             for file in order
@@ -351,24 +388,34 @@ def verify(root, files, instance, metadata, order, imports, policy, output, *,
         compile_workers = 1 if len(order) <= 1 else limits['compile_workers']
         compile_mem_mb = single_mem_mb if compile_workers == 1 else limits['compile_mem_mb']
         compile_cpus = single_cpus if compile_workers == 1 else limits['compile_cpus']
-        def compile_proposal(file):
+        def compile_proposal(file, *, mem_mb=compile_mem_mb, cpus=compile_cpus, solo=False):
             stem = file.removesuffix('.lean')
             relative = 'Proposal/'+file
+            if solo:
+                with print_lock:
+                    print(f'compile-{stem}: retrying solo with {mem_mb} MiB', flush=True)
             stage = stage_root / f'{stem}-{uuid.uuid4().hex[:8]}'
             (stage / 'Proposal').mkdir(parents=True)
             _chmod_tree_writable(stage)
             try:
-                run([str(lean),'-j',str(compile_cpus),'-M',str(compile_mem_mb),*options,
+                run([str(lean),'-j',str(cpus),'-M',str(mem_mb),*options,
                      '-o',str(stage/relative.replace('.lean','.olean')),
                      relative], 'compile-'+stem, writable=stage,
-                    mem_mb=compile_mem_mb, cpus=compile_cpus, extra_mounts=(stage,))
+                    mem_mb=mem_mb, cpus=cpus, extra_mounts=(stage,))
                 check_outputs(stage, [relative])
                 for produced in list((stage / 'Proposal').iterdir()):
                     if produced.is_file():
                         shutil.move(str(produced), str(artifacts / 'Proposal' / produced.name))
             finally:
                 shutil.rmtree(stage, ignore_errors=True)
-        _run_dag(order, proposal_deps, compile_workers, compile_proposal)
+        _run_dag(
+            order,
+            proposal_deps,
+            compile_workers,
+            compile_proposal,
+            solo_fn=(lambda file: compile_proposal(file, mem_mb=single_mem_mb, cpus=single_cpus, solo=True))
+            if compile_workers > 1 else None,
+        )
         check_outputs(artifacts, ['Proposal/'+f for f in order])
         run([str(lean),'-j',str(single_cpus),'-M',str(single_mem_mb),*options,
              '-o',str(checked/'HodgeChecked.olean'),
@@ -390,16 +437,23 @@ def verify(root, files, instance, metadata, order, imports, policy, output, *,
         checker_workers = 1 if len(replay_tasks) <= 1 else limits['checker_workers']
         checker_mem_mb = single_mem_mb if checker_workers == 1 else limits['checker_mem_mb']
         checker_cpus = single_cpus if checker_workers == 1 else limits['checker_cpus']
+        def replay_module(task, *, mem_mb=checker_mem_mb, cpus=checker_cpus, solo=False):
+            if solo:
+                with print_lock:
+                    print(f'{task[1]}: retrying solo with {mem_mb} MiB', flush=True)
+            run(
+                [str(checker),'--verbose',task[0]],
+                task[1],
+                mem_mb=mem_mb,
+                cpus=cpus,
+            )
         _run_dag(
             replay_tasks,
             {},
             checker_workers,
-            lambda task: run(
-                [str(checker),'--verbose',task[0]],
-                task[1],
-                mem_mb=checker_mem_mb,
-                cpus=checker_cpus,
-            ),
+            replay_module,
+            solo_fn=(lambda task: replay_module(task, mem_mb=single_mem_mb, cpus=single_cpus, solo=True))
+            if checker_workers > 1 else None,
         )
         run([str(lean),'--run',str(root/'scripts/proposals/Audit.lean'),*(['witness'] if has_witness else [])], 'theorem-audit')
         audit = json.loads((output/'theorem-audit.log').read_text())

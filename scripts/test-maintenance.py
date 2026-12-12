@@ -198,6 +198,66 @@ class MaintenanceChecks(unittest.TestCase):
             },
         )
 
+    def test_run_dag_retries_oom_items_solo_after_draining_workers(self):
+        import threading
+        import time
+        self.assertTrue(sandbox._is_oom_error(ValueError("x failed: Command failed (137): docker")))
+        self.assertTrue(sandbox._is_oom_error(ValueError("error: (kernel) excessive memory consumption detected")))
+        self.assertFalse(sandbox._is_oom_error(ValueError("x failed: Command failed (1): docker\ntype mismatch")))
+
+        order = ["A", "B", "C"]
+        deps = {"A": [], "B": [], "C": ["A", "B"]}
+        active = 0
+        max_active_during_solo = 0
+        solo_ran = []
+        done = []
+        lock = threading.Lock()
+
+        def run_parallel(node):
+            nonlocal active
+            with lock:
+                active += 1
+            try:
+                if node == "A":
+                    raise ValueError("compile-A failed: error: (kernel) excessive memory consumption detected")
+                if node == "B":
+                    time.sleep(0.05)
+                with lock:
+                    done.append(node)
+            finally:
+                with lock:
+                    active -= 1
+
+        def run_solo(node):
+            nonlocal max_active_during_solo
+            with lock:
+                max_active_during_solo = max(max_active_during_solo, active)
+                solo_ran.append(node)
+                done.append(node)
+
+        sandbox._run_dag(order, deps, 2, run_parallel, solo_fn=run_solo)
+        self.assertEqual(solo_ran, ["A"])
+        self.assertEqual(max_active_during_solo, 0)
+        self.assertEqual(set(done), {"A", "B", "C"})
+        self.assertLess(done.index("B"), done.index("A"))
+        self.assertLess(done.index("A"), done.index("C"))
+
+        # A failing solo retry aborts downstream nodes.
+        started = []
+
+        def run_parallel_2(node):
+            with lock:
+                started.append(node)
+            if node == "A":
+                raise ValueError("kernel-A failed: Command failed (137): docker")
+
+        def fail_solo(node):
+            raise ValueError("still OOM at 56 GiB")
+
+        with self.assertRaisesRegex(ValueError, "still OOM at 56 GiB"):
+            sandbox._run_dag(order, deps, 2, run_parallel_2, solo_fn=fail_solo)
+        self.assertNotIn("C", started)
+
     def test_import_only_umbrellas_do_not_replay_entire_subtrees(self):
         self.write("formal/lean/HodgeComputer/Verify.lean", "def example : Nat := 0\n")
         self.write("formal/lean/HodgeComputer.lean", "/- umbrella -/\nimport HodgeComputer.Verify\n")
