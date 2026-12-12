@@ -12,6 +12,8 @@ Import the individual modules; declarations lie in the namespace `HodgeComputer.
 | [`Complex.lean`](Complex.lean) | Finite affine covers `FinAffineCover X` on separated schemes, the Čech–de Rham bicomplex and total complex `cechDeRhamComplex sX U`, refinement and pullback chain maps, and canonical cover-independent cohomology `H_dR`. |
 | [`Operations.lean`](Operations.lean) | Alexander–Whitney cup product `cechCup` and `H_dR_cup` with graded Leibniz rule and functoriality, plus the characteristic-zero alternating Čech subcomplex quasi-isomorphism. |
 | [`Support.lean`](Support.lean) | Supported algebraic de Rham cohomology `H_dR_support` via mapping fibers, Zariski excision, Mayer–Vietoris sequences, and local-to-global support vanishing. |
+| [`SupportPair.lean`](SupportPair.lean) | Compatible pairs of covers and functorial, cover-independent pullbacks of supported classes |
+| [`SupportPairGlobal.lean`](SupportPairGlobal.lean) | Computing the restriction from a global pair on any chosen subordinate covers |
 | [`PermRegular.lean`](PermRegular.lean) | Permutable regular sequences `IsPermRegular A t`, concrete algebraic local cohomology `localCohomMod A t`, and Cartan/exterior local de Rham acyclicity without completions or Noetherianity hypotheses. |
 | [`PermRegularTools.lean`](PermRegularTools.lean) | Permanence of permutable regular sequences under ring isomorphisms, free algebra extensions, arbitrary localizations, and triangular/monic criteria. |
 | [`PurityCech.lean`](PurityCech.lean) | Augmented alternating Čech complex `algAugCech A t` and pure algebraic local Čech–de Rham bicomplex purity below twice the codimension. |
@@ -32,10 +34,28 @@ Import the individual modules; declarations lie in the namespace `HodgeComputer.
 | [`CechCartier.lean`](CechCartier.lean) | Étale Čech Cartier lifts on closed forms, refinement compatibility, and the primitive-independent induced action on Čech \(H^1\). |
 | [`FiniteTraceResidue.lean`](FiniteTraceResidue.lean) | Finite separable differential trace in arbitrary characteristic, compatibility with exterior differentiation and towers, Laurent residues, and polynomial-chart zero/infinity residue identities. |
 | [`CurveTrace.lean`](CurveTrace.lean) | `TwoOpenResidue.ofFiniteDiffTrace`, two-open splitting, and a descended `curveTrace` on coherent Čech cohomology, with chart regularity and differential compatibility stated explicitly. |
+| [`CurveTraceRefinement.lean`](CurveTraceRefinement.lean) | Invariance of the two-open residue of a Čech class under refinement |
+| [`IntegralTrace.lean`](IntegralTrace.lean) | Regularity of differential trace over characteristic-zero discrete valuation rings and height-one localizations |
+| [`LaurentTrace.lean`](LaurentTrace.lean) | Trace of two-forms integral over the Laurent chart, residues and base change |
+| [`LaurentCurveTrace.lean`](LaurentCurveTrace.lean) | The Laurent residue as a linear two-open trace on coherent cohomology |
+| [`LaurentRational.lean`](LaurentRational.lean) | The Laurent and polynomial charts in a rational function field and residue under base change |
+| [`LaurentComponent.lean`](LaurentComponent.lean) | Field-valued points of the generic fiber of an integral Laurent extension |
+| [`LaurentRationalCurve.lean`](LaurentRationalCurve.lean) | Two-open integration on a finite cover of a projective line |
+| [`LaurentResidueBasis.lean`](LaurentResidueBasis.lean) | Independence of the choice of basis for time differentials |
+| [`LaurentTensor.lean`](LaurentTensor.lean) | Compatibility of Laurent coordinates with extension of the base ring |
 | [`CartierTrace.lean`](CartierTrace.lean) | Cartier–Trace compatibility \((\mathrm{CT})\), relative Frobenius base change, Laurent residue compatibility, and semilinear non-exactness criteria for invertible Cartier matrices. |
 | [`ProjectiveResidue.lean`](ProjectiveResidue.lean) | `ProjectiveRegularPair`, projective two-open fraction classes, Artinian trace, and denominator step-down criteria transporting nonvanishing. |
 | [`RegularImmersionClass.lean`](RegularImmersionClass.lean) | Local codimension-\(c\) logarithmic fundamental classes in supported degree \(2c\), invariance under \(\mathrm{GL}_c\) changes of generators, excision, and global fundamental classes glued from transition matrices and purity. |
+| [`RegularImmersionCharts.lean`](RegularImmersionCharts.lean) | Differential charts: permutation regularity and purity from a basis of Kähler differentials, generator independence from equality of ideals, finite atlases, and the supported fundamental class glued from an atlas (`atlasFundamentalClass`). |
+| [`CornerFunctional.lean`](CornerFunctional.lean) | Linear functionals on one corner of the Čech–de Rham complex that kill exact forms and forms restricted from faces, the maps they induce on `H_dR`, and their transport along morphisms (`CornerFunctional.comap`). |
+| [`CornerSlant.lean`](CornerSlant.lean) | Slant products of forms on a tensor product along a functional on one factor, the slant corner functional `KProdData.cornerSlant` on a product cover, the chart class `chartClass`, the cochain description `chartClass_kunnethPushforward` of `kunnethPushforward` along a corner functional, and injectivity of the chart class on affine schemes (`chartClass_injective`). |
 | [`ResidueTraceBinding.lean`](ResidueTraceBinding.lean) | Supported cup products, iterated logarithmic residues, Künneth pushforward trace–residue binding \((\mathrm{BT})\), and supported eigenvector extraction retaining a nonzero trace pairing. |
+
+## Computing supported restrictions and regular residues
+
+To test a global supported class on a specific atlas use `AffineOpenCoverSystem.Inclusion.global_restrict_eq_map`. It compares the canonical restriction to a map of pairs on the chosen covers. It requires a commuting square and compatible choices of indices on the ambient space and its open subscheme.
+
+For a finite projection to a projective line, use the two inverse images of the affine charts. The Laurent residue of an overlap two-form gives a one-form on the base. Its integrality across a discrete valuation ring follows from differential trace at height-one primes. The integral and Laurent trace arguments adapt the [four-plus-two residual construction](../../../../../data/four-plus-two-residual/FptCurveDvrTrace.lean) by `benediamond`. The application must supply the finite projection and compare its residue with any independently defined trace.
 
 ## Cartier–Trace, Gysin classes, and trace–residue binding
 
@@ -45,9 +65,9 @@ The Cartier construction starts over a ring of prime characteristic with the rel
 
 `FiniteTraceResidue` and `CurveTrace` construct trace from an actual finite separable extension and a two-open residue that kills both chart restrictions. `CartierTrace` proves that Cartier commutes with this trace and residue, yielding \((\mathrm{CT})\) on descended classes. Its invertible-matrix criteria keep the Frobenius semilinearity and the dimensions of relation spaces explicit; invertibility alone does not assert that every listed trace form is non-exact. `ProjectiveResidue` computes projective traces through Artinian reduction when the two chosen homogeneous parameters form a `ProjectiveRegularPair`.
 
-In characteristic zero, `RegularImmersionClass` constructs the local class represented by the wedge of logarithmic differentials of a regular sequence. Invertible transition matrices preserve this class, and excision and purity give a unique global glued class. `ResidueTraceBinding` pairs that class with pullbacks and proves the Künneth pushforward identity \((\mathrm{BT})\). A compatible top trace and an idempotent preserving support and the pairing then extract a nonzero supported eigenvector. The immersion, regularity, transition matrices, residue comparison, and character projector remain application obligations.
+In characteristic zero, `RegularImmersionClass` constructs the local class represented by the wedge of logarithmic differentials of a regular sequence. Invertible transition matrices preserve this class, and excision and purity give a unique global glued class. `ResidueTraceBinding` pairs that class with pullbacks and proves the Künneth pushforward identity \((\mathrm{BT})\). A compatible top trace and an idempotent preserving support and the pairing then extract a nonzero supported eigenvector. The immersion, regularity, transition matrices, residue comparison, and character projector remain application obligations. When the local equations are part of a system of differential coordinates, `RegularImmersionCharts` derives regularity, purity, and overlap compatibility from that hypothesis alone: `atlasFundamentalClass` glues the class from a `DifferentialChart` around each point of the closed subscheme, with no transition matrices supplied.
 
-The certificate and residue framework is due to `benediamond` and the repository authors. These extensions build on `fqlx`'s shared Čech–de Rham constructions and certificate conventions, and were prepared for `kejace` with AI agent assistance. The linked application gives the full mathematical attribution.
+The certificate and residue framework is due to `benediamond` and the repository authors. These extensions build on `fqlx`'s shared Čech–de Rham constructions and certificate conventions, and were prepared for `kejace` with AI agent assistance. The linked application gives the full mathematical attribution. `RegularImmersionCharts` restates arguments of that application for an arbitrary characteristic-zero field and codimension; it was prepared for `fqlx` with AI assistance (Claude). `CornerFunctional` and `CornerSlant` describe the Künneth pushforward on cochains when the trace on the second factor is a corner functional; they were prepared for `fqlx` with AI assistance (Claude).
 
 Build all modules with:
 
@@ -59,6 +79,8 @@ lake build \
   HodgeComputer.Constructions.CechDeRham.Complex \
   HodgeComputer.Constructions.CechDeRham.Operations \
   HodgeComputer.Constructions.CechDeRham.Support \
+  HodgeComputer.Constructions.CechDeRham.SupportPair \
+  HodgeComputer.Constructions.CechDeRham.SupportPairGlobal \
   HodgeComputer.Constructions.CechDeRham.PermRegular \
   HodgeComputer.Constructions.CechDeRham.PermRegularTools \
   HodgeComputer.Constructions.CechDeRham.PurityCech \
@@ -79,9 +101,21 @@ lake build \
   HodgeComputer.Constructions.CechDeRham.CechCartier \
   HodgeComputer.Constructions.CechDeRham.FiniteTraceResidue \
   HodgeComputer.Constructions.CechDeRham.CurveTrace \
+  HodgeComputer.Constructions.CechDeRham.CurveTraceRefinement \
+  HodgeComputer.Constructions.CechDeRham.IntegralTrace \
+  HodgeComputer.Constructions.CechDeRham.LaurentTrace \
+  HodgeComputer.Constructions.CechDeRham.LaurentCurveTrace \
+  HodgeComputer.Constructions.CechDeRham.LaurentRational \
+  HodgeComputer.Constructions.CechDeRham.LaurentComponent \
+  HodgeComputer.Constructions.CechDeRham.LaurentRationalCurve \
+  HodgeComputer.Constructions.CechDeRham.LaurentResidueBasis \
+  HodgeComputer.Constructions.CechDeRham.LaurentTensor \
   HodgeComputer.Constructions.CechDeRham.CartierTrace \
   HodgeComputer.Constructions.CechDeRham.ProjectiveResidue \
   HodgeComputer.Constructions.CechDeRham.RegularImmersionClass \
+  HodgeComputer.Constructions.CechDeRham.RegularImmersionCharts \
+  HodgeComputer.Constructions.CechDeRham.CornerFunctional \
+  HodgeComputer.Constructions.CechDeRham.CornerSlant \
   HodgeComputer.Constructions.CechDeRham.ResidueTraceBinding
 ```
 

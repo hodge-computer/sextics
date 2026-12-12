@@ -52,6 +52,12 @@ The [`CechDeRham`](lean/HodgeComputer/Constructions/CechDeRham/README.md) extens
 
 The shared results perform Cartier descent, trace comparison, Gysin gluing, and tensor extraction. The application supplies its Pfaffian incidence family, arithmetic seed, support divisor, and hypersurface Poincaré residue bridge; these inputs are not consequences of an abstract invertible matrix alone.
 
+### Supported classes and regularity of the curve trace
+
+For an explicit supported cocycle, choose a subordinate cover of the complement along with the ambient cover. [SupportPairGlobal](lean/HodgeComputer/Constructions/CechDeRham/SupportPairGlobal.lean) identifies a map of such pairs with canonical restriction. This lets the local normalization be checked on the principal opens of the chosen equations. The Čech Leibniz rule `cechDiff_cechCupTerm_of_closed_left` in [Operations](lean/HodgeComputer/Constructions/CechDeRham/Operations.lean) handles changes of representative in the second factor of a coherent cup.
+
+For a pencil over a discrete valuation ring, a Čech one-class of two-forms can be split over the two affine charts before passing to the generic fiber. Compute the trace on their overlap using [LaurentRationalCurve](lean/HodgeComputer/Constructions/CechDeRham/LaurentRationalCurve.lean). [IntegralTrace](lean/HodgeComputer/Constructions/CechDeRham/IntegralTrace.lean) controls denominators and [LaurentResidueBasis](lean/HodgeComputer/Constructions/CechDeRham/LaurentResidueBasis.lean) permits a different basis of differentials at each valuation. The pencil must be finite over each local model where this argument is used.
+
 ## Exact polynomial verification
 
 Large exact polynomial identities are verified without expanding symbolic normal forms by encoding them through [PolynomialEncoding](lean/HodgeComputer/Constructions/PolynomialEncoding/README.md):

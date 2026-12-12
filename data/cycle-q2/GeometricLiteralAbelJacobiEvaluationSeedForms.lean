@@ -1,0 +1,2 @@
+import Proposal.GeometricMarkedChartDifferentials
+import Proposal.GeometricLiteralMovingResidueCurve
