@@ -36,6 +36,8 @@ Import the individual modules; declarations lie in the namespace `HodgeComputer.
 | [`ProjectiveResidue.lean`](ProjectiveResidue.lean) | `ProjectiveRegularPair`, projective two-open fraction classes, Artinian trace, and denominator step-down criteria transporting nonvanishing. |
 | [`RegularImmersionClass.lean`](RegularImmersionClass.lean) | Local codimension-\(c\) logarithmic fundamental classes in supported degree \(2c\), invariance under \(\mathrm{GL}_c\) changes of generators, excision, and global fundamental classes glued from transition matrices and purity. |
 | [`RegularImmersionCharts.lean`](RegularImmersionCharts.lean) | Differential charts: permutation regularity and purity from a basis of Kähler differentials, generator independence from equality of ideals, finite atlases, and the supported fundamental class glued from an atlas (`atlasFundamentalClass`). |
+| [`CornerFunctional.lean`](CornerFunctional.lean) | Linear functionals on one corner of the Čech–de Rham complex that kill exact forms and forms restricted from faces, and the maps they induce on `H_dR`. |
+| [`CornerSlant.lean`](CornerSlant.lean) | Slant products of forms on a tensor product along a functional on one factor, the slant corner functional `KProdData.cornerSlant` on a product cover, the chart class `chartClass`, and the cochain description `chartClass_kunnethPushforward` of `kunnethPushforward` along a corner functional. |
 | [`ResidueTraceBinding.lean`](ResidueTraceBinding.lean) | Supported cup products, iterated logarithmic residues, Künneth pushforward trace–residue binding \((\mathrm{BT})\), and supported eigenvector extraction retaining a nonzero trace pairing. |
 
 ## Cartier–Trace, Gysin classes, and trace–residue binding
@@ -48,7 +50,7 @@ The Cartier construction starts over a ring of prime characteristic with the rel
 
 In characteristic zero, `RegularImmersionClass` constructs the local class represented by the wedge of logarithmic differentials of a regular sequence. Invertible transition matrices preserve this class, and excision and purity give a unique global glued class. `ResidueTraceBinding` pairs that class with pullbacks and proves the Künneth pushforward identity \((\mathrm{BT})\). A compatible top trace and an idempotent preserving support and the pairing then extract a nonzero supported eigenvector. The immersion, regularity, transition matrices, residue comparison, and character projector remain application obligations. When the local equations are part of a system of differential coordinates, `RegularImmersionCharts` derives regularity, purity, and overlap compatibility from that hypothesis alone: `atlasFundamentalClass` glues the class from a `DifferentialChart` around each point of the closed subscheme, with no transition matrices supplied.
 
-The certificate and residue framework is due to `benediamond` and the repository authors. These extensions build on `fqlx`'s shared Čech–de Rham constructions and certificate conventions, and were prepared for `kejace` with AI agent assistance. The linked application gives the full mathematical attribution. `RegularImmersionCharts` restates arguments of that application for an arbitrary characteristic-zero field and codimension; it was prepared for `fqlx` with AI assistance (Claude).
+The certificate and residue framework is due to `benediamond` and the repository authors. These extensions build on `fqlx`'s shared Čech–de Rham constructions and certificate conventions, and were prepared for `kejace` with AI agent assistance. The linked application gives the full mathematical attribution. `RegularImmersionCharts` restates arguments of that application for an arbitrary characteristic-zero field and codimension; it was prepared for `fqlx` with AI assistance (Claude). `CornerFunctional` and `CornerSlant` describe the Künneth pushforward on cochains when the trace on the second factor is a corner functional; they were prepared for `fqlx` with AI assistance (Claude).
 
 Build all modules with:
 
@@ -84,6 +86,8 @@ lake build \
   HodgeComputer.Constructions.CechDeRham.ProjectiveResidue \
   HodgeComputer.Constructions.CechDeRham.RegularImmersionClass \
   HodgeComputer.Constructions.CechDeRham.RegularImmersionCharts \
+  HodgeComputer.Constructions.CechDeRham.CornerFunctional \
+  HodgeComputer.Constructions.CechDeRham.CornerSlant \
   HodgeComputer.Constructions.CechDeRham.ResidueTraceBinding
 ```
 
