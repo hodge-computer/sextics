@@ -143,7 +143,7 @@ def lowerClass (i : Fin 33) : H_dR ambientToField hasCover 3 :=
   H_dR_pullback genericHodgeIso_inv_over hasCover ⟨gradientCover⟩ 3
     (atlas.residueClass (equation_homogeneous coeff) _ (lowerPolynomial_homogeneous i))
 
-private theorem pullback_iso {k : Type} [Field k] {X Y Z : Scheme}
+private theorem pullback_iso {k : Type} [CommRing k] {X Y Z : Scheme}
     [X.IsSeparated] [Y.IsSeparated] [Z.IsSeparated]
     {sX : X ⟶ Spec (CommRingCat.of k)} {sY : Y ⟶ Spec (CommRingCat.of k)}
     {sZ : Z ⟶ Spec (CommRingCat.of k)} (e : Y ≅ Z)

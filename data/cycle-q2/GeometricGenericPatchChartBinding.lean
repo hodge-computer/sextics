@@ -131,11 +131,18 @@ theorem chartIn_toRaw (i : Fin 4) :
   have hp : chartMorphism rawPoint i ≫ toBase rawPoint =
       Spec.map (CommRingCat.ofHom (algebraMap Raw (chart rawPoint i))) :=
     (Category.assoc _ _ _).trans (affineChart_overBase rawPoint i)
-  change (Spec.map (CommRingCat.ofHom (tensorChartEquiv (S := K) rawPoint i).toRingHom) ≫
-    tensorInclusion (S := K) (toBase rawPoint) (chartMorphism rawPoint i)
-      hp) ≫ _ = _
-  rw [Category.assoc]
-  erw [tensorInclusion_overAmbient (S := K) _ _ hp, ← Category.assoc, ← Spec.map_comp]
+  rw [chartIn_eq_tensor i hp, Category.assoc,
+    tensorInclusion_overAmbient (S := K) (toBase rawPoint) (chartMorphism rawPoint i) hp,
+    ← Category.assoc, Functor.mapIso_hom]
+  apply congrArg (· ≫ chartMorphism rawPoint i)
+  rw [Scheme.Spec_map, ← Spec.map_comp]
+  apply congrArg Spec.map
+  rw [Iso.op_hom, Quiver.Hom.unop_op]
+  apply CommRingCat.hom_ext
+  apply RingHom.ext
+  intro x
+  simp only [CommRingCat.hom_comp, CommRingCat.hom_ofHom, RingHom.comp_apply,
+    RingEquiv.toCommRingCatIso_hom, tensorDehom, RingEquiv.coe_toRingHom, AlgEquiv.coe_toRingEquiv]
   rfl
 
 /-- Identify a chart in the Cartesian fibre by its two genuine projection maps. -/
@@ -206,11 +213,30 @@ private theorem chartInclusion_over_raw :
     change ((affineChart rawPoint 0).inv ≫ (coordinateOpen rawPoint 0).ι ≫
       (nativeIso universalPoint).hom) ≫ CycleQ2IncidenceFamilyContainment.weightedThreefoldToBase universalPoint = _
     rw [Category.assoc, Category.assoc, nativeIso_overBase, affineChart_overBase]
-  change (Spec.map (CommRingCat.ofHom (tensorChartEquiv (S := K) rawPoint 0).toRingHom) ≫
-    tensorInclusion (S := K) universalAmbientToBase firstNative hj ≫
-    (pullback.congrHom bc_eq (rfl : universalAmbientToBase = _)).hom) ≫ _ = _
-  erw [Category.assoc, Category.assoc, congr_snd, tensorInclusion_overAmbient (S := K) _ _ hj,
-    ← Category.assoc, ← Spec.map_comp]
+  have h₁ : chartInclusion ≫ pullback.snd (basePoint ≫ toRaw) universalAmbientToBase =
+      (Scheme.Spec.mapIso (tensorChartEquiv (S := K) rawPoint 0).toRingEquiv.toCommRingCatIso.op).hom ≫
+        (tensorInclusion (S := K) universalAmbientToBase firstNative hj ≫
+          ((pullback.congrHom bc_eq (rfl : universalAmbientToBase = _)).hom ≫
+            pullback.snd (basePoint ≫ toRaw) universalAmbientToBase)) := by
+    change ((Scheme.Spec.mapIso (tensorChartEquiv (S := K) rawPoint 0).toRingEquiv.toCommRingCatIso.op).hom ≫
+      tensorInclusion (S := K) universalAmbientToBase firstNative hj ≫
+      (pullback.congrHom bc_eq (rfl : universalAmbientToBase = _)).hom) ≫ _ = _
+    exact (Category.assoc _ _ _).trans (congrArg _ (Category.assoc _ _ _))
+  have h₂ : (pullback.congrHom bc_eq (rfl : universalAmbientToBase = _)).hom ≫
+      pullback.snd (basePoint ≫ toRaw) universalAmbientToBase =
+      pullback.snd (Spec.map (CommRingCat.ofHom (algebraMap Raw K))) universalAmbientToBase :=
+    congr_snd bc_eq (rfl : universalAmbientToBase = _)
+  rw [h₁, h₂, tensorInclusion_overAmbient (S := K) universalAmbientToBase firstNative hj,
+    ← Category.assoc, Functor.mapIso_hom]
+  apply congrArg (· ≫ firstNative)
+  rw [Scheme.Spec_map, ← Spec.map_comp]
+  apply congrArg Spec.map
+  rw [Iso.op_hom, Quiver.Hom.unop_op]
+  apply CommRingCat.hom_ext
+  apply RingHom.ext
+  intro x
+  simp only [CommRingCat.hom_comp, CommRingCat.hom_ofHom, RingHom.comp_apply,
+    RingEquiv.toCommRingCatIso_hom, tensorDehom, RingEquiv.coe_toRingHom, AlgEquiv.coe_toRingEquiv]
   rfl
 
 private theorem chartIn_to_chartInclusion

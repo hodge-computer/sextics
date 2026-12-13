@@ -97,16 +97,34 @@ def cubicTripleSection (p : WeightedCubic) (q : HomogeneousCoordinateTop 57) :
   ((globalFormAdditiveDiagram (CycleQ2GlobalSurfaceCubics.globalCubicSection p)).τ₁).hom.app
     (op TripleOpen) (tripleSections 57 1 q)
 
+private def cubicTau1 (p : WeightedCubic) :
+    structureAdditiveSheaf Surface ⟶ CanonicalSheaf :=
+  (globalFormAdditiveDiagram (CycleQ2GlobalSurfaceCubics.globalCubicSection p)).τ₁
+
+private theorem cubicH2_eq_cohomologyMap (p : WeightedCubic) :
+    cubicH2 p = cohomologyMap (cubicTau1 p) 2 ⊤ := rfl
+
 /-- The exact triple-section multiplication square follows from
 naturality of the original two Mayer--Vietoris boundaries. -/
 theorem cubicH2_coordinateConnecting (p : WeightedCubic) (q : HomogeneousCoordinateTop 57) :
     cubicH2 p (connectingAtTop (structureAdditiveSheaf Surface)
       (CoordinateOpen 0) (CoordinateOpen 1) (CoordinateOpen 2) coordinateCover
       (tripleSections 57 1 q)) = canonicalConnecting (cubicTripleSection p q) :=
-  connectingAtTop_naturality
-    (globalFormAdditiveDiagram (CycleQ2GlobalSurfaceCubics.globalCubicSection p)).τ₁
-    (CoordinateOpen 0) (CoordinateOpen 1) (CoordinateOpen 2) coordinateCover
-    (tripleSections 57 1 q)
+  (DFunLike.congr_fun (cubicH2_eq_cohomologyMap p) _).trans
+    (connectingAtTop_naturality (cubicTau1 p)
+      (CoordinateOpen 0) (CoordinateOpen 1) (CoordinateOpen 2) coordinateCover
+      (tripleSections 57 1 q))
+
+private theorem coordinateConnecting_eq_surface :
+    @connectingAtTop (show TopCat from projectiveSurface 57 1)
+      (CycleQ2CoordinateTopDescent.coordinateSurfaceHasExt 57 1)
+      (structureAdditiveSheaf (projectiveSurface 57 1))
+      (CycleQ2ProjectiveCoordinateCohomology.coordinateOpen 57 1 0)
+      (CycleQ2ProjectiveCoordinateCohomology.coordinateOpen 57 1 1)
+      (CycleQ2ProjectiveCoordinateCohomology.coordinateOpen 57 1 2)
+      (CycleQ2ProjectiveCoordinateCohomology.coordinate_three_cover 57 1 one_ne_zero) =
+    connectingAtTop (structureAdditiveSheaf Surface)
+      (CoordinateOpen 0) (CoordinateOpen 1) (CoordinateOpen 2) coordinateCover := rfl
 
 /-- The exact sign of the retained original Cartier descent is preserved
 when its actual global cubic image is expressed on the coordinate cover. -/
@@ -119,9 +137,21 @@ theorem original_cubicH2_eq_coordinate
     (hcd : literalSystem.SecondDescent c.val d.val) :
     cubicH2 p literalDerivedClassAtTop =
       canonicalConnecting (cubicTripleSection p (-homogeneousCoordinateRepresentative 57 dH)) := by
+  have hfg : ∀ q,
+      cubicH2 p (@connectingAtTop (show TopCat from projectiveSurface 57 1)
+        (CycleQ2CoordinateTopDescent.coordinateSurfaceHasExt 57 1)
+        (structureAdditiveSheaf (projectiveSurface 57 1))
+        (CycleQ2ProjectiveCoordinateCohomology.coordinateOpen 57 1 0)
+        (CycleQ2ProjectiveCoordinateCohomology.coordinateOpen 57 1 1)
+        (CycleQ2ProjectiveCoordinateCohomology.coordinateOpen 57 1 2)
+        (CycleQ2ProjectiveCoordinateCohomology.coordinate_three_cover 57 1 one_ne_zero)
+        (tripleSections 57 1 q)) =
+      canonicalConnecting (cubicTripleSection p q) := fun q =>
+    (congrArg (cubicH2 p) (DFunLike.congr_fun coordinateConnecting_eq_surface (tripleSections 57 1 q))).trans
+      (cubicH2_coordinateConnecting p q)
   exact CycleQ2CoordinateTopDescent.map_literalDerivedClassAtTop_eq
     (cubicH2 p) (fun q => canonicalConnecting (cubicTripleSection p q))
-    (cubicH2_coordinateConnecting p) dH c d hL hR hcd
+    hfg dH c d hL hR hcd
 
 /-- A single original homogeneous descendant supplies the exact canonical
 multiplication identity for every cubic and the fixed nonzero algebraic

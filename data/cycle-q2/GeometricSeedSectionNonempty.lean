@@ -43,7 +43,7 @@ theorem coeff_mul_eq_zero_below (w : σ → ℕ) (f p : MvPolynomial σ R)
   by_cases ha : f.coeff ab.1 = 0
   · rw [ha, zero_mul]
   · have hweight := hf ha
-    have he : ab.1 + ab.2 = d := Finset.mem_antidiagonal.mp hab
+    have he : ab.1 + ab.2 = d := Finset.HasAntidiagonal.mem_antidiagonal.mp hab
     have hadd : Finsupp.weight w ab.1 + Finsupp.weight w ab.2 =
         Finsupp.weight w d := by
       rw [← map_add, he]

@@ -4258,13 +4258,38 @@ instance (i : Fin 4) : IsOpenImmersion (chartIn i) := by
 theorem chartIn_over (i : Fin 4) :
     chartIn i ≫ toField =
       Spec.map (CommRingCat.ofHom (algebraMap K (chart CycleQ2MonicGenericSmooth.coeff i))) := by
+  have h₁ : chartIn i ≫ toField =
+      (Scheme.Spec.mapIso (tensorChartEquiv (S := K) rawPoint i).toRingEquiv.toCommRingCatIso.op).hom ≫
+        ((pullbackSpecIso Raw K (chart rawPoint i)).inv ≫
+          (pullback.congrHom (rfl : base = _) (rawChart_over i).symm).hom ≫
+          (pullbackLeftPullbackSndIso base rawP (rawChart i)).inv ≫
+          pullback.fst _ _ ≫ toField) := by
+    simp only [chartIn, chartIso, Iso.trans_hom, Iso.symm_hom, Category.assoc]
+  rw [h₁]
+  have h₂ : (pullbackSpecIso Raw K (chart rawPoint i)).inv ≫
+      (pullback.congrHom (rfl : base = _) (rawChart_over i).symm).hom ≫
+      (pullbackLeftPullbackSndIso base rawP (rawChart i)).inv ≫
+      pullback.fst _ _ ≫ toField =
+      Spec.map (CommRingCat.ofHom (algebraMap K (K ⊗[Raw] chart rawPoint i))) := by
+    simpa only [tensorInclusion, Category.assoc] using
+      tensorInclusion_overBase (S := K) rawP (rawChart i) (rawChart_over i)
+  rw [h₂]
   change Spec.map (CommRingCat.ofHom (tensorChartEquiv (S := K) rawPoint i).toRingHom) ≫
-    tensorInclusion (S := K) rawP (rawChart i) (rawChart_over i) ≫ toField = _
-  erw [tensorInclusion_overBase, ← Spec.map_comp]
+    Spec.map (CommRingCat.ofHom (algebraMap K (K ⊗[Raw] chart rawPoint i))) = _
+  rw [← Spec.map_comp]
   apply congrArg Spec.map
   apply CommRingCat.hom_ext
   apply RingHom.ext
   exact (tensorChartEquiv (S := K) rawPoint i).commutes
+
+theorem chartIn_eq_tensor (i : Fin 4)
+    (hp : ((affineChart rawPoint i).inv ≫ (coordinateOpen rawPoint i).ι) ≫ toBase rawPoint =
+      Spec.map (CommRingCat.ofHom (algebraMap Raw (chart rawPoint i)))) :
+    chartIn i =
+      (Scheme.Spec.mapIso (tensorChartEquiv (S := K) rawPoint i).toRingEquiv.toCommRingCatIso.op).hom ≫
+        tensorInclusion (S := K) (toBase rawPoint)
+          ((affineChart rawPoint i).inv ≫ (coordinateOpen rawPoint i).ι) hp := by
+  simp only [chartIn, chartIso, tensorInclusion, Iso.trans_hom, Iso.symm_hom, Category.assoc]
 
 theorem chartIn_cover : (⨆ i : Fin 4, (chartIn i).opensRange) = ⊤ := by
   apply top_unique

@@ -9,7 +9,7 @@ namespace CycleQ2TriplePoleCech
 open AlgebraicGeometry CategoryTheory HodgeComputer.CechDeRham
 open CycleQ2DoublePoleCech (vertex_le)
 universe u
-variable {K : Type u} [Field K] {T : Scheme.{u}}
+variable {K : Type u} [CommRing K] {T : Scheme.{u}}
   (s : T ⟶ Spec (CommRingCat.of K)) (V : FinAffineCover T)
 
 private abbrev B := cechDeRhamBicomplex s V

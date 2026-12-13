@@ -9,7 +9,7 @@ open AlgebraicGeometry CategoryTheory HodgeComputer.CechDeRham
 open CycleQ2DoublePoleCech
 
 universe u
-variable {K : Type u} [Field K] {T : Scheme.{u}} [T.IsSeparated]
+variable {K : Type u} [CommRing K] {T : Scheme.{u}} [T.IsSeparated]
   (s : T ⟶ Spec (CommRingCat.of K)) (V : FinAffineCover T)
   (f : T ⟶ T) (hf : f ≫ s = s) (hs : ∀ i, V.open_ i ≤ f ⁻¹ᵁ V.open_ i)
 
