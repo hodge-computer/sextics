@@ -4,7 +4,8 @@ The static website is served from a private S3 bucket through CloudFront. Only
 `/auth/*` and `/api/*` reach API Gateway and the Node 24 Lambda function. GitHub
 remains the discussion store; DynamoDB holds short-lived login sessions and
 one-use OAuth flows. Secrets Manager holds the existing Sextics GitHub App
-credentials. No Lean builds run in AWS.
+credentials. Large Lean verification jobs run separately on ephemeral, zero-IAM
+EC2 runners launched via GitHub OIDC (`sextics-ci-runner`).
 
 GitHub's `main` branch is the source of truth for the website. Make content and
 code changes through reviewed commits; the static publishing workflow builds
@@ -13,7 +14,7 @@ files independently of the repository.
 
 `template.json` describes the website infrastructure. `artifacts.json` creates
 the separate private bucket used for Lambda deployment packages. The
-CloudFormation service role is named `sextics`; the Lambda runtime role has only
+CloudFormation service role is named `sextics-cloudformation`; the Lambda runtime role has only
 the permissions needed for its session table, app secret, and log stream.
 These roles are administered by the repository maintainers.
 
@@ -53,7 +54,7 @@ under `lambda/<sha256>.zip`. Create or update the `hodge-sextics` stack with:
 - `DomainName` and `CertificateArn`: the domain and its validated ACM certificate
   in `us-east-1`, or empty strings while preparing the CloudFront preview.
 
-Use the `sextics` service role and acknowledge `CAPABILITY_NAMED_IAM`. Preserve
+Use the `sextics-cloudformation` service role and acknowledge `CAPABILITY_NAMED_IAM`. Preserve
 existing parameter values on updates. Inspect CloudFormation events and require
 `CREATE_COMPLETE` or `UPDATE_COMPLETE`; submitting a deployment is not evidence
 that it succeeded.
