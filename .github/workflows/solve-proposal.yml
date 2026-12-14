@@ -228,7 +228,7 @@ jobs:
             --run-attempt "$RUN_ATTEMPT" \
             --job-tag solve \
             --security-group "$SG" \
-            --instance-type r7i.8xlarge \
+            --instance-type r7i.4xlarge \
             --disk-gb 200 \
             --max-minutes 660
       - name: Record provisioning failure on the submitted commit

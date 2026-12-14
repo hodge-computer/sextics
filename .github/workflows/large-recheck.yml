@@ -13,6 +13,7 @@ on:
 permissions:
   contents: read
   pull-requests: read
+  statuses: write
 
 concurrency:
   group: large-recheck-${{ github.event.pull_request.number || inputs.pr_number }}
@@ -111,6 +112,24 @@ jobs:
           else:
               print('No large-runner accepted solves affected by this PR.')
           PYCODE
+      - name: Record recheck status after planning
+        if: always() && !cancelled() && steps.context.outputs.head != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ steps.context.outputs.head }}
+          REPO: ${{ github.repository }}
+          RESULT: ${{ job.status }}
+          NEEDED: ${{ steps.scope.outputs.needed }}
+          INSTANCES: ${{ steps.scope.outputs.instances }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$RESULT" != success ]; then
+            gh api "repos/$REPO/statuses/$HEAD" -f state=failure -f context=recheck/large -f description='Large recheck planning failed; see workflow details' -f target_url="$RUN"
+          elif [ "$NEEDED" = true ]; then
+            gh api "repos/$REPO/statuses/$HEAD" -f state=pending -f context=recheck/large -f description='Rechecking affected large solves' -f target_url="$RUN"
+          else
+            gh api "repos/$REPO/statuses/$HEAD" -f state=success -f context=recheck/large -f description='No large-runner solves affected' -f target_url="$RUN"
+          fi
 
   start-runner:
     needs: plan
@@ -122,6 +141,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      statuses: write
     outputs:
       instance_id: ${{ steps.launch.outputs.instance_id }}
       runner_label: ${{ steps.launch.outputs.runner_label }}
@@ -173,9 +193,17 @@ jobs:
             --run-attempt "$RUN_ATTEMPT" \
             --job-tag recheck \
             --security-group "$SG" \
-            --instance-type r7i.8xlarge \
+            --instance-type r7i.4xlarge \
             --disk-gb 200 \
             --max-minutes 660
+      - name: Record provisioning failure on the submitted commit
+        if: failure() && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ needs.plan.outputs.head }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: gh api "repos/$REPO/statuses/$HEAD" -f state=failure -f context=recheck/large -f description='Large recheck runner provisioning failed or run became stale' -f target_url="$RUN"
 
   recheck:
     needs: [plan, start-runner]
@@ -248,6 +276,22 @@ jobs:
             echo "=== Rechecking $inst ==="
             python3 scripts/check-library.py --base "$BASE" --phase applications --instance "$inst" --prepared
           done
+      - name: Record recheck result on the submitted commit
+        if: always() && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ needs.plan.outputs.head }}
+          REPO: ${{ github.repository }}
+          RESULT: ${{ job.status }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          state=failure
+          description='Large solve recheck failed; see workflow details'
+          if [ "$RESULT" = success ]; then
+            state=success
+            description='Affected large solves rechecked'
+          fi
+          gh api "repos/$REPO/statuses/$HEAD" -f state="$state" -f context=recheck/large -f description="$description" -f target_url="$RUN"
 
   stop-runner:
     needs: [plan, start-runner, recheck]

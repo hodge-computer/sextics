@@ -76,6 +76,7 @@ def _parallel_limits(policy, *, host_memory_mb=None, host_cpus=None):
     # Keep <= 20 GiB hosts (such as free 16 GB CI runners) strictly sequential.
     if mem_mb <= 20480:
         return {
+            'host_cpus': host_cpus,
             'single_mem_mb': mem_mb,
             'single_cpus': cpus,
             'compile_workers': 1,
@@ -89,12 +90,13 @@ def _parallel_limits(policy, *, host_memory_mb=None, host_cpus=None):
     compile_mem_mb = max(4096, mem_mb // compile_workers)
     compile_cpus = (
         cpus if compile_workers == 1
-        else max(1, min(cpus, max(1, (host_cpus - 2) // compile_workers)))
+        else max(1, min(cpus, host_cpus // compile_workers))
     )
     checker_workers = max(1, min(int(policy.get('checkerWorkers', 4)), host_cpus))
     checker_mem_mb = max(4096, mem_mb // checker_workers)
     checker_cpus = max(1, min(cpus, max(1, host_cpus // checker_workers)))
     return {
+        'host_cpus': host_cpus,
         'single_mem_mb': mem_mb,
         'single_cpus': cpus,
         'compile_workers': compile_workers,
@@ -104,6 +106,20 @@ def _parallel_limits(policy, *, host_memory_mb=None, host_cpus=None):
         'checker_mem_mb': checker_mem_mb,
         'checker_cpus': checker_cpus,
     }
+
+
+def _oom_fallback_tiers(workers, *, single_mem_mb, single_cpus, host_cpus, make_fn):
+    """Build progressively higher-RAM fallback tiers for OOM retries."""
+    if workers <= 1:
+        return []
+    tiers = []
+    mid_workers = max(2, min(4, workers // 3)) if workers >= 6 else (2 if workers >= 4 else 0)
+    if mid_workers >= 2:
+        mid_mem_mb = max(4096, single_mem_mb // mid_workers)
+        mid_cpus = max(1, min(single_cpus, max(1, host_cpus // mid_workers)))
+        tiers.append((mid_workers, make_fn(mid_mem_mb, mid_cpus, f'{mid_workers}-way')))
+    tiers.append((1, make_fn(single_mem_mb, single_cpus, 'solo')))
+    return tiers
 
 
 def _library_deps(library_order, library_files):
@@ -127,25 +143,44 @@ def _is_oom_error(exc):
     return 'Command failed (137):' in msg or 'excessive memory consumption' in msg
 
 
-def _run_dag(order, deps_map, workers, fn, *, solo_fn=None):
+def _dag_heights(order, dependents):
+    """Longest downstream dependency path length from each node (0 for sinks)."""
+    memo = {}
+    def height(node):
+        if node not in memo:
+            children = dependents.get(node, ())
+            memo[node] = 0 if not children else 1 + max(height(c) for c in children)
+        return memo[node]
+    for item in order:
+        height(item)
+    return memo
+
+
+def _run_dag(order, deps_map, workers, fn, *, solo_fn=None, fallback_tiers=()):
     """Execute `fn(item)` respecting `deps_map` with up to `workers` concurrent calls.
 
-    When `workers > 1` and `solo_fn` is provided, an item that hits a memory-limit error
-    under partitioned worker RAM is retried sequentially with `solo_fn` once in-flight
-    workers drain, giving it the full single-container memory budget.
+    Ready nodes are prioritized by longest downstream critical-path length so long chains
+    start as early as possible. When `workers > 1` and fallback tiers (or `solo_fn`) are
+    provided, memory-limit failures are deferred while equal-or-higher-priority ready work
+    continues, then retried once workers drain through progressively higher-RAM tiers.
     """
     if workers <= 1:
         for item in order:
             fn(item)
         return
+    tiers = list(fallback_tiers)
+    if solo_fn is not None and not tiers:
+        tiers = [(1, solo_fn)]
     rank = {item: idx for idx, item in enumerate(order)}
     remaining_deps = {item: set(deps_map.get(item, ())) for item in order}
     dependents = {item: [] for item in order}
     for item, deps in remaining_deps.items():
         for dep in deps:
             dependents[dep].append(item)
-    ready = sorted((item for item, deps in remaining_deps.items() if not deps), key=rank.__getitem__)
-    solo_queue = []
+    heights = _dag_heights(order, dependents)
+    priority = lambda item: (-heights[item], rank[item])
+    ready = sorted((item for item, deps in remaining_deps.items() if not deps), key=priority)
+    oom_queue = []
     in_flight = {}
     first_error = None
 
@@ -154,11 +189,14 @@ def _run_dag(order, deps_map, workers, fn, *, solo_fn=None):
             remaining_deps[child].discard(item)
             if not remaining_deps[child]:
                 ready.append(child)
-        ready.sort(key=rank.__getitem__)
+        ready.sort(key=priority)
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-        while ((ready or solo_queue) and first_error is None) or in_flight:
-            while ready and not solo_queue and first_error is None and len(in_flight) < workers:
+        while ((ready or oom_queue) and first_error is None) or in_flight:
+            max_oom_height = max((heights[x] for x in oom_queue), default=-1)
+            while ready and first_error is None and len(in_flight) < workers:
+                if max_oom_height > 0 and heights[ready[0]] < max_oom_height:
+                    break
                 item = ready.pop(0)
                 in_flight[pool.submit(fn, item)] = item
             if in_flight:
@@ -170,20 +208,63 @@ def _run_dag(order, deps_map, workers, fn, *, solo_fn=None):
                     try:
                         fut.result()
                     except Exception as exc:
-                        if solo_fn is not None and first_error is None and _is_oom_error(exc):
-                            solo_queue.append(item)
+                        if tiers and first_error is None and _is_oom_error(exc):
+                            oom_queue.append(item)
                         elif first_error is None:
                             first_error = exc
                     else:
                         mark_done(item)
-            elif solo_queue and first_error is None:
-                solo_item = solo_queue.pop(0)
-                try:
-                    solo_fn(solo_item)
-                except Exception as exc:
-                    first_error = exc
-                else:
-                    mark_done(solo_item)
+            elif oom_queue and first_error is None:
+                pending = sorted(oom_queue, key=priority)
+                oom_queue.clear()
+                for idx, (tier_workers, tier_fn) in enumerate(tiers):
+                    if not pending or first_error is not None:
+                        break
+                    is_last = idx == len(tiers) - 1
+                    # A single deferred item gains nothing from an intermediate multi-worker
+                    # tier; promote it directly to the highest-RAM solo tier.
+                    if len(pending) == 1 and not is_last:
+                        continue
+                    if tier_workers <= 1:
+                        for retry_item in pending:
+                            if first_error is not None:
+                                break
+                            try:
+                                tier_fn(retry_item)
+                            except Exception as exc:
+                                first_error = exc
+                                break
+                            else:
+                                mark_done(retry_item)
+                        pending = []
+                    else:
+                        next_pending = []
+                        with concurrent.futures.ThreadPoolExecutor(
+                            max_workers=min(tier_workers, len(pending))
+                        ) as tier_pool:
+                            tier_futures = {}
+                            queue = list(pending)
+                            while (queue and first_error is None) or tier_futures:
+                                while queue and first_error is None and len(tier_futures) < tier_workers:
+                                    retry_item = queue.pop(0)
+                                    tier_futures[tier_pool.submit(tier_fn, retry_item)] = retry_item
+                                if not tier_futures:
+                                    break
+                                done, _ = concurrent.futures.wait(
+                                    tier_futures, return_when=concurrent.futures.FIRST_COMPLETED
+                                )
+                                for fut in done:
+                                    retry_item = tier_futures.pop(fut)
+                                    try:
+                                        fut.result()
+                                    except Exception as exc:
+                                        if not is_last and first_error is None and _is_oom_error(exc):
+                                            next_pending.append(retry_item)
+                                        elif first_error is None:
+                                            first_error = exc
+                                    else:
+                                        mark_done(retry_item)
+                        pending = sorted(next_pending, key=priority)
             else:
                 break
     if first_error is not None:
@@ -352,12 +433,12 @@ def verify(root, files, instance, metadata, order, imports, policy, output, *,
             lib_workers = 1 if len(library_order) <= 1 else limits['compile_workers']
             lib_mem_mb = single_mem_mb if lib_workers == 1 else limits['compile_mem_mb']
             lib_cpus = single_cpus if lib_workers == 1 else limits['compile_cpus']
-            def compile_library(mod, *, mem_mb=lib_mem_mb, cpus=lib_cpus, solo=False):
+            def compile_library(mod, *, mem_mb=lib_mem_mb, cpus=lib_cpus, retry_tag=''):
                 rel = Path(*mod.split('.')).with_suffix('.lean')
                 rel_posix = rel.as_posix()
-                if solo:
+                if retry_tag:
                     with print_lock:
-                        print(f'compile-lib-{mod}: retrying solo with {mem_mb} MiB', flush=True)
+                        print(f'compile-lib-{mod}: retrying ({retry_tag}) with {mem_mb} MiB', flush=True)
                 stage = stage_root / f'lib-{mod}-{uuid.uuid4().hex[:8]}'
                 (stage / rel.parent).mkdir(parents=True, exist_ok=True)
                 _chmod_tree_writable(stage)
@@ -378,8 +459,15 @@ def verify(root, files, instance, metadata, order, imports, policy, output, *,
                 library_deps,
                 lib_workers,
                 compile_library,
-                solo_fn=(lambda mod: compile_library(mod, mem_mb=single_mem_mb, cpus=single_cpus, solo=True))
-                if lib_workers > 1 else None,
+                fallback_tiers=_oom_fallback_tiers(
+                    lib_workers,
+                    single_mem_mb=single_mem_mb,
+                    single_cpus=single_cpus,
+                    host_cpus=limits['host_cpus'],
+                    make_fn=lambda m, c, tag: (
+                        lambda mod, m=m, c=c, tag=tag: compile_library(mod, mem_mb=m, cpus=c, retry_tag=tag)
+                    ),
+                ),
             )
         proposal_deps = {
             file: parse_header_imports(file, files[file], allow_proposal=True)[0]
@@ -388,12 +476,12 @@ def verify(root, files, instance, metadata, order, imports, policy, output, *,
         compile_workers = 1 if len(order) <= 1 else limits['compile_workers']
         compile_mem_mb = single_mem_mb if compile_workers == 1 else limits['compile_mem_mb']
         compile_cpus = single_cpus if compile_workers == 1 else limits['compile_cpus']
-        def compile_proposal(file, *, mem_mb=compile_mem_mb, cpus=compile_cpus, solo=False):
+        def compile_proposal(file, *, mem_mb=compile_mem_mb, cpus=compile_cpus, retry_tag=''):
             stem = file.removesuffix('.lean')
             relative = 'Proposal/'+file
-            if solo:
+            if retry_tag:
                 with print_lock:
-                    print(f'compile-{stem}: retrying solo with {mem_mb} MiB', flush=True)
+                    print(f'compile-{stem}: retrying ({retry_tag}) with {mem_mb} MiB', flush=True)
             stage = stage_root / f'{stem}-{uuid.uuid4().hex[:8]}'
             (stage / 'Proposal').mkdir(parents=True)
             _chmod_tree_writable(stage)
@@ -413,8 +501,15 @@ def verify(root, files, instance, metadata, order, imports, policy, output, *,
             proposal_deps,
             compile_workers,
             compile_proposal,
-            solo_fn=(lambda file: compile_proposal(file, mem_mb=single_mem_mb, cpus=single_cpus, solo=True))
-            if compile_workers > 1 else None,
+            fallback_tiers=_oom_fallback_tiers(
+                compile_workers,
+                single_mem_mb=single_mem_mb,
+                single_cpus=single_cpus,
+                host_cpus=limits['host_cpus'],
+                make_fn=lambda m, c, tag: (
+                    lambda file, m=m, c=c, tag=tag: compile_proposal(file, mem_mb=m, cpus=c, retry_tag=tag)
+                ),
+            ),
         )
         check_outputs(artifacts, ['Proposal/'+f for f in order])
         run([str(lean),'-j',str(single_cpus),'-M',str(single_mem_mb),*options,
@@ -437,10 +532,10 @@ def verify(root, files, instance, metadata, order, imports, policy, output, *,
         checker_workers = 1 if len(replay_tasks) <= 1 else limits['checker_workers']
         checker_mem_mb = single_mem_mb if checker_workers == 1 else limits['checker_mem_mb']
         checker_cpus = single_cpus if checker_workers == 1 else limits['checker_cpus']
-        def replay_module(task, *, mem_mb=checker_mem_mb, cpus=checker_cpus, solo=False):
-            if solo:
+        def replay_module(task, *, mem_mb=checker_mem_mb, cpus=checker_cpus, retry_tag=''):
+            if retry_tag:
                 with print_lock:
-                    print(f'{task[1]}: retrying solo with {mem_mb} MiB', flush=True)
+                    print(f'{task[1]}: retrying ({retry_tag}) with {mem_mb} MiB', flush=True)
             run(
                 [str(checker),'--verbose',task[0]],
                 task[1],
@@ -452,8 +547,15 @@ def verify(root, files, instance, metadata, order, imports, policy, output, *,
             {},
             checker_workers,
             replay_module,
-            solo_fn=(lambda task: replay_module(task, mem_mb=single_mem_mb, cpus=single_cpus, solo=True))
-            if checker_workers > 1 else None,
+            fallback_tiers=_oom_fallback_tiers(
+                checker_workers,
+                single_mem_mb=single_mem_mb,
+                single_cpus=single_cpus,
+                host_cpus=limits['host_cpus'],
+                make_fn=lambda m, c, tag: (
+                    lambda task, m=m, c=c, tag=tag: replay_module(task, mem_mb=m, cpus=c, retry_tag=tag)
+                ),
+            ),
         )
         run([str(lean),'--run',str(root/'scripts/proposals/Audit.lean'),*(['witness'] if has_witness else [])], 'theorem-audit')
         audit = json.loads((output/'theorem-audit.log').read_text())

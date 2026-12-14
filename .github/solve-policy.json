@@ -4,10 +4,10 @@
   "repository": "hodge-computer/sextics",
   "maxFiles": 996,
   "timeoutSeconds": 36000,
-  "memoryMb": 229376,
+  "memoryMb": 120832,
   "maxCpus": 16,
   "compileWorkers": 4,
-  "checkerWorkers": 8,
-  "largeRunner": "aws-r7i-8xlarge",
+  "checkerWorkers": 12,
+  "largeRunner": "aws-r7i-4xlarge",
   "largeRunnerInstances": ["quadric-contact-residual", "cycle-q2"]
 }

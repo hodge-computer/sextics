@@ -127,12 +127,44 @@ class MaintenanceChecks(unittest.TestCase):
         self.assertEqual(large["single_cpus"], 8)
         self.assertEqual(large["compile_workers"], 2)
         self.assertEqual(large["compile_mem_mb"], 28672)
-        self.assertEqual(large["compile_cpus"], 7)
+        self.assertEqual(large["compile_cpus"], 8)
         self.assertEqual(large["checker_workers"], 4)
         self.assertEqual(large["checker_mem_mb"], 14336)
         self.assertEqual(large["checker_cpus"], 4)
         self.assertLessEqual(large["compile_workers"] * large["compile_mem_mb"], large["single_mem_mb"])
         self.assertLessEqual(large["checker_workers"] * large["checker_mem_mb"], large["single_mem_mb"])
+
+        # r7i.4xlarge (128 GiB / 16 vCPU) policy sizing and 2-tier OOM fallbacks.
+        aws_policy = {
+            "memoryMb": 120832,
+            "maxCpus": 16,
+            "compileWorkers": 4,
+            "checkerWorkers": 12,
+        }
+        aws = sandbox._parallel_limits(aws_policy, host_memory_mb=126976, host_cpus=16)
+        self.assertEqual(aws["single_mem_mb"], 120832)
+        self.assertEqual(aws["compile_workers"], 4)
+        self.assertEqual(aws["compile_mem_mb"], 30208)
+        self.assertEqual(aws["compile_cpus"], 4)
+        self.assertEqual(aws["checker_workers"], 12)
+        self.assertEqual(aws["checker_mem_mb"], 10069)
+        self.assertEqual(aws["checker_cpus"], 1)
+        checker_tiers = sandbox._oom_fallback_tiers(
+            aws["checker_workers"],
+            single_mem_mb=aws["single_mem_mb"],
+            single_cpus=aws["single_cpus"],
+            host_cpus=aws["host_cpus"],
+            make_fn=lambda m, c, tag: (m, c, tag),
+        )
+        self.assertEqual(checker_tiers, [(4, (30208, 4, "4-way")), (1, (120832, 16, "solo"))])
+        compile_tiers = sandbox._oom_fallback_tiers(
+            aws["compile_workers"],
+            single_mem_mb=aws["single_mem_mb"],
+            single_cpus=aws["single_cpus"],
+            host_cpus=aws["host_cpus"],
+            make_fn=lambda m, c, tag: (m, c, tag),
+        )
+        self.assertEqual(compile_tiers, [(2, (60416, 8, "2-way")), (1, (120832, 16, "solo"))])
 
         # DAG scheduler respects dependencies and runs independent branches concurrently.
         order = ["A", "B", "C", "D"]
@@ -257,6 +289,77 @@ class MaintenanceChecks(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "still OOM at 56 GiB"):
             sandbox._run_dag(order, deps, 2, run_parallel_2, solo_fn=fail_solo)
         self.assertNotIn("C", started)
+
+    def test_run_dag_critical_path_ordering_and_deferred_two_tier_fallback(self):
+        import threading
+        # Critical-path-first: long chain (L0 -> L1 -> L2) is dispatched ahead of earlier-ranked leaf S2.
+        order = ["S1", "S2", "L0", "L1", "L2"]
+        deps = {"S1": [], "S2": [], "L0": [], "L1": ["L0"], "L2": ["L1"]}
+        started = []
+        lock = threading.Lock()
+        barrier = threading.Barrier(2, timeout=2.0)
+
+        def record_start(node):
+            if node in ("L0", "S1"):
+                barrier.wait()
+            with lock:
+                started.append(node)
+
+        sandbox._run_dag(order, deps, 2, record_start)
+        self.assertEqual(set(started[:2]), {"L0", "S1"})
+        self.assertEqual(set(started), set(order))
+
+        # Deferred 2-tier fallback on independent tasks: Tier 1 finishes all items before a
+        # single drain into Tier 2; Tier-2 OOM promotes to Tier 3 solo.
+        tasks = ["T1", "T2", "T3", "T4"]
+        tier1_seen = []
+        tier2_seen = []
+        solo_seen = []
+        tier1_active = 0
+        tier2_max_tier1_active = 0
+
+        def tier1(node):
+            nonlocal tier1_active
+            with lock:
+                tier1_active += 1
+                tier1_seen.append(node)
+            try:
+                if node in ("T1", "T2"):
+                    raise ValueError(f"{node} failed: Command failed (137): docker")
+            finally:
+                with lock:
+                    tier1_active -= 1
+
+        def tier2(node):
+            nonlocal tier2_max_tier1_active
+            with lock:
+                tier2_max_tier1_active = max(tier2_max_tier1_active, tier1_active)
+                tier2_seen.append(node)
+            if node == "T2":
+                raise ValueError(f"{node} failed: excessive memory consumption")
+
+        def tier3(node):
+            with lock:
+                solo_seen.append(node)
+
+        sandbox._run_dag(tasks, {}, 4, tier1, fallback_tiers=[(2, tier2), (1, tier3)])
+        self.assertEqual(set(tier1_seen), set(tasks))
+        self.assertEqual(tier2_max_tier1_active, 0)
+        self.assertEqual(set(tier2_seen), {"T1", "T2"})
+        self.assertEqual(solo_seen, ["T2"])
+
+        # A single OOM item skips intermediate Tier 2 and goes directly to solo Tier 3.
+        t2_single = []
+        t3_single = []
+        sandbox._run_dag(
+            ["X", "Y"],
+            {},
+            2,
+            lambda n: (_ for _ in ()).throw(ValueError("Command failed (137): docker")) if n == "X" else None,
+            fallback_tiers=[(2, t2_single.append), (1, t3_single.append)],
+        )
+        self.assertEqual(t2_single, [])
+        self.assertEqual(t3_single, ["X"])
 
     def test_import_only_umbrellas_do_not_replay_entire_subtrees(self):
         self.write("formal/lean/HodgeComputer/Verify.lean", "def example : Nat := 0\n")

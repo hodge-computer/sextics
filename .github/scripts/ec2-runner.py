@@ -320,7 +320,7 @@ def main():
     p_start.add_argument("--run-attempt", required=True)
     p_start.add_argument("--job-tag", required=True)
     p_start.add_argument("--security-group", required=True)
-    p_start.add_argument("--instance-type", default="r7i.8xlarge")
+    p_start.add_argument("--instance-type", default="r7i.4xlarge")
     p_start.add_argument("--disk-gb", type=int, default=200)
     p_start.add_argument("--max-minutes", type=int, default=660)
     p_start.add_argument("--ready-timeout", type=int, default=420)
