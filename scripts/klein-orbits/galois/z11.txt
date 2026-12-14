@@ -1,0 +1,26 @@
+Rotation 1 swap 1 twists 6 loop [5208, 7812, 4] bases [(0, 6), (6, 6), (12, 1)]
+candidate 0 0 924 714 1
+candidate 0 0 1302 6510 3
+candidate 0 0 2268 7434 1
+candidate 0 0 4620 3570 1
+twist 0 0 pure 6726132 hits 4
+candidate 0 63 756 6048 1
+candidate 0 63 1554 4494 1
+candidate 0 63 1764 0 0
+candidate 0 63 1974 3318 3
+candidate 0 63 2394 378 1
+candidate 0 63 2436 2604 0
+candidate 0 63 2478 4830 3
+candidate 0 63 2562 4242 1
+candidate 0 63 3276 2772 1
+candidate 0 63 3612 5208 0
+candidate 0 63 3780 6804 1
+candidate 0 63 4158 7560 0
+candidate 0 63 4662 6174 3
+candidate 0 63 4998 6720 0
+candidate 0 63 5166 6552 0
+twist 0 63 pure 6726132 hits 15
+twist 0 1 pure 6400632 hits 0
+twist 0 2 pure 6400632 hits 0
+twist 0 4 pure 6400632 hits 0
+twist 0 5 pure 6400632 hits 0
