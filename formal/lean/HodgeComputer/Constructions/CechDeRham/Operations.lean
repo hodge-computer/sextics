@@ -309,6 +309,26 @@ private lemma awWedge_cechDiff (U : FinAffineCover X) (p₁ q₁ p₂ q₂ : ℕ
     fun a b m => by abel
   exact hadd _ _ M
 
+/-- Cupping with a Čech cocycle of a fixed form degree commutes with the
+Čech differential up to the sign of its Čech degree. -/
+theorem cechDiff_cechCupTerm_of_closed_left (U : FinAffineCover X) {p₁ q₁ p₂ q₂ : ℕ}
+    (x : cechObj sX U.open_ p₁ q₁) (hx : cechDiff sX U.open_ p₁ q₁ x = 0)
+    (y : cechObj sX U.open_ p₂ q₂) :
+    cechDiff sX U.open_ (p₁ + p₂) (q₁ + q₂) (cechCupTerm sX U p₁ q₁ p₂ q₂ x y) =
+      (-1 : ℤ) ^ q₁ • cechCupTerm sX U p₁ q₁ p₂ (q₂ + 1) x (cechDiff sX U.open_ p₂ q₂ y) := by
+  let w : cechObj sX U.open_ (p₁ + p₂) (q₁ + q₂) := fun γ =>
+    deRhamWedge K (Sec sX (opensInter U.open_ γ)) p₁ p₂
+      (deRhamSecRes sX (opensInter_le_awFront U.open_ γ) p₁ (x (γ ∘ awFront q₁ q₂)))
+      (deRhamSecRes sX (opensInter_le_awBack U.open_ γ) p₂ (y (γ ∘ awBack q₁ q₂)))
+  change cechDiff sX U.open_ _ _ ((-1 : ℤ) ^ (q₁ * p₂) • w) = _
+  rw [map_zsmul]
+  funext α
+  have h := awWedge_cechDiff sX U p₁ q₁ p₂ q₂ x y α
+  have hzero (β) : cechDiff sX U.open_ p₁ q₁ x β = 0 := congrFun hx β
+  rw [hzero, map_zero, map_zero, LinearMap.zero_apply, zero_add] at h
+  have e := congrArg (fun z => (-1 : ℤ) ^ (q₁ * p₂) • z) h
+  exact e.trans (smul_comm _ _ _)
+
 /-- Transport a `p₁`-form to a `p₂`-form along `h : p₁ = p₂`. -/
 private def castForm {A : Type u} [CommRing A] [Algebra K A] {p₁ p₂ : ℕ} (h : p₁ = p₂) :
     deRhamModule K A p₁ →ₗ[K] deRhamModule K A p₂ :=
