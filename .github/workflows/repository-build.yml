@@ -54,9 +54,14 @@ jobs:
           python3 - <<'PY'
           import json, os
           plan = json.load(open('/tmp/lean-plan.json'))
+          # Large-runner instance rechecks run in the dedicated Large solve recheck workflow on AWS.
+          standard = [
+              job for job in plan['matrix']['include']
+              if job.get('runner', 'ubuntu-24.04') == 'ubuntu-24.04'
+          ]
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              print('lean=' + str(bool(plan['matrix']['include'])).lower(), file=output)
-              print('matrix=' + json.dumps(plan['matrix']), file=output)
+              print('lean=' + str(bool(standard)).lower(), file=output)
+              print('matrix=' + json.dumps({'include': standard}), file=output)
           PY
       - name: Build the public release
         run: |
@@ -110,9 +115,7 @@ jobs:
     name: Lean / ${{ matrix.instance || 'shared library' }}
     needs: [build, lean-build]
     if: github.event.pull_request.draft == false && needs.build.outputs.lean == 'true'
-    runs-on: ${{ matrix.runner || 'ubuntu-24.04' }}
-    environment: ${{ matrix.runner && matrix.runner != 'ubuntu-24.04' && 'large-runner' || '' }}
-    # A recheck may use the whole proof budget of solve-policy.json, inside GitHub's six-hour job limit.
+    runs-on: ubuntu-24.04
     timeout-minutes: 355
     strategy:
       fail-fast: false

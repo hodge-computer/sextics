@@ -1,0 +1,290 @@
+name: Large solve recheck
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request to recheck
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: large-recheck-${{ github.event.pull_request.number || inputs.pr_number }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    name: Identify affected large solves
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      base: ${{ steps.context.outputs.base }}
+      head: ${{ steps.context.outputs.head }}
+      pr: ${{ steps.context.outputs.pr }}
+      same_repo: ${{ steps.context.outputs.same_repo }}
+      needed: ${{ steps.scope.outputs.needed }}
+      instances: ${{ steps.scope.outputs.instances }}
+    steps:
+      - name: Resolve current immutable PR commits
+        id: context
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number || inputs.pr_number }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [[ "$PR" =~ ^[0-9]+$ ]]
+          gh api "repos/$REPO/pulls/$PR" > /tmp/recheck-pr.json
+          gh api "repos/$REPO/git/ref/heads/main" > /tmp/recheck-main.json
+          python3 - <<'PYCODE'
+          import json, os, re
+          p=json.load(open('/tmp/recheck-pr.json'))
+          main=json.load(open('/tmp/recheck-main.json'))
+          assert p['state']=='open' and p['base']['repo']['full_name']==os.environ['REPO']
+          assert p['base']['ref']=='main'
+          assert main['ref']=='refs/heads/main' and main['object']['type']=='commit'
+          assert main['object']['sha']==os.environ['GITHUB_SHA'], 'Main advanced since this workflow was scheduled; dispatch a fresh recheck from main'
+          same_repo = (p.get('head', {}).get('repo') or {}).get('full_name') == os.environ['REPO']
+          values={
+              'base': main['object']['sha'],
+              'head': p['head']['sha'],
+              'pr': str(p['number']),
+              'same_repo': 'true' if same_repo else 'false',
+          }
+          assert all(re.fullmatch(r'[0-9a-f]{40}',values[k]) for k in ('base','head'))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              for k,v in values.items(): print(f'{k}={v}',file=f)
+          PYCODE
+      - name: Check out the trusted base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.context.outputs.base }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Install trusted Python dependencies
+        run: python3 -m pip install -r scripts/requirements-content.txt
+      - name: Plan affected large solves
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.context.outputs.pr }}
+          HEAD: ${{ steps.context.outputs.head }}
+          BASE: ${{ steps.context.outputs.base }}
+          SAME_REPO: ${{ steps.context.outputs.same_repo }}
+        run: |
+          set -euo pipefail
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" fetch origin "pull/$PR/head"
+          test "$(git rev-parse FETCH_HEAD)" = "$HEAD"
+          # Inspect affected large solves using trusted main's planner on the candidate merge tree.
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cp scripts/check-library.py /tmp/trusted-check-library.py
+          cp -r scripts/proposals /tmp/trusted-proposals
+          git -c core.hooksPath=/dev/null merge --no-edit FETCH_HEAD
+          cp /tmp/trusted-check-library.py scripts/check-library.py
+          rm -rf scripts/proposals && cp -r /tmp/trusted-proposals scripts/proposals
+          python3 scripts/check-library.py --base "$BASE" --plan > /tmp/lean-plan.json
+          python3 - <<'PYCODE'
+          import json, os
+          plan = json.load(open('/tmp/lean-plan.json'))
+          large = [
+              job['instance'] for job in plan['matrix']['include']
+              if job.get('runner', 'ubuntu-24.04') != 'ubuntu-24.04' and job.get('instance')
+          ]
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              print('needed=' + str(bool(large)).lower(), file=f)
+              print('instances=' + ' '.join(large), file=f)
+          if large:
+              print('Large solves affected:', ', '.join(large))
+          else:
+              print('No large-runner accepted solves affected by this PR.')
+          PYCODE
+
+  start-runner:
+    needs: plan
+    if: needs.plan.outputs.needed == 'true'
+    name: Provision large AWS runner
+    runs-on: ubuntu-24.04
+    environment: large-runner
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      instance_id: ${{ steps.launch.outputs.instance_id }}
+      runner_label: ${{ steps.launch.outputs.runner_label }}
+      runner_name: ${{ steps.launch.outputs.runner_name }}
+    steps:
+      - name: Confirm PR and base are still current before provisioning EC2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ needs.plan.outputs.head }}
+          BASE: ${{ needs.plan.outputs.base }}
+          PR: ${{ needs.plan.outputs.pr }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/pulls/$PR" > /tmp/start-pr.json
+          gh api "repos/$REPO/git/ref/heads/main" > /tmp/start-main.json
+          python3 - <<'PYCODE'
+          import json, os
+          p=json.load(open('/tmp/start-pr.json'))
+          main=json.load(open('/tmp/start-main.json'))
+          assert p['state']=='open' and p['base']['ref']=='main' and p['base']['repo']['full_name']==os.environ['REPO'] and p['head']['sha']==os.environ['HEAD'], 'PR changed before runner provisioning; start a fresh recheck'
+          assert main['ref']=='refs/heads/main' and main['object']['type']=='commit' and main['object']['sha']==os.environ['BASE'], 'Main advanced while waiting for approval; start a fresh recheck on main'
+          PYCODE
+      - name: Check out the trusted base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.base }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Obtain short-lived AWS runner credentials
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ vars.AWS_RUNNER_ROLE }}
+          aws-region: us-east-1
+          role-duration-seconds: 900
+          allowed-account-ids: '977936242184'
+      - name: Launch ephemeral EC2 runner
+        id: launch
+        env:
+          RUNNER_ADMIN_PAT: ${{ secrets.RUNNER_ADMIN_PAT }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          SG: ${{ vars.AWS_RUNNER_SG }}
+        run: |
+          python3 .github/scripts/ec2-runner.py start \
+            --repo "$REPO" \
+            --run-id "$RUN_ID" \
+            --run-attempt "$RUN_ATTEMPT" \
+            --job-tag recheck \
+            --security-group "$SG" \
+            --instance-type r7i.8xlarge \
+            --disk-gb 200 \
+            --max-minutes 660
+
+  recheck:
+    needs: [plan, start-runner]
+    if: needs.plan.outputs.needed == 'true'
+    name: Recheck affected large solves
+    runs-on: ${{ needs.start-runner.outputs.runner_label }}
+    timeout-minutes: 630
+    steps:
+      - name: Check out the trusted base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.base }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Merge PR candidate tree using trusted verifier scripts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.plan.outputs.pr }}
+          HEAD: ${{ needs.plan.outputs.head }}
+          BASE: ${{ needs.plan.outputs.base }}
+          SAME_REPO: ${{ needs.plan.outputs.same_repo }}
+        run: |
+          set -euo pipefail
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" fetch origin "pull/$PR/head"
+          test "$(git rev-parse FETCH_HEAD)" = "$HEAD"
+          if [ "$SAME_REPO" != "true" ]; then
+            # For fork PRs, refuse unreviewed changes to Lake build configuration or verifier scripts.
+            if git diff --name-only "$BASE" FETCH_HEAD | grep -Eq '^(scripts/|\.github/|formal/lean/(lakefile\.toml|lake-manifest\.json|lean-toolchain))$'; then
+              echo "::error::Fork PR modifies build configuration or verifier scripts; recheck manually on a trusted branch."
+              exit 1
+            fi
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -c core.hooksPath=/dev/null merge --no-edit FETCH_HEAD
+      - name: Prepare Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Prepare pinned Lean
+        run: |
+          set -euo pipefail
+          python3 -m pip install -r scripts/requirements-content.txt
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/v4.2.0/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Restore pinned Lean dependencies
+        id: dependencies
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            formal/lean/.lake/packages
+            ~/.elan/toolchains
+          key: repository-lean-dependencies-v2-${{ runner.os }}-${{ hashFiles('formal/lean/lean-toolchain', 'formal/lean/lake-manifest.json', 'formal/lean/lakefile.toml') }}
+      - name: Fetch Mathlib build cache
+        working-directory: formal/lean
+        run: lake exe cache get
+      - name: Build shared dependencies
+        env:
+          BASE: ${{ needs.plan.outputs.base }}
+        run: python3 scripts/check-library.py --base "$BASE" --phase build
+      - name: Recheck affected large solves
+        env:
+          BASE: ${{ needs.plan.outputs.base }}
+          INSTANCES: ${{ needs.plan.outputs.instances }}
+        run: |
+          set -euo pipefail
+          for inst in $INSTANCES; do
+            echo "=== Rechecking $inst ==="
+            python3 scripts/check-library.py --base "$BASE" --phase applications --instance "$inst" --prepared
+          done
+
+  stop-runner:
+    needs: [plan, start-runner, recheck]
+    if: always() && needs.plan.outputs.needed == 'true' && needs.start-runner.result != 'skipped'
+    name: Terminate large AWS runner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out the trusted base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.base }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Obtain short-lived AWS runner credentials
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ vars.AWS_RUNNER_ROLE }}
+          aws-region: us-east-1
+          role-duration-seconds: 900
+          allowed-account-ids: '977936242184'
+      - name: Terminate ephemeral EC2 runner
+        env:
+          RUNNER_ADMIN_PAT: ${{ secrets.RUNNER_ADMIN_PAT }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          INSTANCE_ID: ${{ needs.start-runner.outputs.instance_id }}
+          RUNNER_NAME: ${{ needs.start-runner.outputs.runner_name }}
+        run: |
+          python3 .github/scripts/ec2-runner.py stop \
+            --repo "$REPO" \
+            --run-id "$RUN_ID" \
+            --run-attempt "$RUN_ATTEMPT" \
+            --job-tag recheck \
+            --instance-id "$INSTANCE_ID" \
+            --runner-name "$RUNNER_NAME"

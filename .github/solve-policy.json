@@ -3,11 +3,11 @@
   "mode": "live",
   "repository": "hodge-computer/sextics",
   "maxFiles": 996,
-  "timeoutSeconds": 19800,
-  "memoryMb": 57344,
-  "maxCpus": 8,
-  "compileWorkers": 2,
-  "checkerWorkers": 4,
-  "largeRunner": "ubuntu-24.04-16core-64gb",
+  "timeoutSeconds": 36000,
+  "memoryMb": 229376,
+  "maxCpus": 16,
+  "compileWorkers": 4,
+  "checkerWorkers": 8,
+  "largeRunner": "aws-r7i-8xlarge",
   "largeRunnerInstances": ["quadric-contact-residual", "cycle-q2"]
 }

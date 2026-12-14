@@ -31,8 +31,7 @@ jobs:
       author: ${{ steps.context.outputs.author }}
       pr: ${{ steps.context.outputs.pr }}
       solve: ${{ steps.proposal.outputs.solve }}
-      runner: ${{ steps.route.outputs.runner }}
-      environment: ${{ steps.route.outputs.environment }}
+      large: ${{ steps.route.outputs.large }}
     steps:
       - name: Resolve current immutable PR commits
         id: context
@@ -121,7 +120,7 @@ jobs:
           HEAD: ${{ steps.context.outputs.head }}
           AUTHOR: ${{ steps.context.outputs.author }}
         run: python3 scripts/proposals/check-explanation.py --base "$BASE" --head "$HEAD" --author "$AUTHOR" --output /tmp/proposal-report
-      - name: Route solve to standard or large runner
+      - name: Route solve to standard or large AWS runner
         id: route
         if: steps.proposal.outputs.solve == 'true'
         run: |
@@ -130,11 +129,8 @@ jobs:
           report = json.load(open('/tmp/proposal-report/report.json'))
           policy = json.load(open('.github/solve-policy.json'))
           large = report['instanceId'] in set(policy.get('largeRunnerInstances', ()))
-          runner = policy.get('largeRunner', 'ubuntu-24.04-16core-64gb') if large else 'ubuntu-24.04'
-          env_name = 'large-runner' if large else ''
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
-              print(f'runner={runner}', file=f)
-              print(f'environment={env_name}', file=f)
+              print(f'large={"true" if large else "false"}', file=f)
           PYCODE
       - name: Explain a failed pre-check
         if: failure()
@@ -168,14 +164,93 @@ jobs:
             gh api "repos/$REPO/statuses/$HEAD" -f state=failure -f context=solve/lean -f description='Proposal pre-check failed; see workflow details' -f target_url="$RUN"
           fi
 
-  verify:
+  start-runner:
     needs: prepare
-    if: needs.prepare.outputs.solve == 'true'
+    if: needs.prepare.outputs.solve == 'true' && needs.prepare.outputs.large == 'true'
+    name: Provision large AWS runner
+    runs-on: ubuntu-24.04
+    environment: large-runner
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      statuses: write
+    outputs:
+      instance_id: ${{ steps.launch.outputs.instance_id }}
+      runner_label: ${{ steps.launch.outputs.runner_label }}
+      runner_name: ${{ steps.launch.outputs.runner_name }}
+    steps:
+      - name: Confirm PR and base are still current before provisioning EC2
+        id: start_freshness
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ needs.prepare.outputs.head }}
+          BASE: ${{ needs.prepare.outputs.base }}
+          PR: ${{ needs.prepare.outputs.pr }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [[ "$PR" =~ ^[0-9]+$ && "$HEAD" =~ ^[0-9a-f]{40}$ && "$BASE" =~ ^[0-9a-f]{40}$ ]]
+          gh api "repos/$REPO/pulls/$PR" > /tmp/start-pr.json
+          gh api "repos/$REPO/git/ref/heads/main" > /tmp/start-main.json
+          python3 - <<'PYCODE'
+          import json, os
+          p=json.load(open('/tmp/start-pr.json'))
+          main=json.load(open('/tmp/start-main.json'))
+          assert p['state']=='open' and p['base']['ref']=='main' and p['base']['repo']['full_name']==os.environ['REPO'] and p['head']['sha']==os.environ['HEAD'], 'PR changed before runner provisioning; start a fresh Solve proposal run'
+          assert main['ref']=='refs/heads/main' and main['object']['type']=='commit' and main['object']['sha']==os.environ['BASE'], 'Main advanced while waiting for approval; start a fresh Solve proposal run on main'
+          PYCODE
+      - name: Check out the trusted base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.base }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Obtain short-lived AWS runner credentials
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ vars.AWS_RUNNER_ROLE }}
+          aws-region: us-east-1
+          role-duration-seconds: 900
+          allowed-account-ids: '977936242184'
+      - name: Launch ephemeral EC2 runner
+        id: launch
+        env:
+          RUNNER_ADMIN_PAT: ${{ secrets.RUNNER_ADMIN_PAT }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          SG: ${{ vars.AWS_RUNNER_SG }}
+        run: |
+          python3 .github/scripts/ec2-runner.py start \
+            --repo "$REPO" \
+            --run-id "$RUN_ID" \
+            --run-attempt "$RUN_ATTEMPT" \
+            --job-tag solve \
+            --security-group "$SG" \
+            --instance-type r7i.8xlarge \
+            --disk-gb 200 \
+            --max-minutes 660
+      - name: Record provisioning failure on the submitted commit
+        if: failure() && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ needs.prepare.outputs.head }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: gh api "repos/$REPO/statuses/$HEAD" -f state=failure -f context=solve/lean -f description='Large runner provisioning failed or run became stale' -f target_url="$RUN"
+
+  verify:
+    needs: [prepare, start-runner]
+    if: >-
+      always() && !cancelled() &&
+      needs.prepare.result == 'success' &&
+      needs.prepare.outputs.solve == 'true' &&
+      (needs.prepare.outputs.large != 'true' || needs.start-runner.result == 'success')
     name: Protected proposal verification
-    runs-on: ${{ needs.prepare.outputs.runner }}
-    environment: ${{ needs.prepare.outputs.environment }}
-    # GitHub ends a hosted job at six hours. The proof budget in solve-policy.json is 330 minutes.
-    timeout-minutes: 355
+    runs-on: ${{ needs.prepare.outputs.large == 'true' && needs.start-runner.outputs.runner_label || 'ubuntu-24.04' }}
+    # Ephemeral AWS runners support up to 10.5 hours (matching 36000s in solve-policy.json).
+    timeout-minutes: 630
     steps:
       - name: Confirm PR and base are still current
         id: start_freshness
@@ -306,3 +381,43 @@ jobs:
             description='Lean verification passed'
           fi
           gh api "repos/$REPO/statuses/$HEAD" -f state="$state" -f context=solve/lean -f description="$description" -f target_url="$RUN"
+
+  stop-runner:
+    needs: [prepare, start-runner, verify]
+    if: always() && needs.prepare.outputs.large == 'true' && needs.start-runner.result != 'skipped'
+    name: Terminate large AWS runner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out the trusted base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.base }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Obtain short-lived AWS runner credentials
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ vars.AWS_RUNNER_ROLE }}
+          aws-region: us-east-1
+          role-duration-seconds: 900
+          allowed-account-ids: '977936242184'
+      - name: Terminate ephemeral EC2 runner
+        env:
+          RUNNER_ADMIN_PAT: ${{ secrets.RUNNER_ADMIN_PAT }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          INSTANCE_ID: ${{ needs.start-runner.outputs.instance_id }}
+          RUNNER_NAME: ${{ needs.start-runner.outputs.runner_name }}
+        run: |
+          python3 .github/scripts/ec2-runner.py stop \
+            --repo "$REPO" \
+            --run-id "$RUN_ID" \
+            --run-attempt "$RUN_ATTEMPT" \
+            --job-tag solve \
+            --instance-id "$INSTANCE_ID" \
+            --runner-name "$RUNNER_NAME"
