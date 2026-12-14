@@ -78,7 +78,7 @@ def candidate_subnets(region):
 def build_userdata(*, repo, reg_token, runner_name, runner_label, runner_url, max_minutes):
     return f"""#!/usr/bin/env bash
 set -euo pipefail
-exec > /var/log/sextics-runner-init.log 2>&1
+exec > >(tee -a /var/log/sextics-runner-init.log /dev/console) 2>&1
 
 # Hard belt-and-suspenders cap: self-shutdown (and terminate via InstanceInitiatedShutdownBehavior=terminate).
 shutdown -h +{int(max_minutes)} "Hard CI runtime safety cap reached" &
@@ -96,13 +96,16 @@ if ! apt-cache show gh >/dev/null 2>&1; then
   apt-get update -y
 fi
 apt-get install -y --no-install-recommends \\
-  docker.io curl git jq zstd tar xz-utils ca-certificates gnupg unzip gh \\
+  docker.io curl git jq zstd tar xz-utils ca-certificates gnupg unzip gh iptables \\
   python3 python3-venv zlib1g libssl3 libffi8 libsqlite3-0 libbz2-1.0 liblzma5
 
 systemctl enable --now docker
 
 useradd -m -s /bin/bash runner
 usermod -aG docker runner
+
+# Block EC2 metadata access for the non-root runner user so user-data cannot be read post-boot.
+iptables -I OUTPUT -m owner --uid-owner runner -d 169.254.169.254/32 -j REJECT || true
 
 RUNNER_DIR=/home/runner/actions-runner
 mkdir -p "$RUNNER_DIR"
@@ -240,7 +243,7 @@ def cmd_start(args):
                 "--security-group-ids", args.security_group,
                 "--block-device-mappings", block_devices,
                 "--instance-initiated-shutdown-behavior", "terminate",
-                "--metadata-options", "HttpEndpoint=disabled",
+                "--metadata-options", "HttpEndpoint=enabled,HttpTokens=required,HttpPutResponseHopLimit=1",
                 "--tag-specifications", tag_specs,
                 "--user-data", f"file://{ud_path}",
                 "--query", "Instances[0].InstanceId",
