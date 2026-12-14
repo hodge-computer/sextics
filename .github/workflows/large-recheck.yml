@@ -254,6 +254,7 @@ jobs:
     if: always() && needs.plan.outputs.needed == 'true' && needs.start-runner.result != 'skipped'
     name: Terminate large AWS runner
     runs-on: ubuntu-24.04
+    environment: large-runner-cleanup
     timeout-minutes: 10
     permissions:
       contents: read
@@ -268,7 +269,7 @@ jobs:
       - name: Obtain short-lived AWS runner credentials
         uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
-          role-to-assume: ${{ vars.AWS_RUNNER_ROLE }}
+          role-to-assume: ${{ vars.AWS_RUNNER_STOP_ROLE }}
           aws-region: us-east-1
           role-duration-seconds: 900
           allowed-account-ids: '977936242184'

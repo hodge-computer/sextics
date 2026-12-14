@@ -268,16 +268,18 @@ def cmd_start(args):
             print(f"runner_name={runner_name}", file=f)
 
     # Wait for the ephemeral runner to register and report status=online on GitHub.
+    time.sleep(5)
     deadline = time.monotonic() + args.ready_timeout
     try:
         while time.monotonic() < deadline:
-            state = run([
+            st_proc = run([
                 "aws", "ec2", "describe-instances",
                 "--region", args.region,
                 "--instance-ids", instance_id,
                 "--query", "Reservations[0].Instances[0].State.Name",
                 "--output", "text",
-            ]).stdout.strip()
+            ], check=False)
+            state = st_proc.stdout.strip() if st_proc.returncode == 0 else ""
             if state in ("shutting-down", "terminated", "stopping", "stopped"):
                 raise RuntimeError(f"EC2 instance {instance_id} entered state '{state}' before runner came online")
 
