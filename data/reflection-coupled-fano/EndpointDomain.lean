@@ -1,4 +1,4 @@
-import Proposal.QuarticIncidence
+import Proposal.ConicIncidence
 import HodgeComputer.Constructions.ResidueCalculus.AlgebraicFields
 import HodgeComputer.Constructions.ResidueCalculus.HypersurfaceDomain
 import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus

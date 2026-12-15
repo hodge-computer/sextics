@@ -1,16 +1,18 @@
 import Proposal.EndpointDomain
-import Proposal.QuarticNormal
+import Proposal.ConicNormal
 import HodgeComputer.Constructions.ResidueCalculus.FiniteDifferentials
 
 /-!
-The exact quartic family over a finite extension of the generic transverse
+The exact conic family over a finite extension of the generic transverse
 endpoint field. The existence of the coefficient field and its point is a
 separate arithmetic lifting theorem; the structure below records precisely
 the resulting equations, invertible Jacobian, and transversality.
 -/
 
 noncomputable section
+
 namespace ReflectionCoupledFano
+
 open Polynomial ResidueCalculus
 
 attribute [local irreducible] Endpoint.polynomial
@@ -45,7 +47,7 @@ theorem familyEndpoint_normal : gradient (algebraMap R E c) (familyEndpoint c E)
     ← IsScalarTower.algebraMap_apply R (Endpoint.Field c) E] at h
   exact h
 
-structure QuarticFamily where
+structure ConicFamily where
   coefficients : Index → E
   equations : ∀ i : Index,
     MvPolynomial.eval₂Hom (RingHom.id E) coefficients
@@ -54,26 +56,26 @@ structure QuarticFamily where
     MvPolynomial.eval₂Hom (RingHom.id E) coefficients
       (MvPolynomial.pderiv j
         (ReflectionCoupledFano.equations (algebraMap R E c) (familyEndpoint c E) i))))
-  transverse : coefficients (1,0) ≠ 0
+  transverse : coefficients (1, 0) ≠ 0
 
-namespace QuarticFamily
+namespace ConicFamily
 
 variable {c E}
 
-def curve (p : QuarticFamily c E) : Fin 6 → Polynomial E :=
+def curve (p : ConicFamily c E) : Fin 6 → Polynomial E :=
   valueCurve (familyEndpoint c E) p.coefficients
 
-@[simp] theorem curve_constant (p : QuarticFamily c E) (i : Fin 6) :
+@[simp] theorem curve_constant (p : ConicFamily c E) (i : Fin 6) :
     (p.curve i).coeff 0 = familyEndpoint c E i :=
   valueCurve_constant _ _ _
 
-theorem curve_equation (p : QuarticFamily c E) :
+theorem curve_equation (p : ConicFamily c E) :
     H (Polynomial.C (algebraMap R E c)) p.curve = 0 := by
   let f := H (Polynomial.C (algebraMap R E c)) p.curve
   have hmap : (systemPoly (algebraMap R E c) (familyEndpoint c E)).map
       (MvPolynomial.eval₂Hom (RingHom.id E) p.coefficients) = f :=
     systemPoly_eval₂ (RingHom.id E) _ _ _
-  have hdeg : f.natDegree ≤ 24 := by
+  have hdeg : f.natDegree ≤ 12 := by
     rw [← hmap]
     exact Polynomial.natDegree_map_le.trans (systemPoly_degree_le _ _)
   have hpos (i : Index) : f.coeff (equationDegree i) = 0 := by
@@ -86,37 +88,38 @@ theorem curve_equation (p : QuarticFamily c E) :
   rw [hc, Polynomial.C_0] at hf
   exact hf
 
-theorem curve_one_linear (p : QuarticFamily c E) :
-    (p.curve 1).coeff 1 = p.coefficients (1,0) := by
+theorem curve_one_linear (p : ConicFamily c E) :
+    (p.curve 1).coeff 1 = p.coefficients (1, 0) := by
   simp [curve, valueCurve_explicit, Fin.sum_univ_succ]
 
-theorem curve_one_ne_zero (p : QuarticFamily c E) : p.curve 1 ≠ 0 := by
+theorem curve_one_ne_zero (p : ConicFamily c E) : p.curve 1 ≠ 0 := by
   intro h
   have h' := p.curve_one_linear
   rw [h, Polynomial.coeff_zero] at h'
   exact p.transverse h'.symm
 
-theorem exists_normal (p : QuarticFamily c E) :
+theorem exists_normal (p : ConicFamily c E) :
     ∃ psi : Fin 6 → Polynomial E,
       polynomialPairing (gradient (Polynomial.C (algebraMap R E c)) p.curve) psi = 1 ∧
       ∀ i, (psi i).coeff 0 =
         if i = 0 then (gradient (algebraMap R E c) (familyEndpoint c E) 0)⁻¹ else 0 :=
   exists_polynomial_normal _ _ _ (familyEndpoint_normal c E) p.jacobian
 
-def normal (p : QuarticFamily c E) : Fin 6 → Polynomial E :=
+def normal (p : ConicFamily c E) : Fin 6 → Polynomial E :=
   Classical.choose p.exists_normal
 
-theorem normal_pairing (p : QuarticFamily c E) :
+theorem normal_pairing (p : ConicFamily c E) :
     polynomialPairing (gradient (Polynomial.C (algebraMap R E c)) p.curve) p.normal = 1 :=
   (Classical.choose_spec p.exists_normal).1
 
-@[simp] theorem normal_constant (p : QuarticFamily c E) (i : Fin 6) :
+@[simp] theorem normal_constant (p : ConicFamily c E) (i : Fin 6) :
     (p.normal i).coeff 0 =
       if i = 0 then (gradient (algebraMap R E c) (familyEndpoint c E) 0)⁻¹ else 0 :=
   (Classical.choose_spec p.exists_normal).2 i
 
-end QuarticFamily
+end ConicFamily
+
 end ReflectionCoupledFano
 
-#print axioms ReflectionCoupledFano.QuarticFamily.curve_equation
-#print axioms ReflectionCoupledFano.QuarticFamily.normal_pairing
+#print axioms ReflectionCoupledFano.ConicFamily.curve_equation
+#print axioms ReflectionCoupledFano.ConicFamily.normal_pairing

@@ -1,15 +1,17 @@
-import Proposal.QuarticIncidence
+import Proposal.ConicIncidence
 import HodgeComputer.Constructions.ResidueCalculus.PolynomialNormal
 
 /-!
-An exact polynomial normal vector for the weighted quartic incidence.
+An exact polynomial normal vector for the weighted conic incidence.
 This instantiates the shared positive-coefficient linear algebra with all
-24 positive coefficients and the exact six-coordinate quotient gradient.
+12 positive coefficients and the exact six-coordinate quotient gradient.
 No power-series or approximate normal vector is used.
 -/
 
 noncomputable section
+
 namespace ReflectionCoupledFano
+
 open Polynomial ResidueCalculus
 open scoped BigOperators
 
@@ -54,12 +56,12 @@ theorem exists_polynomial_normal (c : R) (x : Fin 6 → R) (v : Index → R)
     rw [show b = Pi.single (0 : Fin 6) (Polynomial.C ((gradient c x 0)⁻¹)) from rfl,
       pairing_single, Polynomial.coeff_mul_C]
     rw [gradient_constant c x v 0, mul_inv_cancel₀ hg]
-  have hbaseBound : (polynomialPairing G b).natDegree ≤ 24 := by
+  have hbaseBound : (polynomialPairing G b).natDegree ≤ 12 := by
     rw [show b = Pi.single (0 : Fin 6) (Polynomial.C ((gradient c x 0)⁻¹)) from rfl,
       pairing_single]
     exact (Polynomial.natDegree_mul_C_le _ _).trans (gradient_degree_le c x v 0)
   have hvariationBound (j : Index) :
-      (polynomialPairing G (coordinateVariation j)).natDegree ≤ 24 := by
+      (polynomialPairing G (coordinateVariation j)).natDegree ≤ 12 := by
     rw [coordinateVariation_pairing]
     exact gradientVariation_degree_le c x v j
   have hmatrix : positiveCoefficientMatrix equationDegree
@@ -73,7 +75,7 @@ theorem exists_polynomial_normal (c : R) (x : Fin 6 → R) (v : Index → R)
       (fun j => polynomialPairing G (coordinateVariation j))).det := by
     rwa [hmatrix]
   obtain ⟨u, hu⟩ := polynomial_normal_from_coefficients G b coordinateVariation
-    equationDegree 24 (fun n hn h24 => equationDegree_covers (n := n) hn h24) hconstant
+    equationDegree 12 (fun n hn h12 => equationDegree_covers (n := n) hn h12) hconstant
     (coordinateVariation_pairing_constant G) hbaseBound hvariationBound hinvertible
   let psi : Fin 6 → Polynomial R :=
     fun i => b i + ∑ j, Polynomial.C (u j)*coordinateVariation j i

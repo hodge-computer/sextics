@@ -1,16 +1,18 @@
-import Proposal.QuarticFamily
+import Proposal.ConicFamily
 import HodgeComputer.Constructions.ResidueCalculus.EvaluationMatrix
 
 /-!
 The five commuting source derivations, polynomial normal, and nonsingular
-normal-plus-tangent matrix of the quartic family. The four endpoint
+normal-plus-tangent matrix of the conic family. The four endpoint
 derivations are extended through the finite coefficient field; the fifth
 is differentiation in the curve parameter. The constant determinant is
 the transverse curve coefficient divided by the endpoint normal gradient.
 -/
 
 noncomputable section
+
 namespace ReflectionCoupledFano
+
 open Polynomial ResidueCalculus
 
 attribute [local irreducible] Endpoint.polynomial
@@ -37,7 +39,7 @@ theorem endpoint_evaluation_det_six {R : Type*} [CommRing R]
   change M 0 0 * M 1 1 = g*k
   rw [hnormal, ite_eq_left rfl, htime]
 
-namespace QuarticFamily
+namespace ConicFamily
 
 variable {R : Type*} [Field R] [CharZero R]
 variable {c : R} {E : Type*} [Field E]
@@ -78,19 +80,19 @@ theorem endpointDerivations_commute (i j : Fin 4) :
     endpointDerivation c E j (familyEndpoint c E 1) = 0 := by
   rw [familyEndpoint_one, map_zero]
 
-def polynomialDerivation (p : QuarticFamily c E) :
+def polynomialDerivation (p : ConicFamily c E) :
     Fin 5 → Derivation ℤ (Polynomial E) (Polynomial E) :=
   Fin.cases timePolynomialDerivation
     (fun j => coefficientPolynomialDerivation (endpointDerivation c E j))
 
-@[simp] theorem polynomialDerivation_zero (p : QuarticFamily c E) :
+@[simp] theorem polynomialDerivation_zero (p : ConicFamily c E) :
     p.polynomialDerivation 0 = timePolynomialDerivation := rfl
 
-@[simp] theorem polynomialDerivation_succ (p : QuarticFamily c E) (j : Fin 4) :
+@[simp] theorem polynomialDerivation_succ (p : ConicFamily c E) (j : Fin 4) :
     p.polynomialDerivation j.succ =
       coefficientPolynomialDerivation (endpointDerivation c E j) := rfl
 
-theorem polynomialDerivations_commute (p : QuarticFamily c E) (i j : Fin 5) :
+theorem polynomialDerivations_commute (p : ConicFamily c E) (i j : Fin 5) :
     Function.Commute (p.polynomialDerivation i) (p.polynomialDerivation j) := by
   refine Fin.cases ?_ (fun i => ?_) i
   · refine Fin.cases ?_ (fun j => ?_) j
@@ -100,41 +102,41 @@ theorem polynomialDerivations_commute (p : QuarticFamily c E) (i j : Fin 5) :
     · exact (time_coefficientPolynomialDerivation_commute _).symm
     · exact coefficientPolynomialDerivation_commute _ _ (endpointDerivations_commute i j)
 
-def sourceDerivation (p : QuarticFamily c E) (j : Fin 5) :
+def sourceDerivation (p : ConicFamily c E) (j : Fin 5) :
     Derivation ℤ (CurveFunctionField E) (CurveFunctionField E) :=
   extendRingDerivation (P := Polynomial E) (L := CurveFunctionField E)
     (p.polynomialDerivation j)
 
-@[simp] theorem sourceDerivation_zero (p : QuarticFamily c E) :
+@[simp] theorem sourceDerivation_zero (p : ConicFamily c E) :
     p.sourceDerivation 0 = curveTimeDerivation := rfl
 
-@[simp] theorem sourceDerivation_succ (p : QuarticFamily c E) (j : Fin 4) :
+@[simp] theorem sourceDerivation_succ (p : ConicFamily c E) (j : Fin 4) :
     p.sourceDerivation j.succ = curveCoefficientDerivation (endpointDerivation c E j) := rfl
 
-theorem sourceDerivations_commute (p : QuarticFamily c E) (i j : Fin 5) :
+theorem sourceDerivations_commute (p : ConicFamily c E) (i j : Fin 5) :
     Function.Commute (p.sourceDerivation i) (p.sourceDerivation j) :=
   extendRingDerivation_commute (L := CurveFunctionField E) _ _
     (p.polynomialDerivations_commute i j)
 
-@[simp] theorem sourceDerivation_polynomial (p : QuarticFamily c E) (j : Fin 5)
+@[simp] theorem sourceDerivation_polynomial (p : ConicFamily c E) (j : Fin 5)
     (f : Polynomial E) :
     p.sourceDerivation j (algebraMap (Polynomial E) (CurveFunctionField E) f) =
       algebraMap (Polynomial E) (CurveFunctionField E) (p.polynomialDerivation j f) :=
   extendRingDerivation_apply _ f
 
-@[simp] theorem sourceDerivation_time_constant (p : QuarticFamily c E) (a : E) :
+@[simp] theorem sourceDerivation_time_constant (p : ConicFamily c E) (a : E) :
     p.sourceDerivation 0 (algebraMap E (CurveFunctionField E) a) = 0 :=
   curveTimeDerivation_coefficient a
 
-@[simp] theorem sourceDerivation_time (p : QuarticFamily c E) (j : Fin 5) :
+@[simp] theorem sourceDerivation_time (p : ConicFamily c E) (j : Fin 5) :
     p.sourceDerivation j (curveTime (E := E)) = if j = 0 then 1 else 0 := by
   refine Fin.cases ?_ (fun j => ?_) j <;> simp
 
-@[simp] theorem sourceDerivation_base (p : QuarticFamily c E) (j : Fin 5) (a : R) :
+@[simp] theorem sourceDerivation_base (p : ConicFamily c E) (j : Fin 5) (a : R) :
     p.sourceDerivation j (algebraMap E (CurveFunctionField E) (algebraMap R E a)) = 0 := by
   refine Fin.cases ?_ (fun j => ?_) j <;> simp
 
-theorem sourceDerivation_eval_range (p : QuarticFamily c E) (j : Fin 5)
+theorem sourceDerivation_eval_range (p : ConicFamily c E) (j : Fin 5)
     (x : CurveFunctionField E)
     (hx : x ∈ (Polynomial.eval₂RingHom (algebraMap E (CurveFunctionField E))
       (curveTime (E := E))).range) :
@@ -151,44 +153,44 @@ theorem coefficient_polynomial (a : E) :
   rw [curvePolynomial_eval₂]
   exact ⟨Polynomial.C a, rfl⟩
 
-theorem curve_polynomial (p : QuarticFamily c E) (i : Fin 6) :
+theorem curve_polynomial (p : ConicFamily c E) (i : Fin 6) :
     algebraMap (Polynomial E) (CurveFunctionField E) (p.curve i) ∈
       (Polynomial.eval₂RingHom (algebraMap E (CurveFunctionField E))
         (curveTime (E := E))).range := by
   rw [curvePolynomial_eval₂]
   exact ⟨p.curve i, rfl⟩
 
-theorem normal_polynomial (p : QuarticFamily c E) (i : Fin 6) :
+theorem normal_polynomial (p : ConicFamily c E) (i : Fin 6) :
     algebraMap (Polynomial E) (CurveFunctionField E) (p.normal i) ∈
       (Polynomial.eval₂RingHom (algebraMap E (CurveFunctionField E))
         (curveTime (E := E))).range := by
   rw [curvePolynomial_eval₂]
   exact ⟨p.normal i, rfl⟩
 
-theorem polynomialDerivation_constant (p : QuarticFamily c E) (j : Fin 4) (i : Fin 6) :
+theorem polynomialDerivation_constant (p : ConicFamily c E) (j : Fin 4) (i : Fin 6) :
     (p.polynomialDerivation j.succ (p.curve i)).coeff 0 =
       endpointDerivation c E j (familyEndpoint c E i) := by
   rw [polynomialDerivation_succ, coefficientPolynomialDerivation_coeff, curve_constant]
 
-theorem polynomialDerivation_time_middle (p : QuarticFamily c E) :
-    (p.polynomialDerivation 0 (p.curve 1)).coeff 0 = p.coefficients (1,0) := by
+theorem polynomialDerivation_time_middle (p : ConicFamily c E) :
+    (p.polynomialDerivation 0 (p.curve 1)).coeff 0 = p.coefficients (1, 0) := by
   rw [polynomialDerivation_zero, timePolynomialDerivation_apply, Polynomial.coeff_derivative]
   simpa using p.curve_one_linear
 
-def evaluationPolynomialMatrix (p : QuarticFamily c E) :
+def evaluationPolynomialMatrix (p : ConicFamily c E) :
     Matrix (Fin 6) (Fin 6) (Polynomial E) :=
   fun i => Fin.cases (p.normal i) (fun j => p.polynomialDerivation j (p.curve i))
 
-@[simp] theorem evaluationPolynomialMatrix_normal (p : QuarticFamily c E) (i : Fin 6) :
+@[simp] theorem evaluationPolynomialMatrix_normal (p : ConicFamily c E) (i : Fin 6) :
     p.evaluationPolynomialMatrix i 0 = p.normal i := rfl
 
-@[simp] theorem evaluationPolynomialMatrix_tangent (p : QuarticFamily c E)
+@[simp] theorem evaluationPolynomialMatrix_tangent (p : ConicFamily c E)
     (i : Fin 6) (j : Fin 5) :
     p.evaluationPolynomialMatrix i j.succ = p.polynomialDerivation j (p.curve i) := rfl
 
-theorem evaluationPolynomialMatrix_det_constant (p : QuarticFamily c E) :
+theorem evaluationPolynomialMatrix_det_constant (p : ConicFamily c E) :
     (Matrix.det p.evaluationPolynomialMatrix).coeff 0 =
-      (gradient (algebraMap R E c) (familyEndpoint c E) 0)⁻¹ * p.coefficients (1,0) := by
+      (gradient (algebraMap R E c) (familyEndpoint c E) 0)⁻¹ * p.coefficients (1, 0) := by
   rw [show (Matrix.det p.evaluationPolynomialMatrix).coeff 0 =
     Matrix.det (fun i j => (p.evaluationPolynomialMatrix i j).coeff 0) from
       (Polynomial.constantCoeff : Polynomial E →+* E).map_det p.evaluationPolynomialMatrix]
@@ -202,27 +204,27 @@ theorem evaluationPolynomialMatrix_det_constant (p : QuarticFamily c E) :
     rw [evaluationPolynomialMatrix_tangent, polynomialDerivation_constant,
       endpointDerivation_parameter]
 
-theorem evaluationPolynomialMatrix_det_ne_zero (p : QuarticFamily c E) :
+theorem evaluationPolynomialMatrix_det_ne_zero (p : ConicFamily c E) :
     Matrix.det p.evaluationPolynomialMatrix ≠ 0 := by
   intro hz
   have h := p.evaluationPolynomialMatrix_det_constant
   rw [hz, Polynomial.coeff_zero] at h
   exact (mul_ne_zero (inv_ne_zero (familyEndpoint_normal c E)) p.transverse) h.symm
 
-def evaluationMatrix (p : QuarticFamily c E) :
+def evaluationMatrix (p : ConicFamily c E) :
     Matrix (Fin 6) (Fin 6) (CurveFunctionField E) :=
   (algebraMap (Polynomial E) (CurveFunctionField E)).mapMatrix p.evaluationPolynomialMatrix
 
-@[simp] theorem evaluationMatrix_normal (p : QuarticFamily c E) (i : Fin 6) :
+@[simp] theorem evaluationMatrix_normal (p : ConicFamily c E) (i : Fin 6) :
     p.evaluationMatrix i 0 =
       algebraMap (Polynomial E) (CurveFunctionField E) (p.normal i) := rfl
 
-@[simp] theorem evaluationMatrix_tangent (p : QuarticFamily c E) (i : Fin 6) (j : Fin 5) :
+@[simp] theorem evaluationMatrix_tangent (p : ConicFamily c E) (i : Fin 6) (j : Fin 5) :
     p.evaluationMatrix i j.succ =
       p.sourceDerivation j (algebraMap (Polynomial E) (CurveFunctionField E) (p.curve i)) :=
   (p.sourceDerivation_polynomial j (p.curve i)).symm
 
-theorem evaluationMatrix_det_ne_zero (p : QuarticFamily c E) :
+theorem evaluationMatrix_det_ne_zero (p : ConicFamily c E) :
     Matrix.det p.evaluationMatrix ≠ 0 := by
   have hmap : algebraMap (Polynomial E) (CurveFunctionField E)
       (Matrix.det p.evaluationPolynomialMatrix) = Matrix.det p.evaluationMatrix :=
@@ -232,15 +234,16 @@ theorem evaluationMatrix_det_ne_zero (p : QuarticFamily c E) :
   apply IsFractionRing.injective (Polynomial E) (CurveFunctionField E)
   simpa only [map_zero] using hmap.trans hz
 
-theorem normal_field_pairing (p : QuarticFamily c E) :
+theorem normal_field_pairing (p : ConicFamily c E) :
     (∑ j, algebraMap (Polynomial E) (CurveFunctionField E)
       (gradient (Polynomial.C (algebraMap R E c)) p.curve j) *
       algebraMap (Polynomial E) (CurveFunctionField E) (p.normal j)) = 1 := by
   have h := congrArg (algebraMap (Polynomial E) (CurveFunctionField E)) p.normal_pairing
   simpa only [polynomialPairing, map_sum, map_mul, map_one] using h
 
-end QuarticFamily
+end ConicFamily
+
 end ReflectionCoupledFano
 
-#print axioms ReflectionCoupledFano.QuarticFamily.sourceDerivations_commute
-#print axioms ReflectionCoupledFano.QuarticFamily.evaluationMatrix_det_ne_zero
+#print axioms ReflectionCoupledFano.ConicFamily.sourceDerivations_commute
+#print axioms ReflectionCoupledFano.ConicFamily.evaluationMatrix_det_ne_zero
