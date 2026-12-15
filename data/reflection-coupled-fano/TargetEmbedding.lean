@@ -3,7 +3,7 @@ import Proposal.EndpointDomain
 import HodgeComputer.Constructions.PolynomialCurves.ArithmeticLifting
 
 /-!
-Dominance of the anchored quartic family and the resulting finite extension
+Dominance of the anchored conic family and the resulting finite extension
 of function fields.  The transverse coordinate may have arbitrary positive
 degree: its zero constant term and nonvanishing suffice for injectivity.
 The finite-type hypothesis in the transcendence-degree argument is explicit.
