@@ -1,6 +1,6 @@
 # A certificate for the Klein sextic at five
 
-[Matrix proof](dihedral/algebraic.tex) · [Lean proof](lean/README.md) · [Six-page geometric proof](dihedral/direct.tex) · [Main paper](dihedral/dihedral.tex) · [Degree bound](dihedral/factored.tex) · [PR 311](https://github.com/hodge-computer/sextics/pull/311) · [Discussion](https://github.com/hodge-computer/sextics/discussions/299)
+[Matrix proof](dihedral/algebraic.tex) · [Mathematical explanation](lean/argument.md) · [Lean proof](lean/README.md) · [Six-page geometric proof](dihedral/direct.tex) · [Main paper](dihedral/dihedral.tex) · [Degree bound](dihedral/factored.tex) · [PR 311](https://github.com/hodge-computer/sextics/pull/311) · [Discussion](https://github.com/hodge-computer/sextics/discussions/299)
 
 The paper proves existence of a rational certificate for the [protected instance](../../../data/klein-conjugate-invariant/instance.rec) with $F=F_5$, $q=1$ and $A=Q^3$. It proves the stronger identities $B=0$, $N(F)=Q^3D$ and $D\operatorname{div}N=N(D)$ with $D$ homogeneous and coprime to $F$. The shortest algebraic route to existence needs no degree bound or coefficient search.
 

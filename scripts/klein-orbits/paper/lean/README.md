@@ -1,6 +1,6 @@
 # Formalizing the Klein certificate
 
-These Lean modules accompany the [matrix proof](../dihedral/algebraic.tex) at [PR 311, revision 38efcbdd](https://github.com/fqlx/sextics/tree/38efcbdd86a7f417d4b1ee2805eb40716d72177c). Prepared with OpenAI Codex.
+These modules formalize the [matrix proof](../dihedral/algebraic.tex) for the protected input at [PR 311, revision 38efcbdd](https://github.com/fqlx/sextics/tree/38efcbdd86a7f417d4b1ee2805eb40716d72177c). The [mathematical explanation](argument.md) follows the Lean argument from the coordinate change through the final certificate. Prepared with OpenAI Codex, with Lean Beam used for prototyping.
 
 The [final theorem](KleinCertificate.lean) proves the existential [`HasCertificate`](../../../../formal/lean/HodgeComputer/Verify.lean) proposition for the [protected input](../../../../data/klein-conjugate-invariant/instance.rec). As in [cycle-q2](../../../../data/cycle-q2/Solution.lean), it establishes existence without expanding a polynomial tuple. This directory is part of the research draft. Formal acceptance is a separate repository process.
 
@@ -34,6 +34,8 @@ $$
 
 These checks have degrees four and twelve. All of them use the [shared Kronecker checker](../../../../formal/lean/HodgeComputer/Constructions/PolynomialEncoding/KroneckerCheck.lean) after cubic reduction and dehomogenization. For degree twelve the kernel interpolates one variable at $0,\ldots,12$ and uses positional encoding in the remaining four. Lean checks the degree and coefficient bounds and proves that these tests suffice over any characteristic-zero field satisfying the input conditions.
 
+### Pulling the rational field back to the sextic
+
 **[`KleinLift.of_chart`](KleinLift.lean) proves a conditional six-variable certificate theorem.** It concludes `HodgeComputer.HasCertificate F 1 A` from hypotheses on the sextic, the coordinate chart, and the branch polynomials. It supplies the rational vector field and clears it in the local ring of the prime sextic. The input criterion above supplies the base field and branch hypotheses.
 
 For the chart $U=(F,\lambda,x,y,u,v)$ let $J$ be its Jacobian determinant. The proof uses $J^2=H+Fr$ and $Ar+2G=Fs$, where
@@ -49,6 +51,8 @@ $$
 $$
 
 When the chart, the inverse determinant and the base field image are regular at the prime $(F)$, the quotient by $F$ is regular there. Clearing denominators in this local ring produces a denominator coprime to $F$. The shared normalization theorem then gives the certificate.
+
+### Twisted divergence on the base
 
 **[`KleinOctic.first`](KleinOctic.lean) proves the four-variable equation needed for the Klein sextic.** Let $k$ be any characteristic-zero field, $H$ any nonzero even octic and $G$ any odd octic in four variables. The sign is for simultaneous negation of the last two variables. Lean constructs an existence proof for a rational vector field $w$ over $k$ satisfying
 
@@ -211,3 +215,15 @@ python3 scripts/klein-orbits/paper/lean/replay_lean.py
 For a detached copy, pass `--project /path/to/sextics/formal/lean`. The script regenerates `HodgeTarget` from the record using the [repository translator](../../../../scripts/proposals/check.py), builds the imports with Lake, and works in a temporary directory. It compiles each module with warnings as errors and replays each separately with `leanchecker`. It audits the listed results, including `Submission.certificate`, then runs the [repository audit](../../../../scripts/proposals/Audit.lean) on the exact protected statement. The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
 The audit reports `witnessChecked` as `false` for an existential proof. There is no separate `witness.json`. The mathematical paper also proves rational descent and a stronger normalized identity. The final Lean statement is the repository’s existential proposition over the complex numbers.
+
+## Export the solve files
+
+The [solve policy](../../../../CONTRIBUTING.md#solve-an-instance) requires a dedicated diff. The research branch also contains the papers and experiments. To export the proof into a new directory, run
+
+```sh
+python3 scripts/klein-orbits/paper/lean/export_solve.py /tmp/klein-solve
+```
+
+The [exporter](export_solve.py) adds the verifier’s `Proposal.` import prefix and renames the final module to `Solution.lean`. It also writes `proof.json` and adjusts the relative links in the mathematical explanation for `solution.md`. It leaves all Lean declarations unchanged.
+
+For the standalone check use a clean branch from upstream `main` and copy the 87 new files to its existing `data/klein-conjugate-invariant/` directory. From that checkout run the [repository checks](../../../../CONTRIBUTING.md#local-verification) for `klein-conjugate-invariant`. No edits to the instance record, shared library or verifier are needed.

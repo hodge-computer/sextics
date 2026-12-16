@@ -252,8 +252,8 @@ nonzero scalar squares. A product missing one index has zero trace
 by conjugation by that missing matrix, since the length is odd.
 Thus the trace is alternating. In the original coordinate order the
 product of the five coordinate matrices has trace one. Hence $R$ is the
-product of the four spatial derivatives of $B(Y)$ followed by
-$\partial B(Y)$.
+trace of the product of the four spatial derivatives of $B(Y)$
+followed by $\partial B(Y)$.
 
 \begin{lemma}\label{lem:trace}
 Let $f\in K[x_0,\ldots,x_3]$ have Jacobian ideal supported at the
@@ -535,7 +535,10 @@ and \texttt{benediamond} in \cite{C,F}. The moving presentation
 was motivated by the Klein computations in \PR\ and the work
 of \texttt{kejace} in
 \href{https://github.com/hodge-computer/sextics/discussions/299}{discussion 299}.
-The full theorem has not been verified in Lean.
+The Lean theorem
+\href{https://github.com/fqlx/sextics/blob/15f407ef8319b1d282a4142aa59513277cb02a3e/scripts/klein-orbits/paper/lean/KleinCertificate.lean}{\texttt{Submission.certificate}}
+proves the protected existence claim over $\CC$. Rational descent,
+strictification and the higher-pole lift are paper results.
 
 \begin{thebibliography}{9}
 \bibitem{D} \emph{Divisor support on the Klein sextic via double octics},
