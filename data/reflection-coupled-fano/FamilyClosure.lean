@@ -1,12 +1,12 @@
 import HodgeComputer.Sextic
 import Proposal.TargetEmbedding
-import Proposal.QuarticSource
+import Proposal.ConicSource
 import Proposal.QuotientGradient
 import HodgeComputer.Constructions.PolynomialCurves.NormalizedCertificate
 import Proposal.ReflectionLift
 
 /-!
-Closing the geometric argument from an actual finite quartic family.
+Closing the geometric argument from an actual finite conic family.
 Dominance supplies the finite extension of the target function field;
 the polynomial normal and commuting source derivations supply integration.
 Finite trace and denominator clearing produce normalized quotient data.
@@ -26,7 +26,7 @@ variable {c : ℂ} {E : Type} [Field E]
 variable [Algebra ℂ E] [Algebra (Endpoint.Field c) E]
 variable [IsScalarTower ℂ (Endpoint.Field c) E]
 
-def QuarticFamily.anchoredFamily (p : QuarticFamily c E) : Target.AnchoredFamily c E where
+def ConicFamily.anchoredFamily (p : ConicFamily c E) : Target.AnchoredFamily c E where
   curve := p.curve
   constant := p.curve_constant
   equation := p.curve_equation
@@ -35,8 +35,8 @@ def QuarticFamily.anchoredFamily (p : QuarticFamily c E) : Target.AnchoredFamily
 /-- All geometric and differential consequences needed by the certificate
 are obtained from the lifted family, with finite coefficient extension
 retained as an explicit hypothesis. -/
-theorem quotient_normalized_of_quartic_family
-    [Module.Finite (Endpoint.Field c) E] (p : QuarticFamily c E) :
+theorem quotient_normalized_of_conic_family
+    [Module.Finite (Endpoint.Field c) E] (p : ConicFamily c E) :
     ∃ d : HodgeComputer.Sextic.Poly, ∃ N : Fin 6 → HodgeComputer.Sextic.Poly,
       ∃ Q : HodgeComputer.Sextic.Poly,
         d ≠ 0 ∧ IsRelPrime (hypersurface c 3 1) d ∧
@@ -95,7 +95,7 @@ theorem quotient_normalized_of_quartic_family
   · intro r
     change ρ (MvPolynomial.C r) ∈ _
     rw [hρC]
-    exact QuarticFamily.coefficient_polynomial (algebraMap ℂ E r)
+    exact ConicFamily.coefficient_polynomial (algebraMap ℂ E r)
   · intro i
     change ρ (MvPolynomial.X i) ∈ _
     rw [hρX]
@@ -103,12 +103,12 @@ theorem quotient_normalized_of_quartic_family
   · exact p.normal_polynomial
   · exact p.sourceDerivation_eval_range
 
-/-- The finite quartic family yields a homogeneous certificate for the
+/-- The finite conic family yields a homogeneous certificate for the
 physical equation with its exact reflected numerator. -/
-theorem physical_certificate_of_quartic_family
-    [Module.Finite (Endpoint.Field c) E] (p : QuarticFamily c E) :
+theorem physical_certificate_of_conic_family
+    [Module.Finite (Endpoint.Field c) E] (p : ConicFamily c E) :
     HodgeComputer.HasCertificate (hypersurface c 6 2) 1 physicalSource := by
-  obtain ⟨d, N, Q, _, hlegal, hnormal, hdiv⟩ := quotient_normalized_of_quartic_family p
+  obtain ⟨d, N, Q, _, hlegal, hnormal, hdiv⟩ := quotient_normalized_of_conic_family p
   obtain ⟨hlegal', hnormal', hdiv'⟩ :=
     reflection_normalized_data c d Q N hlegal hnormal hdiv
   exact hasCertificate_of_normalized (hypersurface c 6 2) physicalSource
@@ -119,5 +119,5 @@ theorem physical_certificate_of_quartic_family
 
 end ReflectionCoupledFano
 
-#print axioms ReflectionCoupledFano.quotient_normalized_of_quartic_family
-#print axioms ReflectionCoupledFano.physical_certificate_of_quartic_family
+#print axioms ReflectionCoupledFano.quotient_normalized_of_conic_family
+#print axioms ReflectionCoupledFano.physical_certificate_of_conic_family

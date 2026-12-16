@@ -1,7 +1,7 @@
 import Proposal.CoupledDomain
-import Proposal.QuarticIncidence
+import Proposal.ConicIncidence
 
-/-! The coordinate gradient used by the quartic incidence is exactly the
+/-! The coordinate gradient used by the conic incidence is exactly the
 formal multivariate gradient of the fixed reflection quotient equation. -/
 
 noncomputable section

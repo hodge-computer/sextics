@@ -6,19 +6,19 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
 /-!
-The exact weighted-quartic incidence for reflection-coupled-fano.
+The exact weighted-conic incidence for reflection-coupled-fano.
 
-There are twenty-four positive coefficient variables: degrees 1--4 in each
-of six coordinates. The first five coordinates have weight one and degree
-at most four. The final coordinate has weight two; its coefficients in
-degrees 5--7 are fixed to zero and its coefficient in degree 8 is fixed
-to one. The twenty-four equations are all positive coefficients of the
-weighted degree-six defining equation, up to degree 24.
+There are twelve positive coefficient variables: degrees 1--2 in each of six
+coordinates. The first five coordinates have weight one and degree at most two.
+The final coordinate has weight two and degree four, with its degree-3 and
+degree-4 coefficients fixed to `-1` and `-3` respectively. The twelve equations
+are all positive coefficients of the weighted degree-six defining equation, up
+to degree 12.
 
-The deformation coefficient c is a parameter. The intended arithmetic
-coefficient ring contains 1/7 and c=5/7; its reduction modulo five is c=0.
-All incidence equations and Jacobian identities below commute with scalar
-maps, so the modular computation concerns exactly this integral lift.
+The deformation coefficient `c` is a parameter. The intended arithmetic
+coefficient ring is `ℤ[1/7]` with `c = 5/7`; its reduction modulo eleven is
+`c = -4`. All incidence equations and Jacobian identities below commute with
+scalar maps, so the modular computation concerns exactly this integral lift.
 
 This file only gives the incidence identities. It does not assert that a
 nonsingular seed exists and does not assert a Hodge certificate.
@@ -30,7 +30,7 @@ namespace ReflectionCoupledFano
 
 open Polynomial
 
-abbrev Index := Fin 6 × Fin 4
+abbrev Index := Fin 6 × Fin 2
 abbrev Coeff (R : Type*) [CommRing R] := MvPolynomial Index R
 abbrev CurvePoly (R : Type*) [CommRing R] := Polynomial (Coeff R)
 
@@ -46,13 +46,13 @@ def H (c : R) (x : Fin 6 → R) : R :=
 
 def phi (x : Fin 6 → R) (i : Fin 6) : CurvePoly R :=
   Polynomial.C (MvPolynomial.C (x i)) +
-    ∑ j : Fin 4, Polynomial.C (MvPolynomial.X (i,j)) * Polynomial.X ^ (j.val + 1) +
-    if i = 5 then Polynomial.X ^ 8 else 0
+    ∑ j : Fin 2, Polynomial.C (MvPolynomial.X (i, j)) * Polynomial.X ^ (j.val + 1) +
+    if i = 5 then -Polynomial.X ^ 3 - 3 * Polynomial.X ^ 4 else 0
 
 def systemPoly (c : R) (x : Fin 6 → R) : CurvePoly R :=
   H (Polynomial.C (MvPolynomial.C c)) (phi x)
 
-def equationDegree (i : Index) : ℕ := 4 * i.1.val + i.2.val + 1
+def equationDegree (i : Index) : ℕ := 2 * i.1.val + i.2.val + 1
 
 def equations (c : R) (x : Fin 6 → R) (i : Index) : Coeff R :=
   (systemPoly c x).coeff (equationDegree i)
@@ -60,15 +60,15 @@ def equations (c : R) (x : Fin 6 → R) (i : Index) : Coeff R :=
 @[simp] theorem equationDegree_pos (i : Index) : 0 < equationDegree i := by
   simp [equationDegree]
 
-theorem equationDegree_le (i : Index) : equationDegree i ≤ 24 := by
+theorem equationDegree_le (i : Index) : equationDegree i ≤ 12 := by
   have h₁ := i.1.isLt
   have h₂ := i.2.isLt
   dsimp [equationDegree]
   omega
 
-theorem equationDegree_covers {n : ℕ} (hn : 0 < n) (hn' : n ≤ 24) :
+theorem equationDegree_covers {n : ℕ} (hn : 0 < n) (hn' : n ≤ 12) :
     ∃ i : Index, equationDegree i = n := by
-  refine ⟨(⟨(n-1)/4, by omega⟩, ⟨(n-1)%4, Nat.mod_lt _ (by decide)⟩), ?_⟩
+  refine ⟨(⟨(n - 1) / 2, by omega⟩, ⟨(n - 1) % 2, Nat.mod_lt _ (by decide)⟩), ?_⟩
   dsimp [equationDegree]
   omega
 
@@ -87,8 +87,8 @@ def valueCurve (x : Fin 6 → R) (v : Index → R) (i : Fin 6) : Polynomial R :=
 
 theorem valueCurve_explicit (x : Fin 6 → R) (v : Index → R) (i : Fin 6) :
     valueCurve x v i = Polynomial.C (x i) +
-      ∑ j : Fin 4, Polynomial.C (v (i,j)) * Polynomial.X ^ (j.val + 1) +
-      if i = 5 then Polynomial.X ^ 8 else 0 := by
+      ∑ j : Fin 2, Polynomial.C (v (i, j)) * Polynomial.X ^ (j.val + 1) +
+      if i = 5 then -Polynomial.X ^ 3 - 3 * Polynomial.X ^ 4 else 0 := by
   by_cases hi : i = 5 <;> simp [valueCurve, phi, Fin.sum_univ_succ, hi]
 
 @[simp] theorem valueCurve_constant (x : Fin 6 → R) (v : Index → R) (i : Fin 6) :
@@ -136,7 +136,7 @@ def coefficientDeriv (i : Index) : Derivation R (CurvePoly R) (CurvePoly R) :=
 theorem phi_coefficientDeriv (x : Fin 6 → R) (j : Index) (i : Fin 6) :
     coefficientDeriv j (phi x i) =
       if i = j.1 then Polynomial.X ^ (j.2.val + 1) else 0 := by
-  rcases j with ⟨j,k⟩
+  rcases j with ⟨j, k⟩
   fin_cases j <;> fin_cases k <;> fin_cases i <;>
     simp [phi, Fin.sum_univ_succ, Derivation.leibniz, Derivation.leibniz_pow,
       smul_eq_mul]
@@ -146,11 +146,11 @@ theorem systemPoly_coefficientDeriv (c : R) (x : Fin 6 → R) (j : Index) :
       gradient (Polynomial.C (MvPolynomial.C c)) (phi x) j.1 *
         Polynomial.X ^ (j.2.val + 1) := by
   unfold systemPoly H
-  simp only [map_add, map_sub, Derivation.leibniz, Derivation.leibniz_pow,
+  simp only [map_add, Derivation.leibniz, Derivation.leibniz_pow,
     coefficientDeriv_C, MvPolynomial.pderiv_C, Polynomial.C_0,
     coefficientDeriv_two, coefficientDeriv_three,
     mul_zero, add_zero, phi_coefficientDeriv, smul_eq_mul]
-  rcases j with ⟨j,k⟩
+  rcases j with ⟨j, k⟩
   fin_cases j <;>
     simp [gradient, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] <;> ring
 
@@ -203,12 +203,12 @@ theorem equations_pderiv_eval₂ (f : R →+* S) (c : R) (x : Fin 6 → R)
         Polynomial.X ^ (j.2.val + 1)).coeff (equationDegree i) := by
   rw [equations_pderiv, ← Polynomial.coeff_map]
   congr 1
-  rcases j with ⟨j,k⟩
+  rcases j with ⟨j, k⟩
   fin_cases j <;> simp [gradient, phi_eval₂,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
 
 theorem systemPoly_degree_le (c : R) (x : Fin 6 → R) :
-    (systemPoly c x).natDegree ≤ 24 := by
+    (systemPoly c x).natDegree ≤ 12 := by
   unfold systemPoly H phi
   simp only [Fin.sum_univ_succ]
   norm_num
@@ -224,10 +224,10 @@ theorem coefficientDeriv_degree_le (j : Index) (f : CurvePoly R) (n : ℕ)
 theorem gradientVariation_degree_le (c : R) (x : Fin 6 → R)
     (v : Index → R) (j : Index) :
     (gradient (Polynomial.C c) (valueCurve x v) j.1 *
-      Polynomial.X ^ (j.2.val + 1)).natDegree ≤ 24 := by
+      Polynomial.X ^ (j.2.val + 1)).natDegree ≤ 12 := by
   apply Polynomial.natDegree_le_iff_coeff_eq_zero.mpr
   intro m hm
-  have h := coefficientDeriv_degree_le j (systemPoly c x) 24 (systemPoly_degree_le c x)
+  have h := coefficientDeriv_degree_le j (systemPoly c x) 12 (systemPoly_degree_le c x)
   have hz := Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt h hm)
   rw [coefficientDeriv_coeff] at hz
   have hmapp := congrArg (MvPolynomial.eval₂Hom (RingHom.id R) v) hz
@@ -235,7 +235,7 @@ theorem gradientVariation_degree_le (c : R) (x : Fin 6 → R)
   rw [← coefficientDeriv_coeff, systemPoly_coefficientDeriv] at hmapp
   rw [← Polynomial.coeff_map] at hmapp
   convert hmapp using 1
-  rcases j with ⟨j,k⟩
+  rcases j with ⟨j, k⟩
   fin_cases j <;> simp [gradient, phi_eval₂,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
 
@@ -251,17 +251,17 @@ theorem gradient_constant (c : R) (x : Fin 6 → R) (v : Index → R) (i : Fin 6
         (Polynomial.C c) (valueCurve x v) i
 
 theorem gradient_degree_le (c : R) (x : Fin 6 → R) (v : Index → R) (i : Fin 6) :
-    (gradient (Polynomial.C c) (valueCurve x v) i).natDegree ≤ 24 := by
-  have h := gradientVariation_degree_le c x v (i,0)
-  change (gradient (Polynomial.C c) (valueCurve x v) i * Polynomial.X^1).natDegree ≤ 24 at h
+    (gradient (Polynomial.C c) (valueCurve x v) i).natDegree ≤ 12 := by
+  have h := gradientVariation_degree_le c x v (i, 0)
+  change (gradient (Polynomial.C c) (valueCurve x v) i * Polynomial.X^1).natDegree ≤ 12 at h
   apply Polynomial.natDegree_le_iff_coeff_eq_zero.mpr
   intro n hn
   have hz := Polynomial.coeff_eq_zero_of_natDegree_lt
-    (lt_of_le_of_lt h (show 24 < n+1 by omega))
+    (lt_of_le_of_lt h (show 12 < n+1 by omega))
   simpa only [Polynomial.coeff_mul_X_pow] using hz
 
 theorem eq_constant_of_positive_coefficients (f : Polynomial R)
-    (hdegree : f.natDegree ≤ 24)
+    (hdegree : f.natDegree ≤ 12)
     (hpositive : ∀ i : Index, f.coeff (equationDegree i) = 0) :
     f = Polynomial.C (f.coeff 0) := by
   ext n
@@ -269,8 +269,8 @@ theorem eq_constant_of_positive_coefficients (f : Polynomial R)
   · subst n
     simp
   · rw [Polynomial.coeff_C, ite_eq_right hn]
-    by_cases h24 : n ≤ 24
-    · obtain ⟨i, hi⟩ := equationDegree_covers (Nat.pos_of_ne_zero hn) h24
+    by_cases h12 : n ≤ 12
+    · obtain ⟨i, hi⟩ := equationDegree_covers (Nat.pos_of_ne_zero hn) h12
       rw [← hi]
       exact hpositive i
     · exact Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)

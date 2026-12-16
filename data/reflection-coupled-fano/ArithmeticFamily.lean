@@ -1,9 +1,9 @@
 import Proposal.ArithmeticLifting
-import Proposal.QuarticFamily
+import Proposal.ConicFamily
 
 /-!
 The generic field factor of the arithmetic incidence gives an actual
-quartic family for the fixed complex coupling. The scalar-map identities
+conic family for the fixed complex coupling. The scalar-map identities
 below identify its endpoint and every coefficient equation with the
 characteristic-zero family, rather than replacing the target equation by
 an unrelated deformation.
@@ -111,7 +111,7 @@ theorem coefficients_transverse (I : Ideal GenericIncidence) [I.IsMaximal] :
   isUnit_iff_ne_zero.mp (openGeneric_coordinate_unit integralEquations (1,0) I)
 
 def arithmeticFamily (I : Ideal GenericIncidence) [I.IsMaximal] :
-    QuarticFamily (complexMap coupling) (CoefficientField I) where
+    ConicFamily (complexMap coupling) (CoefficientField I) where
   coefficients := coefficients I
   equations := coefficients_equations I
   jacobian := coefficients_jacobian I
