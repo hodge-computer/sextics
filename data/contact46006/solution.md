@@ -28,16 +28,4 @@ These are vector identities with three components each.
 ## Verification and scope
 In \((U,V)\) coordinates, the two field components are \(W(U)C(V)\) and \(-W(V)C(U)\). Their derivative of \(F\) is \(A\cdot D\); their divergence is zero; and they annihilate \(D\). Linear coordinate transport preserves those statements. Thus the certificate is strict.
 
-The construction requires the special contact presentation \(f=h^2+C\cdot k\). It does not establish such a presentation for an arbitrary plane sextic, nor solve every target on the polarized fourfold. The record serves the specific Hamiltonian target difference and preserves its exact plane data.
-
-## The finite certificate check
-For \(v=N/D\), clearing denominators gives
-\[
-A-q\cdot\mathrm dF(v)+F\cdot\operatorname{div}v
-=\frac{D\cdot(A\cdot D-q\cdot N(F))+F\cdot\bigl(D\cdot\operatorname{div}N-N(D)\bigr)}{D^2}.
-\]
-Here both bracketed expressions vanish, so the residual is identically zero. The degree condition, nonzero denominator, and coprimality with \(F\) are separate side conditions retained with the exact record. The accepted Lean proof checks the certificate identity, homogeneous degrees, nonzero denominator, and coprimality over \(\mathbb C\).
-
-The exact witness in [`witness.json`](witness.json) gives the denominator, all six numerators, and the quotient. The Lean proof in [`Solution.lean`](Solution.lean) checks the certificate and its side conditions.
-
-The Lean proof uses the shared explicit-witness assembly in [`Explicit.lean`](../../formal/lean/HodgeComputer/Constructions/Explicit.lean); its instance-specific identities and displayed witness remain in this folder.
+The construction requires the special contact presentation \(f=h^2+C\cdot k\). It does not establish such a presentation for an arbitrary plane sextic, nor solve every target on the polarized fourfold. The expanded tuple in [`witness.json`](witness.json) serves the specific Hamiltonian target difference and preserves its exact plane data, with the full certificate verified in [`Solution.lean`](Solution.lean).

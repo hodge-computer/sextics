@@ -25,16 +25,4 @@ Direct differentiation gives \(N(C)=0\), \(N(D)=A\cdot D\), and \(\operatorname{
 ## Why Piola transport generalizes the formula
 For arbitrary quadratic forms \(U,V,W\), the coordinate map \(\Phi=(X_0,X_1,X_2,U,V,W)\) has a Jacobian determinant \(\Delta\). Transporting a weighted target-space flux by \(\operatorname{adj}(d\Phi)\) multiplies both its divergence and target derivative by \(\Delta\). Here \(\Delta=8\cdot Y_0\cdot Y_1\cdot Y_2\), and division by eight gives the displayed normalization. This explains the monomial target and how the construction extends beyond coordinate squares.
 
-The selected denominator is the sextic \(D\), not the quartic alternative also discussed in the linked research record. The two witnesses must not be interchanged without changing their numerators. The broader three-quadric family remains a proper locus of even sextics.
-
-## The finite certificate check
-For \(v=N/D\), clearing denominators gives
-\[
-A-q\cdot\mathrm dF(v)+F\cdot\operatorname{div}v
-=\frac{D\cdot(A\cdot D-q\cdot N(F))+F\cdot\bigl(D\cdot\operatorname{div}N-N(D)\bigr)}{D^2}.
-\]
-Here both bracketed expressions vanish, so the residual is identically zero. The degree condition, nonzero denominator, and coprimality with \(F\) are separate side conditions retained with the exact record. The accepted Lean proof establishes the exact identities, homogeneous degrees, nonzero denominator, and coprimality over \(\mathbb C\) for this tuple.
-
-The exact witness in [`witness.json`](witness.json) gives the denominator, all six numerators, and the quotient. The Lean proof in [`Solution.lean`](Solution.lean) checks the certificate and its side conditions.
-
-The Lean proof uses the shared explicit-witness assembly in [`Explicit.lean`](../../formal/lean/HodgeComputer/Constructions/Explicit.lean); its instance-specific identities and displayed witness remain in this folder.
+The selected denominator in [`witness.json`](witness.json) (checked in [`Solution.lean`](Solution.lean)) is the sextic \(D\), not the quartic alternative also discussed in the linked research record. The two witnesses must not be interchanged without changing their numerators. The broader three-quadric family remains a proper locus of even sextics.
