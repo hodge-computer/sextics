@@ -712,3 +712,119 @@ Each non-elementary step in the geometric proof of §§3B.1–3B.10 has a genera
 | Sector propagation and specialization | Real variation of Hodge structure, complex-conjugation strict growth ([§4.4](04-known-locus-and-frontier.md#strict-growth-and-sectors)), and proper relative flag Hilbert schemes (§3B.6, [§3.6](03-geometric-support.md#36-supported-projectors-in-families)) | Two-prime \(p\)-curvature simplicity on normalized twisted pole symbols (above) and unconditional \(\nabla_s^m\) line specialization with algebraic homogenization |
 
 Three features make the algebraic track modular across families. First, defining supported cohomology directly as the cohomology of the restriction mapping fiber \(\operatorname{Fib}(C^\bullet(\mathcal U)\to C^\bullet(\mathcal U|_U))\) avoids derived categories and injective resolutions while retaining cover independence, exact pair sequences, Zariski excision, and Mayer–Vietoris by elementary homological algebra. Second, permutable-regular local purity proves codimension-\(c\) vanishing \(H^n_{V\setminus U}(V)=0\) (\(n<2c\)) directly on each affine chart via an explicit quasi-isomorphism to the algebraic Čech–de Rham total complex of the \(t_i\)-localizations, bypassing formal completion; paired with Künneth product purity and finite-cover Mayer–Vietoris, it removes high-codimension singular or bad loci globally. Third, once a correspondence supplies a nonzero class in \(H^n_{\mathrm{dR}}(C\times_K X)\) that vanishes on \(C\times_K(X\setminus D)\), eigenspace collapse isolates a single Künneth summand \(t\in H^{n-q_0}_{\mathrm{dR}}(C)\otimes_K H^{q_0}_{\mathrm{dR}}(X)^\chi\) annihilated by \(\mathrm{id}\otimes r\), where \(r\) is restriction to \(X\setminus D\). Contracting \(t\) against a dual coordinate functional on \(H^{n-q_0}_{\mathrm{dR}}(C)\) yields a nonzero global class \(w\in\ker r\subset H^{q_0}_{\mathrm{dR}}(X)^\chi\) supported on \(D\) (`exists_ker_ne_zero_of_tensor_vanish`) without invoking Poincaré duality, polarizations, or resolution of singularities. Feeding this single nonzero supported class into two-prime \(p\)-curvature simplicity fills the entire generic frame \(W_{\mathrm{rat}}=K^N\), and \(\nabla_s^m\) specialization delivers explicit certificates at every target member of the family.
+
+## 3B.13 Double octic threefolds, matrix factorizations, and deck-involution descent
+
+Even when a sextic fourfold admits no low-age finite quotient, no block-splitting reflection, and no paired-sign involution acting nontrivially on a target sector, a finite subgroup quotient can introduce a **new deck involution** outside the linear symmetry group. Combining that deck involution with an anti-invariant linear symmetry descends the fourfold to a pencil of double octic threefolds whose anti-invariant middle cohomology is purely of level one and is supported unconditionally—both geometrically by a moving curve and purely algebraically by a \(4\times4\) scalar-square matrix factorization together with mod-\(8\) two-prime propagation.
+
+### Dihedral quotients, deck-involution descent, and squared-Jacobian pullback
+
+Suppose a smooth sextic fourfold \(X=V(F)\subset\mathbb P^5\) carries symmetries \(g,j,\tau\) preserving \(F\) such that \(r=g^2\) has order four, \(j^2=1\), \(jgj=g^{-1}\), and \(G=\langle r,j\rangle\cong D_4\) fixes the residue class \(\alpha=\operatorname{Res}_X(A\Omega/F^2)\) while \(g\) negates \(\alpha\) and \(\tau\) fixes \(\alpha\). In an eigenbasis \((a,x_+,x_-\mid b,y_+,y_-)\) of \(r\) with weights \((0,+1,-1\mid 0,+1,-1)\) where \(j\) exchanges the \(\pm\) eigenspaces and negates \(a,b\), invariance under \(r\) decomposes the sextic by angular weight into three pieces:
+
+\[
+F=F_0^\circ+F_++F_-\qquad(\text{weights }0,+4,-4),
+\]
+
+with \(j\) exchanging \(F_+\) and \(F_-\). Setting \(u=c'x_+x_-\), \(v=c'y_+y_-\), \(w=c(x_+y_-+x_-y_+)\), and \(m=c(x_+y_--x_-y_+)\) (so \(m^2=w^2-2uv\)), the equation \(F=0\) is quadratic in the weight-four coordinate \(l^4\), and the \(G\)-invariant element \(Z=m(F_+-F_-)\) of weight eight satisfies
+
+\[
+Z^2=(w^2-2uv)\,C_{12}(a,b,u,v,w),
+\qquad C_{12}=(F_0^\circ)^2-4F_+F_-,
+\]
+
+giving a birational model of \(X/G\) as a double cover of a rational weighted projective space \(\mathbb P(1,1,2,2,2)\). Because the base is rational, the **deck involution** \(\delta:Z\mapsto-Z\) acts by \(-1\) on the descended class modulo divisor support, even though \(\delta\) does not arise from any linear automorphism of \(\mathbb P^5\).
+
+Since \(g\) also acts by \(-1\), the composite involution \(\delta g\) fixes the class. Introducing the rational pencil parameter \(\lambda=(u-v)/(a^2-b^2)\) and coordinates \(A_0=(a+b)^2\), \(B_0=(a-b)^2\), \(U_0=u+v\), \(W_0=w\), the second quotient \((X/G)/\langle\delta g\rangle\) fibers over \(\mathbb A^1_\lambda\) as a pencil of **double octic threefolds**
+
+\[
+T_\lambda:\quad Z^2=H_\lambda(x,y,u,v)\subset\mathbb P(1,1,1,1,4),
+\qquad
+\beta=\delta\tau:(x,y,u,v,Z)\longmapsto(x,y,-u,-v,Z),
+\]
+
+where each branch octic \(H_\lambda\) is \(\beta\)-even and the target residue lands in the \(\beta\)-anti-invariant cohomology \(H^3(T_\lambda)^-\).
+
+For formalization, the quotient geometry collapses to a purely algebraic Piola pullback criterion. Let \(F,A\in\mathbb C[z_0,\ldots,z_5]_6\) with \(F\) prime, and let \(U=(s,\lambda,p_0,p_1,p_2,p_3)\) be six rational functions in \(\mathbb C(z)\) regular at \((F)\) with \(s=F\) and Jacobian determinant \(j=\det(\partial U/\partial z)\) a unit in \(\mathcal O_{(F)}\). Writing \(k=\mathbb C(\lambda)\), suppose the tangent derivations of \(J^{-1}\) embed \(k(p)\hookrightarrow\mathcal O_{(F)}\) compatibly with spatial differentiation, and suppose there exist a \(\beta\)-even octic \(H\in k[p]_8^+\), a \(\beta\)-odd octic \(G\in k[p]_8^-\), and \(r_0,s_0\in\mathcal O_{(F)}\) such that
+
+\[
+j^2=H+F\,r_0,\qquad A\,r_0+2G=F\,s_0.
+\]
+
+If \(w=(w_0,w_1,w_2,w_3)\in k(p)^4\) satisfies the four-variable **twisted-divergence equation**
+
+\[
+\mathcal D_H(w):=\sum_{i=0}^3\left(\partial_i w_i-\frac{\partial_i H}{2H}\,w_i\right)=-\frac{G}{H},
+\]
+
+then the pulled-back vector field \(b=J^{-1}(A,0,w)\in\mathcal O_{(F)}^6\) satisfies \(b(F)=A\) and, by the Piola identity \(2j^2\operatorname{div}_z b=2j^2\operatorname{div}_U(A,0,w)-(A,0,w)(j^2)\),
+
+\[
+2j^2\operatorname{div}_z b
+=F\bigl(2r_0\operatorname{div}_U(A,0,w)-(A,0,w)(r_0)-s_0\bigr)\in F\,\mathcal O_{(F)}.
+\]
+
+Clearing common denominators outside \((F)\) and homogenizing via [`HomogeneousCertificate`](../formal/lean/HodgeComputer/Constructions/ResidueCalculus/README.md) yields `HodgeComputer.HasCertificate F 1 A`. The same angular weight reduction extends the lift to every pole order \(q\ge1\): on any smooth member \(X_t\), weights exceeding \(4q\) in a \(j,g\)-invariant, \(\tau\)-odd form of degree \(6q\) lie in the ideal of the restricted binary quintic partials on the plus-weight line (socle degree eight), allowing downward weight reduction to \(|4k|\le4q\) before descending to the double-octic equation at pole order \(q\).
+
+### Moving curves and matching irreducibility on double octics
+
+Fix four variables \(p=(x,y,u,v)\) with the sign involution \(\beta(x,y,u,v)=(x,y,-u,-v)\), and write \(S_m^\pm\) for the \(\beta\)-eigenspaces of degree-\(m\) forms. Over the open set \(\mathcal F\subset S_8^+\) of smooth branch surfaces, the double octic threefold \(T_f=\{\zeta^2+f=0\}\subset\mathbb P(1,1,1,1,4)\) has trivial canonical bundle and \(\beta\)-invariant volume form. Passing to the finite quotient \(w\mapsto iw\) (\(\zeta=w^4\)) of the octic threefold \(w^8+f=0\subset\mathbb P^4\), Griffiths residues at the Fermat member \(f_0=\sum_i x_i^8\) show that \(H^3(T_f)^-\) has Hodge numbers **\((0,72,72,0)\)**—purely of level one—with \((2,1)\) and \((1,2)\) bases indexed by the \(72\)-element sets
+
+\[
+I_j=\{a\in\{0,\ldots,6\}^4:\ |a|=8j,\ a_2+a_3\text{ odd}\}\qquad(j=1,2),
+\]
+
+identified by complementation \(u=\mathbf 6-b\) (\(a+u\le\mathbf 6\) iff \(a\le b\) componentwise).
+
+**Matching strict-growth lemma.** On two copies of \(I_1\) joined whenever \(a+u\le\mathbf 6\), every nonempty proper subset \(S\subset I_1\) satisfies \(|N(S)|>|S|\).
+
+*Proof.* Every vertex \(u\in I_1\) splits into two pairs \((u_0,u_1)\) and \((u_2,u_3)\) of odd sums \((1,7)\) or \((3,5)\) in either order. Define an involution \(M:I_1\to I_1\) by replacing each pair with the entries of the other pair arranged larger-against-smaller. In both sum cases the smaller entries are at most \((0,3)\) or \((1,2)\), giving \(u+M(u)\le\mathbf 6\), so \(M\) is a perfect matching. The \(16\) vertices \(C=\{u\in I_1:u_i\le3\}\) form a complete bipartite block preserved by \(M\), and every \(u\in I_1\) has a neighbor in \(C\) (assign sum \(3\) opposite the larger pair and sum \(5\) opposite the smaller pair within capacities \(\min(3,6-u_i)\)). If \(N(S)=M(S)\) with \(S\neq\emptyset\), then \(N(S)\) meets \(C\), hence \(S\) meets \(C\), hence \(C\subset N(S)=M(S)\), hence \(C\subset S\), forcing \(N(S)=I_1\) and \(S=I_1\). ∎
+
+Because the polarized infinitesimal period pairing \(H_d(a,u)\) at Fermat is nonzero precisely when \(a+u+d=\mathbf 6\), lexicographic leading-index elimination and Zariski closure of orthogonal Grassmannians imply that \(H^3(T_f)^-\) has **no proper nonzero rational subvariation** over any nonempty Zariski open of \(\mathcal F\).
+
+To produce one nonzero correspondence class, parameterize even octics by the surjective polynomial map
+
+\[
+Y=(a,b,c,h,k)^{\mathsf T}\in S_4^-\times S_4^+\times S_4^+\times S_2^+\times S_6^+,
+\qquad f=-a^2+bc+hk.
+\]
+
+For general \(Y\) with \(f\in\mathcal F\), the complete-intersection curve \(C=\{\zeta-a=b=h=0\}\subset T_f\) is smooth and connected, and the Artinian complete intersection \(R=\mathbb C[p]/(h,a,b,c)\) has odd socle degree ten. Choosing a nonzero socle functional \(\ell:R_{10}\to\mathbb C\), the pairing \((L,\sigma)\mapsto\ell(kL\sigma)\) on \(R_2^+\times R_2^-\) (dimensions \(5\) and \(4\)) has generic rank \(4\); thus the presentation map is submersive and a nonzero \(L\) in its left kernel lifts to a vertical tangent motion \(\dot h=L\) at fixed \(f\). In the normal sequence \(0\to N_{C/T_f}\to\mathcal O_C(4)\oplus\mathcal O_C(4)\oplus\mathcal O_C(2)\xrightarrow{(2a,c,k)}\mathcal O_C(8)\to0\), the Kodaira–Spencer pairing against \(A\in S_8^-\) reduces on the cover \(\{a\neq0\},\{c\neq0\}\) to the Čech class \([AL/(2ac)]\in H^1(C,K_C)\), which is nonzero whenever \(\ell(AL)\neq0\). Slicing the parameter space to a family of parameter curves \(L_f\) gives a nonzero rational correspondence \(H^1(L_f,\mathbb Q)(-1)\to H^3(T_f,\mathbb Q)^-\), which is therefore surjective by irreducibility.
+
+### Scalar-square matrix factorizations and mod-8 two-prime propagation
+
+The same moving presentation \(f=-a^2+bc+hk\) yields a purely algebraic, fully formalizable proof of twisted-divergence exactness over any characteristic-zero field \(k\), with no Hodge theory, smoothness, or squarefreeness assumptions on the target octic \(H\).
+
+**Theorem (Double-octic twisted divergence).** Over any characteristic-zero field \(k\), for every nonzero \(\beta\)-even octic \(H\in k[x_0,x_1,x_2,x_3]_8^+\), every integer \(q\ge1\), and every \(\beta\)-odd form \(A\in k[x_0,x_1,x_2,x_3]_{8q}^-\), there exists a rational vector field \(w\in k(x_0,x_1,x_2,x_3)^4\) with components homogeneous of degree one satisfying
+
+\[
+\mathcal D_H(w)=\sum_{i=0}^3\left(\partial_i w_i-\frac{\partial_i H}{2H}\,w_i\right)=-\frac{A}{H^q}.
+\]
+
+*Algebraic proof in four steps (formalized in [`DoubleOctic`](../formal/lean/HodgeComputer/Constructions/DoubleOctic/README.md)).*
+
+1. **\(4\times4\) scalar-square matrix presentation.** Let \(K=\mathbb Q(t_e:e\in E)\) be the function field of the \(85\)-dimensional space of even octics with universal octic \(f=\tfrac18\sum_i x_i^8+\sum_{e\in E}t_e x^e\) and gradient ideal \(J_f=(\partial_0 f,\ldots,\partial_3 f)\). The \(104\)-parameter presentation \(Y=(a,b,c,h,k)^{\mathsf T}\mapsto -a^2+bc+hk\) has surjective differential (verified at the explicit specialization \((y^3v,u^4,y^4+v^4,x^2,u^2v^4+y^2uv^3+xyu^3v)\)) and \(19\)-dimensional kernel; skew relations account for \(18\) boundary dimensions, leaving a one-dimensional vertical slice of function field \(L/K\) (\(\operatorname{trdeg}_K L=1\)) with nonzero \(K\)-derivation \(\partial\) and \(\det(\partial_0 Y,\ldots,\partial_3 Y,\partial Y)\not\equiv0\pmod{J_f}\). Encode \(Y\) as the linear \(4\times4\) matrix
+
+   \[
+   B(Y)=\begin{pmatrix}
+   a&0&b&h\\
+   0&a&-k&c\\
+   -c&h&-a&0\\
+   -k&-b&0&-a
+   \end{pmatrix},
+   \]
+
+   which satisfies the Clifford-type identities \(B(Y)^2=-f I_4\) and \(\operatorname{tr}(B(Y_1)\cdots B(Y_5))=\det(Y_1,\ldots,Y_5)\). Thus the nonvanishing determinant is the five-fold trace \(R=\operatorname{tr}(B_{x_0}B_{x_1}B_{x_2}B_{x_3}\partial B)\not\equiv0\pmod{J_f}\).
+
+2. **Trace non-exactness at infinity via regular local syzygies.** No nonzero \(K\)-basis coordinate of \(R\bmod J_f\) can have the form \(\partial g\) with \(g\in L\). Indeed, differentiating \(B^2=-f I_4\) shows that each factor anticommutes with \(B\) modulo \(J_f\), so the trace is invariant under basis change (adding commutators \([C,B]\)) and additive on block upper-triangular matrices. If a coordinate equaled \(\partial g\neq0\), then \(g\) would be transcendental over \(K\) with \(r=[L:K(g)]<\infty\); setting \(\delta=(g/\partial g)\partial=-u\,d/du\) (\(u=1/g\)) and restricting scalars from \(L\) to \(K(g)\) yields a matrix \(M\) over \(A'=K(u)[\mathbf x]_{(\mathbf x)}\) whose trace coordinate has a simple pole \(rg=r/u\) at \(u=0\). Over \(A=K[u,\mathbf x]_{(u,\mathbf x)}\) and \(E=A[z]/(z^2+f)\), take the finite \(E\)-module \(N_0=A^n+MA^n\subset(A')^n\) (with \(z\) acting by \(M\)) and five successive finite free \(E\)-presentations \(0\to N_{j+1}\to E^{r_j}\to N_j\to0\) (\(0\le j<5\)). On each free cover \(E^{r_j}\) the companion matrix of \(z\) is independent of \(u\), so its trace invariant vanishes; over \(A'\) the sequences split, negating the trace invariant at each step. By successive reduction modulo the regular sequence \((u,x_0,x_1,x_2,x_3)\) and Nakayama's lemma, \(N_5\) is free over \(A\), so its matrix entries and trace invariant are regular at \(u=0\)—contradicting the pole \(r/u\).
+
+3. **Homotopy seed relation.** Choose a \(K\)-linear functional \(\ell:L\to K\) killing \(\partial L\) with \(P_0=\ell(R)\notin J_f\). By generic coprimality of \(h\) and \(b\), find \(U_0,V_0\in L\otimes_K K(\mathbf x)\) with \(U_0 h+V_0 b=1\), and deform \(Y\) along the \(f\)-preserving polynomial path
+
+   \[
+   Y_s=\bigl(sa,\ b,\ c+(s^2-1)a^2V_0,\ h,\ k+(s^2-1)a^2U_0\bigr)^{\mathsf T}.
+   \]
+
+   Writing \(C_j(s)\) for the determinant \(\det(D_0 Y_s,\ldots,D_4 Y_s)\) (\(D=(\partial_0,\ldots,\partial_3,\partial)\)) with column \(j\) replaced by \(\partial_s Y_s\), alternation cancels mixed partials to give \(\partial_s R_s=\sum_{j=0}^4 D_j C_j(s)\), while the adjugate identity paired with \(df\) gives \(\sum_{j=0}^3 C_j(s)\partial_j f=0\). Since \(R_0=0\) and \(R_1=R\), integrating \(s\in[0,1]\) polynomially and applying \(\ell\) kills the \(\partial\)-term and produces a rational field \(T_0\) with \(\operatorname{div}T_0=P_0\) and \(T_0(f)=0\), hence a nonzero seed relation \(\mathcal D_f(T_0/f^2)=P_0/f^2\) with \(P_0\notin J_f\).
+
+4. **Mod-\(8\) two-prime propagation and pole-removal specialization.** Apply the normalized twisted pole-symbol framework of §3B.12 at twist \(\alpha=1/2\) over the \(144\)-element frame \(I_1\sqcup I_2\) (degrees \(8\) and \(16\), \(72\) monomials each). At Fermat, the \(p\)-fold iterate \(\Psi_p(\partial_e)\) survives coordinatewise iff \(8\nmid a_i+1+ph\) for all \(0\le h\le e_i\): primes \(p\equiv1\pmod8\) (obtained from prime factors of \(n^4+1\)) give forward shifts \(a\mapsto a+e\) from \(V_1\to V_2\), while primes \(p\equiv7\pmod8\) (from prime factors of \(n^2-2\) for odd \(n\)) give reverse shifts \(a\mapsto a-e\) from \(V_2\to V_1\). Combining the two prime classes with the matching strict-growth lemma forces the rational twisted-divergence kernel \(W_{\mathrm{rat}}\) to be either \(0\) or all of \(K^{144}\); step 3 excludes \(0\), proving exactness for every odd numerator generically at every pole order \(q\ge1\). Finally, restricting along a generic line \(H_s=H+sH'\) and applying the commuting operator \(T_s=\partial_s-(\partial_s H_s)/(2H_s)\) \(m\) times divides out any \(s^{-m}\) pole at \(s=0\), extending the solution unconditionally to **every nonzero even octic \(H\)**, including reducible or singular targets. ∎
+
+The worked formal realization of this theory is [`klein-conjugate-invariant`](../data/klein-conjugate-invariant/solution.md), where the dihedral \(D_4\) quotient and deck involution \(\delta\) inside \(\mathrm{PGL}_2(\mathbb F_7)\times\langle\tau\rangle\) reduce the \((3,3,3)\) sector of the Klein sextic pencil (with Zariski-dense \(\mathrm{SO}(6,3)\) monodromy and terminal Kodaira-dimension-\(0\) quotient \(X_5/\tau\)) directly to this double-octic theorem; the reusable matrix-factorization, two-prime propagation, pole-removal, and squared-Jacobian pullback library lives in [`DoubleOctic`](../formal/lean/HodgeComputer/Constructions/DoubleOctic/README.md).

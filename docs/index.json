@@ -64,7 +64,7 @@
       "number": "3b",
       "title": "3B. Weighted threefolds and two-reflection sextics",
       "shortTitle": "Weighted threefolds",
-      "description": "Norm-contact curves, Abel–Jacobi residues, finite-jet spanning, two-reflection support, binary summands, moving lines on cubic threefolds, and two-prime p-curvature simplicity with algebraic de Rham formalization.",
+      "description": "Norm-contact curves, Abel–Jacobi residues, finite-jet spanning, two-reflection support, binary summands, moving lines on cubic threefolds, two-prime p-curvature simplicity with algebraic de Rham formalization, and double-octic matrix factorizations.",
       "source": "docs/03b-weighted-threefolds.md",
       "content": "docs/weighted-threefolds.html"
     },
@@ -100,7 +100,7 @@
       "number": "5",
       "title": "5. Computing and checking certificates",
       "shortTitle": "Computing certificates",
-      "description": "Complete coefficient systems, strictification, exactification, factored Kronecker-grid checks, and algebraic residue evaluation.",
+      "description": "Complete coefficient systems, strictification, formal directional rational descent, Hessian lower-bound tests, exactification, factored Kronecker-grid checks, and algebraic residue evaluation.",
       "source": "docs/05-computation.md",
       "content": "docs/computation.html"
     }
