@@ -15,6 +15,8 @@ import uuid
 
 from check import command, parse_header_imports, require, strip_comments, target_source, witness_source
 
+SANDBOX_IMAGE = 'ubuntu:24.04'
+
 
 def lean_options(lean_root):
     """The Lake package's Lean options, as flags for modules compiled outside Lake."""
@@ -297,7 +299,9 @@ def verify(root, files, instance, metadata, order, imports, policy, output, *,
     else:
         require(shutil.which('docker'), 'Docker is required on Linux; refusing unisolated verification')
         require(os.getuid() != 0, 'Run the verifier as a non-root user')
-        command(['docker','pull','ubuntu:24.04'],timeout=180)
+        if subprocess.run(['docker', 'image', 'inspect', SANDBOX_IMAGE],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode != 0:
+            command(['docker', 'pull', SANDBOX_IMAGE], timeout=180)
     deadline = time.monotonic()+policy['timeoutSeconds']
     limits = _parallel_limits(policy)
     single_mem_mb = limits['single_mem_mb']
@@ -397,7 +401,7 @@ def verify(root, files, instance, metadata, order, imports, policy, output, *,
                     mode = 'rw' if p == writable else 'ro'
                     command_line += ['-v',f'{p}:{p}:{mode}']
                 for k,v in env.items(): command_line += ['-e',f'{k}={v}']
-                command_line += ['-w',str(cwd),'ubuntu:24.04',*args]
+                command_line += ['-w',str(cwd),SANDBOX_IMAGE,*args]
             started = time.monotonic()
             with print_lock:
                 print(f'{label}: starting', flush=True)

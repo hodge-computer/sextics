@@ -315,6 +315,21 @@ jobs:
         run: |
           lake exe cache get
           lake build HodgeComputer.Verify
+      - name: Cache sandbox base image
+        id: sandbox-image
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/sandbox-ubuntu-24.04.tar
+          key: sandbox-docker-image-v1-${{ runner.os }}-ubuntu-24.04
+      - name: Load or export native Ubuntu sandbox image
+        run: |
+          set -euo pipefail
+          if [ "${{ steps.sandbox-image.outputs.cache-hit }}" = "true" ]; then
+            docker load -i /tmp/sandbox-ubuntu-24.04.tar
+          else
+            docker pull ubuntu:24.04
+            docker save -o /tmp/sandbox-ubuntu-24.04.tar ubuntu:24.04
+          fi
       - name: Verify exact statement, kernel replay, and axioms
         id: proof
         env:

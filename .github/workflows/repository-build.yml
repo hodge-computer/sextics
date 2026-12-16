@@ -98,6 +98,18 @@ jobs:
             formal/lean/.lake/packages
             ~/.elan/toolchains
           key: repository-lean-dependencies-v2-${{ runner.os }}-${{ hashFiles('formal/lean/lean-toolchain', 'formal/lean/lake-manifest.json', 'formal/lean/lakefile.toml') }}
+      - name: Cache sandbox base image
+        id: sandbox-image
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/sandbox-ubuntu-24.04.tar
+          key: sandbox-docker-image-v1-${{ runner.os }}-ubuntu-24.04
+      - name: Pull and export native Ubuntu sandbox image
+        if: steps.sandbox-image.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          docker pull ubuntu:24.04
+          docker save -o /tmp/sandbox-ubuntu-24.04.tar ubuntu:24.04
       - name: Fetch Mathlib build cache
         working-directory: formal/lean
         run: lake exe cache get
@@ -112,7 +124,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   lean:
-    name: Lean / ${{ matrix.instance || 'shared library' }}
+    name: Lean / ${{ matrix.label || matrix.instance || 'shared library' }}
     needs: [build, lean-build]
     if: github.event.pull_request.draft == false && needs.build.outputs.lean == 'true'
     runs-on: ubuntu-24.04
@@ -147,6 +159,16 @@ jobs:
         if: steps.dependencies.outputs.cache-hit != 'true'
         working-directory: formal/lean
         run: lake exe cache get
+      - name: Restore sandbox base image
+        if: matrix.phase != 'shared'
+        id: sandbox-image
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/sandbox-ubuntu-24.04.tar
+          key: sandbox-docker-image-v1-${{ runner.os }}-ubuntu-24.04
+      - name: Load sandbox base image
+        if: matrix.phase != 'shared' && steps.sandbox-image.outputs.cache-hit == 'true'
+        run: docker load -i /tmp/sandbox-ubuntu-24.04.tar
       - name: Download this run's compiled shared library
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -155,5 +177,5 @@ jobs:
       - name: Recheck affected mathematics without rebuilding the shared library
         env:
           PHASE: ${{ matrix.phase }}
-          INSTANCE: ${{ matrix.instance }}
-        run: python3 scripts/check-library.py --base 'HEAD^1' --phase "$PHASE" --instance "$INSTANCE" --prepared
+          INSTANCES: ${{ join(matrix.instances, ' ') }}
+        run: python3 scripts/check-library.py --base 'HEAD^1' --phase "$PHASE" --instances "$INSTANCES" --prepared
