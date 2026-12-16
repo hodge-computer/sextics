@@ -1,6 +1,6 @@
 # Algebraic Čech–de Rham cohomology, purity, and Künneth
 
-Target-independent algebraic de Rham cohomology for separated schemes over a commutative ring or characteristic-zero field, extracted from the [`four-plus-two-residual`](../../../../../data/four-plus-two-residual/solution.md) solution.
+Target-independent algebraic de Rham cohomology for separated schemes over a commutative ring or characteristic-zero field, used by [`cycle-q2`](../../../../../data/cycle-q2/solution.md) and [`quadric-contact-residual`](../../../../../data/quadric-contact-residual/solution.md).
 
 Import the individual modules; declarations lie in the namespace `HodgeComputer.CechDeRham`.
 
@@ -55,7 +55,7 @@ Import the individual modules; declarations lie in the namespace `HodgeComputer.
 
 To test a global supported class on a specific atlas use `AffineOpenCoverSystem.Inclusion.global_restrict_eq_map`. It compares the canonical restriction to a map of pairs on the chosen covers. It requires a commuting square and compatible choices of indices on the ambient space and its open subscheme.
 
-For a finite projection to a projective line, use the two inverse images of the affine charts. The Laurent residue of an overlap two-form gives a one-form on the base. Its integrality across a discrete valuation ring follows from differential trace at height-one primes. The integral and Laurent trace arguments adapt the [four-plus-two residual construction](../../../../../data/four-plus-two-residual/FptCurveDvrTrace.lean) by `benediamond`. The application must supply the finite projection and compare its residue with any independently defined trace.
+For a finite projection to a projective line, use the two inverse images of the affine charts. The Laurent residue of an overlap two-form gives a one-form on the base. Its integrality across a discrete valuation ring follows from differential trace at height-one primes. The integral and Laurent trace arguments in [`IntegralTrace.lean`](IntegralTrace.lean) and [`LaurentTrace.lean`](LaurentTrace.lean) adapt `benediamond`’s DVR differential-trace construction. The application must supply the finite projection and compare its residue with any independently defined trace.
 
 ## Cartier–Trace, Gysin classes, and trace–residue binding
 
