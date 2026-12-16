@@ -1,4 +1,4 @@
-# A supported incidence correspondence for cycle-q2
+# A supported incidence correspondence for `cycle-q2`
 
 The proof turns one nonzero cup pairing into a rational primitive. On a generic weighted threefold, 66 residue classes restrict to rational forms modulo exact forms. The [incidence correspondence](solution.md#nonvanishing-of-the-incidence-cup-trace) produces a nonzero relation among these restrictions. An arithmetic argument then forces **every** restriction to vanish, including the combination needed for the given sextic. Specialization and clearing denominators give the existence theorem `Submission.certificate` in [`Solution.lean`](Solution.lean).
 

@@ -19,7 +19,7 @@ AD^2-D\sum_iN_iF_i+
 \]
 [`Solution.lean`](Solution.lean) binds this existential certificate to the protected target. No explicit expanded witness is exported.
 
-The construction adapts `hodgepodgeconjecture`'s [cycle-three proof](../cycle-three/solution.md), including its classical covariant normalization following Tom Fisher and the SageMath authors. It uses the maintained lifting, trace, transport, and clearing constructions of `fqlx` and the Hodge Computer collaborators, together with Mathlib. Prepared for `fqlx` with OpenAI ChatGPT and Codex assistance.
+The construction adapts `hodgepodgeconjecture`'s [`cycle-three` proof](../cycle-three/solution.md), including its classical covariant normalization following Tom Fisher and the SageMath authors. It uses the maintained lifting, trace, transport, and clearing constructions of `fqlx` and the Hodge Computer collaborators, together with Mathlib. Prepared for `fqlx` with OpenAI ChatGPT and Codex assistance.
 
 ## Classical motivation vs. formal algebraic construction
 
