@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "kind": "polynomial-program",
+  "source": {
+    "path": "data/tie-offblock-ytype-d4-strict-rational/witness.json",
+    "definition": "D restricted to the saved section equals (sqrt(2)*(3*X0**2+X1**2))^2"
+  },
+  "degree": 2,
+  "normalization": {
+    "gradient": true
+  },
+  "sliceIdentity": {
+    "power": 2
+  },
+  "nodes": [
+    [
+      "sqrt",
+      2
+    ],
+    [
+      "rational",
+      "3"
+    ],
+    [
+      "variable",
+      0
+    ],
+    [
+      "pow",
+      2,
+      2
+    ],
+    [
+      "mul",
+      1,
+      3
+    ],
+    [
+      "variable",
+      1
+    ],
+    [
+      "pow",
+      5,
+      2
+    ],
+    [
+      "add",
+      4,
+      6
+    ],
+    [
+      "mul",
+      0,
+      7
+    ]
+  ],
+  "output": 8
+}

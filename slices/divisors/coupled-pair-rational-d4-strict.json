@@ -3,7 +3,7 @@
   "kind": "polynomial-program",
   "source": {
     "path": "data/coupled-pair-rational-d4-strict/witness.json",
-    "definition": "D restricted to the saved section equals (X0)^4"
+    "definition": "D restricted to the saved section equals (Y0)^4"
   },
   "degree": 1,
   "normalization": {
@@ -15,7 +15,7 @@
   "nodes": [
     [
       "variable",
-      0
+      3
     ]
   ],
   "output": 0
