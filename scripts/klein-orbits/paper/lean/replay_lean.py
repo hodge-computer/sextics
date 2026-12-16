@@ -61,6 +61,16 @@ modules = {
     "KleinFamily": ["at_zero", "equation", "family_map", "vertical_coeff", "base_deriv", "fiber"],
     "KleinSeed": ["dimension", "finite_type", "over_base", "fixed", "reg", "origin", "moving",
                   "first_relation"],
+    "KleinTwist": ["commute", "rise_ne", "op_symb", "Exact.apply", "exact_iff", "lower",
+                   "param_dx", "param_letter", "seed_exact"],
+    "KleinFrame": ["levels", "reduced", "amplitude_step", "hit_step", "reduce_lower"],
+    "KleinExpansion": ["cramer_at", "expand"],
+    "KleinRepresent": ["realize_single", "highest_single", "Rep.add", "Rep.scale", "Rep.change",
+                       "rep_sum"],
+    "KleinReduction": ["small", "high", "word_reduce", "reduce"],
+    "KleinKernel": ["clear", "nonzero", "polynomial_witness", "of_full", "all_poles", "numerator"],
+    "KleinJets": ["oct_deriv", "step", "transport_exact", "both", "moments_mem"],
+    "KleinValue": ["detects", "shortest", "leading", "exists_value", "ne_bot"],
 }
 
 

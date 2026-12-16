@@ -6,6 +6,10 @@ The goal is the existential [`HasCertificate`](../../../../formal/lean/HodgeComp
 
 ## Main results
 
+**[`KleinValue.ne_bot`](KleinValue.lean) proves that the space of polynomial relations has a nonzero value at the Fermat point.** [`KleinKernel.nonzero`](KleinKernel.lean) first gives a nonzero polynomial relation among the reduced monomials. Its coefficients might all vanish at the chosen point. [`KleinJets.moments_mem`](KleinJets.lean) proves that any sequence of parameter derivatives with the connection correction still gives a value in the same space after Fermat reduction. Choose a shortest sequence detecting a nonzero coefficient. Each exponent shift uses fewer coefficient derivatives and hence contributes zero. This gives a direct argument for the nonzero specialization used on page 8.
+
+**[`KleinKernel.numerator`](KleinKernel.lean) reduces rational exactness to full span at this point.** If the space of values is full, each frame vector lifts to a polynomial relation. The matrix of the lifts has determinant one at the special point, hence is invertible over the generic field. Homogeneous reduction gives the result for every odd numerator of degree $8j$ at pole $j$.
+
 **[`KleinSeed.first_relation`](KleinSeed.lean) proves the first rational divergence relation for the generic even octic.** This theorem needs only the characteristic-zero rational function fields for the parameters and the spatial coordinates. The octic has 85 independent coefficients centered at the Fermat point $\frac18\sum_i x_i^8$. There are also 18 independent parameters that do not occur in the octic. Using all 104 presentation coefficients and adjoining 18 of them to the base leaves transcendence degree one. The proof chooses the 18 so that the remaining variation is outside the skew boundaries. This replaces the choice of a fixed affine slice in the paper.
 
 **[`KleinNonexact.trace_nonexact`](KleinNonexact.lean) proves the trace lemma on page 6.** For a finitely generated field extension of transcendence degree at most one in characteristic zero, take a square matrix over the polynomial ring in four variables. Its square must be a scalar matrix defined over the base field. In a local quotient at the origin killing all four partial derivatives of that scalar, choose any base-field linear functional. Apply it to the trace of the product of the four spatial derivatives of the matrix and its coefficient derivative, in that order. If the resulting coordinate is nonzero, it lies outside the image of the field derivation.
@@ -66,6 +70,14 @@ The letters refer to the argument on pages 5–7. The matrix squared equals a sc
 | [KleinDifferential](KleinDifferential.lean) | Independent differentials imply algebraic independence in characteristic zero by induction on the degree of a putative relation. |
 | [KleinFamily](KleinFamily.lean) | The 85 coefficients and 18 fixed coordinates are algebraically independent and admit a nonboundary velocity killing all 103. |
 | [KleinSeed](KleinSeed.lean) | Embed the base field, compute the relative transcendence degree and apply `seed` to the generic octic. |
+| [KleinTwist](KleinTwist.lean) | Normalized symbols, the pole-lowering rule and commutation of the spatial and parameter operators on rational functions. |
+| [KleinFrame](KleinFrame.lean) | The two allowed degrees and the integral reduction factors for every exponent at the normalized Fermat point. |
+| [KleinExpansion](KleinExpansion.lean) | Cramer's rule in the normal basis provides a common polynomial multiplier with value one. |
+| [KleinRepresent](KleinRepresent.lean) | Track a rational class, its specialized coordinates, and the degree-16 part modulo the gradient ideal. |
+| [KleinReduction](KleinReduction.lean) | Reduce every homogeneous odd polynomial to the frame by induction on the pole order. |
+| [KleinKernel](KleinKernel.lean) | A nonzero polynomial relation survives reduction. Full span at the Fermat point would imply generic exactness. |
+| [KleinJets](KleinJets.lean) | An arbitrary list of connection derivatives can be evaluated by shifting exponents and reducing once at the special point. |
+| [KleinValue](KleinValue.lean) | A shortest list with nonvanishing coefficient derivative produces a nonzero specialized vector. |
 
 ## Replay
 
@@ -79,4 +91,4 @@ For a detached copy, pass `--project /path/to/sextics/formal/lean`. The script b
 
 ## Work still needed
 
-The first relation has to be reduced to the 144 monomial coordinates. The remaining argument must propagate it, specialize the resulting identities and lift to the protected Klein input. The current development does not prove `Submission.certificate`.
+The remaining argument must propagate this nonzero value to the entire frame, specialize the resulting identities at the target octic, and lift to the protected Klein input. The current development does not prove `Submission.certificate`.
