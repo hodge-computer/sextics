@@ -53,6 +53,14 @@ modules = {
     "KleinSpecializes": ["Test.det", "Test.surjective", "Test.injective"],
     "KleinGeneric": ["at_forms", "tangent_rel", "onto"],
     "KleinCoprime": ["distinct", "no_relation", "generic"],
+    "KleinNormal": ["fermat_partial", "change_step", "word_reduced", "independent",
+                    "homogeneous_preimage", "bijective"],
+    "KleinRegular": ["mem_powers", "powers_regular", "regular", "high", "radical"],
+    "KleinSlice": ["coordinates", "choose_axis", "slice"],
+    "KleinDifferential": ["drop", "constant", "chain", "independent", "along_X", "free"],
+    "KleinFamily": ["at_zero", "equation", "family_map", "vertical_coeff", "base_deriv", "fiber"],
+    "KleinSeed": ["dimension", "finite_type", "over_base", "fixed", "reg", "origin", "moving",
+                  "first_relation"],
 }
 
 

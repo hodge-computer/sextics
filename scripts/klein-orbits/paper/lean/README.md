@@ -6,6 +6,8 @@ The goal is the existential [`HasCertificate`](../../../../formal/lean/HodgeComp
 
 ## Main results
 
+**[`KleinSeed.first_relation`](KleinSeed.lean) proves the first rational divergence relation for the generic even octic.** This theorem needs only the characteristic-zero rational function fields for the parameters and the spatial coordinates. The octic has 85 independent coefficients centered at the Fermat point $\frac18\sum_i x_i^8$. There are also 18 independent parameters that do not occur in the octic. Using all 104 presentation coefficients and adjoining 18 of them to the base leaves transcendence degree one. The proof chooses the 18 so that the remaining variation is outside the skew boundaries. This replaces the choice of a fixed affine slice in the paper.
+
 **[`KleinNonexact.trace_nonexact`](KleinNonexact.lean) proves the trace lemma on page 6.** For a finitely generated field extension of transcendence degree at most one in characteristic zero, take a square matrix over the polynomial ring in four variables. Its square must be a scalar matrix defined over the base field. In a local quotient at the origin killing all four partial derivatives of that scalar, choose any base-field linear functional. Apply it to the trace of the product of the four spatial derivatives of the matrix and its coefficient derivative, in that order. If the resulting coordinate is nonzero, it lies outside the image of the field derivation.
 
 **[`KleinSeparation.separate`](KleinSeparation.lean) applies the lemma to the moving determinant.** Given a presentation of the octic, a Jacobian ideal supported at the origin, and nonvanishing of the moving determinant modulo the extended ideal, it constructs a linear functional on the extension field. The functional kills the image of the coefficient derivation and retains a nonzero class of the determinant after projection to the base field. It works for the specific gradient quotient, with no additional local-ring or trace hypotheses.
@@ -58,6 +60,12 @@ The letters refer to the argument on pages 5–7. The matrix squared equals a sc
 | [KleinSpecializes](KleinSpecializes.lean) | Specialize polynomial expressions, determinants and rank tests at a point. |
 | [KleinGeneric](KleinGeneric.lean) | Lift the sample surjectivity to algebraically independent presentation coefficients. |
 | [KleinCoprime](KleinCoprime.lean) | Distinct monomials at a test point rule out a common factor of the required two entries. |
+| [KleinNormal](KleinNormal.lean) | Replace seventh powers by partial derivatives of the octic. This gives a graded linear isomorphism specializing to the identity. |
+| [KleinRegular](KleinRegular.lean) | Transport the regular sequence of seventh powers. Every homogeneous form of degree at least 25 lies in the gradient ideal, whose radical is the ideal of the origin. |
+| [KleinSlice](KleinSlice.lean) | Choose 18 coordinate projections on the kernel leaving a nonboundary direction free. |
+| [KleinDifferential](KleinDifferential.lean) | Independent differentials imply algebraic independence in characteristic zero by induction on the degree of a putative relation. |
+| [KleinFamily](KleinFamily.lean) | The 85 coefficients and 18 fixed coordinates are algebraically independent and admit a nonboundary velocity killing all 103. |
+| [KleinSeed](KleinSeed.lean) | Embed the base field, compute the relative transcendence degree and apply `seed` to the generic octic. |
 
 ## Replay
 
@@ -71,4 +79,4 @@ For a detached copy, pass `--project /path/to/sextics/formal/lean`. The script b
 
 ## Work still needed
 
-The next step is to construct the one-parameter motion and verify the gradient hypotheses for the generic octic. Propagation, specialization and the final lift to the protected Klein input also remain. The current development does not prove `Submission.certificate`.
+The first relation has to be reduced to the 144 monomial coordinates. The remaining argument must propagate it, specialize the resulting identities and lift to the protected Klein input. The current development does not prove `Submission.certificate`.
