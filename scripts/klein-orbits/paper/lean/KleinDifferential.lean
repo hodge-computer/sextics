@@ -25,7 +25,7 @@ theorem rat_zero (d : Derivation ℤ L L) (r : ℚ) :
     d (algebraMap ℚ L r) = 0 := by
   rw [Algebra.algebraMap_eq_smul_one, map_rat_smul, Derivation.map_one_eq_zero, smul_zero]
 
-theorem drop {p : MvPolynomial ι ℚ} {n : ℕ} (h : p.totalDegree ≤ n+1) (i : ι) :
+theorem drop {k : Type*} [Field k] {p : MvPolynomial ι k} {n : ℕ} (h : p.totalDegree ≤ n+1) (i : ι) :
     (pderiv i p).totalDegree ≤ n := by
   apply Finset.sup_le
   intro a ha
@@ -36,7 +36,7 @@ theorem drop {p : MvPolynomial ι ℚ} {n : ℕ} (h : p.totalDegree ≤ n+1) (i 
   rw [map_add, Finsupp.degree_single] at hle
   exact Nat.le_of_succ_le_succ hle
 
-theorem constant (p : MvPolynomial ι ℚ) (h : ∀ i, pderiv i p = 0) :
+theorem constant {k : Type*} [Field k] [CharZero k] (p : MvPolynomial ι k) (h : ∀ i, pderiv i p = 0) :
     p = C (p.coeff 0) := by
   classical
   ext a
@@ -48,8 +48,10 @@ theorem constant (p : MvPolynomial ι ℚ) (h : ∀ i, pderiv i p = 0) :
   obtain ⟨i, hi⟩ := hi
   have hm := coeff_pderiv (i := i) p (a - Finsupp.single i 1)
   rw [h, tsub_add_cancel_of_le (Finsupp.single_le_iff.mpr hi)] at hm
-  change (0 : ℚ) = _ at hm
-  have hn : p.coeff a = 0 := (mul_eq_zero.mp hm.symm).resolve_right (by positivity)
+  change (0 : k) = _ at hm
+  have hn : p.coeff a = 0 := (mul_eq_zero.mp hm.symm).resolve_right (by
+    rw [← Nat.cast_add_one]
+    exact Nat.cast_ne_zero.mpr (Nat.succ_ne_zero _))
   simp [hn, coeff_C, Ne.symm ha]
 
 section Finite

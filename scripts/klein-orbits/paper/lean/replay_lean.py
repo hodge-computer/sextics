@@ -100,6 +100,15 @@ modules = {
     "KleinRadial": ["rank", "cross_square", "energy", "acts", "determinant"],
     "KleinPencilJac": ["det_change", "cross", "column", "transform"],
     "KleinDiscriminant": ["factors", "angular_det", "square"],
+    "KleinBranch": ["maps", "constant", "numeral", "parity"],
+    "KleinBranchValue": ["r_base", "d_base", "p_base", "b_base", "e_base"],
+    "KleinMatch": ["affine", "parameter", "pairing", "d_eval", "p_eval", "e_eval", "rank_formula",
+                   "branch"],
+    "KleinVanish": ["not_one", "Vanish.mul", "unit_outside", "inverse", "Vanish.deriv", "eval_mem",
+                    "scalar", "outside"],
+    "KleinEmbedding": ["regular_lift", "fixed", "partial_rule"],
+    "KleinTower": ["acts", "ground", "tangent", "regular", "along", "embed"],
+    "KleinCriterion": ["nonzero", "of_branch", "certificate"],
 }
 
 
