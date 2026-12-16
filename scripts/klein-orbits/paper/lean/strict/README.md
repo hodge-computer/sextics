@@ -62,6 +62,20 @@ The strict equations and the condition $\delta E=0$ are polynomial in the coeffi
 
 Finally [KleinRational](KleinRational.lean) identifies the scalar extensions of the two rational input forms with `HodgeSubmission.F` and `HodgeSubmission.A`. The line degree proves relative primality over $\mathbb C$, which also gives relative primality over $\mathbb Q$ since a rational polynomial becoming a unit over $\mathbb C$ is a unit already. The final theorem packages both strict equations over $\mathbb Q$ together with the original verifier applied to the same data over $\mathbb C$.
 
+## An even denominator
+
+One can also impose the block sign $\tau(X,Y)=(X,-Y)$. Write $T$ for its diagonal matrix and set $S(R)=T(R\circ\tau)$. We have $F\circ\tau=F$ and $A\circ\tau=-A$. Since the chosen direction only involves the first block, $\tau$ preserves the condition $\delta D=0$.
+
+Start with a strict rational pair $D,N$. Pass to the common denominator $B=(D\circ\tau)D$ and numerators $R=(D\circ\tau)N$. Then $B\circ\tau=B$. The chain rule gives $S(R)(F)=-AB$ and zero divergence for $S(R)/B$. Therefore the pair
+
+$$
+E=2B,\qquad M=R-S(R)
+$$
+
+satisfies the strict equations and $S(M)=-M$. Its first three numerators are odd in $Y$, and its last three are even. The degree of $E$ is twice the degree of $D$. No numerical bound is used.
+
+[KleinSign](KleinSign.lean) proves the transformation rules and [KleinAverage](KleinAverage.lean) gives the averaging argument. [`KleinParity.even_denominator`](KleinParity.lean) checks the signs of the protected inputs and concludes the rational and complex statements for this pair.
+
 ## Replay
 
 From the repository root with the [pinned project](../README.md#replay) prepared, run

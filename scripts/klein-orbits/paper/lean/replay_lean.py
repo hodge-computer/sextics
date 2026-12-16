@@ -143,6 +143,10 @@ supplement = {
                                "project_homogeneous", "descend"],
     "KleinRational": ["eval_args", "eval_form", "sextic_eq", "source_eq", "solution", "unit",
                       "legal", "verify", "strict_rational"],
+    "KleinSign": ["twice", "twice_act", "derivative", "normal", "div", "divnum", "fixed",
+                  "homogeneous"],
+    "KleinAverage": ["sign", "normal", "div", "parity", "symmetrize"],
+    "KleinParity": ["extend_flip", "flip_F", "flip_A", "even_denominator"],
 }
 
 

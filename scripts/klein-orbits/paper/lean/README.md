@@ -216,7 +216,7 @@ For a detached copy, pass `--project /path/to/sextics/formal/lean`. The script r
 
 The audit reports `witnessChecked` as `false` for an existential proof. There is no separate `witness.json`. The final Lean statement is the repository’s existential proposition over the complex numbers.
 
-The [strict supplement](strict/README.md) derives both strict equations over $\mathbb Q$ with zero residual polynomial. The [rational theorem](strict/KleinRational.lean) also verifies the scalar extension of the same data against the original protected input over $\mathbb C$. To replay it too, add `--strict` to the command above. The supplement is independent of the solve export.
+The [strict supplement](strict/README.md) derives both strict equations over $\mathbb Q$ with zero residual polynomial. The [rational theorem](strict/KleinRational.lean) also verifies the scalar extension of the same data against the original protected input over $\mathbb C$. The [block sign theorem](strict/KleinParity.lean) allows a denominator even in $Y$. To replay all 101 proof modules, add `--strict` to the command above. The supplement is independent of the solve export.
 
 ## Export the solve files
 
