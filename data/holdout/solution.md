@@ -4,8 +4,7 @@ This solution proves the existential `HodgeComputer.HasCertificate` statement fo
 
 ## 1. The fixed statement and the form of the answer
 
-We use the variable order of the protected instance in [`instance.rec`](instance.rec):
-\((X_0,X_1,X_2,Y_0,Y_1,Y_2)\). The equation, source, and pole parameter are exactly
+We use the variable order of the protected instance in [`instance.rec`](instance.rec): \((X_0,X_1,X_2,Y_0,Y_1,Y_2)\). The equation, source, and pole parameter are exactly
 
 \[
 \begin{aligned}

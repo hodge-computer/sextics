@@ -64,12 +64,7 @@ The limits in `.github/solve-policy.json` follow constraints of the hosting plat
 
 ### Merge permissions
 
-GitHub repository access controls who can push and merge. `benediamond` is the only
-human with write access; trusted GitHub Actions workflows can publish generated
-results. CI validates the proposed changes independently of merge authorization.
-There is no CI approval gate for solve or maintenance PRs and no approval-dispatch
-step. The post-merge publisher relies on GitHub merge permissions too.
-`.github/solve-policy.json` contains verification limits and publication mode.
+GitHub repository access controls who can push and merge. `benediamond` is the only human with write access; trusted GitHub Actions workflows can publish generated results. CI validates the proposed changes independently of merge authorization. There is no CI approval gate for solve or maintenance PRs and no approval-dispatch step. The post-merge publisher relies on GitHub merge permissions too. `.github/solve-policy.json` contains verification limits and publication mode.
 
 If credit recording for an already merged solve failed, rerun **Publish accepted solve** with its PR number. Publication reads the merged PR and records its author, original link, and merge date. CI and repository write permissions govern what may enter main.
 
@@ -94,29 +89,9 @@ The website builds and publishes the current contents of main. It does not authe
 
 ### Release validation
 
-The Repository build workflow builds and validates the actual published content
-and packages the public artifact. `validate-records.py` checks the exact records,
-saved slices, and referenced assets; `check-content.py` renders formulas and checks
-local links. The build generates current files directly, without a committed
-revision hash or a stale-output gate. These checks do not grant formal acceptance.
-For Lean maintenance, `scripts/check-library.py --base <commit>` builds and
-replays changed shared modules and their dependents, then rechecks affected accepted
-applications against their protected targets. CI first builds the shared library
-once and passes those compiled outputs to the verification jobs. Each affected
-instance then has an independent job, alongside shared-module kernel replay,
-with no workflow concurrency cap. The deploy workflow builds and publishes main
-without rerunning these checks.
+The Repository build workflow builds and validates the actual published content and packages the public artifact. `validate-records.py` checks the exact records, saved slices, and referenced assets; `check-content.py` renders formulas and checks local links. The build generates current files directly, without a committed revision hash or a stale-output gate. These checks do not grant formal acceptance. For Lean maintenance, `scripts/check-library.py --base <commit>` builds and replays changed shared modules and their dependents, then rechecks affected accepted applications against their protected targets. CI first builds the shared library once and passes those compiled outputs to the verification jobs. Each affected instance then has an independent job, alongside shared-module kernel replay, with no workflow concurrency cap. The deploy workflow builds and publishes main without rerunning these checks.
 
-Use `python3 scripts/check-library.py --base <commit> --plan` to inspect the
-selection for a committed change. On a pull request, CI passes the first parent
-of GitHub's candidate merge commit, which is the tip of main that the pull
-request would merge into, so the selection covers exactly what the merge would
-change. Changes to accepted Lean sources, manifests,
-witnesses, or targets select those instances; shared Lean changes select their
-dependents and applications. Verifier changes and non-Lean changes under
-`formal/lean/` select the full shared library and its accepted applications.
-This includes toolchain and dependency pins. Markdown files in that directory
-are documentation and select nothing.
+Use `python3 scripts/check-library.py --base <commit> --plan` to inspect the selection for a committed change. On a pull request, CI passes the first parent of GitHub's candidate merge commit, which is the tip of main that the pull request would merge into, so the selection covers exactly what the merge would change. Changes to accepted Lean sources, manifests, witnesses, or targets select those instances; shared Lean changes select their dependents and applications. Verifier changes and non-Lean changes under `formal/lean/` select the full shared library and its accepted applications. This includes toolchain and dependency pins. Markdown files in that directory are documentation and select nothing.
 
 ## Visualization maintenance
 

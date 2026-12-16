@@ -211,8 +211,7 @@ q(hv)(F)=hA,\qquad
 
 When the \(r_j\) have degree zero, multiplication by \(h\) preserves the component degree. To obtain a polynomial target, \(hA\) must be polynomial of the required degree and character, and the additional poles must be coprime to \(F\).
 
-As an example of a weighted density map, take
-\(\Phi=(Q_1,Q_2,Q_3,Q_4,r,s)\), with four quadratic and two linear coordinates. A smooth sextic \(F=H(\Phi)\) has an auxiliary equation of weights \((2,2,2,2,1,1)\). The determinant has degree four, so a density of weight \(6q-4\) gives a target of degree \(6q\). This is an instance of the finite weighted-Fano theorem in [Chapter 3](03-geometric-support.md#34-nonlinear-polynomial-piola-maps-are-finite-fano-maps). The determinant records precisely which targets come from this presentation.
+As an example of a weighted density map, take \(\Phi=(Q_1,Q_2,Q_3,Q_4,r,s)\), with four quadratic and two linear coordinates. A smooth sextic \(F=H(\Phi)\) has an auxiliary equation of weights \((2,2,2,2,1,1)\). The determinant has degree four, so a density of weight \(6q-4\) gives a target of degree \(6q\). This is an instance of the finite weighted-Fano theorem in [Chapter 3](03-geometric-support.md#34-nonlinear-polynomial-piola-maps-are-finite-fano-maps). The determinant records precisely which targets come from this presentation.
 
 ### Example: two reflections and a cubic surface
 
@@ -275,9 +274,7 @@ For the normalized input \(qv_q(t)(F_t)=A\), \(\operatorname{div}v_q(t)=0\), the
 v_{q+1}=W-\frac{v_q(T)}{6(q+1)}E_6
 \]
 
-retains both separate identities. Indeed,
-\(W(F)=(AT+Fv_q(T))/(q+1)\) and
-\(\operatorname{div}W=v_q(T)\). Since \(v_q(T)\) has degree \(6q\), the Euler correction has value \(Fv_q(T)/(q+1)\) on \(F\) and divergence \(v_q(T)\). Thus \((q+1)v_{q+1}(F)=AT\) and \(\operatorname{div}v_{q+1}=0\).
+retains both separate identities. Indeed, \(W(F)=(AT+Fv_q(T))/(q+1)\) and \(\operatorname{div}W=v_q(T)\). Since \(v_q(T)\) has degree \(6q\), the Euler correction has value \(Fv_q(T)/(q+1)\) on \(F\) and divergence \(v_q(T)\). Thus \((q+1)v_{q+1}(F)=AT\) and \(\operatorname{div}v_{q+1}=0\).
 
 ## 2.7 Creating a reflection on a finite cover
 
@@ -346,8 +343,7 @@ B=\frac{X_0^3S}{2\alpha^2}
 J_cB=X_0^3Y_0^3-X_0^3Y_0^3Y_1^4T^{-4}.
 \]
 
-The deck action sends \((T,\alpha,\beta)\) to
-\((\zeta T,\zeta^{-1}\alpha,\zeta^{-1}\beta)\), with \(\zeta^6=1\), while fixing all physical coordinates. The correction has a nontrivial deck character and hence trace zero. This computation identifies the image of a quotient primitive; the existence of that primitive is a separate hypothesis.
+The deck action sends \((T,\alpha,\beta)\) to \((\zeta T,\zeta^{-1}\alpha,\zeta^{-1}\beta)\), with \(\zeta^6=1\), while fixing all physical coordinates. The correction has a nontrivial deck character and hence trace zero. This computation identifies the image of a quotient primitive; the existence of that primitive is a separate hypothesis.
 
 ### Clearing a residue primitive
 
@@ -373,8 +369,7 @@ N_0=Ad-\sum_{i>0}g_in_i,\qquad
 N_i=g_0n_i\quad(i>0).
 \]
 
-Then \(N(F)=AD\) identically. The residue equation says that
-\(D\operatorname{div}N-N(D)\) vanishes modulo \(F\), so it is \(FQ\) for some polynomial \(Q\). The cleared pole-one defect is therefore \(F^2Q\). If \(F\) is irreducible, nonvanishing of \(g_0d\) in its function field gives denominator legality.
+Then \(N(F)=AD\) identically. The residue equation says that \(D\operatorname{div}N-N(D)\) vanishes modulo \(F\), so it is \(FQ\) for some polynomial \(Q\). The cleared pole-one defect is therefore \(F^2Q\). If \(F\) is irreducible, nonvanishing of \(g_0d\) in its function field gives denominator legality.
 
 For homogeneous sextics \(F,A\), homogeneity can also be recovered algebraically. Write \(V=N/D\). Since \((F)\) is a homogeneous ideal, remove from \(D\) every homogeneous component divisible by \(F\), obtaining \(D'=D+FU\) whose lowest nonzero component \(D'_e\) is not divisible by \(F\). Put
 
@@ -471,9 +466,7 @@ d\left(\frac{\iota_W(dx\wedge dy\wedge dz)}{w^5}\right)
  \,dx\wedge dy\wedge dz.
 \]
 
-If this equals \(a\,dx\wedge dy\wedge dz/w^5\), then
-\(U=x_1^7(W_x,0,W_y,W_z)(x_0/x_1,x_2/x_1,x_3/x_1)\)
-satisfies (2.8.1). A common homogeneous denominator supplies \(M,G\). The suspension theorem is conditional on this exact primitive; it does not assert that an arbitrary core source is exact.
+If this equals \(a\,dx\wedge dy\wedge dz/w^5\), then \(U=x_1^7(W_x,0,W_y,W_z)(x_0/x_1,x_2/x_1,x_3/x_1)\) satisfies (2.8.1). A common homogeneous denominator supplies \(M,G\). The suspension theorem is conditional on this exact primitive; it does not assert that an arbitrary core source is exact.
 
 ### Moving-point currents on a cubic cover
 
@@ -521,17 +514,13 @@ d(\eta\wedge\Theta)
 \qquad\text{(2.8.3)}
 \]
 
-Here is a proof including the sign. In the order \((t,r,s)\), write
-\(\eta\wedge\Theta=\iota_q(dt\wedge dr\wedge ds)/w^2\), where
+Here is a proof including the sign. In the order \((t,r,s)\), write \(\eta\wedge\Theta=\iota_q(dt\wedge dr\wedge ds)/w^2\), where
 
 \[
 q=\frac{2\beta^2}{t^2-\alpha^2}(-tZ,\alpha V,-\alpha U).
 \]
 
-Closedness cancels the \(V_r-U_s\) term. Differentiating \(\beta^3=-P(\alpha)\) then gives
-\(\operatorname{div}q=-4\beta^2\alpha T/[3(t^2-\alpha^2)]\).
-Since \(w^{-2}/P=-w^{-5}\), the derivative of this current is
-\(-[P\operatorname{div}q-2q(P)/3]/w^5\) times the volume form. Its numerator is
+Closedness cancels the \(V_r-U_s\) term. Differentiating \(\beta^3=-P(\alpha)\) then gives \(\operatorname{div}q=-4\beta^2\alpha T/[3(t^2-\alpha^2)]\). Since \(w^{-2}/P=-w^{-5}\), the derivative of this current is \(-[P\operatorname{div}q-2q(P)/3]/w^5\) times the volume form. Its numerator is
 
 \[
 \frac{4\beta^2}{3(t^2-\alpha^2)}

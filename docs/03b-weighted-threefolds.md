@@ -232,8 +232,7 @@ Weighted residues give
 H^{2,1}(T)^-\simeq R_6(G)^-,\qquad \dim R_6(G)^-=48.
 \]
 
-For example, at the weighted Fermat equation the ring is
-\(\mathbb C[a,b,c,d,u]/(a^5,b^5,c^5,d^5,u^2)\); its negative degree-six monomials have dimensions 32 without \(u\) and 16 with \(u\). The dimensions are constant throughout the smooth invariant family.
+For example, at the weighted Fermat equation the ring is \(\mathbb C[a,b,c,d,u]/(a^5,b^5,c^5,d^5,u^2)\); its negative degree-six monomials have dimensions 32 without \(u\) and 16 with \(u\). The dimensions are constant throughout the smooth invariant family.
 
 Suppose a nonconstant algebraic family of curves on a fixed \(T\) has smooth general member, \(h^0N=h^1N=1\), and a nonzero formal obstruction functional
 

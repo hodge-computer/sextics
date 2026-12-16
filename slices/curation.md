@@ -4,11 +4,7 @@ Each `slices/<instance-id>.json` records the phase choices, orthonormal real fou
 
 A camera has three fields: a unit quaternion `orientation` in `[x,y,z,w]` order, a `distance`, and a three-coordinate `center`. The quaternion maps the camera's right/up/back axes into world coordinates and is the sole saved orientation. Exploration and background parallax apply rotations directly to it; reset restores the saved pose.
 
-Normalize a new saved camera by measuring the projected triangle silhouette in a
-320×200 viewport with the renderer's field of view. Choose the distance for 32%
-coverage, or a farther distance if needed to keep every projected vertex within
-90% of the viewport extent; then increase that distance by 10%. Preserve the
-chosen quaternion and center.
+Normalize a new saved camera by measuring the projected triangle silhouette in a 320×200 viewport with the renderer's field of view. Choose the distance for 32% coverage, or a farther distance if needed to keep every projected vertex within 90% of the viewport extent; then increase that distance by 10%. Preserve the chosen quaternion and center.
 
 A new slice needs `centerOriginal` and `displayScale`, the map `p = (q − centerOriginal) / displayScale` from stereographic to display coordinates, chosen so the surface inside the box lies within `|p| ≤ 1`; and `complexScale`, which normalizes the colour observable. The camera is expressed in these display coordinates, so changing them moves the view.
 
@@ -18,9 +14,7 @@ Meshes sample the real section obtained by intersecting the chosen four-plane wi
 
 Denominators are evaluated directly at each pixel, independently of the geometric mesh. Compact formulas and slice-specific factorizations can be supplied through `slices/divisors/<id>.json`; see MAINTAINING.md. A factorization restricted to a saved plane must be regenerated if that plane or its coordinate phases change. Open instances have no displayed denominator.
 
-Klein · rational Piola trace keeps `X0 = 0`, where `D = X1^18 * X2^12`.
-Sample new planes within that hyperplane to retain real divisor curves.
-Making `F` real-valued alone does not ensure that `D = 0` has real codimension one.
+Klein · rational Piola trace keeps `X0 = 0`, where `D = X1^18 * X2^12`. Sample new planes within that hyperplane to retain real divisor curves. Making `F` real-valued alone does not ensure that `D = 0` has real codimension one.
 
 The homepage uses its separately saved Contact cone view in `home.json`. The Contact cone atlas entry uses `contact46006.json`.
 
