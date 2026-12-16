@@ -16,7 +16,7 @@ noncomputable section
 namespace KleinRational
 
 open MvPolynomial HodgeSubmission HodgeComputer HodgeTestbed
-  KleinAxis KleinTransfer KleinRadix PolynomialEncoding.SignedExpressions
+  KleinAxis KleinCoeffMap KleinRadix PolynomialEncoding.SignedExpressions
 
 def args : ℕ → P ℚ
   | 0 => 0

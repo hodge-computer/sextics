@@ -1,4 +1,4 @@
-import KleinTransfer
+import KleinCoeffMap
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.RingTheory.Jacobson.Ring
 
@@ -15,7 +15,7 @@ Prepared with OpenAI Codex.
 noncomputable section
 namespace KleinSpecializeCoefficients
 
-open MvPolynomial KleinAxis KleinTransfer
+open MvPolynomial KleinAxis KleinCoeffMap
 
 variable {F A : P ℚ} {j : ℕ} {D : P ℂ} {N : I → P ℂ}
 

@@ -14,7 +14,7 @@ Prepared with OpenAI Codex.
 noncomputable section
 namespace KleinRationalProjection
 
-open MvPolynomial HodgeTestbed KleinAxis KleinProjection KleinTransfer KleinMultiple
+open MvPolynomial HodgeTestbed KleinAxis KleinProjection KleinCoeffMap KleinMultiple
 
 variable {K : Type*} [Field K] [Algebra ℚ K] (l : K →ₗ[ℚ] ℚ)
 

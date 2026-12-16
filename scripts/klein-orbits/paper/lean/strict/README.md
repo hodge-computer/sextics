@@ -54,7 +54,7 @@ The theorem [`KleinStrict.strict_complex`](KleinStrict.lean) concludes this part
 
 ## Descending the coefficients to the rationals
 
-The strict equations and the condition $\delta E=0$ are polynomial in the coefficients. Nonvanishing is the only open condition we need to preserve. The [change of coefficients lemmas](KleinTransfer.lean) work over commutative rings.
+The strict equations and the condition $\delta E=0$ are polynomial in the coefficients. Nonvanishing is the only open condition we need to preserve. The [change of coefficients lemmas](KleinCoeffMap.lean) work over commutative rings.
 
 1. **Specialize to a number field.** Generate a $\mathbb Q$-algebra inside $\mathbb C$ by the coefficients of $E,R$ and the inverse of one nonzero coefficient of $E$. The equations hold in this subring by injectivity. Take a maximal ideal and pass to the residue field. The selected coefficient is a unit and remains nonzero. By Zariski's lemma the residue field $K$ is a finite extension of $\mathbb Q$. This is [KleinSpecializeCoefficients](KleinSpecializeCoefficients.lean).
 2. **Find a rational denominator.** Algebraicity of $K[\mathbf X]$ over $\mathbb Q[\mathbf X]$ supplies a nonzero rational polynomial $p=Eq$. For example, take a nonzero constant term in a polynomial relation for $E$. Since $\delta E=0$, the last nonzero directional derivative of $p$ is still divisible by $E$ and is itself killed by $\delta$. Write this derivative as $Eq'$. For any nonzero degree-$s$ component $H$ of $q'$, the product $EH$ is a nonzero homogeneous component of that derivative. It is rational and killed by $\delta$. Replace $E,R$ by $EH,HR$. Both strict identities are preserved. See [KleinMultiple](KleinMultiple.lean).

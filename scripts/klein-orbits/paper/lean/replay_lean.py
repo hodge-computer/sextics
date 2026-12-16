@@ -135,7 +135,7 @@ supplement = {
     "KleinStrictData": [],
     "KleinStrict": ["strengthen", "of_certificate", "legal", "verify", "value", "solution",
                     "strict_complex"],
-    "KleinTransfer": ["trans", "direction", "div", "System.push", "pull", "solution"],
+    "KleinCoeffMap": ["trans", "direction", "div", "System.push", "pull", "solution"],
     "KleinSpecializeCoefficients": ["represent", "choose_ring", "descend"],
     "KleinMultiple": ["axis_extend", "iter_extend", "part_extend", "fixed_multiple",
                       "homogeneous_multiple"],
@@ -180,6 +180,9 @@ def main():
     sources.update({name: (here / (name + ".lean")).read_text() for name in modules})
     results = modules.copy()
     if args.strict:
+        overlap = modules.keys() & supplement.keys()
+        if overlap:
+            raise SystemExit(f"Duplicate proof module names in strict supplement: {sorted(overlap)}")
         sources.update({name: (here / "strict" / (name + ".lean")).read_text()
                         for name in supplement})
         results.update(supplement)

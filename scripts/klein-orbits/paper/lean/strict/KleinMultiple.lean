@@ -1,4 +1,4 @@
-import KleinTransfer
+import KleinCoeffMap
 import Mathlib.RingTheory.Algebraic.Integral
 
 /-!
@@ -14,7 +14,7 @@ Prepared with OpenAI Codex.
 noncomputable section
 namespace KleinMultiple
 
-open MvPolynomial KleinTransfer KleinDivision KleinOrder KleinAxis
+open MvPolynomial KleinCoeffMap KleinDivision KleinOrder KleinAxis
 
 variable (K : Type*) [Field K] [Algebra ℚ K]
 

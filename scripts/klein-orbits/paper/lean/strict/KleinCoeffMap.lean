@@ -10,7 +10,7 @@ Prepared with OpenAI Codex.
 -/
 
 noncomputable section
-namespace KleinTransfer
+namespace KleinCoeffMap
 
 open MvPolynomial HodgeTestbed KleinAxis
 
@@ -86,5 +86,5 @@ theorem solution {K : Type*} [Field K] [Algebra ℚ K] {E : P K} {R : I → P K}
     KleinStrict.Solution (extend K F) (extend K A) :=
   ⟨j, E, R, ⟨hne, h.fixed⟩, h.den, h.num, h.normal, h.divergence⟩
 
-end KleinTransfer
+end KleinCoeffMap
 end
