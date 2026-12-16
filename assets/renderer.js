@@ -61,13 +61,16 @@ in vec3 vPosition;
 in vec3 vNormal;
 in vec2 vComplex;
 uniform vec3 uCamera;
+uniform vec3 uCamRight;
+uniform vec3 uCamUp;
+uniform vec3 uCamBack;
 uniform vec3 uOriginalCenter;
 uniform float uDisplayScale;
 uniform float uComplexScale;
 uniform float uDivisorStrength;
 uniform float uThemeDark;
 uniform float uProjectionBox;
-uniform int uShaderMode; // 0: observable, 1: copperplate, 2: clay, 3: cage, 4: crystal
+uniform int uShaderMode; // 0: observable, 1: copperplate, 2: ceramic, 3: cage, 4: crystal
 uniform bool uHomeScene;
 uniform bool uDepthOnly;
 uniform vec4 uDivisorPlane[6];
@@ -181,6 +184,63 @@ float valueNoise3D(vec3 p) {
     f.z
   );
 }
+// C2-continuous quintic 3D noise for subtle dielectric roughness modulation.
+float smoothNoise3D(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  float n000 = hash31(i + vec3(0,0,0));
+  float n100 = hash31(i + vec3(1,0,0));
+  float n010 = hash31(i + vec3(0,1,0));
+  float n110 = hash31(i + vec3(1,1,0));
+  float n001 = hash31(i + vec3(0,0,1));
+  float n101 = hash31(i + vec3(1,0,1));
+  float n011 = hash31(i + vec3(0,1,1));
+  float n111 = hash31(i + vec3(1,1,1));
+  return mix(
+    mix(mix(n000, n100, f.x), mix(n010, n110, f.x), f.y),
+    mix(mix(n001, n101, f.x), mix(n011, n111, f.x), f.y),
+    f.z
+  );
+}
+float studioSoftboxFS(vec3 dir, vec3 center, vec3 axisU, vec3 axisV, vec2 halfSize, float rough) {
+  float facing = dot(dir, center);
+  if (facing <= 0.0) return 0.0;
+  vec3 p = dir / max(facing, 0.18) - center;
+  float u = abs(dot(p, axisU));
+  float v = abs(dot(p, axisV));
+  float feather = mix(0.03, 0.88, rough);
+  vec2 edge = halfSize + vec2(feather);
+  float sx = 1.0 - smoothstep(max(halfSize.x - feather * 0.35, 0.0), edge.x, u);
+  float sy = 1.0 - smoothstep(max(halfSize.y - feather * 0.35, 0.0), edge.y, v);
+  float norm = (halfSize.x * halfSize.y) / max((halfSize.x + feather * 0.62) * (halfSize.y + feather * 0.62), 1e-4);
+  return sx * sy * mix(1.0, norm, 0.62) * smoothstep(0.0, 0.25, facing);
+}
+// Camera-rigged studio lightbox environment for dielectric ceramic reflections.
+vec3 sampleOpaqueStudioEnv(vec3 R, float rough, float themeDark, vec3 keyDir) {
+  vec3 d = normalize(R);
+  float upDot = dot(d, uCamUp);
+  float horizon = smoothstep(-0.18, 0.24, upDot);
+  vec3 floorCol = mix(vec3(0.022, 0.019, 0.017), vec3(0.010, 0.018, 0.032), themeDark);
+  vec3 ceilCol = mix(vec3(0.105, 0.100, 0.095), vec3(0.062, 0.088, 0.130), themeDark);
+  vec3 env = mix(floorCol, ceilCol, horizon);
+  vec3 kRef = abs(dot(keyDir, uCamUp)) > 0.94 ? uCamRight : uCamUp;
+  vec3 kU = normalize(cross(kRef, keyDir));
+  vec3 kV = cross(keyDir, kU);
+  float sbKey = studioSoftboxFS(d, keyDir, kU, kV, vec2(0.36, 0.28), rough);
+  env += mix(vec3(2.35, 2.26, 2.12), vec3(1.95, 2.20, 2.60), themeDark) * sbKey;
+  vec3 fillDir = normalize(-0.86 * uCamRight + 0.22 * uCamUp + 0.34 * uCamBack);
+  vec3 fU = normalize(cross(uCamUp, fillDir));
+  vec3 fV = cross(fillDir, fU);
+  float sbFill = studioSoftboxFS(d, fillDir, fU, fV, vec2(0.20, 0.68), mix(rough, 0.48, 0.35));
+  env += mix(vec3(0.46, 0.54, 0.66), vec3(0.34, 0.68, 1.02), themeDark) * sbFill;
+  vec3 rimDir = normalize(-0.55 * uCamRight - 0.38 * uCamUp - 0.74 * uCamBack);
+  vec3 rU = normalize(cross(uCamUp, rimDir));
+  vec3 rV = cross(rimDir, rU);
+  float sbRim = studioSoftboxFS(d, rimDir, rU, rV, vec2(0.72, 0.34), mix(rough, 0.55, 0.4));
+  env += mix(vec3(0.34, 0.30, 0.26), vec3(0.20, 0.42, 0.66), themeDark) * sbRim;
+  return env;
+}
 // Exact Björn Ottosson OKLab -> linear sRGB cyclic wheel with uniform perceptual lightness.
 vec3 oklchPhase(float t, float L, float C) {
   float ang = TAU * t + 0.45;
@@ -228,6 +288,24 @@ vec3 pbrLight(vec3 N, vec3 V, vec3 L, vec3 lightColor, vec3 albedo, float roughn
   vec3 specular = (NDF*G*F) / max(4.0*NdotV*NdotL,0.002);
   vec3 kD = (1.0-F)*(1.0-metallic);
   return (kD*albedo/PI + specular)*lightColor*NdotL;
+}
+// Disney / Burley physically based rough diffuse + GGX dielectric specular (IOR ~ 1.5 -> f0 ~ 0.04).
+vec3 pbrBurleyLight(vec3 N, vec3 V, vec3 L, vec3 lightColor, vec3 albedo, float roughness, float f0, float specScale) {
+  float NdotL = max(dot(N, L), 0.0);
+  float NdotV = max(dot(N, V), 0.001);
+  if (NdotL <= 0.0) return vec3(0.0);
+  vec3 H = normalize(V + L);
+  float LdotH = max(dot(L, H), 0.0);
+  float fd90 = 0.5 + 2.0 * roughness * LdotH * LdotH;
+  float lightScatter = 1.0 + (fd90 - 1.0) * pow(1.0 - NdotL, 5.0);
+  float viewScatter = 1.0 + (fd90 - 1.0) * pow(1.0 - NdotV, 5.0);
+  vec3 diff = (albedo / PI) * lightScatter * viewScatter;
+  float NDF = distributionGGX(N, H, roughness);
+  float G = geometrySmith(N, V, L, roughness);
+  float F = f0 + (1.0 - f0) * pow(clamp(1.0 - LdotH, 0.0, 1.0), 5.0);
+  float msLift = 1.0 + roughness * 0.32;
+  vec3 spec = vec3((NDF * G * F) / max(4.0 * NdotV * NdotL, 0.003)) * msLift * specScale;
+  return (diff * (1.0 - F) + spec) * lightColor * NdotL;
 }
 vec3 aces(vec3 x) {
   return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0);
@@ -380,32 +458,45 @@ void main() {
     color = mix(color, vec3(2.85, 0.28, 0.14) * mix(1.0, 1.15, uThemeDark), divisorCore);
 
   } else if (uShaderMode == 2) {
-    // Clay: Gottingen / ETH plaster cast with cavity occlusion & 3D plaster grain.
-    const float cavityStrength = 0.58;
-    const float grainStrength = 0.45;
-    float grain = (valueNoise3D(vPosition * 62.0) * 0.65 + valueNoise3D(vPosition * 155.0) * 0.35) - 0.5;
-    vec3 warmClay = mix(vec3(0.86, 0.83, 0.77), vec3(0.80, 0.825, 0.86), uThemeDark * 0.65);
-    warmClay *= (1.0 + grain * 0.085 * grainStrength);
-    float hCavity = tanh(meanH * 0.24) * curvValid * smoothstep(0.08, 0.28, NdotV);
-    float ao = clamp(1.0 - 0.44 * cavityStrength * max(hCavity, 0.0) + 0.16 * cavityStrength * max(-hCavity, 0.0), 0.48, 1.18);
-    vec3 Lkey = normalize(vec3(0.66, 0.84, 0.92));
-    vec3 Lfill = normalize(vec3(-0.88, 0.24, 0.46));
-    vec3 Lunder = normalize(vec3(0.14, -0.88, 0.42));
-    float hemi = 0.5 + 0.5 * N.y;
-    vec3 ambLow = mix(vec3(0.10, 0.085, 0.075), vec3(0.055, 0.08, 0.125), uThemeDark);
-    vec3 ambHigh = mix(vec3(0.22, 0.205, 0.185), vec3(0.16, 0.19, 0.24), uThemeDark);
-    color = mix(ambLow, ambHigh, hemi) * warmClay * ao;
-    float wrapKey = clamp((dot(N, Lkey) + 0.20) / 1.20, 0.0, 1.0);
-    color += warmClay * (wrapKey * 0.18) * mix(vec3(1.05, 0.98, 0.90), vec3(0.92, 0.98, 1.08), uThemeDark) * ao;
-    float rough = clamp(0.52 + grain * 0.12 * grainStrength, 0.34, 0.74);
-    color += pbrLight(N, V, Lkey, mix(vec3(3.4, 3.2, 2.95), vec3(3.15, 3.35, 3.75), uThemeDark), warmClay, rough, 0.015) * ao;
-    color += pbrLight(N, V, Lfill, mix(vec3(0.95, 1.18, 1.55), vec3(0.95, 1.45, 2.15), uThemeDark), warmClay, 0.60, 0.015) * ao;
-    color += pbrLight(N, V, Lunder, mix(vec3(0.65, 0.56, 0.48), vec3(0.48, 0.62, 0.84), uThemeDark), warmClay, 0.66, 0.015);
-    color += mix(vec3(0.85, 0.78, 0.68), vec3(0.58, 0.76, 0.98), uThemeDark) * pow(1.0 - NdotV, 3.0) * 0.30;
+    // Ceramic: smooth, dense, clean minimal architectural glazed porcelain.
+    vec3 Lkey   = normalize( 0.66 * uCamRight + 0.62 * uCamUp + 0.36 * uCamBack);
+    vec3 Lfill  = normalize(-0.88 * uCamRight + 0.20 * uCamUp + 0.24 * uCamBack);
+    vec3 Lunder = normalize( 0.10 * uCamRight - 0.90 * uCamUp + 0.32 * uCamBack);
 
-    color *= (1.0 - 0.80 * divisorCasing);
-    color += mix(vec3(0.14, 0.42, 1.35), vec3(0.16, 0.78, 1.55), uThemeDark) * divisorHalo * 0.35;
-    color = mix(color, mix(vec3(0.18, 0.48, 2.35), vec3(0.24, 0.92, 2.65), uThemeDark), divisorCore);
+    float microSmooth = (smoothNoise3D(vPosition * 28.0) - 0.5);
+    vec3 porcelain = mix(vec3(0.825, 0.812, 0.790), vec3(0.765, 0.798, 0.848), uThemeDark);
+    float rough = clamp(0.37 + microSmooth * 0.03, 0.33, 0.44);
+
+    float hCav = tanh(meanH * 0.26) * curvValid * smoothstep(0.06, 0.28, NdotV);
+    float ao = clamp(1.0 - 0.40 * max(hCav, 0.0) + 0.08 * max(-hCav, 0.0), 0.50, 1.08);
+
+    float hemi = 0.5 + 0.5 * dot(N, uCamUp);
+    vec3 ambLow = mix(vec3(0.026, 0.023, 0.021), vec3(0.014, 0.023, 0.040), uThemeDark);
+    vec3 ambHigh = mix(vec3(0.095, 0.094, 0.092), vec3(0.066, 0.086, 0.120), uThemeDark);
+    color = mix(ambLow, ambHigh, hemi) * porcelain * ao;
+
+    float wrapKey = clamp((dot(N, Lkey) + 0.16) / 1.16, 0.0, 1.0);
+    color += porcelain * wrapKey * mix(vec3(0.048, 0.046, 0.044), vec3(0.042, 0.052, 0.068), uThemeDark) * ao;
+
+    vec3 keyCol = mix(vec3(1.88, 1.84, 1.78), vec3(1.66, 1.79, 2.00), uThemeDark);
+    vec3 fillCol = mix(vec3(0.28, 0.32, 0.38), vec3(0.25, 0.40, 0.60), uThemeDark);
+    vec3 underCol = mix(vec3(0.22, 0.20, 0.18), vec3(0.14, 0.20, 0.30), uThemeDark);
+
+    color += pbrBurleyLight(N, V, Lkey, keyCol, porcelain, rough, 0.042, 1.48) * ao;
+    color += pbrBurleyLight(N, V, Lfill, fillCol, porcelain, 0.48, 0.040, 0.90) * ao;
+    color += pbrBurleyLight(N, V, Lunder, underCol, porcelain, 0.56, 0.038, 0.55);
+
+    vec3 R = reflect(-V, N);
+    float fCer = 0.04 + 0.58 * pow(1.0 - NdotV, 4.4);
+    vec3 envCer = sampleOpaqueStudioEnv(R, rough - 0.03, uThemeDark, Lkey);
+    color = mix(color, envCer, fCer * 0.42 * ao);
+
+    color += mix(vec3(0.66, 0.64, 0.62), vec3(0.40, 0.66, 0.96), uThemeDark) * pow(1.0 - NdotV, 3.4) * 0.15;
+
+    color *= (1.0 - 0.88 * divisorCasing);
+    vec3 divCol = mix(vec3(2.35, 0.68, 0.12), vec3(0.18, 1.88, 2.60), uThemeDark);
+    color += divCol * divisorHalo * 0.36;
+    color = mix(color, divCol, divisorCore);
 
   } else if (uShaderMode == 3) {
     // Cage: material-intrinsic translucent 6-layer architectural lattice & S3 rings.
@@ -1578,7 +1669,7 @@ void main() {
       observable: 0,
       copperplate: 1,
       contours: 1,
-      clay: 2,
+      ceramic: 2,
       cage: 3,
       wireframe: 3,
       crystal: 4
@@ -1615,6 +1706,9 @@ void main() {
           'View',
           'Projection',
           'Camera',
+          'CamRight',
+          'CamUp',
+          'CamBack',
           'OriginalCenter',
           'DisplayScale',
           'ComplexScale',
@@ -2228,6 +2322,9 @@ void main() {
       gl.uniformMatrix4fv(U.View, false, viewMat);
       gl.uniformMatrix4fv(U.Projection, false, projMat);
       gl.uniform3fv(U.Camera, new Float32Array(eye));
+      gl.uniform3fv(U.CamRight, new Float32Array(basis.right));
+      gl.uniform3fv(U.CamUp, new Float32Array(basis.up));
+      gl.uniform3fv(U.CamBack, new Float32Array(basis.back));
       gl.uniform1i(U.ShaderMode, shaderMode);
       gl.uniform1f(U.DivisorStrength, showDivisor ? 1 : 0);
       gl.uniform1f(U.ThemeDark, themeDark);
@@ -2252,7 +2349,7 @@ void main() {
               gl.depthMask(true);
             };
       // Transparency is a property of the material alone (Observable, Cage, Crystal),
-      // independent of camera distance. Copperplate and Clay render in a single opaque pass.
+      // independent of camera distance. Copperplate and Ceramic render in a single opaque pass.
       if (shaderMode === 0 || shaderMode === 3 || shaderMode === 4) {
         try {
           if (!depthPeeler) depthPeeler = createDepthPeeler(gl, p);
