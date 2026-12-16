@@ -91,6 +91,15 @@ modules = {
                       "normal_pull"],
     "KleinLift": ["coord_regular", "finish", "transport", "certificate", "inverse_regular",
                   "density_regular", "of_chart"],
+    "KleinRadix": ["times_eval", "power_eval", "reduce_eval", "digits_zero", "test_zero"],
+    "KleinTangent": ["scale", "zero", "diff_eval"],
+    "KleinGrid": ["grid_check", "check_zero", "on_grid"],
+    "KleinAngular": ["rank_check", "square_check"],
+    "KleinEnergy": ["energy_grade", "energy_bound", "energy_check", "identity"],
+    "KleinMinor": ["det_eval", "degree", "minor_check", "cofactor"],
+    "KleinRadial": ["rank", "cross_square", "energy", "acts", "determinant"],
+    "KleinPencilJac": ["det_change", "cross", "column", "transform"],
+    "KleinDiscriminant": ["factors", "angular_det", "square"],
 }
 
 

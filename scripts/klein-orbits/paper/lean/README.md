@@ -6,6 +6,20 @@ The goal is the existential [`HasCertificate`](../../../../formal/lean/HodgeComp
 
 ## Main results
 
+**[KleinDiscriminant.square](KleinDiscriminant.lean) verifies the squared Jacobian in the six original variables.** It uses the integral forms $a,b,c,U,V$ scaled by 14 from the [paper](../dihedral/lift.tex). In the expression evaluator the first two inputs are the root $h$ and the last spatial coordinate $z_5$, followed by $z_0,\ldots,z_4$. The theorem assumes the cubic equation for $h$, the values of the six derivations on these inputs, and nonvanishing of $z_5,c,b-a$ in the ambient field.
+
+### Factoring the determinant check
+
+Let $T$ be the symmetric matrix in [KleinAngular](KleinAngular.lean), $m=Y^{\mathsf T}TX$ and $\omega$ the derivative of $F$ in direction $(TX,-TY)$. The intermediate coordinates $(F,a,b,U,V,14Q)$ have determinant $-4\cdot14^3 c m\omega$. Expanding along the first row reduces this assertion to six homogeneous degree-five identities. Differentiating $ab=c^2$ gives the change to the pencil, with determinant $-8/(14^4 c)$. Hence the final Jacobian determinant is $16m\omega/7$.
+
+Writing $d,P,E$ in the normalization of the paper, the remaining identities are
+
+$$
+m^2=28d,\qquad 7\big((256F-P)^2+E\big)=1024\omega^2.
+$$
+
+These checks have degrees four and twelve. All of them use the [shared Kronecker checker](../../../../formal/lean/HodgeComputer/Constructions/PolynomialEncoding/KroneckerCheck.lean) after cubic reduction and dehomogenization. For degree twelve the kernel interpolates one variable at $0,\ldots,12$ and uses positional encoding in the remaining four. Lean checks the degree and coefficient bounds and proves that these tests suffice over any characteristic-zero field satisfying the input conditions.
+
 **[`KleinLift.of_chart`](KleinLift.lean) proves a conditional six-variable certificate theorem.** It concludes `HodgeComputer.HasCertificate F 1 A` from hypotheses on the sextic, the coordinate chart, and the branch polynomials. It supplies the rational vector field and clears it in the local ring of the prime sextic. The chart hypotheses still have to be checked for the protected instance.
 
 For the chart $U=(F,\lambda,x,y,u,v)$ let $J$ be its Jacobian determinant. The proof uses $J^2=H+Fr$ and $Ar+2G=Fs$, where
@@ -150,6 +164,15 @@ The guide follows the matrix argument, then propagation on pages 8–9 and final
 | [KleinLegal](KleinLegal.lean) | Convert a rational vector field regular at the prime sextic into a homogeneous certificate, given its normal and divergence identities. |
 | [KleinPullback](KleinPullback.lean) | Transform divergence through the Jacobian and factor out the sextic using the squared determinant. |
 | [KleinLift](KleinLift.lean) | Apply the octic equation and deduce the conditional certificate theorem from the chart data. |
+| [KleinRadix](KleinRadix.lean) | Reduce ring expressions modulo the cubic equation for $h$ and check all three coefficients. |
+| [KleinTangent](KleinTangent.lean) | Certify homogeneity, the affine restriction and the directional derivative of an expression. |
+| [KleinGrid](KleinGrid.lean) | Combine interpolation in one variable with four-variable positional encoding. |
+| [KleinAngular](KleinAngular.lean) | Record the integral forms, check $ab=c^2$ and identify the square of $m$. |
+| [KleinEnergy](KleinEnergy.lean) | Verify the degree-twelve identity for the angular derivative. |
+| [KleinMinor](KleinMinor.lean) | Check the six signed cofactors of the first Jacobian by degree-five identities. |
+| [KleinRadial](KleinRadial.lean) | Apply the directional derivative to the sextic and combine the cofactors. |
+| [KleinPencilJac](KleinPencilJac.lean) | Use $ab=c^2$ to compute the change to the pencil and its determinant. |
+| [KleinDiscriminant](KleinDiscriminant.lean) | Combine both determinant factors and the angular identity in the ambient field. |
 
 ## Replay
 
@@ -163,4 +186,4 @@ For a detached copy, pass `--project /path/to/sextics/formal/lean`. The script b
 
 ## Work still needed
 
-Instantiate the chart theorem for the exact input. The remaining checks include primality and the normal chart for the sextic, the branch polynomials and Jacobian determinant, and the regular embedding of the four-variable field with the stated derivative identities. The current development does not prove `Submission.certificate`.
+Identify the cleared expressions with polynomials of the required degrees and signs on the base. Instantiate the chart and the normal derivative for the protected input, establish primality and regularity, and prove that the four-variable field embeds with the stated derivative identities. The current development does not prove `Submission.certificate`.
