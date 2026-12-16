@@ -85,6 +85,12 @@ modules = {
     "KleinCleared": ["evaluate", "universal_map", "bridge", "exists_cleared"],
     "KleinPencil": ["avoid", "center", "start", "finish", "spatial", "rule", "value"],
     "KleinOctic": ["along_line", "one_monomial", "all", "divergence", "first"],
+    "KleinLegal": ["away_iff", "mixed", "regular", "common", "clear_normal", "clear_div",
+                   "certificate"],
+    "KleinPullback": ["chain", "square_density", "transform", "factor", "row", "normal",
+                      "normal_pull"],
+    "KleinLift": ["coord_regular", "finish", "transport", "certificate", "inverse_regular",
+                  "density_regular", "of_chart"],
 }
 
 

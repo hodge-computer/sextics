@@ -6,6 +6,22 @@ The goal is the existential [`HasCertificate`](../../../../formal/lean/HodgeComp
 
 ## Main results
 
+**[`KleinLift.of_chart`](KleinLift.lean) proves a conditional six-variable certificate theorem.** It concludes `HodgeComputer.HasCertificate F 1 A` from hypotheses on the sextic, the coordinate chart, and the branch polynomials. It supplies the rational vector field and clears it in the local ring of the prime sextic. The chart hypotheses still have to be checked for the protected instance.
+
+For the chart $U=(F,\lambda,x,y,u,v)$ let $J$ be its Jacobian determinant. The proof uses $J^2=H+Fr$ and $Ar+2G=Fs$, where
+
+$$
+r=d(65536F-512P),\qquad s=65536dT^3,\qquad A=T^3,\qquad G=256dT^3P.
+$$
+
+Write $V=(A,0,w)$ in these coordinates and let $b$ be its inverse Jacobian pullback. The [Piola formula](../../../../formal/lean/HodgeComputer/Constructions/ResidueCalculus/Piola.lean) and the octic equation give
+
+$$
+2J^2\operatorname{div}_z b=F\left(2r\operatorname{div}_U V - V(r) -s\right).
+$$
+
+When the chart, the inverse determinant and the base field image are regular at the prime $(F)$, the quotient by $F$ is regular there. Clearing denominators in this local ring produces a denominator coprime to $F$. The shared normalization theorem then gives the certificate.
+
 **[`KleinOctic.first`](KleinOctic.lean) proves the four-variable equation needed for the Klein sextic.** Let $k$ be any characteristic-zero field, $H$ any nonzero even octic and $G$ any odd octic in four variables. The sign is for simultaneous negation of the last two variables. Lean constructs an existence proof for a rational vector field $w$ over $k$ satisfying
 
 $$
@@ -131,6 +147,9 @@ The guide follows the matrix argument, then propagation on pages 8–9 and final
 | [KleinCleared](KleinCleared.lean) | One denominator in the spatial and parameter variables suffices for each numerator monomial. |
 | [KleinPencil](KleinPencil.lean) | Choose the line avoiding that denominator and intertwine spatial derivatives. |
 | [KleinOctic](KleinOctic.lean) | Specialize the generic result to every nonzero even octic, then sum over the numerator monomials. |
+| [KleinLegal](KleinLegal.lean) | Convert a rational vector field regular at the prime sextic into a homogeneous certificate, given its normal and divergence identities. |
+| [KleinPullback](KleinPullback.lean) | Transform divergence through the Jacobian and factor out the sextic using the squared determinant. |
+| [KleinLift](KleinLift.lean) | Apply the octic equation and deduce the conditional certificate theorem from the chart data. |
 
 ## Replay
 
@@ -144,4 +163,4 @@ For a detached copy, pass `--project /path/to/sextics/formal/lean`. The script b
 
 ## Work still needed
 
-For the protected sextic, verify the coordinate formulas and the squared Jacobian identity, justify that the rational field pulls back with a denominator coprime to the sextic, and complete the six-variable certificate using the shared normalization theorem. The current development does not prove `Submission.certificate`.
+Instantiate the chart theorem for the exact input. The remaining checks include primality and the normal chart for the sextic, the branch polynomials and Jacobian determinant, and the regular embedding of the four-variable field with the stated derivative identities. The current development does not prove `Submission.certificate`.
