@@ -69,8 +69,7 @@ Since \(R^2+S^2\alpha^6=0\), the functions
 V=\alpha^2D/C,\qquad U=\beta/C
 \]
 
-satisfy \(U^3+V^3+1=0\). Thus
-\(\eta=dV/U^2\) is the pullback of a regular elliptic differential and is closed. This is a source of nonexact closed forms, distinct from integrating a rational function of a single parameter.
+satisfy \(U^3+V^3+1=0\). Thus \(\eta=dV/U^2\) is the pullback of a regular elliptic differential and is closed. This is a source of nonexact closed forms, distinct from integrating a rational function of a single parameter.
 
 Write
 
