@@ -1,0 +1,74 @@
+# Formalizing the Klein certificate
+
+These Lean modules accompany the [matrix proof](../dihedral/algebraic.tex) at [PR 311, revision 38efcbdd](https://github.com/fqlx/sextics/tree/38efcbdd86a7f417d4b1ee2805eb40716d72177c). Prepared with OpenAI Codex.
+
+The goal is the existential [`HasCertificate`](../../../../formal/lean/HodgeComputer/Verify.lean) proposition. As in [the final theorem for cycle-q2](../../../../data/cycle-q2/Solution.lean), the proof can establish it without computing the coefficients of a polynomial tuple. The modules here prove intermediate theorems. The protected target remains open in Lean.
+
+## Main results
+
+**[`KleinNonexact.trace_nonexact`](KleinNonexact.lean) proves the trace lemma on page 6.** For a finitely generated field extension of transcendence degree at most one in characteristic zero, take a square matrix over the polynomial ring in four variables. Its square must be a scalar matrix defined over the base field. In a local quotient at the origin killing all four partial derivatives of that scalar, choose any base-field linear functional. Apply it to the trace of the product of the four spatial derivatives of the matrix and its coefficient derivative, in that order. If the resulting coordinate is nonzero, it lies outside the image of the field derivation.
+
+**[`KleinSeparation.separate`](KleinSeparation.lean) applies the lemma to the moving determinant.** Given a presentation of the octic, a Jacobian ideal supported at the origin, and nonvanishing of the moving determinant modulo the extended ideal, it constructs a linear functional on the extension field. The functional kills the image of the coefficient derivation and retains a nonzero class of the determinant after projection to the base field. It works for the specific gradient quotient, with no additional local-ring or trace hypotheses.
+
+**[`KleinPresentation.seed`](KleinPresentation.lean) constructs the first rational divergence relation under explicit geometric hypotheses.** Start with an even octic $f$ whose gradient ideal has radical the origin and whose partials form a regular sequence after base extension. A presentation over a finitely generated extension of transcendence degree at most one, with coprime entries and a velocity outside the skew boundaries, gives an odd polynomial $G$ of degree 16 outside the gradient ideal and a rational vector field $w$ satisfying
+
+$$
+\operatorname{div} w-\frac{w(f)}{2f}=\frac{G}{f^2}.
+$$
+
+The proof constructs the separating functional, clears the deformation denominators, and descends the relation to the base field. [`KleinGeneric.onto`](KleinGeneric.lean) and [`KleinCoprime.generic`](KleinCoprime.lean) verify the rank and coprimality assertions for independent presentation coefficients.
+
+## Proof guide
+
+The letters refer to the argument on pages 5–7. The matrix squared equals a scalar times the identity. For the Clifford matrix that scalar is $-f$.
+
+| Module | Result |
+| --- | --- |
+| [KleinMatrix](KleinMatrix.lean) | `cliff_square`, `trace_five`, the commutator identities and the constant quadratic form along the deformation. |
+| [KleinKoszul](KleinKoszul.lean) | `determinant_ne` iterates exterior multiplication modulo four regular elements. The regular sequence is written in reverse order because the wedge is on the left. `boundary_matrix` extracts skew coefficients. |
+| [KleinTrace](KleinTrace.lean) | Change of basis, block additivity and the trace identity when each entry becomes a matrix. No descent of derivations to the Jacobian quotient is assumed. |
+| [KleinDepth](KleinDepth.lean) | The kernel of a free cover gains a regular parameter. A full regular sequence generating the maximal ideal gives freeness. |
+| [KleinExact](KleinExact.lean) | Independence of the chosen basis and additivity of the invariant in split exact sequences. |
+| [KleinLattice](KleinLattice.lean) | `trace_regular` starts with the sum of the standard lattice and its image and takes successive companion matrix covers. The proof works for a parameter list of arbitrary length. |
+| [KleinRestriction](KleinRestriction.lean) | Differentiating multiplication matrices gives exactly the commutator arising from the derivative of the basis. |
+| [KleinPole](KleinPole.lean) | Polynomial division by a power of the scalar reduction clears nilpotent denominators. `no_simple_pole` evaluates a cleared identity at zero. |
+| [KleinParameters](KleinParameters.lean) | The coordinate variables are a regular system of parameters at the origin of the polynomial chart. |
+| [KleinLocalCalculus](KleinLocalCalculus.lean) | Extension and uniqueness of derivations on localizations by dual numbers. |
+| [KleinChart](KleinChart.lean) | Application of the lattice theorem to the two local rings on the parameter line. |
+| [KleinCoordinate](KleinCoordinate.lean) | Reading a scalar coordinate over the rational function field by clearing a common denominator. |
+| [KleinBlock](KleinBlock.lean) | Replace coefficients by commuting matrices and spatial variables by central elements. |
+| [KleinFiber](KleinFiber.lean) | A coordinate of the restricted trace is the field trace of that coordinate. |
+| [KleinDirections](KleinDirections.lean) | The four spatial derivatives and one coefficient derivative commute. |
+| [KleinEuler](KleinEuler.lean) | The logarithmic derivative $-u\,d/du$ and spatial derivatives agree under the chart maps. Uses [FiniteDifferentials](../../../../formal/lean/HodgeComputer/Constructions/ResidueCalculus/FiniteDifferentials.lean). |
+| [KleinAtInfinity](KleinAtInfinity.lean) | `no_residue` combines restriction of scalars, the lattice, and the coordinate test. A field trace equal to $c/u$ forces $c=0$. |
+| [KleinNonexact](KleinNonexact.lean) | A hypothetical primitive $g$ gives the parameter $u=1/g$. Its derivative is nonzero, so it is transcendental. The field trace would give a pole whose coefficient is the extension degree. |
+| [KleinProjection](KleinProjection.lean) | Apply a functional coefficientwise, detect nonzero classes after extension of scalars, and commute projection with spatial differentiation. |
+| [KleinHomotopy](KleinHomotopy.lean) | `det_variation` uses [Piola](../../../../formal/lean/HodgeComputer/Constructions/ResidueCalculus/Piola.lean). `exists_current` proves the integrated divergence and tangency identities. `spatial_current` removes the fifth derivative under the hypotheses on the functional. |
+| [KleinSeparation](KleinSeparation.lean) | `value_cliff` identifies the trace with the column Jacobian determinant. `separate` proves the assertion on the linear functional used on page 7. |
+| [KleinTransfer](KleinTransfer.lean) | Extend a linear functional through localization and commute it with differentiation. |
+| [KleinMovement](KleinMovement.lean) | Descend the homotopy identities through the coefficient functional. |
+| [KleinRelation](KleinRelation.lean) | Construct a rational vector field from the moving determinant and a Bézout identity. |
+| [KleinDimension](KleinDimension.lean) | Transcendence degree drops along strict inclusions of primes. |
+| [KleinBezout](KleinBezout.lean) | Deduce the needed Bézout identity from coprimality and the transcendence degree bound. |
+| [KleinGrade](KleinGrade.lean) | Track total degree and parity and project onto each finite-dimensional piece. |
+| [KleinPresentation](KleinPresentation.lean) | A nonboundary velocity gives a nonzero determinant class. The theorem `seed` assembles the first divergence relation. |
+| [KleinLabels](KleinLabels.lean) | Count monomials by degree and parity, including 85 even octics and 80 odd octics. |
+| [KleinRank](KleinRank.lean) | The tangent map has a kernel of dimension at least 19. The space of skew boundaries has dimension at most 18. |
+| [KleinSample](KleinSample.lean) | Surjectivity of the tangent map at the sparse sample by four monomial reductions. |
+| [KleinSpecializes](KleinSpecializes.lean) | Specialize polynomial expressions, determinants and rank tests at a point. |
+| [KleinGeneric](KleinGeneric.lean) | Lift the sample surjectivity to algebraically independent presentation coefficients. |
+| [KleinCoprime](KleinCoprime.lean) | Distinct monomials at a test point rule out a common factor of the required two entries. |
+
+## Replay
+
+Run from the repository root with the project's pinned Lean 4.36.0 and Mathlib.
+
+```sh
+python3 scripts/klein-orbits/paper/lean/replay_lean.py
+```
+
+For a detached copy, pass `--project /path/to/sextics/formal/lean`. The script builds the imports with Lake, uses a temporary directory for the research modules, compiles each with warnings as errors, and replays each separately with `leanchecker`. It audits the listed theorems for dependence on axioms. The allowed set is `propext`, `Classical.choice` and `Quot.sound`.
+
+## Work still needed
+
+The next step is to construct the one-parameter motion and verify the gradient hypotheses for the generic octic. Propagation, specialization and the final lift to the protected Klein input also remain. The current development does not prove `Submission.certificate`.

@@ -1,0 +1,127 @@
+\section{The certificate and its construction}
+Use $z=(X_0,X_1,X_2,Y_0,Y_1,Y_2)$ and indices modulo three. Set
+\begin{align*}
+ H_6(X)&=\sum_i X_i^5 X_{i+2}-5(X_0X_1X_2)^2,\quad Q=X^\mathsf T Y,\\
+ M(X,Y)&=\sum_{\rm cyc}\!
+ (X_0^4Y_2^2+4X_0^3X_2Y_0Y_1-2X_0^2X_1^2Y_0Y_2-4X_0^2X_1X_2Y_1^2),\\
+ F&=H_6(X)+H_6(Y)+5\big(M(X,Y)+M(Y,X)\big).
+\end{align*}
+The hypersurface $F=0$ is smooth in $\PP^5$ since modulo five its
+partials are permuted fifth powers. In particular $F$ is geometrically
+irreducible.
+\begin{theorem}\label{th:main}
+For the protected \target\ instance there are rational homogeneous
+polynomials $D,N_0,\ldots,N_5,B$ with $D\ne0$, $\gcd(D,F)=1$,
+$\deg N_i=\deg D+1$ for nonzero entries, satisfying
+\begin{equation}\label{eq:cert}
+       Q^3D^2-DN(F)+F(D\operatorname{div}N-N(D))=F^2 B .
+\end{equation}
+Here $N(G)=\sum_i N_i\partial_iG$. One may even take $B=0$ and $N(F)=Q^3D$.
+\end{theorem}
+
+Use the following fact about four variables $p=(x,y,u,v)$.
+Call a form even or odd for $\beta(x,y,u,v)=(x,y,-u,-v)$.
+\begin{lemma}\label{lem:main}
+For a nonzero even octic $H$ and any odd octic $G$, both defined
+over a finitely generated field $k$ of characteristic zero,
+there is a rational vector field $w$ over $k$, homogeneous of
+degree one, with
+\begin{equation}\label{eq:twist}
+          \mathcal D_H(w):=\operatorname{div}_p w-\frac{w(H)}{2H}
+                      =-\frac{G}{H}.
+\end{equation}
+No assumption is made on the singularities of $H$.
+\end{lemma}
+
+Here is how the lemma enters. In Section~\ref{sec:identity} we give
+a parameter $\lambda$ of degree zero and four quadratic coordinates
+$p$ over a real cubic field $K_0$. With $s=F$, the Jacobian $J$ of
+$z\mapsto(s,\lambda,p)$ has determinant nonzero modulo $F$ and
+\begin{equation}\label{eq:jac}
+     (\det J)^2=d\big((256s-P)^2+E\big),\qquad Q=T,
+\end{equation}
+where $d,P,E$ are even of degrees $2,3,6$ in $p$ over $K_0(\lambda)$,
+and $T=v+u/4$ is odd.
+
+\begin{proof}[Proof of Theorem~\ref{th:main} given the lemma and \eqref{eq:jac}]
+The map to $(\lambda,p)$ on the affine cone $F=0$ is dominant,
+since its differential has rank five there generically. Therefore
+$H=d(P^2+E)$ is nonzero and no nonzero denominator on the base
+vanishes identically on the cone. Apply Lemma~\ref{lem:main} over
+$K_0(\lambda)$ with this $H$ and $G=256dT^3P$. Form the field
+\[
+               \boxed{\displaystyle b=J^{-1}(T^3,0,w)^{\mathsf T}.}
+\]
+It is regular at the generic point of $F=0$. Its components have
+degree one by the degrees $6,0,2,2,2,2$ of the coordinates.
+We have $b(F)=Q^3$. The original volume density in these coordinates
+is $(\det J)^{-1}$. Since $T$ is independent of $s$ and
+$b=T^3\partial_s+w$, its divergence satisfies
+\[
+ \operatorname{div}_z b
+   =\operatorname{div}_p w-\frac{b(\det J)}{\det J}
+   \equiv\mathcal D_H(w)+\frac{256T^3 P}{P^2+E}=0\pmod F
+\]
+by logarithmically differentiating \eqref{eq:jac}. Average over the
+three embeddings of $K_0$ and write the result as $N/D$ with
+homogeneous common denominator coprime to $F$. The two identities
+persist by linearity. Clearing denominators gives \eqref{eq:cert}.
+\end{proof}
+
+\section{The determinant identity}\label{sec:identity}
+Take $K_0=\QQ(h)$ with $h^3+h^2-2h-1=0$. This cubic is irreducible
+by the rational root test. Denote by $[a,b,c,d,e,f]$ the symmetric
+matrix with rows $(a,b,c),(b,d,e),(c,e,f)$. Put
+\begin{align*}
+14R={}&[h^2+3h+4,\ 2h^2-h-6,\ -3h^2-2h+2,\\
+       &\hspace{14mm}-3h^2-2h+9,\ h^2+3h-3,\ 2h^2-h+1],\\
+14S={}&[5h^2+h-8,\ 3h^2+2h-2,\ -h^2-3h+3,\\
+       &\hspace{14mm}-h^2+4h+3,\ -2h^2+h+6,\ -4h^2-5h+5].
+\end{align*}
+Write $a=X^\mathsf T R X,\ b=Y^\mathsf T RY,\ c=X^\mathsf T RY$
+and $U=X^\mathsf T SX,\ V=Y^\mathsf T SY$. Then
+\[
+ L=b-a,\quad W=U-V,\quad\lambda=W/L,\qquad
+ p=\big(-2(a+b),\,U+V,\,4c,\,Q-c\big).
+\]
+Write $r=x^2-u^2=4L^2$, since $ab=c^2$ by multiplication.
+The branch data are
+\begin{align*}
+ d&=v^2-y^2/2+\lambda^2r/8,\qquad \kappa=7(3\lambda+5),\\
+ a_2&=20yu+(5x-2y)v,\qquad c_1=20\lambda u-(19\lambda+5)v,\\
+ b_2&=20\lambda(xy+8uv)+(20+68\lambda)y^2-320(1+\lambda)v^2
+                                    -\kappa\lambda^2r,\\
+ E&=7\big(r b_2^2+256d(\kappa r v c_1-a_2^2)\big),\\
+ P&=8x^3-200x^2y+540xy^2+520y^3-26xu^2+320xuv-1600xv^2\\
+  &\quad+180yu^2-320yuv-640yv^2
+         +r\lambda\big(60x+220y-\lambda(225x+90y)\big).
+\end{align*}
+In particular $a_2,c_1$ are odd, $b_2$ is even and all three of
+$d,P,E$ are even for $\beta$. The correction $E$ is written using
+two squares to keep the identity short.
+
+\paragraph{Verification of \eqref{eq:jac}.}
+For clarity, here is the complete polynomial test. Use the six rows
+\[
+       \mathcal A=(\nabla F,\ L\nabla W-W\nabla L,\
+                  \nabla x,\nabla y,\nabla u,\nabla v)
+\]
+with gradients as rows. Its determinant is $L^2\det J$.
+For an ordered subset $I$ of the columns compute $M_\emptyset=1$ and
+\[
+      M_I=\sum_{r=1}^{|I|}(-1)^{r-1}\mathcal A_{7-|I|,I_r}
+                 M_{I\setminus\{I_r\}},
+\]
+numbering rows from one. In the substitution use
+$r\lambda^2=4W^2$, $rb_2^2=4(Lb_2)^2$ and
+$\kappa r c_1=4(L\kappa)(Lc_1)$. This clears all denominators.
+Reducing coefficients by the cubic gives
+\[
+ \operatorname{rem}_{h^3+h^2-2h-1}
+   \big(M_{\{1,\ldots,6\}}^2-L^4d((256F-P)^2+E)\big)=0 .
+\]
+This is direct expansion. The supplied \texttt{direct.py} performs it
+over $\QQ$ from the protected input without using any group identities.
+As a check on dominance, at $(X,Y)=((0,0,1),(0,0,2))$ we have
+$F=0$, $14L=3(2h^2-h+1)$ and
+$M_{\{1,\ldots,6\}}=648(1+h-2h^2)\ne0$.

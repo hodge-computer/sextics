@@ -1,0 +1,112 @@
+"""Compile and replay the mathematical lemmas using a Hodge Computer checkout."""
+
+import argparse
+import os
+from pathlib import Path
+import re
+import subprocess
+from tempfile import TemporaryDirectory
+
+
+here = Path(__file__).resolve().parent
+modules = {
+    "KleinMatrix": ["cliff_square", "trace_five", "trace_adjust", "trace_upper",
+                    "odd_derivative", "path_quad"],
+    "KleinKoszul": ["wedge_step", "determinant_ne", "boundary_matrix"],
+    "KleinHomotopy": ["det_variation", "current_tangent", "integrate_derivative",
+                      "exists_current", "select_coefficient", "spatial_current", "divide_tangent"],
+    "KleinTrace": ["quotient_trace", "value_change_basis", "expand_square", "value_restrict"],
+    "KleinDepth": ["kernel_injective", "kernel_regular", "free_of_parameters"],
+    "KleinExact": ["basis_independent", "free_kernel", "value_exact"],
+    "KleinLattice": ["free_value", "cover_surjective", "cover_commutes", "trace_regular"],
+    "KleinRestriction": ["multiplication_rule", "restriction", "restricted_regular"],
+    "KleinPole": ["clear_nilpotents", "clear_regular", "no_simple_pole", "generic_injective",
+                  "obstruct"],
+    "KleinParameters": ["mem_variables", "variables_regular", "chart_variables", "parameters"],
+    "KleinLocalCalculus": ["extend_map", "intertwine", "tower"],
+    "KleinChart": ["away", "regular"],
+    "KleinCoordinate": ["scalar_has", "reduce_scalar", "obstruct_coordinate"],
+    "KleinBlock": ["rep_monomial", "rep_base", "lift_rule"],
+    "KleinFiber": ["coord_monomial", "trace_action", "trace_coordinate"],
+    "KleinDirections": ["vertical_C", "vertical_X", "vertical_smul", "vertical_map_zero",
+                        "five_commute"],
+    "KleinEuler": ["chart_reduction", "on_scalar", "on_space", "fixed_space"],
+    "KleinAtInfinity": ["rule", "regular_restriction", "no_residue"],
+    "KleinNonexact": ["transcendental", "value_scale", "finite_over_line", "logarithmic",
+                      "reciprocal", "trace_nonexact"],
+    "KleinProjection": ["project_mul", "project_partial", "project_vertical", "project_coord",
+                        "reconstruct", "exists_coordinate"],
+    "KleinSeparation": ["value_cliff", "local_quotient", "project_trace", "separate"],
+    "KleinTransfer": ["commute", "transfer_derivative", "transfer_vertical"],
+    "KleinMovement": ["map_jac", "inverse_pair", "descend"],
+    "KleinRelation": ["dx_extended", "current", "relation"],
+    "KleinDimension": ["add_kernel", "drop_one", "drop_two", "four"],
+    "KleinBezout": ["intermediate_prime", "bezout"],
+    "KleinGrade": ["Pure.mul", "Pure.partialD", "Pure.vertical", "Pure.project", "Pure.cut_mul"],
+    "KleinPresentation": ["Shape.determinant", "graded_boundary", "gradient_map", "survives",
+                          "seed"],
+    "KleinLabels": ["count_octic", "count_quartic_odd", "count_quartic_even", "count_quadric_odd",
+                    "count_quadric_even", "count_sextic_even", "dimension"],
+    "KleinRank": ["count_axis", "count_edge", "kernel_dim", "boundary_dim", "boundary_range",
+                  "motion"],
+    "KleinSample": ["reduction", "sample_contains", "onto"],
+    "KleinSpecializes": ["Test.det", "Test.surjective", "Test.injective"],
+    "KleinGeneric": ["at_forms", "tangent_rel", "onto"],
+    "KleinCoprime": ["distinct", "no_relation", "generic"],
+}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--project", type=Path, default=here.parents[3] / "formal" / "lean",
+                        help="directory with the pinned Hodge Computer lakefile.toml")
+    project = parser.parse_args().project.resolve()
+    toolchain = project / "lean-toolchain"
+    if not toolchain.exists() or toolchain.read_text().strip() != "leanprover/lean4:v4.36.0":
+        raise SystemExit("Point --project at formal/lean of the PR checkout (Lean v4.36.0).")
+
+    def lake(*args):
+        return subprocess.check_output(["lake", *args], text=True, cwd=project).strip()
+
+    sources = {name: (here / (name + ".lean")).read_text() for name in modules}
+    imports = {m for source in sources.values()
+               for m in re.findall(r"^import ([\w.]+)$", source, re.M) if m not in modules}
+    print("Building imported modules in the pinned project.", flush=True)
+    subprocess.run(["lake", "build", *sorted(imports)], cwd=project, check=True)
+    lean_bin = Path(lake("env", "lean", "--print-prefix")) / "bin"
+    paths = lake("env", "printenv", "LEAN_PATH").split(os.pathsep)
+    with TemporaryDirectory(prefix="klein-lean-") as work:
+        tmp = Path(work)
+        env = dict(os.environ)
+        env["LEAN_PATH"] = os.pathsep.join([str((project / p).resolve()) for p in paths] + [work])
+
+        def run(cmd, *args):
+            subprocess.run([lean_bin / cmd, *args], cwd=work, env=env, check=True)
+
+        for name, source in sources.items():
+            (tmp / (name + ".lean")).write_text(source)
+            print("Compiling", name, flush=True)
+            run("lean", "-DmaxHeartbeats=0", "-DmaxRecDepth=0", "-DwarningAsError=true",
+                "-o", name + ".olean", name + ".lean")
+            run("leanchecker", "--verbose", name)
+
+        lines = ["import " + m for m in modules]
+        names = [module + "." + thm for module, thms in modules.items() for thm in thms]
+        lines += ["#print axioms " + name for name in names]
+        (tmp / "Audit.lean").write_text("\n".join(lines) + "\n")
+        audit = subprocess.check_output([lean_bin / "lean", "Audit.lean"], cwd=work,
+                                        env=env, text=True)
+        print(audit, end="")
+        allowed = {"propext", "Classical.choice", "Quot.sound"}
+        for name in names:
+            match = re.search("'" + re.escape(name) + r"' depends on axioms:\s*\[([^\]]*)\]", audit)
+            if match is None:
+                if f"'{name}' does not depend on any axioms" not in audit:
+                    raise SystemExit(f"Missing axiom report for {name}")
+            elif not {a.strip() for a in match[1].split(",")} <= allowed:
+                raise SystemExit(f"Unexpected axioms for {name}")
+    print("All listed lemmas passed compilation, kernel replay and the axiom check.")
+
+
+if __name__ == "__main__":
+    main()

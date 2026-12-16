@@ -1,0 +1,308 @@
+\section{Lower bounds on the denominator}\label{sec:lower}
+
+This appendix uses finite linear algebra. It is independent of the
+existence and upper bound proofs. Set $F=F_5$, $A_1=Q^3$,
+$A_2=Q(K(X)+K(Y))$, $A_3=\nabla K(X)^\mathsf T\nabla K(Y)$.
+Let $c_7$ act diagonally with weights $(1,4,2,-1,-4,-2)$ modulo seven.
+
+\begin{prop}\label{prop:lower}
+Any denominator $D$ for \eqref{eq:cert} over $\CC$ has degree at
+least seven. If $D$ is an eigenvector of $c_7$ or of $\tau$, its degree
+is at least eight. If it is an eigenvector of both $c_7$ and $\tau$, its
+degree is at least nine.
+\end{prop}
+
+\subsection*{Two necessary conditions}
+Write $J=(\partial_iF)$ and $R=\CC[z]/J$.
+If a sextic $A$ admits a certificate with denominator $D$, then
+\begin{equation}\label{eq:firsttest}
+                              AD=0\quad\text{in }R .
+\end{equation}
+Indeed reduce the identity modulo $F$ and cancel $D$, which is
+coprime to $F$. This gives $N(F)=AD\bmod F$, and $F\in J$.
+We may arrange $N(F)=AD$ identically by subtracting the Euler
+field times $(N(F)-AD)/(6F)$. This leaves the cleared identity
+unchanged by homogeneity. It now reads
+\begin{equation}\label{eq:divtest}
+                 D\operatorname{div}N-N(D)=F B .
+\end{equation}
+
+If $D=W(F)$ for a polynomial field $W$ of degree $d-5$,
+$d=\deg D$, it follows that
+\begin{equation}\label{eq:secondtest}
+                A\cdot W^\mathsf T(\operatorname{Hess}F)W=0
+                                  \quad\text{in }R .
+\end{equation}
+In fact $(N-AW)(F)=0$, and the syzygies of the regular sequence
+of partial derivatives are Koszul. Thus $N=AW$ modulo $J$.
+Equation~\eqref{eq:divtest} implies $N(D)=0$ there. The terms in
+$W(D)$ differentiating $W$ belong to $J$, giving
+\eqref{eq:secondtest}. The Hessian test is unchanged if we add a
+polynomial multiple of the Euler field to $W$, since
+$(\operatorname{Hess}F)z=5\nabla F$. This freedom corresponds
+to changing $D$ by a multiple of $F$. A field radial modulo this
+freedom is impossible, as then $F\mid D$.
+
+\subsection*{Injectivity in the Jacobian ring}
+The socle degree of $R$ is $24$. Multiplication by $A_1$ is
+injective on $R_i$ for $i\le9$. Joint multiplication by the three
+$A_j$ into three copies of $R_{i+6}$ is injective for $i\le10$.
+The computations proving these assertions are
+\[
+\begin{array}{lrrr}
+ \toprule
+ \text{ideal} & \text{degree}& \text{monomials}&
+                 \text{rank modulo }109\\
+ \midrule
+ J+(A_1) &15&15504&15504\\
+ J+(A_1,A_2,A_3)&14&11628&11628\\
+ \bottomrule
+\end{array}
+\]
+Use as rows each displayed generator times every monomial of
+complementary degree. Group the columns by the two characters
+of $c_7,\tau$ and give each row the character of its terms.
+In the first test there are $1430$ rows in each block. Every
+block has full column rank in both tests, hence also in
+characteristic zero. Fullness persists in higher degrees by
+multiplication. Socle duality now proves injectivity.
+
+The joint assertion can be used because \emph{the same} $D$ works
+for $A_2,A_3$ whenever it works for $A_1$. Indeed its restriction
+divisor supports $A_1$ by \eqref{eq:diff}. Apply the fixed-support
+proposition of \cite{fixed} and the prescribed-support theorem at
+$q=1$. This input is needed below only for the degree-eight
+exclusion. In degrees at most seven we use $A_1$ alone.
+
+\subsection*{The quadratic systems}
+For $d=6,7,8$, equation~\eqref{eq:firsttest} and injectivity give
+$D=W(F)$. The Hessian expression has degree $2d-6$, so the second
+test and the indicated injectivity give
+\begin{equation}\label{eq:hess0}
+                      W^\mathsf T(\operatorname{Hess}F)W=0
+                                    \quad\text{in }R_{2d-6}.
+\end{equation}
+For $d=6$ use all linear fields modulo the radial one. For $d=7$
+use quadratic fields of the prescribed $c_7$-character modulo
+radial fields. For $d=8$ use cubic fields of the prescribed pair
+of characters, again modulo radial fields. We can choose $W$ of
+the same character as $D$ by projection since $F$ is invariant.
+A monomial $z^m\partial_i$ has the character of $z^m$ minus that
+of $z_i$. A complement to radial fields omits terms in component
+five divisible by $z_5$, with indices starting at zero.
+
+Equation~\eqref{eq:hess0} gives quadrics in the coefficients of
+$W$. Here are upper bounds modulo $109$ for the graded dimensions
+of the quotient by these quadrics, starting in degree one. A star
+allows all characters. The weight-one rows cover every nonzero
+weight, since simultaneous cyclic shift and block exchange multiply
+weights by powers of two and by $-1$. In degree eight exchange
+preserves the block parity.
+\[
+\begin{array}{ccc|r|l}
+ \toprule
+ d & c_7\text{ weight}&\text{block parity}&
+      \text{rank of quadrics}&\text{bounds in successive degrees}\\
+ \midrule
+ 6&*&*&354&35,\ 276,\ 415,\ 225,\ 36,\ 1,\ 0\\
+ 7&0&*&134&18,\ 37,\ 0\\
+ 7&1&*&135&17,\ 18,\ 0\\
+ 8&0&0&102&18,\ 69,\ 0\\
+ 8&1&0&110&23,\ 166,\ 1,\ 0\\
+ 8&1&1&110&22,\ 143,\ 0\\
+ 8&0&1&102&27,\ 276,\ 903,\ 0\\
+ \bottomrule
+\end{array}
+\]
+The zero in each row excludes any nonzero complex solution.
+To justify reduction, the Jacobian matrices of monomial multiples
+used to form \eqref{eq:hess0} have the same ranks in characteristic
+zero and modulo $109$. For $d=6$ there are $36$ independent rows.
+For $d=7$ the dimensions of the needed quotients are $75,60$
+in weight zero, even and odd respectively, and $68,68$ for weight
+two. For $d=8$ the even dimensions in weights zero and two are
+$102,110$. They agree with the characteristic-zero counts by the
+Koszul resolution, counting monomials and subtracting partial
+multiples, adding back the pair syzygies in degree ten.
+Thus a unit minor gives a free quotient locally at $109$.
+The quadrics there specialize to the ones tested, up to a change of
+basis. If the multiples of these quadrics span a degree modulo
+$109$, a maximal minor gives the same spanning over $\CC$.
+
+\subsection*{How to reproduce the last table}
+Write $U$ for the formal space of coefficient variables. For each
+pair of fields in the chosen basis expand their Hessian pairing,
+doubling off the diagonal. Reduce modulo the partials by taking
+the product with a basis matrix for the right kernel of the
+matrix of partial multiples. The columns give precisely the
+quadratic relations. Split by the two characters when both vary,
+or by block parity in degree seven. Arithmetic with exponents
+suffices even though $\FF_{109}$ has no primitive seventh root.
+
+For the last row only, further split the field space by the
+simultaneous three-cycle and the block exchange. These commute and
+preserve that space. The thirty field monomials form five orbits
+of six. In the orbit of $X_0^2Y_0\partial_{X_0}$ impose that each
+pair of exchanged coefficients sums to zero. This complements the
+three radial fields with multipliers $X_iY_i$. Use Fourier sums on
+the orbits with a primitive cube root in $\mathbf F_{109}$, retaining
+only exchange-odd sums on the indicated orbit. This is just a
+basis change over the residue field. The Hessian equation is
+equivariant, so pairs with different product characters can be
+tested separately.
+
+For efficiency, given spaces $U_{i-1},U_i$ and multiplication tables
+surjecting compatibly onto the quotient in two consecutive degrees,
+start the next space as $U\otimes U_i$. Impose rows
+\[
+     x_j\otimes(x_k b)-x_k\otimes(x_j b),\qquad
+          j<k,\quad b\text{ in a basis of }U_{i-1}.
+\]
+They map to zero by commutativity. One may use any linear
+combinations of the rows. The resulting quotient still surjects
+onto the true next degree, and the quotient map gives the next
+multiplication table. The scripts sum rows cyclically into a
+shorter matrix in the larger steps. Only an upper bound is used.
+The induction starts in degrees one and two with the actual quotient.
+The final zero therefore proves the required spanning.
+
+Run \texttt{lower.py} for degree six and \texttt{graded.py} for the
+two extra character tests. These independent checks need no search
+over denominator coefficients. Finally, a certificate of smaller
+degree would give one of degree six by multiplying $D,N$ by a
+suitable monomial and $B$ by its square. This proves the unrestricted and order-seven bounds.
+
+\subsection*{A deformation test for the block sign alone}
+It remains to exclude a degree-seven denominator of either block
+sign, allowing every order-seven weight at once. The main additional
+condition is cubic in the coefficients of a field. We use only
+$A=A_1$ in this argument.
+
+\begin{lemma}\label{lem:deform}
+Let $D$ be a denominator of degree seven for $A$. With
+$F_s=F+sD$, in the polynomial ring modulo $s^3$ one has
+\[
+                       D\in(\partial_0 F_s,\ldots,\partial_5 F_s).
+\]
+\end{lemma}
+
+\begin{proof}
+Use the normalization $N(F)=AD$ in \eqref{eq:divtest}.
+Modulo the partials of $F_s$, Euler gives $6F+7sD=0$. Thus
+\[
+     0=N(F_s)=D(A+s\operatorname{div}N)-sFB
+                 =D\big(A+s\operatorname{div}N+\tfrac76s^2B\big)
+\]
+in the deformed quotient. This quotient over $\CC[[s]]$ has no
+$s$-torsion. Indeed if $sG=\sum U_i\partial_i F_s$, then the
+coefficients at $s=0$ form a Koszul syzygy. Subtract its lift at
+$F_s$ and divide by $s$. One may use series with polynomial
+coefficients throughout.
+
+Modulo $s$, injectivity of multiplication by $A$ forces $D=0$
+in $R_7$. After writing $D=sD_1$ in the deformed quotient, cancel
+$s$ in the displayed identity and repeat with $D_1$ in degree
+eight at $s=0$, then in degree nine. These are the degrees obtained
+by assigning $s$ degree $-1$ and choosing homogeneous lifts.
+This gives divisibility by $s^3$ in the deformed quotient.
+\end{proof}
+
+Suppose first that $D$ is even in $Y$. We have $D=W(F)$ with $W$
+quadratic and equivariant for $\tau$. By subtracting a radial
+field we can omit all $X_2$ multiples in the pure $X$ part of
+$W_{X_2}$. This replaces $D$ by $D'=D+LF$ for a linear form $L$
+in $X$. It preserves the existence of a certificate even with the
+same $N$ before normalization. Indeed $N/D'-N/D=Fh$ with $h$
+regular along $F$, and the expression
+$A-v(F)+F\operatorname{div}v$ changes by $F^2\operatorname{div}h$.
+We use this representative below.
+
+\paragraph{First the restriction to $Y=0$.}
+Write $H=H(X)$ for the ternary sextic, $U=W_X(X,0)$ and
+$D_0=U(H)$. All $Y$ partials of $F_s$ vanish at $Y=0$.
+Lemma~\ref{lem:deform} gives fields $U_1,U_2$ in $X$ of degrees
+three and four with
+\[
+                    U_1(H)=-U(D_0),\qquad
+                    U_2(H)=-U_1(D_0).
+\]
+In degree two the field $U$ is the unique representative of
+$D_0$ in the gradient ideal of $H$. The first lift is also unique,
+since the gradient is a regular sequence of quintics and its first
+syzygies have coefficient degree five. Its regularity follows
+already from reduction at five.
+
+There are $15$ variables for $U$. Reduction in degrees eight and
+nine modulo the ternary gradient gives $15$ quadrics and $10$
+cubics respectively. To compute the latter, extend the rows of the
+first gradient multiplication matrix to a basis by monomials in the
+nonpivot columns. Use its first $30$ coordinates as the lift $U_1$.
+This is the required lift whenever the first remainder vanishes.
+The two gradient matrices have ranks $30$ of $45$ and $45$ of $55$
+also modulo $109$. The pivots used there give a basis over the
+localization at $109$, preserving the order-seven weights.
+
+Here are the finite eliminations. All computations from this point
+use \texttt{block.py}. They are explained to specify the exact ranks
+needed, including the treatment of a matrix with nonzero nullity.
+\begin{enumerate}
+ \item Take the degree-six multiples of the $25$ relations for
+ which the product has weight zero.
+ The rank is $5467$ on $5538$ monomials modulo $109$. Multiply
+ the resulting $71$-dimensional quotient by the three weight-zero
+ variables. In the $3\cdot71$ formal products impose commutations
+ $x_i(x_j m)=x_j(x_i m)$ for these variables and all $1662$
+ weight-zero monomials $m$ of degree five. The $4986$ rows have
+ rank $213$. Thus in particular the seventh powers of all three
+ weight-zero variables vanish in the quotient modulo $109$.
+ \item Set these variables to zero. The multiples in degree five
+ of the specialized quadrics and cubics span every monomial, with
+ rank $624$ in each of the seven weights.
+\end{enumerate}
+This rules out a nonzero common zero over the algebraic closure of
+$\FF_{109}$. It also does so over $\CC$. Indeed the equations are
+defined over the localization at $109$, and the image of their
+projective zero set in its spectrum is closed by properness.
+Hence $U=0$.
+
+\paragraph{The bilinear field.}
+Now $W_X=U'(Y)$ and $W_Y=M(X)Y$, with $U'$ quadratic and $M$
+a matrix of linear forms. Put $B_X=(\partial_{Y_i}\partial_{Y_j}
+ F)(X,0)$. In the identity
+$W^\mathsf T(\operatorname{Hess}F)W=T(F)$ from
+\eqref{eq:hess0}, take $T$ cubic and equivariant for $\tau$.
+Its pure $X$ term $T_X(X,0)$ vanishes by the degree-zero part
+in $Y$ and the ternary syzygy bound. The part of $Y$-degree two
+therefore gives
+\[
+ (MY)^\mathsf T B_X (MY)
+   \in \sum_i (\partial_i H)\,S_{1,2}
+                +\sum_j (B_XY)_j\,S_{2,1},
+\]
+where $S_{i,j}$ denotes bidegree $(i,j)$ in $X,Y$.
+Adding a scalar matrix $\ell(X)I$ to $M$ leaves the condition
+unchanged. Use $M_{22}=0$ for this test, leaving $24$ variables.
+The space on the right has dimension $99$ both over $\QQ$ and
+modulo $109$, from $108$ rows in $168$ columns. The resulting
+$69$ quadrics give the following successive upper bounds as in
+the preceding computation
+\[
+                       24,\quad231,\quad944,\quad564,\quad27,\quad0 .
+\]
+Consequently $M$ is scalar.
+
+\paragraph{The last field.}
+Apply the entire Hessian condition \eqref{eq:hess0} to
+$W=(U'(Y),\ell(X)Y)$. This uses $21$ variables.
+The even gradient multiples of degree eight have rank $168$
+over both fields. The $150$ quadratic relations give bounds
+\[
+                       21,\quad81,\quad94,\quad9,\quad0 .
+\]
+In both tests split by the seven weights and use the commutation
+procedure above, folding cyclically to at most the column count
+plus $1200$ rows. The resulting zero forces $W=0$, contradicting
+coprimality for the original $D$. Finally a degree-seven
+denominator odd in $Y$ is even in $X$. Exchange the two triples,
+which preserves $F$ and $Q$, to reduce to the case just proved.
+This concludes the block-sign exclusion.\hfill$\square$

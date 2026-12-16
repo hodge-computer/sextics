@@ -1,0 +1,702 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,booktabs}
+\usepackage[margin=1.04in,headheight=15pt]{geometry}
+\usepackage{xcolor,fancyhdr}
+\definecolor{ink}{HTML}{143D51}
+\definecolor{sea}{HTML}{00675D}
+\usepackage[colorlinks,linkcolor=sea,urlcolor=sea,citecolor=sea,
+ pdftitle={A matrix proof of the Klein certificate}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\scshape A matrix proof of the Klein certificate}
+\fancyhead[R]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\Aff}{\mathbf A}
+\newcommand{\QQ}{\mathbf Q}
+\newcommand{\CC}{\mathbf C}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\VV}{\mathbb V}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\PR}{\href{https://github.com/hodge-computer/sextics/pull/311}{PR~311}}
+\newcommand{\book}[2]{\href{https://github.com/fqlx/sextics/blob/38efcbdd86a7f417d4b1ee2805eb40716d72177c/#1}{#2}}
+\newcommand{\target}{\book{data/klein-conjugate-invariant/instance.rec}{\texttt{klein-conjugate-invariant}}}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1em}
+\allowdisplaybreaks
+\clubpenalty=8000
+\widowpenalty=8000
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\color{sea}\sffamily RESEARCH NOTE\quad / \quad SEXTICS\quad / \quad \PR}
+\par\medskip
+\noindent{\LARGE\bfseries\color{ink} A matrix proof of the Klein certificate\par}
+\medskip
+\noindent{\small Research draft prepared with OpenAI Codex.}
+\bigskip
+
+\noindent\textbf{Idea.}
+We follow the strategy of \texttt{cycle-q2} \cite{C}. A single relation
+among rational functions suffices. We obtain it from a $4\times4$
+matrix squaring to a scalar and a polynomial deformation. Two
+classes of primes propagate it to the entire $144$-dimensional frame.
+This proves the full existence theorem without a search for coefficients
+or a degree bound. Sections 1--2 recall the elementary reduction
+shared with the short proof.
+
+\input{lift.tex}
+
+\paragraph{The stronger conclusion in Theorem~\ref{th:main}.}
+Take constant linear coordinates with $F$ monic in one variable $t$,
+using $F(1,1,0,0,0,0)=1$. Over the rational function field in the
+other five coordinates take the componentwise remainders $r$ of
+$N/D$ modulo $F$ in $t$. These are homogeneous of degree one by
+uniqueness under scaling. The change is $Fh$ with $h$ regular along
+$F$, so $Q^3-r(F)+F\operatorname{div}r$ changes by
+$F^2\operatorname{div}h$. It is divisible by $F^2$ but has degree
+at most eleven in $t$, so it is zero. Subtract
+$(\operatorname{div}r)\,\mathrm{Euler}/6$ from $r$. By homogeneity
+the result has divergence zero and sends $F$ to $Q^3$.
+Clearing denominators now gives both assertions.
+
+\section{The equation on four variables}\label{sec:eq}
+Let $S=k[x_0,x_1,x_2,x_3]$ over a characteristic-zero field.
+As above $\beta$ negates the last pair and $S_d^\pm$ denotes
+the two eigenspaces. We prove a stronger form of
+Lemma~\ref{lem:main}.
+
+\begin{theorem}\label{th:pde}
+For every $0\ne H\in S_8^+$, integer $q\ge1$ and $A\in S_{8q}^-$
+the equation
+\begin{equation}\label{eq:pde}
+                      \mathcal D_H(w)=-A/H^q
+\end{equation}
+has a rational solution with components homogeneous of degree one.
+\end{theorem}
+
+We will work over $K=\QQ(t_e:e\in E)$ where $E$ indexes the $85$
+even monomials of degree eight, with
+\[
+                H_t=H_0+\sum_{e\in E}t_e x^e,\qquad H_0=\sum_i x_i^8 .
+\]
+It suffices to solve for each odd monomial $A$ over $K$. Indeed,
+at any target $H$, substitute $H+sH'$ for $H_t$ on a line
+with direction $H'$ avoiding identically zero denominators.
+Such a direction exists over any infinite field by avoidance of
+finitely many polynomial conditions. Write $w_s$ for the resulting
+field. The product rule gives
+\[
+ \mathcal D_H\big((1+sH'/H)^{-1/2}w_s\big)=
+ (1+sH'/H)^{-1/2}\mathcal D_{H+sH'}(w_s).
+\]
+Take constant terms in $k(x)((s))$, even if $w_s$ has poles in $s$,
+and use linearity in $A$. Neither smoothness nor squarefreeness
+of the target is required.
+
+\section{The generic kernel}\label{sec:kernel}
+
+For homogeneous $P$ of degree $8j$ use a symbol $[P,j]$ linear in $P$.
+Work in odd parity. Impose the normalized relations
+\begin{equation}\label{eq:rel}
+        [B\,\partial_i H_t,j+1]=[\partial_i B,j],
+                  \qquad \deg B=8j+1 .
+\end{equation}
+Their rational realization is
+\[
+             [P,j]\longmapsto (1/2)_j\,P/H_t^j
+                  \pmod{\im\mathcal D_{H_t}},
+\]
+where $(1/2)_j$ is a rising factorial and the image uses rational
+degree-one components. This is well defined by applying the operator
+to the field with entry $B/H_t^j$ in position $i$. The parameter
+connection is
+\begin{equation}\label{eq:conn}
+     \nabla_e[P,j]=[\partial_{t_e}P,j]-[x^eP,j+1].
+\end{equation}
+It preserves \eqref{eq:rel} by the product rule. The realization
+intertwines it with $\partial_{t_e}-x^e/(2H_t)$, which commutes
+with the spatial twisted derivatives. The use of symbols here keeps
+the arithmetic free of rising-factorial denominators.
+
+Use a coordinate space $V=V_1\oplus V_2$ with the following ordered
+monomial sets as bases,
+\[
+        I_j=\{a\in\{0,\ldots,6\}^4:
+              \textstyle\sum_i a_i=8j,\ a_2+a_3\ \text{odd}\},
+                       \qquad j=1,2.
+\]
+There are $72$ elements of $I_1$ and complementation
+$a\mapsto\mathbf 6-a$ identifies $I_1$ with $I_2$.
+Map each coordinate vector to $[x^a,j]$.
+Over $K$ these images span the symbols. In fact at $t=0$ the
+Jacobian ideal is $(x_i^7)$, and the reduced odd sets in degree
+zero and all degrees $8j$ with $j\ge3$ are empty. The same spanning
+by reduced monomials modulo the Jacobian ideal holds generically by
+the nonvanishing of maximal minors. Apply \eqref{eq:rel} to decrease
+$j$. For the connection on $V$ only reductions at $j\le3$ are needed.
+Choose them by minors nonzero at zero. This gives matrices
+$B_e$ over $R=\QQ[t,1/\Delta]$, $\Delta(0)\ne0$, with
+$\partial_{t_e}+B_e$ lifting \eqref{eq:conn}. The finitely many
+reduction identities are valid over the integers with $\Delta$
+and finitely many nonzero integers inverted.
+
+Define $W$ to be the kernel of the rational realization on $V_K$.
+It is a $K$-subspace stable under every $\partial_{t_e}+B_e$.
+Independence of the symbols over $K$ is unnecessary.
+
+\section{A single relation from a determinant}\label{sec:move}
+
+We prove $W\ne0$ using polynomial matrices. The strategy behind
+\texttt{cycle-q2} \cite{C} is to detect one relation and propagate
+it to the whole generic frame. Here the first step will need only
+a determinant, a trace and a polynomial deformation. In particular
+we need no construction of cohomology on an incidence variety.
+
+\subsection*{A family with one parameter left over}
+
+Write $x,y,u,v$ for the four variables $x_i$. Consider
+\[
+ Y=(a,b,c,h,k)^{\mathsf T},\qquad f=-a^2+bc+hk,\qquad
+ Y\in S_4^-\times S_4^+\times S_4^+\times S_2^+\times S_6^+.
+\]
+For a variation $Z$ define
+\[
+   P_Y(Z)=(-2a,c,b,k,h)Z,\qquad
+   R_Y(Z)=\det(\partial_0Y,\ldots,\partial_3Y,Z).
+\]
+The determinant is odd and homogeneous of degree sixteen.
+Let $J_f$ denote the ideal of the four partial derivatives of $f$.
+We need the following two properties at a general $Y$,
+\[
+ P_Y\text{ is onto }S_8^+,\qquad
+ R_Y(\ker P_Y)\not\subset J_f .
+\]
+
+For surjectivity take
+\[
+ a=y^3v,\quad b=u^4,\quad c=y^4+v^4,\quad h=x^2,\qquad
+ k=u^2v^4+y^2uv^3+xyu^3v .
+\]
+Modulo $(a,b,c,h)$ we have $v^5=0$. Reduce $y^4$ to $-v^4$.
+A term with $y^3$ has no $v$, hence degree at most seven.
+All remaining monomials divide $xy^2u^3v^4$. The even ones of
+degree eight are therefore spanned by
+\[
+       xyu^2v^4,\quad y^2u^2v^4,\quad y^2u^3v^3,\quad xyu^3v^3.
+\]
+These are exactly the reductions of $k$ times $xy,y^2,u^2,v^2$,
+respectively. This proves surjectivity, hence dominance.
+
+For the second assertion write $g=(-2a,c,b,k,h)$ and use exterior
+generators $e_i$ of the same degrees and parities as $g_i$.
+Let $d$ be contraction by $g$, so $dZ=P_Y(Z)$. Since
+$16+19+19+6+44=104$ and $\dim S_8^+=85$, there are $19$ independent
+even cycles $Z$ in exterior degree one and polynomial degree eight.
+At most $18$ are boundaries. Indeed the available pairs are
+$(b,c),(k,h)$ with constant coefficients and $(a,h),(b,h),(c,h)$
+with respectively $4,6,6$ quadratic coefficients. Choose a nonboundary.
+
+Write $A_j=\partial_jY$, $t_j=dA_j=\partial_j f$. For generic $f$
+these $t_j$ are a regular sequence, since their common zero is
+the origin by smoothness at Fermat and openness.
+Modulo the preceding $t_i$, wedging with $A_j$ and reducing
+modulo $t_j$ carries a nonboundary cycle $Z'$ to a nonboundary
+cycle. Indeed if $A_j\wedge Z'=dB+t_j C$, applying $d$ gives
+$t_j Z'=t_j dC$ and one can cancel $t_j$. After four steps
+the top exterior coefficient is $\pm R_Y(Z)$ modulo $J_f$.
+It must be nonzero, as required.
+
+Take a general rational affine slice of dimension $86$ of the space
+of $Y$. It retains both properties. Indeed one can pass through a
+good point with $85$ tangent directions projecting to a basis and
+the remaining direction in the kernel with nonzero determinant class.
+We can require $h,b$ relatively prime, an open condition. Write $L$
+for the function field of the slice. The coefficients of $f$ identify
+$K$ with a subfield of $L$ by $H_t=f$, and $\operatorname{trdeg}_K L=1$.
+For any nonzero $K$-derivation $\partial$ of $L$, the column
+$\partial Y$ spans the vertical tangent in the slice, since the
+coefficient map has rank $85$. In particular
+\begin{equation}\label{eq:nonzero}
+       R=R_Y(\partial Y)\ne0\quad\bmod J_f L[x_0,\ldots,x_3].
+\end{equation}
+We will show that at least one coefficient of this class is outside
+$\partial L$, using any $K$-basis of $K[x_0,\ldots,x_3]/J_f$.
+
+\subsection*{Why the trace cannot be a derivative}
+
+Use the linear matrix
+\[
+ B(Y)=
+ \begin{pmatrix}
+ a&0&b&h\\0&a&-k&c\\-c&h&-a&0\\-k&-b&0&-a
+ \end{pmatrix}.
+\]
+It satisfies
+\begin{equation}\label{eq:matrix}
+ B(Y)^2=-fI_4,\qquad
+ \tr\big(B(Y_1)\cdots B(Y_5)\big)=\det(Y_1,\ldots,Y_5).
+\end{equation}
+To see the trace identity use an orthogonal basis for the quadratic
+form. Its five matrices anticommute in distinct indices and have
+nonzero scalar squares. A product missing one index has zero trace
+by conjugation by that missing matrix, since the length is odd.
+Thus the trace is alternating. In the original coordinate order the
+product of the five coordinate matrices has trace one. Hence $R$ is the
+product of the four spatial derivatives of $B(Y)$ followed by
+$\partial B(Y)$.
+
+\begin{lemma}\label{lem:trace}
+Let $f\in K[x_0,\ldots,x_3]$ have Jacobian ideal supported at the
+origin, and let $B$ be a square polynomial matrix over $L$ with
+$B^2=-fI$. In $L\otimes_K K[x_0,\ldots,x_3]/J_f$ no nonzero
+coordinate of
+\[
+                 \tr\big(B_{x_0}B_{x_1}B_{x_2}B_{x_3}\partial B\big)
+\]
+in a $K$-basis can be $\partial g$ with $g\in L$.
+\end{lemma}
+
+\begin{proof}
+We first record two facts valid also after localization. Modulo
+$J_f$ every differentiated matrix in the product anticommutes with
+$B$, by differentiation of the square. Hence adding $[C,B]$ to
+any factor leaves the trace unchanged. Indeed $B$ commutes with
+the product of the other four, and the altered factor still
+anticommutes with $B$. This proves invariance under any change of
+basis, since differentiation of a conjugation adds just such a
+commutator. Also the trace adds on block upper triangular matrices
+by taking diagonal blocks.
+
+Suppose the coordinate is $\partial g\ne0$. Then $g$ is transcendental
+over $K$ and $L/K(g)$ is finite separable of degree $r$. Use
+$\delta=(g/\partial g)\partial$ in the last factor. The coordinate
+is now $g$. Regard the matrix by restriction of scalars as a matrix
+$M$ over $K(g)[x_0,\ldots,x_3]$. With $\delta=g\,d/dg$ on $K(g)$,
+the corresponding coordinate is $rg$. Indeed the spatial derivatives
+commute with restriction in a fixed field basis. The restriction of
+$\delta B$ differs from $\delta M$ by a commutator with $M$, from
+the derivative of that basis. For a basis row $e$ with $\delta e=eC$, differentiating $Be=eM$
+(in block notation) gives this commutator directly. Matrix trace after
+restriction is the field trace of the original trace.
+
+Put $u=1/g$ and abbreviate the four variables by $\mathbf x$. Take
+\[
+  A=K[u,\mathbf x]_{(u,\mathbf x)},\qquad
+  A'=K(u)[\mathbf x]_{(\mathbf x)},\qquad
+  E=A[z]/(z^2+f).
+\]
+The five derivatives $\partial_i,\delta=-u\,d/du$ preserve $A$.
+We show the trace class of $M$ over $A'$ comes from $A/J_f$.
+The quotients of $A'$ and $A$ by $J_f$ are the finite local algebra
+$K[\mathbf x]/J_f$ extended to $K(u)$ and $K[u]_{(u)}$ respectively,
+since the $\mathbf x$ are nilpotent. Thus the coordinate $rg=r/u$
+would be regular at zero, a contradiction.
+
+If $M$ has size $n$, take the finite $E$-module
+$N_0=A^n+M A^n\subset (A')^n$, with $z$ acting by $M$.
+Choose five successive presentations
+\[
+          0\longrightarrow N_{j+1}\longrightarrow E^{r_j}
+              \longrightarrow N_j\longrightarrow0
+                    \qquad(0\le j<5).
+\]
+They exist by Noetherianity. Over $A'$ the sequences split as
+sequences of modules over $A'$, starting with $N_0'=(A')^n$.
+Inductively every kernel there is free since the ring is local.
+On $E$ the action of $z$ in the basis $1,z$ has entries independent of $u$,
+so its last derivative vanishes. Thus the trace classes of the actions on the two
+ends are negatives of one another by the two facts above.
+
+Finally $N_5$ is free over $A$. To see this directly, the middle
+terms are free over $A$. Multiplication by $u$ is injective on
+$N_1$ and the later kernels. Reduce the sequences starting at
+$j=1$ modulo $u$ with exactness preserved. Now $N_2/uN_2$
+embeds into a free module over $A/(u)$. Repeat with the four
+successive variables $x_0,\ldots,x_3$. This gives a regular sequence
+on $N_5$ (allowing the zero module). Lift a basis from the residue
+field one step at a time. At each step Nakayama gives generators,
+and injectivity of the parameter implies that the relation module
+is zero modulo the parameter, hence zero. The matrix on $N_5$
+therefore has entries in $A$, proving the assertion on the trace.
+\end{proof}
+
+Apply Lemma~\ref{lem:trace} to \eqref{eq:matrix} and \eqref{eq:nonzero}.
+There is a $K$-linear functional $\ell:L\to K$ annihilating
+$\partial L$ and retaining one nonzero coordinate. Thus
+$G=\ell(R)$, taken coefficientwise, is odd of degree sixteen and
+$G\notin J_f$.
+
+
+\subsection*{A polynomial deformation giving the relation}
+
+It matters here that we can work over the ring
+$\mathcal A=L\otimes_K K(\mathbf x)$, so $\ell$ extends by
+$K(\mathbf x)$-linearity and commutes with spatial derivatives.
+In this ring we can write
+\[
+                         U h+ V b=1 .
+\]
+Indeed a prime containing both in $L[\mathbf x]$ gives a fraction
+field of transcendence degree at most two over $L$, by coprimality.
+Its transcendence degree over $K$ is at most three, so the prime
+meets $K[\mathbf x]\setminus\{0\}$. Thus the ideal becomes the unit
+ideal on localization. We may take $U,V$ homogeneous of degrees
+$-2,-4$. Clear denominators, take one nonzero homogeneous component
+of the right side and divide by it.
+
+Introduce a polynomial variable $s$ and deform the presentation by
+\[
+ Y_s=\big(sa,\ b,\ c+(s^2-1)a^2V,\ h,\ k+(s^2-1)a^2U\big)^{\mathsf T}.
+\]
+The represented octic remains $f$. Use the five commuting
+derivations $D=(\partial_0,\ldots,\partial_3,\partial)$.
+Put $R_s=\det(D_jY_s)_j$ with the vectors as columns, and
+$C_j(s)$ the same determinant with column $j$ replaced by
+$\partial_sY_s$. Then
+\[
+      \partial_s R_s=\sum_{j=0}^4 D_j C_j(s),\qquad
+             \sum_{j=0}^3(\partial_j f)C_j(s)=0 .
+\]
+In the first identity the mixed second derivatives cancel in pairs
+by alternation. For the second, multiply the adjugate identity
+$\sum_j C_j(s)D_jY_s=R_s\partial_sY_s$ by the differential of
+the quadratic expression $-a^2+bc+hk$, using $\partial f=0$.
+Since $R_0=0$ and $R_1=R$, polynomial integration $s^j\mapsto1/(j+1)$
+followed by $\ell$ gives a field $T$ with homogeneous components
+of degree $17$ satisfying
+\[
+    T_j=\ell\left(\int_0^1 C_j(s)\,ds\right)\quad(0\le j<4),
+    \qquad \operatorname{div}T=G,\qquad T(f)=0 .
+\]
+The fifth derivative disappears since $\ell\partial=0$.
+Consequently $\mathcal D_f(T/f^2)=G/f^2$.
+Reducing $[G,2]$ into $V$ gives a vector of $W$ whose second block
+is nonzero since $G\notin J_f$. This proves $W\ne0$.
+
+
+\section{The two prime classes}
+
+We specialize the connection at the Fermat point. We first explain
+why the dimensions can be compared across the two characteristics.
+The submodule $W_R=W\cap R^{144}$ is finitely generated and stable
+under the connection. With generators written as columns of $P$,
+we have
+\[
+           \partial_{t_e}P=P C_e-B_eP
+\]
+for matrices $C_e$ over $R$. Every determinantal ideal of $P$ is
+stable under all partial derivatives, by differentiating rows and
+columns. A nonzero ideal of $R$ with this property is the unit ideal.
+Clear denominators of a nonzero element and differentiate a term of
+maximal total degree to a nonzero constant. Hence $P(0)$ has the
+generic rank. Write $W(0)$ for its column space, and put
+\[
+                a_j=\dim\operatorname{pr}_{V_j}W(0),\qquad
+                b_j=\dim(W(0)\cap V_j).
+\]
+Outside finitely many primes the matrix identities remain valid,
+the denominators are units near zero, and these dimensions are
+unchanged. Indeed it suffices to preserve the ranks at zero of
+$P$ and each of its two row blocks.
+
+In characteristic $p>8$, the $p$-fold iterate of
+$\partial_{t_e}+B_e$ is linear over the coefficient ring, by the
+binomial rule and $\partial_{t_e}^p=0$. Thus its value at zero
+preserves the reduced $W(0)$. By \eqref{eq:conn}, on symbols this
+operator sends
+\[
+                     [x^a,j]\longmapsto -[x^{a+pe},j+p].
+\]
+To read the result in our coordinates put
+$a_i+pe_i=b_i'+8q_i$, $0\le b_i'<8$. If any $b_i'=7$ the result
+is zero. Otherwise it is
+\begin{equation}\label{eq:iterate}
+        -\left(\prod_i8^{-q_i}\prod_{\ell=0}^{q_i-1}
+                  (b_i'+1+8\ell)\right)[x^{b'},|b'|/8].
+\end{equation}
+Indeed at Fermat a power $d\ge8$ in variable $i$ drops by eight
+with factor $(d-7)/8$, and power seven gives zero. These operations
+commute in distinct variables. They define a map from the specialized
+symbols to the coordinate space since they respect every monomial
+relation \eqref{eq:rel} and fix the reduced frame. The connection
+identities of Section~\ref{sec:kernel} intertwine each iterate before specialization,
+so this computes the matrix on $V$ itself. No high-order rising
+factorials are inverted modulo $p$.
+
+The result is nonzero exactly when for each $i$
+\begin{equation}\label{eq:test}
+                  8\nmid a_i+1+ph\qquad(0\le h\le e_i).
+\end{equation}
+The endpoint $h=e_i$ tests $b_i'=7$. Otherwise the factors in
+variable $i$ are the positive integers congruent to
+$a_i+pe_i+1$ modulo eight strictly below that integer.
+A multiple of $p$ among them is $p(e_i-h)$ with $0\le h<e_i$,
+giving the other tests. Consequently
+\begin{itemize}
+\item For $p\equiv1\bmod8$ the surviving indices have $a+e\le\mathbf6$
+componentwise, and the shift is $a\mapsto a+e$. This maps $V_1$
+to $V_2$ and kills $V_2$.
+\item For $p\equiv-1\bmod8$ the surviving indices have $e\le a$,
+and the shift is $a\mapsto a-e$. This maps $V_2$ to $V_1$ and kills
+$V_1$.
+\end{itemize}
+The vanishing in the two cases follows from odd parity in terminal
+degrees $24$ and $0$. Both classes supply arbitrarily large primes. For the first take
+a prime divisor of $n^4+1$ with $n$ divisible by all small primes.
+For the second take $n$ odd divisible by all small odd primes.
+Every prime factor of $n^2-2$ is $\pm1$ modulo eight by the
+supplementary law for two, and the product is $-1$ modulo eight.
+
+\section{Strict growth by a matching}
+
+Join $a\in I_1$ to $b\in I_2$ if $a\le b$ componentwise.
+Every such edge has $b-a\in E$.
+Identify the second side with $I_1$ by $u=\mathbf6-b$.
+Adjacency now means $a+u\le\mathbf6$, a symmetric condition.
+
+\begin{lemma}\label{lem:hall}
+For a nonempty proper subset $S$ of either side, its neighbor set
+has $|N(S)|>|S|$.
+\end{lemma}
+
+\begin{proof}
+Each vertex has two pairs of entries, both with odd sum. The sums
+are $1,7$ or $3,5$ in some order. Replace each pair by the entries
+of the other pair, opposite in order to the pair being replaced
+(larger against smaller). This operation $M$ is an involution.
+For the sums $1,7$ the smaller entry of the first pair is zero
+and the smaller entry of the second is at most three. For $3,5$
+the smaller entries are at most one and two respectively. These
+bounds give $u+M(u)\le\mathbf6$ in both cases. Thus $M$ gives
+a perfect matching.
+
+Let $C$ consist of the sixteen vertices with all entries at most
+three. They are mutually adjacent across the two sides and
+$M(C)=C$. Every vertex has a neighbor in $C$. Put total three
+opposite its larger-sum pair and five opposite its smaller-sum
+pair. With capacities $\min(3,6-u_i)$ this is possible, since
+the larger pair has sum at most seven and the smaller at most
+three.
+
+We have $N(S)\supseteq M(S)$. In case of equality with $S$
+nonempty, $N(S)$ meets $C$ so $S$ meets $C$ as well. Then
+$N(S)$ contains $C$, hence so does $S$, and $N(S)$ is the
+entire other side. Equality forces $S$ to be the entire side.
+\end{proof}
+
+Take a large prime $p\equiv1\bmod8$ and row reduce a basis of
+the projection of the reduced $W(0)$ on $V_1$ in lexicographic
+order. Let $S$ be its set of $a_1$ leading indices. For every
+$b\in N(S)$ in the original $I_2$ coordinates choose a leading
+index $a\le b$, lift the corresponding vector to $W(0)$ modulo
+$p$, and apply the iterate for $e=b-a$. The $V_2$ part of the
+lift is killed. The surviving shift preserves lexicographic order
+so the result has leading index $b$. These vectors are independent
+and lie in the intersection with $V_2$. Thus
+\[
+              b_2\ge |N(S)|\ge a_1
+\]
+with strict growth if $0<a_1<72$. The reverse prime class gives
+$b_1\ge a_2$ by exactly the same reasoning with subtraction.
+Since $b_j\le a_j$, all four dimensions are equal, either zero
+or $72$. Section~\ref{sec:move} and preservation of rank exclude
+zero. This proves $W=V_K$.
+
+In particular the realization of every $[A,q]$ vanishes modulo
+$\im\mathcal D_{H_t}$, since the symbols are spanned by the frame.
+Multiplication by $-1/(1/2)_q$ and Section~\ref{sec:eq} prove
+Theorem~\ref{th:pde}.\hfill$\square$
+
+\paragraph{Conclusion for the protected problem.}
+With $q=1$ this proves Lemma~\ref{lem:main}. Sections 1--2 now give
+the strict rational certificate of Theorem~\ref{th:main}.
+The coefficient functional, the primitive and the denominator
+were all obtained existentially. In particular the incidence
+eliminant of the companion degree-bound paper is unnecessary.
+
+\paragraph{Checks and attribution.}
+The scripts \texttt{direct.py}, \texttt{matrix.py} and
+\texttt{arithmetic.py} check the determinant, the matrix calculation
+and the combinatorics. They also test the prime shifts in four
+characteristics and the angular recurrence through $q=20$.
+The arguments for general primes and pole orders are above.
+This paper adapts the arithmetic strategy of \texttt{fqlx}
+and \texttt{benediamond} in \cite{C,F}. The moving presentation
+was motivated by the Klein computations in \PR\ and the work
+of \texttt{kejace} in
+\href{https://github.com/hodge-computer/sextics/discussions/299}{discussion 299}.
+The full theorem has not been verified in Lean.
+
+\begin{thebibliography}{9}
+\bibitem{D} \emph{Divisor support on the Klein sextic via double octics},
+main draft in this directory, \texttt{dihedral.tex}.
+\bibitem{C} Hodge Computer, \book{data/cycle-q2/solution.md}
+{\emph{A supported incidence correspondence for cycle-q2}},
+with \book{data/cycle-q2/Solution.lean}{\texttt{Solution.lean}}.
+\bibitem{F} \texttt{benediamond}, \book{data/four-plus-two-residual/solution.md}
+{\emph{Two-prime $p$-curvature simplicity and algebraic de Rham
+norm-contact correspondences}}, Hodge Computer, \texttt{four-plus-two-residual}.
+\end{thebibliography}
+\clearpage
+\appendix
+\section{Direct lifts at arbitrary pole order}\label{sec:poles}
+
+We give the extension of \cite[\S5]{D}. We use its notation in
+this section, in particular $s=F_t$, $p=(A+B,U,A-B,W)$, and
+\[
+     X'=F_+,\qquad Y'=F_-,\qquad D'=X'-Y',\qquad
+     Z=mD',\qquad B_8=d_2 C_6 .
+\]
+The prime on $X',Y',D'$ distinguishes these scalar functions from
+the two triples and a certificate denominator. Ordinary degree refers
+to the six variables. Angular weights use $+1,-1$ on the two sign
+coordinates of each triple and zero on $a,b$.
+
+\begin{theorem}\label{th:lift}
+Suppose $F_t=0$ is smooth in projective space. Let $q\ge1$ and
+let $N$ be a form of ordinary degree $6q$, fixed by $j,g$ and
+negated by $\tau$. There is a homogeneous rational vector field $v$
+of degree $6(q-1)+1$, regular at the generic point of $F_t=0$, with
+\begin{equation}\label{eq:pole}
+                 N-qv(s)+s\operatorname{div}v=0\bmod s^{q+1}.
+\end{equation}
+For rational $t,N$ one can take rational coefficients.
+\end{theorem}
+
+\begin{proof}
+We first reduce to angular weights between $-4q$ and $4q$.
+All weights are multiples of four since $r=g^2$ fixes $N$.
+On the line where only the two plus variables are nonzero the
+only partial derivatives of $s$ which can be nonzero are the two
+minus derivatives. Their restrictions are binary quintics with no
+common zero by smoothness. They generate every binary form of
+degree at least nine, by the socle degree eight of the complete
+intersection.
+
+A weight $4k>4q$ can occur only for $q\ge2$. Its monomials have
+plus degree at least $4k\ge12$. Use the two binary quintics to
+write this component as the highest weight part of $U(s)$ for a
+polynomial vector field $U$ in the two minus directions.
+Indeed the quintics are exactly the weight-five terms of the
+partial derivatives, and the multipliers can be chosen of
+weight $4k-5$ and degree $6q-5$. The lower weights introduced
+are $4k-4,4k-8$. Reflect by $j$ to treat negative weights,
+and repeat downwards. We may project the resulting $U$ by the
+finite group onto the character of $N$, as $s$ is invariant and
+the group preserves the absolute weight decomposition. Here the
+group is finite since $j$ inverts $g$ of order eight and $\tau$
+commutes with both up to the central scalar $-1$. Projection uses
+the natural action on vector fields and commutes with divergence.
+
+Thus $N-U(s)$ has the required weight bound. Using $U/q$ as
+part of $v$ leaves in addition the term $s\,\operatorname{div}U/q$.
+It is handled by induction at order $q-1$ since multiplying the
+lower order field by $s$ multiplies the lower order identity by
+$s$. At $q=1$ no such reduction is needed.
+
+Now assume the weight bound. In the coordinates $(s,\lambda,p)$
+of \cite[\S5]{D}, at fixed $(\lambda,p)$ write
+\[
+             \mathcal L B=Z\partial_s(B/Z).
+\]
+The derivative is regular at the generic point under consideration
+by the Jacobian calculation there. Put
+\begin{equation}\label{eq:trunc}
+ V=\sum_{j=0}^{q-1}\frac{(q-1-j)!}{q!}\,s^j\mathcal L^jN .
+ \qquad
+ N+(s\mathcal L-q)V=\frac{s^q}{q!}\mathcal L^qN .
+\end{equation}
+The second equality follows by cancellation of consecutive terms.
+We claim
+\begin{equation}\label{eq:reduce}
+              \left.\frac1{q!}\mathcal L^qN\right|_{s=0}
+                      =\frac{A_{8q}(p)}{B_8(p)^q}
+\end{equation}
+for an odd polynomial $A_{8q}$ of degree $8q$ over the coefficient
+field with $\lambda$ adjoined.
+
+To prove this, write $N_k$ for the weight $4k$ part of $N$.
+The angular calculation gives
+$\partial_s N_k=k N_k/D'$, $\partial_s X'=X'/D'$ and
+$\partial_s Y'=-Y'/D'$, while $m$ is constant.
+Introduce independent variables $x,y$ with
+$D=x-y$ and $\partial=(x\partial_x-y\partial_y)/D$.
+Starting with $P_{0,k}=1$, set
+\begin{equation}\label{eq:recur}
+ P_{j+1,k}
+ =D(k+x\partial_x-y\partial_y)P_{j,k}-(2j+1)(x+y)P_{j,k}.
+\end{equation}
+Then $\mathcal L^jN_k=N_k P_{j,k}(X',Y')/(D')^{2j}$.
+In particular $P_{j,k}$ is a homogeneous polynomial of degree $j$.
+For $0\le k\le q$ we have
+\[
+             P_{q,k}=y^k R_{q,k},\qquad
+             P_{q,-k}=x^k R_{q,k}
+\]
+with $R_{q,k}$ symmetric. In fact $\partial$ fixes $xy$ and
+differentiates $x+y$ to one. For $k>0$, $(x^k-y^k)/D$ is
+a polynomial of degree at most $k-1$ in $x+y$ over $\QQ[xy]$.
+Applying $\partial^q$ by \eqref{eq:recur} gives
+$x^kP_{q,k}=y^kP_{q,-k}$. Use coprimality and
+$P_{q,k}(y,x)=P_{q,-k}(x,y)$ to conclude. For $k=0$ symmetry
+is immediate.
+
+Consequently after multiplication by $(D')^{2q}$ the contribution
+of a pair of opposite nonzero weights to $\mathcal L^qN$ is
+\[
+          \big(N_k(Y')^k+N_{-k}(X')^k\big)R_{q,k}(X',Y').
+\]
+The first factor has angular weight zero, is fixed by $j,g$ and
+is odd under $\tau$. It descends to an odd form in $p$ as in
+\cite[\S2]{D}. The second is a polynomial in $X'Y'$ and
+$X'+Y'=s-P_3$, hence descends at $s=0$ to an even form.
+The same holds for the term $N_0R_{q,0}$ with the corresponding
+signs. As $(D')^2=C_6$ at $s=0$, divide by $q!$ and multiply
+numerator and denominator by $d_2^q$. Homogeneity gives
+\eqref{eq:reduce}.
+
+By Theorem~\ref{th:pde} choose $w$ with
+$\mathcal D_{B_8}(w)=-A_{8q}/B_8^q$. Define $v$ by
+\[
+                J_{\rm map}v=(V,0,s^{q-1}w)^{\mathsf T}.
+\]
+It is homogeneous of the stated degree and regular at the generic
+point by dominance and the Jacobian identity. In these coordinates
+the volume density is proportional to $1/Z$. Hence the left hand
+side of \eqref{eq:pole} is
+\[
+            s^q\left(\frac{\mathcal L^qN}{q!}
+                     +\operatorname{div}_p w-\frac{w(Z)}{Z}\right),
+\]
+where $w$ acts at fixed $s,\lambda$. The parenthesis vanishes
+modulo $s$ by \eqref{eq:reduce} and $Z^2|_{s=0}=B_8$.
+This proves the induction. All constructions can be made over a
+finite extension of the field of $t,N$. Normalized trace of the
+field components gives descent because the identity is linear
+and the hypersurface is geometrically integral.
+\end{proof}
+
+Clearing denominators gives the full polynomial identity in each
+case. For $q=1$ and $N=Q^3$ one gets $V=Q^3$ and
+$A_8=d_2Q^3P_3$ as in \cite[\S5]{D}. Over $\CC$ this also gives a
+direct proof of support for the sector there. Indeed Griffiths
+residues span primitive cohomology. Projecting to the indicated
+signs amounts to taking $N$ as above, by the volume determinants.
+The ambient hyperplane square and the simple-pole volume are
+excluded by the signs. Equation~\eqref{eq:pole} makes each residue
+zero off the poles of $v$ by differentiating
+$-\iota_v\Omega/s^q$. A finite union of these divisors suffices for a
+basis. This conclusion about cohomology, unlike the algebraic
+certificate identity, uses comparison over $\CC$.
+
+\end{document}

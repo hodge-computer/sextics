@@ -1,0 +1,880 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,booktabs}
+\usepackage[margin=1.04in,headheight=15pt]{geometry}
+\usepackage{xcolor,fancyhdr}
+\definecolor{ink}{HTML}{143D51}
+\definecolor{sea}{HTML}{00675D}
+\usepackage[colorlinks,linkcolor=sea,urlcolor=sea,citecolor=sea,
+ pdftitle={Vertical Hilbert components on the Klein sextic at five}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\scshape Vertical Hilbert components on the Klein sextic}
+\fancyhead[R]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\newcommand{\PP}{\mathbf P}
+\newcommand{\FF}{\mathbf F}
+\newcommand{\ZZ}{\mathbf Z}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\mm}{\mathfrak m}
+\newcommand{\Pf}{\operatorname{Pf}}
+\newcommand{\Hilb}{\operatorname{Hilb}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\tr}{\mathsf T}
+\newcommand{\Fb}{\overline F}
+\newcommand{\PR}{\href{https://github.com/hodge-computer/sextics/pull/311}{PR~311}}
+\newcommand{\src}[2]{\href{https://github.com/fqlx/sextics/blob/38efcbdd86a7f417d4b1ee2805eb40716d72177c/scripts/klein-orbits/#1}{\texttt{#2}}}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1em}
+\allowdisplaybreaks
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\color{sea}\sffamily RESEARCH NOTE\quad / \quad SEXTICS\quad / \quad \PR}
+\par\medskip
+\noindent{\LARGE\bfseries\color{ink} Vertical Hilbert components on the Klein sextic at five\par}
+\medskip
+\noindent{\small A proof and extension of the lifting obstruction of \texttt{fqlx}. Draft prepared with OpenAI Codex.}
+\bigskip
+
+\noindent\textbf{Abstract.}
+We determine the embedded deformation functor of the whole Pfaffian curves
+in three residue orbits from \PR. Each auxiliary projective space is a reduced
+open and closed component of the relative Hilbert scheme, supported over
+$(5,t)$. The diagonal translates give $1\,134$ distinct geometric components,
+permuted by Frobenius in $189$ cycles of length six. A separate finite calculation extends the obstruction to all
+independent linear isometries of the two reduced ternary blocks,
+giving $122\,472\,000\,000$ components in a single orbit.
+The proof recovers a prescribed alternating presentation from a flat curve over any local Artin
+base. Varying the sextic freely gives a smooth formal locus of codimension
+$51$ with five additional curve parameters. For smooth members we also exclude
+specialization as an effective cycle of multiplicity one.
+
+\section{The pencil and the assertion}
+Use coordinates $z=(X_0,X_1,X_2,Y_0,Y_1,Y_2)$ and indices modulo three. Put
+\begin{align*}
+ \Fb&=\sum_i(X_i^5 X_{i+2}+Y_i^5Y_{i+2}),&
+ B_0&=(X_0X_1X_2)^2+(Y_0Y_1Y_2)^2,\\
+ P&=P_{42}(X,Y)+P_{42}(Y,X),&
+ F_t&=\Fb-5B_0+tP,
+\end{align*}
+where
+\[
+ P_{42}(X,Y)=\sum_{\rm cyc}
+ (X_0^4Y_2^2+4X_0^3X_2Y_0Y_1-2X_0^2X_1^2Y_0Y_2-4X_0^2X_1X_2Y_1^2).
+\]
+We use $\Fb$ also for the reduction at $(5,t)$. Put $k=\overline{\FF}_5$,
+$W=W(k)$, $T=\operatorname{Spec}W[t]$, and $\mathcal X=V(F_t)\subset\PP^5_T$.
+Write $\HH=\Hilb^{80n-240}(\mathcal X/T)$ and $V=k^6$ for an auxiliary row space.
+
+A corrected presentation is a triple $x=(M,q,R)$ of an alternating $6$ by $6$
+matrix of quadrics, a nonzero quadric and a quartic, with
+$\Phi(x)=\Pf(M)+qR=\Fb$. For a hyperplane $H\subset V$, let $C_H$ be cut out
+by $q$ and the five maximal Pfaffians of $M|_H$. Expansion along the
+remaining row puts $C_H$ on $V(\Fb)$. We always take this entire scheme.
+Let $x$ be the presentation of Table~\ref{tab:matrix}.
+Take its first three Frobenius iterates (starting with $x$) and all substitutions
+\begin{equation}\label{eq:group}
+ g_{u,v}=\operatorname{diag}(\zeta^u,\zeta^{25u},\zeta^{-5u},
+                 \zeta^v,\zeta^{25v},\zeta^{-5v}),\qquad u,v\in\ZZ/126,
+\end{equation}
+where $\zeta$ is primitive of order $126$. These fix $\Fb$ term by term.
+
+\begin{theorem}\label{th:main}
+For each of these presentations $H\mapsto C_H$ identifies $\PP(V^\vee)$
+with an open and closed subscheme of $\HH$ over the closed point $(5,t)$.
+At every closed point of this component the completed local ring is
+\[
+ k[[h_1,\ldots,h_5]],\qquad 5=t=0.
+\]
+There are exactly $1\,134$ different components in this list. Their permutation
+under coefficientwise fifth power consists of $189$ six-cycles.
+\end{theorem}
+
+In particular, if a local Artin $W$-algebra with residue $k$ carries a flat
+embedded deformation in this pencil of any listed curve, both $5$ and $t$
+vanish in that algebra. For a mixed-characteristic discrete valuation ring
+with $t$ in its maximal ideal, the obstruction is already visible modulo
+$\pi^{1+\min\{\nu(5),\nu(t)\}}$, with $\nu(\pi)=1$ and $\nu(0)=\infty$.
+This includes the protected member $t=5$. One may pass to a complete valuation ring
+with algebraically closed residue field. Its Witt vectors embed as a
+coefficient ring, and the proof works over any such residue extension.
+
+\paragraph{Scope and provenance.}
+The residue matrices, the initial rank and discrepancy tests, the
+whole-section obstruction over valuation rings and the reconstruction
+by syzygies are due to \texttt{fqlx} in \PR~\cite{pr}. They build on the
+quadric contact construction of \texttt{kejace}~\cite{contact}.
+Here we prove a statement about the relative Hilbert scheme, count its
+listed components intrinsically and deduce a cycle statement. Section~\ref{sec:data} supplies the arithmetic for Theorem~\ref{th:main}.
+Section~\ref{sec:blocks} extends it to the full block orbit. No exhaustiveness assertion
+about other residue presentations is needed. The companion draft
+\emph{Divisor support on the Klein sextic via double octics}
+proves existence of a rational vector field certificate for
+$(X_0Y_0+X_1Y_1+X_2Y_2)^3$ on $F_5$ by a separate construction.
+
+\section{The whole section and its resolution}\label{sec:section}
+Let $S=k[z]$ with degree $d$ part $S_d$. For now assume that
+$\mathcal Y=V(q)$ is a smooth quadric and
+$Z=V(q,\Fb)$ a smooth complete intersection threefold. At every point of
+$Z$ the matrix has rank four. Rank at most two would annihilate all the
+four-row Pfaffians, hence $d\Pf(M)$, forcing $d\Fb=R\,dq$ there.
+
+\begin{lemma}\label{lem:height}
+Every $C_H$ has dimension one. In a determinant-one adapted basis write
+\[
+ M=\begin{pmatrix}B&m\\-m^\tr&0\end{pmatrix},\qquad
+ p_i=(-1)^i\Pf(B_{\widehat i})\quad(0\leq i\leq4).
+\]
+Then $Bp=0$, $\Fb=m^\tr p+qR$, and over $L=S/(q)$ there is a resolution
+\begin{equation}\label{eq:res}
+ 0\to L(-10)\xrightarrow{p} L(-6)^5\xrightarrow{B}
+ L(-4)^5\xrightarrow{p^\tr} L\to L/(p)\to0.
+\end{equation}
+The ideal $(q,p)$ is saturated, $H^1(\PP^5,\mathcal I_{C_H}(d))=0$
+for all $d$, and the Hilbert polynomial is $80n-240$.
+\end{lemma}
+\begin{proof}
+Let $K$ be the rank-two kernel of $M\colon V\otimes\OO_Z\to V^\vee\otimes\OO_Z(2)$.
+For $j\colon Z\hookrightarrow \mathcal Y$ the Pfaffian adjugate gives
+\[
+ 0\to V\otimes\OO_{\mathcal Y}(-2)\xrightarrow{M} V^\vee\otimes\OO_{\mathcal Y}
+ \to j_*K^\vee\to0.
+\]
+Indeed, $M$ is generically invertible on $\mathcal Y$, its cokernel is killed by
+$\Fb|_{\mathcal Y}$, and on $Z$ its image is the annihilator of $K$. The quadric
+hypersurface sequence gives $H^0(Z,K^\vee)=V^\vee$ and
+$H^0(Z,K^\vee(-a))=0$ for $a>0$.
+
+On $Z$ the restriction to $H$ has rank at most two precisely when
+$K_z\subset H$, by passage to the symplectic quotient of dimension four.
+Thus the support is the zero set of the nonzero section of $K^\vee$
+defined by $H$. It has no divisorial part. Indeed
+$\operatorname{Pic}(Z)=\ZZ[\OO_Z(1)]$ by Grothendieck--Lefschetz
+\cite[Exp.~XII, Cor.~3.7]{sga}. An effective nonzero divisor has positive
+degree and would give a section of a forbidden negative twist.
+To see nonemptiness and the lower dimension bound, intersect the graph of
+the ten entries of $B$ on the affine quadric cone with
+$\mathbb A^6$ times the cone of alternating matrices of rank at most two.
+The latter cone has codimension three in $\mathbb A^{10}$, being the cone on
+$\operatorname{Gr}(2,5)$. The intersection contains the origin and has
+local dimension at least $5-3=2$ there. Projectivizing proves the claim.
+
+The Pfaffian identities give a complex. The ideal $(p)$ has height three
+in the Cohen--Macaulay ring $L$, and the principal four-row minors of $B$
+are $p_i^2$. The ranks $1,4,1$ and these grade bounds give exactness by
+Buchsbaum--Eisenbud \cite{be}. The quotient is Cohen--Macaulay of
+dimension two, which gives the saturation and cohomology assertions by
+the graded local cohomology sequence. Its Hilbert series is
+\[
+ \frac{(1-s^2)(1-5s^4+5s^6-s^{10})}{(1-s)^6}
+ =\frac{1+4s+9s^2+16s^3+20s^4+16s^5+9s^6+4s^7+s^8}{(1-s)^2}.
+\]
+At $s=1$ the numerator and its derivative are $80$ and $320$, respectively.
+\end{proof}
+
+In particular $H^0(\OO_{C_H})=k$ and $q$ is unique up to scale.
+On affine charts of the hyperplane space the same complex gives a flat
+family. In each degree it is a complex of vector bundles exact in positive
+degrees on all fibers. Splitting unit minors from the left gives a locally
+free cokernel. The same reasoning applies to any lift of $B,q$ over an
+Artin local ring, since multiplication by the lifted quadric is degreewise
+split injective by reduction.
+
+\section{Reconstruction over a local Artin ring}\label{sec:recovery}
+We reconstruct the original presentation from an arbitrary embedded
+deformation. The maximal ideal of the base need not be principal.
+
+\begin{prop}\label{prop:recovery}
+Let $(A,\mm,k)$ be a local Artin ring, $F_A$ a sextic reducing to $\Fb$,
+and $C_A\subset V(F_A)$ a flat embedded deformation of $C_H$.
+There exists a presentation $x_A=(M_A,q_A,R_A)$ reducing to the
+\emph{given} $x$ with $\Phi(x_A)=F_A$. Its section by a lift of $H$
+is $C_A$. One may prescribe a lift of the adapted basis in advance.
+\end{prop}
+
+\begin{proof}
+\emph{Lifting generators and syzygies.}
+Let $I_{A,d}$ be the forms vanishing on $C_A$ in degree $d\geq0$.
+The ideal sheaf is $A$-flat by the exact sequence defining $C_A$.
+Filter $A$ by a composition series of ideals. For any twist the
+successive quotients of the corresponding sheaf filtration are copies
+of $\mathcal I_{C_H}(d)$. Lemma~\ref{lem:height} gives surjectivity on
+global sections at every step and
+\[
+ \operatorname{length}_A I_{A,d}
+ =\operatorname{length}_A(A)\dim_k I_{C_H,d}.
+\]
+Lifts of a basis of $I_{C_H,d}$ span a free direct summand in $A[z]_d$
+by a unit minor. Length gives equality with $I_{A,d}$. In particular,
+both the ideal and its quotient are degreewise free, with the specified
+reductions.
+
+Lift $q$ and $p^\tr$ to $q_A$ and a row $P$ of quartics in this ideal.
+They generate it degreewise by Nakayama. Over $L_A=A[z]/(q_A)$ lift
+\eqref{eq:res} to an exact sequence
+\[
+ 0\to L_A(-10)\xrightarrow{p'} L_A(-6)^5
+ \xrightarrow{B'} L_A(-4)^5\xrightarrow{P} L_A\to A[z]/I_A\to0.
+\]
+Indeed each surjection onto a degreewise free module splits over $A$ in
+each degree. Its kernel is again degreewise free and commutes with
+reduction. Lift the specified generators of the next special kernel, and
+apply Nakayama in each degree. At the left end the remaining kernel
+reduces to zero and hence vanishes. Thus $p'$ reduces to $p$ and $B'$ to
+$B$, with no symmetry assumed on $B'$.
+
+\smallskip
+\emph{Recovering alternation.}
+For $a=P_i$ put $h_0=e_i$, so $Ph_0=a$. Exactness gives homogeneous
+matrices $h_1,h_2$ satisfying
+\[
+ aI-h_0P=B'h_1,\qquad aI-h_1B'=p'h_2.
+\]
+For the first equality multiply the left side by $P$ on the left, then
+lift its columns. For the second multiply by $B'$ and use the first
+equality and $PB'=0$. Right multiplication by $p'$ in the second
+equality and injectivity of the leftmost map give $a=h_2p'$.
+Here $h_1$ has quadratic entries and $h_2$ is a row of constants.
+Stacking the rows gives $P^\tr=U p'$ for $U\in\operatorname{Mat}_5(A)$.
+The five entries of $p$ are linearly independent in $L_4$ by
+\eqref{eq:res}, so $U$ reduces to the identity.
+
+Put $N=B'U^{-1}$. Now $PN=0$ and $NP^\tr=0$.
+Consequently
+\[
+ B''=(N-N^\tr)/2,\qquad B''P^\tr=0,\qquad B''\bmod\mm=B.
+\]
+The degree-four kernel of $B''$ is $A P^\tr$. To see this, take a kernel
+vector with entries in $\mm^j(L_A)_4$. Its class in the next layer
+belongs to
+\[
+ (\mm^j/\mm^{j+1})\otimes_k
+ \ker(B\colon L_4^5\to L_6^5)
+ =(\mm^j/\mm^{j+1})\otimes_k kp
+\]
+by freeness in degrees four and six. Subtract an $\mm^j$-multiple of
+$P^\tr$ and iterate. The signed Pfaffian column of $B''$ is therefore a
+multiple of $P^\tr$ by a unit reducing to one. Lift $B''$ to an alternating
+polynomial matrix $B_A$, adjusting entries by multiples of $q_A$ to
+recover $B$ modulo $\mm$ as a polynomial matrix. Its signed Pfaffian
+column $p_A$ and $q_A$ generate $I_A$.
+
+\smallskip
+\emph{Preserving the specified last column.}
+Choose arbitrary polynomial lifts $m_*,R_*$ of $m,R$. Then
+\[
+ F_A-m_*^\tr p_A-q_A R_*
+ \in I_{A,6}\cap\mm A[z]_6=\mm I_{A,6}.
+\]
+The equality uses the direct summand property. Express the difference in
+the lifted generators with all coefficients in $\mm$. Adding those
+coefficients to $m_*,R_*$ gives the required identity and preserves both
+reductions. Undo the chosen determinant-one basis change. Such a lift
+exists by rescaling one lifted basis vector by the inverse determinant.
+\end{proof}
+
+\section{The local equation of the incidence space}\label{sec:slice}
+Let $\mathcal P$ be the affine space over $W$ of all triples $(M,q,R)$,
+and $\mathcal S$ the affine space of sextic forms. Both have dimension
+$462$ over $W$. We work with actual forms, so no scalar quotient is taken.
+Assume the two rank conditions
+\begin{align}
+ \beta_M\colon \textstyle\bigwedge^4 V&\to S_4/qS_2,\quad
+ v_1\wedge\cdots\wedge v_4\longmapsto
+ \Pf\big[(M(v_i,v_j))_{i,j}\big]\bmod q
+ \quad\text{is injective},\label{eq:beta}\\
+ D=d\Phi_x\colon (U,a,b)&\longmapsto d\Pf_M(U)+aR+qb
+ \quad\text{has rank }411.\label{eq:rank}
+\end{align}
+Here the first map is alternating multilinear by the Pfaffian expansion.
+Both conditions are verified in Section~\ref{sec:data}.
+
+\begin{prop}\label{prop:slice}
+In the formal neighborhood of $(\Fb,C_H)$, the space of pairs of a sextic
+and a flat embedded curve on it is a product
+\[
+ \mathcal L_x\times_W \widehat{\PP(V_W^\vee)}_H ,
+ \qquad V_W=W^6,
+\]
+over the completed sextic space at $\Fb$. Here $\mathcal L_x$ is a closed
+formal subscheme, formally smooth over $W$ of relative dimension $411$,
+with special-fiber tangent space $\im D$. It is independent of $H$.
+\end{prop}
+\begin{proof}
+The following three operations preserve $\Phi$ exactly.
+\begin{align*}
+ M&\longmapsto A^\tr M A \quad (A\in\operatorname{SL}_6),\\
+ (M,R)&\longmapsto
+ \left(M+qJ,\ R-\frac{\Pf(M+qJ)-\Pf(M)}q\right)
+ \quad(J\text{ constant alternating}),\\
+ (q,R)&\longmapsto (c q,c^{-1}R)\quad(c\text{ a unit}).
+\end{align*}
+The fraction is a polynomial difference quotient. The last two changes
+preserve each section, and congruence just transports the hyperplane.
+
+Their tangent vectors are independent. A relation first has zero scaling
+coefficient by looking at $q$. Reducing the matrix variation modulo $q$
+leaves an infinitesimal congruence $A=I+\epsilon a$ fixing $M\bmod q$.
+By \eqref{eq:beta} the infinitesimal action of $a$ on $\bigwedge^4 V$
+vanishes. Each off-diagonal coefficient is detected by replacing a single
+index in a four-element subset. All four-element sums of diagonal entries
+vanish, so the entries coincide and are zero since $4$ is invertible.
+Thus $a=0$ and then $qJ=0$ gives $J=0$. The dimension is
+$35+15+1=51=\dim\ker D$.
+
+Choose a lift $x_*$ over $W$ and a $411$-dimensional affine slice through
+it complementary modulo five to $\ker D$. For instance take coordinate
+directions mapping to a basis of $\im D$. Apply the three changes above
+in the indicated order to points of the slice. The resulting map from
+the product of the three smooth parameter spaces and the slice to
+$\mathcal P$ has invertible relative differential at the identities and
+$x$. The formal inverse function theorem over $W$ makes it an isomorphism
+on completions there. Explicitly, along any small extension with kernel
+annihilated by the maximal ideal, the error in a tentative inverse is
+corrected uniquely by solving with this same invertible differential.
+Induction on length gives the assertion. Thus every Artin lift of $x$ can be brought to the
+slice by exact changes reducing to the identity.
+
+On the slice, $411$ suitably selected output coefficients of $\Phi$ give
+invertible relative differential. The same theorem writes the image as
+a graph $\mathcal L_x$ over these coefficients, cut out by the other
+$51$ graph equations. A lifted sextic in this graph determines a unique
+slice point. This argument uses smooth formal coordinates over $W$, so
+it applies also when $5$ is a nonzero nilpotent in the test ring.
+
+By Proposition~\ref{prop:recovery}, any deformation of the pair gives a
+presentation reducing to $x$. After the changes just described it comes
+from the unique slice point and a hyperplane lifting $H$. Conversely
+every such choice gives a flat curve by Lemma~\ref{lem:height} and the
+degreewise splitting argument following it.
+
+For uniqueness of that hyperplane, the lifted map $\beta_{M_A}$ is split
+injective by a unit minor. The degree-four piece of the ideal modulo
+$q_A$ is its image on $\bigwedge^4 H_A$. This follows also over $A$ by
+lifting generators and using Nakayama. Recover the line defining $H_A$
+as the covectors whose contraction kills $\bigwedge^4 H_A$.
+In an adapted basis these are exactly the covectors vanishing on the
+first five basis vectors. This proves bijectivity on Artin points,
+functorially since the forward construction is natural. It proves the
+claimed formal isomorphism.
+\end{proof}
+
+\paragraph{Ambient deformations.}
+The result also determines the Hilbert scheme in the ambient $\PP^5_W$
+at every such section. Forgetting the sextic from the incidence space
+is formally smooth of relative dimension $221$. Indeed the degree-six
+ideal of any Artin lift is free and commutes with reduction by the first
+part of Proposition~\ref{prop:recovery}, and its rank is
+$462-241=221$ by the Hilbert series. Thus one can always lift a containing
+sextic along a small extension of curve deformations. Conversely, to lift
+a curve alone, first choose a containing sextic reducing to $\Fb$ and
+then lift the pair by Proposition~\ref{prop:slice}. It follows that the
+ambient Hilbert scheme is smooth over $W$ here of relative dimension
+$411+5-221=195$. In the fixed reduced fourfold exactly the five
+hyperplane directions remain.
+
+\section{Cutting by the Klein pencil}\label{sec:cut}
+Lift the diagonal substitutions \eqref{eq:group} to roots of unity of
+the same order in $W$. They still preserve $\Fb$ exactly. For a fixed
+presentation $x$ and a lift $x_*$ write
+\[
+ \delta=\frac{\Phi(x_*)-\Fb}{5}\bmod 5,\qquad
+ d_g=\delta+B_0(gz),\qquad p_g=P(gz)
+ \quad\text{in }S_6 .
+\]
+Changing $x_*$ changes $\delta$ by an element of $\im D$. The pullback to the representative replaces the pencil by
+$F_t(gz)$, with $g$ ranging over the group. We will use
+\begin{equation}\label{eq:transverse}
+ d_g,\ p_g\ \text{are independent in }S_6/\im D
+ \quad\text{for all }g.
+\end{equation}
+
+\begin{proof}[Proof of the component assertion of Theorem~\ref{th:main}]
+Let $f_1,\ldots,f_{51}$ be the graph equations of
+Proposition~\ref{prop:slice}, and let $\lambda_i$ be their relative
+differentials at the residue point. Their common kernel is $\im D$.
+Set $\mathfrak n=(5,t)$ in $W[[t]]$. Since $f_i(\Phi(x_*))=0$, expansion
+to first order gives
+\[
+ f_i(F_t(gz))\equiv
+ -5\lambda_i(d_g)+t\lambda_i(p_g)\pmod{\mathfrak n^2},
+\]
+where coefficients in $k$ may be lifted arbitrarily.
+By \eqref{eq:transverse} these linear forms span
+$\mathfrak n/\mathfrak n^2$. Nakayama gives
+$(f_i(F_t(gz)))_i=\mathfrak n$. Thus the scheme-theoretic pullback of
+$\mathcal L_x$ is exactly $\operatorname{Spec} k$. The same computation
+holds for Frobenius conjugates, since the pencil has integer coefficients
+and Frobenius permutes $g$. The formal incidence description gives the
+claimed local ring with its structure map.
+
+For clarity, the family map $\PP(V^\vee)\to\HH$ is proper by projectivity
+and separatedness, and injective on geometric points by the quartic
+recovery in Proposition~\ref{prop:slice}. It is therefore finite.
+At every closed point of its image it induces an isomorphism of completed
+local rings, with just one preimage. By faithful flatness of completion
+the finite algebra map $\OO_{\HH}\to f_*\OO_{\PP(V^\vee)}$ is an
+isomorphism near each such point, where $f$ denotes the family map.
+These neighborhoods cover the image, since it is of finite type over $k$.
+The map is an isomorphism onto an open and closed subscheme, connected
+because the source is projective space.
+\end{proof}
+
+\begin{cor}\label{cor:cycle}
+Over an excellent mixed-characteristic discrete valuation ring with
+$t$ of positive valuation (also allowing $t=0$), no effective curve
+cycle on the generic fiber specializes to exactly $[C_H]$ for a smooth
+member of any listed component.
+\end{cor}
+\begin{proof}
+Work after completion and residue extension as necessary. A smooth member
+is connected by Lemma~\ref{lem:height}, hence integral. Every horizontal
+integral curve closure is proper and flat over the discrete valuation
+ring and contributes a nonzero effective special cycle. Multiplicity one
+forces a single integral generic curve with coefficient one. Write $D$ for its scheme-theoretic closure.
+
+At the generic point $\eta$ of $C_H$, multiplicity one says that
+$\OO_{D,\eta}/(\pi)$ has length one. Thus the maximal ideal of this
+one-dimensional local domain is generated by $\pi$, so it is a discrete
+valuation ring. The normalization $\widetilde D\to D$, finite by
+excellence, is an isomorphism over $\eta$.
+$\widetilde D$ is flat over the valuation ring by torsion freeness. Its special fiber
+is pure of dimension one and has no embedded points. Indeed a normal
+surface satisfies Serre's condition $S_2$ and the uniformizer is regular.
+Every special curve component must dominate $C_H$ by finiteness, so there
+is just one, generically reduced and of degree one. Absence of embedded
+points makes the fiber reduced. It maps finitely and birationally to the
+smooth curve, hence isomorphically.
+
+Now $\widetilde D\to\mathcal X_{\OO}$ is finite and a closed immersion
+on the special fiber. The cokernel of the associated map of structure
+sheaves vanishes along this fiber by Nakayama, and hence everywhere by
+properness over the valuation ring. This is a flat embedded lift, a
+contradiction.
+\end{proof}
+The argument permits embedded points in the original closure. It does
+not address a component taken separately, a higher multiplicity, extra
+special components or a specialization defined only up to rational
+equivalence.
+
+\section{Verifying the diagonal cases}\label{sec:data}
+The following data suffice to check the hypotheses without searching
+for presentations. The companion file \texttt{check.py} performs the arithmetic independently of the search code.
+
+\paragraph{The representative.}
+Use $w^6+3w^2+3=0$ in $k$ and $\zeta=-(w+2)^{124}$.
+The cubic $U^3+3U+3$ has no root in $\FF_5$ and the norm of its root is
+$2$, a nonsquare. Hence the polynomial for $w$ is irreducible.
+Exponentiation gives orders $248$ and $126$ for $w$ and $\zeta$,
+respectively (test the order and its quotients by the prime divisors).
+Set
+\[
+ q=z_0z_3+w^8z_1z_4+w^{208}z_2z_5.
+\]
+In the generator convention of \src{galois/README.md}{galois/},
+$w=\lambda^{63}$. The matrix in Table~\ref{tab:matrix} is the first
+representative in upper triangular coordinates. The second is obtained
+by raising coefficients to the fifth power and changing the sign of $Y$,
+and the third by raising coefficients of the first to power $25$.
+
+\begin{table}[ht]
+\centering
+\caption{The upper triangle. A pair $(ab,e)$ denotes $w^e z_a z_b$.
+Sum the indicated terms in each entry.}\label{tab:matrix}
+\smallskip
+\begin{tabular}{@{}c lll@{\qquad}c lll@{}}
+\toprule
+$ij$&\multicolumn{3}{c}{$M_{ij}$}&$ij$&\multicolumn{3}{c}{$M_{ij}$}\\
+\midrule
+01 & $(01,0)$ & $(24,3)$ & $(33,20)$ & 15 & $(00,228)$ & $(15,25)$ & $(34,116)$\\
+02 & $(02,124)$ & $(13,15)$ & $(55,224)$ & 23 & $(11,244)$ & $(23,129)$ & $(45,172)$\\
+03 & $(14,59)$ & $(25,233)$ & & 24 & $(01,116)$ & $(24,25)$ & $(33,228)$\\
+04 & $(04,1)$ & $(22,148)$ & $(35,84)$ & 25 & $(14,69)$ & $(25,7)$ &\\
+05 & $(05,129)$ & $(12,172)$ & $(44,244)$ & 34 & $(00,20)$ & $(15,3)$ & $(34,0)$\\
+12 & $(05,75)$ & $(12,0)$ & $(44,4)$ & 35 & $(04,15)$ & $(22,224)$ & $(35,124)$\\
+13 & $(02,84)$ & $(13,1)$ & $(55,148)$ & 45 & $(11,4)$ & $(23,75)$ & $(45,0)$\\
+14 & $(14,5)$ & $(25,57)$ & & & & &\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the discrepancy use the same powers in
+$(\ZZ/25)[w]/(w^6+3w^2+3)$, a model of the unramified ring modulo $25$.
+Initialize $D_0=\Pf(M_*)-\Fb$. For each quartic monomial $m$ in decreasing
+order of its $z_0$ exponent, let $c$ be the current coefficient of
+$z_0z_3m$ and add $-cmq_*$ to $D_0$. Record $-cm$ in $R_*$.
+No later subtraction changes that coefficient. The final remainder
+reduces to zero, and $R=R_*\bmod 5$ has $17$ terms. This checks the
+sextic identity. Dividing the remainder coefficientwise by five gives
+$\delta$ in the power basis of $\FF_5(w)$ over $\FF_5$.
+
+\paragraph{Smoothness of the threefold.}
+Write $q_i=(1,h,l)_i$ and put $a=h^5/l=w^{80}$, $b=hl^4=w^{96}$.
+At a singular point the gradients would be proportional by a nonzero
+scalar, since neither gradient vanishes. Scale the representative to get
+\[
+ X_{i+1}^5=q_iY_i,\qquad Y_{i+1}^5=q_iX_i.
+\]
+The six-step recursion forces all coordinates nonzero.
+Then $s_i=q_i X_i Y_i$ satisfy $\sum s_i=0$ and
+$s_{i+1}^5=q_i q_{i+1}^5 s_i$. In the ratios $(1,s,-1-s)$ these yield
+$a=-s^5(1+s)$ and $b=(1+s)^6/s$.
+Thus $s=(1-a)/(b-1)$, whereas for this value
+$a+s^5(1+s)=w^{88}\ne0$. The quadric is smooth since all $q_i$ are nonzero, and $\Fb$ is nonzero on it already at $X=(1,0,1)$, $Y=0$. This checks the hypotheses of Lemma~\ref{lem:height}.
+
+\paragraph{Quartics and the full differential.}
+Write a monomial by its nondecreasing string of indices, ordered
+lexicographically with the smallest string first. Let $J$ be the span
+of all fifteen principal four-row Pfaffians. Row reduction of these
+quartics and $q$ times the $21$ quadratic monomials has rank $36$,
+proving \eqref{eq:beta}. In reduced row echelon form the row with pivot
+$0000$ has two useful coefficients
+\begin{equation}\label{eq:pivot}
+ [0112]=w^{86},\qquad [1113]=w^{191}.
+\end{equation}
+The sextic space to reduce is
+\[
+ \im D=J S_2+R S_2+q S_4,
+\]
+since the derivatives of a Pfaffian in the independent entries are the
+signed complementary Pfaffians. Give the coordinates and rows weights
+$(1,4,2,-1,-4,-2)$ modulo seven. Each matrix entry has weight the sum of
+its row weights, and $q,R$ have weight zero. Group the rows by
+\emph{output} weight. No restriction is imposed on perturbations.
+The elimination gives
+\[
+\begin{array}{c|r r r|r|r}
+\text{weight}& J S_2 & R S_2 &qS_4 &\text{joint rank}&
+ \text{free columns}\\ \hline
+0&45&3&18&57&9\\
+1,2,3,4,5,6\ \text{(each)}&45&3&18&59&7
+\end{array}
+\]
+where the three columns after the weight count input rows. This gives
+$57+6\cdot59=411$. In the weight-zero block the free strings are
+\[
+ \begin{gathered}
+ 222244,\ 222334,\ 222555,\ 223333,\ 223445,\\
+ 233345,\ 235555,\ 244455,\ 334455.
+ \end{gathered}
+\]
+For precision, the following recurrence produces all the reported
+reductions. Start with no rows. Subtract from each incoming vector
+its coefficient at each old pivot times that pivot's normalized row.
+Discard zero. Otherwise divide by the coefficient of the least remaining
+string, clear that string in all old rows using the new row, and append it.
+Reducing a test vector against the resulting rows gives its normal form.
+
+\paragraph{One product for the entire pencil test.}
+Let $\rho$ take the coefficients at $222244,222555$ of the weight-zero
+normal form. This kills $\im D$, including all six other blocks.
+For $g=g_{u,v}$ the monomial $i_1\cdots i_6$ is multiplied by
+$\zeta^{e_{i_1}+\cdots+e_{i_6}}$ with $e=(u,25u,-5u,v,25v,-5v)$.
+The small determinant calculation is
+\begin{equation}\label{eq:prod}
+ \prod_{u=0}^2\prod_{v=0}^{62}
+ \det\big[\rho(\delta+B_0(gz))\ \ \rho(P(gz))\big]
+ =3w^3+2w=w^{145}\ne0 .
+\end{equation}
+To reproduce it, start at one, apply the monomial factors to $B_0,P$,
+add $\delta$ to the first column, reduce both by the same $57$ pivot
+rows, and multiply by the two-by-two determinant in the order displayed.
+Reduce powers using $w^6=-3w^2-3$ throughout.
+The substitutions $(21,21)$ and $(18,-18)$ act by a common sixth root
+and by the order-seven weights, respectively. Both preserve $B_0,P$,
+as does $(0,63)$ by even $Y$-degree. Subtracting multiples of
+$(3,39)=(21,21)-(18,-18)$ and then $(0,63)$ reduces any pair to the
+displayed ranges. Thus \eqref{eq:prod} proves \eqref{eq:transverse}.
+
+\paragraph{A smooth member for Corollary~\ref{cor:cycle}.}
+Use $H$ spanned by $e_i+(i+1)e_5$ for $0\le i\le4$. Replace the entries
+on the first five indices by $M_{ij}+(j+1)M_{i5}-(i+1)M_{j5}$. Form the
+ideal of $q$ and the five principal four-row Pfaffians, and adjoin all
+size-four minors of the Jacobian of these six generators. The Hilbert
+function of the resulting homogeneous quotient through degree $15$ is
+\[
+ (1,6,20,50,100,166,241,320,400,480,410,286,160,60,11,0).
+\]
+This last test is independent of Theorem~\ref{th:main}. It can be checked
+by taking the dimension in degree $d$ of $S_d$ modulo all monomial
+multiples of the generators of total degree $d$, or by the standard
+basis calculation in \texttt{check.py -{}-smooth}. Vanishing in degree
+$15$ excludes projective singular points by the Jacobian criterion and
+Lemma~\ref{lem:height}. Thus each component contains a nonempty open set
+of smooth curves.
+
+\section{Counting the components}\label{sec:count}
+\begin{proof}[Proof of the count in Theorem~\ref{th:main}]
+A component in the list recovers its quadric line from any one of its
+members. Substitution \eqref{eq:group} changes $(h,l)$ by the factors
+$(\theta,\theta^5)$ with $\theta=\zeta^{24(u+v)}$ of order dividing $21$.
+In particular $a=h^5/l$ is unchanged. Since $w^{80}$ has degree three
+over $\FF_5$, the three conjugate lists are disjoint.
+
+For a fixed representative let $\Gamma=(\ZZ/126)^2$ act by substitution.
+A component also determines the subspace
+\[
+ \sum_{H\subset V,\ \dim H=5} I_{C_H,4}=q S_2+J .
+\]
+Indeed each principal four-row Pfaffian occurs for a coordinate
+hyperplane. Any diagonal stabilizer of the component therefore preserves
+this subspace. Diagonal column scaling of its reduced echelon matrix
+leaves the pivot set fixed. Renormalizing pivot entries must recover the
+same rows, by uniqueness of reduced echelon form. Hence $0000$ and both
+nonzero strings in \eqref{eq:pivot} have the same character on that
+stabilizer. Comparing exponents gives
+\[
+ 84u=0,\qquad 55u-v=0\pmod {126}.
+\]
+There are $42$ solutions, namely $3\mid u$ and $v=55u$.
+All stabilize the component. In fact $(21,21)$ and $(18,-18)$ generate
+a subgroup of size $6\cdot7=42$. The first acts by a scalar on coordinates
+and the second by a row congruence on $M$ by the weight rule, preserving
+the quadric. Each list therefore has $126^2/42=378$ components. Distinct
+images are disjoint since each is connected, open and closed.
+
+Finally $w^{125}=-w$ and Table~\ref{tab:matrix} shows that the exponent
+of $w$ in each term has the parity of its $Y$-degree. Thus the third
+Frobenius power sends the representative to its translate by
+$\eta=(0,63)$. On $\Gamma$ it acts by negation since $125\equiv-1\bmod126$.
+A fixed component in the first list would require
+$2(u,v)-\eta$ in the stabilizer. This is impossible since every stabilizer
+element has its two coordinates of the same parity. Frobenius transports
+this conclusion to the other lists. The sixth power fixes all the data,
+and any return must be a multiple of three by the quadric invariant.
+All $3\cdot378=1\,134$ components thus have period six.
+\end{proof}
+
+\section{Independent linear changes in the two blocks}\label{sec:blocks}
+We extend the result to a larger finite orbit. This section uses a
+separate computation. All the preceding results stand independently of it.
+
+Let $L$ now denote the permutation matrix $(x_0,x_1,x_2)\mapsto(x_2,x_0,x_1)$,
+and write $A^{[d]}$ for entrywise $d$th power. Define
+\[
+ G=\{A\in\operatorname{GL}_3(k): (A^{[5]})^\tr L A=L\}.
+\]
+This is the group of linear substitutions preserving
+$\sum X_i^5 X_{i+2}$ in characteristic five, by comparison of the nine
+coefficients. Let $\mathcal C$ be the single component associated to
+Table~\ref{tab:matrix}. We let $(A,B)$ act on points by $(X,Y)\mapsto(AX,BY)$.
+For a curve moved by $(A,B)$ one must therefore test the equation
+$F_t(AX,BY)$ back at the original curve.
+
+\begin{theorem}\label{th:blocks}
+The orbit $(G\times G)\mathcal C$ in the special fiber consists of
+$122\,472\,000\,000$ distinct projective five-spaces. Each is open and
+closed in the relative Hilbert scheme $\HH$ and has the completed local
+rings of Theorem~\ref{th:main}. They include the components of that theorem
+and form $20\,412\,000\,000$ six-cycles under Frobenius.
+\end{theorem}
+
+\subsection*{Size and stabilizer}
+First, $A^{[5]}=L A^{-\tr} L^\tr$, so $A^{[25]}=L^2 A L$,
+$A^{[125]}=A^{-\tr}$, and $A^{[15625]}=A$.
+Take a matrix $C$ with columns $(x,x^{25},x^{625})^\tr$ for a basis
+$x$ of $\FF_{5^6}$ over $\FF_{25}$. It is invertible since a nonzero
+linear combination of these three powers cannot vanish on the whole
+field. As $C^{[25]}=L^2 C$, the matrix $(C^{[5]})^\tr L C$ is Hermitian
+over $\FF_{25}$ and $C^{-1}GC$ is its full unitary group.
+Thus
+\[
+ |G|=3150\cdot120\cdot6=2\,268\,000.
+\]
+Indeed these are the numbers of unit vectors in dimensions three, two,
+one, by successive orthogonal complements. For a direct count, diagonalize
+to the identity by norm surjectivity. Let $N_j$ count the norm-one vectors
+in dimension $j$. Starting at $N_0=0$, adjoining
+one coordinate gives $N_{j+1}=N_j+6(25^j-N_j)$, since a nonzero norm
+has six preimages and zero has one.
+
+The stabilizer in $G\times G$ preserves the quadric line. For
+$Q=\operatorname{diag}(1,h,l)$ the quadric is $X^\tr QY$.
+Under $Q\mapsto A^\tr QB$ the matrix
+\[
+ U(Q)=Q L^{-1}(Q^{[5]})^\tr L^{-\tr}
+\]
+changes to $A^\tr U(Q)A^{-\tr}$, by the defining equations of $G$.
+Here $U(Q)=\operatorname{diag}(h^5,hl^5,l)=l\operatorname{diag}(a,b,1)$
+has three distinct entries. Applying the same calculation to $Q^\tr$
+shows that both $A,B$ are monomial. Their permutations agree because
+$A^\tr Q B$ is diagonal. Preservation of the pure block forces a cyclic
+permutation followed by diagonal factors $(d,d^{25},d^{-5})$ with
+$d^{126}=1$. Since $U$ scales by the sixth power under scalar multiplication
+of $Q$, a nontrivial cyclic permutation would permute $(a,b,1)$ up to a
+scalar, forcing $a^3=1$. This contradicts $a=w^{80}$.
+The stabilizer is therefore precisely the order-$42$ group in
+Section~\ref{sec:count}. This gives $|G|^2/42$ distinct images in the
+special fiber.
+
+\subsection*{Frobenius on the orbit}
+For coefficientwise Frobenius $\varphi$, the table gives
+$\varphi(\mathcal C)=(L,-L)\mathcal C$. Here are details for the entries
+involving the matched pairs. Relabel both triples of row indices by
+$i\mapsto i+1$ and substitute $(L^2 X,-L^2Y)$ in $M$. Subtract this
+relabeled matrix from $M^{[5]}_{\rm coeff}$, where only coefficients
+are raised to the fifth power. The only upper triangular differences
+are in the new positions $14,25,03$, respectively
+$w^{233},w^{57},w^7$ times $q^{[5]}_{\rm coeff}$. The transformed quadric
+is $-w^{208}q^{[5]}_{\rm coeff}$. The row relabeling permutes the hyperplanes, and adding
+multiples of the quadric leaves their ideals unchanged. In particular $\varphi^2(\mathcal C)=(L^2,L^2)\mathcal C$ and
+$\varphi^3(\mathcal C)=(I,-I)\mathcal C$.
+
+On a pair representing a component, $\varphi^2$ now acts by
+$(A,B)\mapsto(L^2 A,L^2 B)$. A fixed component would require a conjugate
+of $L^2$ in the first projection of the stabilizer, whose elements of
+order three are scalar. Likewise $\varphi^3$ acts by
+$(A,B)\mapsto(A^{-\tr},-B^{-\tr})$. A fixed component would require
+$(A^{-1}A^{-\tr},-B^{-1}B^{-\tr})$ in the stabilizer. Its two determinants
+belong to $\mu_3$ and $-\mu_3$, respectively, since $\det(A)^6=\det(B)^6=1$.
+The two determinants of every stabilizer pair agree. This excludes both
+shorter periods, while $\varphi^6$ is the identity.
+
+In particular no whole curve in this orbit is defined over $\FF_{5^j}$
+unless $6\mid j$, since distinct components are disjoint. For $6\mid j$
+each component is a split projective space over that field. Indeed the
+matrix, quadric, block transformations and family map are all defined
+over $\FF_{5^6}$, and the isomorphism can be checked after extending to $k$.
+
+\subsection*{The obstruction after changing the blocks}
+For $g=(A,B)$ choose any invertible block lift $\widetilde g$ over $W$.
+The columns of Section~\ref{sec:cut} now become
+\begin{equation}\label{eq:blocktest}
+ d_g=\delta+\frac{\Fb(z)-(\Fb-5B_0)(\widetilde g z)}5\bmod 5,
+ \qquad p_g=P(gz).
+\end{equation}
+In general the lift changes the six pure monomials. The correction to $\delta$ is still a sum of pure forms. A change in the chosen lift
+alters the first column only by an element of $\im D$, since infinitesimal
+linear coordinate changes act on $\Phi$ by substitution in its inputs. Put
+\[
+ E^+=\im D+k[X]_6+k[Y]_6.
+\]
+The elimination of Section~\ref{sec:data} with these extra rows gives
+dimension $449$. The normal form of $\delta$ is
+$(3w^5+w^3+3w)z_2^3z_5^3\ne0$. Thus the normal form of $d_g$ modulo
+$E^+$ is fixed and nonzero for every $g$.
+If the normal form of $p_g$ has a nonzero coefficient at either
+$234445$ or $222334$, then $d_g,p_g$ are independent even modulo $E^+$.
+For the remaining pairs we use \eqref{eq:blocktest} modulo $\im D$.
+
+\paragraph{Reducing the pairs.}
+Write $T_1=\operatorname{diag}(\zeta,\zeta^{25},\zeta^{-5})$,
+$D_7=T_1^{18}$, $c=\zeta^{21}$, and $\xi=\zeta^{18}$. Set
+\[
+ a_i'=\xi^{2^i}-\xi^{-2^i}\quad (i=0,1,2),\qquad
+ s=\sum_i a_i',\qquad J_{ij}=a'_{i+j\bmod3}/s .
+\]
+Use the groups $U=\langle L,D_7,cI\rangle$ and
+$U'=\langle U,J\rangle$ of orders $126,1008$.
+The generators $L,D_7,cI,J$ on the first block admit simultaneous partners
+on the second, namely $L,D_7^{-1},cI,J$, preserving the entire pencil
+over $W$. For the only less immediate generator $J$, lift $\xi$ to a
+seventh root of unity and put $K(X)=\sum X_i^3X_{i+1}$.
+Expansion modulo $1+\xi+\cdots+\xi^6$ gives
+\[
+ s^2=-7,\quad \sum_i a'_i a'_{i+1}=0,\quad K(sJX)=49K(X).
+\]
+For the last identity the coefficients at
+$X_0^4,X_0^3X_1,X_0^3X_2,X_0^2X_1^2,X_0^2X_1X_2$ are
+$0,49,0,0,0$ and cyclic translates suffice.
+Thus $J$ is orthogonal and preserves $K$. For $H=\operatorname{Hess}(K)/3$
+the pure sextic is $-\det(H)/2$ and $P_{42}=-Y^\tr\operatorname{adj}(H)Y$,
+as seen by expansion. This proves the assertion for $J$.
+
+Left multiplication by these paired symmetries transports the relative
+Hilbert problem isomorphically. Right multiplication by
+$(D_7,D_7^{-1})$ keeps the original component setwise fixed.
+The partner actions are bijections on the unrestricted second factor.
+Consequently it suffices to use one $A$ per double coset
+$U'\backslash G/\langle D_7\rangle$ and then all $B\in G$ up to sign.
+The sign is allowed since $F_t$ is even in $Y$.
+
+\paragraph{Finite verification and conclusion.}
+Here are precise instructions for reproducing the enumeration. Use
+logarithms to base $w\zeta$ of order $15624$, coding zero by $-1$.
+Represent each orbit $UA$ by the lexicographically least row-major
+tuple of its nine codes. For each cyclic row shift it suffices to
+minimize the first nonzero entry of row zero by one of the $42$
+diagonal elements. Its logarithm is thereby reduced modulo $372$.
+Starting at the identity coset, traverse by right multiplication by
+$L,T_1,J$ in this order, appending unseen cosets to the end of the list.
+There are $18\,000=|G|/126$ entries, which proves coverage.
+Closing under the displayed generators gives the stated sizes of $U,U'$.
+
+Take the first unused list entry $A$, mark the cosets of
+$g A D_7^i$ for $g$ representing the eight orbits $Ug$ in $U'$ and $0\le i<7$,
+and repeat. This gives $324$ choices. For the second block invert each
+of the $18\,000$ entries and right multiply by
+$c^k D_7^i L^j$ for $0\le k,j<3,\ 0\le i<7$. These are exactly the
+$1\,134\,000$ choices modulo sign.
+With the normal forms defined above the counts are
+\[
+\begin{array}{lr}
+\toprule
+\text{Pairs tested} &367\,416\,000\\
+\text{Zero at }234445&23\,910\\
+\text{Zero at both }234445\text{ and }222334&32\\
+\text{Dependent modulo }E^+\text{ among the }32&30\\
+\text{Dependent modulo }\im D\text{ among the }32&0\\
+\bottomrule
+\end{array}
+\]
+For a short way to evaluate the two tests, write
+$P_{42}=\sum_{r=1}^6 T_r(X)U_r(Y)$ in the six quadratic monomials $U_r$.
+For either coefficient functional $\lambda$ of the normal form, form
+the array $\lambda(m(X)n(Y))$ on quartic and quadratic monomials.
+Contract the quartic index with each $T_r(AX)$, then take the dot product
+of the resulting $36$ entries with the coefficients of $U_r(BY)$.
+Do the same for the reverse bidegree and add. Scaling $B$ by $c^k$
+scales the two summands by $c^{2k}$ and $c^{4k}$.
+The companion \texttt{blocks.py} and \texttt{mixed.cpp} use this
+procedure. For all $32$ simultaneous zeros the script recomputes $P(gz)$
+by direct substitution. It lifts every matrix entry using its six power
+basis digits in $\{0,\ldots,4\}$, evaluates \eqref{eq:blocktest} modulo
+$25$, and reduces the two columns against the original $411$ rows.
+
+This verifies independence for all representatives. Applying the
+graph-equation argument of Section~\ref{sec:cut} to the pulled-back
+pencil, then transporting by the paired symmetries, proves
+Theorem~\ref{th:blocks}. Corollary~\ref{cor:cycle} applies to the smooth
+members of this larger orbit as well. The calculation leaves untouched
+coordinate changes that mix the two ternary blocks arbitrarily.
+
+\section*{Verification and scope}
+Run \texttt{python3 check.py} with \texttt{python-flint} 0.9.0 for the
+finite field and modulo-$25$ checks. Add \texttt{-{}-smooth} with
+Singular 4.4.1 on the path to include the smooth-member computation.
+For Section~\ref{sec:blocks} run \texttt{python3 blocks.py} in the same folder
+with a C++17 compiler available as \texttt{c++} or set via \texttt{CXX}.
+No candidate tables are required. The geometric arguments and computations are external to Lean.
+The larger enumeration is only used to pass from the diagonal list
+to Theorem~\ref{th:blocks}. The obstruction concerns these specializations
+and gives no exclusion for a family specializing elsewhere.
+
+\small
+\begin{thebibliography}{9}
+\bibitem{pr}
+\texttt{fqlx}, with OpenAI Codex assistance,
+\emph{Document Frobenius orbits and a lifting obstruction for the Klein
+fourfold}, \PR, revision \texttt{38efcbd}. See the
+\src{README.md}{research note}, \src{wide/universal.md}{uniform argument},
+\src{wide/resolution.md}{resolution proof},
+\src{tangent/rigidity.md}{differential calculation} and
+\src{wide/quadric.md}{quadric calculation}.
+\bibitem{contact}
+\texttt{kejace}, \href{https://github.com/hodge-computer/sextics/blob/main/data/quadric-contact-residual/solution.md}{\emph{A Pfaffian curve trace and arithmetic simplicity for the residual sector}}.
+See also the \href{https://github.com/hodge-computer/sextics/discussions/299\#discussioncomment-20323364}{Klein discussion} and the
+\href{https://github.com/hodge-computer/sextics/blob/main/data/klein-conjugate-invariant/instance.rec}{fixed instance}.
+\bibitem{be}
+D.~A. Buchsbaum and D.~Eisenbud, \emph{What makes a complex exact?}
+J. Algebra \textbf{25} (1973), 259--268.
+\bibitem{sga}
+A.~Grothendieck, \emph{Cohomologie locale des faisceaux cohérents et
+théorèmes de Lefschetz locaux et globaux}, SGA~2, Exposé XII.
+\end{thebibliography}
+\end{document}
