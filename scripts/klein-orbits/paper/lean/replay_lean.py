@@ -132,8 +132,17 @@ supplement = {
     "KleinCut": ["factor_component", "congruent", "cut"],
     "KleinDefect": ["scale", "change", "carry", "bound", "vanish"],
     "KleinRadialCorrection": ["radial_div", "homogeneous", "corrected", "fixed"],
+    "KleinStrictData": [],
     "KleinStrict": ["strengthen", "of_certificate", "legal", "verify", "value", "solution",
                     "strict_complex"],
+    "KleinTransfer": ["trans", "direction", "div", "System.push", "pull", "solution"],
+    "KleinSpecializeCoefficients": ["represent", "choose_ring", "descend"],
+    "KleinMultiple": ["axis_extend", "iter_extend", "part_extend", "fixed_multiple",
+                      "homogeneous_multiple"],
+    "KleinRationalProjection": ["project_extend", "project_direction", "project_div",
+                               "project_homogeneous", "descend"],
+    "KleinRational": ["eval_args", "eval_form", "sextic_eq", "source_eq", "solution", "unit",
+                      "legal", "verify", "strict_rational"],
 }
 
 

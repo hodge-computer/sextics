@@ -216,7 +216,7 @@ For a detached copy, pass `--project /path/to/sextics/formal/lean`. The script r
 
 The audit reports `witnessChecked` as `false` for an existential proof. There is no separate `witness.json`. The final Lean statement is the repository’s existential proposition over the complex numbers.
 
-The [strict supplement](strict/README.md) derives both strict equations with zero residual polynomial. To replay it too, add `--strict` to the command above. The supplement is independent of the solve export.
+The [strict supplement](strict/README.md) derives both strict equations over $\mathbb Q$ with zero residual polynomial. The [rational theorem](strict/KleinRational.lean) also verifies the scalar extension of the same data against the original protected input over $\mathbb C$. To replay it too, add `--strict` to the command above. The supplement is independent of the solve export.
 
 ## Export the solve files
 
@@ -229,3 +229,5 @@ python3 scripts/klein-orbits/paper/lean/export_solve.py /tmp/klein-solve
 The [exporter](export_solve.py) adds the verifier’s `Proposal.` import prefix and renames the final module to `Solution.lean`. It also writes `proof.json` and adjusts the relative links in the mathematical explanation for `solution.md`. It leaves all Lean declarations unchanged.
 
 For the standalone check use a clean branch from upstream `main` and copy the 87 new files to its existing `data/klein-conjugate-invariant/` directory. From that checkout run the [repository checks](../../../../CONTRIBUTING.md#local-verification) for `klein-conjugate-invariant`. No edits to the instance record, shared library or verifier are needed.
+
+The export passed a local run of the unmodified [solve checker](../../../../scripts/proposals/check.py) at upstream revision `d688a22f0c0922b9a7d7818709724c6109073df9` with network-disabled Docker, kernel replay and the protected theorem audit. Repository review and acceptance are separate.

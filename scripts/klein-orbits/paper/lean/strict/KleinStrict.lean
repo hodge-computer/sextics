@@ -1,4 +1,5 @@
 import KleinRadialCorrection
+import KleinStrictData
 import KleinCertificate
 
 /-!
@@ -17,11 +18,6 @@ open MvPolynomial KleinAxis KleinOrder KleinDivision KleinRadialCorrection
   HodgeTestbed HodgeComputer
 
 variable {k : Type*} [Field k]
-
-def Solution (F A : P k) : Prop :=
-  ∃ (j : ℕ) (E : P k) (R : I → P k), Fixed (axis k) E ∧ E.IsHomogeneous j ∧
-    (∀ i, (R i).IsHomogeneous (j+1)) ∧ directional F R = A*E ∧
-    divergenceNumerator E R = 0
 
 theorem strengthen [CharZero k] {F A D : P k} {N : I → P k} {m : ℕ}
     (hf : F.IsHomogeneous 6) (ha : A.IsHomogeneous 6) (hdeg : Degree (axis k) F 6)
