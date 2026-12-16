@@ -79,6 +79,12 @@ modules = {
     "KleinGoodPrime": ["sum_good", "allowed", "Allowed.partial", "exhausted"],
     "KleinIterate": ["commute", "diff_pow", "shift_pow", "compute", "iterate"],
     "KleinUniversal": ["paired", "orthogonal", "full", "divergence"],
+    "KleinLine": ["At.unique", "commute", "regularize", "At.spatial", "At.parameter",
+                  "At.twisted", "At.twisted_time"],
+    "KleinRemoval": ["lower", "remove", "specialize"],
+    "KleinCleared": ["evaluate", "universal_map", "bridge", "exists_cleared"],
+    "KleinPencil": ["avoid", "center", "start", "finish", "spatial", "rule", "value"],
+    "KleinOctic": ["along_line", "one_monomial", "all", "divergence", "first"],
 }
 
 
@@ -105,7 +111,7 @@ def main():
     with TemporaryDirectory(prefix="klein-lean-") as work:
         tmp = Path(work)
         env = dict(os.environ)
-        env["LEAN_PATH"] = os.pathsep.join([str((project / p).resolve()) for p in paths] + [work])
+        env["LEAN_PATH"] = os.pathsep.join([work] + [str((project / p).resolve()) for p in paths])
 
         def run(cmd, *args):
             subprocess.run([lean_bin / cmd, *args], cwd=work, env=env, check=True)

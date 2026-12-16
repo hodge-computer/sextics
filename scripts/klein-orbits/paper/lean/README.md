@@ -6,13 +6,35 @@ The goal is the existential [`HasCertificate`](../../../../formal/lean/HodgeComp
 
 ## Main results
 
+**[`KleinOctic.first`](KleinOctic.lean) proves the four-variable equation needed for the Klein sextic.** Let $k$ be any characteristic-zero field, $H$ any nonzero even octic and $G$ any odd octic in four variables. The sign is for simultaneous negation of the last two variables. Lean constructs an existence proof for a rational vector field $w$ over $k$ satisfying
+
+$$
+\operatorname{div} w-\frac{w(H)}{2H}=-\frac{G}{H}.
+$$
+
+[`KleinOctic.divergence`](KleinOctic.lean) treats all pole orders $j$ and odd numerators of degree $8j$. The results include singular octics. They impose no degree condition on the components of $w$. The [shared normalization theorem](../../../../formal/lean/HodgeComputer/Constructions/ResidueCalculus/HomogeneousCertificate.lean) allows this flexibility when proving the existential certificate.
+
+### Specialization through a pole
+
+For each numerator monomial, clear the spatial and parameter denominators over the rationals. Choose a line from the desired coefficients at $s=0$ to a point where one coefficient of the common denominator is nonzero. This gives a solution along the line. The denominator may vanish at $s=0$.
+
+Write $H_s$ for the octic on the line and $T_d=d-d(H_s)/(2H_s)$ for the twisted derivative. Multiply the solution by $s^m$ to make every component regular at zero. Its right hand side is now $s^m y$, with $y$ regular there. The spatial operators commute with $T_{\partial_s}$, and for $m>0$ we have
+
+$$
+T_{\partial_s}(s^m y)=s^{m-1}\bigl(m y+s T_{\partial_s}y\bigr).
+$$
+
+Since $H_0$ is nonzero, applying this derivative preserves regularity. After $m$ steps the right side has value $m! y(0)$. Evaluate the components at zero and divide by $m!$. This proves the specialization used on page 3 without a Laurent series construction. Linearity then gives every odd numerator.
+
+### Generic theorem
+
 **[`KleinUniversal.divergence`](KleinUniversal.lean) proves the twisted divergence equation over the generic parameter field.** Write $H$ for the generic even octic and let $P$ be any odd homogeneous polynomial of degree $8j$ over that field. For every natural number $j$, Lean proves that a rational vector field $w$ exists with
 
 $$
 \operatorname{div} w-\frac{w(H)}{2H}=-\frac{P}{H^j}.
 $$
 
-This theorem has no hypotheses about a presentation, a relation, or the rank of a matrix. It concerns the generic octic. Its witness may have poles in the parameters, so substituting the target coefficients directly still needs justification. The theorem asks for rational components and leaves their homogeneity unrestricted.
+This theorem has no hypotheses about a presentation, a relation, or the rank of a matrix. The specialization argument above applies to its rational witnesses even if they have poles in the parameters.
 
 ### How the first relation spreads
 
@@ -44,7 +66,7 @@ The proof constructs the separating functional, clears the deformation denominat
 
 ## Proof guide
 
-The guide follows the matrix proof through the propagation argument on pages 8–9. The matrix squared equals a scalar times the identity. For the Clifford matrix that scalar is $-f$.
+The guide follows the matrix argument, then propagation on pages 8–9 and finally specialization on page 3. The matrix squared equals a scalar times the identity. For the Clifford matrix that scalar is $-f$.
 
 | Module | Result |
 | --- | --- |
@@ -104,6 +126,11 @@ The guide follows the matrix proof through the propagation argument on pages 8�
 | [KleinGoodPrime](KleinGoodPrime.lean) | Control denominators through every derivative of a fixed coefficient polynomial. |
 | [KleinIterate](KleinIterate.lean) | The characteristic-$p$ power of a difference of commuting operators leaves only the exponent shift. |
 | [KleinUniversal](KleinUniversal.lean) | Verify the modular pairing identities, then deduce full span and the generic equation. |
+| [KleinLine](KleinLine.lean) | Make the components regular along the line. Spatial derivatives commute with evaluation and the parameter derivative preserves regularity. |
+| [KleinRemoval](KleinRemoval.lean) | Lower the order of vanishing of the right hand side, then evaluate the regular equation. |
+| [KleinCleared](KleinCleared.lean) | One denominator in the spatial and parameter variables suffices for each numerator monomial. |
+| [KleinPencil](KleinPencil.lean) | Choose the line avoiding that denominator and intertwine spatial derivatives. |
+| [KleinOctic](KleinOctic.lean) | Specialize the generic result to every nonzero even octic, then sum over the numerator monomials. |
 
 ## Replay
 
@@ -117,4 +144,4 @@ For a detached copy, pass `--project /path/to/sextics/formal/lean`. The script b
 
 ## Work still needed
 
-Specialize the generic equation to the octic attached to the protected input, allowing poles in the parameters. Then verify the change of variables, transfer the vector field, and finish the certificate for the exact Klein sextic. The current development does not prove `Submission.certificate`.
+For the protected sextic, verify the coordinate formulas and the squared Jacobian identity, justify that the rational field pulls back with a denominator coprime to the sextic, and complete the six-variable certificate using the shared normalization theorem. The current development does not prove `Submission.certificate`.
