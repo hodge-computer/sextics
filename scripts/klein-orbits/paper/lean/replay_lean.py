@@ -71,12 +71,21 @@ modules = {
     "KleinKernel": ["clear", "nonzero", "polynomial_witness", "of_full", "all_poles", "numerator"],
     "KleinJets": ["oct_deriv", "step", "transport_exact", "both", "moments_mem"],
     "KleinValue": ["detects", "shortest", "leading", "exists_value", "ne_bot"],
+    "KleinGraph": ["above", "below", "direction", "connected", "code_inj"],
+    "KleinPivots": ["pivot_exists", "factor_of_missing", "dual_of_missing", "full"],
+    "KleinPrimes": ["factor", "seven", "one"],
+    "KleinShifts": ["progression", "crossing", "forward", "backward", "live_iff", "up", "down"],
+    "KleinPropagation": ["survives", "support", "isolate", "move", "across", "propagate"],
+    "KleinGoodPrime": ["sum_good", "allowed", "Allowed.partial", "exhausted"],
+    "KleinIterate": ["commute", "diff_pow", "shift_pow", "compute", "iterate"],
+    "KleinUniversal": ["paired", "orthogonal", "full", "divergence"],
 }
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--project", type=Path, default=here.parents[3] / "formal" / "lean",
+    checkout = here.parent.parent.parent.parent
+    parser.add_argument("--project", type=Path, default=checkout / "formal" / "lean",
                         help="directory with the pinned Hodge Computer lakefile.toml")
     project = parser.parse_args().project.resolve()
     toolchain = project / "lean-toolchain"

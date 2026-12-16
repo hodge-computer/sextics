@@ -6,6 +6,24 @@ The goal is the existential [`HasCertificate`](../../../../formal/lean/HodgeComp
 
 ## Main results
 
+**[`KleinUniversal.divergence`](KleinUniversal.lean) proves the twisted divergence equation over the generic parameter field.** Write $H$ for the generic even octic and let $P$ be any odd homogeneous polynomial of degree $8j$ over that field. For every natural number $j$, Lean proves that a rational vector field $w$ exists with
+
+$$
+\operatorname{div} w-\frac{w(H)}{2H}=-\frac{P}{H^j}.
+$$
+
+This theorem has no hypotheses about a presentation, a relation, or the rank of a matrix. It concerns the generic octic. Its witness may have poles in the parameters, so substituting the target coefficients directly still needs justification. The theorem asks for rational components and leaves their homogeneity unrestricted.
+
+### How the first relation spreads
+
+The Lean proof uses the following variant of pages 8–9. Order the frame by the base-seven number of the exponent tuple, with the first exponent least significant. A pivot is the first nonzero position of some rational relation at the Fermat point. If position $b$ is missing, there is a rational functional killing every relation, with last nonzero entry at $b$. Indeed on the space of relations the $b$-coordinate must factor through the preceding coordinates. Extend that linear map to the ambient space and subtract it from the $b$-coordinate.
+
+Suppose $a$ is a pivot and $b=a+e$ belongs to the other level. Lift a relation starting at $a$ to a polynomial relation. Apply the connection in direction $e$ exactly $p$ times and evaluate at the Fermat point. Pair this rational relation with the functional ending at $b$. The scalar result is zero. For a sufficiently large prime $p$ congruent to one modulo eight, the same pairing modulo $p$ has exactly one nonzero term. Differentiation of the coefficient and exponent translation commute, so the $p$-th power of their difference is the difference of their $p$-th powers. The derivative term vanishes above the degree of the coefficients. The translation sends $a$ to $b$ with nonzero weight, and all later positions vanish or land after $b$. Only the fixed coefficient polynomials, the functional and the pivot entry constrain the prime.
+
+This contradiction makes $b$ a pivot. Primes congruent to seven give the reverse implication. Every low vertex lies below a high one whose four entries are at least three. The low vertex $(1,2,2,3)$ therefore connects to all those high vertices. By complementation every high vertex has a low neighbor. Connectivity and one nonzero relation now give every pivot over the rationals, so the space is full. This argument avoids comparing ranks across primes.
+
+### Intermediate theorems
+
 **[`KleinValue.ne_bot`](KleinValue.lean) proves that the space of polynomial relations has a nonzero value at the Fermat point.** [`KleinKernel.nonzero`](KleinKernel.lean) first gives a nonzero polynomial relation among the reduced monomials. Its coefficients might all vanish at the chosen point. [`KleinJets.moments_mem`](KleinJets.lean) proves that any sequence of parameter derivatives with the connection correction still gives a value in the same space after Fermat reduction. Choose a shortest sequence detecting a nonzero coefficient. Each exponent shift uses fewer coefficient derivatives and hence contributes zero. This gives a direct argument for the nonzero specialization used on page 8.
 
 **[`KleinKernel.numerator`](KleinKernel.lean) reduces rational exactness to full span at this point.** If the space of values is full, each frame vector lifts to a polynomial relation. The matrix of the lifts has determinant one at the special point, hence is invertible over the generic field. Homogeneous reduction gives the result for every odd numerator of degree $8j$ at pole $j$.
@@ -26,7 +44,7 @@ The proof constructs the separating functional, clears the deformation denominat
 
 ## Proof guide
 
-The letters refer to the argument on pages 5–7. The matrix squared equals a scalar times the identity. For the Clifford matrix that scalar is $-f$.
+The guide follows the matrix proof through the propagation argument on pages 8–9. The matrix squared equals a scalar times the identity. For the Clifford matrix that scalar is $-f$.
 
 | Module | Result |
 | --- | --- |
@@ -75,9 +93,17 @@ The letters refer to the argument on pages 5–7. The matrix squared equals a sc
 | [KleinExpansion](KleinExpansion.lean) | Cramer's rule in the normal basis provides a common polynomial multiplier with value one. |
 | [KleinRepresent](KleinRepresent.lean) | Track a rational class, its specialized coordinates, and the degree-16 part modulo the gradient ideal. |
 | [KleinReduction](KleinReduction.lean) | Reduce every homogeneous odd polynomial to the frame by induction on the pole order. |
-| [KleinKernel](KleinKernel.lean) | A nonzero polynomial relation survives reduction. Full span at the Fermat point would imply generic exactness. |
+| [KleinKernel](KleinKernel.lean) | A nonzero polynomial relation survives reduction. Full span at the Fermat point implies generic exactness. |
 | [KleinJets](KleinJets.lean) | An arbitrary list of connection derivatives can be evaluated by shifting exponents and reducing once at the special point. |
 | [KleinValue](KleinValue.lean) | A shortest list with nonvanishing coefficient derivative produces a nonzero specialized vector. |
+| [KleinGraph](KleinGraph.lean) | Connectivity, allowed edge differences and a translation-invariant order on the frame. |
+| [KleinPivots](KleinPivots.lean) | A missing pivot gives an annihilating functional. Having every pivot implies full span. |
+| [KleinPrimes](KleinPrimes.lean) | Both prime progressions contain arbitrarily large primes. |
+| [KleinShifts](KleinShifts.lean) | Determine the nonvanishing reduction factors for every prime in either class above eight. |
+| [KleinPropagation](KleinPropagation.lean) | A nonzero rational subspace satisfying the modular pairing identities fills the frame. |
+| [KleinGoodPrime](KleinGoodPrime.lean) | Control denominators through every derivative of a fixed coefficient polynomial. |
+| [KleinIterate](KleinIterate.lean) | The characteristic-$p$ power of a difference of commuting operators leaves only the exponent shift. |
+| [KleinUniversal](KleinUniversal.lean) | Verify the modular pairing identities, then deduce full span and the generic equation. |
 
 ## Replay
 
@@ -91,4 +117,4 @@ For a detached copy, pass `--project /path/to/sextics/formal/lean`. The script b
 
 ## Work still needed
 
-The remaining argument must propagate this nonzero value to the entire frame, specialize the resulting identities at the target octic, and lift to the protected Klein input. The current development does not prove `Submission.certificate`.
+Specialize the generic equation to the octic attached to the protected input, allowing poles in the parameters. Then verify the change of variables, transfer the vector field, and finish the certificate for the exact Klein sextic. The current development does not prove `Submission.certificate`.
