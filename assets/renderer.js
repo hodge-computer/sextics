@@ -40,17 +40,20 @@ precision highp int;
 layout(location=0) in vec3 aPosition;
 layout(location=1) in vec3 aNormal;
 layout(location=2) in vec2 aComplex;
+layout(location=3) in float aCurvature;
 uniform mat4 uModel;
 uniform mat4 uView;
 uniform mat4 uProjection;
 out vec3 vPosition;
 out vec3 vNormal;
 out vec2 vComplex;
+out float vCurvature;
 void main() {
   vec4 world = uModel * vec4(aPosition, 1.0);
   vPosition = world.xyz;
   vNormal = mat3(uModel) * aNormal;
   vComplex = aComplex;
+  vCurvature = aCurvature;
   gl_Position = uProjection * uView * world;
 }`;
 
@@ -60,6 +63,7 @@ precision highp int;
 in vec3 vPosition;
 in vec3 vNormal;
 in vec2 vComplex;
+in float vCurvature;
 uniform vec3 uCamera;
 uniform vec3 uCamRight;
 uniform vec3 uCamUp;
@@ -274,35 +278,47 @@ float geometrySmith(vec3 N, vec3 V, vec3 L, float roughness) {
   return geometrySchlickGGX(max(dot(N,V),0.0), roughness) *
          geometrySchlickGGX(max(dot(N,L),0.0), roughness);
 }
+float schlick5(float cosTheta) {
+  float c = clamp(1.0 - cosTheta, 0.0, 1.0);
+  float c2 = c * c;
+  return c2 * c2 * c;
+}
+float safePow(float base, float e) {
+  return base > 0.0 ? pow(base, e) : 0.0;
+}
 vec3 fresnelSchlick(float cosTheta, vec3 F0) {
-  return F0 + (1.0-F0)*pow(clamp(1.0-cosTheta,0.0,1.0),5.0);
+  return F0 + (1.0 - F0) * schlick5(cosTheta);
 }
 vec3 pbrLight(vec3 N, vec3 V, vec3 L, vec3 lightColor, vec3 albedo, float roughness, float metallic) {
-  vec3 H = normalize(V+L);
-  float NdotL = max(dot(N,L),0.0);
-  float NdotV = max(dot(N,V),0.0);
+  vec3 VL = V + L;
+  float vlLen = length(VL);
+  vec3 H = vlLen > 1e-5 ? VL / vlLen : N;
+  float NdotL = clamp(dot(N, L), 0.0, 1.0);
+  float NdotV = clamp(dot(N, V), 0.0, 1.0);
   vec3 F0 = mix(vec3(0.035), albedo, metallic);
-  float NDF = distributionGGX(N,H,roughness);
-  float G = geometrySmith(N,V,L,roughness);
-  vec3 F = fresnelSchlick(max(dot(H,V),0.0),F0);
-  vec3 specular = (NDF*G*F) / max(4.0*NdotV*NdotL,0.002);
-  vec3 kD = (1.0-F)*(1.0-metallic);
-  return (kD*albedo/PI + specular)*lightColor*NdotL;
+  float NDF = distributionGGX(N, H, roughness);
+  float G = geometrySmith(N, V, L, roughness);
+  vec3 F = fresnelSchlick(clamp(dot(H, V), 0.0, 1.0), F0);
+  vec3 specular = (NDF * G * F) / max(4.0 * NdotV * NdotL, 0.002);
+  vec3 kD = (1.0 - F) * (1.0 - metallic);
+  return (kD * albedo / PI + specular) * lightColor * NdotL;
 }
 // Disney / Burley physically based rough diffuse + GGX dielectric specular (IOR ~ 1.5 -> f0 ~ 0.04).
 vec3 pbrBurleyLight(vec3 N, vec3 V, vec3 L, vec3 lightColor, vec3 albedo, float roughness, float f0, float specScale) {
-  float NdotL = max(dot(N, L), 0.0);
-  float NdotV = max(dot(N, V), 0.001);
+  float NdotL = clamp(dot(N, L), 0.0, 1.0);
+  float NdotV = clamp(dot(N, V), 0.001, 1.0);
   if (NdotL <= 0.0) return vec3(0.0);
-  vec3 H = normalize(V + L);
-  float LdotH = max(dot(L, H), 0.0);
+  vec3 VL = V + L;
+  float vlLen = length(VL);
+  vec3 H = vlLen > 1e-5 ? VL / vlLen : N;
+  float LdotH = clamp(dot(L, H), 0.0, 1.0);
   float fd90 = 0.5 + 2.0 * roughness * LdotH * LdotH;
-  float lightScatter = 1.0 + (fd90 - 1.0) * pow(1.0 - NdotL, 5.0);
-  float viewScatter = 1.0 + (fd90 - 1.0) * pow(1.0 - NdotV, 5.0);
+  float lightScatter = 1.0 + (fd90 - 1.0) * schlick5(NdotL);
+  float viewScatter = 1.0 + (fd90 - 1.0) * schlick5(NdotV);
   vec3 diff = (albedo / PI) * lightScatter * viewScatter;
   float NDF = distributionGGX(N, H, roughness);
   float G = geometrySmith(N, V, L, roughness);
-  float F = f0 + (1.0 - f0) * pow(clamp(1.0 - LdotH, 0.0, 1.0), 5.0);
+  float F = f0 + (1.0 - f0) * schlick5(LdotH);
   float msLift = 1.0 + roughness * 0.32;
   vec3 spec = vec3((NDF * G * F) / max(4.0 * NdotV * NdotL, 0.003)) * msLift * specScale;
   return (diff * (1.0 - F) + spec) * lightColor * NdotL;
@@ -335,29 +351,6 @@ bool dropped() {
   float edgeFade = uProjectionBox > 0.0 ? 1.0-smoothstep(0.825*uProjectionBox,0.992*uProjectionBox,boxDistance) : 1.0;
   return edgeFade < 1.0 && pixelNoise(ivec2(gl_FragCoord.xy)) > edgeFade;
 }
-// Scale-invariant screen-space Weingarten mean curvature for plaster cavity occlusion.
-void computeMeanCurvature(vec3 pos, vec3 N, out float H, out float valid) {
-  vec3 px = dFdx(pos);
-  vec3 py = dFdy(pos);
-  vec3 nx = dFdx(N);
-  vec3 ny = dFdy(N);
-  float s = max(length(px), length(py));
-  float safeS = max(s, 1e-7);
-  vec3 u = px / safeS;
-  vec3 v = py / safeS;
-  vec3 nu = nx / safeS;
-  vec3 nv = ny / safeS;
-  float E = dot(u, u);
-  float F = dot(u, v);
-  float G = dot(v, v);
-  float detI = E * G - F * F;
-  float safeDet = max(detI, 1e-4);
-  float L = -dot(nu, u);
-  float M = -0.5 * (dot(nu, v) + dot(nv, u));
-  float N2 = -dot(nv, v);
-  H = (E * N2 - 2.0 * F * M + G * L) / (2.0 * safeDet);
-  valid = smoothstep(1e-7, 1e-5, s) * smoothstep(0.012, 0.10, detI);
-}
 void main() {
   if(uDepthOnly) {
     if(dropped()) discard;
@@ -385,19 +378,36 @@ void main() {
   vec3 dPos = fwidth(vPosition);
   float dSphereW = fwidth(sphereW);
 
-  vec3 N = normalize(vNormal);
+  vec3 dPx = dFdx(vPosition);
+  vec3 dPy = dFdy(vPosition);
+  float nLen = length(vNormal);
+  vec3 N;
+  if (nLen > 1e-5) {
+    N = vNormal / nLen;
+  } else {
+    vec3 gn = cross(dPx, dPy);
+    float gnLen = length(gn);
+    N = gnLen > 1e-10 ? gn / gnLen : vec3(0.0, 0.0, 1.0);
+  }
   if (!gl_FrontFacing) N = -N;
-  vec3 V = normalize(uCamera - vPosition);
-  float distToCam = length(uCamera - vPosition);
-  float NdotV = max(dot(N, V), 0.0);
+  vec3 toCam = uCamera - vPosition;
+  float distToCam = length(toCam);
+  vec3 V = distToCam > 1e-7 ? toCam / distToCam : vec3(0.0, 0.0, 1.0);
+  // Keep interpolated shading normals continuously in the view hemisphere at grazing silhouettes/pinches.
+  float rawNdotV = dot(N, V);
+  if (rawNdotV < 0.0) {
+    N = normalize(N - rawNdotV * V + 1e-4 * V);
+  }
+  float NdotV = clamp(dot(N, V), 0.0, 1.0);
+  float oneMinusNdotV = max(1.0 - NdotV, 0.0);
   float dNLen = length(fwidth(N));
-  float meanH, curvValid;
-  computeMeanCurvature(vPosition, N, meanH, curvValid);
+  // Intrinsic C0 vertex-interpolated mean curvature (view-oriented with gl_FrontFacing).
+  float meanH = gl_FrontFacing ? vCurvature : -vCurvature;
   vec2 hatchUV = (gl_FragCoord.xy * mat2(0.866, -0.5, 0.5, 0.866));
 
   if(dropped()) discard;
 
-  float rim = pow(1.0 - NdotV, 2.4);
+  float rim = safePow(oneMinusNdotV, 2.4);
   float divisorCore = (1.0 - smoothstep(0.55, 1.45, divisorDist)) * uDivisorStrength;
   float divisorCasing = (1.0 - smoothstep(1.30, 2.45, divisorDist)) * (1.0 - divisorCore) * uDivisorStrength;
   float divisorHalo = (1.0 - smoothstep(1.15, 4.6, divisorDist)) * (1.0 - divisorCore) * uDivisorStrength * mix(0.55, 1.0, uThemeDark);
@@ -451,7 +461,7 @@ void main() {
     float obsInk = clamp(max(max(phaseMajor * 0.94, phaseMinor), modLine * 0.72), 0.0, 1.0);
     color = mix(color, cobaltInk, obsInk * 0.92);
     color = mix(color, inkCol, darkInk * 0.94);
-    color += mix(vec3(0.88, 0.76, 0.58), vec3(0.34, 0.68, 1.05), uThemeDark) * pow(1.0 - NdotV, 4.4) * 0.55;
+    color += mix(vec3(0.88, 0.76, 0.58), vec3(0.34, 0.68, 1.05), uThemeDark) * safePow(oneMinusNdotV, 4.4) * 0.55;
 
     color *= (1.0 - 0.88 * divisorCasing);
     color += vec3(1.25, 0.22, 0.14) * divisorHalo * 0.36;
@@ -467,31 +477,35 @@ void main() {
     vec3 porcelain = mix(vec3(0.825, 0.812, 0.790), vec3(0.765, 0.798, 0.848), uThemeDark);
     float rough = clamp(0.37 + microSmooth * 0.03, 0.33, 0.44);
 
-    float hCav = tanh(meanH * 0.26) * curvValid * smoothstep(0.06, 0.28, NdotV);
-    float ao = clamp(1.0 - 0.40 * max(hCav, 0.0) + 0.08 * max(-hCav, 0.0), 0.50, 1.08);
+    // Physical cavity ambient occlusion in [0.55, 1.0]: applies only to indirect illumination,
+    // using exact multi-bounce diffuse radiosity ao / (1 - albedo * (1 - ao)) so bright porcelain
+    // cavities keep warm interreflection instead of staining directly lit concave folds grey.
+    float hCav = tanh(meanH * 0.26) * smoothstep(0.0, 0.20, NdotV);
+    float ao = clamp(1.0 - 0.45 * max(hCav, 0.0), 0.55, 1.0);
+    vec3 multiAO = ao / (1.0 - porcelain * (1.0 - ao));
 
     float hemi = 0.5 + 0.5 * dot(N, uCamUp);
     vec3 ambLow = mix(vec3(0.026, 0.023, 0.021), vec3(0.014, 0.023, 0.040), uThemeDark);
     vec3 ambHigh = mix(vec3(0.095, 0.094, 0.092), vec3(0.066, 0.086, 0.120), uThemeDark);
-    color = mix(ambLow, ambHigh, hemi) * porcelain * ao;
+    color = mix(ambLow, ambHigh, hemi) * porcelain * multiAO;
 
     float wrapKey = clamp((dot(N, Lkey) + 0.16) / 1.16, 0.0, 1.0);
-    color += porcelain * wrapKey * mix(vec3(0.048, 0.046, 0.044), vec3(0.042, 0.052, 0.068), uThemeDark) * ao;
+    color += porcelain * wrapKey * mix(vec3(0.048, 0.046, 0.044), vec3(0.042, 0.052, 0.068), uThemeDark) * multiAO;
 
     vec3 keyCol = mix(vec3(1.88, 1.84, 1.78), vec3(1.66, 1.79, 2.00), uThemeDark);
     vec3 fillCol = mix(vec3(0.28, 0.32, 0.38), vec3(0.25, 0.40, 0.60), uThemeDark);
     vec3 underCol = mix(vec3(0.22, 0.20, 0.18), vec3(0.14, 0.20, 0.30), uThemeDark);
 
-    color += pbrBurleyLight(N, V, Lkey, keyCol, porcelain, rough, 0.042, 1.48) * ao;
-    color += pbrBurleyLight(N, V, Lfill, fillCol, porcelain, 0.48, 0.040, 0.90) * ao;
+    color += pbrBurleyLight(N, V, Lkey, keyCol, porcelain, rough, 0.042, 1.48);
+    color += pbrBurleyLight(N, V, Lfill, fillCol, porcelain, 0.48, 0.040, 0.90);
     color += pbrBurleyLight(N, V, Lunder, underCol, porcelain, 0.56, 0.038, 0.55);
 
     vec3 R = reflect(-V, N);
-    float fCer = 0.04 + 0.58 * pow(1.0 - NdotV, 4.4);
+    float fCer = 0.04 + 0.58 * safePow(oneMinusNdotV, 4.4);
     vec3 envCer = sampleOpaqueStudioEnv(R, rough - 0.03, uThemeDark, Lkey);
     color = mix(color, envCer, fCer * 0.42 * ao);
 
-    color += mix(vec3(0.66, 0.64, 0.62), vec3(0.40, 0.66, 0.96), uThemeDark) * pow(1.0 - NdotV, 3.4) * 0.15;
+    color += mix(vec3(0.66, 0.64, 0.62), vec3(0.40, 0.66, 0.96), uThemeDark) * safePow(oneMinusNdotV, 3.4) * 0.15;
 
     color *= (1.0 - 0.88 * divisorCasing);
     vec3 divCol = mix(vec3(2.35, 0.68, 0.12), vec3(0.18, 1.88, 2.60), uThemeDark);
@@ -549,7 +563,7 @@ void main() {
     vec3 rightCol = mix(vec3(1.65, 1.15, 0.74), vec3(0.95, 1.35, 2.05), uThemeDark);
 
     vec3 innerTint = mix(vec3(0.68, 0.76, 0.78), vec3(0.50, 0.78, 0.92), uThemeDark);
-    float innerF = pow(1.0 - NdotV, 2.15);
+    float innerF = safePow(oneMinusNdotV, 2.15);
     float wrapK = clamp((dot(N, Lkey) + 0.32) / 1.32, 0.0, 1.0);
     float wrapF = clamp((dot(N, Lfill) + 0.38) / 1.38, 0.0, 1.0);
     float wrapR = clamp((dot(N, Lright) + 0.34) / 1.34, 0.0, 1.0);
@@ -609,7 +623,7 @@ void main() {
     color += mix(vec3(0.32, 0.92, 1.18), divisorColor, 0.45) * divisorHalo * 0.44;
     color = mix(color, divisorColor * mix(2.25, 2.65, uThemeDark), divisorCore);
 
-    float fresnelLift = pow(1.0 - NdotV, 2.2) * 0.56 * transAmt;
+    float fresnelLift = safePow(oneMinusNdotV, 2.2) * 0.56 * transAmt;
     float specLift = clamp(dot(keyLit + fillLit, vec3(0.07)) - 0.12, 0.0, 0.30) * transAmt;
     float contourLift = (0.10 * logIso + 0.05 * phaseTick) * isoStrength * transAmt;
     float shellAlpha = clamp(baseAlpha + fresnelLift + specLift + contourLift, 0.16, 1.0);
@@ -1823,26 +1837,206 @@ void main() {
       activeBuffers = [];
       activeCount = 0;
     }
+    /* Align triangle winding to stored smooth normals and populate each vertex's
+       intrinsic signed mean curvature H = -½ div_M(N) into the 9th vertex float
+       (offset 32) via the exact Divergence-Theorem integral on each triangle.
+       Using vertex-interpolated curvature eliminates C⁻¹ per-triangle faceting,
+       2×2 quad derivative noise, and quantization blowup near pinches/saddles. */
+    function prepareMeshGeometry(V, IX, vertexCount, triangleCount) {
+      const accH = new Float64Array(vertexCount);
+      const accW = new Float64Array(vertexCount);
+      const fbH = new Float64Array(vertexCount);
+      const fbW = new Float64Array(vertexCount);
+      const H_CAP = 10.0;
+      const SQRT3_4 = 4.0 * Math.sqrt(3.0);
+
+      for (let t = 0; t < triangleCount; t++) {
+        const o = 3 * t;
+        const ia = IX[o],
+          ib = IX[o + 1],
+          ic = IX[o + 2];
+        const a = 9 * ia,
+          b = 9 * ib,
+          c = 9 * ic;
+        const ax = V[a],
+          ay = V[a + 1],
+          az = V[a + 2];
+        const bx = V[b],
+          by = V[b + 1],
+          bz = V[b + 2];
+        const cx = V[c],
+          cy = V[c + 1],
+          cz = V[c + 2];
+
+        const eabx = bx - ax,
+          eaby = by - ay,
+          eabz = bz - az;
+        const eacx = cx - ax,
+          eacy = cy - ay,
+          eacz = cz - az;
+        const ebcx = cx - bx,
+          ebcy = cy - by,
+          ebcz = cz - bz;
+        const ecax = ax - cx,
+          ecay = ay - cy,
+          ecaz = az - cz;
+
+        const px = eaby * eacz - eabz * eacy;
+        const py = eabz * eacx - eabx * eacz;
+        const pz = eabx * eacy - eaby * eacx;
+        const area2 = Math.hypot(px, py, pz);
+        if (area2 < 1e-14) continue;
+
+        const inv2A = 1.0 / area2;
+        const gx = px * inv2A,
+          gy = py * inv2A,
+          gz = pz * inv2A;
+        const nax = V[a + 3],
+          nay = V[a + 4],
+          naz = V[a + 5];
+        const nbx = V[b + 3],
+          nby = V[b + 4],
+          nbz = V[b + 5];
+        const ncx = V[c + 3],
+          ncy = V[c + 4],
+          ncz = V[c + 5];
+
+        const nsx = nax + nbx + ncx,
+          nsy = nay + nby + ncy,
+          nsz = naz + nbz + ncz;
+        const nDot = gx * nsx + gy * nsy + gz * nsz;
+        // Enforce the renderer's two-sided winding invariant (agrees with stored normals).
+        if (nDot < 0) {
+          IX[o + 1] = ic;
+          IX[o + 2] = ib;
+        }
+
+        // Exact triangle integral: int_T H dA = -1/4 g . (e_bc x n_a + e_ca x n_b + e_ab x n_c).
+        // Winding-invariant because swapping b <-> c negates both g and the cyclic edge-cross sum.
+        const sx =
+          ebcy * naz - ebcz * nay + (ecay * nbz - ecaz * nby) + (eaby * ncz - eabz * ncy);
+        const sy =
+          ebcz * nax - ebcx * naz + (ecaz * nbx - ecax * nbz) + (eabz * ncx - eabx * ncz);
+        const sz =
+          ebcx * nay - ebcy * nax + (ecax * nby - ecay * nbx) + (eabx * ncy - eaby * ncx);
+        const A = 0.5 * area2;
+        const rawH = (-0.25 * (gx * sx + gy * sy + gz * sz)) / A;
+        const r = rawH / H_CAP;
+        const boundedH = rawH / Math.sqrt(1.0 + r * r);
+
+        const l2 =
+          eabx * eabx +
+          eaby * eaby +
+          eabz * eabz +
+          ebcx * ebcx +
+          ebcy * ebcy +
+          ebcz * ebcz +
+          ecax * ecax +
+          ecay * ecay +
+          ecaz * ecaz;
+        const quality = Math.min(1.0, (SQRT3_4 * A) / Math.max(l2, 1e-20));
+        const nsl = Math.hypot(nsx, nsy, nsz);
+        const align = Math.abs(nDot) / Math.max(nsl, 1e-12);
+        const coherence = Math.min(1.0, nsl / 3.0);
+        const w = A * quality * align * align * coherence * coherence;
+
+        const wH = w * boundedH;
+        const aH = A * boundedH;
+        accH[ia] += wH;
+        accW[ia] += w;
+        fbH[ia] += aH;
+        fbW[ia] += A;
+        accH[ib] += wH;
+        accW[ib] += w;
+        fbH[ib] += aH;
+        fbW[ib] += A;
+        accH[ic] += wH;
+        accW[ic] += w;
+        fbH[ic] += aH;
+        fbW[ic] += A;
+      }
+
+      const curH = new Float64Array(vertexCount);
+      for (let i = 0; i < vertexCount; i++) {
+        const h =
+          accW[i] > 1e-24
+            ? accH[i] / accW[i]
+            : fbW[i] > 1e-24
+              ? fbH[i] / fbW[i]
+              : 0.0;
+        curH[i] = Number.isFinite(h) ? h : 0.0;
+      }
+
+      // Two passes of normal-guided bilateral diffusion across mesh edges suppress single-vertex
+      // discretization/quantization spikes while preserving sharp geometric folds and creases.
+      const nextH = new Float64Array(vertexCount);
+      const nextW = new Float64Array(vertexCount);
+      for (let pass = 0; pass < 2; pass++) {
+        for (let i = 0; i < vertexCount; i++) {
+          const sw = accW[i];
+          nextH[i] = sw * curH[i];
+          nextW[i] = sw;
+        }
+        for (let t = 0; t < triangleCount; t++) {
+          const o = 3 * t;
+          const ia = IX[o],
+            ib = IX[o + 1],
+            ic = IX[o + 2];
+          const a = 9 * ia,
+            b = 9 * ib,
+            c = 9 * ic;
+          const dab = Math.max(0.0, V[a + 3] * V[b + 3] + V[a + 4] * V[b + 4] + V[a + 5] * V[b + 5]);
+          const dbc = Math.max(0.0, V[b + 3] * V[c + 3] + V[b + 4] * V[c + 4] + V[b + 5] * V[c + 5]);
+          const dca = Math.max(0.0, V[c + 3] * V[a + 3] + V[c + 4] * V[a + 4] + V[c + 5] * V[a + 5]);
+          const wab = dab * dab * (dab * dab);
+          const wbc = dbc * dbc * (dbc * dbc);
+          const wca = dca * dca * (dca * dca);
+          const wa = fbW[ia],
+            wb = fbW[ib],
+            wc = fbW[ic];
+          const eab = wab * 0.5 * (wa + wb);
+          const ebc = wbc * 0.5 * (wb + wc);
+          const eca = wca * 0.5 * (wc + wa);
+          nextH[ia] += eab * curH[ib] + eca * curH[ic];
+          nextW[ia] += eab + eca;
+          nextH[ib] += ebc * curH[ic] + eab * curH[ia];
+          nextW[ib] += ebc + eab;
+          nextH[ic] += eca * curH[ia] + ebc * curH[ib];
+          nextW[ic] += eca + ebc;
+        }
+        for (let i = 0; i < vertexCount; i++) {
+          if (nextW[i] > 1e-24) curH[i] = nextH[i] / nextW[i];
+        }
+      }
+
+      for (let i = 0; i < vertexCount; i++) {
+        V[9 * i + 8] = curH[i];
+      }
+    }
     function upload(mesh, selected) {
       if (!usable()) return;
       const { meta, buffer, indexBuffer } = mesh;
+      const V = new Float32Array(buffer.slice(0));
+      const IX = new Uint32Array(indexBuffer.slice(0));
+      prepareMeshGeometry(V, IX, meta.vertexCount, meta.triangleCount);
       const vao = gl.createVertexArray(),
         vbo = gl.createBuffer(),
         ebo = gl.createBuffer();
       if (!vao || !vbo || !ebo) throw new Error('The graphics device could not allocate a mesh.');
       gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(buffer), gl.STATIC_DRAW);
+      gl.bufferData(gl.ARRAY_BUFFER, V, gl.STATIC_DRAW);
       for (const [location, size, offset] of [
         [0, 3, 0],
         [1, 3, 12],
-        [2, 2, 24]
+        [2, 2, 24],
+        [3, 1, 32]
       ]) {
         gl.enableVertexAttribArray(location);
         gl.vertexAttribPointer(location, size, gl.FLOAT, false, 36, offset);
       }
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(indexBuffer), gl.STATIC_DRAW);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, IX, gl.STATIC_DRAW);
       if (!usable()) return;
       if (gl.getError() !== gl.NO_ERROR) {
         gl.deleteVertexArray(vao);
