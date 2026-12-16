@@ -2,9 +2,15 @@
 
 These Lean modules accompany the [matrix proof](../dihedral/algebraic.tex) at [PR 311, revision 38efcbdd](https://github.com/fqlx/sextics/tree/38efcbdd86a7f417d4b1ee2805eb40716d72177c). Prepared with OpenAI Codex.
 
-The goal is the existential [`HasCertificate`](../../../../formal/lean/HodgeComputer/Verify.lean) proposition. As in [the final theorem for cycle-q2](../../../../data/cycle-q2/Solution.lean), the proof can establish it without computing the coefficients of a polynomial tuple. The modules here prove intermediate theorems. The protected target remains open in Lean.
+The [final theorem](KleinCertificate.lean) proves the existential [`HasCertificate`](../../../../formal/lean/HodgeComputer/Verify.lean) proposition for the [protected input](../../../../data/klein-conjugate-invariant/instance.rec). As in [cycle-q2](../../../../data/cycle-q2/Solution.lean), it establishes existence without expanding a polynomial tuple. This directory is part of the research draft. Formal acceptance is a separate repository process.
 
 ## Main results
+
+**[Submission.certificate](KleinCertificate.lean) proves the protected goal.** The last step applies [KleinCriterion.certificate](KleinCriterion.lean) to the polynomial fraction field over $\mathbb C$. Primality follows from the plane $X_0=1,\ Y=0$. With $s=X_1$ and $t=X_2$ the restriction is $s^5-5t^2s^2+t^5s+t$, which is Eisenstein at $t$. Restricting further to $s=t$ preserves total degree six, so a factor specializing to a unit already had degree zero.
+
+At $(0,0,1,0,0,2)$ the sextic vanishes and its $X_1$ derivative is one. For a root of $h^3+h^2-2h-1$ the scaled values of $L$ and $c$ are respectively $3(2h^2-h+1)$ and $2(2h^2-h+1)$. The determinant factors from the angular calculation below are $m=2(3-2h^2-h)$ and $\omega=63(h^2+h+1)$. Three Bézout identities with the cubic show that these values are nonzero. Thus the chart and inverse determinant are regular at the generic point of the prime sextic.
+
+### Reduction to the local calculation
 
 **[KleinCriterion.certificate](KleinCriterion.lean) reduces the existential certificate to facts about the protected input and a single open set on it.** It combines the Jacobian proof, the octic theorem, the embedding of rational functions and the lift. In particular the nonvanishing of the octic follows automatically from invertibility of the Jacobian on the hypersurface.
 
@@ -188,17 +194,20 @@ The guide follows the matrix argument, then propagation on pages 8–9 and final
 | [KleinEmbedding](KleinEmbedding.lean) | Extend the regular polynomial evaluation to the fraction field with the correct derivatives. |
 | [KleinTower](KleinTower.lean) | Embed the parameter field and then the spatial rational function field. |
 | [KleinCriterion](KleinCriterion.lean) | Deduce nonvanishing of the octic and reduce the proof to the six-variable input and open set. |
+| [KleinPlane](KleinPlane.lean) | Prove irreducibility of the plane section and lift it using a degree-preserving line restriction. |
+| [KleinInput](KleinInput.lean) | Identify the chart expressions with the generated target, verify both degrees and deduce primality. |
+| [KleinPoint](KleinPoint.lean) | Check the normal derivative and angular factors at a point of the cone. |
+| [KleinOpen](KleinOpen.lean) | Prove that the required factors are units in the local ring at the sextic. |
+| [KleinCertificate](KleinCertificate.lean) | Apply the full input criterion and conclude `Submission.certificate` for the exact protected instance. |
 
 ## Replay
 
-Run from the repository root with the project's pinned Lean 4.36.0 and Mathlib.
+Run from the repository root with Python 3, PyYAML and the project's pinned Lean 4.36.0 and Mathlib.
 
 ```sh
 python3 scripts/klein-orbits/paper/lean/replay_lean.py
 ```
 
-For a detached copy, pass `--project /path/to/sextics/formal/lean`. The script builds the imports with Lake, uses a temporary directory for the research modules, compiles each with warnings as errors, and replays each separately with `leanchecker`. It audits the listed theorems for dependence on axioms. The allowed set is `propext`, `Classical.choice` and `Quot.sound`.
+For a detached copy, pass `--project /path/to/sextics/formal/lean`. The script regenerates `HodgeTarget` from the record using the [repository translator](../../../../scripts/proposals/check.py), builds the imports with Lake, and works in a temporary directory. It compiles each module with warnings as errors and replays each separately with `leanchecker`. It audits the listed results, including `Submission.certificate`, then runs the [repository audit](../../../../scripts/proposals/Audit.lean) on the exact protected statement. The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
-## Work still needed
-
-Instantiate the chart on the protected input. This includes primality of the sextic, a nonzero normal derivative, and the regularity and invertibility checks on a nonempty open set of the sextic. The current development does not prove `Submission.certificate`.
+The audit reports `witnessChecked` as `false` for an existential proof. There is no separate `witness.json`. The mathematical paper also proves rational descent and a stronger normalized identity. The final Lean statement is the repository’s existential proposition over the complex numbers.

@@ -1,11 +1,15 @@
-"""Compile and replay the mathematical lemmas using a Hodge Computer checkout."""
+"""Replay the Klein proof and audit its theorem against the generated protected target."""
 
 import argparse
+import json
 import os
 from pathlib import Path
 import re
+import runpy
 import subprocess
 from tempfile import TemporaryDirectory
+
+import yaml
 
 
 here = Path(__file__).resolve().parent
@@ -109,6 +113,15 @@ modules = {
     "KleinEmbedding": ["regular_lift", "fixed", "partial_rule"],
     "KleinTower": ["acts", "ground", "tangent", "regular", "along", "embed"],
     "KleinCriterion": ["nonzero", "of_branch", "certificate"],
+    "KleinPlane": ["degree_bound", "unit_lifts", "prime_of_section", "section_irreducible",
+                   "plane_eq", "prime"],
+    "KleinInput": ["sextic", "source", "homogeneous", "degree_F", "degree_A", "prime_F",
+                   "map_form"],
+    "KleinPoint": ["plug_eval", "check", "on_cone", "normal", "evaluate_L", "evaluate_c",
+                   "evaluate_m", "evaluate_omega"],
+    "KleinOpen": ["root", "inc_at", "derivative", "avoids", "transverse", "factors", "acts",
+                  "input_root", "unit", "pencil_unit", "cross_ne", "m_unit", "omega_unit"],
+    "KleinCertificate": ["chart_regular", "jacobian", "on_open"],
 }
 
 
@@ -125,9 +138,25 @@ def main():
     def lake(*args):
         return subprocess.check_output(["lake", *args], text=True, cwd=project).strip()
 
-    sources = {name: (here / (name + ".lean")).read_text() for name in modules}
+    # Regenerate the target with the same translator used by the solve checker.
+    root = project.parent.parent
+    if not (root / "scripts/proposals/check.py").is_file():
+        root = checkout
+    proposals = root / "scripts/proposals"
+    record = root / "data/klein-conjugate-invariant/instance.rec"
+    target_source = runpy.run_path(str(proposals / "check.py"))["target_source"]
+    target = target_source(yaml.safe_load(record.read_text()))
+    checked = (
+        "import HodgeTarget\nimport KleinCertificate\n"
+        "theorem HodgeSubmission.checked : HodgeComputer.HasCertificate "
+        "(n := HodgeSubmission.n) HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A "
+        ":= Submission.certificate\n"
+    )
+    sources = {"HodgeTarget": target}
+    sources.update({name: (here / (name + ".lean")).read_text() for name in modules})
+    sources["HodgeChecked"] = checked
     imports = {m for source in sources.values()
-               for m in re.findall(r"^import ([\w.]+)$", source, re.M) if m not in modules}
+               for m in re.findall(r"^import ([\w.]+)$", source, re.M) if m not in sources}
     print("Building imported modules in the pinned project.", flush=True)
     subprocess.run(["lake", "build", *sorted(imports)], cwd=project, check=True)
     lean_bin = Path(lake("env", "lean", "--print-prefix")) / "bin"
@@ -147,8 +176,9 @@ def main():
                 "-o", name + ".olean", name + ".lean")
             run("leanchecker", "--verbose", name)
 
-        lines = ["import " + m for m in modules]
+        lines = ["import " + m for m in sources]
         names = [module + "." + thm for module, thms in modules.items() for thm in thms]
+        names += ["Submission.certificate", "HodgeSubmission.checked"]
         lines += ["#print axioms " + name for name in names]
         (tmp / "Audit.lean").write_text("\n".join(lines) + "\n")
         audit = subprocess.check_output([lean_bin / "lean", "Audit.lean"], cwd=work,
@@ -162,6 +192,12 @@ def main():
                     raise SystemExit(f"Missing axiom report for {name}")
             elif not {a.strip() for a in match[1].split(",")} <= allowed:
                 raise SystemExit(f"Unexpected axioms for {name}")
+        report = json.loads(subprocess.check_output(
+            [lean_bin / "lean", "--run", proposals / "Audit.lean"], cwd=work, env=env, text=True))
+        if report["theorem"] != "HodgeSubmission.checked" or report["witnessChecked"]:
+            raise SystemExit("Unexpected target audit")
+        print(json.dumps(report, sort_keys=True))
+        print(f"Checked {len(modules)} proof modules and {len(names)} named results.")
     print("All listed lemmas passed compilation, kernel replay and the axiom check.")
 
 
