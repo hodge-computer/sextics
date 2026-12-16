@@ -2,7 +2,7 @@
 
 ## Construction and scope
 
-The extra term \(X_0^2\cdot Y_0^2\cdot Y_2^2/7\) breaks the Fermat-cover exchange used for the central holdout. It preserves the paired signs, however, and its squared-coordinate cubic belongs to the transitive family of `fqlx`'s [mixed-biweight construction](../mixed-biweight/solution.md). This proof applies that method to the new coefficient functions and supplies a new nonsingular polynomial-curve seed. It does not introduce a new general geometric mechanism.
+The extra term \(X_0^2\cdot Y_0^2\cdot Y_2^2/7\) breaks the Fermat-cover exchange used for the central holdout. It preserves the paired signs, however, and its squared-coordinate cubic belongs to the transitive family of `fqlx`'s [`mixed-biweight` construction](../mixed-biweight/solution.md). This proof applies that method to the new coefficient functions and supplies a new nonsingular polynomial-curve seed. It does not introduce a new general geometric mechanism.
 
 Set
 \[
@@ -70,4 +70,4 @@ Although \(\frac{1}{7} X_0^2 Y_0^2 Y_2^2\) breaks the Fermat-cover exchange symm
 
 ## Attribution
 
-The transitive-cubic construction and covariant identities are due to `fqlx`'s [mixed-biweight submission](../mixed-biweight/solution.md), building on `hodgepodgeconjecture`'s [cyclic construction](../cycle-three/solution.md). The classical invariant theory follows Tom Fisher and SageMath. Arithmetic lifting, polynomial integration, trace, residue transport, and homogeneous clearing use the maintained constructions of `fqlx` and the project collaborators, together with Mathlib. This coefficient specialization, its new modular seed, and the target binding were prepared for `benediamond` with OpenAI Codex assistance. The shared library avoids duplicating the covariant coefficient proofs in this submission.
+The transitive-cubic construction and covariant identities are due to `fqlx`'s [`mixed-biweight` submission](../mixed-biweight/solution.md), building on `hodgepodgeconjecture`'s [cyclic construction](../cycle-three/solution.md). The classical invariant theory follows Tom Fisher and SageMath. Arithmetic lifting, polynomial integration, trace, residue transport, and homogeneous clearing use the maintained constructions of `fqlx` and the project collaborators, together with Mathlib. This coefficient specialization, its new modular seed, and the target binding were prepared for `benediamond` with OpenAI Codex assistance. The shared library avoids duplicating the covariant coefficient proofs in this submission.

@@ -59,7 +59,7 @@ For a finite projection to a projective line, use the two inverse images of the 
 
 ## Cartier–Trace, Gysin classes, and trace–residue binding
 
-These ten additional shared modules accompany the [quadric-contact-residual construction](../../../../../data/quadric-contact-residual/solution.md) and have been independently replayed with `leanchecker`. Their declarations remain in `HodgeComputer.CechDeRham`; import the individual modules needed by an application.
+These ten additional shared modules accompany the [`quadric-contact-residual` construction](../../../../../data/quadric-contact-residual/solution.md) and have been independently replayed with `leanchecker`. Their declarations remain in `HodgeComputer.CechDeRham`; import the individual modules needed by an application.
 
 The Cartier construction starts over a ring of prime characteristic with the relative Frobenius twist. `CartierPolynomial` proves the polynomial contraction in every form degree; `CartierEtale` transports it through the specified Frobenius squares. `CechHodge` and `CechCartier` supply the Čech interfaces and independence from local primitive choices. Applications must provide compatible Frobenius-square charts on cover intersections, rather than assuming that arbitrary local Cartier formulas glue.
 

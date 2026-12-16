@@ -2,7 +2,7 @@
 
 ## Statement and scope
 
-This construction addresses the fixed cycle-three equation and the individual source \(A=X_0^3Y_0^3\), with \(q=1\). The three cyclic couplings all retain coefficient \(1/2\). The final theorem is the exact protected `HodgeComputer.HasCertificate` statement in [`Solution.lean`](Solution.lean).
+This construction addresses the fixed `cycle-three` equation and the individual source \(A=X_0^3Y_0^3\), with \(q=1\). The three cyclic couplings all retain coefficient \(1/2\). The final theorem is the exact protected `HodgeComputer.HasCertificate` statement in [`Solution.lean`](Solution.lean).
 
 The argument proves existence of a legal homogeneous polynomial certificate. It does not export a displayed polynomial witness or assert a particular denominator degree. Its intermediate rational functions lie in the function field of the original sextic. An auxiliary Jacobian supplies a primitive, and explicit coordinate and first-variation identities transfer that primitive back to the original source.
 
@@ -163,4 +163,4 @@ The cubic invariant theory is classical. The normalization and research route we
 
 The coefficient-incidence method, arithmetic lifting, polynomial-family bridge, finite trace, Piola transport, residue clearing, and homogenization build on the project's shared constructions, credited to `fqlx` and the Hodge Computer collaborators. Mathlib supplies the underlying algebra. The earlier discussion's bounded denominator exclusion by `rbajaj5` informed the decision to pursue an existence construction; it is not a premise of this proof. The contribution is prepared for `hodgepodgeconjecture` with substantial OpenAI Codex assistance in the calculations, proof engineering, and writing.
 
-The auxiliary all-polynomial-source theorem is broader than the single source used here. This submission only claims the protected cycle-three certificate; it does not claim the degree-twelve companion, a full Hodge-conjecture result, or an explicit bounded-degree witness. Verification commands and actual run results are recorded in the accompanying pull request.
+The auxiliary all-polynomial-source theorem is broader than the single source used here. This submission only claims the protected `cycle-three` certificate; it does not claim the degree-twelve companion, a full Hodge-conjecture result, or an explicit bounded-degree witness. Verification commands and actual run results are recorded in the accompanying pull request.

@@ -10,4 +10,4 @@ Writing \(A=(X_0\cdot Y_0)\cdot(X_1\cdot Y_1)\cdot(X_2\cdot Y_2)\) makes the thr
 
 The question here is whether that same geometry can recover a density involving every coordinate. Its source-independent integration theorem is useful only after a source and its normal derivative have been matched to this exact numerator. The deck trace must then remove the unwanted reflected contribution. Pairwise balance by itself establishes none of those identities.
 
-Compare [the mixed-polar instance](../mixed-polar/why.md), which keeps the balanced numerator while changing the sextic. This entry isolates extension across targets on a fixed variety; its companion also changes the geometry on which a primitive would have to be constructed.
+Compare [the `mixed-polar` instance](../mixed-polar/why.md), which keeps the balanced numerator while changing the sextic. This entry isolates extension across targets on a fixed variety; its companion also changes the geometry on which a primitive would have to be constructed.

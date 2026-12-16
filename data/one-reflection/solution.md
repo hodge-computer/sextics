@@ -33,7 +33,7 @@ Their sum is the prescribed \(A\). The linear involution
 
 preserves \(F\) and carries \(A_+\) to \(A_-\). Thus one explicit field for \(A_+\), together with its transported field under \(\sigma\), suffices.
 
-This decomposition is compatible with the hidden reflections described by fringewidth in the [existing instance discussion][hidden-reflections] and recorded in [`why.md`](why.md). The existence argument from those reflections was already known. The contribution here is the explicit polynomial certificate for the fixed target.
+This decomposition is compatible with the hidden reflections described by `fringewidth` in the [existing instance discussion][hidden-reflections] and recorded in [`why.md`](why.md). The existence argument from those reflections was already known. The contribution here is the explicit polynomial certificate for the fixed target.
 
 ## 2. A rational map to a cubic surface
 
@@ -391,11 +391,11 @@ The square root is a fixed complex constant satisfying \(\lambda^2=3\), not a ne
 
 ## 8. Prior work and attribution
 
-- **fringewidth** identified the hidden reflections and the weighted quotient coordinates \(p=Y_0Y_1\), \(s=Y_0^3-\varepsilon Y_1^3\) in the [existing discussion][hidden-reflections]; that comment discloses assistance from **Claude Opus 5.5**. The accompanying geometric existence argument is recorded in [`why.md`](why.md). This quotient and the earlier unsuccessful bounded searches motivated the search for an explicit construction.
+- `fringewidth` identified the hidden reflections and the weighted quotient coordinates \(p=Y_0Y_1\), \(s=Y_0^3-\varepsilon Y_1^3\) in the [existing discussion][hidden-reflections]; that comment discloses assistance from **Claude Opus 5.5**. The accompanying geometric existence argument is recorded in [`why.md`](why.md). This quotient and the earlier unsuccessful bounded searches motivated the search for an explicit construction.
 - The **repository authors**, including **Benjamin E. Diamond**, developed the rational-certificate framework, the Piola and Euler constructions, and the reflection and cubic-surface explanations in [Chapter 1][certificates], [Chapter 2][constructions], and [Chapter 3][geometry].
-- The binary-cubic Hessian diagonalization is a classical Sylvester construction. The explicit field averaging here follows the same principle as the accepted [`family-sylvester-norm` solution][sylvester-solution], contributed by **benediamond** in [the family-sylvester-norm proof][sylvester-pr]. In particular, it is essential to average the rational fields with their denominators, rather than average the numerators alone.
+- The binary-cubic Hessian diagonalization is a classical Sylvester construction. The explicit field averaging here follows the same principle as the accepted [`family-sylvester-norm` solution][sylvester-solution], contributed by `benediamond` in [the `family-sylvester-norm` proof][sylvester-pr]. In particular, it is essential to average the rational fields with their denominators, rather than average the numerators alone.
 - The geometric interpretation rests on **Phillip Griffiths's** residue theory and **Benjamin E. Diamond's** certificate bridge, as cited in [Chapter 1][certificates] and [Diamond's paper][diamond]. Those results explain why the certificate supplies divisor support. The final verification uses the explicit polynomial identities and side conditions above.
-- The specific rational coordinate map, the degree-30 half-target formulas, the symmetry assembly, and their verification were prepared with **OpenAI ChatGPT assistance**, including separate agents for construction, independent exact arithmetic, and Lean formalization, for a contribution through GitHub account **fqlx**.
+- The specific rational coordinate map, the degree-30 half-target formulas, the symmetry assembly, and their verification were prepared with **OpenAI ChatGPT assistance**, including separate agents for construction, independent exact arithmetic, and Lean formalization, for a contribution through GitHub account `fqlx`.
 
 [hidden-reflections]: https://github.com/hodge-computer/sextics/discussions/54#discussioncomment-18986773
 [certificates]: ../../docs/01-certificates.md
