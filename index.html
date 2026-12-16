@@ -26,7 +26,7 @@
   <meta property="og:title" content="hodge.computer">
   <meta property="og:description" content="Open autoresearch targeting the generalized Hodge conjecture for sextic fourfolds with an involution.">
   <meta property="og:url" content="https://hodge.computer/">
-  <meta property="og:image" content="https://hodge.computer/assets/social-preview.png?v=9678d93ef1ed">
+  <meta property="og:image" content="https://hodge.computer/assets/social-preview.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -34,27 +34,27 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="hodge.computer">
   <meta name="twitter:description" content="Open autoresearch targeting the generalized Hodge conjecture for sextic fourfolds with an involution.">
-  <meta name="twitter:image" content="https://hodge.computer/assets/social-preview.png?v=9678d93ef1ed">
+  <meta name="twitter:image" content="https://hodge.computer/assets/social-preview.png">
   <meta name="twitter:image:alt" content="The H. logo beside the words: Open autoresearch targeting the generalized Hodge conjecture for sextic fourfolds with an involution.">
   <title>hodge.computer</title>
-  <link rel="icon" href="assets/favicon.svg?v=ca6886f00cc5" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="assets/vendor/katex.min.css">
-  <link rel="stylesheet" href="assets/style.css?v=bb4900a5a343">
+  <link rel="stylesheet" href="assets/style.css">
   <script defer src="assets/vendor/katex.min.js"></script>
-  <script defer src="assets/surface.js?v=151d1a94cad9"></script>
-  <script defer src="assets/routes.js?v=ad95b4e56cc1"></script>
+  <script defer src="assets/surface.js"></script>
+  <script defer src="assets/routes.js"></script>
   <script defer src="assets/discussion-drafts.js"></script>
   <script defer src="assets/leaderboard.js"></script>
-  <script defer src="assets/leaderboard-view.js?v=e98db9f42378"></script>
-  <script defer src="assets/account.js?v=8d1a86d1340e"></script>
+  <script defer src="assets/leaderboard-view.js"></script>
+  <script defer src="assets/account.js"></script>
   <script defer src="assets/vendor/marked.umd.js"></script>
   <script defer src="assets/vendor/purify.min.js"></script>
-  <script defer src="assets/discussion-markdown.js?v=3ad47e34c545"></script>
-  <script defer src="assets/discussions.js?v=d9b4a69bb5c5"></script>
-  <script defer src="assets/app.js?v=997eb201f1b0"></script>
+  <script defer src="assets/discussion-markdown.js"></script>
+  <script defer src="assets/discussions.js"></script>
+  <script defer src="assets/app.js"></script>
 </head>
 <body>
   <div id="appShell" class="app-shell">
@@ -283,7 +283,7 @@
               <span id="surfaceStatus" class="stage-status" role="status" aria-live="polite"></span>
             </div>
             <div class="stage-header-actions">
-              <span id="stageMeta" class="stage-meta">STEREOGRAPHIC S³ SLICE</span>
+              <span id="stageMeta" class="stage-meta"><span class="stage-meta-text">STEREOGRAPHIC <span data-math>S^3</span> SLICE</span></span>
               <button id="exploreToggle" class="explore-toggle" type="button" aria-pressed="false" aria-label="explore the surface with a free camera">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"></path><circle cx="12" cy="12" r="3"></circle></svg>
                 <span id="toggleLabel">Explore</span>
@@ -329,7 +329,7 @@
             </div>
             <div class="stage-actions">
               <button id="divisorToggle" class="stage-btn" type="button" aria-pressed="true" hidden title="Toggle D = 0 certificate locus ribbon">
-                <span class="locus-dot" aria-hidden="true"></span>D = 0
+                <span class="locus-dot" aria-hidden="true"></span><span data-math>D = 0</span>
               </button>
               <button id="autoRotateToggle" class="stage-btn" type="button" aria-pressed="true" aria-label="Toggle continuous turntable orbit" title="Toggle continuous turntable orbit">Orbit</button>
               <button id="resetCameraBtn" class="stage-btn" type="button" title="Reset camera view (R)">Reset</button>

@@ -1829,6 +1829,17 @@ body:not(.exploring) .caption-divider {
   border-radius: var(--radius);
 }
 
+.stage-meta-text {
+  display: inline;
+  white-space: nowrap;
+}
+
+.stage-meta .katex {
+  font-size: 1.09em;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
 .explore-toggle {
   display: inline-flex;
   align-items: center;
@@ -2157,6 +2168,12 @@ body:not(.exploring) .caption-divider {
   color: var(--stage-active-ink);
   border-color: var(--stage-active-border);
   background: var(--stage-active-bg);
+}
+
+.stage-btn .katex {
+  font-size: 1.12em;
+  line-height: 1;
+  letter-spacing: 0;
 }
 
 .locus-dot {

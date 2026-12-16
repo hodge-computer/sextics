@@ -658,6 +658,15 @@
     $('surface').setAttribute('aria-busy', String(loading));
   }
 
+  function setStageMeta(hasDivisor, compact = false) {
+    const html = hasDivisor
+      ? `${math('S^3')} SLICE · ${math('D = 0')} LOCUS`
+      : compact
+        ? `COMPACT ${math('S^3')} SLICE`
+        : `STEREOGRAPHIC ${math('S^3')} SLICE`;
+    $('stageMeta').innerHTML = `<span class="stage-meta-text">${html}</span>`;
+  }
+
   function onStatus(status) {
     if (status.state) {
       state.surfaceState = status.state;
@@ -674,11 +683,7 @@
         const hasDivisor = !!meta.divisorVisible;
         state.sceneHasDivisor = hasDivisor;
         $('divisorToggle').hidden = !hasDivisor;
-        $('stageMeta').textContent = hasDivisor
-          ? 'S³ SLICE · D=0 LOCUS'
-          : meta.projectionBox === 0
-            ? 'COMPACT S³ SLICE'
-            : 'STEREOGRAPHIC S³ SLICE';
+        setStageMeta(hasDivisor, meta.projectionBox === 0);
       }
     }
   }
@@ -702,7 +707,7 @@
     $('sliceLabel').textContent = record.render?.phaseSigns?.some((s) => s < 0)
       ? 'real slice in complex coordinates'
       : 'real slice of X = {F = 0}';
-    $('stageMeta').textContent = hasDivisor ? 'S³ SLICE · D=0 LOCUS' : 'STEREOGRAPHIC S³ SLICE';
+    setStageMeta(hasDivisor, false);
     state.renderer?.setCase(record).catch((error) => {
       console.error(error);
       $('surfaceStatus').textContent = 'Surface unavailable';
