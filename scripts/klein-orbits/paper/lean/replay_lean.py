@@ -124,13 +124,28 @@ modules = {
     "KleinCertificate": ["chart_regular", "jacobian", "on_open"],
 }
 
+supplement = {
+    "KleinOrder": ["top_mul", "Bound.mul", "Finite.exists_degree", "Degree.mul",
+                   "Degree.le_of_dvd", "Degree.vanish"],
+    "KleinDivision": ["step", "remainder", "minimal", "eliminate", "simultaneous"],
+    "KleinAxis": ["finite", "parameter", "degree", "component", "fixed_component"],
+    "KleinCut": ["factor_component", "congruent", "cut"],
+    "KleinDefect": ["scale", "change", "carry", "bound", "vanish"],
+    "KleinRadialCorrection": ["radial_div", "homogeneous", "corrected", "fixed"],
+    "KleinStrict": ["strengthen", "of_certificate", "legal", "verify", "value", "solution",
+                    "strict_complex"],
+}
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     checkout = here.parent.parent.parent.parent
     parser.add_argument("--project", type=Path, default=checkout / "formal" / "lean",
                         help="directory with the pinned Hodge Computer lakefile.toml")
-    project = parser.parse_args().project.resolve()
+    parser.add_argument("--strict", action="store_true",
+                        help="Also replay the stronger theorems in the strict supplement")
+    args = parser.parse_args()
+    project = args.project.resolve()
     toolchain = project / "lean-toolchain"
     if not toolchain.exists() or toolchain.read_text().strip() != "leanprover/lean4:v4.36.0":
         raise SystemExit("Point --project at formal/lean of the PR checkout (Lean v4.36.0).")
@@ -154,6 +169,11 @@ def main():
     )
     sources = {"HodgeTarget": target}
     sources.update({name: (here / (name + ".lean")).read_text() for name in modules})
+    results = modules.copy()
+    if args.strict:
+        sources.update({name: (here / "strict" / (name + ".lean")).read_text()
+                        for name in supplement})
+        results.update(supplement)
     sources["HodgeChecked"] = checked
     imports = {m for source in sources.values()
                for m in re.findall(r"^import ([\w.]+)$", source, re.M) if m not in sources}
@@ -177,7 +197,7 @@ def main():
             run("leanchecker", "--verbose", name)
 
         lines = ["import " + m for m in sources]
-        names = [module + "." + thm for module, thms in modules.items() for thm in thms]
+        names = [module + "." + thm for module, thms in results.items() for thm in thms]
         names += ["Submission.certificate", "HodgeSubmission.checked"]
         lines += ["#print axioms " + name for name in names]
         (tmp / "Audit.lean").write_text("\n".join(lines) + "\n")
@@ -197,7 +217,7 @@ def main():
         if report["theorem"] != "HodgeSubmission.checked" or report["witnessChecked"]:
             raise SystemExit("Unexpected target audit")
         print(json.dumps(report, sort_keys=True))
-        print(f"Checked {len(modules)} proof modules and {len(names)} named results.")
+        print(f"Checked {len(results)} proof modules and {len(names)} named results.")
     print("All listed lemmas passed compilation, kernel replay and the axiom check.")
 
 

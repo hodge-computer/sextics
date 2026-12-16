@@ -214,7 +214,9 @@ python3 scripts/klein-orbits/paper/lean/replay_lean.py
 
 For a detached copy, pass `--project /path/to/sextics/formal/lean`. The script regenerates `HodgeTarget` from the record using the [repository translator](../../../../scripts/proposals/check.py), builds the imports with Lake, and works in a temporary directory. It compiles each module with warnings as errors and replays each separately with `leanchecker`. It audits the listed results, including `Submission.certificate`, then runs the [repository audit](../../../../scripts/proposals/Audit.lean) on the exact protected statement. The allowed axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
-The audit reports `witnessChecked` as `false` for an existential proof. There is no separate `witness.json`. The mathematical paper also proves rational descent and a stronger normalized identity. The final Lean statement is the repository’s existential proposition over the complex numbers.
+The audit reports `witnessChecked` as `false` for an existential proof. There is no separate `witness.json`. The final Lean statement is the repository’s existential proposition over the complex numbers.
+
+The [strict supplement](strict/README.md) derives both strict equations with zero residual polynomial. To replay it too, add `--strict` to the command above. The supplement is independent of the solve export.
 
 ## Export the solve files
 

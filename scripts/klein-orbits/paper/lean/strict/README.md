@@ -1,0 +1,61 @@
+# A strict certificate by division along a line
+
+The protected [existence proof](../KleinCertificate.lean) already suffices for the solve contract. The theorem [`KleinStrict.strict_complex`](KleinStrict.lean) strengthens that result. It gives a complex homogeneous denominator $E$ and six homogeneous numerators $R_i$ with
+
+$$
+\operatorname{Verify}(F,Q^3,6,1,E,R,0),\qquad
+R(F)=Q^3 E,\qquad E\operatorname{div}R=R(E).
+$$
+
+Thus the residual polynomial can be taken to be zero. The denominator is constant in the direction $(1,1,0,0,0,0)$. The proof uses the original assertion existentially and works without an expanded polynomial tuple or a degree bound.
+
+## Why a line suffices
+
+Let $\delta=\partial_0+\partial_1$. Define the degree of a nonzero polynomial in this direction to be the largest $n$ for which $\delta^n p\ne0$. It exists since differentiation lowers total degree. By the product rule,
+
+$$
+\delta^{m+n}(pq)=\binom{m+n}{m}\delta^m p\,\delta^n q
+$$
+
+when $p,q$ have directional degree at most $m,n$. Thus degrees of nonzero products add. For a homogeneous sextic $F$, Euler's identity gives $\delta^6 F=6!\,F(1,1,0,0,0,0)$. The point value here is one, so the directional degree of $F$ is six. See [KleinOrder](KleinOrder.lean) and [KleinAxis](KleinAxis.lean).
+
+### Changing the denominator
+
+Starting with a legal homogeneous denominator $D$, choose a nonzero element $g$ of least directional degree in $(F,D)$. Suppose that degree is positive. Pseudo-division of $F$ and $D$ by $g$ gives remainders of smaller degree still in the ideal, hence zero. In detail, for a dividend $x$ of degree $m$ and divisor $g$ of degree $n\le m$, put $y=gX_0^{m-n}$. The new dividend
+
+$$
+(\delta^m y)x-(\delta^m x)y
+$$
+
+has smaller degree. The multipliers of the original dividend are nonzero and killed by $\delta$. Consequently $g$ divides $aF$ and $bD$ for some nonzero $a,b$ killed by $\delta$. Relative primality implies $g\mid ab$, contradicting positive degree. Thus $g=uF+vD$ has directional degree zero. This argument is [KleinDivision.eliminate](KleinDivision.lean).
+
+Apply the same division to each $vN_i$ modulo $F$, combining the six multipliers. We get a nonzero denominator $E$ killed by $\delta$ and six polynomials $R_i$ with $\delta^6 R_i=0$ and
+
+$$
+D R_i\equiv E N_i\pmod F.
+$$
+
+Take any nonzero homogeneous part of $E$, say of degree $j$, and the parts of degree $j+1$ of the $R_i$. The congruences persist by homogeneity of $D,N_i,F$, and the directional degree bounds persist because $\delta$ lowers ordinary degree by one. See [KleinCut](KleinCut.lean).
+
+### Killing the defect
+
+Write $\Delta(E,R)=AE^2-ER(F)+F(E\operatorname{div}R-R(E))$. The identities
+
+$$
+\Delta(HE,HR)=H^2\Delta(E,R),\qquad
+\Delta(E,R+FV)=\Delta(E,R)+F^2(E\operatorname{div}V-V(E))
+$$
+
+show that $F^2$ divides $\Delta(E,R)$ by comparison at the common denominator $DE$ and cancellation of $D^2$. Its directional degree is at most eleven. A nonzero multiple of $F^2$ has directional degree at least twelve. Therefore $\Delta(E,R)=0$ by [KleinDefect.vanish](KleinDefect.lean).
+
+Finally put $H=E\operatorname{div}R-R(E)$, of degree $2j$. Replace the denominator by $6E^2$ and the numerators by $6ER_i-HX_i$. Vanishing of the defect and Euler's identity for $F$ give the normal equation. Euler's identity for $H$ and the fact that the radial field has divergence six give zero divergence for the rational field. This is [KleinRadialCorrection.corrected](KleinRadialCorrection.lean). The new denominator still has directional degree zero, so the prime sextic cannot divide it.
+
+## Replay
+
+From the repository root with the [pinned project](../README.md#replay) prepared, run
+
+```sh
+python3 scripts/klein-orbits/paper/lean/replay_lean.py --strict
+```
+
+The solve exporter includes only the 85 modules proving the protected theorem. The supplement is downstream of that theorem and is checked separately by this option. Prepared with OpenAI Codex.
