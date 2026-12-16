@@ -1,5 +1,7 @@
 # A strict rational certificate by division along a line
 
+The [three-page supplement](../../dihedral/rational.tex) gives the paper argument. Its first two sections adapt the homogeneous strictification theorem of [Chapter 5](../../../../../docs/05-computation.md). The last section descends the coefficients to the rationals and imposes the block sign.
+
 The protected [existence proof](../KleinCertificate.lean) already suffices for the solve contract. The theorem [`KleinRational.strict_rational`](KleinRational.lean) strengthens that result. It gives a rational homogeneous denominator $E$ and six rational homogeneous numerators $R_i$ with
 
 $$

@@ -1,12 +1,14 @@
 # A certificate for the Klein sextic at five
 
-[Matrix proof](dihedral/algebraic.tex) · [Mathematical explanation](lean/argument.md) · [Lean proof](lean/README.md) · [Six-page geometric proof](dihedral/direct.tex) · [Main paper](dihedral/dihedral.tex) · [Degree bound](dihedral/factored.tex) · [PR 311](https://github.com/hodge-computer/sextics/pull/311) · [Discussion](https://github.com/hodge-computer/sextics/discussions/299)
+[Matrix proof](dihedral/algebraic.tex) · [Strict rational supplement](dihedral/rational.tex) · [Mathematical explanation](lean/argument.md) · [Lean proof](lean/README.md) · [Six-page geometric proof](dihedral/direct.tex) · [Main paper](dihedral/dihedral.tex) · [Degree bound](dihedral/factored.tex) · [PR 311](https://github.com/hodge-computer/sextics/pull/311) · [Discussion](https://github.com/hodge-computer/sextics/discussions/299)
 
 The paper and the [strict Lean supplement](lean/strict/README.md) prove existence of a rational certificate for the [protected instance](../../../data/klein-conjugate-invariant/instance.rec) with $F=F_5$, $q=1$ and $A=Q^3$. The [rational theorem](lean/strict/KleinRational.lean) gives the stronger identities $B=0$, $N(F)=Q^3D$ and $D\operatorname{div}N=N(D)$ with $D$ homogeneous and coprime to $F$. It also verifies the scalar extension of those same polynomials over the complex numbers. The shortest algebraic route to existence needs no degree bound or coefficient search.
 
 The project accepts a proof of the existential [`HasCertificate`](../../../formal/lean/HodgeComputer/Verify.lean) proposition. [The proof of cycle-q2](../../../data/cycle-q2/solution.md) and its [final theorem](../../../data/cycle-q2/Solution.lean) illustrate this route. The matrix proof uses the same strategy of propagating a single relation by two classes of primes. It constructs that relation for Klein using a scalar square of a four-by-four matrix. Lean now proves the [four-variable equation](lean/KleinOctic.lean) for every nonzero even octic over a characteristic-zero field, including singular targets. The [six-variable lift](lean/KleinLift.lean) is proved under explicit coordinate hypotheses. Lean also verifies the [squared Jacobian](lean/KleinDiscriminant.lean) by factoring it through an angular derivative. The [input criterion](lean/KleinCriterion.lean) supplies the base field embedding and the branch hypotheses. The [final Lean theorem](lean/KleinCertificate.lean) verifies primality, the open-set hypotheses and the protected existential goal. No expanded tuple is required.
 
 ## How to read the proof
+
+For the argument formalized in Lean, read the first nine pages of [the matrix proof](dihedral/algebraic.tex), then [the three-page supplement](dihedral/rational.tex). The latter derives the strict identities from the protected existence theorem. Its final step gives a denominator even in $Y$ with the [component signs proved in Lean](lean/strict/KleinParity.lean).
 
 1. **For the algebraic existence argument**, start with [the matrix proof](dihedral/algebraic.tex). Pages 1–3 give the exact change of variables, the inverse Jacobian construction and specialization at possibly singular octics. Page 5 reduces the initial calculation to four monomials and a Koszul argument. Page 6 proves the needed trace class cannot be an exact derivative. The deformation on page 7 turns it into a relation. Pages 7–9 propagate it to all 144 columns and conclude the proof. The optional appendix treats higher pole orders with the coordinates of the main paper.
 2. **For the geometry**, the [six-page proof](dihedral/direct.tex) gives an independent argument for the rational differential equation using a moving curve and a matching of monomials. Sections 1–5 of [the main draft](dihedral/dihedral.tex) derive the coordinates from the dihedral quotient and treat three sextics.
@@ -30,7 +32,7 @@ The [vertical Hilbert components paper](vertical.tex) develops the obstruction i
 Use a TeX installation with `latexmk`, Latin Modern, Palatino and `microtype`. Run the following from the directory of this README. Each paper can be built on its own. Keep `dihedral/lift.tex` alongside `direct.tex` and `algebraic.tex`. The main paper also needs `lower.tex`.
 
 ```sh
-(cd dihedral && latexmk -pdf direct.tex dihedral.tex algebraic.tex factored.tex)
+(cd dihedral && latexmk -pdf direct.tex dihedral.tex algebraic.tex rational.tex factored.tex)
 (cd criterion && latexmk -pdf criterion.tex)
 latexmk -pdf vertical.tex
 ```
