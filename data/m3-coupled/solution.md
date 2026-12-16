@@ -25,16 +25,4 @@ Its degree is ten. This is the determinant of the conic's coefficient problem, r
 ## Transport and strictify
 Piola transport through the quadratic coordinate map supplies the Jacobian density \(16\cdot X_0\cdot X_1\cdot X_2\cdot Y_1\), producing the required original-coordinate target. An Euler correction then removes the divergence: if \(V\) is the transported field, replace it by \(V-(\operatorname{div}V)\cdot E/6\), where \(E\) is the six-variable Euler field. The divergence has degree zero, so the correction kills it, and Euler's identity \(E(F)=6\cdot F\) preserves the certificate equation.
 
-The exact witness below supplies the resulting degree-eleven numerator. The result is one compatible target on the conic family; no denominator-minimality or general-even-sextic theorem is asserted.
-
-## The finite certificate check
-For \(v=N/D\), clearing denominators gives
-\[
-A-q\cdot\mathrm dF(v)+F\cdot\operatorname{div}v
-=\frac{D\cdot(A\cdot D-q\cdot N(F))+F\cdot\bigl(D\cdot\operatorname{div}N-N(D)\bigr)}{D^2}.
-\]
-Here both bracketed expressions vanish, so the residual is identically zero. The degree condition, nonzero denominator, and coprimality with \(F\) are separate side conditions retained with the exact record. The accepted Lean proof establishes the exact identities, homogeneous degrees, nonzero denominator, and coprimality over \(\mathbb C\) for this tuple.
-
-The exact witness in [`witness.json`](witness.json) gives the denominator, all six numerators, and the quotient. The Lean proof in [`Solution.lean`](Solution.lean) checks the certificate and its side conditions.
-
-The Lean proof uses the shared explicit-witness assembly in [`Explicit.lean`](../../formal/lean/HodgeComputer/Constructions/Explicit.lean); its instance-specific identities and displayed witness remain in this folder.
+The resulting degree-eleven numerator is supplied in [`witness.json`](witness.json) and checked in [`Solution.lean`](Solution.lean). The result is one compatible target on the conic family; no denominator-minimality or general-even-sextic theorem is asserted.

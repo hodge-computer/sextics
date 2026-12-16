@@ -13,19 +13,7 @@ The unusual last coefficient is forced by the pencil compatibility. It should no
 ## How contact controls the completion
 The osculating cube is chosen to match the binary cubic and its first derivative at the selected parameter. The pencil joining the cube and the original cubic therefore contains a prescribed double-contact member. The spectator channels must occur at the compatible degeneration parameters of that pencil. This converts the geometric choice into exact rational coefficient relations.
 
-Once \(D\) is fixed, solve for homogeneous degree-seven numerators on the degree-compatible character supports. The exact witness below gives one such solution. Both \(N(F)=A\cdot D\) and \(D\cdot\operatorname{div}N=N(D)\) are imposed; the latter is not inferred from the contact picture alone. The non-diagonal block in \(X_1,X_2\) is passive for the adapted construction.
+Once \(D\) is fixed, solve for homogeneous degree-seven numerators on the degree-compatible character supports. The exact witness in [`witness.json`](witness.json) gives one such solution. Both \(N(F)=A\cdot D\) and \(D\cdot\operatorname{div}N=N(D)\) are imposed; the latter is not inferred from the contact picture alone. The non-diagonal block in \(X_1,X_2\) is passive for the adapted construction.
 
 ## What the parameter conditions mean
-This card is one legal specialization of a parameterized block-cube family. In particular, failure of a simplified fixed denominator only excludes that shape. The exact witness supplies the actual rational certificate for the displayed target, with no claim that all binary cubics use the same osculating parameter or spectator weights.
-
-## The finite certificate check
-For \(v=N/D\), clearing denominators gives
-\[
-A-q\cdot\mathrm dF(v)+F\cdot\operatorname{div}v
-=\frac{D\cdot(A\cdot D-q\cdot N(F))+F\cdot\bigl(D\cdot\operatorname{div}N-N(D)\bigr)}{D^2}.
-\]
-Here both bracketed expressions vanish, so the residual is identically zero. The degree condition, nonzero denominator, and coprimality with \(F\) are separate side conditions retained with the exact record. The accepted Lean proof establishes the exact identities, homogeneous degrees, nonzero denominator, and coprimality over \(\mathbb C\) for this tuple.
-
-The exact witness in [`witness.json`](witness.json) gives the denominator, all six numerators, and the quotient. The Lean proof in [`Solution.lean`](Solution.lean) checks the certificate and its side conditions.
-
-The Lean proof uses the shared explicit-witness assembly in [`Explicit.lean`](../../formal/lean/HodgeComputer/Constructions/Explicit.lean); its instance-specific identities and displayed witness remain in this folder.
+This card is one legal specialization of a parameterized block-cube family. In particular, failure of a simplified fixed denominator only excludes that shape. That witness, verified in [`Solution.lean`](Solution.lean), supplies the actual rational certificate for the displayed target, with no claim that all binary cubics use the same osculating parameter or spectator weights.

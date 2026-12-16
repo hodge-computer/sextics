@@ -31,7 +31,7 @@ The card chooses one member of that packet. The Jacobian factor is not incidenta
 
 ## The retained numerator
 
-In the fixed order \(X_0,X_1,X_2,Y_0,Y_1,Y_2\), the nonzero components are shown below; omitted components are zero. These are the literal rational tuple in the solution record.
+In the fixed order \(X_0,X_1,X_2,Y_0,Y_1,Y_2\), the nonzero components are shown below; omitted components are zero. These are the literal rational tuple in [`witness.json`](witness.json), checked in [`Solution.lean`](Solution.lean).
 
 \[
 \begin{aligned}
@@ -41,16 +41,3 @@ N_{4}&=\frac{Y_{1}^{2}\cdot \left(2\cdot X_{0} + X_{1}\right)\cdot \left(X_{0}^{
 N_{5}&=\frac{Y_{1}\cdot Y_{2}\cdot \left(2\cdot X_{0} + X_{1}\right)\cdot \left(X_{0}^{2} + X_{0}\cdot X_{1} + 2\cdot X_{1}^{2} + X_{2}^{2} - 2\cdot Y_{0}^{2}\right)\cdot \left(2\cdot X_{0}^{2} + 2\cdot X_{0}\cdot X_{1} + 2\cdot X_{1}^{2} + 2\cdot X_{2}^{2} - Y_{0}^{2}\right)}{48}
 \end{aligned}
 \]
-
-
-## The finite certificate check
-For \(v=N/D\), clearing denominators gives
-\[
-A-q\cdot\mathrm dF(v)+F\cdot\operatorname{div}v
-=\frac{D\cdot(A\cdot D-q\cdot N(F))+F\cdot\bigl(D\cdot\operatorname{div}N-N(D)\bigr)}{D^2}.
-\]
-Here both bracketed expressions vanish, so the residual is identically zero. The degree condition, nonzero denominator, and coprimality with \(F\) are separate side conditions retained with the exact record. The accepted Lean proof checks the certificate identity, homogeneous degrees, nonzero denominator, and coprimality over \(\mathbb C\).
-
-The exact witness in [`witness.json`](witness.json) gives the denominator, all six numerators, and the quotient. The Lean proof in [`Solution.lean`](Solution.lean) checks the certificate and its side conditions.
-
-The Lean proof uses the shared explicit-witness assembly in [`Explicit.lean`](../../formal/lean/HodgeComputer/Constructions/Explicit.lean); its instance-specific identities and displayed witness remain in this folder.

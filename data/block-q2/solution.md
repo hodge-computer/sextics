@@ -22,16 +22,4 @@ This provides a strict certificate, so the residual is zero and in particular di
 ## Interpret the coefficient correctly
 At this fiber the compatibility calculation forces the displayed target ratio. That conclusion belongs to the fixed denominator and the retained target bundle. Rank jumps at other parameter values can change the compatibility conditions, and failure for a different ratio here does not exclude every possible denominator.
 
-The exact witness linked below supplies a concrete rational tuple. The selected denominator is also checked to be nonzero and coprime to the full sextic, rather than inferred to be legal merely because it is one visible block.
-
-## The finite certificate check
-For \(v=N/D\), clearing denominators gives
-\[
-A-q\cdot\mathrm dF(v)+F\cdot\operatorname{div}v
-=\frac{D\cdot(A\cdot D-q\cdot N(F))+F\cdot\bigl(D\cdot\operatorname{div}N-N(D)\bigr)}{D^2}.
-\]
-Here both bracketed expressions vanish, so the residual is identically zero. The degree condition, nonzero denominator, and coprimality with \(F\) are separate side conditions retained with the exact record. The accepted Lean proof establishes the exact identities, homogeneous degrees, nonzero denominator, and coprimality over \(\mathbb C\) for this tuple.
-
-The exact witness in [`witness.json`](witness.json) gives the denominator, all six numerators, and the quotient. The Lean proof in [`Solution.lean`](Solution.lean) checks the certificate and its side conditions.
-
-The Lean proof uses the shared explicit-witness assembly in [`Explicit.lean`](../../formal/lean/HodgeComputer/Constructions/Explicit.lean); its instance-specific identities and displayed witness remain in this folder.
+The exact rational tuple is given in [`witness.json`](witness.json) and verified in [`Solution.lean`](Solution.lean), where the selected denominator is also checked to be nonzero and coprime to the full sextic rather than inferred to be legal merely because it is one visible block.

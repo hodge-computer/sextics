@@ -14,14 +14,14 @@ N_3=\frac1{24}\cdot X_0\cdot X_1\cdot X_2^3\cdot (-3\cdot X_0^2+Y_0^2),
 \[
 N_2=\frac16\cdot A\cdot X_2,\qquad N_5=\frac16\cdot A\cdot Y_2.
 \]
-Although the expanded sextic and denominator have many rational terms, this tuple remains short. Its derivatives satisfy \(N(F)=A\cdot D\) and \(N(D)=D\cdot\operatorname{div}N\). The exact expanded denominator is retained in the solution record, so there is no ambiguity about which weighted specialization is being used.
+Although the expanded sextic and denominator have many rational terms, this tuple remains short. Its derivatives satisfy \(N(F)=A\cdot D\) and \(N(D)=D\cdot\operatorname{div}N\). The exact expanded denominator is retained in [`witness.json`](witness.json), so there is no ambiguity about which weighted specialization is being used.
 
 ## The constraint behind the flexibility
 The numerous crossed terms are not arbitrary perturbations. Their weights make the complementary part invariant and the denominator an eigenfunction of the adapted field. This is the hypothesis that must survive when extending the family. The argument applies to sextics and targets satisfying these weight identities; it supplies no universal denominator-degree bound.
 
 ## The retained numerator
 
-In the fixed order \(X_0,X_1,X_2,Y_0,Y_1,Y_2\), the nonzero components are shown below; omitted components are zero. These are the literal rational tuple in the solution record.
+In the fixed order \(X_0,X_1,X_2,Y_0,Y_1,Y_2\), the nonzero components are shown below; omitted components are zero. These are the literal rational tuple in [`witness.json`](witness.json), checked in [`Solution.lean`](Solution.lean).
 
 \[
 \begin{aligned}
@@ -31,16 +31,3 @@ N_{3}&=- \frac{X_{0}\cdot X_{1}\cdot X_{2}^{3}\cdot \left(3\cdot X_{0}^{2} - Y_{
 N_{5}&=\frac{X_{0}\cdot X_{1}\cdot X_{2}^{3}\cdot Y_{0}\cdot Y_{2}}{6}
 \end{aligned}
 \]
-
-
-## The finite certificate check
-For \(v=N/D\), clearing denominators gives
-\[
-A-q\cdot\mathrm dF(v)+F\cdot\operatorname{div}v
-=\frac{D\cdot(A\cdot D-q\cdot N(F))+F\cdot\bigl(D\cdot\operatorname{div}N-N(D)\bigr)}{D^2}.
-\]
-Here both bracketed expressions vanish, so the residual is identically zero. The degree condition, nonzero denominator, and coprimality with \(F\) are separate side conditions retained with the exact record. The accepted Lean proof checks the certificate identity, homogeneous degrees, nonzero denominator, and coprimality over \(\mathbb C\).
-
-The exact witness in [`witness.json`](witness.json) gives the denominator, all six numerators, and the quotient. The Lean proof in [`Solution.lean`](Solution.lean) checks the certificate and its side conditions.
-
-The Lean proof uses the shared explicit-witness assembly in [`Explicit.lean`](../../formal/lean/HodgeComputer/Constructions/Explicit.lean); its instance-specific identities and displayed witness remain in this folder.

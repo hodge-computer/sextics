@@ -24,16 +24,4 @@ Differentiating the displayed cubic produces
 which is exactly the recorded target. The passive sixth powers do not contribute.
 
 ## What the example demonstrates
-The target looks complicated when expanded, but the field and the contact presentation are simple. This is a construction-first mechanism: a geometric divisor supplies a logarithmic field, and its derivative identifies the served target. The exact record fixes that target afterward, so verification is still a concrete polynomial calculation. The conclusion is a strict degree-two certificate on this inflection fiber, not a proof that the same quadric works away from the collision.
-
-## The finite certificate check
-For \(v=N/D\), clearing denominators gives
-\[
-A-q\cdot\mathrm dF(v)+F\cdot\operatorname{div}v
-=\frac{D\cdot(A\cdot D-q\cdot N(F))+F\cdot\bigl(D\cdot\operatorname{div}N-N(D)\bigr)}{D^2}.
-\]
-Here both bracketed expressions vanish, so the residual is identically zero. The degree condition, nonzero denominator, and coprimality with \(F\) are separate side conditions retained with the exact record. The accepted Lean proof establishes the exact identities, homogeneous degrees, nonzero denominator, and coprimality over \(\mathbb C\) for this tuple.
-
-The exact witness in [`witness.json`](witness.json) gives the denominator, all six numerators, and the quotient. The Lean proof in [`Solution.lean`](Solution.lean) checks the certificate and its side conditions.
-
-The Lean proof uses the shared explicit-witness assembly in [`Explicit.lean`](../../formal/lean/HodgeComputer/Constructions/Explicit.lean); its instance-specific identities and displayed witness remain in this folder.
+The target looks complicated when expanded, but the field and the contact presentation are simple. This is a construction-first mechanism: a geometric divisor supplies a logarithmic field, and its derivative identifies the served target. The exact record fixes that target afterward, so verification in [`Solution.lean`](Solution.lean) against [`witness.json`](witness.json) is still a concrete polynomial calculation. The conclusion is a strict degree-two certificate on this inflection fiber, not a proof that the same quadric works away from the collision.
