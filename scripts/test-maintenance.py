@@ -79,11 +79,21 @@ class MaintenanceChecks(unittest.TestCase):
         self.assertEqual(library.required_modules(self.root, ["first"], []),
                          ["HodgeComputer.Helper", "HodgeComputer.Verify"])
 
-    def test_each_affected_instance_has_its_own_job(self):
-        instances = [f"instance-{i}" for i in range(66)]
+    def test_standard_instances_batch_round_robin_and_single_stays_unbatched(self):
+        single = library.verification_jobs({"modules": ["HodgeComputer.Verify"], "instances": ["only"]})
+        self.assertEqual(len(single), 2)
+        self.assertEqual(single[1]["instance"], "only")
+        self.assertEqual(single[1]["instances"], ["only"])
+        self.assertEqual(single[1]["label"], "only")
+
+        instances = [f"instance-{i:02d}" for i in range(66)]
         jobs = library.verification_jobs({"modules": ["HodgeComputer.Verify"], "instances": instances})
-        self.assertEqual(len(jobs), 67)
-        self.assertEqual([job["instance"] for job in jobs if job["phase"] == "applications"], instances)
+        app_jobs = [job for job in jobs if job["phase"] == "applications"]
+        self.assertEqual(len(app_jobs), 11)
+        self.assertTrue(all(len(job["instances"]) == 6 for job in app_jobs))
+        # Round-robin distributes adjacent alphabetical instances across shards.
+        self.assertEqual(app_jobs[0]["instances"][:2], ["instance-00", "instance-11"])
+        self.assertEqual(sorted(inst for job in app_jobs for inst in job["instances"]), instances)
         self.assertTrue(all(job["runner"] == "ubuntu-24.04" for job in jobs))
         self.assertEqual(library.verification_jobs({"modules": [], "instances": []}), [])
 
