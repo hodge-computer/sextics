@@ -67,54 +67,19 @@ def verification_plan(root, changed):
     return {"modules": modules, "instances": applications}
 
 
-STANDARD_BATCH_SIZE = 6
-
-
-def verification_jobs(plan, policy=None, *, batch_size=STANDARD_BATCH_SIZE):
+def verification_jobs(plan, policy=None):
     policy = policy or {}
     large_runner = policy.get("largeRunner", "ubuntu-24.04-16core-64gb")
     large_instances = set(policy.get("largeRunnerInstances", ()))
-    jobs = (
-        [{"phase": "shared", "instance": "", "instances": [], "label": "shared library", "runner": "ubuntu-24.04"}]
-        if plan["modules"]
-        else []
+    jobs = [{"phase": "shared", "instance": "", "runner": "ubuntu-24.04"}] if plan["modules"] else []
+    jobs.extend(
+        {
+            "phase": "applications",
+            "instance": instance,
+            "runner": large_runner if instance in large_instances else "ubuntu-24.04",
+        }
+        for instance in plan["instances"]
     )
-    standard = [inst for inst in plan["instances"] if inst not in large_instances]
-    large = [inst for inst in plan["instances"] if inst in large_instances]
-    if standard:
-        n_batches = (len(standard) + batch_size - 1) // batch_size
-        for idx in range(n_batches):
-            batch = standard[idx::n_batches]
-            if len(batch) == 1:
-                jobs.append(
-                    {
-                        "phase": "applications",
-                        "instance": batch[0],
-                        "instances": batch,
-                        "label": batch[0],
-                        "runner": "ubuntu-24.04",
-                    }
-                )
-            else:
-                jobs.append(
-                    {
-                        "phase": "applications",
-                        "instance": "",
-                        "instances": batch,
-                        "label": f"batch {idx + 1}/{n_batches} ({len(batch)} solves)",
-                        "runner": "ubuntu-24.04",
-                    }
-                )
-    for instance in large:
-        jobs.append(
-            {
-                "phase": "applications",
-                "instance": instance,
-                "instances": [instance],
-                "label": instance,
-                "runner": large_runner,
-            }
-        )
     return jobs
 
 
@@ -145,7 +110,6 @@ def main():
     parser.add_argument("--plan", action="store_true")
     parser.add_argument("--phase", choices=("all", "build", "shared", "applications"), default="all")
     parser.add_argument("--instance", default="", help="Check one affected instance; omit to check all")
-    parser.add_argument("--instances", default="", help="Check space-separated affected instances")
     parser.add_argument("--prepared", action="store_true", help="Use the shared build prepared by this CI run")
     args = parser.parse_args()
     changed = subprocess.check_output(
@@ -156,13 +120,11 @@ def main():
     if args.plan:
         print(json.dumps({**plan, "matrix": {"include": verification_jobs(plan, policy)}}))
         return
-    requested = args.instances.split() if args.instances else ([args.instance] if args.instance else [])
-    for item in requested:
-        if item not in plan["instances"]:
-            parser.error(f"--instance/--instances must name affected accepted solves (got {item!r})")
+    if args.instance and args.instance not in plan["instances"]:
+        parser.error("--instance must name an affected accepted solve")
     lean = ROOT / "formal/lean"
     modules = plan["modules"] if args.phase != "applications" else []
-    selected = (requested if requested else plan["instances"]) if args.phase != "shared" else []
+    selected = ([args.instance] if args.instance else plan["instances"]) if args.phase != "shared" else []
     if not args.prepared and (modules or selected):
         subprocess.run(["lake", "build", *required_modules(ROOT, selected, modules)], cwd=lean, check=True)
     if args.phase == "build":
@@ -172,9 +134,7 @@ def main():
     for module in replayed:
         subprocess.run(["lake", "env", "leanchecker", "--verbose", module], cwd=lean, check=True)
     applications = 0
-    for idx, instance_id in enumerate(selected, 1):
-        if len(selected) > 1:
-            print(f"=== [{idx}/{len(selected)}] Checking {instance_id} ===", flush=True)
+    for instance_id in selected:
         folder = ROOT / "data" / instance_id
         files = {p.name: p.read_bytes() for p in folder.glob("*.lean")}
         if (folder / "witness.json").exists():

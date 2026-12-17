@@ -42,7 +42,7 @@ Using the \(6 \times 6\) ambient Piola identity ([`Piola.lean`](../../formal/lea
 \[
 \operatorname{src}_X + \operatorname{resDiv}_W(w) = 0
 \]
-pulls back to a legal ambient rational vector field whose cleared numerator, denominator, and quotient satisfy `HodgeComputer.Verify` (assembled via [`Explicit.lean`](../../formal/lean/HodgeComputer/Constructions/Explicit.lean)), yielding `HasCertificate`.
+pulls back to a legal ambient rational vector field whose cleared numerator, denominator, and quotient satisfy `HodgeComputer.Verify` (assembled via [`HomogeneousCertificate.lean`](../../formal/lean/HodgeComputer/Constructions/ResidueCalculus/HomogeneousCertificate.lean)), yielding `HasCertificate`.
 
 Furthermore, [`K5Field.lean`](K5Field.lean) (`radial_normal_chart_identity`) establishes the radial normal-chart identity
 \[

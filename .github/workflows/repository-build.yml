@@ -124,7 +124,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   lean:
-    name: Lean / ${{ matrix.label || matrix.instance || 'shared library' }}
+    name: Lean / ${{ matrix.instance || 'shared library' }}
     needs: [build, lean-build]
     if: github.event.pull_request.draft == false && needs.build.outputs.lean == 'true'
     runs-on: ubuntu-24.04
@@ -177,5 +177,5 @@ jobs:
       - name: Recheck affected mathematics without rebuilding the shared library
         env:
           PHASE: ${{ matrix.phase }}
-          INSTANCES: ${{ join(matrix.instances, ' ') }}
-        run: python3 scripts/check-library.py --base 'HEAD^1' --phase "$PHASE" --instances "$INSTANCES" --prepared
+          INSTANCE: ${{ matrix.instance }}
+        run: python3 scripts/check-library.py --base 'HEAD^1' --phase "$PHASE" --instance "$INSTANCE" --prepared

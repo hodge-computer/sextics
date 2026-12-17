@@ -1,4 +1,4 @@
-import HodgeComputer.Constructions.Explicit
+import HodgeComputer.Constructions.Explicit.Basic
 
 /-!
 # Strict sextic checks by evaluation

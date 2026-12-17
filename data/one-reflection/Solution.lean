@@ -1,6 +1,6 @@
 import HodgeComputer.Sextic
 import HodgeComputer.CoordinateChanges
-import HodgeComputer.Constructions.Explicit
+import HodgeComputer.Constructions.Explicit.Basic
 import HodgeTarget
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.Real.Sqrt
