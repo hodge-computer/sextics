@@ -8,7 +8,7 @@ This is the current account of the available techniques. Each instance’s `why.
 
 | Task | Import and entry point | Obligations retained |
 | --- | --- | --- |
-| Check an explicit tuple | [`Constructions.Explicit`](lean/HodgeComputer/Constructions/Explicit.lean): `Verify.of_normalized` | Both normalized differential identities, exact integer degree balance, nonzero homogeneous `F` and `D`, source homogeneity, and coprimality. `Q` may be nonzero. |
+| Check an explicit tuple | [`Constructions.Explicit.Basic`](lean/HodgeComputer/Constructions/Explicit/Basic.lean): `Verify.of_normalized` | Both normalized differential identities, exact integer degree balance, nonzero homogeneous `F` and `D`, source homogeneity, and coprimality. `Q` may be nonzero. |
 | Prove denominator legality on a fiber | The same module: `relPrime_of_chart_specialization`, `relPrime_of_line_specialization` | A chart (or affine line specialization `lineEval`) with a left inverse, unit leading coefficient of the hypersurface **before** specialization, and a coprime specialized pair. |
 | Add certificates | [`CertificateOperations`](lean/HodgeComputer/CertificateOperations.lean): `Verify.add`, `HasCertificate.add` | The same hypersurface and pole parameter. Denominators and quotient remainders may differ; the theorem constructs their product denominator. |
 | Apply a sign involution | [`CoordinateChanges`](lean/HodgeComputer/CoordinateChanges.lean): `Verify.sign_change` | Each coordinate multiplier squares to one. The theorem transforms the field components as well as `F`, `A`, `D` and `Q`. |
@@ -87,31 +87,31 @@ The following index covers every accepted solve. The construction column describ
 
 | Application and explanation | Construction | Shared entry |
 | --- | --- | --- |
-| [`block-q2`](../data/block-q2/solution.md) | A binary block and its compatible degree-twelve bundle | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`cofactor-eight`](../data/cofactor-eight/solution.md) | Work in a quadratic–cubic coordinate map | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`cofactor-mixed`](../data/cofactor-mixed/solution.md) | Move the passive variables inside the quadratic map | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`collision-h3`](../data/collision-h3/solution.md) | A line with triple contact | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`completed-square-nambu-holdout`](../data/completed-square-nambu-holdout/solution.md) | Complete the square before constructing the field | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`cone-ladder-linear`](../data/cone-ladder-linear/solution.md) | A hyperplane certificate from the contact ladder | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`contact46006`](../data/contact46006/solution.md) | Start with a plane contact presentation | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`coupled-pair-rational-d4-strict`](../data/coupled-pair-rational-d4-strict/solution.md) | Deform the sextic while retaining a logarithmic field | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
+| [`block-q2`](../data/block-q2/solution.md) | A binary block and its compatible degree-twelve bundle | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`cofactor-eight`](../data/cofactor-eight/solution.md) | Work in a quadratic–cubic coordinate map | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`cofactor-mixed`](../data/cofactor-mixed/solution.md) | Move the passive variables inside the quadratic map | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`collision-h3`](../data/collision-h3/solution.md) | A line with triple contact | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`completed-square-nambu-holdout`](../data/completed-square-nambu-holdout/solution.md) | Complete the square before constructing the field | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`cone-ladder-linear`](../data/cone-ladder-linear/solution.md) | A hyperplane certificate from the contact ladder | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`contact46006`](../data/contact46006/solution.md) | Start with a plane contact presentation | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`coupled-pair-rational-d4-strict`](../data/coupled-pair-rational-d4-strict/solution.md) | Deform the sextic while retaining a logarithmic field | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
 | [`crossed-ternary-asymmetric`](../data/crossed-ternary-asymmetric/solution.md) | A moving conic companion and algebraic elliptic contraction | [EllipticCompanions](lean/HodgeComputer/Constructions/EllipticCompanions/README.md) |
 | [`cycle-three`](../data/cycle-three/solution.md) | A paired-sign cubic and its Jacobian residue primitive | [ResidueTransport](lean/HodgeComputer/Constructions/ResidueTransport/README.md) |
 | [`cyclic-triple-fano`](../data/cyclic-triple-fano/solution.md) | A free weighted line and cubic pullback | [PolynomialCurves and coordinate changes](lean/HodgeComputer/CoordinateChanges.lean) |
-| [`f3-block-x0-quartic-strict`](../data/f3-block-x0-quartic-strict/solution.md) | A contact conic in the square-coordinate plane | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`family-block-cube`](../data/family-block-cube/solution.md) | An osculating cube for a binary cubic | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`family-hesse-web`](../data/family-hesse-web/solution.md) | Three contact channels over a cubic algebra | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`family-passive-contact`](../data/family-passive-contact/solution.md) | A linear-contact constituent of a larger family | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`family-root-cube`](../data/family-root-cube/solution.md) | A weighted split rather than a separated sum | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`family-shear`](../data/family-shear/solution.md) | Expose a product with opposite weights | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`family-sylvester-norm`](../data/family-sylvester-norm/solution.md) | Diagonalize the binary cubic over its Hessian field | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`family-trace-zero`](../data/family-trace-zero/solution.md) | A trace-zero rotation inside a cubic complement | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`fermat-pair-rational-d4-strict`](../data/fermat-pair-rational-d4-strict/solution.md) | A quartic cofactor of two sixth powers | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`fermat-q2`](../data/fermat-q2/solution.md) | A subset Euler field at pole order two | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`fixed-witness-hesse-cofactor-d4-rational`](../data/fixed-witness-hesse-cofactor-d4-rational/solution.md) | Reveal a hidden cubic identity | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
+| [`f3-block-x0-quartic-strict`](../data/f3-block-x0-quartic-strict/solution.md) | A contact conic in the square-coordinate plane | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`family-block-cube`](../data/family-block-cube/solution.md) | An osculating cube for a binary cubic | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`family-hesse-web`](../data/family-hesse-web/solution.md) | Three contact channels over a cubic algebra | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`family-passive-contact`](../data/family-passive-contact/solution.md) | A linear-contact constituent of a larger family | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`family-root-cube`](../data/family-root-cube/solution.md) | A weighted split rather than a separated sum | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`family-shear`](../data/family-shear/solution.md) | Expose a product with opposite weights | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`family-sylvester-norm`](../data/family-sylvester-norm/solution.md) | Diagonalize the binary cubic over its Hessian field | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`family-trace-zero`](../data/family-trace-zero/solution.md) | A trace-zero rotation inside a cubic complement | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`fermat-pair-rational-d4-strict`](../data/fermat-pair-rational-d4-strict/solution.md) | A quartic cofactor of two sixth powers | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`fermat-q2`](../data/fermat-q2/solution.md) | A subset Euler field at pole order two | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`fixed-witness-hesse-cofactor-d4-rational`](../data/fixed-witness-hesse-cofactor-d4-rational/solution.md) | Reveal a hidden cubic identity | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
 | [`four-plus-two-residual`](../data/four-plus-two-residual/solution.md) | Two-prime \(p\)-curvature simplicity, norm-contact cubic cover, six-factor Koszul supertrace obstruction, and constant-equation homotopy | [KoszulTrace and DoubleOctic](lean/HodgeComputer/Constructions/KoszulTrace/README.md) |
-| [`hesse-radial-hesse-cofactor-d4-rational`](../data/hesse-radial-hesse-cofactor-d4-rational/solution.md) | Pull back the Hesse cofactor | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`hesse-triangle`](../data/hesse-triangle/solution.md) | Split the sextic into a Hesse triangle and a radial part | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
+| [`hesse-radial-hesse-cofactor-d4-rational`](../data/hesse-radial-hesse-cofactor-d4-rational/solution.md) | Pull back the Hesse cofactor | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`hesse-triangle`](../data/hesse-triangle/solution.md) | Split the sextic into a Hesse triangle and a radial part | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
 | [`holdout`](../data/holdout/solution.md) | The holdout certificate from a Fermat cover and a moving conic | [FermatCover](lean/HodgeComputer/Constructions/FermatCover/README.md) |
 | [`holdout-all-six`](../data/holdout-all-six/solution.md) | A Fermat-cover certificate for \(X_{0} X_{1} X_{2} Y_{0} Y_{1} Y_{2}\) | [FermatCover](lean/HodgeComputer/Constructions/FermatCover/README.md) |
 | [`holdout-bundle`](../data/holdout-bundle/solution.md) | Complementary diagonal quotient and moving-conic certificate | [ResidueCalculus and FermatCover](lean/HodgeComputer/Constructions/ResidueCalculus/README.md) |
@@ -127,36 +127,36 @@ The following index covers every accepted solve. The construction column describ
 | [`holdout-x12-p-y02`](../data/holdout-x12-p-y02/solution.md) | A Fermat-cover certificate for \(X_{1}^{2} X_{2} Y_{0}^{2} Y_{2}\) | [FermatCover](lean/HodgeComputer/Constructions/FermatCover/README.md) |
 | [`holdout-x13-y13`](../data/holdout-x13-y13/solution.md) | A Fermat-cover certificate for \(X_{1}^{3} Y_{1}^{3}\) | [FermatCover](lean/HodgeComputer/Constructions/FermatCover/README.md) |
 | [`klein-conjugate-invariant`](../data/klein-conjugate-invariant/solution.md) | Dihedral \(D_4\) and deck-involution chart over \(\mathbb Q(\zeta_7)^+\), double-octic \(4\times4\) scalar-square matrix factorization, and mod-\(8\) two-prime propagation | [DoubleOctic](lean/HodgeComputer/Constructions/DoubleOctic/README.md) |
-| [`klein-hesse`](../data/klein-hesse/solution.md) | Move from Klein monomials to Hesse coordinates | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`klein-rational`](../data/klein-rational/solution.md) | Use the cyclic monomial map | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`m3-coupled`](../data/m3-coupled/solution.md) | A conic hidden in quadratic coordinates | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
+| [`klein-hesse`](../data/klein-hesse/solution.md) | Move from Klein monomials to Hesse coordinates | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`klein-rational`](../data/klein-rational/solution.md) | Use the cyclic monomial map | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`m3-coupled`](../data/m3-coupled/solution.md) | A conic hidden in quadratic coordinates | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
 | [`mixed-biweight`](../data/mixed-biweight/solution.md) | A Jacobian primitive for the asymmetric mixed biweights | [TransitiveCubic and ResidueTransport](lean/HodgeComputer/Constructions/TransitiveCubic/README.md) |
 | [`mixed-polar`](../data/mixed-polar/solution.md) | A quadratic shear to the transitive cubic and a balanced first variation | [TransitiveCubic](lean/HodgeComputer/Constructions/TransitiveCubic/README.md) |
 | [`one-reflection`](../data/one-reflection/solution.md) | A strict certificate from a binary-cubic Hessian construction | [Coordinate changes and certificate addition](lean/HodgeComputer/CoordinateChanges.lean) |
 | [`one-reflection-y2-sector`](../data/one-reflection-y2-sector/solution.md) | A certificate for `one-reflection-y2-sector` from a Fermat cover and a moving conic | [FermatCover (`Coupling.paired`)](lean/HodgeComputer/Constructions/FermatCover/README.md) |
-| [`passive-quadratic-d4-strict-rational`](../data/passive-quadratic-d4-strict-rational/solution.md) | A rational norm of two contact factors | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`polarized-contact-coupled-d2`](../data/polarized-contact-coupled-d2/solution.md) | A contact field with two first integrals | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`polarized-contact-deformation-d2`](../data/polarized-contact-deformation-d2/solution.md) | Deform by a multiple of the preserved divisor | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
+| [`passive-quadratic-d4-strict-rational`](../data/passive-quadratic-d4-strict-rational/solution.md) | A rational norm of two contact factors | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`polarized-contact-coupled-d2`](../data/polarized-contact-coupled-d2/solution.md) | A contact field with two first integrals | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`polarized-contact-deformation-d2`](../data/polarized-contact-deformation-d2/solution.md) | Deform by a multiple of the preserved divisor | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
 | [`quadric-contact-broken`](../data/quadric-contact-broken/solution.md) | A finite-algebra contact certificate for `quadric-contact-broken` | [FiniteAlgebra](lean/HodgeComputer/Constructions/FiniteAlgebra/README.md) |
 | [`quadric-contact-residual`](../data/quadric-contact-residual/solution.md) | Three-layer \(p\)-curvature simplicity, Pfaffian curve Cartier–Trace non-exactness, and algebraic Bott–Tu Gysin trace–residue binding | [CechDeRham and ResidueCalculus](lean/HodgeComputer/Constructions/CechDeRham/README.md) |
 | [`reflection-coupled-fano`](../data/reflection-coupled-fano/solution.md) | A modular conic, finite trace, and the reflection certificate | [PolynomialCurves](lean/HodgeComputer/Constructions/PolynomialCurves/README.md) |
 | [`split-ternary-q2`](../data/split-ternary-q2/solution.md) | Polynomial companions and higher residues for split ternaries | [HigherResidues and EllipticCompanions](lean/HodgeComputer/Constructions/HigherResidues/README.md) |
 | [`symmetric-sextic-residual`](../data/symmetric-sextic-residual/solution.md) | Moving lines on an auxiliary cubic threefold, quadratic cover trace, and global residue cancellation | [QuadraticCovers and PolynomialEncoding](lean/HodgeComputer/Constructions/QuadraticCovers/README.md) |
-| [`ternary-collision-cb-d2`](../data/ternary-collision-cb-d2/solution.md) | The first collision character | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`ternary-collision-cbp-d2`](../data/ternary-collision-cbp-d2/solution.md) | The second character of a contact collision | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`ternary-tangent-residual-h2-d2`](../data/ternary-tangent-residual-h2-d2/solution.md) | Contact geometry supplies a quadric | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`three-block-rational-d4-strict`](../data/three-block-rational-d4-strict/solution.md) | A cyclotomic cofactor across blocks | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`tie-offblock-ytype-d4-strict-rational`](../data/tie-offblock-ytype-d4-strict-rational/solution.md) | A Hesse cofactor with a passive multiplier | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`tie-singleton-3odd-strict`](../data/tie-singleton-3odd-strict/solution.md) | Combine an active correction with passive radial motion | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`two-reflection-cubic-surface-d2`](../data/two-reflection-cubic-surface-d2/solution.md) | A rotation field with a radial denominator | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
+| [`ternary-collision-cb-d2`](../data/ternary-collision-cb-d2/solution.md) | The first collision character | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`ternary-collision-cbp-d2`](../data/ternary-collision-cbp-d2/solution.md) | The second character of a contact collision | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`ternary-tangent-residual-h2-d2`](../data/ternary-tangent-residual-h2-d2/solution.md) | Contact geometry supplies a quadric | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`three-block-rational-d4-strict`](../data/three-block-rational-d4-strict/solution.md) | A cyclotomic cofactor across blocks | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`tie-offblock-ytype-d4-strict-rational`](../data/tie-offblock-ytype-d4-strict-rational/solution.md) | A Hesse cofactor with a passive multiplier | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`tie-singleton-3odd-strict`](../data/tie-singleton-3odd-strict/solution.md) | Combine an active correction with passive radial motion | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`two-reflection-cubic-surface-d2`](../data/two-reflection-cubic-surface-d2/solution.md) | A rotation field with a radial denominator | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
 | [`two-ternary-dense-two-odd-hessian-d48`](../data/two-ternary-dense-two-odd-hessian-d48/solution.md) | A rational certificate from ternary cubic covariants | [BinaryCubic and RationalFields](lean/HodgeComputer/Constructions/BinaryCubic/README.md) |
-| [`twoblock-cubic`](../data/twoblock-cubic/solution.md) | A fixed denominator serving a companion bundle | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`twoties-crossblock-hesse-cofactor-d4-rational`](../data/twoties-crossblock-hesse-cofactor-d4-rational/solution.md) | Use the second tie and keep the multiplier passive | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`twoties-tie2-x2-quartic-strict`](../data/twoties-tie2-x2-quartic-strict/solution.md) | Localize the contact construction to the second block | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`xtype-sparse-rational-1m142`](../data/xtype-sparse-rational-1m142/solution.md) | A compatible target bundle | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`xtype-strict-rational-113`](../data/xtype-strict-rational-113/solution.md) | Interpolating along a binary-cubic pencil | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`ytype-companion-231-d4-strict-rational`](../data/ytype-companion-231-d4-strict-rational/solution.md) | A second rational companion | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
-| [`ytype-companion-fiberA-d4-strict-rational`](../data/ytype-companion-fiberA-d4-strict-rational/solution.md) | A quadratic norm in squared coordinates | [Explicit witness](lean/HodgeComputer/Constructions/Explicit.lean) |
+| [`twoblock-cubic`](../data/twoblock-cubic/solution.md) | A fixed denominator serving a companion bundle | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`twoties-crossblock-hesse-cofactor-d4-rational`](../data/twoties-crossblock-hesse-cofactor-d4-rational/solution.md) | Use the second tie and keep the multiplier passive | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`twoties-tie2-x2-quartic-strict`](../data/twoties-tie2-x2-quartic-strict/solution.md) | Localize the contact construction to the second block | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`xtype-sparse-rational-1m142`](../data/xtype-sparse-rational-1m142/solution.md) | A compatible target bundle | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`xtype-strict-rational-113`](../data/xtype-strict-rational-113/solution.md) | Interpolating along a binary-cubic pencil | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`ytype-companion-231-d4-strict-rational`](../data/ytype-companion-231-d4-strict-rational/solution.md) | A second rational companion | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
+| [`ytype-companion-fiberA-d4-strict-rational`](../data/ytype-companion-fiberA-d4-strict-rational/solution.md) | A quadratic norm in squared coordinates | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
 
 ## Reading and extending the library
 
