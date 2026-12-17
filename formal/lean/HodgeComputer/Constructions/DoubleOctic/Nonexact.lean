@@ -8,7 +8,7 @@ import Mathlib.Tactic.FieldSimp
 
 An antiderivative g of a nonzero coordinate would put the coefficient
 g into the invariant for the logarithmic derivative. Taking u = 1/g
-contradicts the proven local regularity theorem. Prepared with OpenAI Codex.
+contradicts the proven local regularity theorem. Prepared with OpenAI Codex. Generalized to polynomial vector fields with Lean Beam.
 -/
 
 namespace DoubleOctic.Nonexact
@@ -38,15 +38,22 @@ private theorem value_scale_aux {R : Type*} [CommRing R]
   simp only [value, product5, h0, h1, h2, h3, h4, Matrix.mul_smul, Matrix.trace_smul]
 
 /-- Scaling the last derivation scales the ordered trace by the same scalar. -/
-theorem value_scale (d : Derivation ℤ L L) (c : L) (B : Matrix n n (Poly L)) :
-    value (five (c • d)) B = (MvPolynomial.C c : Poly L) • value (five d) B := by
-  have hs (j : Fin 4) : five (c • d) j.castSucc = five d j.castSucc := by simp
-  have h4 : B.map (five (c • d) 4) = (MvPolynomial.C c : Poly L) • B.map (five d 4) := by
-    change B.map (five (c • d) (Fin.last 4)) = (MvPolynomial.C c : Poly L) • B.map (five d (Fin.last 4))
-    rw [five_last, five_last, vertical_smul]
+theorem value_scale_fields {σ : Type} (w : Fields L σ) (d : Derivation ℤ L L) (c : L)
+    (B : Matrix n n (MvPolynomial σ L)) :
+    value (w.five (c • d)) B = (MvPolynomial.C c : MvPolynomial σ L) • value (w.five d) B := by
+  have hs (j : Fin 4) : w.five (c • d) j.castSucc = w.five d j.castSucc := by simp
+  have h4 : B.map (w.five (c • d) 4) = (MvPolynomial.C c : MvPolynomial σ L) • B.map (w.five d 4) := by
+    change B.map (w.five (c • d) (Fin.last 4)) =
+      (MvPolynomial.C c : MvPolynomial σ L) • B.map (w.five d (Fin.last 4))
+    rw [Fields.five_last, Fields.five_last, vertical_smul]
     ext i j
     rfl
   exact value_scale_aux _ _ _ B (hs 0) (hs 1) (hs 2) (hs 3) h4
+
+/-- Scaling the last derivation scales the ordered trace by the same scalar. -/
+theorem value_scale (d : Derivation ℤ L L) (c : L) (B : Matrix n n (Poly L)) :
+    value (five (c • d)) B = (MvPolynomial.C c : Poly L) • value (five d) B :=
+  value_scale_fields (Fields.standard L) d c B
 
 section Subfield
 variable [Algebra K[X] E] [IsFractionRing K[X] E]
@@ -81,6 +88,27 @@ theorem logarithmic (δ : Derivation K L L) {u : L} (hu : δ u = -u)
 
 /-- A coordinate equal to the reciprocal of the parameter contradicts
 the pole test because the extension degree is nonzero in K. -/
+theorem reciprocal_fields [CharZero K] [Module.Finite E L] [DecidableEq n]
+    {σ : Type} [Fintype σ] {v : Fields K σ} {w : Fields L σ} (hv : v.Compatible w)
+    {R : Type*} [CommRing R] [Algebra K R] (e : R →ₐ[K] K) (π : MvPolynomial σ K →ₐ[K] R)
+    (hπ : ∀ p, e (π p) = zeroEval K σ p) (he : ∀ c, e c = 0 → IsNilpotent c)
+    (ℓ : R →ₗ[K] K) (δ : Derivation ℤ L L)
+    (hd : ∀ c, δ (algebraMap E L c) = algebraMap E L (logField K E c))
+    (f : MvPolynomial σ K) (hf : ∀ i, π (v.act i f) = 0)
+    (B : Matrix n n (MvPolynomial σ L))
+    (hB : B * B = MvPolynomial.map (algebraMap K L) f • (1 : Matrix n n (MvPolynomial σ L)))
+    (hc : coord L (ℓ.comp π.toLinearMap) (value (w.five δ) B) =
+      algebraMap E L (algebraMap K[X] E X)⁻¹) : False := by
+  have hn : (finrank E L : K) ≠ 0 := Nat.cast_ne_zero.mpr finrank_pos.ne'
+  have hx : algebraMap K[X] E X ≠ 0 :=
+    fun h => X_ne_zero ((IsFractionRing.injective K[X] E) (h.trans (map_zero _).symm))
+  apply hn
+  refine no_residue_fields hv e π hπ he ℓ (finBasis E L) δ hd f hf B hB ?_
+  rw [hc, Algebra.trace_algebraMap, nsmul_eq_mul, map_natCast, map_natCast,
+    mul_left_comm, mul_inv_cancel₀ hx, mul_one]
+
+/-- A coordinate equal to the reciprocal of the parameter contradicts
+the pole test because the extension degree is nonzero in K. -/
 theorem reciprocal [CharZero K] [Module.Finite E L] [DecidableEq n]
     {R : Type*} [CommRing R] [Algebra K R] (e : R →ₐ[K] K) (π : Poly K →ₐ[K] R)
     (hπ : ∀ p, e (π p) = zeroEval K (Fin 4) p) (he : ∀ c, e c = 0 → IsNilpotent c)
@@ -90,29 +118,24 @@ theorem reciprocal [CharZero K] [Module.Finite E L] [DecidableEq n]
     (B : Matrix n n (Poly L))
     (hB : B * B = MvPolynomial.map (algebraMap K L) f • (1 : Matrix n n (Poly L)))
     (hc : coord L (ℓ.comp π.toLinearMap) (value (five δ) B) =
-      algebraMap E L (algebraMap K[X] E X)⁻¹) : False := by
-  have hn : (finrank E L : K) ≠ 0 := Nat.cast_ne_zero.mpr finrank_pos.ne'
-  have hx : algebraMap K[X] E X ≠ 0 :=
-    fun h => X_ne_zero ((IsFractionRing.injective K[X] E) (h.trans (map_zero _).symm))
-  apply hn
-  refine no_residue e π hπ he ℓ (finBasis E L) δ hd f hf B hB ?_
-  rw [hc, Algebra.trace_algebraMap, nsmul_eq_mul, map_natCast, map_natCast,
-    mul_left_comm, mul_inv_cancel₀ hx, mul_one]
+      algebraMap E L (algebraMap K[X] E X)⁻¹) : False :=
+  reciprocal_fields Fields.standard_compatible e π hπ he ℓ δ hd f hf B hB hc
 
 end Subfield
 
 /-- Main trace lemma. No nonzero coefficient of the invariant modulo a
 local quotient at the origin annihilating the gradient can be exact. -/
-theorem trace_nonexact [CharZero K] [Algebra.EssFiniteType K L] [DecidableEq n]
+theorem trace_nonexact_fields [CharZero K] [Algebra.EssFiniteType K L] [DecidableEq n]
+    {σ : Type} [Fintype σ] {v : Fields K σ} {w : Fields L σ} (hv : v.Compatible w)
     (hL : Algebra.trdeg K L ≤ 1)
-    {R : Type*} [CommRing R] [Algebra K R] (e : R →ₐ[K] K) (π : Poly K →ₐ[K] R)
-    (hπ : ∀ p, e (π p) = zeroEval K (Fin 4) p) (he : ∀ c, e c = 0 → IsNilpotent c)
+    {R : Type*} [CommRing R] [Algebra K R] (e : R →ₐ[K] K) (π : MvPolynomial σ K →ₐ[K] R)
+    (hπ : ∀ p, e (π p) = zeroEval K σ p) (he : ∀ c, e c = 0 → IsNilpotent c)
     (ℓ : R →ₗ[K] K) (d : Derivation K L L)
-    (f : Poly K) (hf : ∀ i, π (partialD K i f) = 0)
-    (B : Matrix n n (Poly L))
-    (hB : B * B = MvPolynomial.map (algebraMap K L) f • (1 : Matrix n n (Poly L)))
-    (hn : coord L (ℓ.comp π.toLinearMap) (value (five (d.restrictScalars ℤ)) B) ≠ 0) :
-    coord L (ℓ.comp π.toLinearMap) (value (five (d.restrictScalars ℤ)) B) ∉
+    (f : MvPolynomial σ K) (hf : ∀ i, π (v.act i f) = 0)
+    (B : Matrix n n (MvPolynomial σ L))
+    (hB : B * B = MvPolynomial.map (algebraMap K L) f • (1 : Matrix n n (MvPolynomial σ L)))
+    (hn : coord L (ℓ.comp π.toLinearMap) (value (w.five (d.restrictScalars ℤ)) B) ≠ 0) :
+    coord L (ℓ.comp π.toLinearMap) (value (w.five (d.restrictScalars ℤ)) B) ∉
       LinearMap.range d.toLinearMap := by
   rintro ⟨g, hg⟩
   change d g = _ at hg
@@ -133,10 +156,25 @@ theorem trace_nonexact [CharZero K] [Algebra.EssFiniteType K L] [DecidableEq n]
   have hi (p : K[X]) : algebraMap E L (algebraMap K[X] E p) = aeval u p :=
     IsFractionRing.lift_algebraMap ht p
   have : Module.Finite E L := finite_over_line (E := E) hL
-  apply reciprocal e π hπ he ℓ (δ.restrictScalars ℤ) (logarithmic δ hu hi) f hf B hB
+  apply reciprocal_fields hv e π hπ he ℓ (δ.restrictScalars ℤ) (logarithmic δ hu hi) f hf B hB
   have hd' : δ.restrictScalars ℤ = (g / d g) • d.restrictScalars ℤ := rfl
-  rw [hd', value_scale, smul_eq_mul, ← MvPolynomial.smul_eq_C_mul, map_smul, ← hg, smul_eq_mul,
+  rw [hd', value_scale_fields, smul_eq_mul, ← MvPolynomial.smul_eq_C_mul, map_smul, ← hg, smul_eq_mul,
     div_mul_cancel₀ _ hd, map_inv₀, hi, aeval_X, show u = g⁻¹ from rfl, inv_inv]
+
+/-- Main trace lemma. No nonzero coefficient of the invariant modulo a
+local quotient at the origin annihilating the gradient can be exact. -/
+theorem trace_nonexact [CharZero K] [Algebra.EssFiniteType K L] [DecidableEq n]
+    (hL : Algebra.trdeg K L ≤ 1)
+    {R : Type*} [CommRing R] [Algebra K R] (e : R →ₐ[K] K) (π : Poly K →ₐ[K] R)
+    (hπ : ∀ p, e (π p) = zeroEval K (Fin 4) p) (he : ∀ c, e c = 0 → IsNilpotent c)
+    (ℓ : R →ₗ[K] K) (d : Derivation K L L)
+    (f : Poly K) (hf : ∀ i, π (partialD K i f) = 0)
+    (B : Matrix n n (Poly L))
+    (hB : B * B = MvPolynomial.map (algebraMap K L) f • (1 : Matrix n n (Poly L)))
+    (hn : coord L (ℓ.comp π.toLinearMap) (value (five (d.restrictScalars ℤ)) B) ≠ 0) :
+    coord L (ℓ.comp π.toLinearMap) (value (five (d.restrictScalars ℤ)) B) ∉
+      LinearMap.range d.toLinearMap :=
+  trace_nonexact_fields Fields.standard_compatible hL e π hπ he ℓ d f hf B hB hn
 
 end
 end DoubleOctic.Nonexact

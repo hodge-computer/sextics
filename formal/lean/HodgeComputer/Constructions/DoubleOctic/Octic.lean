@@ -7,7 +7,7 @@ The solution is rational in the spatial coordinates. The ground field
 has characteristic zero. Smoothness and squarefreeness of the target
 octic play no role. No homogeneity of the vector components is needed
 for the existential certificate.
-Prepared with OpenAI Codex.
+Prepared with OpenAI Codex. Generalized with Lean Beam.
 -/
 
 namespace DoubleOctic.Octic
@@ -28,28 +28,12 @@ theorem along_line {t u : Base → k} {D : Poly Params}
     (hh : family t ≠ 0) :
     Exact k (algebraMap (Poly k) B (family t))
       (-(algebraMap (Poly k) B (monomial a 1) / algebraMap (Poly k) B (family t) ^ j)) := by
-  let L := FractionRing B[X]
-  let f := pencil B L t u
-  let d := fun i => DoubleOctic.Line.space B L (dx k B i)
-  have hH : At (f universal) (algebraMap (Poly k) B (family t)) := by
-    have hv := value (B := B) L t u universal
-    rw [universal_map] at hv
-    simpa only [AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, aeval_X, f] using hv
-  have hA : At (f (monomial a 1)) (algebraMap (Poly k) B (monomial a 1)) := by
-    have hv := value (B := B) L t u (monomial a 1)
-    rwa [map_monomial, map_one (aeval t : Params →ₐ[ℚ] k).toRingHom] at hv
-  have hn : algebraMap (Poly k) B (family t) ≠ 0 :=
-    (map_ne_zero_iff _ (IsFractionRing.injective _ _)).mpr hh
-  have hn' : f universal ≠ 0 := by
-    intro h
-    rw [h] at hH
-    exact hn hH.zero
-  have hu : f D ≠ 0 := (map_ne_zero_iff _ (IsFractionRing.injective B[X] L)).mpr
-    (finish (B := B) t hd)
-  have he := (evaluate f d (rule L t u) j universal (monomial a 1) D N hn' hu).mp
-    (congrArg f hc)
-  exact specialize (D := dx k B) hH hn (hA.div (hH.pow j) (pow_ne_zero j hn)).neg
-    ⟨_, he⟩
+  have ha : MvPolynomial.map (aeval t : Params →ₐ[ℚ] k).toRingHom universal = family t := by
+    rw [universal_map]
+    simp only [AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, aeval_X]
+  have h := specialize_at (B := B) t u hc hd (ha.symm ▸ hh)
+  simp only [RingHom.comp_apply, ha, map_monomial, map_one] at h
+  exact h
 
 variable {H : Poly k}
 
