@@ -827,3 +827,25 @@ The same moving presentation \(f=-a^2+bc+hk\) yields a purely algebraic, fully f
 4. **Mod-\(8\) two-prime propagation and pole-removal specialization.** Apply the normalized twisted pole-symbol framework of §3B.12 at twist \(\alpha=1/2\) over the \(144\)-element frame \(I_1\sqcup I_2\) (degrees \(8\) and \(16\), \(72\) monomials each). At Fermat, the \(p\)-fold iterate \(\Psi_p(\partial_e)\) survives coordinatewise iff \(8\nmid a_i+1+ph\) for all \(0\le h\le e_i\): primes \(p\equiv1\pmod8\) (obtained from prime factors of \(n^4+1\)) give forward shifts \(a\mapsto a+e\) from \(V_1\to V_2\), while primes \(p\equiv7\pmod8\) (from prime factors of \(n^2-2\) for odd \(n\)) give reverse shifts \(a\mapsto a-e\) from \(V_2\to V_1\). Combining the two prime classes with the matching strict-growth lemma forces the rational twisted-divergence kernel \(W_{\mathrm{rat}}\) to be either \(0\) or all of \(K^{144}\); step 3 excludes \(0\), proving exactness for every odd numerator generically at every pole order \(q\ge1\). Finally, restricting along a generic line \(H_s=H+sH'\) and applying the commuting operator \(T_s=\partial_s-(\partial_s H_s)/(2H_s)\) \(m\) times divides out any \(s^{-m}\) pole at \(s=0\), extending the solution unconditionally to **every nonzero even octic \(H\)**, including reducible or singular targets. ∎
 
 The worked formal realization of this theory is [`klein-conjugate-invariant`](../data/klein-conjugate-invariant/solution.md), where the dihedral \(D_4\) quotient and deck involution \(\delta\) inside \(\mathrm{PGL}_2(\mathbb F_7)\times\langle\tau\rangle\) reduce the \((3,3,3)\) sector of the Klein sextic pencil (with Zariski-dense \(\mathrm{SO}(6,3)\) monodromy and terminal Kodaira-dimension-\(0\) quotient \(X_5/\tau\)) directly to this double-octic theorem; the reusable matrix-factorization, two-prime propagation, pole-removal, and squared-Jacobian pullback library lives in [`DoubleOctic`](../formal/lean/HodgeComputer/Constructions/DoubleOctic/README.md).
+
+### Six-factor Koszul matrix factorizations and cubic-cover projection
+
+The same regular-local-syzygy non-exactness obstruction extends directly from square Clifford factorizations in four variables to rectangular graded matrix factorizations \((P,Q)\) with \(PQ=QP=fI\) in five spatial variables, formalized in [`KoszulTrace`](../formal/lean/HodgeComputer/Constructions/KoszulTrace/README.md). For the split quadratic form \(q(Y)=y_0y_1+y_2y_3+y_4y_5\), the \(4\times4\) Koszul blocks \((P(Y),Q(Y))\) on \(\Lambda^{\mathrm{even}/\mathrm{odd}}(\mathbb Z^3)\) satisfy \(P(Y)Q(Y)=Q(Y)P(Y)=q(Y)I_4\), identical vanishing of the four-factor supertrace, and the exact six-factor supertrace determinant identity
+
+\[
+\operatorname{str}_6(M):=\operatorname{tr}\bigl(Q(M_0)P(M_1)Q(M_2)P(M_3)Q(M_4)P(M_5)\bigr)-\operatorname{tr}\bigl(P(M_0)Q(M_1)P(M_2)Q(M_3)P(M_4)Q(M_5)\bigr)=\det(M).
+\]
+
+Over any transcendence-degree-one function field \(L/K\) with derivation \(d\) and any ideal \(I\triangleleft K[x_0,\ldots,x_4]\) containing \(\partial_i f\) with \(\sqrt{I}=(x_0,\ldots,x_4)\), six successive free graded covers over \(A=K[t,x_0,\ldots,x_4]_{(t,x)}\) (replacing the five covers of step 2 above) prove that no nonzero \(K\)-basis coordinate of \(\operatorname{str}_6(\partial_0,\ldots,\partial_4,d)\bmod I\) lies in \(d(L)\), yielding a \(d\)-annihilating projection \(m:L\to K\) with \(m(\det J(Y))\notin I\) (`KoszulTrace.GradedNonexact.separate6`).
+
+On the five-variable cyclic cubic cover \(f=u^3+H(x_0,x_1,y_0,y_1)\) of §3B.1, the norm-contact presentation \(H=Q_1^3+Q_2 g_2+A^2-B^2\) puts \(f=q(Y_6)\) directly with \(Y_6=(u+Q_1,\ u^2-uQ_1+Q_1^2,\ Q_2,\ g_2,\ A+B,\ A-B)\). Its \(6\times6\) Jacobian determinant \(R=\det J(Y_6)\) has \(u\)-degree at most \(1\) and satisfies \(R|_{u=0}=-3\det J(Z_5)\) for \(Z_5=(Q_1^2,Q_2,g_2,A,B)\), so Koszul detection modulo \(J_H\) and `separate6` modulo \(J_H+(u)\) produce \(P_0=m(R)|_{u=0}\notin J_H\). Running the six-variable constant-\((u^3+H)\) polynomial homotopy yields a tangent current \((T_0,\ldots,T_3,T_u)\in K(x)[u]^5\) with \(\sum_i\partial_i T_i+\partial_u T_u=m(R)\) and \(\sum_i (\partial_i H)T_i+3u^2T_u=0\), and the exact finite rational \(u\)-projection
+
+\[
+w_i:=2\sum_{m\ge0} f_m\,[u^{3m}]T_i\,H^{m-1},
+\qquad
+f_0=\frac{5}{9},
+\quad
+f_{m+1}=\frac{3m+1}{5-3m}f_m,
+\]
+
+cancels every \([u^{3j+1}]T_u\) coefficient identically and delivers the four-variable twisted-divergence relation \(\sum_i\partial_i w_i-\frac{5}{3H}\sum_i(\partial_i H)w_i=\frac{10}{9}P_0 H^{-1}\) with \(P_0\notin J_H\). Paired with the two-prime \(p\)-curvature simplicity and \(\nabla_s^m\) specialization of §3B.12, this provides a completely self-contained algebraic proof of the weighted-threefold certificate for [`four-plus-two-residual`](../data/four-plus-two-residual/solution.md) without invoking Čech–de Rham cohomology, purity, or Künneth decompositions.
