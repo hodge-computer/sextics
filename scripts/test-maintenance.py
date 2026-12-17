@@ -79,22 +79,15 @@ class MaintenanceChecks(unittest.TestCase):
         self.assertEqual(library.required_modules(self.root, ["first"], []),
                          ["HodgeComputer.Helper", "HodgeComputer.Verify"])
 
-    def test_standard_instances_batch_round_robin_and_single_stays_unbatched(self):
-        single = library.verification_jobs({"modules": ["HodgeComputer.Verify"], "instances": ["only"]})
-        self.assertEqual(len(single), 2)
-        self.assertEqual(single[1]["instance"], "only")
-        self.assertEqual(single[1]["instances"], ["only"])
-        self.assertEqual(single[1]["label"], "only")
-
-        instances = [f"instance-{i:02d}" for i in range(66)]
-        jobs = library.verification_jobs({"modules": ["HodgeComputer.Verify"], "instances": instances})
-        app_jobs = [job for job in jobs if job["phase"] == "applications"]
-        self.assertEqual(len(app_jobs), 11)
-        self.assertTrue(all(len(job["instances"]) == 6 for job in app_jobs))
-        # Round-robin distributes adjacent alphabetical instances across shards.
-        self.assertEqual(app_jobs[0]["instances"][:2], ["instance-00", "instance-11"])
-        self.assertEqual(sorted(inst for job in app_jobs for inst in job["instances"]), instances)
-        self.assertTrue(all(job["runner"] == "ubuntu-24.04" for job in jobs))
+    def test_each_live_accepted_instance_has_its_own_job(self):
+        accepted = sorted(p.parent.name for p in (ROOT / "data").glob("*/acceptance.json"))
+        policy = json.loads((ROOT / ".github/solve-policy.json").read_text())
+        jobs = library.verification_jobs(
+            {"modules": ["HodgeComputer.Verify"], "instances": accepted},
+            policy,
+        )
+        self.assertEqual(len(jobs), len(accepted) + 1)
+        self.assertEqual([job["instance"] for job in jobs if job["phase"] == "applications"], accepted)
         self.assertEqual(library.verification_jobs({"modules": [], "instances": []}), [])
 
     def test_large_runner_routing_and_host_clamping(self):
