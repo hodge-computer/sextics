@@ -26,3 +26,9 @@ Its degree is ten. This is the determinant of the conic's coefficient problem, r
 Piola transport through the quadratic coordinate map supplies the Jacobian density \(16\cdot X_0\cdot X_1\cdot X_2\cdot Y_1\), producing the required original-coordinate target. An Euler correction then removes the divergence: if \(V\) is the transported field, replace it by \(V-(\operatorname{div}V)\cdot E/6\), where \(E\) is the six-variable Euler field. The divergence has degree zero, so the correction kills it, and Euler's identity \(E(F)=6\cdot F\) preserves the certificate equation.
 
 The resulting degree-eleven numerator is supplied in [`witness.json`](witness.json) and checked in [`Solution.lean`](Solution.lean). The result is one compatible target on the conic family; no denominator-minimality or general-even-sextic theorem is asserted.
+
+## Checking tangency without expanding the product
+
+Write \(E\) for the Euler field and \(M=r\cdot N-N_3\cdot E\), with \(r=Y_0\) and components numbered from zero. The identities \(X_0\cdot M_0=X_1\cdot M_1\) and \(X_2\cdot M_2=Y_1\cdot M_4\) give \(M(U)=M(W)=0\). Also \(M_3=M_5=0\). Hence \(M\) annihilates the conic determinant \(D\), which depends only on \(U,W,r,s\).
+
+The degree-ten Euler identity now gives \(r\cdot N(D)=10\cdot N_3\cdot D\). Direct differentiation of the numerator gives \(r\cdot\operatorname{div}N=10\cdot N_3\). Subtracting after multiplication by \(D\) and cancelling the nonzero polynomial \(r\) proves \(D\cdot\operatorname{div}N=N(D)\) everywhere. This is the calculation in `div_zero` of [`Solution.lean`](Solution.lean).

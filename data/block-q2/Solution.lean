@@ -1,67 +1,28 @@
 import HodgeWitness
-import HodgeComputer.Constructions.Explicit
-
-noncomputable section
+import HodgeComputer.Constructions.Explicit.Sextic
 
 namespace Submission
 
-open MvPolynomial HodgeTestbed HodgeComputer
+open HodgeComputer HodgeSubmission HodgeWitness
 
-private theorem e1 :
-    (HodgeSubmission.q : AmbientPoly 5) * directional HodgeSubmission.F HodgeWitness.N =
-      HodgeSubmission.A * HodgeWitness.D := by
-  rw [directional_fin6]
-  apply MvPolynomial.funext; intro x
-  simp [HodgeSubmission.q, HodgeSubmission.F, HodgeSubmission.A, HodgeWitness.D,
-    HodgeWitness.N, HodgeWitness.N0, HodgeWitness.N1, HodgeWitness.N2, HodgeWitness.N3,
-    HodgeWitness.N4, HodgeWitness.N5, pderiv_X]
-  ring
+theorem witness : Verify F A d q D N Q := by
+  refine Verify.of_sextic_evaluation (δ := 6) 1 ![1, 0, 1, 1, 1, 1] ![0, 1, 0, 0, 0, 0]
+    (by decide) rfl (by norm_num [F]) (by norm_num [D]) ?_ ?_ ?_ ?_
+  · refine ⟨0, (Polynomial.C (1 / 3 : ℂ)), ?_⟩
+    apply Polynomial.funext
+    intro u
+    simp [lineEval, D]
+    ring
+  · intro t x
+    simp [F, A, D, q, Fin.forall_fin_succ, N, N0, N1, N2, N3, N4, N5, Pi.smul_apply]
+    and_intros <;> ring
+  · intro x
+    simp [directional_fin6, F, A, D, q, N, N0, N1, N2, N3, N4, N5, MvPolynomial.pderiv_X]
+    ring
+  · intro x
+    simp [divergenceNumerator_fin6, D, N, N0, N1, N2, N3, N4, N5, MvPolynomial.pderiv_X]
+    ring
 
-private theorem e2 :
-    divergenceNumerator HodgeWitness.D HodgeWitness.N =
-      HodgeSubmission.F ^ HodgeSubmission.q * HodgeWitness.Q := by
-  rw [divergenceNumerator_fin6]
-  apply MvPolynomial.funext; intro x
-  simp [HodgeWitness.D, HodgeWitness.Q,
-    HodgeWitness.N, HodgeWitness.N0, HodgeWitness.N1, HodgeWitness.N2, HodgeWitness.N3,
-    HodgeWitness.N4, HodgeWitness.N5, pderiv_X]
-  ring
-
-private theorem hypersurface_homogeneous : HodgeSubmission.F.IsHomogeneous 6 :=
-  isHomogeneous_of_eval_scale (fun t x => by simp [HodgeSubmission.F]; ring)
-
-private theorem denominator_legal : IsRelPrime HodgeSubmission.F HodgeWitness.D := by
-  apply relPrime_of_line_specialization (d := 6) (k := 1) ![1, 0, 1, 1, 1, 1] ![0, 1, 0, 0, 0, 0]
-    hypersurface_homogeneous rfl (by norm_num [HodgeSubmission.F])
-  refine ⟨0, (Polynomial.C (1 / 3 : ℂ)), ?_⟩
-  apply Polynomial.funext; intro t
-  simp [lineEval, HodgeWitness.D]
-  ring
-
-theorem witness :
-    Verify HodgeSubmission.F HodgeSubmission.A HodgeSubmission.d HodgeSubmission.q
-      HodgeWitness.D HodgeWitness.N HodgeWitness.Q :=
-  Verify.of_normalized (δ := 6) (ν := 13)
-    (ne_zero_of_eval_ne_zero (fun _ => 1) (by norm_num [HodgeSubmission.F]))
-    hypersurface_homogeneous
-    (by simpa [HodgeSubmission.d, HodgeSubmission.q] using
-      Homogeneous.of_isHomogeneous (isHomogeneous_of_eval_scale (d := 12)
-        (fun t x => by simp [HodgeSubmission.A]; ring)))
-    (ne_zero_of_eval_ne_zero ![1,1,1,1,1,1] (by norm_num [HodgeWitness.D]))
-    (isHomogeneous_of_eval_scale (fun t x => by simp [HodgeWitness.D]; ring))
-    (fun i => by
-      fin_cases i
-      · exact isHomogeneous_of_eval_scale (fun t x => by simp [HodgeWitness.N, HodgeWitness.N0]; ring)
-      · exact isHomogeneous_of_eval_scale (fun t x => by simp [HodgeWitness.N, HodgeWitness.N1])
-      · exact isHomogeneous_of_eval_scale (fun t x => by simp [HodgeWitness.N, HodgeWitness.N2]; ring)
-      · exact isHomogeneous_of_eval_scale (fun t x => by simp [HodgeWitness.N, HodgeWitness.N3]; ring)
-      · exact isHomogeneous_of_eval_scale (fun t x => by simp [HodgeWitness.N, HodgeWitness.N4]; ring)
-      · exact isHomogeneous_of_eval_scale (fun t x => by simp [HodgeWitness.N, HodgeWitness.N5]; ring))
-    (by norm_num [HodgeSubmission.d, HodgeSubmission.q])
-    denominator_legal e1 e2
-
-theorem certificate :
-    HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A :=
-  witness.hasCertificate
+theorem certificate : HasCertificate F q A := witness.hasCertificate
 
 end Submission
