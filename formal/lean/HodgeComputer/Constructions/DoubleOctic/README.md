@@ -14,6 +14,12 @@ Import individual modules under `HodgeComputer.Constructions.DoubleOctic`. Each 
   \]
 - **`DoubleOctic.Lift.of_chart`** (`Lift.lean`) and **`DoubleOctic.Tower.embed`** (`Tower.lean`): given a prime homogeneous sextic \(F\), a regular chart \(U = (F, \lambda, p_0, p_1, p_2, p_3)\) at \((F)\) with invertible Jacobian \(j\) satisfying \(j^2 = H + F r_0\) and \(A r_0 + 2 G = F s_0\) for an even octic \(H\) and odd octic \(G\) over \(\mathbb{C}(\lambda)\), embed \(\mathbb{C}(\lambda)(p) \hookrightarrow \mathcal{O}_{(F)}\) via tangent derivations, pull the four-variable solution back by \(J^{-1}\), clear denominators, and extract `HodgeComputer.HasCertificate F 1 A`.
 
+## Polynomial vector fields and parameter families
+
+`Euler.Fields K σ` packages four polynomial derivations that kill the coefficient field. The finite set \(σ\) of spatial variables can have any size. For compatible fields over \(K\) and \(L\), `Separation.separate_fields` projects a nonzero determinant class back to \(K\) by a functional annihilating the parameter derivation. Supply a quotient supported at the origin in which the four spatial derivatives of the quadratic form vanish. The original `Separation.separate` chooses ordinary partial derivatives and the gradient ideal.
+
+`ClearDenom.clear` turns twisted exactness over a fraction field of coefficients into a cleared identity over the parameter domain. For a polynomial parameter ring over \(\mathbb{Q}\), `Pencil.avoid` chooses an endpoint off the denominator and `Pencil.specialize_at` specializes along the resulting line. The target polynomial must be nonzero. Its discriminant and the value of the common denominator at the target may vanish. These lemmas place no grading or parity conditions on the family.
+
 ## Modules
 
 - **Graded octics and scalar-square matrix presentation:** `Grading`, `CliffordMatrix`, `Koszul`, `Homotopy`, `Labels`, `Rank`, `Sample`, `Specializes`, `Generic`, `Coprime`, `Dimension`, `Bezout`, `Presentation`.
