@@ -77,4 +77,3 @@ theorem on_curve (c : Chart K ![y,a,q,Q,p]) {i : K} (hi : i^2 = -1)
     (square hb rfl hW hc))
 
 end OffPaired.Plane
-

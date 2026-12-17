@@ -116,5 +116,4 @@ theorem normal (c : Chart K ![y,x,v,z,u]) (hi : i^2 = -1) (he : equation x r z u
   field_simp
   ring
 
-
 end OffPaired.Sextic

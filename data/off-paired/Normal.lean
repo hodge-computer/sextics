@@ -73,4 +73,3 @@ theorem residue (c : Chart K ![y,x,v,z,u]) (hi : i^2 = -1)
   exact (normal c hi he hr hf hh h).add (Diverges.single _ _ _)
 
 end OffPaired.Sextic
-

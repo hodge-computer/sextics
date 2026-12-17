@@ -125,7 +125,6 @@ theorem moving (d : Diff K) {x v t u I R M N g : K}
     field_simp at hm ⊢
     linear_combination -hm
 
-
 /-- The moving-map formula in terms of Taylor coefficients at U.
 The perturbation changes F by 2g and has degree at most two in U. -/
 theorem transport (d : Diff K) {g : K}
@@ -144,6 +143,5 @@ theorem transport (d : Diff K) {g : K}
     (differential_jet d hF dF dA df da db) dI dR ?_ ?_
   · rw [hw]; exact syzygy hF _ _ _ _
   · rw [hw]; exact variation hF _ _ _ _ _ _ _
-
 
 end OffPaired.Quartic

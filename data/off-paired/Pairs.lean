@@ -113,5 +113,4 @@ theorem pair (c : Chart K ![y,a,q,Q,p]) {i : K} (hi : i^2 = -1)
   rw [show a^3*p^3/(y*q) = a^3/(y*q) * p^3 by ring, mul_assoc,hd]
   ring
 
-
 end OffPaired.Sheets

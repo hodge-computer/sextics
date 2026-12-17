@@ -139,5 +139,4 @@ theorem weighted {D : Directions K} {f g m : K}
   field_simp
   ring
 
-
 end OffPaired.Residue

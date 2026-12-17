@@ -97,4 +97,3 @@ theorem transverse : ¬ F ∣ pderiv 0 F := by
   norm_num at g
 
 end OffPaired
-

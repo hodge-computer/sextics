@@ -124,5 +124,4 @@ theorem with_root (c : Chart K ![y,a,q,Q,p]) {i : K} (hi : i^2 = -1)
   rw [hz,T]
   ring
 
-
 end OffPaired.Plane

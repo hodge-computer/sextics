@@ -215,5 +215,4 @@ theorem d_i [CharZero K] (d : Diff K) {i : K} (hi : i^2 = -1) : d i = 0 := by
     ← two_mul] at he
   exact (mul_eq_zero.mp ((mul_eq_zero.mp he).resolve_left (by norm_num))).resolve_left hn
 
-
 end OffPaired

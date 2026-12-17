@@ -108,5 +108,4 @@ theorem projected (d : Diff K) {j b W : K}
   rw [inv_quad,inv_cub,inv_quadDot,inv_cubDot,hb] at h
   exact h
 
-
 end OffPaired.Quartic

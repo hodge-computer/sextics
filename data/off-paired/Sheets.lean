@@ -93,4 +93,3 @@ theorem inverse_slope :
 
 end Variation
 end OffPaired.Sheets
-
