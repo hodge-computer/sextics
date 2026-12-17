@@ -1079,7 +1079,7 @@ Every term is invariant under \(H\), and modulo \(5\) the equation reduces to th
 
 ## 3D.9 Weierstrass pencils, moving curves, and singular-pencil specialization
 
-A third realization of the moving-curve and supported-projector mechanism—developed by `fqlx` for [`off-paired`](../data/off-paired/why.md)—replaces weighted hypersurface threefolds with a pencil of Calabi–Yau Weierstrass threefolds over \(\mathbb P^1_a\times\mathbb P^1_s\) carrying an involution \(\beta\) that negates the holomorphic three-form, and extends the universal supported projector across a pencil whose every member is singular.
+A third realization of the moving-curve and supported-projector mechanism—developed by `fqlx` for [`off-paired`](../data/off-paired/solution.md)—replaces weighted hypersurface threefolds with a pencil of Calabi–Yau Weierstrass threefolds over \(\mathbb P^1_a\times\mathbb P^1_s\) carrying an involution \(\beta\) that negates the holomorphic three-form, and extends the universal supported projector across a pencil whose every member is singular.
 
 **The \(\beta\)-even Weierstrass threefold family.** On \(B=\mathbb P^1_a\times\mathbb P^1_s\) with \(L=-K_B=\mathcal O(2,2)\), consider a smooth Weierstrass threefold \(W\subset\mathbb P(\mathcal O_B\oplus L^{-2}\oplus L^{-3})\),
 \[
@@ -1139,4 +1139,6 @@ On \(H^4(X,\mathbb Q)^{G_{36}}_{\mathrm{prim}}\), the map \(g\circ\sigma_2\) act
 \[
 H^4(X,\mathbb Q)^{G_{36}}\subseteq N^1H^4(X,\mathbb Q),
 \]
-supporting all \(94\) primitive invariant dimensions—and in particular the \(q=1\) target \(A=X_0^3Y_0^3\) (and every \(G_{36}\)-invariant \(Y\)-odd numerator at every pole order \(q\ge1\))—by [Chapter 1](01-certificates.md#prescribed-support-and-pole-multiplicity). The argument is nonconstructive and supplies no explicit denominator or Lean certificate.
+supporting all \(94\) primitive invariant dimensions—and in particular the \(q=1\) target \(A=X_0^3\cdot Y_0^3\) (and every \(G_{36}\)-invariant \(Y\)-odd numerator at every pole order \(q\ge1\))—by [Chapter 1](01-certificates.md#prescribed-support-and-pole-multiplicity). The cohomological argument above is nonconstructive and supplies no explicit denominator.
+
+**Algebraic formalization.** For the fixed \(q=1\) certificate on [`off-paired`](../data/off-paired/solution.md), `fqlx`'s formalized Lean proof replaces the geometric monodromy, Leray-collapse, and supported-projector steps with a purely algebraic argument directly on the Weierstrass pencil: a moving quadratic presentation supplies one generic relation detected by a logarithmic determinant via the polynomial-vector-field separation theorem `Separation.separate_fields` in [`DoubleOctic`](../formal/lean/HodgeComputer/Constructions/DoubleOctic/README.md); parameter differentiation and the Euler equations propagate that relation across all interior Laurent exponents of the required weight and parity; and pole-removal specialization along a line (`Pencil.specialize_at`) descends the resulting twisted-divergence primitive to the target pencil even though every member is singular.
