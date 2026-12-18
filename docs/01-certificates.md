@@ -34,7 +34,7 @@ There is no loss in seeking an ambient equation \(D\) for such a support. The Le
 
 For a rational vector field \(v=(v_{0},\ldots ,v_{n})\), write \(v(F)=\sum _{i=0}^{n}v_{i}\cdot\partial _{i}F\) and \(\operatorname{div}(v)=\sum _{i=0}^{n}\partial _{i}v_{i}\).
 
-**Definition (Diamond certificate).** Let \(F\in k[Z_{0},\ldots ,Z_{n}]\) be a nonzero homogeneous polynomial of degree \(d\) over a characteristic-zero field \(k\), let \(q\ge 1\) be an integer, and let \(A\in k[Z_{0},\ldots ,Z_{n}]\) be homogeneous of degree \(d\cdot(q+1)-(n+1)\). A **Diamond certificate** (or simply **certificate**) for \((F,q,A)\) is a tuple \(v=(v_{0},\ldots ,v_{n})\) of rational functions in \(k(Z)\), each homogeneous of degree \(d\cdot q-n\) with denominator coprime to \(F\), satisfying the key equation
+**Definition (Diamond certificate).** Let \(F\in k[Z_{0},\ldots ,Z_{n}]\) be a nonzero homogeneous polynomial of degree \(d\) over a characteristic-zero field \(k\), let \(q\ge 0\) be an integer, and let \(A\in k[Z_{0},\ldots ,Z_{n}]\) be homogeneous of degree \(d\cdot(q+1)-(n+1)\) (so \(A=0\) if this degree is negative). A **Diamond certificate** (or simply **certificate**) for \((F,q,A)\) is a tuple \(v=(v_{0},\ldots ,v_{n})\) of rational functions in \(k(Z)\), each homogeneous of degree \(d\cdot q-n\) with denominator coprime to \(F\), satisfying the key equation
 
 \[
 F^{q+1} \;\bigm|\; A - q\cdot v(F) + F\cdot\operatorname{div}(v)
@@ -42,7 +42,7 @@ F^{q+1} \;\bigm|\; A - q\cdot v(F) + F\cdot\operatorname{div}(v)
 
 in the local ring \(k[Z]_{(F)}\). The certificate is **strict** when \(A - q\cdot v(F) + F\cdot\operatorname{div}(v)=0\) identically as a rational function.
 
-For a smooth sextic fourfold \(X=V(F)\subset\mathbb P^{5}\) (\(n=5,d=6\)), the degrees are \(\operatorname{deg} A=6\cdot q\) and \(\operatorname{deg} v_{i}=6\cdot q-5\). Divisibility in \(k[Z]_{(F)}\) means that after clearing the denominators of \(v\), which are units in \(k[Z]_{(F)}\), the resulting polynomial is divisible by \(F^{q+1}\). When \(F\) is \(Y\)-even and \(A\) is \(Y\)-odd, averaging \(v\) with respect to \(\tau\) produces a certificate with \(Y\)-odd components \(v_{0},v_{1},v_{2}\) and \(Y\)-even components \(v_{3},v_{4},v_{5}\) without changing the target.
+For a smooth sextic fourfold \(X=V(F)\subset\mathbb P^{5}\) (\(n=5,d=6\)), the degrees are \(\operatorname{deg} A=6\cdot q\) and \(\operatorname{deg} v_{i}=6\cdot q-5\). Divisibility in \(k[Z]_{(F)}\) means that after clearing the denominators of \(v\), which are units in \(k[Z]_{(F)}\), the resulting polynomial is divisible by \(F^{q+1}\). At \(q=0\), this reduces to \(F\mid A\) and hence \(A=0\) (since \(\operatorname{deg} A=d-(n+1)<d\)), matching the fact that a nonzero holomorphic \((n-1)\)-form \(\operatorname{Res}_X(A\cdot\Omega/F)\in H^{n-1,0}(X)\) cannot vanish on any Zariski open. When \(F\) is \(Y\)-even and \(A\) is \(Y\)-odd, averaging \(v\) with respect to \(\tau\) produces a certificate with \(Y\)-odd components \(v_{0},v_{1},v_{2}\) and \(Y\)-even components \(v_{3},v_{4},v_{5}\) without changing the target.
 
 The bridge to geometry is the rational four-form \(\beta =-\iota _v\Omega /F^q\). Homogeneity makes it a projective form: its weight is zero and contraction with \(\epsilon \) is zero. Its differential satisfies
 
@@ -88,7 +88,7 @@ E_{2}: D\cdot \operatorname{div}(N)-N(D) \in  (F^q).
 \end{gathered}
 \]
 
-The forward implication is an Euler normalization, not an extra ansatz. Indeed, the key equation first forces \(A\cdot D-q\cdot N(F)=F\cdot H\) for a polynomial \(H\). Replacing \(N\) by \(N'=N+H\cdot\epsilon /(6\cdot q)\) makes \(E_{1}\) exact. Since \(\operatorname{deg} H=\operatorname{deg}(D)+6\cdot q-6\), Euler's identity also gives
+For \(q\ge 1\), the forward implication is an Euler normalization, not an extra ansatz. Indeed, the key equation first forces \(A\cdot D-q\cdot N(F)=F\cdot H\) for a polynomial \(H\). Replacing \(N\) by \(N'=N+H\cdot\epsilon /(6\cdot q)\) makes \(E_{1}\) exact. Since \(\operatorname{deg} H=\operatorname{deg}(D)+6\cdot q-6\), Euler's identity also gives
 
 \[
 \begin{gathered}
@@ -96,7 +96,7 @@ D\cdot \operatorname{div}(N')-N'(D) = D\cdot \operatorname{div}(N)-N(D)+D\cdot H
 \end{gathered}
 \]
 
-which is precisely the expression already required to lie in \((F^q)\). Degrees and parities are preserved.
+which is precisely the expression already required to lie in \((F^q)\). Degrees and parities are preserved. At \(q=0\), the key equation already forces \(A=0\), so \(E_{1}\) and \(E_{2}\) hold without normalization.
 
 For fixed \(D\), both equations are linear in the coefficients of \(N\). One can compare coefficients after reducing \(E_{2}\) modulo \(F^q\), or introduce a quotient polynomial and impose an exact identity. Thus the unrestricted fixed-denominator question is finite linear algebra. Restricting \(N\) to a convenient smaller space changes that question and requires a separate completeness argument.
 
