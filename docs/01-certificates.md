@@ -127,6 +127,12 @@ The key equation therefore says that \(\omega _A-d\beta \) has no pole along \(X
 
 ## One denominator and the normalized equations
 
+**Definition (Rational certificate).** For a nonzero homogeneous polynomial \(F\) of degree \(d\) in \(n+1\) variables, a positive integer \(q\), and a homogeneous polynomial \(A\) of degree \(d\cdot(q+1)-(n+1)\), a **rational certificate** for \((F,q,A)\) consists of homogeneous polynomials \(D,N_0,\ldots,N_n,Q\) with \(D\ne0\), \(\gcd(D,F)=1\), and \(\deg N_i=\deg(D)+d\cdot q-n\) satisfying the normalized identities
+\[
+E_1:\ q\cdot N(F)=A\cdot D,\qquad E_2:\ D\cdot\operatorname{div}(N)-N(D)=F^q\cdot Q.
+\]
+The certificate is **strict** when \(Q=0\), i.e., \(K_A(N/D)=0\) identically.
+
 Every finite rational tuple has a common denominator. We may choose it \(Y\)-even, multiplying by its involution conjugate when necessary, and write
 
 \[
@@ -589,6 +595,31 @@ Let \(D\) be a homogeneous polynomial, coprime to \(F_c\), that vanishes on \(X_
 *Proof.* By coefficient descent we may replace \(k\) by its algebraic closure in \(\mathbb C\), and \(B\) by a component through \(b\). A certificate over \(k(B)\) restricts to a certificate at every point of a dense open subset \(B^{\circ}\): its coefficients are regular there, and legality of its denominator is an open condition. Join \(b\) to a point of \(B^{\circ}\) by an irreducible curve and normalize it. The certificates on \(B^{\circ}\) restrict to a certificate over the function field of this curve, and the theorem applies at a point above \(b\). For the last statement, evaluation at such a complex point embeds \(k(B)\) in \(\mathbb C\), the data at that point are defined over the image, and coefficient descent applies. ∎
 
 For the class of a residue, the theorem and the corollary of the pencil lemma give by algebra what [Chapter 3, §3.6](03-geometric-support.md#36-supported-projectors-in-families) obtains for supported projectors: specialization from a very general member, and passage from the fibers of a pencil to its total space. The lemmas there concern correspondences, and they apply to every class of the sector on which a projector acts.
+
+### Kummer-twisted de Rham realization and unconditional specialization
+
+Certificates, cyclic-cover core primitives, double-octic primitives, and rational Weierstrass primitives are instances of one algebraic object.
+
+**Definition (Kummer-twisted de Rham realization and algebraic coniveau kernel).** Let \(R\) be a commutative ring, let \(H\in R[z_1,\ldots,z_r]\), and fix a rational twist parameter \(\alpha\in\mathbb Q_{>0}\). The **normalized twisted pole-symbol module** \(\mathcal S(R,H)\) is the quotient of the free \(R\)-module \(\bigoplus_{k\ge0}R[z]\) of formal symbols \(\langle P,k\rangle\) by the Griffiths–Dwork integration-by-parts relations
+\[
+\langle Q\cdot\partial_i H,\,k+1\rangle=\langle\partial_i Q,\,k\rangle
+\qquad(Q\in R[z],\ 1\le i\le r,\ k\ge0).
+\]
+Every derivation \(D:R\to R\) induces a Gauss–Manin connection \(\nabla_D\langle P,k\rangle=\langle D(P),k\rangle-\langle P\cdot D(H),k+1\rangle\) on \(\mathcal S(R,H)\). When \(R=K\) is a field of characteristic zero, equip the rational function field \(K(z)\) with the rank-one Kummer connection \(\nabla_{H,\alpha,d}(f)=d(f)-\alpha\cdot(d(H)/H)\cdot f\) along any derivation \(d\), and define the **twisted divergence** \(\mathcal D_{H,\alpha}(W)=\sum_{i=1}^r\nabla_{H,\alpha,\partial_i}(W_i)=\operatorname{div}(W)-\frac{\alpha}{H}\cdot W(H)\). Direct expansion shows that \(\nabla_{H,\alpha,D}\) commutes componentwise with \(\mathcal D_{H,\alpha}\) whenever \(D\) commutes with \(\partial_1,\ldots,\partial_r\). Choosing an integer shift \(s\in\{0,1\}\) with \(\alpha-s>0\) gives a nonzero rising factorial \((\alpha-s)_k=\prod_{j=0}^{k-1}(\alpha-s+j)\) and a \(K\)-linear, \(\nabla_D\)-equivariant **Kummer-twisted de Rham realization**
+\[
+\rho_{H,\alpha}:\mathcal S(K,H)\longrightarrow K(z)/\operatorname{im}\mathcal D_{H,\alpha},
+\qquad
+\langle P,k\rangle\longmapsto(\alpha-s)_k\cdot P\cdot H^{s-k}\pmod{\operatorname{im}\mathcal D_{H,\alpha}}.
+\]
+Its kernel \(\mathcal N^1(H,\alpha):=\ker(\rho_{H,\alpha})\subseteq\mathcal S(K,H)\) is the **algebraic coniveau kernel** of \((H,\alpha)\).
+
+In this language, a rational certificate for \((F,q,A)\) is an element of \(\mathcal N^1(F,q)\) (up to homogeneous extraction), Piola pullbacks along a rational map \(\Phi\) whose Jacobian \(j=\det(d\Phi)\) satisfies a Kummer congruence \(j^m\equiv H\pmod F\) are functorial pullbacks between twisted de Rham realizations, and finite-extension trace descent is pushforward on \(\mathcal N^1\). Crucially, unlike smooth-fiber cohomological specialization, membership in \(\mathcal N^1(H,\alpha)\) specializes unconditionally to every nonzero equation—even singular or reducible ones.
+
+**Unconditional singular specialization theorem.** Let \(B\) be a field of characteristic zero with commuting derivations \(D_1,\ldots,D_r\), let \(L=\operatorname{Frac}(B[s])\) carry the coefficientwise spatial derivations \(D_i\) and the parameter derivation \(\partial_s\), and fix \(\alpha\in\mathbb Q_{>0}\). Suppose \(H(s)\in B[s]\) and \(y(s)\in L\) are regular at \(s=0\) with \(H(0)=h\ne0\) and \(y(0)=b\). If \(y(s)\in\operatorname{im}\mathcal D_{H(s),\alpha}\) over \(L\), then \(b\in\operatorname{im}\mathcal D_{h,\alpha}\) over \(B\), with no smoothness or squarefreeness assumption on \(h\).
+
+*Proof.* Write \(\mathcal D_{H(s),\alpha}(W)=y(s)\) with \(W\in L^r\), and multiply by \(s^m\) (\(m\ge0\)) so that every component of \(U=s^m\cdot W\) is regular at \(s=0\); then \(\mathcal D_{H(s),\alpha}(U)=s^m\cdot y(s)\). Because \(H(0)=h\ne0\), the twisted parameter derivation \(\nabla_s(f)=\partial_s f-\alpha\cdot(\partial_s H(s)/H(s))\cdot f\) preserves the subring of elements of \(L\) regular at \(s=0\) and commutes componentwise with \(\mathcal D_{H(s),\alpha}\). Applying \(\nabla_s^m\) gives \(\mathcal D_{H(s),\alpha}(\nabla_s^m U)=\nabla_s^m(s^m\cdot y(s))\). By induction on \(k\le m\), \(\nabla_s^k(s^m\cdot y(s))=\frac{m!}{(m-k)!}\cdot s^{m-k}\cdot y(s)+s^{m-k+1}\cdot r_k\) with \(r_k\) regular at \(s=0\). Evaluating at \(s=0\) for \(k=m\) and dividing by \(m!\) yields \(W_0=(\nabla_s^m U|_{s=0})/m!\in B^r\) with \(\mathcal D_{h,\alpha}(W_0)=b\). ∎
+
+This general connection, pole-symbol realization, and pole-removal specialization machinery is formalized for arbitrary \(\alpha\in\mathbb Q\) in [`TwistedDeRham`](../formal/lean/HodgeComputer/Constructions/TwistedDeRham/README.md).
 
 ## Jacobian reduction and exact verification
 

@@ -571,57 +571,15 @@ The worked formal realization of this mechanism is [`symmetric-sextic-residual`]
 
 ## 3B.12 Two-prime \(p\)-curvature simplicity and algebraic formalization
 
-The geometric proofs of §§3B.1–3B.10 use three transcendental or derived inputs: complex conjugation in a variation of Hodge structure ([Chapter 4, §4.4](04-known-locus-and-frontier.md#strict-growth-and-sectors)) to propagate support from one nonzero class to an entire sector, proper relative flag Hilbert schemes (§3B.6, [Chapter 3, §3.6](03-geometric-support.md#36-supported-projectors-in-families)) or discrete-valuation completion ([Chapter 1](01-certificates.md#specialization)) to specialize to arbitrary smooth fibers, and Poincaré duality with resolution of singularities to extract divisor-supported classes from curve correspondences. For formalization over a characteristic-zero base field without analytic comparison, Hodge metrics, or relative Hilbert schemes, each step admits a purely algebraic counterpart. The arithmetic propagation mechanism—two-prime \(p\)-curvature simplicity for Gauss–Manin connection-stable subspaces—replaces complex conjugation by reduction modulo opposite prime residue classes and pairs with unconditional iterated-differentiation specialization to produce rational certificates across an entire family for every pole order \(q\ge1\).
+The geometric proofs of §§3B.1–3B.10 use three transcendental or derived inputs: complex conjugation in a variation of Hodge structure ([Chapter 4, §4.4](04-known-locus-and-frontier.md#strict-growth-and-sectors)) to propagate support from one nonzero class to an entire sector, proper relative flag Hilbert schemes (§3B.6, [Chapter 3, §3.6](03-geometric-support.md#36-supported-projectors-in-families)) or discrete-valuation completion ([Chapter 1](01-certificates.md#specialization)) to specialize to arbitrary smooth fibers, and Poincaré duality with resolution of singularities to extract divisor-supported classes from curve correspondences. For formalization over a characteristic-zero base field without analytic comparison, Hodge metrics, or relative Hilbert schemes, each step admits a purely algebraic counterpart built directly on the algebraic coniveau kernel \(\mathcal N^1(H,\alpha)\) and the [unconditional singular specialization theorem of Chapter 1](01-certificates.md#kummer-twisted-de-rham-realization-and-unconditional-specialization).
 
-### Normalized twisted pole symbols and regular Gauss–Manin frames
+### Coniveau modules and GKZ hypergeometric frames
 
-Let \(z=(z_1,\ldots,z_r)\) carry positive weights \((w_1,\ldots,w_r)\) dividing six, set \(d_i=6/w_i\), and consider a smooth family of weighted degree-six equations
+**Definition (Coniveau \(\mathcal D\)-submodule and GKZ \(A\)-hypergeometric frame).** Let \(H_t(z)=\sum_{j=1}^N t_j\cdot z^{a_j}\) be a sparse family of polynomials in \(z=(z_1,\ldots,z_r)\) with support matrix \(A=(a_{ji})\in\mathbb Z^{r\times N}\) over the coefficient ring \(R=\mathbb C[t_1,\ldots,t_N]\) and generic parameter field \(K=\operatorname{Frac}(R)\), and fix \(\alpha\in\mathbb Q_{>0}\). Inside the normalized twisted pole-symbol module \(\mathcal S(K,H_t)\) of [Chapter 1](01-certificates.md#kummer-twisted-de-rham-realization-and-unconditional-specialization), the algebraic coniveau kernel \(\mathcal N^1(H_t,\alpha)=\ker(\rho_{H_t,\alpha})\) is stable under the Gauss–Manin connection \(\nabla_{\partial_{t_j}}\) and therefore forms a **coniveau \(\mathcal D_S\)-submodule** of the Gauss–Manin \(\mathcal D\)-module \(\mathcal H_{\mathrm{GM}}(A,\alpha)\). Lifting to the universal monomial coordinates \(s_j=t_j\cdot z^{a_j}\) with toric Euler derivations \(\delta_i=\sum_{j=1}^N a_{ji}\cdot s_j\cdot\partial_{s_j}\) identifies \(\mathcal H_{\mathrm{GM}}(A,\alpha)\) as a subquotient of the **GKZ \(A\)-hypergeometric \(\mathcal D\)-module** \(M_A(\beta)\), where column relations in \(\ker_{\mathbb Z}(A)\) generate Laurent-coset shifts and Euler homogeneity relations govern propagation on the \((N-r)\)-dimensional moduli torus \(\mathbb G_m^N/\mathbb G_m^r\).
 
-\[
-H_t(z)=H_0(z)+\sum_{e\in E}t_e z^e,
-\qquad H_0(z)=\sum_{i=1}^r z_i^{d_i},
-\]
+Whenever a target isotypic component of \(\mathcal H_{\mathrm{GM}}(A,\alpha)\) is **irreducible as a \(\mathcal D_S\)-module**, exhibiting a single nonzero element of \(\mathcal N^1(H_t,\alpha)\) forces \(\mathcal N^1(H_t,\alpha)\) to fill the entire sector. Four propagation methods in this book establish \(\mathcal D_S\)-simplicity from different viewpoints: the infinitesimal Higgs lemma ([Chapter 3D, §3D.3](03d-hodge-loci.md#3d3-one-moving-class-and-the-higgs-field)), Picard–Lefschetz monodromy ([Chapter 3D, §3D.9](03d-hodge-loci.md#3d9-weierstrass-pencils-moving-curves-and-singular-pencil-specialization)), Euler-equation Laurent-coset propagation on the GKZ dual ([Chapter 3D, §3D.9](03d-hodge-loci.md#3d9-weierstrass-pencils-moving-curves-and-singular-pencil-specialization)), and **two-prime \(p\)-curvature simplicity**, developed next.
 
-over the polynomial ring \(A=\mathbb C[t_e:e\in E]\), with generic parameter field \(K=\operatorname{Frac}(A)\). Fix a positive rational twist parameter \(\alpha\in\mathbb Q_{>0}\), such as \(\alpha=5/3\) for the four-variable cyclic-cover core primitive of [Chapter 2, §2.8](02-explicit-constructions.md#suspending-a-weighted-core-primitive) or an integer pole parameter \(\alpha=q\ge1\) for ordinary weighted-threefold residues. Over \(K(z)\), define the twisted divergence operator and twisted parameter derivation along a derivation \(D\) of \(K\) by
-
-\[
-\mathcal D_{H_t}(W)=\operatorname{div}(W)-\frac{\alpha}{H_t}\,W(H_t),
-\qquad
-\nabla_D(f)=D(f)-\frac{\alpha\,D(H_t)}{H_t}\,f.
-\]
-
-Direct expansion shows that \(\nabla_D\) commutes componentwise with \(\mathcal D_{H_t}\).
-
-To descend the Gauss–Manin connection to positive characteristic without denominators, associate to any commutative ring \(R\) and any \(H\in R[z]\) the **normalized twisted pole-symbol module** \(\mathcal S(R,H)\), defined as the quotient of the free \(R\)-module \(\bigoplus_{k\ge0}R[z]\) of formal symbols \(\langle P,k\rangle\) by the Griffiths–Dwork integration-by-parts relations
-
-\[
-\langle Q\,\partial_i H,\,k+1\rangle=\langle\partial_i Q,\,k\rangle
-\qquad (Q\in R[z],\ 1\le i\le r,\ k\ge0).
-\]
-
-Every derivation \(D:R\to R\) induces a well-defined Gauss–Manin connection on \(\mathcal S(R,H)\) by
-
-\[
-\nabla_D\langle P,k\rangle=\langle D(P),k\rangle-\langle P\,D(H),k+1\rangle.
-\]
-
-Over \(K\), choose an integer shift \(s\in\{0,1\}\) with \(\alpha-s>0\) (taking \(s=1\) for the cyclic-cover exponent \(\alpha=5/3\), or \(s=0\) for any integer \(\alpha=q\ge1\)). The rising factorial \((\alpha-s)_k=\prod_{j=0}^{k-1}(\alpha-s+j)\) is then nonzero for all \(k\ge0\) and defines a \(K\)-linear, \(\nabla_D\)-equivariant realization
-
-\[
-\rho:\mathcal S(K,H_t)\longrightarrow K(z)/\operatorname{im}\mathcal D_{H_t},
-\qquad
-\langle P,k\rangle\longmapsto (\alpha-s)_k\,P\,H_t^{s-k}\pmod{\operatorname{im}\mathcal D_{H_t}},
-\]
-
-since \(\mathcal D_{H_t}(Q H_t^{s-k}e_i)=(\partial_i Q)H_t^{s-k}-(\alpha-s+k)Q(\partial_i H_t)H_t^{s-(k+1)}\).
-
-Call a monomial \(z^a\) reduced if \(a_i\le d_i-2\) for every \(i\). For a symmetry sector whose extreme reduced slices satisfy \(\mathcal U_0=\mathcal U_{18}=\emptyset\) (as in [Chapter 4, §4.4](04-known-locus-and-frontier.md#strict-growth-and-sectors)), fix the finite reduced monomial frame \(\mathcal B=\mathcal B_{\mathrm{up}}\sqcup\mathcal B_{\mathrm{lo}}\) of size \(N=m+n\) placing the degree-\(6\) slice \(\mathcal B_{\mathrm{up}}\) at pole index \(k=1\) and the degree-\(12\) slice \(\mathcal B_{\mathrm{lo}}\) at pole index \(k=2\). On the principal Zariski open \(U=D(\Delta)\subset\operatorname{Spec}A\) where the graded Jacobian multiplication matrices in the relevant degrees are invertible—with \(\Delta(t_{\mathrm{Fermat}})=1\)—Griffiths–Dwork reduction expresses every higher-pole symbol in the frame \(\mathcal B\), producing regular connection matrices \(B_e\in M_N(\mathcal O(U))\) for all \(e\in E\). Evaluating at the Fermat equation \(H_0\) against the explicit monomial normal-form functional proves linear independence of the frame over both \(\mathcal O(U)\) and \(K\). The **rational twisted-divergence kernel**
-
-\[
-W_{\mathrm{rat}}=\ker\bigl(\rho|_{\operatorname{span}_K(\mathcal B)}\bigr)\subset K^N
-\]
-
-consists of the frame coordinate vectors whose realizations lie in \(\operatorname{im}\mathcal D_{H_t}\). Because \(\nabla_{\partial_e}\) preserves \(\operatorname{im}\mathcal D_{H_t}\), \(W_{\mathrm{rat}}\) is stable under \(\nabla_{\partial_e}v=\partial_e v+B_e v\) for every \(e\in E\).
+Let \(z=(z_1,\ldots,z_r)\) carry positive weights \((w_1,\ldots,w_r)\) dividing six, set \(d_i=6/w_i\), and consider a smooth family \(H_t(z)=H_0(z)+\sum_{e\in E}t_e\cdot z^e\) with Fermat origin \(H_0(z)=\sum_{i=1}^r z_i^{d_i}\) over \(A_{\mathrm{coeff}}=\mathbb C[t_e:e\in E]\), \(K=\operatorname{Frac}(A_{\mathrm{coeff}})\). Call a monomial \(z^a\) reduced if \(a_i\le d_i-2\) for every \(i\). For a level-one symmetry sector whose extreme reduced slices satisfy \(\mathcal U_0=\mathcal U_{18}=\emptyset\) (a [level-dropping descent](03-geometric-support.md#level-dropping-kummer-descents-and-the-boundary-residue-complex) in the sense of [Chapter 4, §4.4](04-known-locus-and-frontier.md#strict-growth-and-sectors)), fix the finite reduced monomial frame \(\mathcal B=\mathcal B_{\mathrm{up}}\sqcup\mathcal B_{\mathrm{lo}}\) of size \(N=m+n\) placing the degree-\(6\) slice \(\mathcal B_{\mathrm{up}}\) at pole index \(k=1\) and the degree-\(12\) slice \(\mathcal B_{\mathrm{lo}}\) at pole index \(k=2\). On the principal Zariski open \(U=D(\Delta)\subset\operatorname{Spec}A_{\mathrm{coeff}}\) where the graded Jacobian multiplication matrices in the relevant degrees are invertible—with \(\Delta(t_{\mathrm{Fermat}})=1\)—Griffiths–Dwork reduction expresses every higher-pole symbol in the frame \(\mathcal B\), producing regular connection matrices \(B_e\in M_N(\mathcal O(U))\) for all \(e\in E\). Evaluating at \(H_0\) against the explicit monomial normal-form functional proves linear independence of the frame over both \(\mathcal O(U)\) and \(K\). The coordinate slice \(W_{\mathrm{rat}}=\mathcal N^1(H_t,\alpha)\cap\operatorname{span}_K(\mathcal B)\subset K^N\) is therefore stable under \(\nabla_{\partial_e}v=\partial_e v+B_e\cdot v\) for every \(e\in E\).
 
 ### Two-prime \(p\)-curvature simplicity
 
@@ -672,32 +630,11 @@ a contradiction since \(\dim\pi_{\mathrm{lo}}(W_p)=\dim\pi_{\mathrm{lo}}(W_q)\).
 
 Consequently \(W\in\{0,K^N\}\). Applying this dichotomy to \(W=W_{\mathrm{rat}}\) reduces the existence of generic rational primitives across the entire sector to exhibiting a **single nonzero element** of \(W_{\mathrm{rat}}\). Once \(W_{\mathrm{rat}}=K^N\), every basis symbol lies in \(\operatorname{im}\mathcal D_{H_t}\), and higher-pole numerators follow by coefficient differentiation as in [Chapter 4, §4.5](04-known-locus-and-frontier.md#45-coefficient-variation-and-pole-order).
 
-### Unconditional line specialization via iterated twisted differentiation
+### Specialization and algebraic homogenization
 
-Given a generic rational primitive \(\mathcal D_{H_t}(W)=A\) over \(K\), specializing to a specific nonzero target equation \(H_{\mathrm{target}}\) does not require discrete-valuation completion, Hensel lifting, or smoothness of the fiber. Choose a direction \(H'\) so that the restricted generic denominator along the line \(H(s)=H_{\mathrm{target}}+s H'\) is nonzero in \((\mathbb C[z])[s]\), and factor out its maximal power of \(s\): \(D(s)=s^m\widetilde D(s)\) with \(\widetilde D(0)\ne0\). Multiplying the restricted identity by \(s^m\) yields
+Once \(W_{\mathrm{rat}}=K^N\) gives a generic element of \(\mathcal N^1(H_t,\alpha)\), restricting along a line \(H(s)=H_{\mathrm{target}}+s\cdot H'\) off the generic denominator and applying the [unconditional singular specialization theorem of Chapter 1](01-certificates.md#kummer-twisted-de-rham-realization-and-unconditional-specialization) immediately yields a rational primitive \(W_0\in\mathbb C(z)^r\) solving \(\mathcal D_{H_{\mathrm{target}},\alpha}(W_0)=A\) for every nonzero \(H_{\mathrm{target}}\ne0\), with no smoothness assumption on \(H_{\mathrm{target}}\).
 
-\[
-\mathcal D_{H(s)}(U)=s^m A,
-\qquad U=s^m W(s),
-\]
-
-where every component of \(U\in\operatorname{Frac}((\mathbb C[z])[s])^r\) is regular at \(s=0\).
-
-Let \(\nabla_s(f)=\partial_s f-\alpha(\partial_s H(s)/H(s))f\) be the twisted parameter derivation along the line. Because \(H(0)=H_{\mathrm{target}}\ne0\), \(\nabla_s\) preserves the subring of rational functions regular at \(s=0\), and it commutes componentwise with \(\mathcal D_{H(s)}\):
-
-\[
-\mathcal D_{H(s)}(\nabla_s^k U)=\nabla_s^k(s^m A).
-\]
-
-Induction on \(k\le m\) shows that
-
-\[
-\nabla_s^k(s^m A)=\frac{m!}{(m-k)!}\,s^{m-k}A+s^{m-k+1}r_k
-\]
-
-for an element \(r_k\) regular at \(s=0\). Taking \(k=m\), dividing by \(m!\), and evaluating at \(s=0\) produces a rational vector field \(W_0=(\nabla_s^m U|_{s=0})/m!\in\mathbb C(z)^r\) satisfying \(\mathcal D_{H_{\mathrm{target}}}(W_0)=A\), assuming only \(H_{\mathrm{target}}\ne0\).
-
-When \(H_{\mathrm{target}}\) and \(A\) are homogeneous, substituting \(z\mapsto uz\) and extracting the required homogeneous Taylor coefficient via a polynomial derivative recursion yields a homogeneous rational core primitive of the exact degree required by the [cyclic suspension of Chapter 2, §2.8](02-explicit-constructions.md#suspending-a-weighted-core-primitive). On a separated sextic \(F=H_{\mathrm{target}}(x)+B(v_0,v_1)\), pure monicity in the binary coordinates proves coprimality of the suspended denominator with \(F\) directly, producing an ambient fourfold certificate with no smoothness assumption on \(H_{\mathrm{target}}\) in the specialization step.
+When \(H_{\mathrm{target}}\) and \(A\) are homogeneous, substituting \(z\mapsto u\cdot z\) and extracting the required homogeneous Taylor coefficient via a polynomial derivative recursion yields a homogeneous rational core primitive of the exact degree required by the [cyclic suspension of Chapter 2, §2.8](02-explicit-constructions.md#suspending-a-weighted-core-primitive). On a separated sextic \(F=H_{\mathrm{target}}(x)+B(v_0,v_1)\), pure monicity in the binary coordinates proves coprimality of the suspended denominator with \(F\) directly, producing an ambient fourfold certificate with no smoothness assumption on \(H_{\mathrm{target}}\) in the specialization step.
 
 ### Parallel tracks: classical Hodge theory and algebraic formalization
 
@@ -789,54 +726,62 @@ Y=(a,b,c,h,k)^{\mathsf T}\in S_4^-\times S_4^+\times S_4^+\times S_2^+\times S_6
 
 For general \(Y\) with \(f\in\mathcal F\), the complete-intersection curve \(C=\{\zeta-a=b=h=0\}\subset T_f\) is smooth and connected, and the Artinian complete intersection \(R=\mathbb C[p]/(h,a,b,c)\) has odd socle degree ten. Choosing a nonzero socle functional \(\ell:R_{10}\to\mathbb C\), the pairing \((L,\sigma)\mapsto\ell(kL\sigma)\) on \(R_2^+\times R_2^-\) (dimensions \(5\) and \(4\)) has generic rank \(4\); thus the presentation map is submersive and a nonzero \(L\) in its left kernel lifts to a vertical tangent motion \(\dot h=L\) at fixed \(f\). In the normal sequence \(0\to N_{C/T_f}\to\mathcal O_C(4)\oplus\mathcal O_C(4)\oplus\mathcal O_C(2)\xrightarrow{(2a,c,k)}\mathcal O_C(8)\to0\), the Kodaira–Spencer pairing against \(A\in S_8^-\) reduces on the cover \(\{a\neq0\},\{c\neq0\}\) to the Čech class \([AL/(2ac)]\in H^1(C,K_C)\), which is nonzero whenever \(\ell(AL)\neq0\). Slicing the parameter space to a family of parameter curves \(L_f\) gives a nonzero rational correspondence \(H^1(L_f,\mathbb Q)(-1)\to H^3(T_f,\mathbb Q)^-\), which is therefore surjective by irreducibility.
 
+### Moving matrix factorizations and the universal seed theorem
+
+All purely algebraic seed constructions in this book—square Clifford factorizations on double octics, rectangular Koszul factorizations on cubic covers, and polynomial-vector-field presentations on Weierstrass pencils—are instances of one boundary-bulk Chern character mechanism.
+
+**Definition (Moving matrix factorization and relative boundary-bulk Chern character).** Let \(H\in K[z_1,\ldots,z_r]\) be a polynomial over a field \(K\) of characteristic zero equipped with \(r\) commuting spatial \(K\)-derivations \(v_1,\ldots,v_r\), and let \(I\triangleleft K[z]\) be an ideal containing \(v_1(H),\ldots,v_r(H)\) with \(\sqrt{I}=(z_1,\ldots,z_r)\). A **moving matrix factorization** of \(H\) consists of a transcendence-degree-one extension \(L/K\) with nonzero \(K\)-derivation \(d:L\to L\) together with a \(\mathbb Z/2\)-graded matrix factorization \((P,Q)\) of \(H\) over \(L[z]\)—that is, matrices \(P\in M_{m\times n}(L[z])\), \(Q\in M_{n\times m}(L[z])\) satisfying \(P\cdot Q=H\cdot I_m\) and \(Q\cdot P=H\cdot I_n\) (specializing to a symmetric square factorization \(B^2=\pm H\cdot I_N\) when \(m=n=N\) and \(P=\pm Q=B\)). Its **relative boundary-bulk Chern character** is the alternating \((r+1)\)-fold supertrace
+\[
+\operatorname{ch}_{\mathrm{MF}}(P,Q;\,v_1,\ldots,v_r,d)\;:=\;\operatorname{str}\!\bigl(\text{alternating product of }v_1,\ldots,v_r,d\text{ applied to }(P,Q)\bigr)\;\in\;L[z]
+\]
+(for a symmetric square factorization in four variables, the trace \(\operatorname{tr}(v_1 B\cdot v_2 B\cdot v_3 B\cdot v_4 B\cdot d B)\); for a rectangular pair \((P,Q)\) in five variables, \(\operatorname{str}_6(v_1,\ldots,v_5,d)\)).
+
+**Universal matrix-factorization seed theorem.** Let \((L/K,d,P,Q)\) be a moving matrix factorization of \(H\) relative to \((v_1,\ldots,v_r)\) and \(I\) as above (for \(r=4\) symmetric square or \(r=5\) rectangular Koszul pairs). If \(\operatorname{ch}_{\mathrm{MF}}(P,Q;\,v_1,\ldots,v_r,d)\notin I\cdot L[z]\), then no nonzero \(K\)-basis coordinate of \(\operatorname{ch}_{\mathrm{MF}}\bmod I\) lies in \(d(L)\). Consequently, there exists a \(K\)-linear functional \(m:L\to K\) annihilating \(d(L)\) such that \(P_0=m(\operatorname{ch}_{\mathrm{MF}})\notin I\); paired with an \(H\)-preserving polynomial homotopy, this yields a nonzero seed element in the algebraic coniveau kernel \(\mathcal N^1(H,\alpha)\).
+
+*Proof mechanism (regular local syzygies at infinity).* Differentiating \(P\cdot Q=H\cdot I_m\) and \(Q\cdot P=H\cdot I_n\) makes the supertrace invariant under basis change modulo \(I\) and additive on block upper-triangular extensions. If a nonzero \(K\)-basis coordinate equaled \(d(g)\) for \(g\in L\), then \(g\) is transcendental over \(K\) with \(r_0=[L:K(g)]<\infty\); setting \(\delta=(g/d(g))\cdot d=-u\cdot d/du\) (\(u=1/g\)) and restricting scalars from \(L\) to \(K(g)\) produces a matrix factorization over \(A'=K(u)[z]_{(z)}\) whose invariant has a simple pole \(r_0/u\) at \(u=0\). Over \(A=K[u,z]_{(u,z)}\), taking \(r+1\) successive free covers over the hypersurface algebra \(E=A[w]/(w^2-H)\) (or graded pair covers in the rectangular case) kills the invariant on each free cover, negates it across each short exact sequence, and by reduction modulo the regular sequence \((u,z_1,\ldots,z_r)\) plus Nakayama's lemma forces the \((r+1)\)-st syzygy to be free over \(A\)—making its invariant regular at \(u=0\), contradicting the simple pole \(r_0/u\). ∎
+
+This universal obstruction is formalized for symmetric four-variable Clifford factorizations with arbitrary compatible polynomial vector fields `Euler.Fields` in [`DoubleOctic`](../formal/lean/HodgeComputer/Constructions/DoubleOctic/README.md) (`Separation.separate_fields`) and for five-variable rectangular Koszul pairs in [`KoszulTrace`](../formal/lean/HodgeComputer/Constructions/KoszulTrace/README.md) (`GradedNonexact.separate6`). Conversely, when a candidate moving presentation fails (as when Koszul homology forces \(\operatorname{ch}_{\mathrm{MF}}\in I\cdot L[z]\)), the theorem pinpoints the exact algebraic obstruction.
+
 ### Scalar-square matrix factorizations and mod-8 two-prime propagation
 
-The same moving presentation \(f=-a^2+bc+hk\) yields a purely algebraic, fully formalizable proof of twisted-divergence exactness over any characteristic-zero field \(k\), with no Hodge theory, smoothness, or squarefreeness assumptions on the target octic \(H\).
+Specializing the universal seed theorem to the moving quadratic presentation \(f=-a^2+b\cdot c+h\cdot k\) yields a purely algebraic, fully formalizable proof of twisted-divergence exactness over any characteristic-zero field \(k\), with no Hodge theory, smoothness, or squarefreeness assumptions on the target octic \(H\).
 
 **Theorem (Double-octic twisted divergence).** Over any characteristic-zero field \(k\), for every nonzero \(\beta\)-even octic \(H\in k[x_0,x_1,x_2,x_3]_8^+\), every integer \(q\ge1\), and every \(\beta\)-odd form \(A\in k[x_0,x_1,x_2,x_3]_{8q}^-\), there exists a rational vector field \(w\in k(x_0,x_1,x_2,x_3)^4\) with components homogeneous of degree one satisfying
 
 \[
-\mathcal D_H(w)=\sum_{i=0}^3\left(\partial_i w_i-\frac{\partial_i H}{2H}\,w_i\right)=-\frac{A}{H^q}.
+\mathcal D_{H,1/2}(w)=\sum_{i=0}^3\left(\partial_i w_i-\frac{\partial_i H}{2\cdot H}\cdot w_i\right)=-\frac{A}{H^q}.
 \]
 
-*Algebraic proof in four steps (formalized in [`DoubleOctic`](../formal/lean/HodgeComputer/Constructions/DoubleOctic/README.md)).*
+*Algebraic proof in three steps (formalized in [`DoubleOctic`](../formal/lean/HodgeComputer/Constructions/DoubleOctic/README.md) and [`TwistedDeRham`](../formal/lean/HodgeComputer/Constructions/TwistedDeRham/README.md)).*
 
-1. **\(4\times4\) scalar-square matrix presentation.** Let \(K=\mathbb Q(t_e:e\in E)\) be the function field of the \(85\)-dimensional space of even octics with universal octic \(f=\tfrac18\sum_i x_i^8+\sum_{e\in E}t_e x^e\) and gradient ideal \(J_f=(\partial_0 f,\ldots,\partial_3 f)\). The \(104\)-parameter presentation \(Y=(a,b,c,h,k)^{\mathsf T}\mapsto -a^2+bc+hk\) has surjective differential (verified at the explicit specialization \((y^3v,u^4,y^4+v^4,x^2,u^2v^4+y^2uv^3+xyu^3v)\)) and \(19\)-dimensional kernel; skew relations account for \(18\) boundary dimensions, leaving a one-dimensional vertical slice of function field \(L/K\) (\(\operatorname{trdeg}_K L=1\)) with nonzero \(K\)-derivation \(\partial\) and \(\det(\partial_0 Y,\ldots,\partial_3 Y,\partial Y)\not\equiv0\pmod{J_f}\). Encode \(Y\) as the linear \(4\times4\) matrix
-
+1. **Moving Clifford factorization and relative Chern character.** Let \(K=\mathbb Q(t_e:e\in E)\) be the function field of the \(85\)-dimensional space of even octics with universal octic \(f=\tfrac18\sum_i x_i^8+\sum_{e\in E}t_e\cdot x^e\) and gradient ideal \(J_f=(\partial_0 f,\ldots,\partial_3 f)\). The \(104\)-parameter presentation \(Y=(a,b,c,h,k)^{\mathsf T}\mapsto -a^2+b\cdot c+h\cdot k\) has surjective differential (verified at \((y^3v,u^4,y^4+v^4,x^2,u^2v^4+y^2uv^3+xyu^3v)\)) and \(19\)-dimensional kernel; \(18\) skew relations leave a one-dimensional vertical slice \(L/K\) with nonzero derivation \(\partial\) and \(\det(\partial_0 Y,\ldots,\partial_3 Y,\partial Y)\not\equiv0\pmod{J_f}\). Encoding \(Y\) as the \(4\times4\) Clifford matrix
    \[
    B(Y)=\begin{pmatrix}
    a&0&b&h\\
    0&a&-k&c\\
    -c&h&-a&0\\
    -k&-b&0&-a
-   \end{pmatrix},
+   \end{pmatrix}
    \]
+   gives \(B(Y)^2=-f\cdot I_4\) and \(\operatorname{ch}_{\mathrm{MF}}(B;\partial_0,\ldots,\partial_3,\partial)=\operatorname{tr}(B_{x_0}B_{x_1}B_{x_2}B_{x_3}\partial B)=\det(\partial_0 Y,\ldots,\partial_3 Y,\partial Y)\notin J_f\cdot L[x]\).
 
-   which satisfies the Clifford-type identities \(B(Y)^2=-f I_4\) and \(\operatorname{tr}(B(Y_1)\cdots B(Y_5))=\det(Y_1,\ldots,Y_5)\). Thus the nonvanishing determinant is the five-fold trace \(R=\operatorname{tr}(B_{x_0}B_{x_1}B_{x_2}B_{x_3}\partial B)\not\equiv0\pmod{J_f}\).
-
-2. **Trace non-exactness at infinity via regular local syzygies.** No nonzero \(K\)-basis coordinate of \(R\bmod J_f\) can have the form \(\partial g\) with \(g\in L\). Indeed, differentiating \(B^2=-f I_4\) shows that each factor anticommutes with \(B\) modulo \(J_f\), so the trace is invariant under basis change (adding commutators \([C,B]\)) and additive on block upper-triangular matrices. If a coordinate equaled \(\partial g\neq0\), then \(g\) would be transcendental over \(K\) with \(r=[L:K(g)]<\infty\); setting \(\delta=(g/\partial g)\partial=-u\,d/du\) (\(u=1/g\)) and restricting scalars from \(L\) to \(K(g)\) yields a matrix \(M\) over \(A'=K(u)[\mathbf x]_{(\mathbf x)}\) whose trace coordinate has a simple pole \(rg=r/u\) at \(u=0\). Over \(A=K[u,\mathbf x]_{(u,\mathbf x)}\) and \(E=A[z]/(z^2+f)\), take the finite \(E\)-module \(N_0=A^n+MA^n\subset(A')^n\) (with \(z\) acting by \(M\)) and five successive finite free \(E\)-presentations \(0\to N_{j+1}\to E^{r_j}\to N_j\to0\) (\(0\le j<5\)). On each free cover \(E^{r_j}\) the companion matrix of \(z\) is independent of \(u\), so its trace invariant vanishes; over \(A'\) the sequences split, negating the trace invariant at each step. By successive reduction modulo the regular sequence \((u,x_0,x_1,x_2,x_3)\) and Nakayama's lemma, \(N_5\) is free over \(A\), so its matrix entries and trace invariant are regular at \(u=0\)—contradicting the pole \(r/u\).
-
-3. **Homotopy seed relation.** Choose a \(K\)-linear functional \(\ell:L\to K\) killing \(\partial L\) with \(P_0=\ell(R)\notin J_f\). By generic coprimality of \(h\) and \(b\), find \(U_0,V_0\in L\otimes_K K(\mathbf x)\) with \(U_0 h+V_0 b=1\), and deform \(Y\) along the \(f\)-preserving polynomial path
-
+2. **Separation and homotopy seed relation.** By the universal matrix-factorization seed theorem above, there is a \(K\)-linear functional \(\ell:L\to K\) killing \(\partial L\) with \(P_0=\ell(\operatorname{ch}_{\mathrm{MF}})\notin J_f\). Using generic coprimality \(U_0\cdot h+V_0\cdot b=1\) in \(L\otimes_K K(\mathbf x)\), deform \(Y\) along the \(f\)-preserving polynomial path
    \[
-   Y_s=\bigl(sa,\ b,\ c+(s^2-1)a^2V_0,\ h,\ k+(s^2-1)a^2U_0\bigr)^{\mathsf T}.
+   Y_s=\bigl(s\cdot a,\ b,\ c+(s^2-1)\cdot a^2\cdot V_0,\ h,\ k+(s^2-1)\cdot a^2\cdot U_0\bigr)^{\mathsf T}.
    \]
+   Writing \(C_j(s)\) for \(\det(D_0 Y_s,\ldots,D_4 Y_s)\) with column \(j\) replaced by \(\partial_s Y_s\) gives \(\partial_s R_s=\sum_{j=0}^4 D_j C_j(s)\) and \(\sum_{j=0}^3 C_j(s)\cdot\partial_j f=0\). Integrating \(s\in[0,1]\) polynomially and applying \(\ell\) kills the \(\partial\)-term and produces a rational tangent field \(T_0\) with \(\operatorname{div}T_0=P_0\) and \(T_0(f)=0\), hence a nonzero seed element \(\mathcal D_{f,1/2}(T_0/f^2)=P_0/f^2\) in \(\mathcal N^1(f,1/2)\).
 
-   Writing \(C_j(s)\) for the determinant \(\det(D_0 Y_s,\ldots,D_4 Y_s)\) (\(D=(\partial_0,\ldots,\partial_3,\partial)\)) with column \(j\) replaced by \(\partial_s Y_s\), alternation cancels mixed partials to give \(\partial_s R_s=\sum_{j=0}^4 D_j C_j(s)\), while the adjugate identity paired with \(df\) gives \(\sum_{j=0}^3 C_j(s)\partial_j f=0\). Since \(R_0=0\) and \(R_1=R\), integrating \(s\in[0,1]\) polynomially and applying \(\ell\) kills the \(\partial\)-term and produces a rational field \(T_0\) with \(\operatorname{div}T_0=P_0\) and \(T_0(f)=0\), hence a nonzero seed relation \(\mathcal D_f(T_0/f^2)=P_0/f^2\) with \(P_0\notin J_f\).
+3. **Mod-\(8\) two-prime propagation and unconditional specialization.** Applying §3B.12 at twist \(\alpha=1/2\) over the \(144\)-element frame \(I_1\sqcup I_2\) (degrees \(8\) and \(16\), \(72\) monomials each), primes \(p\equiv1\pmod8\) give forward shifts \(a\mapsto a+e\) from \(V_1\to V_2\) and primes \(p\equiv7\pmod8\) give reverse shifts \(a\mapsto a-e\) from \(V_2\to V_1\). Combined with the matching strict-growth lemma, the coniveau \(\mathcal D\)-submodule \(W_{\mathrm{rat}}\) is either \(0\) or \(K^{144}\); step 2 excludes \(0\), proving exactness generically for every pole order \(q\ge1\). The [unconditional singular specialization theorem of Chapter 1](01-certificates.md#kummer-twisted-de-rham-realization-and-unconditional-specialization) then descends the primitive to **every nonzero even octic \(H\)**, including reducible or singular targets. ∎
 
-4. **Mod-\(8\) two-prime propagation and pole-removal specialization.** Apply the normalized twisted pole-symbol framework of §3B.12 at twist \(\alpha=1/2\) over the \(144\)-element frame \(I_1\sqcup I_2\) (degrees \(8\) and \(16\), \(72\) monomials each). At Fermat, the \(p\)-fold iterate \(\Psi_p(\partial_e)\) survives coordinatewise iff \(8\nmid a_i+1+ph\) for all \(0\le h\le e_i\): primes \(p\equiv1\pmod8\) (obtained from prime factors of \(n^4+1\)) give forward shifts \(a\mapsto a+e\) from \(V_1\to V_2\), while primes \(p\equiv7\pmod8\) (from prime factors of \(n^2-2\) for odd \(n\)) give reverse shifts \(a\mapsto a-e\) from \(V_2\to V_1\). Combining the two prime classes with the matching strict-growth lemma forces the rational twisted-divergence kernel \(W_{\mathrm{rat}}\) to be either \(0\) or all of \(K^{144}\); step 3 excludes \(0\), proving exactness for every odd numerator generically at every pole order \(q\ge1\). Finally, restricting along a generic line \(H_s=H+sH'\) and applying the commuting operator \(T_s=\partial_s-(\partial_s H_s)/(2H_s)\) \(m\) times divides out any \(s^{-m}\) pole at \(s=0\), extending the solution unconditionally to **every nonzero even octic \(H\)**, including reducible or singular targets. ∎
-
-The worked formal realization of this theory is [`klein-conjugate-invariant`](../data/klein-conjugate-invariant/solution.md), where the dihedral \(D_4\) quotient and deck involution \(\delta\) inside \(\mathrm{PGL}_2(\mathbb F_7)\times\langle\tau\rangle\) reduce the \((3,3,3)\) sector of the Klein sextic pencil (with Zariski-dense \(\mathrm{SO}(6,3)\) monodromy and terminal Kodaira-dimension-\(0\) quotient \(X_5/\tau\)) directly to this double-octic theorem; the reusable matrix-factorization, two-prime propagation, pole-removal, and squared-Jacobian pullback library lives in [`DoubleOctic`](../formal/lean/HodgeComputer/Constructions/DoubleOctic/README.md).
+The worked formal realization of this theory is [`klein-conjugate-invariant`](../data/klein-conjugate-invariant/solution.md), where the dihedral \(D_4\) quotient and deck involution \(\delta\) inside \(\mathrm{PGL}_2(\mathbb F_7)\times\langle\tau\rangle\) form a level-dropping Kummer descent reducing the \((3,3,3)\) sector of the Klein sextic pencil (with Zariski-dense \(\mathrm{SO}(6,3)\) monodromy and terminal Kodaira-dimension-\(0\) quotient \(X_5/\tau\)) directly to this double-octic theorem; the reusable library lives in [`DoubleOctic`](../formal/lean/HodgeComputer/Constructions/DoubleOctic/README.md) and [`TwistedDeRham`](../formal/lean/HodgeComputer/Constructions/TwistedDeRham/README.md).
 
 ### Six-factor Koszul matrix factorizations and cubic-cover projection
 
-The same regular-local-syzygy non-exactness obstruction extends directly from square Clifford factorizations in four variables to rectangular graded matrix factorizations \((P,Q)\) with \(PQ=QP=fI\) in five spatial variables, formalized in [`KoszulTrace`](../formal/lean/HodgeComputer/Constructions/KoszulTrace/README.md). For the split quadratic form \(q(Y)=y_0y_1+y_2y_3+y_4y_5\), the \(4\times4\) Koszul blocks \((P(Y),Q(Y))\) on \(\Lambda^{\mathrm{even}/\mathrm{odd}}(\mathbb Z^3)\) satisfy \(P(Y)Q(Y)=Q(Y)P(Y)=q(Y)I_4\), identical vanishing of the four-factor supertrace, and the exact six-factor supertrace determinant identity
-
+In five spatial variables, the universal matrix-factorization seed theorem specializes to rectangular graded Koszul pairs \((P,Q)\) with \(P\cdot Q=Q\cdot P=f\cdot I_4\) on \(\Lambda^{\mathrm{even}/\mathrm{odd}}(\mathbb Z^3)\) for the split quadratic form \(q(Y)=y_0\cdot y_1+y_2\cdot y_3+y_4\cdot y_5\) (formalized in [`KoszulTrace`](../formal/lean/HodgeComputer/Constructions/KoszulTrace/README.md)). Its four-factor supertrace vanishes identically, and its six-factor relative boundary-bulk Chern character satisfies
 \[
-\operatorname{str}_6(M):=\operatorname{tr}\bigl(Q(M_0)P(M_1)Q(M_2)P(M_3)Q(M_4)P(M_5)\bigr)-\operatorname{tr}\bigl(P(M_0)Q(M_1)P(M_2)Q(M_3)P(M_4)Q(M_5)\bigr)=\det(M).
+\operatorname{ch}_{\mathrm{MF}}(P,Q;\,D)=\operatorname{str}_6(D Y):=\operatorname{tr}\bigl(Q(D_0 Y)\cdots P(D_5 Y)\bigr)-\operatorname{tr}\bigl(P(D_0 Y)\cdots Q(D_5 Y)\bigr)=\det(D Y).
 \]
-
-Over any transcendence-degree-one function field \(L/K\) with derivation \(d\) and any ideal \(I\triangleleft K[x_0,\ldots,x_4]\) containing \(\partial_i f\) with \(\sqrt{I}=(x_0,\ldots,x_4)\), six successive free graded covers over \(A=K[t,x_0,\ldots,x_4]_{(t,x)}\) (replacing the five covers of step 2 above) prove that no nonzero \(K\)-basis coordinate of \(\operatorname{str}_6(\partial_0,\ldots,\partial_4,d)\bmod I\) lies in \(d(L)\), yielding a \(d\)-annihilating projection \(m:L\to K\) with \(m(\det J(Y))\notin I\) (`KoszulTrace.GradedNonexact.separate6`).
+Applying `KoszulTrace.GradedNonexact.separate6` over \(A=K[t,x_0,\ldots,x_4]_{(t,x)}\) produces a \(d\)-annihilating projection \(m:L\to K\) with \(m(\det J(Y))\notin I\).
 
 On the five-variable cyclic cubic cover \(f=u^3+H(x_0,x_1,y_0,y_1)\) of §3B.1, the norm-contact presentation \(H=Q_1^3+Q_2 g_2+A^2-B^2\) puts \(f=q(Y_6)\) directly with \(Y_6=(u+Q_1,\ u^2-uQ_1+Q_1^2,\ Q_2,\ g_2,\ A+B,\ A-B)\). Its \(6\times6\) Jacobian determinant \(R=\det J(Y_6)\) has \(u\)-degree at most \(1\) and satisfies \(R|_{u=0}=-3\det J(Z_5)\) for \(Z_5=(Q_1^2,Q_2,g_2,A,B)\), so Koszul detection modulo \(J_H\) and `separate6` modulo \(J_H+(u)\) produce \(P_0=m(R)|_{u=0}\notin J_H\). Running the six-variable constant-\((u^3+H)\) polynomial homotopy yields a tangent current \((T_0,\ldots,T_3,T_u)\in K(x)[u]^5\) with \(\sum_i\partial_i T_i+\partial_u T_u=m(R)\) and \(\sum_i (\partial_i H)T_i+3u^2T_u=0\), and the exact finite rational \(u\)-projection
 
