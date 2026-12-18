@@ -1,6 +1,6 @@
 # Even double octics, scalar-square matrix presentations, and chart pullbacks
 
-Target-independent algebraic machinery establishing twisted-divergence exactness for every nonzero even octic in four variables over a characteristic-zero field, together with squared-Jacobian Piola pullback and regular rational-function-field embeddings along a prime hypersurface. None of these modules fix a particular sextic hypersurface, cubic field, or target monomial.
+Target-independent algebraic machinery establishing twisted-divergence exactness for every nonzero even octic in four variables over a characteristic-zero field, together with squared-Jacobian Piola pullback and regular rational-function-field embeddings along a prime hypersurface. The rank-one Kummer connection and unconditional singular specialization at \(\alpha=1/2\) are delegated to the general [`TwistedDeRham`](../TwistedDeRham/README.md) library, while the moving Clifford-matrix non-exactness machinery implements the square case of the universal matrix-factorization seed theorem ([Chapter 3B, §3B.13](../../../../../docs/03b-weighted-threefolds.md#3b13-double-octic-threefolds-matrix-factorizations-and-deck-involution-descent)). None of these modules fix a particular sextic hypersurface, cubic field, or target monomial.
 
 The modules were extracted from `fqlx`'s [`klein-conjugate-invariant`](../../../../../data/klein-conjugate-invariant/solution.md) proof (prepared with OpenAI Codex assistance and Lean Beam for prototyping). The two-prime-class arithmetic propagation strategy builds on [`cycle-q2`](../../../../../data/cycle-q2/solution.md) by `fqlx` and [`four-plus-two-residual`](../../../../../data/four-plus-two-residual/solution.md) by `benediamond`.
 
@@ -25,8 +25,8 @@ Import individual modules under `HodgeComputer.Constructions.DoubleOctic`. Each 
 - **Graded octics and scalar-square matrix presentation:** `Grading`, `CliffordMatrix`, `Koszul`, `Homotopy`, `Labels`, `Rank`, `Sample`, `Specializes`, `Generic`, `Coprime`, `Dimension`, `Bezout`, `Presentation`.
 - **Trace non-exactness at infinity via regular local syzygies:** `Trace`, `Depth`, `Exact`, `Lattice`, `Restriction`, `Pole`, `Parameters`, `LocalCalculus`, `Chart`, `Coordinate`, `Block`, `Fiber`, `Directions`, `Euler`, `AtInfinity`, `Nonexact`, `Projection`, `Separation`, `Transfer`, `Movement`, `SeedRelation`.
 - **Generic normal basis and moving seed relation:** `Normal`, `Regular`, `Slice`, `Differential`, `Family`, `Seed`.
-- **Two-prime-class (\(p \equiv 1, 7 \pmod 8\)) Fermat propagation:** `Twist`, `OddFrame`, `Expansion`, `Represent`, `Reduction`, `Kernel`, `Jets`, `Value`, `Graph`, `Shifts`, `Primes`, `GoodPrime`, `Iterate`, `Pivots`, `Propagation`, `Universal`.
-- **Pole-removal specialization to arbitrary nonzero even octics:** `ClearDenom`, `Pencil`, `Line`, `Removal`, `Octic`.
+- **Two-prime-class (\(p \equiv 1, 7 \pmod 8\)) Fermat propagation:** `Twist` (thin \(\alpha=1/2\) wrapper over [`TwistedDeRham.Connection`](../TwistedDeRham/Connection.lean)), `OddFrame`, `Expansion`, `Represent`, `Reduction`, `Kernel`, `Jets`, `Value`, `Graph`, `Shifts`, `Primes`, `GoodPrime`, `Iterate`, `Pivots`, `Propagation`, `Universal`.
+- **Pole-removal specialization to arbitrary nonzero even octics:** `ClearDenom`, `Pencil`, `Line` and `Removal` (thin \(\alpha=1/2\) wrappers over [`TwistedDeRham.Specialization`](../TwistedDeRham/Specialization.lean)), `Octic`.
 - **Squared-Jacobian Piola pullback and chart tower:** `Legal`, `Pullback`, `Lift`, `LocalVanish`, `Embedding`, `Tower`.
 
 Build the top-level entry points with:

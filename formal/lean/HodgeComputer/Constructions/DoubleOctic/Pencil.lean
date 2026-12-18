@@ -133,6 +133,7 @@ def pencil (B : Type*) [Field B] [Algebra (Poly k) B] (L : Type*) [Field L]
 
 theorem rule (t u : ι → k) (i : Fin 4) (P : Poly (MvPolynomial ι ℚ)) :
     DoubleOctic.Line.space B L (dx k B i) (pencil B L t u P) = pencil B L t u (pderiv i P) := by
+  rw [DoubleOctic.Line.space_eq_extend]
   exact (extendRingDerivation_apply (P := B[X]) (L := L) (extend (dx k B i))
     (along B t u P)).trans (congrArg (algebraMap B[X] L) (spatial t u i P))
 

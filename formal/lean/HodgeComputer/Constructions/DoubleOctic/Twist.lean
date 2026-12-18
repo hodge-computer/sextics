@@ -1,12 +1,12 @@
 import HodgeComputer.Constructions.DoubleOctic.Seed
+import HodgeComputer.Constructions.TwistedDeRham.Connection
 
 /-!
 # Normalized symbols modulo twisted divergence
 
-The same logarithmic correction in every direction makes the parameter
-and spatial operators commute. We work directly with rational functions.
-Only their classes modulo the sum of the four spatial images are used.
-Prepared with OpenAI Codex.
+Specializes the general Kummer-twisted de Rham connection of
+`HodgeComputer.Constructions.TwistedDeRham.Connection` to twist `α = 1/2`
+for four-variable even double octics.
 -/
 
 namespace DoubleOctic.Twist
@@ -17,120 +17,94 @@ noncomputable section
 
 variable {F : Type*} [Field F]
 
-/-- The flat rank-one connection for an inverse square root of H. -/
-def op (H : F) (d : Derivation ℤ F F) : F →+ F where
-  toFun x := d x - d H * x / (2 * H)
-  map_zero' := by simp
-  map_add' x y := by rw [map_add, mul_add, add_div]; abel
+/-- The flat rank-one connection for an inverse square root of `H` (`α = 1/2`). -/
+def op (H : F) (d : Derivation ℤ F F) : F →+ F :=
+  TwistedDeRham.op (1 / 2 : ℚ) H d
 
 theorem op_apply (H : F) (d : Derivation ℤ F F) (x : F) :
-    op H d x = d x - d H * x / (2 * H) := rfl
+    op H d x = d x - d H * x / (2 * H) := by
+  rw [op, TwistedDeRham.op_apply, show ((1 / 2 : ℚ) : F) = 1 / 2 by rw [Rat.cast_def]; norm_num]
+  ring
 
 theorem op_mul (H : F) (d : Derivation ℤ F F) (a x : F) :
-    op H d (a*x) = d a * x + a * op H d x := by
-  rw [op_apply, Derivation.leibniz, smul_eq_mul, smul_eq_mul, op_apply]
-  ring
+    op H d (a * x) = d a * x + a * op H d x :=
+  TwistedDeRham.op_mul (1 / 2 : ℚ) H d a x
 
 theorem commute (H : F) (d e : Derivation ℤ F F) (h : Function.Commute d e) :
-    Function.Commute (op H d) (op H e) := by
-  intro x
-  have hd (D : Derivation ℤ F F) : D 2 = 0 := by simpa using D.map_natCast 2
-  simp only [op_apply, map_sub, div_eq_mul_inv, Derivation.leibniz_inv, Derivation.leibniz, smul_eq_mul,
-    hd, h H, h x]
-  ring
+    Function.Commute (op H d) (op H e) :=
+  TwistedDeRham.commute (1 / 2 : ℚ) H d e h
 
-/-- Rising factorial with the normalization fixed at pole zero. -/
+/-- Rising factorial at `α = 1/2` with the normalization fixed at pole zero. -/
 def rise (F : Type*) [Field F] : ℕ → F
   | 0 => 1
-  | n+1 => rise F n * ((n : F) + 1/2)
+  | n + 1 => rise F n * ((n : F) + 1 / 2)
+
+theorem rise_eq (F : Type*) [Field F] (j : ℕ) :
+    rise F j = TwistedDeRham.rise F (1 / 2 : ℚ) j := by
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    rw [rise, TwistedDeRham.rise, ih,
+      show ((1 / 2 : ℚ) : F) = 1 / 2 by rw [Rat.cast_def]; norm_num]
 
 theorem rise_ne [CharZero F] (j : ℕ) : rise F j ≠ 0 := by
-  induction j with
-  | zero => exact one_ne_zero
-  | succ j ih =>
-    apply mul_ne_zero ih
-    have h : (j : F) + 1/2 = ((↑(2*j+1 : ℕ) : F) / 2) := by
-      push_cast
-      ring
-    rw [h]
-    exact div_ne_zero (by exact_mod_cast (by omega : 2*j+1 ≠ 0)) (by norm_num)
+  rw [rise_eq]
+  exact TwistedDeRham.rise_ne (by norm_num : (0 : ℚ) < 1 / 2) j
 
 theorem d_rise (d : Derivation ℤ F F) (j : ℕ) : d (rise F j) = 0 := by
-  have hd : d 2 = 0 := by simpa using d.map_natCast 2
-  induction j with
-  | zero => exact d.map_one_eq_zero
-  | succ j ih =>
-    simp [rise, Derivation.leibniz, ih, Derivation.leibniz_inv, hd]
+  rw [rise_eq]
+  exact TwistedDeRham.d_rise d (1 / 2 : ℚ) j
 
-/-- Normalized representative of a pole of order j. -/
+/-- Normalized representative of a pole of order `j` at `α = 1/2`. -/
 def symb (H : F) (j : ℕ) (P : F) : F := rise F j * P / H ^ j
 
+theorem symb_eq (H : F) (j : ℕ) (P : F) :
+    symb H j P = TwistedDeRham.symb (1 / 2 : ℚ) H j P := by
+  rw [symb, TwistedDeRham.symb, rise_eq]
+
 theorem op_symb [CharZero F] {H : F} (hH : H ≠ 0) (d : Derivation ℤ F F) (j : ℕ) (P : F) :
-    op H d (symb H j P) = symb H j (d P) - symb H (j+1) (P * d H) := by
-  have he : H ^ j * d H * (j : F) = H * d (H^j) := by
-    rcases j with _ | j
-    · simp
-    · rw [Derivation.leibniz_pow, Nat.succ_sub_one, smul_eq_mul, nsmul_eq_mul, pow_succ]
-      ring
-  rw [op_apply, symb, Derivation.leibniz_div, Derivation.leibniz, d_rise,
-    symb, symb, rise, pow_succ]
-  simp only [smul_eq_mul, mul_zero, add_zero]
-  field_simp
-  linear_combination (2 * rise F j * P * H * H ^ j) * he
+    op H d (symb H j P) = symb H j (d P) - symb H (j + 1) (P * d H) := by
+  simp only [op, symb_eq]
+  exact TwistedDeRham.op_symb hH d j P
 
 variable (K : Type) [Field K] [Algebra (Poly K) F] [IsFractionRing (Poly K) F]
 
-def Exact (H x : F) : Prop :=
-  ∃ w : Fin 4 → F, (∑ i, op H (dx K F i) (w i)) = x
+abbrev Exact (H x : F) : Prop :=
+  TwistedDeRham.TwistedExact (1 / 2 : ℚ) (dx K F) H x
 
 variable {K} {H x y : F}
 
-theorem exact_zero : Exact K H 0 := ⟨0, by simp⟩
+theorem exact_zero : Exact K H 0 :=
+  TwistedDeRham.twistedExact_zero
 
-theorem Exact.add (hx : Exact K H x) (hy : Exact K H y) : Exact K H (x + y) := by
-  obtain ⟨u, rfl⟩ := hx
-  obtain ⟨v, rfl⟩ := hy
-  exact ⟨u+v, by simp [Finset.sum_add_distrib]⟩
+theorem Exact.add (hx : Exact K H x) (hy : Exact K H y) : Exact K H (x + y) :=
+  TwistedDeRham.TwistedExact.add hx hy
 
-theorem Exact.neg (hx : Exact K H x) : Exact K H (-x) := by
-  obtain ⟨u, rfl⟩ := hx
-  exact ⟨-u, by simp⟩
+theorem Exact.neg (hx : Exact K H x) : Exact K H (-x) :=
+  TwistedDeRham.TwistedExact.neg hx
 
-theorem Exact.sub (hx : Exact K H x) (hy : Exact K H y) : Exact K H (x - y) := by
-  rw [sub_eq_add_neg]
-  exact hx.add hy.neg
+theorem Exact.sub (hx : Exact K H x) (hy : Exact K H y) : Exact K H (x - y) :=
+  TwistedDeRham.TwistedExact.sub hx hy
 
 theorem exact_sum {ι : Type*} (s : Finset ι) {f : ι → F}
-    (h : ∀ i ∈ s, Exact K H (f i)) : Exact K H (∑ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty]; exact exact_zero
-  | @insert i s hi ih =>
-    rw [Finset.sum_insert hi]
-    exact (h i (by simp)).add (ih fun k hk => h _ (Finset.mem_insert_of_mem hk))
+    (h : ∀ i ∈ s, Exact K H (f i)) : Exact K H (∑ i ∈ s, f i) :=
+  TwistedDeRham.twistedExact_sum s h
 
-theorem exact_one (i : Fin 4) (x : F) : Exact K H (op H (dx K F i) x) := by
-  refine ⟨Pi.single i x, ?_⟩
-  rw [Finset.sum_eq_single_of_mem i (Finset.mem_univ _), Pi.single_eq_same]
-  intro j _ hn
-  rw [Pi.single_eq_of_ne hn, map_zero]
+theorem exact_one (i : Fin 4) (x : F) : Exact K H (op H (dx K F i) x) :=
+  TwistedDeRham.twistedExact_one i x
 
 theorem Exact.apply (hx : Exact K H x) (d : Derivation ℤ F F)
-    (h : ∀ i, Function.Commute d (dx K F i)) : Exact K H (op H d x) := by
-  obtain ⟨w, rfl⟩ := hx
-  refine ⟨fun i => op H d (w i), ?_⟩
-  rw [map_sum]
-  exact Finset.sum_congr rfl fun i _ => (commute _ _ _ (h i) _).symm
+    (h : ∀ i, Function.Commute d (dx K F i)) : Exact K H (op H d x) :=
+  TwistedDeRham.TwistedExact.apply hx d h
 
 theorem Exact.scale (hx : Exact K H x) (c : F) (hc : ∀ i, dx K F i c = 0) :
-    Exact K H (c*x) := by
-  obtain ⟨w, rfl⟩ := hx
-  refine ⟨fun i => c * w i, ?_⟩
-  simp only [op_mul, hc, zero_mul, zero_add, Finset.mul_sum]
+    Exact K H (c * x) :=
+  TwistedDeRham.TwistedExact.scale hx c hc
 
 theorem exact_iff : Exact K H x ↔
     ∃ w : Fin 4 → F, (∑ i, dx K F i (w i)) - (∑ i, dx K F i H * w i) / (2 * H) = x := by
-  simp only [Exact, op_apply, Finset.sum_sub_distrib, ← Finset.sum_div]
+  simp only [Exact, TwistedDeRham.TwistedExact, show TwistedDeRham.op (1 / 2 : ℚ) H = op H from rfl,
+    op_apply, Finset.sum_sub_distrib, ← Finset.sum_div]
 
 /-- Spatially constant elements of the rational function field. -/
 def inc (F : Type*) [Field F] [Algebra (Poly K) F] : K →+* F :=
