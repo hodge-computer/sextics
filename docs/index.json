@@ -19,7 +19,7 @@
       "number": "1",
       "title": "1. From invariant cohomology to rational certificates",
       "shortTitle": "Rational certificates",
-      "description": "Rational certificates, Kummer-twisted de Rham realization, the algebraic coniveau kernel, prescribed support, and unconditional singular specialization.",
+      "description": "The key equation, normalization, prescribed support, descent, twisted divergence, and singular specialization.",
       "source": "docs/01-certificates.md",
       "content": "docs/certificates.html"
     },
@@ -46,7 +46,7 @@
       "number": "3",
       "title": "3. Geometric support, finite groups and surface fibrations",
       "shortTitle": "Geometric support",
-      "description": "Gysin maps, level-dropping Kummer descents, boundary-residue complexes, Fano and surface fibrations, and supported projectors.",
+      "description": "Gysin maps, level-dropping descents, finite quotients, Fano and surface fibrations, and supported projectors.",
       "source": "docs/03-geometric-support.md",
       "content": "docs/geometric-support.html"
     },
@@ -64,7 +64,7 @@
       "number": "3b",
       "title": "3B. Weighted threefolds and two-reflection sextics",
       "shortTitle": "Weighted threefolds",
-      "description": "Norm-contact curves, two-reflection support, binary summands, coniveau D-submodules and GKZ/two-prime simplicity, and moving matrix factorizations.",
+      "description": "Norm-contact curves, two-reflection support, binary summands, two-prime simplicity, and moving matrix factorizations.",
       "source": "docs/03b-weighted-threefolds.md",
       "content": "docs/weighted-threefolds.html"
     },

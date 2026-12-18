@@ -218,7 +218,7 @@ Hence the 140 coefficients are algebraically independent in the rational functio
 
 We need a \(K\)-linear functional \(m:L\to K\) killing \(\delta L\) for which \(G=m(R_0)\), applied coefficientwise, still survives. In the ambient polynomial ring enlarge \(\mathfrak j\) by the 61st powers of all variables. This cuts out a quotient supported at the origin and preserves nonmembership, by projection to total bidegree sixty in [`Origin.lean`](Origin.lean).
 
-Applying the [universal matrix-factorization seed theorem](../../docs/03b-weighted-threefolds.md#moving-matrix-factorizations-and-the-universal-seed-theorem) (`DoubleOctic.Separation.separate_fields`) to the \(4\times 4\) Clifford matrix of \(\mathbf Y\) (squaring to \(-\mathcal H\cdot I_4\)) and the four logarithmic derivations `DoubleOctic.Euler.Fields` separates the nonzero boundary-bulk Chern character \(R_0\) from \(\delta L\) and supplies the required functional \(m:L\to K\).
+Applying the [matrix-factorization non-exactness theorem](../../docs/03b-weighted-threefolds.md#moving-matrix-factorizations) (`DoubleOctic.Separation.separate_fields`) to the \(4\times 4\) Clifford matrix of \(\mathbf Y\) (squaring to \(-\mathcal H\cdot I_4\)) and the four logarithmic derivations `DoubleOctic.Euler.Fields` separates the nonzero supertrace invariant \(R_0\) from \(\delta L\) and supplies the required functional \(m:L\to K\).
 
 On setting \(s_0=1\), the logarithmic determinant is \(v\) times the ordinary determinant for the four partials and \(\delta\). The forms \(X+h_0,e\) are coprime since the former is monic linear in \(X\) and the latter is nonzero and independent of \(X\). After inverting nonzero spatial polynomials over \(K\) we have \(U_0(X+h_0)+V_0 e=1\) by the relative transcendence degree bound. Indeed a common zero over the generic spatial point would have four algebraically independent coordinates over \(K\). The two coprime equations leave transcendence degree at most two over \(L\), hence at most three over \(K\). The path
 \[
@@ -228,7 +228,7 @@ preserves the quadratic form. The determinant is zero at \(\tau=0\). Its derivat
 
 ## From one relation to every odd numerator
 
-Pass to the \(K\)-vector space of rational functions in the four remaining variables modulo sums of the \(\nabla_i\), viewing the symbols below as a [GKZ \(A\)-hypergeometric frame](../../docs/03b-weighted-threefolds.md#coniveau-modules-and-gkz-hypergeometric-frames) at twist \(\alpha=1/2\). Denote the four variables collectively by \(\mathbf x\). For \(e\in\mathbb Z^4\) put
+Pass to the \(K\)-vector space of rational functions in the four remaining variables modulo sums of the \(\nabla_i\), working with the twisted pole symbols of [Chapter 1](../../docs/01-certificates.md#twisted-divergence-and-singular-specialization) at twist \(\alpha=1/2\). Denote the four variables collectively by \(\mathbf x\). For \(e\in\mathbb Z^4\) put
 \[
  \chi(e)=(e_0,e_1,e_2,e_3,e_0+e_1-e_2),\qquad
  w(e)=e_0+e_1+4e_3 .
@@ -266,7 +266,7 @@ For any interior index \(\chi(e)>0\), induct on \(\sum_i\max(0,\chi_i(b)-\chi_i(
 
 ## Specialization through a possible pole
 
-Clear the generic primitive's denominators over the polynomial coefficient ring (`DoubleOctic.ClearDenom.clear`), and choose a line from the target coefficients to a point where the common denominator is nonzero as a spatial polynomial (`DoubleOctic.Pencil.avoid`). Applying the [unconditional singular specialization theorem of Chapter 1](../../docs/01-certificates.md#kummer-twisted-de-rham-realization-and-unconditional-specialization) at twist \(\alpha=1/2\) (`DoubleOctic.Pencil.specialize_at`, delegating to [`TwistedDeRham.Specialization.specialize`](../../formal/lean/HodgeComputer/Constructions/TwistedDeRham/README.md)) removes any pole at \(\tau=0\) whenever \(h(0)\ne 0\), with no smoothness or discriminant hypothesis on the target pencil. Linearity in the odd numerator proves the exactness theorem.
+Clear the generic primitive's denominators over the polynomial coefficient ring (`DoubleOctic.ClearDenom.clear`), and choose a line from the target coefficients to a point where the common denominator is nonzero as a spatial polynomial (`DoubleOctic.Pencil.avoid`). Applying the [singular specialization theorem of Chapter 1](../../docs/01-certificates.md#twisted-divergence-and-singular-specialization) at twist \(\alpha=1/2\) (`DoubleOctic.Pencil.specialize_at`, invoking [`TwistedDeRham.Specialization.specialize`](../../formal/lean/HodgeComputer/Constructions/TwistedDeRham/README.md)) removes any pole at \(\tau=0\) whenever \(h(0)\ne 0\), with no smoothness or discriminant hypothesis on the target pencil. Linearity in the odd numerator proves the exactness theorem.
 
 ## Clearing the residue and extracting a certificate
 

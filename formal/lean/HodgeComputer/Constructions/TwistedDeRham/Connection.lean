@@ -3,11 +3,11 @@ import Mathlib.Data.Rat.Cast.Defs
 import Mathlib.Tactic
 
 /-!
-# Kummer-twisted de Rham connection and algebraic coniveau exactness
+# Twisted de Rham connection and twisted-divergence exactness
 
-Defines the rank-one Kummer connection `∇_{H, α, d}(x) = d x - α * d H * x / H`
+Defines the rank-one twisted connection `∇_{H, α, d}(x) = d x - α * d H * x / H`
 for an arbitrary rational twist parameter `α : ℚ`, its rising-factorial pole
-symbols `symb α H j P = (α)_j * P / H^j`, and the algebraic coniveau exactness
+symbols `symb α H j P = (α)_j * P / H^j`, and the twisted-divergence exactness
 predicate `TwistedExact α D H y` (membership in the image of the twisted
 divergence `∑ i, ∇_{H, α, D i}`).
 -/
@@ -25,7 +25,7 @@ theorem map_ratCast_eq_zero (d : Derivation ℤ F F) (α : ℚ) : d (α : F) = 0
   rw [Rat.cast_def, div_eq_mul_inv, Derivation.leibniz, Derivation.leibniz_inv,
     Derivation.map_intCast, Derivation.map_natCast, smul_zero, smul_zero, smul_zero, add_zero]
 
-/-- The rank-one Kummer connection `d x - α * d H * x / H` for twist `α : ℚ`. -/
+/-- The rank-one twisted connection `d x - α * d H * x / H` for twist `α : ℚ`. -/
 def op (α : ℚ) (H : F) (d : Derivation ℤ F F) : F →+ F where
   toFun x := d x - (α : F) * d H * x / H
   map_zero' := by simp
@@ -41,7 +41,7 @@ theorem op_mul (α : ℚ) (H : F) (d : Derivation ℤ F F) (a x : F) :
   rw [op_apply, Derivation.leibniz, smul_eq_mul, smul_eq_mul, op_apply]
   ring
 
-/-- Commuting derivations induce commuting Kummer-twisted operators for any `α : ℚ`. -/
+/-- Commuting derivations induce commuting twisted operators for any `α : ℚ`. -/
 theorem commute (α : ℚ) (H : F) (d e : Derivation ℤ F F) (h : Function.Commute d e) :
     Function.Commute (op α H d) (op α H e) := by
   intro x

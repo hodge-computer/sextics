@@ -422,10 +422,10 @@ There is a direct algebraic bridge from a cyclic-cover primitive to a certificat
 F=H(x_0,x_1,x_2,x_3)+B(s,t),
 \]
 
-where \(H,B\) are nonzero homogeneous sextics over a characteristic-zero field, and let \(A\) be a homogeneous core sextic. Suppose a rational core field \(U=M/G\), homogeneous of degree seven, satisfies
+where \(H,B\) are nonzero homogeneous sextics over a characteristic-zero field, and let \(A\) be a homogeneous core sextic. Suppose a rational core field \(U=M/G\), homogeneous of degree seven, solves the [twisted-divergence equation of Chapter 1](01-certificates.md#twisted-divergence-and-singular-specialization) at twist \(\alpha=5/3\):
 
 \[
-\operatorname{div}U-\frac{5}{3H}U(H)=A.
+\mathcal D_{H,5/3}(U)=\operatorname{div}U-\frac{5}{3\cdot H}\cdot U(H)=A.
 \qquad\text{(2.8.1)}
 \]
 

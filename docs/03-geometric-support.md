@@ -106,21 +106,11 @@ The last equality follows from support of \(H^k(X)^{\langle g\rangle}\). Finally
 
 For a rational presentation, apply the criterion after exhibiting a finite symmetry group and resolving its action together with the cover projection equivariantly. Finiteness is a hypothesis to check; individual birational symmetries do not by themselves supply the required models.
 
-### Level-dropping Kummer descents and the boundary-residue complex
+### Level-dropping descents
 
-Two structural notions govern when a geometric quotient or open-cover construction serves a cohomology sector of a fourfold.
+**Definition (Level-dropping descent).** Let \(X\) be a smooth projective fourfold and let \(V\subseteq H^4(X,\mathbb Q)\) be a rational Hodge substructure of level two. A **level-dropping descent** for \(V\) consists of a finite cover \(p:\widetilde X\to X\), a dominant morphism \(\pi:\mathcal W\to B\) of smooth projective varieties with general fiber \(W_b\) of dimension \(m\in\{2,3\}\), a finite group \(\Gamma\) acting on \(\mathcal W/B\) with an idempotent projector \(e_\chi\in\mathbb Q[\Gamma]\), and a generically finite correspondence \(\Phi\subset\widetilde X\times\mathcal W\) such that: (1) \(\Phi_*p^*V\) maps injectively modulo \(N^1H^4(\mathcal W,\mathbb Q)\) into \(e_\chi H^4(\mathcal W,\mathbb Q)\); and (2) on the general fiber \(W_b\), the extreme Hodge piece vanishes, \(e_\chi H^{m,0}(W_b)=0\).
 
-**Definition (Level-dropping Kummer descent).** Let \(X\) be a smooth projective fourfold and let \(\alpha\in H^4(X,\mathbb Q)\) lie in a symmetry eigenspace. A **level-dropping Kummer descent** for \((X,\alpha)\) consists of a finite cover \(\widetilde X\to X\) and a dominant rational correspondence \(\Phi:\widetilde X\dashrightarrow\mathcal W\to B\) to a family of varieties \(W_\lambda\) equipped with a finite symmetry group \(\Gamma\) (possibly including birational or deck involutions outside \(\mathrm{PGL}\)) and a character \(\chi\) of \(\Gamma\) such that: (1) \(\Phi_*(\alpha)\) has nonzero projection onto the \(\chi\)-isotypic sector of \(\widetilde{\mathcal W}\) (algebraically realized by a Kummer-Piola pullback with Jacobian congruence \(j^m\equiv H\pmod F\) into the twisted de Rham realization of [Chapter 1](01-certificates.md#kummer-twisted-de-rham-realization-and-unconditional-specialization)); and (2) on the general fiber \(W_\lambda\), the highest-level piece vanishes: \(H^{\dim W_\lambda,\,0}(W_\lambda)[\chi]=0\), so the descended fiberwise cohomology has Hodge level at most one (algebraically, the extreme reduced slice \(\mathcal U_0\) in [Chapter 4, §4.4](04-known-locus-and-frontier.md#strict-growth-and-sectors) is empty).
-
-Reflections (§3.3), elliptic companions ([Chapter 3A](03a-split-and-k3.md)), weighted Calabi–Yau threefolds and deck-involution double octics ([Chapter 3B](03b-weighted-threefolds.md)), quadratic-net Fano quotients ([Chapter 3C](03c-quadratic-nets.md)), and root-pair Weierstrass pencils ([Chapter 3D, §3D.9](03d-hodge-loci.md#3d9-weierstrass-pencils-moving-curves-and-singular-pencil-specialization)) are all instances of level-dropping Kummer descents. Conversely, when a finite quotient fails to kill \(H^{\dim W_\lambda,0}[\chi]\), curve correspondences on the fiber cannot surject onto the target sector without either a further birational descent or a direct level-two construction on a fourfold.
-
-**Definition (Boundary-residue Gersten complex).** For a smooth projective compactification \(\overline U\) of an affine open \(U\) with simple normal-crossing boundary \(D=\bigcup_i D_i\), the first page of the coniveau spectral sequence yields the **boundary-residue complex**
-\[
-H^k(\overline U,\mathbb Q)\longrightarrow H^k(U,\mathbb Q)\xrightarrow{\;\partial_1\;}\bigoplus_i H^{k-1}(D_i^\circ,\mathbb Q)(-1)\xrightarrow{\;\partial_2\;}\bigoplus_{i<j} H^{k-2}(D_{ij}^\circ,\mathbb Q)(-2),
-\]
-where \(D_i^\circ\) and \(D_{ij}^\circ\) are the smooth open strata and \(\partial_1,\partial_2\) are iterated Poincaré residues.
-
-The Gysin characterization at the start of §3.1 is the pure-weight projection of this complex, while \(\partial_2=0\) encodes the exact global balancing obstruction for lifting a local boundary cycle on an affine or torus cover (such as a double residue on \(D_{ij}^\circ\)) to a divisor-supported cohomology class on \(\overline U\) without cancelling against strata at infinity.
+When \(m=2\), condition (2) is \(e_\chi H^{2,0}(W_b)=0\), placing the fiberwise cohomology in Hodge level zero as in the surface-fibration criterion of §3.2. When \(m=3\), condition (2) is \(e_\chi H^{3,0}(W_b)=0\), placing \(e_\chi H^3(W_b,\mathbb Q)\) in Hodge level at most one, where curve correspondences on \(W_b\) can act surjectively via their Abel–Jacobi maps.
 
 ## 3.2 Curve correspondences and fibrations
 
