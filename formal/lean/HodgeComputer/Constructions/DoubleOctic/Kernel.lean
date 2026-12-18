@@ -76,13 +76,13 @@ def space : Submodule ℚ (Vec ℚ) where
     refine ⟨0, fun _ => (test K).zeros, ?_⟩
     unfold Holds
     rw [map_zero]
-    exact exact_zero
+    exact TwistedDeRham.twistedExact_zero
   add_mem' := by
     rintro y z ⟨u, hu, he⟩ ⟨v, hv, he'⟩
     refine ⟨u+v, fun i => (test K).add (hu i) (hv i), ?_⟩
     unfold Holds
     rw [map_add]
-    exact Exact.add he he'
+    exact he.add he'
   smul_mem' := by
     rintro c y ⟨v, hv, he⟩
     refine ⟨algebraMap ℚ K c • v, fun i => (test K).mul ((test K).scalar c) (hv i), ?_⟩
@@ -159,7 +159,7 @@ theorem of_full (h : space K F = ⊤) (v : Vec K) : Holds K F v := by
     simp [Finset.sum_apply, Matrix.mulVec, dotProduct, A, mul_comm]
   unfold Holds
   rw [← he, map_sum]
-  apply exact_sum
+  apply TwistedDeRham.twistedExact_sum
   intro i _
   rw [realize_smul]
   exact Exact.mul (hw i).2 _
@@ -182,10 +182,10 @@ theorem all_poles (h : space K F = ⊤) (j : ℕ) (p : Poly K) (hp : Pure (pole 
 theorem numerator (h : space K F = ⊤) (j : ℕ) (p : Poly K) (hp : Pure (pole j) p) :
     Exact K (generic K F) (-(algebraMap (Poly K) F p / generic K F ^ j)) := by
   have he := all_poles K F h j p hp
-  rw [letter_apply, symb, mul_div_assoc] at he
-  have hs := he.scale (rise F j)⁻¹ (fun i => by
-    rw [Derivation.leibniz_inv, d_rise, smul_zero])
-  rw [inv_mul_cancel_left₀ (rise_ne j)] at hs
+  rw [letter_apply, TwistedDeRham.symb, mul_div_assoc] at he
+  have hs := he.scale (TwistedDeRham.rise F (1 / 2 : ℚ) j)⁻¹ (fun i => by
+    rw [Derivation.leibniz_inv, TwistedDeRham.d_rise, smul_zero])
+  rw [inv_mul_cancel_left₀ (TwistedDeRham.rise_ne (by norm_num : (0 : ℚ) < 1 / 2) j)] at hs
   exact hs.neg
 
 end

@@ -73,7 +73,7 @@ theorem exactness {H G : P k} (hh : Diagonal H) (hd : Degree 12 H)
   change Exact k (algebraMap (Poly k) B (affine H))
     (-(algebraMap (Poly k) B (affine G) / algebraMap (Poly k) B (affine H)))
   rw [← he,G.as_sum,map_sum,map_sum,Finset.sum_div,← Finset.sum_neg_distrib]
-  apply exact_sum
+  apply TwistedDeRham.twistedExact_sum
   intro n h
   have hm := mem_support_iff.mp h
   exact monomial_relation B t (he.symm ▸ hn) (gh hm) (gd hm) (gp hm) _

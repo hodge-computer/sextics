@@ -35,17 +35,18 @@ section Evaluation
 variable {F : Type*} [Field F] [CharZero F]
 
 theorem one_term (d : Derivation ℤ F F) {H D : F} (h : H ≠ 0) (hd : D ≠ 0) (a : F) :
-    op H d (a / D) * (2 * H * D ^ 2) =
+    TwistedDeRham.op (1 / 2 : ℚ) H d (a / D) * (2 * H * D ^ 2) =
       2 * H * (D * d a - a * d D) - D * d H * a := by
-  rw [op_apply, Derivation.leibniz_div, smul_eq_mul, smul_eq_mul, smul_eq_mul]
+  rw [TwistedDeRham.op_apply, show ((1 / 2 : ℚ) : F) = 1 / 2 by rw [Rat.cast_def]; norm_num,
+    Derivation.leibniz_div, smul_eq_mul, smul_eq_mul, smul_eq_mul]
   field_simp
 
 theorem evaluate (f : Poly R →+* F) (d : Fin 4 → Derivation ℤ F F)
     (hf : ∀ i q, d i (f q) = f (pderiv i q)) (j : ℕ) (H A D : Poly R)
     (N : Fin 4 → Poly R) (h : f H ≠ 0) (hd : f D ≠ 0) :
     (f (current H D N * H ^ j) = f (-(A * (2 * H * D ^ 2)))) ↔
-      ∑ i, op (f H) (d i) (f (N i) / f D) = -(f A / f H ^ j) := by
-  have he : (∑ i, op (f H) (d i) (f (N i) / f D)) * (2 * f H * f D ^ 2) =
+      ∑ i, TwistedDeRham.op (1 / 2 : ℚ) (f H) (d i) (f (N i) / f D) = -(f A / f H ^ j) := by
+  have he : (∑ i, TwistedDeRham.op (1 / 2 : ℚ) (f H) (d i) (f (N i) / f D)) * (2 * f H * f D ^ 2) =
       f (current H D N) := by
     rw [Finset.sum_mul, current, map_sum]
     apply Finset.sum_congr rfl

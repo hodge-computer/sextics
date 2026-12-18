@@ -14,7 +14,7 @@ namespace DoubleOctic.Octic
 
 open MvPolynomial DoubleOctic.Euler DoubleOctic.Grading DoubleOctic.Kernel DoubleOctic.Twist DoubleOctic.OddFrame
   DoubleOctic.Family DoubleOctic.SeedRelation DoubleOctic.Slice DoubleOctic.Seed DoubleOctic.Directions DoubleOctic.Labels
-  DoubleOctic.Presentation DoubleOctic.Line DoubleOctic.ClearDenom DoubleOctic.Pencil DoubleOctic.Removal
+  DoubleOctic.Presentation DoubleOctic.ClearDenom DoubleOctic.Pencil TwistedDeRham
 open scoped Polynomial
 noncomputable section
 
@@ -55,7 +55,7 @@ theorem all (hH : Pure octic H) (hn : H ≠ 0)
     Exact k (algebraMap (Poly k) B H)
       (-(algebraMap (Poly k) B P / algebraMap (Poly k) B H ^ j)) := by
   rw [P.as_sum, map_sum, Finset.sum_div, ← Finset.sum_neg_distrib]
-  exact exact_sum _ (fun _ h => one_monomial B hH hn (hp.of_mem h) _)
+  exact twistedExact_sum _ (fun _ h => one_monomial B hH hn (hp.of_mem h) _)
 
 /-- The rational equation at any prescribed even octic, including
 singular members of the family. -/

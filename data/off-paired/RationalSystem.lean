@@ -15,7 +15,7 @@ noncomputable section
 namespace OffPaired.RationalSystem
 
 open MvPolynomial DoubleOctic.Euler DoubleOctic.Twist DoubleOctic.SeedRelation
-  DoubleOctic.Directions Moments
+  DoubleOctic.Directions TwistedDeRham Moments
 
 variable (K : Type) {F : Type*} [Field K] [Field F] [Algebra (Poly K) F]
     [IsFractionRing (Poly K) F] [Algebra K F] [IsScalarTower K (Poly K) F]
@@ -27,18 +27,18 @@ theorem smul (c : K) (y : F) : c • y = inc F c * y := by
 
 def images (H : F) : Submodule K F where
   carrier := {y | Exact K H y}
-  add_mem' := fun hx hy => Exact.add hx hy
-  zero_mem' := exact_zero
+  add_mem' := fun hx hy => hx.add hy
+  zero_mem' := twistedExact_zero
   smul_mem' := fun c y hy => by rw [smul]; exact Exact.mul hy _
 
 abbrev Classes (H : F) := F ⧸ images K H
 
 def connection (H : F) (D : Derivation ℤ K K) : Classes K H →+ Classes K H :=
   QuotientAddGroup.map (images K H).toAddSubgroup (images K H).toAddSubgroup
-    (op H (param F D)) (fun _ hx => Exact.apply hx _ (param_dx D))
+    (op (1 / 2 : ℚ) H (param F D)) (fun _ hx => hx.apply _ (param_dx D))
 
 theorem conn_mk (H : F) (D : Derivation ℤ K K) (y : F) :
-    connection K H D ((images K H).mkQ y) = (images K H).mkQ (op H (param F D) y) := rfl
+    connection K H D ((images K H).mkQ y) = (images K H).mkQ (op (1 / 2 : ℚ) H (param F D) y) := rfl
 
 theorem conn_rule (H : F) (D : Derivation ℤ K K) (c : K) (y : Classes K H) :
     connection K H D (c • y) = D c • y + c • connection K H D y := by
@@ -64,7 +64,7 @@ theorem equation {t : Col → K} (ht : family t ≠ 0) (i : Fin 4) :
   have hh : H ≠ 0 := den_ne _ _ ht
   have he :
       ((e i : K) • v e + ∑ j, ((col j i : K) * t j) • v (e+col j)) =
-      op H (dx K F i) (x K F i * v e) := by
+      op (1 / 2 : ℚ) H (dx K F i) (x K F i * v e) := by
     unfold v
     rw [Symbol.spatial _ (x_ne K F) i (dx_x K F i) hh]
     rw [smul, map_intCast]
@@ -75,8 +75,8 @@ theorem equation {t : Col → K} (ht : family t ≠ 0) (i : Fin 4) :
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [smul, map_mul,map_intCast,Symbol.value_shift (x_ne K F) hh]
     ring
-  have hq : (images K H).mkQ (op H (dx K F i) (x K F i * v e)) = 0 :=
-    (Submodule.Quotient.mk_eq_zero _).mpr (exact_one i _)
+  have hq : (images K H).mkQ (op (1 / 2 : ℚ) H (dx K F i) (x K F i * v e)) = 0 :=
+    (Submodule.Quotient.mk_eq_zero _).mpr (twistedExact_one i _)
   rw [← he,map_add,map_smul,map_sum] at hq
   simp only [map_smul] at hq
   rw [neg_smul]
@@ -84,7 +84,7 @@ theorem equation {t : Col → K} (ht : family t ≠ 0) (i : Fin 4) :
 
 omit [Algebra K F] [IsScalarTower K (Poly K) F] in
 theorem monomial_step {t : Parameters Col K} (ht : family t.t ≠ 0) (j : Col) (e : Lat) :
-    op (den K F t.t) (param F (t.D j)) (Symbol.value (x K F) (den K F t.t) e) =
+    op (1 / 2 : ℚ) (den K F t.t) (param F (t.D j)) (Symbol.value (x K F) (den K F t.t) e) =
       Symbol.value (x K F) (den K F t.t) (e+col j) := by
   apply Symbol.parameter _ (x_ne K F) (param_x K F _) (den_ne K F ht)
   exact param_den K F _ _ _ (by intro i; rw [t.on_t]; by_cases h : j=i <;> simp [h])
@@ -168,7 +168,8 @@ theorem from_seed (ht : ∀ i, t.t i = algebraMap (MvPolynomial Col ℚ) K (X i)
     (Submodule.Quotient.mk_eq_zero _).mp hc
   have h' := hx.scale (2 : F) (fun i => by simpa using (dx K F i).map_natCast 2)
   rw [Symbol.value,hj,add_sub_cancel_right,zpow_neg_one] at h'
-  have hf : (Symbol.factor 1 : F) = -(1/2) := by norm_num [Symbol.factor,rise]
+  have hf : (Symbol.factor 1 : F) = -(1/2) := by
+    norm_num [Symbol.factor, TwistedDeRham.rise]
   rw [mono_image,map_one,one_mul]
   convert h' using 1
   rw [hf]
