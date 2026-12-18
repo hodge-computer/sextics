@@ -10,7 +10,7 @@ The intended reader knows basic algebraic geometry, differential forms and Hodge
 
 | Chapter | Subject |
 | --- | --- |
-| [1. From invariant cohomology to rational certificates](01-certificates.md) | The key equation, normalization, prescribed support, trace and coefficient descent, pencils, twisted divergence, and singular specialization |
+| [1. From invariant cohomology to rational certificates](01-certificates.md) | Diamond certificates, normalization, residues and prescribed support, trace and coefficient descent, pencils, twisted divergence, and singular specialization |
 | [2. Algebraic constructions and residue transport](02-explicit-constructions.md) | Cofactor transport, cyclic suspension, closed currents and variation of rational primitives |
 | [2A. Binary sextics and torsion contacts](02a-binary-blocks.md) | Genus-two three-torsion, Wronskian spanning theorems and a binary-block construction |
 | [3. Geometric support](03-geometric-support.md) | Gysin maps, level-dropping descents, normal-bundle trace pairings, finite quotients, Fano and surface fibrations, and supported projectors |

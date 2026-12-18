@@ -19,7 +19,7 @@
       "number": "1",
       "title": "1. From invariant cohomology to rational certificates",
       "shortTitle": "Rational certificates",
-      "description": "The key equation, normalization, prescribed support, descent, twisted divergence, and singular specialization.",
+      "description": "Diamond certificates, normalization, prescribed support, descent, twisted divergence, and singular specialization.",
       "source": "docs/01-certificates.md",
       "content": "docs/certificates.html"
     },

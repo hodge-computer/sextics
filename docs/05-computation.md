@@ -578,7 +578,7 @@ The required divisibility is equivalent to an exact polynomial identity
 E=F^{q+1}\cdot Q
 \]
 
-for some polynomial \(Q\), together with the denominator and degree conditions. Indeed, \(E=D^2\cdot K_A(N/D)\), and \(D\) is invertible in the localization at \((F)\). When the normalized equations hold with \(B_D(N)=F^q\cdot C\), this gives \(Q=C\).
+for some polynomial \(Q\), together with the denominator and degree conditions. Indeed, \(E=D^2\cdot\bigl(A-q\cdot(N/D)(F)+F\cdot\operatorname{div}(N/D)\bigr)\), and \(D\) is invertible in the localization at \((F)\). When the normalized equations hold with \(B_D(N)=F^q\cdot C\), this gives \(Q=C\).
 
 A complete explicit check establishes:
 
