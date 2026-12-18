@@ -1,6 +1,6 @@
 # 2. Algebraic constructions and residue transport
 
-[Previous: certificates](01-certificates.md) · [Contents](README.md) · [Next: binary sextics and torsion contacts](02a-binary-blocks.md)
+[Previous: the generic fiber](01a-generic-fiber.md) · [Contents](README.md) · [Next: binary sextics and torsion contacts](02a-binary-blocks.md)
 
 A transport identity relates rational primitives on different equations. A change of variables converts \(F\) into an equation with accessible geometry; a rational field on that equation is pulled back by cofactors. Its Jacobian determines the target. Algebraic cycle classes can then prove that the resulting targets span the required space.
 
@@ -313,7 +313,7 @@ Then
 \quad\text{satisfies}\quad d\beta=\omega_L.
 \]
 
-The terms differentiated in \(E\) vanish after wedging with its top form \(\eta\). Field trace commutes with exterior differentiation: derivations extend uniquely through finite separable extensions, and differentiating the sum of conjugates gives the trace identity. Therefore \([L:K]^{-1}\operatorname{Tr}_{L/K}\beta\) is a primitive of \(\omega\).
+The terms differentiated in \(E\) vanish after wedging with its top form \(\eta\). By [§1A.1](01a-generic-fiber.md#1a1-integration-in-two-steps), \([L:K]^{-1}\operatorname{Tr}_{L/K}\beta\) is a primitive of \(\omega\). More generally one can integrate a rational coefficient in \(t\) in this way exactly when the associated rational differential on \(\mathbb P^1_E\) has zero residues, by (4) of Chapter 1A. A nonzero residue precludes this particular primitive. The full equation also allows derivatives in \(E\).
 
 A dominant family of polynomial curves can provide the presentation \(E(t)\). For a hypersurface \(H=0\), a polynomial normal \(\psi(t)\) satisfying \(\nabla H(\phi(t))\cdot\psi(t)=1\), together with the curve tangent and independent endpoint derivatives, supplies the residue-volume determinant. The Piola identity then tests whether the pulled-back source has the polynomial form above. Dominance, finiteness, a nonzero determinant, and polynomiality of the source must all be established. The existence of a rational curve alone does not give this integration theorem for arbitrary rational densities.
 
@@ -491,7 +491,14 @@ and define the logarithmic current
  \bigl(d\log(t-\alpha)-d\log(t+\alpha)\bigr).
 \]
 
-The differentials of the moving algebraic coordinates are included. Set
+Suppose for a moment that \(P\) is squarefree of degree six. On the complete curve over \(L\) this is a differential of the third kind. After adjoining the cube roots of unity its relative residues are
+\[
+\operatorname{res}_{(\alpha,\zeta\beta)}\Theta=\zeta,\qquad
+\operatorname{res}_{(-\alpha,\zeta\beta)}\Theta=-\zeta,\qquad \zeta^3=1.
+\]
+Indeed \(dt/w^2\) is regular at the branch points, and \(w\) has poles of order two at infinity. The six indicated points are therefore the only poles. Thus \(\eta\wedge\Theta\) lifts the trace-zero tuple with entries \(\pm\zeta\eta\) in the [moving-point criterion](01a-generic-fiber.md#1a3-moving-points-on-a-curve). Its derivative represents the boundary in \(H^2_\nabla(L,H^1_{\mathrm{dR}}(C/L))\), where \(C\) is the complete curve. This explains the closedness condition and the inclusion of differentials of the moving coordinates. The criterion allows arbitrary finite sets of points. Here the two symmetries \(t\mapsto-t\) and \(w\mapsto\zeta w\) select a particular tuple.
+
+The following field calculation does not require smoothness. Set
 
 \[
 \begin{aligned}

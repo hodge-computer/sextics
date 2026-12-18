@@ -1,8 +1,8 @@
 # 1. From invariant cohomology to rational certificates
 
-[Contents](README.md) · [Next: explicit constructions](02-explicit-constructions.md)
+[Contents](README.md) · [Next: the generic fiber](01a-generic-fiber.md)
 
-The geometric objective is to support the involution-invariant part of \(H^{4}\) of a smooth sextic fourfold on a divisor. The certificate equation translates this objective into an exact identity involving rational functions. Its advantage is that a proposed solution can be verified independently of the argument or numerical experiment that produced it. Its difficulty is concentrated in constructing the denominator.
+A class on a smooth projective variety vanishes off a divisor precisely when its restriction to the generic point is zero. For a hypersurface residue this gives two ways to compute the same obstruction. One can keep the normal coordinate and look for a rational vector field in the ambient space. One can also eliminate the normal coordinate and integrate a top form in the function field of the hypersurface. The first description keeps track of the poles of a certificate. The second makes it possible to pass to covers and fibrations.
 
 ## The hypersurface and its targets
 
@@ -40,7 +40,7 @@ For a rational vector field \(v=(v_{0},\ldots ,v_{n})\), write \(v(F)=\sum _{i=0
 F^{q+1} \;\bigm|\; A - q\cdot v(F) + F\cdot\operatorname{div}(v)
 \]
 
-in the local ring \(k[Z]_{(F)}\). The certificate is **strict** when \(A - q\cdot v(F) + F\cdot\operatorname{div}(v)=0\) identically as a rational function.
+in the localization of \(k[Z]\) obtained by inverting all polynomials coprime to \(F\). For irreducible \(F\) this is the local ring \(k[Z]_{(F)}\). The certificate is **strict** when \(A - q\cdot v(F) + F\cdot\operatorname{div}(v)=0\) identically as a rational function.
 
 For a smooth sextic fourfold \(X=V(F)\subset\mathbb P^{5}\) (\(n=5,d=6\)), the degrees are \(\operatorname{deg} A=6\cdot q\) and \(\operatorname{deg} v_{i}=6\cdot q-5\). Divisibility in \(k[Z]_{(F)}\) means that after clearing the denominators of \(v\), which are units in \(k[Z]_{(F)}\), the resulting polynomial is divisible by \(F^{q+1}\). At \(q=0\), this reduces to \(F\mid A\) and hence \(A=0\) (since \(\operatorname{deg} A=d-(n+1)<d\)), matching the fact that a nonzero holomorphic \((n-1)\)-form \(\operatorname{Res}_X(A\cdot\Omega/F)\in H^{n-1,0}(X)\) cannot vanish on any Zariski open. When \(F\) is \(Y\)-even and \(A\) is \(Y\)-odd, averaging \(v\) with respect to \(\tau\) produces a certificate with \(Y\)-odd components \(v_{0},v_{1},v_{2}\) and \(Y\)-even components \(v_{3},v_{4},v_{5}\) without changing the target.
 
@@ -415,6 +415,30 @@ There is no numerator over \(D\). To prove this without an ansatz, normalize \(E
 
 These bounds leave the central search problem untouched: they do not bound the degree of the reduced support that must be found.
 
+## Restriction to the generic point
+
+Let \(T\) be smooth, integral and projective over a field \(k\) of characteristic zero. Write \(L=k(T)\). We use algebraic de Rham cohomology, with \(H^i_{\mathrm{dR}}(L/k)\) computed by the complex of Kähler differentials of the field.
+
+**Definition.** The image of projective cohomology at the generic point is
+\[
+H^i_\eta(T/k)=\operatorname{im}\bigl(H^i_{\mathrm{dR}}(T/k)\longrightarrow H^i_{\mathrm{dR}}(L/k)\bigr).
+\]
+Over \(\mathbb C\) we also write \(H^i_\eta(T,\mathbb Q)=H^i(T,\mathbb Q)/N^1H^i(T,\mathbb Q)\). Its complexification is \(H^i_\eta(T/\mathbb C)\). Indeed the complex of field differentials is the filtered direct limit of the complexes of regular forms on nonempty affine opens. Taking cohomology commutes with this limit. By de Rham comparison the kernel consists precisely of classes vanishing on some such open, and a finite set of these classes vanishes on a common open. We often omit the ground field.
+
+The distinction between the image and the whole field cohomology matters even for a line. One has \(H^1_\eta(\mathbb P^1)=0\), whereas \(dt/t\) has nonzero class in the function field, as its residue at zero is one.
+
+**Generic residue criterion.** Let \(X=V(F)\subset\mathbb P^n_k\) be smooth of degree \(d\ge2\), with \(n\ge2\), and let \(1\le q\le n-1\). A certificate exists for \((F,q,A)\) if and only if the following \((n-1)\)-form has a rational primitive on \(X\). Choose \(G=\partial_n F\) nonzero on \(X\) at its generic point, set \(a_q=A\), and put
+\[
+a_{h-1}=\partial_n\left(\frac{a_h}{hG}\right)\quad(h=q,\ldots,1),\qquad
+\rho_A=\left.\frac{a_0}{G}\right|_{X,\ Z_0=1}\,dx_1\wedge\cdots\wedge dx_{n-1},
+\quad x_i=Z_i/Z_0.
+\]
+All differentiations precede restriction to \(X\). Up to the orientation of the residue, \([\rho_A]\) is the image of \(\operatorname{Res}_X(\omega_A)\) in \(H^{n-1}_\eta(X/k)\).
+
+*Proof.* The field \(a_h\partial_n/(hG)\) lowers the pole by one, with new numerator \(a_{h-1}\), by the differential identity of the key equation. After \(q\) reductions take the simple residue. A certificate makes this form exact on a dense open by the logarithmic pole-order lemma. Conversely, given a rational primitive, remove its poles and the chart and normal denominators. Shrink further to an ambient principal open meeting \(X\). The algebraic proof of \(1\Rightarrow 2\) in the prescribed-support theorem lifts the primitive there to a certificate. This argument works over \(k\) itself. ∎
+
+For instance at \(q=1\) the coefficient is \(A_n/G^2-AG_n/G^3\). A change of normal replaces this expression, with its volume element, by the same cohomology class. A transport calculation can therefore be made modulo exact forms on \(X\). Prescribing an ambient denominator requires the finer statement of the preceding section.
+
 ## Combining certificates and descending coefficients
 
 For fixed \(F\) and \(q\), the equation is linear in the pair \((A,v)\). If \(v_j\) serves \(A_j\), then \(\sum _{j}c_j\cdot v_j\) serves \(\sum _{j}c_jA_j\). A product of the denominators supplies a common denominator, so supported target spaces add when supports are united. A decomposition into symmetry characters can therefore organize a search without requiring one denominator to serve every component separately.
@@ -460,13 +484,13 @@ For a full-support \(Y\)-even sextic, \(L(F)\) is exactly the lattice of vectors
 
 Two operations relate certificates across a family of hypersurfaces. A certificate on the generic member of a pencil of hyperplane sections lifts to the hypersurface, and a certificate on the generic member of a family specializes to every smooth member. Both are statements about rational forms of top degree. Neither parametrizes a support, and neither uses an algebraic correspondence.
 
-In this section \(X=V(F)\subset \mathbb P^{n}\) is a smooth hypersurface of degree \(d\ge 2\) over \(k\), with \(n\ge 2\). As in [Chapter 2](02-explicit-constructions.md), the notation
+In this section \(X=V(F)\subset \mathbb P^{n}\) is a smooth hypersurface of degree \(d\ge 2\) over \(k\), with \(n\ge 2\). Write
 
 \[
 K_q(F,A;v)=A-q\cdot v(F)+F\cdot \operatorname{div}(v)
 \]
 
-records the equation on which the key expression depends.
+for the numerator in the certificate equation.
 
 ### Certificates on a pencil
 
@@ -554,66 +578,48 @@ where \(r_{0}\in K_c'\) corresponds to \(\overline r\). Under \(K_c'\simeq K_c\)
 
 **Specialization theorem.** Let \(F\) and \(A\) be homogeneous polynomials in \(Z_{0},\ldots ,Z_{n}\), of degrees \(d\) and \(d\cdot (q+1)-(n+1)\) with \(1\le q\le n-1\), whose coefficients are regular functions on \(C\). Suppose that \(V(F_c)\) is smooth. If \((F,q,A)\) has a certificate over \(k(C)\), then \((F_c,q,A_c)\) has a certificate over \(k\).
 
-*Proof.* Put \(G=\partial _nF\). The partial derivatives of \(F_c\) have no common zero on \(V(F_c)\), so the coordinates can be chosen with \(G_c\) not divisible by \(F_c\). Let \(a_q=A\) and
-
-\[
-a_{h-1}=\partial _n\left(\frac{a_h}{h\cdot G}\right)\qquad (h=q,\ldots ,1).
-\]
-
-The field with the single component \(a_h/(h\cdot G)\), in the direction of \(Z_n\), has key expression \(F\cdot a_{h-1}\) for the target \(a_h\) at pole parameter \(h\). By the differential identity of the key equation, \(a_h\cdot \Omega /F^{h+1}\) and \(a_{h-1}\cdot \Omega /F^{h}\) differ by the differential of a form with a pole of order \(h\) along \(V(F)\). Hence, away from \(V(G)\),
-
-\[
-\omega _A=d\psi +a_{0}\cdot \Omega /F,
-\]
-
-where \(\psi \) has a pole of order at most \(q\). This is the reduction described after the proof of the prescribed-support theorem, with \(G\) in place of \(D_{\mathrm{red}}\). On the chart \(Z_{0}=1\), with \(x_i=Z_i/Z_{0}\), the Poincaré residue of \(a_{0}\cdot \Omega /F\) is the restriction to \(V(F)\) of
-
-\[
-\rho =\pm \frac{a_{0}}{G}\cdot dx_{1}\wedge \cdots \wedge dx_{n-1}.
-\]
-
-These formulas have coefficients in the functions regular at \(c\). They commute with restriction to \(c\) and with passage to the generic point of \(C\).
-
-Let \(\mathcal X=V(F)\subset \mathbb P^{n}\times C\). It is smooth along \(X_c=V(F_c)\), which is an irreducible and reduced fiber. The functions \(x_{1},\ldots ,x_{n-1}\) restrict to a transcendence basis of \(k(X_c)\), and \(a_{0}/G\) is regular at the generic point of \(X_c\), because \(G_c\) does not vanish identically there. So the lemma applies to \(\rho \).
-
-Let \(v\) be a certificate over \(k(C)\), and put \(\beta =-\iota _v\Omega /F^{q}\). Then
-
-\[
-a_{0}\cdot \Omega /F-(\omega _A-d\beta )=d(\beta -\psi ).
-\]
-
-Here \(\omega _A-d\beta \) is regular along the generic member, and \(\beta -\psi \) has a pole of order at most \(q\) along it. The generic member is smooth, because \(V(F_c)\) is, and the pole-order lemma holds for algebraic forms over \(k(C)\). On the affine complement of \(V(G)\) and of the denominator of \(v\), it shows that the left side is the differential of a logarithmic form. Residues commute with \(d\), and a regular form has zero residue. So \(\rho \) is exact on a nonempty open subset of the generic member. By the lemma, \(\rho _c=d\sigma _c\) for a rational form \(\sigma _c\) on \(X_c\).
-
-Let \(D\) be a homogeneous polynomial, coprime to \(F_c\), that vanishes on \(X_c\cap V(G_c)\) and on the poles of \(\sigma _c\). On \(X_c\setminus V(D)\) the residue of \(\omega _{A_c}\) is the class of \(\rho _c=d\sigma _c\), which is zero. The prescribed-support theorem gives a complex certificate with poles confined to \(V(D)\), and coefficient descent gives one over \(k\). ∎
+*Proof.* Choose coordinates in which \(G_c=\partial_n F_c\) does not vanish identically on \(X_c=V(F_c)\). The generic member is smooth by openness and properness. The hypersurface family is smooth along the irreducible reduced fiber \(X_c\). Work on the component containing it. In the [generic residue formula](#restriction-to-the-generic-point), the only divisions are by nonzero integers, the chart coordinate and \(G=\partial_n F\). Thus the formula is regular at the generic point of \(X_c\) and specializes to the corresponding formula for \(F_c,A_c\). The remaining affine coordinates give the required transcendence basis on \(X_c\). The generic certificate makes the form exact over \(k(C)\). Apply the specialization lemma and then the generic residue criterion on \(X_c\). ∎
 
 **Corollary.** Let \(B\) be an irreducible variety over \(k\), and let the coefficients of \(F\) and \(A\) be regular functions on \(B\). If \((F,q,A)\) has a certificate over \(k(B)\), then \((F_b,q,A_b)\) has a certificate over \(k\) for every \(b\in B(k)\) with \(V(F_b)\) smooth. A certificate at one complex point of \(B\) lying on no proper closed subvariety defined over \(k\) gives a certificate over \(k(B)\).
 
 *Proof.* By coefficient descent we may replace \(k\) by its algebraic closure in \(\mathbb C\), and \(B\) by a component through \(b\). A certificate over \(k(B)\) restricts to a certificate at every point of a dense open subset \(B^{\circ}\): its coefficients are regular there, and legality of its denominator is an open condition. Join \(b\) to a point of \(B^{\circ}\) by an irreducible curve and normalize it. The certificates on \(B^{\circ}\) restrict to a certificate over the function field of this curve, and the theorem applies at a point above \(b\). For the last statement, evaluation at such a complex point embeds \(k(B)\) in \(\mathbb C\), the data at that point are defined over the image, and coefficient descent applies. ∎
 
-For the class of a residue, the theorem and the corollary of the pencil lemma give by algebra what [Chapter 3, §3.6](03-geometric-support.md#36-supported-projectors-in-families) obtains for supported projectors: specialization from a very general member, and passage from the fibers of a pencil to its total space. The lemmas there concern correspondences, and they apply to every class of the sector on which a projector acts.
+The pencil lemma uses exactness over the field of the pencil parameters. [Chapter 1A](01a-generic-fiber.md) determines what remains of a nonzero relative class when the parameters are allowed to vary.
 
 ### Twisted divergence and singular specialization
 
-Dividing the strict key equation \(A - q\cdot v(F) + F\cdot\operatorname{div}(v)=0\) by \(F\) rewrites it as \(\operatorname{div}(v)-(q/F)\cdot v(F)=-A/F\). The same differential operator arises for any rational twist parameter \(\alpha\in\mathbb Q\), and its exactness specializes along rational lines without smoothness hypotheses.
+A rational top form on a cyclic cover can be integrated one character at a time. Write \(M=K(z_1,\ldots,z_r)\), \(H\in M^\times\), and \(\alpha=a/m\in\mathbb Q\) with \(m>0\). In the finite étale \(M\)-algebra \(u^m=H\), the summand \(u^{-a}M\) is preserved by differentiation. Indeed
+\[
+d(u^{-a}f)=u^{-a}\nabla_{H,\alpha} f,\qquad
+\nabla_{H,\alpha}=d-\alpha\,d\log H\wedge .
+\]
+The direct sum over a complete set of exponents modulo \(m\) holds for differentials in every degree, even if the algebra is disconnected. Thus \(u^{-a}y\,dz_1\wedge\cdots\wedge dz_r\) is exact over \(K\) if and only if \(y\) is a **twisted divergence**
+\[
+\mathcal D_{H,\alpha}(W)=\sum_i\nabla_{H,\alpha,\partial_i}W_i
+=\operatorname{div} W-\frac{\alpha}{H}W(H).
+\]
+Here \(\nabla_{H,\alpha,D}f=Df-\alpha D(H)f/H\). Flatness follows from \(d(d\log H)=0\). In particular coefficient derivations fixing the coordinates act on the quotient \(M/\operatorname{im}\mathcal D_{H,\alpha}\) by these operators. Multiplication by \(H^s\) intertwines twists \(\alpha-s\) and \(\alpha\) for every integer \(s\). For the strict ambient equation the twist is the integer \(q\) and \(y=-A/F\). The homogeneity and regularity of \(W\) along \(F=0\) are additional requirements there.
 
-**Definition (Twisted divergence and pole symbols).** Let \(R\) be a commutative ring and let \(H\in R[z_1,\ldots,z_r]\). The **twisted pole-symbol module** \(\mathcal S(R,H)\) is the quotient of the free \(R\)-module \(\bigoplus_{k\ge0}R[z]\) of formal symbols \(\langle P,k\rangle\) by the integration-by-parts relations
+**Pole symbols.** For polynomial \(H\) over a ring \(R\), let \(\mathcal S(R,H)\) be generated by symbols \(\langle P,j\rangle\), linear in \(P\in R[z]\), \(j\ge0\), subject to
 \[
-\langle Q\cdot\partial_i H,\,k+1\rangle=\langle\partial_i Q,\,k\rangle
-\qquad(Q\in R[z],\ 1\le i\le r,\ k\ge0).
+\langle Q\,\partial_iH,j+1\rangle=\langle\partial_iQ,j\rangle .
 \]
-Every derivation \(D:R\to R\) acts on \(\mathcal S(R,H)\) by \(\nabla_D\langle P,k\rangle=\langle D(P),k\rangle-\langle P\cdot D(H),k+1\rangle\). Over a field \(K\) of characteristic zero with \(H\ne0\), fix \(\alpha\in\mathbb Q_{>0}\), equip \(K(z)\) with the rank-one connection \(\nabla_{H,\alpha,d}(f)=d(f)-\alpha\cdot(d(H)/H)\cdot f\) along any derivation \(d\), and define the **twisted divergence** \(\mathcal D_{H,\alpha}(W)=\sum_{i=1}^r\nabla_{H,\alpha,\partial_i}(W_i)=\operatorname{div}(W)-(\alpha/H)\cdot W(H)\). Direct expansion shows that \(\nabla_{H,\alpha,D}\) commutes with \(\mathcal D_{H,\alpha}\) whenever \(D\) commutes with \(\partial_1,\ldots,\partial_r\). For \(s\in\{0,1\}\) with \(\alpha-s>0\) and rising factorial \((\alpha-s)_k=\prod_{j=0}^{k-1}(\alpha-s+j)\), the \(K\)-linear, \(\nabla_D\)-equivariant **realization map**
+A coefficient derivation acts by \(\langle DP,j\rangle-\langle P\,D(H),j+1\rangle\). Applying this rule to a relation gives the relation for \(DQ\) at \(j\) minus that for \(Q\,D(H)\) at \(j+1\). Over a field \(K\) of characteristic zero with \(H\ne0\), choose the normalization \(s\in\mathbb Z\) and put \(\lambda=\alpha-s\). The map
 \[
-\rho_{H,\alpha}:\mathcal S(K,H)\longrightarrow K(z)/\operatorname{im}\mathcal D_{H,\alpha},
+\rho_{\alpha,s}:\mathcal S(K,H)\longrightarrow M/\operatorname{im}\mathcal D_{H,\alpha},
 \qquad
-\langle P,k\rangle\longmapsto(\alpha-s)_k\cdot P\cdot H^{s-k}\pmod{\operatorname{im}\mathcal D_{H,\alpha}},
+\langle P,j\rangle\longmapsto [(\lambda)_j P H^{s-j}],
+\quad (\lambda)_j=\prod_{i=0}^{j-1}(\lambda+i)
 \]
-has kernel \(\mathcal N^1(H,\alpha):=\ker(\rho_{H,\alpha})\subseteq\mathcal S(K,H)\), which is stable under every \(\nabla_D\).
+respects the relations and commutes with coefficient differentiation. Both assertions follow by applying \(\nabla_{H,\alpha,D}\) to the displayed representative, first with a spatial derivative, then with a coefficient derivative. The octic normalization is \((\alpha,s)=(1/2,0)\), and the cubic-cover normalization is \((5/3,1)\).
+
+For a finite-dimensional space of symbols stable under the coefficient connection, the kernel of this map on that space is a differential submodule. It measures which of the chosen symbols admit rational primitives. To identify such a kernel with geometric coniveau one needs a comparison with a projective cohomology space and its restriction to the generic point. In particular a relation already present in a presentation of cohomology supplies no nonzero supported class.
 
 **Singular specialization theorem.** Let \(B\) be a field of characteristic zero with commuting derivations \(D_1,\ldots,D_r\), let \(L=\operatorname{Frac}(B[s])\) carry the coefficientwise derivations \(D_i\) and \(\partial_s\), and fix \(\alpha\in\mathbb Q\). Suppose \(H(s)\in B[s]\) and \(y(s)\in L\) are regular at \(s=0\) with \(H(0)=h\ne0\) and \(y(0)=b\). If \(y(s)\in\operatorname{im}\mathcal D_{H(s),\alpha}\) over \(L\), then \(b\in\operatorname{im}\mathcal D_{h,\alpha}\) over \(B\), with no smoothness or squarefreeness assumption on \(h\).
 
-*Proof.* Write \(\mathcal D_{H(s),\alpha}(W)=y(s)\) with \(W\in L^r\), and choose \(m\ge0\) so that every component of \(U=s^m\cdot W\) is regular at \(s=0\); then \(\mathcal D_{H(s),\alpha}(U)=s^m\cdot y(s)\). Since \(H(0)=h\ne0\), the derivation \(\nabla_s(f)=\partial_s f-\alpha\cdot(\partial_s H(s)/H(s))\cdot f\) preserves regularity at \(s=0\) and commutes with \(\mathcal D_{H(s),\alpha}\). Applying \(\nabla_s^m\) yields \(\mathcal D_{H(s),\alpha}(\nabla_s^m U)=\nabla_s^m(s^m\cdot y(s))\). Induction on \(k\le m\) gives \(\nabla_s^k(s^m\cdot y(s))=\frac{m!}{(m-k)!}\cdot s^{m-k}\cdot y(s)+s^{m-k+1}\cdot r_k\) with \(r_k\) regular at \(s=0\). Evaluating at \(s=0\) for \(k=m\) and dividing by \(m!\) gives \(W_0=(\nabla_s^m U|_{s=0})/m!\in B^r\) with \(\mathcal D_{h,\alpha}(W_0)=b\). ∎
+*Proof.* Write \(\mathcal D_{H(s),\alpha}(W)=y(s)\) with \(W\in L^r\), and choose \(m\ge0\) so that every component of \(U=s^m\cdot W\) is regular at \(s=0\); then \(\mathcal D_{H(s),\alpha}(U)=s^m\cdot y(s)\). Since \(H(0)=h\ne0\), the operator \(\nabla_s(f)=\partial_s f-\alpha\cdot(\partial_s H(s)/H(s))\cdot f\) preserves regularity at \(s=0\) and commutes with \(\mathcal D_{H(s),\alpha}\). Applying \(\nabla_s^m\) yields \(\mathcal D_{H(s),\alpha}(\nabla_s^m U)=\nabla_s^m(s^m\cdot y(s))\). Induction on \(k\le m\) gives \(\nabla_s^k(s^m\cdot y(s))=\frac{m!}{(m-k)!}\cdot s^{m-k}\cdot y(s)+s^{m-k+1}\cdot r_k\) with \(r_k\) regular at \(s=0\). Evaluating at \(s=0\) for \(k=m\) and dividing by \(m!\) gives \(W_0=(\nabla_s^m U|_{s=0})/m!\in B^r\) with \(\mathcal D_{h,\alpha}(W_0)=b\). ∎
 
-This connection, pole-symbol calculus, and singular specialization theorem are formalized for arbitrary \(\alpha\in\mathbb Q\) in [`TwistedDeRham`](../formal/lean/HodgeComputer/Constructions/TwistedDeRham/README.md).
+Thus even when the primitive acquires a pole in the parameter, regularity of the source and invertibility of the twisting function at the generic point of the special fiber suffice.
 
 ## Jacobian reduction and exact verification
 

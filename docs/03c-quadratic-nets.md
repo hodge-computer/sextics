@@ -24,53 +24,23 @@ The theorem also applies after interchanging the two coordinate blocks: their si
 
 ## 3C.2 Transfer through unordered pairs
 
-The finite-cover argument is independent of the geometry of quadrics.
+Let \(S\to B\) be a generically finite cover of degree \(n\). On the étale locus select any monodromy-stable set of unordered pairs of distinct sheets. Regard the sheets as vertices and the chosen pairs as edges of a graph. Let \(Z\) be the resulting edge cover. In statements about projective cohomology take smooth projective models of all components.
 
-**Pair-transfer proposition.** Let \(M\) be a smooth projective variety with a faithful action of a finite group \(K\), and let \(f:M\to B\) be a dominant generically finite \(K\)-invariant morphism to an integral projective variety. Suppose \(M/K\to B\) has degree \(n>2\). On a dense open \(B^\circ\), take its finite étale cover \(S^\circ\to B^\circ\), and let \(Z^\circ\to B^\circ\) be the associated cover of unordered pairs of distinct sheets. If smooth projective models \(\widetilde B\) and \(\widetilde Z\) satisfy
+**Pair transfer.** If every connected component of the graph contains an odd cycle, then point-pair incidence induces an injection
 \[
-H^k(\widetilde B)=N^1H^k(\widetilde B),
-\qquad
-H^k(\widetilde Z)=N^1H^k(\widetilde Z),
+H^k_\eta(S)\longrightarrow H^k_\eta(Z).
 \]
-then
-\[
-H^k(M)^K\subseteq N^1H^k(M).
-\]
-For a disconnected pair cover, the hypothesis is imposed on every component.
+In particular, for all pairs and \(n>2\), support on \(Z\) suffices for support on \(S\).
 
-**Proof.** A point of an \(n\)-element set belongs to \(n-1\) pairs, and two distinct points belong together to one pair. Thus the incidence matrix \(A\), with rows indexed by pairs and columns by points, satisfies
-\[
-A^tA=(n-2)I_n+J_n,
-\]
-where \(J_n\) has every entry equal to one. This identity is invariant under every permutation of the sheets.
+*Proof.* The sheet map sends \(x\) to \((x_i+x_j)_{\{i,j\}}\). In its kernel the values alternate along paths. An odd cycle forces the common value up to sign to vanish on its component. Conversely every bipartite component contributes one kernel direction. Apply the [incidence criterion of §3.1](03-geometric-support.md#correspondences-over-a-common-base). ∎
 
-Shrink \(B^\circ\) so that \(M^\circ\to S^\circ\) is a \(K\)-torsor. Pull point-pair incidence back to
+For the complete graph one reads off a left inverse directly. For three distinct indices,
 \[
-C^\circ\subset M^\circ\times_{B^\circ}Z^\circ.
+2x_i=(x_i+x_j)+(x_i+x_k)-(x_j+x_k).
 \]
-Its matrix repeats each column of \(A\) exactly \(|K|\) times. Consequently
-\[
-{}^tC^\circ\circ C^\circ
-=(n-2)\sum_{g\in K}\Gamma_g
- +{}^t\Gamma_{f^\circ}\circ\Gamma_{f^\circ}. \qquad\text{(1)}
-\]
+Averaging this formula over \(j,k\) makes it equivariant. Thus the base itself requires no support hypothesis. For a cover with several orbits of pairs the odd-cycle criterion can save entire components of the edge cover.
 
-Compactify the pair cover by normalizing \(B\) in its function fields, and resolve this compactification and \(B\). After further shrinking \(B^\circ\), the resulting models are isomorphisms over the open. Let \(\mathcal C\subset M\times\widetilde Z\) and \(\Gamma\subset M\times\widetilde B\) be the closures of the incidence and graph. Every component dominates its source and target component. Both correspondences remain relative over \(B\).
-
-The common-base boundary lemma of Chapter 3 therefore makes
-\[
-\mathcal R
-=({}^t\mathcal C)_*\mathcal C_*
--({}^t\Gamma)_*\Gamma_*
--(n-2)\sum_{g\in K}g^*
-\]
-divisor-supported in its image: restriction of the output to \(M^\circ\) forces all intermediate and input points over \(B^\circ\), where (1) holds. For \(\alpha\in H^k(M)^K\), it follows that
-\[
-|K|(n-2)\alpha
-=({}^t\mathcal C)_*\mathcal C_*\alpha
--({}^t\Gamma)_*\Gamma_*\alpha-\mathcal R\alpha.
-\]
-The first two terms factor through the supported cohomology of \(\widetilde Z\) and \(\widetilde B\); the return correspondences preserve support by Chapter 3. Division by \(|K|(n-2)\) proves the claim. ∎
+For four sheets there is a useful refinement. Pair complementation carries \(x_i+x_j\) to \(\sum x_l-(x_i+x_j)\). On the trace-free summand of the point space the incidence map is therefore an isomorphism onto the negative summand for complementation, both of dimension three. The composite of incidence followed by its transpose acts on the trace-free summand by \(2\), since the full matrix satisfies \(A^tA=2I+J\), with \(J\) the all-ones matrix. This separates the part from the base whenever only the negative summand on the pair cover is accessible.
 
 ## 3C.3 The finite quadratic map
 
@@ -96,27 +66,9 @@ The affine map \(Q:\mathbb A^3\to\mathbb A^3\) is finite and flat of degree eigh
 \]
 is finite of degree eight, as seen on a chart \(X_i\ne0\). The induced map \(V/\tau\to W\) has degree four.
 
-### The weighted Fano base
+### The weighted base
 
-The affine cone map \((X,Y)\mapsto(X,Q(Y))\) is finite and surjective, with only the origin over the origin. A singular nonzero point of the cone of \(W\) would lift, by the chain rule, to a singular nonzero point of the cone of \(V\). Hence \(W\) is quasismooth. Weighted adjunction gives
-\[
-K_W=\mathcal O_W(6-3-6)=\mathcal O_W(-3).
-\]
-The adjunction and local quotient descriptions are [Dolgachev, Theorems 3.3.4 and 3.1.6](https://sites.lsa.umich.edu/idolga/wp-content/uploads/sites/1334/2024/08/weighted82.pdf).
-
-For the singularities needed here, one can check the discrepancy directly. At \(X=0\), an ambient uniformizing chart is \(\mathbb A^3_X\times\mathbb A^2_U\) modulo sign change in \(X\). All \(X\)-degrees of \(G\) are even. Quasismoothness supplies a nonzero derivative in an invariant \(U\)-direction; eliminating it leaves the local quotient
-\[
-\mathbb A^1\times\bigl(\mathbb A^3/\{\pm1\}\bigr).
-\]
-Blowing up the vertex of \(\mathbb A^3/\{\pm1\}\), the cone over the quadratic Veronese surface, gives the total space of \(\mathcal O_{\mathbb P^2}(-2)\). Its exceptional divisor \(E\) has normal bundle \(\mathcal O_{\mathbb P^2}(-2)\), and adjunction gives \(K_{\widetilde T}|_E=\mathcal O_{\mathbb P^2}(-1)\). Therefore
-\[
-K_{\widetilde T}=r^*K_T+\tfrac12E.
-\]
-This is a log resolution with discrepancy greater than \(-1\), so the singularity and its product with a smooth factor are klt. Thus \(W\) is a klt Fano fourfold. Chapter 3, §3.2 gives
-\[
-H^4(\widetilde W)=N^1H^4(\widetilde W)
-\]
-on a smooth projective model.
+The affine cone map \((X,Y)\mapsto(X,Q(Y))\) is finite and surjective, with only the origin over the origin. A singular nonzero point of the cone of \(W\) would lift by the chain rule to a singular nonzero point of the cone of \(V\). Hence \(W\) is quasismooth.
 
 The projection \(W\dashrightarrow\mathbb P^2_U\) is dominant. To see this, \(G(X,0)=F(X,0)\) defines a smooth plane sextic: a singular point of that restriction would be singular for \(F\), whose derivatives in \(Y\) vanish along \(Y=0\). For fixed \(u\ne0\), the polynomial \(G(x,u)\) in three affine variables has this nonzero degree-six leading term, so its zero set is nonempty. Consequently the inverse image in \(W\) of the generic étale locus of \(q\) is nonempty.
 
@@ -196,19 +148,19 @@ A quasismooth \(W_\lambda\) is integral: distinct components of its affine hyper
 K_{W_\lambda}=\mathcal O_{W_\lambda}(6-3-4)
              =\mathcal O_{W_\lambda}(-1).
 \]
-Its only possible local quotient singularities are \(\mathbb A^3/\{\pm1\}\), obtained by eliminating the invariant coordinate in a chart along \(X=0\). The discrepancy calculation in §3C.3 makes it klt.
+Its only possible singularities are local quotients \(\mathbb A^3/\{\pm1\}\), obtained by eliminating the invariant coordinate in a chart along \(X=0\). They are klt. Indeed blowing up the vertex of this Veronese cone gives the total space of \(\mathcal O_{\mathbb P^2}(-2)\). The exceptional divisor has normal bundle \(\mathcal O(-2)\), so adjunction gives restriction \(\mathcal O(-1)\) for the canonical bundle and discrepancy \(1/2\).
 
-Thus the general fibers on each component of \(Z\to\widehat E\) are klt Fano threefolds. After resolving \(Z\) and shrinking its curve base, the fibers are uniruled smooth models of \(W_\lambda\). The relative spaces of rational curves have countably many components. Since they cover a dense open in every general fiber over \(\mathbb C\), uncountability implies that one evaluation dominates each total-space component. Hence every component of \(\widetilde Z\) is uniruled, and Chapter 3 gives
+Thus over each component of \(\widehat E\) a smooth model of the general fiber has \(H^3_\eta=0\) by [Fano support](03-geometric-support.md#fano-varieties). The [relative support theorem](01a-generic-fiber.md#fiberwise-support) gives \(H^4_\eta(\widetilde Z)=0\). Pair transfer for the four sheets of \(V/\tau\to W\) and quotient transfer now give
 \[
-H^4(\widetilde Z)=N^1H^4(\widetilde Z).
+H^4_\eta(V)^\tau\simeq H^4_\eta(V/\tau)\hookrightarrow H^4_\eta(\widetilde Z)=0.
 \]
-Apply the pair-transfer proposition with \(K=\langle\tau\rangle\), \(n=4\), and \(f=\Phi\). Its identity recovers \(2|K|=4\) times every invariant class from \(\widetilde Z\), \(\widetilde W\), and divisor-supported boundary terms. A finite union of supports for a rational basis gives one divisor for the entire invariant subspace. This proves the quadratic-net theorem.
+Here the middle term is computed on a smooth projective model. Taking a finite union of supports proves the quadratic-net theorem. ∎
 
 ## 3C.5 Scope of the construction
 
 The diagonal net \(\langle Y_0^2,Y_1^2,Y_2^2\rangle\) gives sextics even in each \(Y_i\); arbitrary nets allow the same conclusion without requiring three coordinate reflections. Every basepoint-free net has smooth members: a general pullback \(g_3(Q(Y))\) is a smooth plane sextic by Bertini, and its sum with a smooth plane sextic in \(X\) is smooth by the affine-cone gradient criterion. The parameter space and its dimension are described in [Chapter 4](04-known-locus-and-frontier.md).
 
-The pair identity also identifies a limitation of this particular transfer. For \(n=2\), it becomes \(A^tA=J_2\) and annihilates the trace-free part. This occurs for the quadratic space
+The graph criterion explains the degree restriction. For \(n=2\) the graph consists of one edge. The sum of the two entries annihilates the trace-free part. This occurs for the quadratic space
 \[
 \langle Y_0^2,Y_0Y_1,Y_1^2,Y_2^2\rangle,
 \]

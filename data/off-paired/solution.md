@@ -71,7 +71,7 @@ Use primes for differentiation in \(k\) at fixed \(a,q,Q,p\), so \(j'=k/j\). Wri
  p^3\sum_{i=1}^2\frac1{B(R_i)}=-\frac{QT}{2n},\qquad
  p^3\sum_{i=1}^2 S(R_i)=\frac12\,\frac{QT'n-QTn'}{n^3}.
 \]
-Thus we need exactness of \(a^3/(yq)\) times the last fraction. For three distinct roots, the pairs \(12\) and \(13\) minus the pair \(23\) give twice the first density. Normalized trace returns it to the original field. These steps are [`Sheets.lean`](Sheets.lean), [`Pairs.lean`](Pairs.lean) and [`Incidence.lean`](Incidence.lean).
+Thus we need exactness of \(a^3/(yq)\) times the last fraction. By [pair transfer](../../docs/03c-quadratic-nets.md#3c2-transfer-through-unordered-pairs), for three distinct roots the pairs \(12\) and \(13\) minus the pair \(23\) give twice the first density. Normalized trace returns it to the original field. These steps are [`Sheets.lean`](Sheets.lean), [`Pairs.lean`](Pairs.lean) and [`Incidence.lean`](Incidence.lean).
 
 ## From the plane cubic to a quartic
 
@@ -218,7 +218,7 @@ Hence the 140 coefficients are algebraically independent in the rational functio
 
 We need a \(K\)-linear functional \(m:L\to K\) killing \(\delta L\) for which \(G=m(R_0)\), applied coefficientwise, still survives. In the ambient polynomial ring enlarge \(\mathfrak j\) by the 61st powers of all variables. This cuts out a quotient supported at the origin and preserves nonmembership, by projection to total bidegree sixty in [`Origin.lean`](Origin.lean).
 
-Applying the [matrix-factorization non-exactness theorem](../../docs/03b-weighted-threefolds.md#moving-matrix-factorizations) (`DoubleOctic.Separation.separate_fields`) to the \(4\times 4\) Clifford matrix of \(\mathbf Y\) (squaring to \(-\mathcal H\cdot I_4\)) and the four logarithmic derivations `DoubleOctic.Euler.Fields` separates the nonzero supertrace invariant \(R_0\) from \(\delta L\) and supplies the required functional \(m:L\to K\).
+Applying the [non-exactness corollary for parameter curves](../../docs/03b-weighted-threefolds.md#moving-matrix-factorizations) (`DoubleOctic.Separation.separate_fields`) to the \(4\times 4\) Clifford matrix of \(\mathbf Y\) (squaring to \(-\mathcal H\cdot I_4\)) and the four logarithmic derivations `DoubleOctic.Euler.Fields` separates the nonzero ordinary trace \(R_0\) from \(\delta L\) and supplies the required functional \(m:L\to K\).
 
 On setting \(s_0=1\), the logarithmic determinant is \(v\) times the ordinary determinant for the four partials and \(\delta\). The forms \(X+h_0,e\) are coprime since the former is monic linear in \(X\) and the latter is nonzero and independent of \(X\). After inverting nonzero spatial polynomials over \(K\) we have \(U_0(X+h_0)+V_0 e=1\) by the relative transcendence degree bound. Indeed a common zero over the generic spatial point would have four algebraically independent coordinates over \(K\). The two coprime equations leave transcendence degree at most two over \(L\), hence at most three over \(K\). The path
 \[
@@ -228,7 +228,7 @@ preserves the quadratic form. The determinant is zero at \(\tau=0\). Its derivat
 
 ## From one relation to every odd numerator
 
-Pass to the \(K\)-vector space of rational functions in the four remaining variables modulo sums of the \(\nabla_i\), working with the twisted pole symbols of [Chapter 1](../../docs/01-certificates.md#twisted-divergence-and-singular-specialization) at twist \(\alpha=1/2\). Denote the four variables collectively by \(\mathbf x\). For \(e\in\mathbb Z^4\) put
+Pass to the \(K\)-vector space of rational functions in the four remaining variables modulo sums of the \(\nabla_i\), using [twisted divergence](../../docs/01-certificates.md#twisted-divergence-and-singular-specialization) at \(\alpha=1/2\). Here we use Laurent monomials and extend the pole index in both directions, with a sign chosen so that parameter differentiation acts by a positive shift. Denote the four variables collectively by \(\mathbf x\). For \(e\in\mathbb Z^4\) put
 \[
  \chi(e)=(e_0,e_1,e_2,e_3,e_0+e_1-e_2),\qquad
  w(e)=e_0+e_1+4e_3 .

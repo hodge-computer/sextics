@@ -244,22 +244,16 @@ For the seed, the sequence
 
 shows that \(m=4\) suffices in the integration lemma: the higher cohomology of \(\mathcal O_D(E+4H)\) vanishes, it has \(69\) sections, and its curves have degree \(54\) and arithmetic genus \(208\).
 
-**Proof of the theorem.** The seed and the finite results verify the hypotheses of the moving-class criterion for the family of all smooth invariant sextics, with \(\lambda=[E]\), the orbit-sum formulas of §3D.2 and \(A=x_2x_3^3w\). The criterion gives a nonempty Zariski-open set \(\mathcal U\) of invariant sextics and, for \(T\in\mathcal U\), a smooth projective curve \(\Lambda\), possibly disconnected, and a correspondence \(\Gamma\) with \(\Gamma_*H^1(\Lambda,\mathbb Q)\supset H^3(T,\mathbb Q)^g\). Let \(Z\) be a \(g\)-stable divisor containing its image. Let \(\pi_g=(1+g+g^2)/3\), and let \(\pi_1^\Lambda\) be the projector onto \(H^1(\Lambda)\): on a component with a chosen point \(p\) it is \(\Delta_\Lambda-[p]\times\Lambda-\Lambda\times[p]\). Replace \(\Gamma\) by
+**Proof of the theorem.** The seed and the finite results verify the hypotheses of the moving-class criterion for the family of all smooth invariant sextics, with \(\lambda=[E]\), the orbit-sum formulas of §3D.2 and \(A=x_2x_3^3w\). The criterion gives a nonempty Zariski-open set \(\mathcal U\) of invariant sextics and, for \(T\in\mathcal U\), a smooth projective curve \(\Lambda\), possibly disconnected, and a correspondence \(\Gamma\) with \(\Gamma_*H^1(\Lambda,\mathbb Q)\supset H^3(T,\mathbb Q)^g\). Put \(\pi_g=(1+g+g^2)/3\). To apply [§3.6](03-geometric-support.md#projectors-from-curve-correspondences) we must remove the action of \(\pi_g\) on even cohomology.
 
-\[
-\pi_g\circ\Gamma\circ\pi_1^\Lambda .
-\]
-
-Its image is still contained in \(Z\). The second projector is needed here: unlike the anti-projector of [§3B.6](03b-weighted-threefolds.md), \(\pi_g\) fixes the even cohomology of \(T\), on which a curve correspondence acts through \(H^0(\Lambda)\) and \(H^2(\Lambda)\). Now \(\Gamma_*\) vanishes outside \(H^1(\Lambda)\) and maps it onto \(H^3(T)^g\). As in §3B.6, the transpose is the adjoint for the polarizations up to a sign, so \(\Gamma\circ{}^t\Gamma\) is invertible on \(H^3(T)^g\). It is zero on the rest of the cohomology, and a polynomial in it without constant term represents the projector by a cycle supported on \(Z\times Z\).
-
-Weighted weak Lefschetz gives \(H^{2k}(T)=\mathbb QH^k\) and \(H^3=3\). The projector is thus the class of the relative algebraic cycle
+Weighted weak Lefschetz gives \(H^{2k}(T)=\mathbb QH^k\) and \(H^1(T)=0\), and \(\int_T H^3=3\). The projector onto \(H^3(T)^g\) is the class of the relative algebraic cycle
 
 \[
 \pi_g-\sum_{k=0}^3\pi_{2k},\qquad
 \pi_{2k}=\tfrac13\,\mathrm{pr}_1^*H^{3-k}\cdot\mathrm{pr}_2^*H^k,
 \]
 
-over the connected family of all smooth invariant sextics. The supported-projector specialization lemma of [Chapter 3, §3.6](03-geometric-support.md) extends the supported representative from \(\mathcal U\) to every member. ∎
+over the connected family of all smooth invariant sextics. It is self-adjoint, and all of \(H^3(T)\) is primitive. The curve correspondence therefore gives a representative supported on the square of a divisor on each member of \(\mathcal U\). Supported-projector specialization in §3.6 extends the conclusion to every member. ∎
 
 **Remark: the same theorem through a Fano fourfold.** The moving curves can also be obtained from Hodge classes on a fourfold containing \(T\), as in [Voisin, Proposition 2.1](https://www.numdam.org/item/ASNSP_1992_4_19_4_473_0.pdf). The proof above does not use this route. It is sketched here.
 
@@ -297,7 +291,7 @@ The count \(9-7\) is the fourfold counterpart of the count of §3D.1, and it als
 
 ## 3D.5 Sextic fourfolds with a paired sign and an order-three symmetry
 
-The passage to a fourfold uses the relative support lemma for an invariant sector in [Chapter 3, §3.6](03-geometric-support.md).
+The [relative support theorem](01a-generic-fiber.md#fiberwise-support) uses only the support conclusion of §3D.4 on very general fibers.
 
 **Theorem.** Let \(X=(F=0)\subset\mathbb P^5\) be a smooth sextic with coordinates \((x_0,x_1,x_2,x_3,u,v)\). Suppose \(F\) is invariant under
 
@@ -323,9 +317,11 @@ T_\lambda=V_\lambda/\beta\subset\mathbb P(1,1,1,1,2)
 
 is a quasismooth sextic avoiding the vertex. Its equation is invariant under \(g\), the action of \(\gamma\).
 
-By the order-three weighted threefold theorem, the projector onto \(H^3(T_\lambda)^g\) has a supported representative at every fiber. The relative support lemma for an invariant sector supplies a divisor of the total space \(\mathcal T\to U\) supporting \(H^1(U,(R^3p_*\mathbb Q)^g)\).
-
-Let \(\alpha\) be an invariant class. Its pullback to the blowup, restricted over \(U\), is \(\beta\)-invariant, hence the pullback of a \(g\)-invariant class \(\alpha'\) on \(\mathcal T\). Leray gives \(\alpha'=c\,H^2+\alpha''\) with \(\alpha''\in H^1(U,(R^3p_*\mathbb Q)^g)\). Both terms vanish off a divisor. Adding the omitted fibers and the exceptional divisor and pushing forward supports \(\alpha\) on \(X\). ∎
+By the order-three weighted threefold theorem \(H^3_\eta(T_\lambda)^g=0\). Finite-quotient transfer on the fiber gives
+\[
+H^3_\eta(V_\lambda)^{\langle\beta,\gamma\rangle}=H^3_\eta(T_\lambda)^g=0.
+\]
+Both actions preserve the pencil fiberwise. The relative support theorem gives \(H^4_\eta(X)^{\langle\beta,\gamma\rangle}=0\), as required. ∎
 
 In the coordinates of this book, take \((u,v)=(X_2,Y_2)\) and \((x_0,x_1,x_2,x_3)=(X_0,X_1,Y_0,Y_1)\). Then \(\beta\) is the paired sign \(s_2\) and
 
@@ -349,10 +345,10 @@ with indices modulo three. For a smooth member, the \(Y\)-even primitive cohomol
 | Characters | Hodge numbers | Support |
 | --- | --- | --- |
 | Nontrivial on the paired signs | \((150,636,150)\) | [Paired signs, §3B.9](03b-weighted-threefolds.md) |
-| Trivial on the paired signs and on \(h^2\) | \((22,74,22)\) | [Paired-sign sector theorem, §4.2](04-known-locus-and-frontier.md), when its surface is smooth |
+| Trivial on the paired signs and on \(h^2\) | \((22,74,22)\) | [Paired-sign sector theorem, §4.2](04-known-locus-and-frontier.md) |
 | Trivial on some \(s_i\) and on \(\gamma_{i+1}\) | \((36,156,36)\) | The theorem above, applied to the three pairs \((s_i,\gamma_{i+1})\) |
 
-Here \(\gamma_{i+1}\) is the conjugate acting trivially on \((X_i,Y_i)\). The three rows exhaust the characters. The last row consists of six characters of type \((6,26,6)\): two for each cyclic conjugate. Thus, when the surface of §4.2 is smooth, all of \(H^4(X,\mathbb Q)^\tau\) is supported on a divisor, although none of the three mechanisms reaches it alone. The member \(a_i=b_i=1\), \(c_i=\tfrac12\), \(e_i=0\) is smooth. Indeed, at a nonzero point where the gradient vanishes, let \(M>0\) be the largest modulus of a coordinate. If \(X_i\) attains it, then
+Here \(\gamma_{i+1}\) is the conjugate acting trivially on \((X_i,Y_i)\). The three rows exhaust the characters. The last row consists of six characters of type \((6,26,6)\): two for each cyclic conjugate. Thus for every smooth member all of \(H^4(X,\mathbb Q)^\tau\) is supported on a divisor, although none of the three mechanisms reaches it alone. The member \(a_i=b_i=1\), \(c_i=\tfrac12\), \(e_i=0\) is smooth. Indeed, at a nonzero point where the gradient vanishes, let \(M>0\) be the largest modulus of a coordinate. If \(X_i\) attains it, then
 
 \[
 6X_i^5=-\tfrac12\bigl(3X_i^2X_{i+1}Y_iY_{i+1}+X_{i-1}^3Y_{i-1}Y_i\bigr)
@@ -515,7 +511,7 @@ so the pairing of the derivative lemma is nonzero.
 
 For the last line, \(P\) acts on the span of the 63 standard monomials of degree six and nonzero character, and the relations are found by merging entries as in §3D.4.
 
-**Proof of the theorem.** The seed and the finite results verify the hypotheses of the criterion for a sector, for the family of all smooth invariant sextics, with \(\lambda=[C]-[gC]\), \(L=L_0\) and \(A=x_0^2x_1^2x_2^2\). The criterion gives a nonempty Zariski-open set \(\mathcal U\) of invariant sextics and, for \(T\in\mathcal U\), a smooth projective curve \(\Lambda\), possibly disconnected, and a correspondence \(\Gamma\) with \(\Gamma_*H^1(\Lambda,\mathbb Q)\supset(1-\pi_g)H^3(T,\mathbb Q)\). Let \(Z\) be a \(g\)-stable divisor containing its image, and replace \(\Gamma\) by \((1-\pi_g)\circ\Gamma\). Its image is still contained in \(Z\). Since \(g\) acts trivially on \(H^{2k}(T)=\mathbb QH^k\), the new \(\Gamma_*\) vanishes on \(H^0(\Lambda)\) and \(H^2(\Lambda)\), and it maps \(H^1(\Lambda)\) onto \((1-\pi_g)H^3(T)\). No projector on \(\Lambda\) is needed, as for the anti-projector of [§3B.6](03b-weighted-threefolds.md). As there, \(\Gamma\circ{}^t\Gamma\) is invertible on \((1-\pi_g)H^3(T)\) and zero on the rest of the cohomology, and a polynomial in it without constant term represents \(1-\pi_g\) by a cycle supported on \(Z\times Z\). The correspondence \(1-\pi_g\) is a relative algebraic cycle over the connected family of all smooth invariant sextics. The supported-projector specialization lemma of [Chapter 3, §3.6](03-geometric-support.md) extends the supported representative from \(\mathcal U\) to every member. ∎
+**Proof of the theorem.** The seed and the finite results verify the hypotheses of the criterion for a sector, for the family of all smooth invariant sextics, with \(\lambda=[C]-[gC]\), \(L=L_0\) and \(A=x_0^2x_1^2x_2^2\). The criterion gives a nonempty Zariski-open set \(\mathcal U\) of invariant sextics and, for \(T\in\mathcal U\), a smooth projective curve \(\Lambda\), possibly disconnected, and a correspondence \(\Gamma\) with \(\Gamma_*H^1(\Lambda,\mathbb Q)\supset(1-\pi_g)H^3(T,\mathbb Q)\). Here \(1-\pi_g\) already kills the even cohomology, which is generated by powers of \(H\). Its image is primitive and the projector is self-adjoint. As in §3D.4, [§3.6](03-geometric-support.md#projectors-from-curve-correspondences) gives a representative supported on the square of a divisor on \(\mathcal U\) and then on every member, since \(1-\pi_g\) is defined on the whole family. ∎
 
 **Fourfolds.** The passage of §3D.5 applies to this sector.
 
@@ -535,9 +531,12 @@ and put \(\pi_\gamma=(1+\gamma+\gamma^2)/3\). Then
 
 The determinant of \(\gamma\) is one, so \(H^{4,0}(X)\) is \(\gamma\)-invariant and the statement is consistent with coniveau. The invariant sextics form an 84-coefficient linear system, and the supported part of the primitive cohomology has type \((156,612,156)\).
 
-**Proof.** The construction in the proof in §3D.5 uses only \(\beta\). It gives the pencil \(\lambda=v/u\) and, over a nonempty open \(U\subset\mathbb P^1\), the family \(p:\mathcal T\to U\) of quasismooth sextics \(T_\lambda=V_\lambda/\beta\) avoiding the vertex. Their equations are invariant under \(g\), the action of \(\gamma\). By the order-three sector theorem, \(1-\pi_g\) has a supported representative at every fiber. The proof of the relative support lemma for an invariant sector uses the sector only through its projector. With \(V=(1-\pi_g)R^3p_*\mathbb Q\) it supplies, after removing finitely many points of \(U\), a divisor of \(\mathcal T\) supporting \(H^1(U,V)\).
-
-Let \(\alpha\) be a \(\beta\)-invariant class with \(\pi_\gamma\alpha=0\). Its pullback to the blowup, restricted over \(U\), is the pullback of a class \(\alpha'\) on \(\mathcal T\) with \(\pi_g\alpha'=0\). The image of \(\alpha'\) in \(H^0(U,R^4p_*\mathbb Q)\) vanishes, because \(g\) acts trivially on \(R^4p_*\mathbb Q=\mathbb QH^2\). Hence \(\alpha'\in H^1(U,V)\), and it vanishes off a divisor. Adding the omitted fibers and the exceptional divisor and pushing forward supports \(\alpha\) on \(X\). ∎
+**Proof.** The construction in the proof in §3D.5 uses only \(\beta\). It gives the pencil \(\lambda=v/u\) and, over a nonempty open \(U\subset\mathbb P^1\), the family \(p:\mathcal T\to U\) of quasismooth sextics \(T_\lambda=V_\lambda/\beta\) avoiding the vertex. Their equations are invariant under \(g\), the action of \(\gamma\). By the order-three sector theorem and finite-quotient transfer,
+\[
+(1-\pi_\gamma)H^3_\eta(V_\lambda)^\beta
+\simeq(1-\pi_g)H^3_\eta(T_\lambda)=0.
+\]
+Apply the relative support theorem to \(e=(1-\pi_\gamma)(1+\beta)/2\). ∎
 
 In the coordinates of this book, take \((u,v)=(X_2,Y_2)\) and \((x_0,x_1,x_2,x_3)=(X_0,X_1,Y_0,Y_1)\). Then \(\beta\) is the paired sign \(s_2\) and
 
@@ -575,7 +574,7 @@ H^1(\Lambda)=F^1H^1(\Lambda)\oplus\overline{F^1H^1(\Lambda)} .
 
 **Strict growth.** Let \(G\), \(\delta\ne1\) and \(\mathcal B\) be as in the moving-class criterion, with \(\mathcal B\) smooth. For a member \(T\) put \(V=H^3(T)^G\). Since \(\delta\ne1\), we have \(F^3V=0\) and \(F^1V=V\). Write \(V^{2,1}=F^2V\) and \(V^{1,2}=V/F^2V\). These spaces are dual to each other by Serre duality, of dimension \(N=\dim R(F)_d^{[\delta^{-1}]}\), and they form algebraic vector bundles over \(\mathcal B\). The Gauss–Manin connection induces the Higgs maps \(\overline\nabla_v:V^{2,1}\to V^{1,2}\), for \(v\) tangent to \(\mathcal B\). In Jacobian rings they are the multiplications \(R(F)_d^{[\delta^{-1}]}\to R(F)_{2d}^{[\delta^{-1}]}\) by the \(A\in R(F)_d^G\) tangent to \(\mathcal B\).
 
-Say that the Higgs maps of \(\mathcal B\) *grow strictly* at a member if the images \(\overline\nabla_vV^{2,1}\) span \(V^{1,2}\) and, for every subspace \(W\subset V^{2,1}\) with \(0<\dim W<N\), the images \(\overline\nabla_vW\) span a space of dimension greater than \(\dim W\). The members at which this fails form a closed subset of \(\mathcal B\), as in the proof of the sector alternative. For the family of all smooth \(G\)-invariant sextics in \(\mathbb P(1,1,1,1,2)\), the strict-growth lemma gives the condition at the Fermat member when the graph of the sector alternative has a perfect matching and satisfies the hypothesis of the lemma. The second row of the table of §4.4 is the case of §3D.4.
+Apply the [strict-growth condition of §3B.12](03b-weighted-threefolds.md#strict-growth) to the Higgs maps \(\overline\nabla_v:V^{2,1}\to V^{1,2}\). Here both spaces have dimension \(N\), so their images must span \(V^{1,2}\), and on any nonzero proper \(W\subset V^{2,1}\) the images must span a space of dimension greater than \(\dim W\). The members at which this fails form a closed subset of \(\mathcal B\), as in the proof of the sector alternative. For the family of all smooth \(G\)-invariant sextics in \(\mathbb P(1,1,1,1,2)\), the strict-growth lemma gives the condition at the Fermat member when the graph of the sector alternative has a perfect matching and satisfies the hypothesis of the lemma. The second row of the table of §4.4 is the case of §3D.4.
 
 **Weight-one alternative.** Suppose that the Higgs maps of \(\mathcal B\) grow strictly at one member. Let \(\phi:B'\to\mathcal B\) be a dominant morphism from a smooth connected variety, and let \(\Lambda\to B'\) be a smooth projective family of curves. Let \(\Gamma\) be a relative correspondence from \(\Lambda\) to the pulled-back family of threefolds: a cycle on their fiber product over \(B'\) whose components are flat over \(B'\), with fibers of dimension two. For \(b\in B'\) put
 
@@ -1097,6 +1096,8 @@ H^3(W,\mathbb Q)^{\beta=+1}
 \]
 has dimension \(240\) and pure level-one Hodge type \((0,120,120,0)\) (matching the \(40+84-4=120\) \(\beta\)-odd deformations of \((P,Q)\) modulo odd automorphisms of \(\mathbb P^1\times\mathbb P^1\)).
 
+If the given pencil lies entirely in the discriminant, the support calculation for smooth Weierstrass members cannot be applied to its fibers. The [relative support theorem](01a-generic-fiber.md#fiberwise-support) would require support on smooth models of the actual fibers. Here we instead specialize a correspondence on a smooth open of the total space.
+
 **Weierstrass singular-pencil support theorem.** Let \(\mathcal W_0\to\mathbb P^1_\lambda\) be a pencil of \(\beta\)-even Weierstrass threefolds over \(\mathbb P^1_a\times\mathbb P^1_s\) whose total space \(\mathcal W_0\) is reduced and irreducible with a nonempty smooth locus \(U_0=\mathcal W_0^{\mathrm{sm}}\), even if every individual fiber \(W_\lambda\) is singular. Let \(\widetilde W_0\) be a \(\langle\beta,\iota\rangle\)-equivariant smooth projective resolution of \(\mathcal W_0\) isomorphic to \(\mathcal W_0\) over \(U_0\). Then
 \[
 H^4(\widetilde W_0,\mathbb Q)^{\beta=+1,\,\iota=-1}\subseteq N^1H^4(\widetilde W_0,\mathbb Q).
@@ -1121,7 +1122,13 @@ H^4(\widetilde W_0,\mathbb Q)^{\beta=+1,\,\iota=-1}\subseteq N^1H^4(\widetilde W
    \]
    To pass to the smooth projective resolution \(\widetilde W_0\), choose a \(\langle\beta,\iota\rangle\)-invariant ample hyperplane section \(H_{\mathrm{amp}}\subset\widetilde W_0\) and set \(U_0''=(U_0^\circ\setminus\mathcal D_0)\setminus H_{\mathrm{amp}}\subset U_0^\circ\subset\widetilde W_0\). Let \(K_1''=\ker(H^4(\widetilde W_0,\mathbb Q)^{\mathrm{signed}}\to H^4(U_0'',\mathbb Q)^{\mathrm{signed}})\) and \(K_2=\ker(H^4(\widetilde W_0,\mathbb Q)^{\mathrm{signed}}\to H^4(U_0^\circ,\mathbb Q)^{\mathrm{signed}})\). Because \(U_0''\) misses \(H_{\mathrm{amp}}\), \(K_1''\) contains \(L\cdot H^2(\widetilde W_0,\mathbb Q)^{\mathrm{signed}}\), so its orthogonal complement \((K_1'')^\perp=\operatorname{im}(H^4_c(U_0'',\mathbb Q)\to H^4(\widetilde W_0,\mathbb Q))^{\mathrm{signed}}\) is a rational sub-Hodge structure of the primitive cohomology \(H^4_{\mathrm{prim}}(\widetilde W_0,\mathbb Q)^{\mathrm{signed}}\). Pairing \(H^4_c(U_0'')^{\mathrm{signed}}\otimes H^4_c(U_0^\circ)^{\mathrm{signed}}\) against \([\Delta_{U_0^\circ}]^{\mathrm{signed}}=0\) on \(U_0''\times U_0^\circ\) forces \((K_1'')^\perp\perp K_2^\perp\supseteq(K_1'')^\perp\). By the Hodge–Riemann bilinear relations on \(H^4_{\mathrm{prim}}(\widetilde W_0,\mathbb Q)\)—which are strictly definite on each individual \((p,q)\) component—no nonzero rational sub-Hodge structure of \(H^4_{\mathrm{prim}}(\widetilde W_0,\mathbb Q)\) can be isotropic. Hence \((K_1'')^\perp=0\), so \(K_1''=H^4(\widetilde W_0,\mathbb Q)^{\mathrm{signed}}\subseteq N^1H^4(\widetilde W_0,\mathbb Q)\). ∎
 
-**Algebraic twisted-divergence exactness.** Over any field \(k\) of characteristic zero, endow the five variables \((x_0,x_1,s_1,X,s_0)\) with bidegrees \((1,0),(1,0),(0,1),(4,4),(0,1)\) and parity given by simultaneous negation of \((x_1,s_1)\). For every nonzero even form \(\mathcal H\) and every odd form \(\mathcal G\) of bidegree \((12,12)\), let \(h,g_*\) be their restrictions at \(s_0=1\) in the four spatial variables \(z=(x_0,x_1,s_1,X)\); then there exist \(w_0,\ldots,w_3\in k(z)\) satisfying \(\mathcal D_{h,1/2}(w)=-g_*/h\) ([Chapter 1](01-certificates.md#twisted-divergence-and-singular-specialization)), with no smoothness or nonvanishing-discriminant hypothesis on \(\mathcal H\). In the universal even family (\(85+41+13+1=140\) even monomials of bidegree \((12,12)\)), a moving quadratic presentation supplies a moving matrix factorization relative to four logarithmic vector fields (`Euler.Fields`) whose supertrace invariant is nonzero modulo the logarithmic-gradient ideal; the [matrix-factorization non-exactness theorem of §3B.13](03b-weighted-threefolds.md#moving-matrix-factorizations) (`Separation.separate_fields`) produces one generic seed in the [coniveau \(\nabla\)-submodule](03b-weighted-threefolds.md#regular-frames-and-coniveau-submodules) \(\mathcal N^1(\mathcal H,1/2)\), parameter differentiation and Euler equations propagate it across all interior Laurent exponents, and the [singular specialization theorem of Chapter 1](01-certificates.md#twisted-divergence-and-singular-specialization) (`Pencil.specialize_at`) descends the primitive to arbitrary nonzero specializations, including everywhere-singular pencils.
+**Algebraic twisted-divergence exactness.** Over any field \(k\) of characteristic zero, endow the five variables \((x_0,x_1,s_1,X,s_0)\) with bidegrees \((1,0),(1,0),(0,1),(4,4),(0,1)\) and parity given by simultaneous negation of \((x_1,s_1)\). For every nonzero even form \(\mathcal H\) and every odd form \(\mathcal G\) of bidegree \((12,12)\), let \(h,g_*\) be their restrictions at \(s_0=1\) in the four spatial variables \(z=(x_0,x_1,s_1,X)\); then there exist \(w_0,\ldots,w_3\in k(z)\) satisfying \(\mathcal D_{h,1/2}(w)=-g_*/h\) ([Chapter 1](01-certificates.md#twisted-divergence-and-singular-specialization)), with no smoothness or nonvanishing-discriminant hypothesis on \(\mathcal H\). Here is how the algebraic argument uses the trace form. The universal even family has \(85+41+13+1=140\) coefficients. A quadratic presentation
+\[
+\mathcal H=-c^2+ef+(X+h_0)B
+\]
+of respective diagonal bidegrees \(6,6,6,4,8\) for \(c,e,f,h_0,B\), with only \(c\) odd, gives a curve of presentations after normalizing one coefficient. The [ordinary trace in §3B.13](03b-weighted-threefolds.md#moving-matrix-factorizations) uses the Clifford matrix squaring to \(-\mathcal H\), with **four** logarithmic derivations in **five** variables. One takes the ideal generated by the four derivatives of \(\mathcal H\) and the 61st powers of the five variables. The added powers make the quotient supported at the origin without changing the determinant in bidegree \((30,30)\), of total degree sixty.
+
+The determinant survives in this quotient, so the trace supplies a nonzero regular differential on the parameter curve. Projection along its velocity followed by the quadratic homotopy of §3B.13 produces a rational primitive for one nonzero numerator. Parameter differentiation and the Euler equations propagate the relation to the interior Laurent exponents. [Singular specialization](01-certificates.md#twisted-divergence-and-singular-specialization) then allows arbitrary nonzero specializations, including everywhere-singular pencils.
 
 **Example: a sextic with broken paired signs.** Consider the sextic
 \[
@@ -1135,10 +1142,10 @@ R^4+\tfrac12 QR^3+dR^2+p^6=0,
 \qquad
 d=1+a^6+\tfrac12 a^3p+\tfrac13 a^2pQ+(q+q^{-1})Q^3.
 \]
-Unordered root pairs \(\{R_1,R_2\}\) with product \(R_1R_2=p^3t\) satisfy \((R^2+u_1R+p^3t)(R^2+u_2R+p^3t^{-1})=0\); putting \(k=t+t^{-1}\) and \(J=k^2-4\) yields the plane cubic \(d-kp^3+Q^2/(4J)=0\) in \((p,Q)\) together with the two-sheeted cover \(w^2=J\) (\(w=t-t^{-1}\)) swapped by pair complementation \(\tau_{\mathrm{pair}}:t\mapsto t^{-1}\). Sending \(P\mapsto[3P-D_\infty]\) on the Jacobian of the cubic, twisting by \(J\) so that \(\tau_{\mathrm{pair}}\) induces fiber inversion \(\iota\), substituting \(q=i(s+1)/(s-1)\) and \(k=(\lambda s^2+2-\lambda)/s\), and rescaling \((X,Y)\) by \((s^2,s^3)\) cancels all poles and yields a \(\beta\)-even Weierstrass pencil \(\mathcal W_0\to\mathbb P^1_\lambda\) of exact coefficient bidegrees \((8,8)\) and \((12,12)\) on \(\mathbb P^1_a\times\mathbb P^1_s\). Every member \(W_\lambda\) is singular at \(a=0\), \(\lambda s^2+2-\lambda=0\), \(X=Y=0\) (where \(P_\lambda=\partial_a Q_\lambda=0\) and \((\lambda s^2+2-\lambda)^2\mid Q_\lambda\)), while generic slices of the discriminant are squarefree, so \(\mathcal W_0\) is reduced and irreducible with a dense smooth open.
+The [pair correspondence of §3C.2](03c-quadratic-nets.md#3c2-transfer-through-unordered-pairs) applies to this quartic over a rational base. Unordered root pairs \(\{R_1,R_2\}\) with product \(R_1R_2=p^3t\) satisfy \((R^2+u_1R+p^3t)(R^2+u_2R+p^3t^{-1})=0\); putting \(k=t+t^{-1}\) and \(J=k^2-4\) yields the plane cubic \(d-kp^3+Q^2/(4J)=0\) in \((p,Q)\) together with the two-sheeted cover \(w^2=J\) (\(w=t-t^{-1}\)) swapped by pair complementation \(\tau_{\mathrm{pair}}:t\mapsto t^{-1}\). Sending \(P\mapsto[3P-D_\infty]\) on the Jacobian of the cubic, twisting by \(J\) so that \(\tau_{\mathrm{pair}}\) induces fiber inversion \(\iota\), substituting \(q=i(s+1)/(s-1)\) and \(k=(\lambda s^2+2-\lambda)/s\), and rescaling \((X,Y)\) by \((s^2,s^3)\) cancels all poles and yields a \(\beta\)-even Weierstrass pencil \(\mathcal W_0\to\mathbb P^1_\lambda\) of exact coefficient bidegrees \((8,8)\) and \((12,12)\) on \(\mathbb P^1_a\times\mathbb P^1_s\). Every member \(W_\lambda\) is singular at \(a=0\), \(\lambda s^2+2-\lambda=0\), \(X=Y=0\) (where \(P_\lambda=\partial_a Q_\lambda=0\) and \((\lambda s^2+2-\lambda)^2\mid Q_\lambda\)), while generic slices of the discriminant are squarefree, so \(\mathcal W_0\) is reduced and irreducible with a dense smooth open.
 
 On \(H^4(X,\mathbb Q)^{G_{36}}_{\mathrm{prim}}\), the map \(g\circ\sigma_2\) acts by \(-1\) and induces \(\beta\circ\iota\) on \(\mathcal W_0\), while \(\tau_{\mathrm{pair}}\) acts by \(-1\) modulo base support and induces \(\iota\); hence the target sector maps into \(H^4(\widetilde W_0,\mathbb Q)^{\beta=+1,\,\iota=-1}\). Combining the degree-\(18\) quotient, root-pair incidence (factor \(2\)), two sheets of \(w^2=J\) (factor \(2\)), and multiplication by three (factor \(9\)) yields a dominant generically finite fourfold correspondence \(\Gamma\subset X\times\widetilde W_0\) with \({}^t\Gamma\circ\Gamma=648\) on \(H^4(X,\mathbb Q)^{G_{36}}_{\mathrm{prim}}\) modulo \(N^1H^4(X,\mathbb Q)\). Applying the theorem above and pulling back along \(\Gamma\) proves
 \[
 H^4(X,\mathbb Q)^{G_{36}}\subseteq N^1H^4(X,\mathbb Q),
 \]
-supporting all \(94\) primitive invariant dimensions—and in particular every \(G_{36}\)-invariant \(Y\)-odd numerator at every pole order \(q\ge1\)—by [Chapter 1](01-certificates.md#prescribed-support-and-pole-multiplicity). The cohomological argument supplies no explicit denominator, while applying the algebraic twisted-divergence theorem directly to this Weierstrass pencil yields the worked formal \(q=1\) certificate [`off-paired`](../data/off-paired/solution.md) for \(A=X_0^3\cdot Y_0^3\).
+supporting all \(94\) primitive invariant dimensions—and in particular every \(G_{36}\)-invariant \(Y\)-odd numerator at every pole order \(q\ge1\)—by [Chapter 1](01-certificates.md#prescribed-support-and-pole-multiplicity). The cohomological argument gives no bound on the denominator. The algebraic argument applies directly to the singular pencil.

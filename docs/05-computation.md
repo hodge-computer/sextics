@@ -345,6 +345,8 @@ ds=\omega,\qquad
 
 Here all rational functions of the first integrals are coefficients in \(k\). Poles along equations in the \(a_i\) are therefore permitted without choosing their orders in advance. If the initial equation is \(C(\theta)+b\cdot\theta=R\) and a nonzero \(\mu\in E\) satisfies \(C(\mu)=b\cdot\mu\), the substitution \(s=\mu\cdot\theta\) gives the same additive problem with right side \(\mu\cdot R\).
 
+For a top form \(\omega\wedge da_1\wedge\cdots\wedge da_r\) this tests the first step of [§1A.1](01a-generic-fiber.md#1a1-integration-in-two-steps). Failure means that \([\omega]\ne0\) in \(H^1_{\mathrm{dR}}(E/k)\). To exclude a general primitive one would also need to rule out a sum of derivatives in the \(a_i\) with coefficients in this cohomology. The distinction persists when the relative form has no residues, as the constant elliptic curve of §1A.1 shows.
+
 ### A finite pole bound
 
 Let \(T/k\) be the smooth projective curve with function field \(E\). For a rational differential \(\omega\), write \(m_p=\max(0,-\operatorname{ord}_p(\omega))\), and define the effective divisor
@@ -617,5 +619,3 @@ W_k=\sum_{r\in R_Q}\frac{r^k}{H(r)\,Q'(r)}\in K
 \]
 
 A single Bézout relation \(u(U)Q(U)+v(U)H(U)=c\in K^\times\) replaces \(1/H(r)\) by \(v(r)/c\) at every root \(r\in R_Q\), expressing each \(W_k\) through standard Lagrange–Euler traces \(\sum_{r\in R_Q} r^j/Q'(r)\) and hence satisfying the exact constant-coefficient linear recurrence of \(Q\) (and a coupled recurrence from \(H\)). Consequently, \(\sum_{r\in R_Q}\operatorname{Res}_{U=r}(\eta_{\mathrm{main}})\) evaluates in \(K\) via a finite bilinear contraction of the numerator polynomial coefficients against the precomputed weight list \((W_k)\), avoiding any root adjunction or polynomial division in \(K[U]\).
-
-These three verification engines are packaged in [`PolynomialEncoding`](../formal/lean/HodgeComputer/Constructions/PolynomialEncoding/README.md) (`KroneckerCheck`, `PolyOps`) and [`QuadraticCovers`](../formal/lean/HodgeComputer/Constructions/QuadraticCovers/README.md) (`PairAlgebra`, `LaurentJets`, `RationalCoverResidues`).

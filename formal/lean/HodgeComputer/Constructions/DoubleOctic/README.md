@@ -1,6 +1,6 @@
 # Even double octics, scalar-square matrix presentations, and chart pullbacks
 
-Target-independent algebraic machinery establishing twisted-divergence exactness for every nonzero even octic in four variables over a characteristic-zero field, together with squared-Jacobian Piola pullback and regular rational-function-field embeddings along a prime hypersurface. Its \(\alpha=1/2\) twisted connection and singular specialization use [`TwistedDeRham`](../TwistedDeRham/README.md) directly, while the moving Clifford-matrix non-exactness machinery implements the four-variable symmetric case of the matrix-factorization non-exactness theorem ([Chapter 3B, §3B.13](../../../../../docs/03b-weighted-threefolds.md#moving-matrix-factorizations)). None of these modules fix a particular sextic hypersurface, cubic field, or target monomial.
+Target-independent algebraic machinery establishing twisted-divergence exactness for every nonzero even octic in four variables over a characteristic-zero field, together with squared-Jacobian Piola pullback and regular rational-function-field embeddings along a prime hypersurface. Its \(\alpha=1/2\) twisted connection and singular specialization use [`TwistedDeRham`](../TwistedDeRham/README.md) directly, while the moving Clifford-matrix non-exactness machinery implements the four-derivation ordinary trace case of the non-exactness corollary on curves ([Chapter 3B, §3B.13](../../../../../docs/03b-weighted-threefolds.md#moving-matrix-factorizations)). None of these modules fix a particular sextic hypersurface, cubic field, or target monomial.
 
 The modules were extracted from `fqlx`'s [`klein-conjugate-invariant`](../../../../../data/klein-conjugate-invariant/solution.md) proof (prepared with OpenAI Codex assistance and Lean Beam for prototyping). The two-prime-class arithmetic propagation strategy builds on [`cycle-q2`](../../../../../data/cycle-q2/solution.md) by `fqlx` and [`four-plus-two-residual`](../../../../../data/four-plus-two-residual/solution.md) by `benediamond`.
 
@@ -8,11 +8,13 @@ Import individual modules under `HodgeComputer.Constructions.DoubleOctic`. Each 
 
 ## Main entry points
 
+- `DoubleOctic.Octic.divergence` allows every pole index \(j\) and every odd form of degree \(8j\). The book also uses the degree-one homogeneous component of the resulting field. The theorem here returns a rational field.
+
 - **`DoubleOctic.Octic.first`** (`Octic.lean`): over any characteristic-zero field \(k\), for every nonzero \(\beta\)-even octic \(H \in k[x_0,x_1,x_2,x_3]_8^+\) (possibly singular) and every \(\beta\)-odd octic \(G \in k[x_0,x_1,x_2,x_3]_8^-\) under \(\beta(x,y,u,v)=(x,y,-u,-v)\), there exist rational functions \(w_0,\ldots,w_3 \in k(x,y,u,v)\) satisfying
   \[
   \sum_{i=0}^3 \left(\partial_i w_i - \frac{\partial_i H}{2H} w_i\right) = -\frac{G}{H}.
   \]
-- **`DoubleOctic.Lift.of_chart`** (`Lift.lean`) and **`DoubleOctic.Tower.embed`** (`Tower.lean`): given a prime homogeneous sextic \(F\), a regular chart \(U = (F, \lambda, p_0, p_1, p_2, p_3)\) at \((F)\) with invertible Jacobian \(j\) satisfying \(j^2 = H + F r_0\) and \(A r_0 + 2 G = F s_0\) for an even octic \(H\) and odd octic \(G\) over \(\mathbb{C}(\lambda)\), embed \(\mathbb{C}(\lambda)(p) \hookrightarrow \mathcal{O}_{(F)}\) via tangent derivations, pull the four-variable solution back by \(J^{-1}\), clear denominators, and extract `HodgeComputer.HasCertificate F 1 A`.
+- **`DoubleOctic.Lift.of_chart`** (`Lift.lean`) and **`DoubleOctic.Tower.embed`** (`Tower.lean`): given a prime homogeneous sextic \(F\), a regular chart \(U = (F, \lambda, p_0, p_1, p_2, p_3)\) at \((F)\) with invertible Jacobian \(j\) satisfying \(j^2 = H + F r_0\) and \(A r_0 + 2 G = F s_0\) with \(A\) pulled back from the four spatial coordinates for an even octic \(H\) and odd octic \(G\) over \(\mathbb{C}(\lambda)\), embed \(\mathbb{C}(\lambda)(p) \hookrightarrow \mathcal{O}_{(F)}\) via tangent derivations, pull the four-variable solution back by \(J^{-1}\), clear denominators, and extract `HodgeComputer.HasCertificate F 1 A`.
 
 ## Polynomial vector fields and parameter families
 

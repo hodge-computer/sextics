@@ -2,7 +2,7 @@
 
 [Previous: binary sextics and torsion contacts](02a-binary-blocks.md) · [Contents](README.md) · [Next: split sextics and K3 correspondences](03a-split-and-k3.md)
 
-A certificate constructs a primitive on the complement of a divisor. Geometry establishes the same vanishing through Gysin maps and correspondences. This chapter develops the shared tools: finite quotients, correspondences over a common base, two-forms on curve families, covering rational curves, surface fibrations with \(p_g=q=0\), and supported projectors in families. The reflection and relative-projector results supply the two parts of [Chapter 3B](03b-weighted-threefolds.md). Fano support and correspondence transfer also underlie the quadratic-net theorem of [Chapter 3C](03c-quadratic-nets.md). Work in characteristic zero; cohomology is rational, or algebraic de Rham after scalar extension.
+We use two descriptions of the kernel of restriction to the generic point. Gysin maps describe its sources. The quotient \(H^k_\eta\) of [Chapter 1](01-certificates.md#restriction-to-the-generic-point) records what is left to support. Finite covers act on this quotient by pullback and trace. For a fibration, [Chapter 1A](01a-generic-fiber.md) reduces the middle-degree question to the image from the generic fiber. Throughout, varieties are complex and cohomology is rational unless otherwise indicated.
 
 ## 3.1 Divisor support and its source
 
@@ -12,49 +12,33 @@ On a fourfold the (3,1) part must consequently come from \(H^{2,0}(E_i)\). Compo
 
 On a smooth sextic fourfold this forces singularities on any divisor supporting a nonzero (3,1) class. Lefschetz gives \(\operatorname{Pic}(X)=\mathbb Z[\mathcal O_X(1)]\), so every nonzero effective divisor \(D\) is ample. The sequence \(0\to\mathcal O_X(-D)\to\mathcal O_X\to\mathcal O_D\to0\), the vanishing \(H^2(X,\mathcal O_X)=0\), and Kodaira vanishing with Serre duality give \(H^2(D,\mathcal O_D)=0\). If \(D\) is normal with rational singularities, a resolution \(\widetilde D\to D\) has the same coherent cohomology, hence \(H^{2,0}(\widetilde D)=0\). Such a component has zero (3,1) Gysin image. Therefore a support for a nonzero (3,1) class must contain a component which is nonnormal or has nonrational singularities. In particular, replacing a support by a smooth divisor need not preserve its cohomological role.
 
-Support is stable under finite sums: take the union of the supports. For a dominant generically finite proper morphism between smooth varieties of the same dimension, pullback and pushforward preserve divisor support. Pullback uses the inverse image of a support; pushforward uses its proper image, which still has codimension at least one. The degree identity \(p_*p^{*}=\operatorname{deg}(p) \operatorname{id}\) follows from the projection formula.
+### Finite covers and quotients
 
-If a finite group \(G\) acts on a variety \(M\), rational cohomology of the quotient is the invariant cohomology. One proof uses the finite quotient map \(\pi \): the invariant part of \(\pi _*\mathbb Q\) is the constant sheaf \(\mathbb Q\), higher direct images vanish, and taking \(G\)-invariants is exact over \(\mathbb Q\). When \(M\) and the quotient are smooth, the corresponding identities are
-
+A dominant generically finite rational map \(p:M\dashrightarrow N\) of smooth projective varieties induces
 \[
-\begin{gathered}
-\pi _*\pi^{*} = |G| \operatorname{id},             \pi^{*}\pi _* = \sum _{g\in G} g^{*}.
-\end{gathered}
+p^*:H^k_\eta(N)\longrightarrow H^k_\eta(M),\qquad
+p_*:H^k_\eta(M)\longrightarrow H^k_\eta(N),\qquad
+p_*p^*=(\deg p)\operatorname{id}.
 \]
+Resolve the graph. Each projection is proper and generically finite. Pullback preserves support by inverse image, and pushforward does so by the dimension of the proper image. On a dense open of \(N\) the resolved graph is finite étale over \(N\) and is an open subset of \(M\). There the operations are ordinary pullback and trace. This proves the identity and independence of the resolution, since any error on the omitted boundary dies in \(H^k_\eta\). In particular a birational map induces an isomorphism.
 
-They also hold for branched quotients: the top-dimensional cycle of \(M\times _{M/G}M\) is the sum of the graphs of the group elements. Their intersections over the branch locus do not add a top-dimensional component.
-
-**Quotient-transfer lemma.** Let \(M\) be smooth projective with a faithful finite \(G\)-action, and let \(N\) be a smooth projective model of \(M/G\). Then \(H^{k}(N)\) is divisor-supported if and only if \(H^{k}(M)^G\) is divisor-supported.
-
-**Proof.** Resolve the quotient rational map equivariantly as \(r:R\to M\) and \(p:R\to N\). Here \(r\) is a sequence of blowups with smooth centers and \(p\) is generically finite of degree \(|G|\). The blowup decomposition
-
+**Quotient transfer.** If \(N\) is a smooth projective model of the quotient of \(M\) by a faithful finite group \(G\), then
 \[
-\begin{gathered}
-H^{k}(\operatorname{Bl}_C M) = H^{k}(M) \oplus  \bigoplus _{j=1}^{\operatorname{codim} C-1} H^{k-2\cdot j}(C)(-j)
-\end{gathered}
+H^k_\eta(N)\ \xrightarrow[\sim]{p^*}\ H^k_\eta(M)^G.
 \]
-
-shows that \(\operatorname{ker} r_*\) is supported on the exceptional divisors. For this formula, write the exceptional divisor as \(E=\mathbb P(N_{C/M})\) and \(\xi =c_{1}(\mathcal O_E(1))\). The added summands map by \(\gamma \mapsto i_*(\xi ^{j-1}\pi^{*}\gamma )\). The projective-bundle decomposition of \(H^{*}(E)\), together with the localization comparison across \(\operatorname{Bl}_C M\setminus E\cong M\setminus C\), gives the displayed decomposition; \(r_*r^{*}=\operatorname{id}\) splits off \(H^{k}(M)\). If \(H^{k}(M)^G\) is supported, then \(r_*p^{*}\beta \) is supported for every \(\beta \in H^{k}(N)\). Hence \(r^{*}r_*p^{*}\beta \) is supported, and \(p^{*}\beta \) differs from it by an exceptional class. Push forward and divide by \(|G|\) to support \(\beta \).
-
-Conversely, take \(\alpha \in H^{k}(M)^G\) and assume \(H^{k}(N)\) is supported. The class \(p^{*}p_*r^{*}\alpha \) is supported. Over the dense open where \(p\) is the finite group quotient, transfer identifies it with \(\sum _g g^{*}r^{*}\alpha =|G|r^{*}\alpha \). Their difference is supported on the omitted boundary, which can be included in a divisor. Push forward by \(r\) and divide by \(|G|\). This proves the lemma and explains why the boundary cannot be dropped. The same proof shows invariance of the all-supported assertion under smooth projective birational modification. ∎
-
-These constructions use algebraic graphs, blowups and traces. An abstract Hodge isomorphism alone would not transport a supporting equation.
+Indeed on the torsor open \(p^*p_*=\sum_{g\in G}g^*\), and we can divide by \(|G|\). Taking invariants is exact, so the right side vanishes precisely when \(H^k(M)^G\) is supported. For the actual finite quotient, even when singular, \(H^k(M/G,\mathbb Q)=H^k(M,\mathbb Q)^G\). The invariant part of the direct image of the constant sheaf is constant, and higher direct images vanish by finiteness.
 
 ### Correspondences over a common base
 
-Let \(M,N\) be smooth projective varieties of the same dimension \(d\). A \(d\)-cycle \(C\subset M\times N\) whose components dominate both factors preserves divisor support:
+Suppose several covers of an integral base \(B\) are finite étale on a common dense open. Take a finite Galois extension of \(\mathbb C(B)\) splitting them all, with group \(G\), and a smooth projective \(G\)-model \(R\) of the extension. Let \(S\) be the finite \(G\)-set of sheets of a cover, and \(M_S\) a smooth projective model, allowing disjoint unions. For \(V=H^k_\eta(R)\), quotient transfer on each orbit gives
 \[
-C_*\bigl(N^1H^k(M)\bigr)\subseteq N^1H^k(N).
+H^k_\eta(M_S)=\bigl(\mathbb Q[S]\otimes V\bigr)^G.
 \]
-Resolve each component of \(C\). Both projections are proper and generically finite. The inverse image of a supporting divisor has dimension at most \(d-1\), and its proper image has dimension at most \(d-1\) as well. Pullback and pushforward through this resolution give the asserted correspondence action. The same argument applies componentwise when \(N\) is disconnected.
+In fact the summand for \(G/K\) is \(V^K\), by evaluation at the distinguished coset. We use the left action \(g\mapsto(g^{-1})^*\).
 
-**Common-base boundary lemma.** Suppose smooth projective \(d\)-folds \(M_i\) have dominant morphisms to one projective variety \(B\), and all correspondences under consideration lie in the relative products \(M_i\times_B M_j\). Let \(B^\circ\subset B\) be dense open and \(M_i^\circ=M_i\times_B B^\circ\). An identity between the restricted correspondences, or their composites, gives the same identity on global cohomology modulo classes supported on the complement of the output open.
+A \(G\)-equivariant matrix \(A:\mathbb Q[S]\to\mathbb Q[T]\) acts on these spaces by \(A\otimes 1\). To realize it geometrically, take the corresponding weighted union of sheet pairs, close it over \(B\) on proper models and resolve its components. Pullback and trace on the two projections give the indicated sums over sheets, as one sees after pulling back to the splitting cover. This also proves compatibility with composition. Over the chosen base open, an output forces all intermediate points into the same open. Thus no unaccounted contribution can enter from the boundary.
 
-Indeed, if the output point lies over \(B^\circ\), the relative-product condition forces every intermediate point and the input point to lie over \(B^\circ\). Restriction therefore commutes with each proper correspondence action and with its composites. The error operator has image in
-\[
-\ker\bigl(H^k(M_j)\longrightarrow H^k(M_j^\circ)\bigr).
-\]
-The complement is a proper closed subset and can be included in a divisor. This proves the claim. The common base is essential to this argument: equality on an arbitrary product open alone does not control contributions from the omitted source.
+**Incidence criterion.** If a collection of sheet matrices \(A_i\) is jointly injective, then the corresponding maps on \(H^k_\eta\) are jointly injective. It suffices that the matrices be jointly injective on a specified direct summand when only that summand is wanted. For example a left inverse on the full space is obtained by inverting \(\sum_i A_i^t A_i\) and applying it to \(\sum_i A_i^t y_i\). This inverse is again equivariant. In particular support can be tested using several covers even when none of the individual incidence maps has full rank.
 
 ### Averaging projectors and the part served by a quotient
 
@@ -89,32 +73,13 @@ If smooth projective models of \(Z/\langle r,\sigma\rangle\) and \(X/\langle g\r
 H^k(X,\mathbb Q)^\tau\subseteq N^1H^k(X,\mathbb Q).
 \]
 
-**Proof.** Quotient transfer in §3.1 supports the corresponding invariant spaces. Take \(\xi\in H^k(X)^\tau\), and write \(a=p^*\xi\) in
-\[
-V=H^k(Z)/N^1H^k(Z).
-\]
-Then \(d^*a=r^*a=a\). Since \(r,\sigma\) commute, \(p^*\xi+\sigma^*p^*\xi\) is invariant under both; its image \(a+\sigma^*a\) is therefore zero in \(V\). Thus \(\sigma^*a=-a\), which gives
-\[
-e^*a=\sigma^*d^*\sigma^*a=a.
-\]
-Let \(\operatorname{Av}_h\) denote averaging over a finite cyclic action. The relation \(pe=gp\) and dominance of \(p\) imply that the order of \(g\) divides that of \(e\), so
-\[
-a=\operatorname{Av}_e a=p^*(\operatorname{Av}_g\xi)=0
-\quad\text{in }V.
-\]
-The last equality follows from support of \(H^k(X)^{\langle g\rangle}\). Finally, proper pushforward preserves divisor support and \(p_*p^*\xi=\deg(p)\xi\). This proves the claim. ∎
+**Proof.** For \(\xi\in H^k_\eta(X)^\tau\) put \(a=p^*\xi\). Then \(d^*a=r^*a=a\). The class \(a+\sigma^*a\) is invariant under \(r,\sigma\), so it is zero by quotient transfer. Hence \(e^*a=\sigma^*d^*\sigma^*a=a\). This says \(p^*(g^*\xi)=p^*\xi\), so \(\xi\) is \(g\)-invariant by injectivity. The second quotient gives \(\xi=0\). ∎
 
-For a rational presentation, apply the criterion after exhibiting a finite symmetry group and resolving its action together with the cover projection equivariantly. Finiteness is a hypothesis to check; individual birational symmetries do not by themselves supply the required models.
-
-### Level-dropping descents
-
-**Definition (Level-dropping descent).** Let \(X\) be a smooth projective fourfold and let \(V\subseteq H^4(X,\mathbb Q)\) be a rational Hodge substructure of level two. A **level-dropping descent** for \(V\) consists of a finite cover \(p:\widetilde X\to X\), a dominant morphism \(\pi:\mathcal W\to B\) of smooth projective varieties with general fiber \(W_b\) of dimension \(m\in\{2,3\}\), a finite group \(\Gamma\) acting on \(\mathcal W/B\) with an idempotent projector \(e_\chi\in\mathbb Q[\Gamma]\), and a generically finite correspondence \(\Phi\subset\widetilde X\times\mathcal W\) such that: (1) \(\Phi_*p^*V\) maps injectively modulo \(N^1H^4(\mathcal W,\mathbb Q)\) into \(e_\chi H^4(\mathcal W,\mathbb Q)\); and (2) on the general fiber \(W_b\), the extreme Hodge piece vanishes, \(e_\chi H^{m,0}(W_b)=0\).
-
-When \(m=2\), condition (2) is \(e_\chi H^{2,0}(W_b)=0\), placing the fiberwise cohomology in Hodge level zero as in the surface-fibration criterion of §3.2. When \(m=3\), condition (2) is \(e_\chi H^{3,0}(W_b)=0\), placing \(e_\chi H^3(W_b,\mathbb Q)\) in Hodge level at most one, where curve correspondences on \(W_b\) can act surjectively via their Abel–Jacobi maps.
+The proof uses only maps on the generic images. In particular the same criterion holds for dominant generically finite rational \(p\) and birational actions with the stated relations, provided the quotient groups are finite. Each finite action can be regularized on a smooth projective model by taking the closure of the graph of all its elements and resolving equivariantly.
 
 ## 3.2 Curve correspondences and fibrations
 
-Families of curves on a fourfold give divisor support through their cylinder correspondences. Their action on \(H^{3,1}\) can be tested by a normal-bundle pairing. A covering family of rational curves gives a different conclusion by vanishing on an affine open. Surface fibers with \(p_g=q=0\) give that vanishing after removing finitely many relative divisor classes. These constructions share the support and transfer arguments of §3.1.
+A family of curves has two quite different uses. Its image can sweep a divisor, in which case one must test a Gysin map. Its evaluation can also dominate the variety, in which case pullback tests the generic image injectively.
 
 ### Two-forms on curve families
 
@@ -194,19 +159,11 @@ More generally, a smooth projective parameter resolution with \(H^{2,0}=0\) cann
 
 ### Covering rational curves
 
-**Support theorem.** Let \(W\) be a smooth projective \(n\)-fold, \(n>0\). Suppose an actual morphism \(e:\mathbb P^{1}\times S\to W\) is dominant and generically finite, where \(S\) is smooth integral affine of dimension \(n-1\). Then all \(H^{n}(W)\) is supported on one divisor.
+**Support theorem.** Let \(W\) be a smooth projective \(n\)-fold, \(n>0\), dominated generically finitely by \(\mathbb P^1\times S\), with \(\dim S=n-1\). Then one divisor supports \(H^n(W)\).
 
-**Proof.** Put \(V=\mathbb A^{1}\times S\). Homotopy invariance and affine de Rham computation give
+*Proof.* Choose a smooth projective model of \(S\). The geometric generic fiber of the projection is a projective line, with zero first cohomology. The [relative support theorem](01a-generic-fiber.md#fiberwise-support) gives \(H^n_\eta(\mathbb P^1\times S)=0\). Pullback is injective by §3.1. ∎
 
-\[
-\begin{gathered}
-H^{n}_{\mathrm{dR}}(V)=H^{n}_{\mathrm{dR}}(S)=0.
-\end{gathered}
-\]
-
-Indeed, on \(S\) the de Rham complex is a complex of global sections ending in degree \(n-1\). Compactify \(\mathbb P^{1}\times S\) projectively and take the closure \(\Gamma \) of the graph of \(e\). Its projection \(p:\Gamma \to W\) is proper and generically finite, and \(\Gamma \) contains \(V\) as an open subset. The boundary \(\Gamma \setminus V\) has dimension at most \(n-1\), so its proper image is a proper closed subset of \(W\).
-
-Remove this image and the positive-dimensional-fiber locus of \(p\). On the remaining open the map is finite. Remove its non-étale locus as well; characteristic zero makes this another proper closed subset. Enlarge the union of the removed sets to a divisor \(E\). Then \(p^{-1}(W\setminus E)\) lies in \(V\) and is finite étale of positive degree \(m\) over \(W\setminus E\). The pullback of each global \(\alpha \in H^{n}(W)\) vanishes on \(V\), hence on this smaller open. Finite étale trace gives \(m\alpha |_{W\setminus E}=0\). Notice that no vanishing of all \(H^{n}(p^{-1}(W\setminus E))\) is asserted or needed. ∎
+Equivalently one may restrict to \(\mathbb A^1\) times a smooth affine open of \(S\). Homotopy invariance reduces the calculation to the de Rham complex of this affine open, which ends in degree \(n-1\). For a rational form given only on an open of \(W\), additional poles can intervene. The polynomial integration test of [§2.7](02-explicit-constructions.md#polynomial-integration-on-a-finite-parameterization) controls them directly.
 
 ### Fano varieties
 
@@ -224,43 +181,34 @@ More generally, the same argument applies to every uniruled smooth projective \(
 
 ### Degree-four Hodge classes
 
-**Corollary.** If a smooth projective variety \(W\) satisfies \(H^4(W)=N^1H^4(W)\), every rational Hodge class in \(H^4(W)\) is algebraic. In particular this holds for a smooth Fano fourfold.
+**Corollary.** A rational Hodge class of degree four on a smooth projective variety \(W\) is algebraic if and only if its image in \(H^4_\eta(W)\) vanishes. In particular every such class is algebraic when \(H^4(W)=N^1H^4(W)\), as on a smooth Fano fourfold.
 
-Indeed, the Gysin description in §3.1 gives a surjection of rational Hodge structures
+An algebraic class vanishes away from its support. Conversely the Gysin description in §3.1 gives a surjection of rational Hodge structures
 
 \[
-\bigoplus_i H^2(\widetilde D_i,\mathbb Q)(-1)\longrightarrow H^4(W,\mathbb Q)
+\bigoplus_i H^2(\widetilde D_i,\mathbb Q)(-1)\longrightarrow N^1H^4(W,\mathbb Q)
 \]
 
-from resolutions of finitely many supporting divisors. Polarizable rational Hodge structures are semisimple: the polarization-orthogonal complement of the kernel gives a rational Hodge splitting. A rational \((2,2)\) class therefore lifts to rational \((1,1)\) classes on the \(\widetilde D_i\). Lefschetz's \((1,1)\) theorem makes these divisor classes; their Gysin images are algebraic codimension-two classes on \(W\). The Fano case follows from covering rational curves above. This also recovers the degree-four statement of the Conte–Murre theorem for uniruled fourfolds, recalled in [Murre, §§2.3–2.5](https://seminariomatematico.polito.it/rendiconti/71-34/473.pdf).
+from resolutions of finitely many supporting divisors. Polarizable rational Hodge structures are semisimple: the polarization-orthogonal complement of the kernel gives a rational Hodge splitting. A rational \((2,2)\) class in this image therefore lifts to rational \((1,1)\) classes on the \(\widetilde D_i\). Lefschetz's \((1,1)\) theorem makes these divisor classes; their Gysin images are algebraic codimension-two classes on \(W\). The Fano case follows from covering rational curves above. This also recovers the degree-four statement of the Conte–Murre theorem for uniruled fourfolds, recalled in [Murre, §§2.3–2.5](https://seminariomatematico.polito.it/rendiconti/71-34/473.pdf).
 
 ### Surface fibers with algebraic second cohomology
 
-**Surface-fibration theorem.** Let \(W\) be a smooth projective fourfold admitting a dominant rational map to a surface whose geometric generic fiber has a smooth projective model \(T\) with \(p_g(T)=q(T)=0\). Assume the generic fiber is geometrically connected. Then
+**Surface-fibration theorem.** Suppose \(W\) is a smooth projective \(n\)-fold with a dominant rational map to an \((n-2)\)-fold and geometrically integral generic fiber. Let \(e\) be a rational idempotent in the group algebra of a finite group acting over the base. If on a smooth projective model \(T\) of a very general fiber one has
 \[
-H^4(W,\mathbb Q)=N^1H^4(W,\mathbb Q).
+eH^{2,0}(T)=0,
+\qquad\text{then}\qquad eH^n_\eta(W)=0 .
 \]
-The fiber need not be rational or uniruled.
+In particular \(p_g(T)=0\) suffices for the whole middle cohomology, with no condition on \(q(T)\).
 
-**Proof.** Resolve the rational map and shrink its base to a smooth affine surface \(B\). Generic smoothness gives a smooth projective morphism \(f:V\to B\); after further shrinking its fibers have \(p_g=q=0\). Birational modifications and the omitted boundary change the support problem only by divisor-supported classes, as in §3.1.
+*Proof.* Use an equivariant resolution. The projector is rational, so it kills \(H^{0,2}\) as well. Lefschetz's \((1,1)\) theorem makes \(eH^2(T,\mathbb Q)\) algebraic. Apply the [relative support theorem](01a-generic-fiber.md#fiberwise-support). ∎
 
-The fibers have \(H^1=H^3=0\), and all of their rational \(H^2\) has type (1,1). Lefschetz's (1,1) theorem therefore makes it algebraic. Fix a relative ample class. Monodromy preserves this class and the integral intersection lattice; the Hodge index theorem makes its orthogonal complement negative definite. The integral isometry group of that complement is finite, so the local system \(R^2f_*\mathbb Q\) becomes constant after a finite étale base change.
+For example the conclusion applies to a ruled surface over a curve of positive genus. The same proof applies to a sector of a surface with \(p_g>0\) as soon as the projector kills its holomorphic forms. In [§4.2](04-known-locus-and-frontier.md#paired-signs-and-a-surface-quotient) the two holomorphic forms have opposite nontrivial characters, and the invariant sector suffices.
 
-Choose a basis of its divisor classes. After a further finite extension of the generic base field these classes are represented by line bundles: the relative Picard scheme has zero-dimensional identity component since \(q=0\), and the obstruction to realizing a Picard class by a line bundle is a Brauer class, split by a finite field extension. Spread finitely many such representatives and remove the branch and indeterminacy loci. We have a finite étale cover of a smaller affine \(B\), with global divisor classes \(d_1,\ldots,d_b\) on \(V\) restricting to a basis on every fiber. A square \(e\) of the relative ample class restricts nontrivially to fiber \(H^4\).
+### Threefold fibers
 
-These global cycle classes give a Leray–Hirsch isomorphism
-\[
-Rf_*\mathbb Q\simeq
-\mathbb Q\oplus\mathbb Q(-1)[-2]^b\oplus\mathbb Q(-2)[-4].
-\]
-For precision, map each shifted constant sheaf by the corresponding global cohomology class. On every stalk the maps give the basis in degrees zero, two and four, and the odd cohomology vanishes; their direct sum is therefore a quasi-isomorphism. In degree four this gives
-\[
-H^4(V)=H^4(B)\oplus\sum_i d_i\cup f^*H^2(B)
-       \oplus e\,H^0(B).
-\]
-The first term is zero: algebraic de Rham cohomology of a smooth affine surface is computed by its complex of global differential forms, which ends in degree two. Every other term vanishes on the complement of the supports of the chosen divisors, including a divisor representing the ample class. Taking closures gives divisor support in a projective model. Finite étale trace sends this support to the original base; the deleted loci and the boundaries can also be included in a divisor. Pullback and pushforward through the birational modifications finish the proof. ∎
+For a threefold fiber the corresponding test \(eH^{3,0}(T)=0\) leaves types \((2,1),(1,2)\). To apply the relative support theorem one still needs geometric support for \(eH^3(T)\). For example correspondences from curves surjecting onto this sector suffice, since their images in \(T\) lie in divisors. There is no condition on the other cohomological degrees of the fiber. This is the passage used for both the negative sector of [Chapter 3B](03b-weighted-threefolds.md) and the order-three sectors of [Chapter 3D](03d-hodge-loci.md).
 
-This uses the classical algebraicity of (1,1) classes on surfaces. It does not assume Bloch's conjecture for their zero-cycles, or an algebraic decomposition of their full Chow motives. After finite base change, the degree-four classes are supplied by the second cohomology of the base with a Tate twist and by algebraic fiber classes. The proof establishes existence of divisor support; explicit equations for those divisor families are additional data needed for a computed certificate.
+Conversely a surviving holomorphic form excludes support of the entire fiber sector. It leaves open the fate of any particular class on the total space. In (3) of [Chapter 1A](01a-generic-fiber.md#fiberwise-support), taking cohomology in the base and then passing to the image can each kill classes.
 
 ## 3.3 Reflection quotients
 
@@ -369,7 +317,7 @@ For \(q\ge 5\), the regular sequence of six quintic partials has Jacobian-ring s
 \[
 \begin{gathered}
 v=(B+F\cdot w)/q,\\
-K_q(A;v)=(F/q)K_{q-1}(c;w).
+K_q(F,A;v)=(F/q)K_{q-1}(F,c;w).
 \end{gathered}
 \]
 
@@ -377,9 +325,7 @@ This inducts to \(q\le4\) without enlarging the supporting divisor. Thus an all-
 
 ## 3.6 Supported projectors in families
 
-The curve and surface arguments above construct support on a total space. A third input is a fiberwise algebraic projector with a representative supported on the square of a divisor. Two lemmas explain how such representatives specialize and spread. Fiberwise coniveau alone does not provide these conclusions: the projector and its support must be parametrized together, and the relative argument below uses concentration in one cohomological degree.
-
-For the class of a single residue on a hypersurface, both conclusions have an algebraic form that uses no projector. The [pencil lemma and the specialization theorem of Chapter 1](01-certificates.md#pencils-and-specialization) lift a certificate from the generic member of a pencil and specialize one from the generic member of a family; a certificate over the generic member exists as soon as one very general member has divisor support. The lemmas below give supported correspondences instead, and they apply to every class of the sector on which the projector acts.
+The [relative support theorem](01a-generic-fiber.md#fiberwise-support) passes from supported cohomology of very general fibers to the total space. A different question is whether one can support a specified algebraic projector on every fiber, including special fibers lying outside a given open set. Here one keeps a cycle on the square of a divisor.
 
 ### Specialization
 
@@ -391,64 +337,10 @@ The component through a representative at a very general point cannot have image
 
 The hypothesis asks for equality of cohomology classes, not rational equivalence of projectors. No decomposition of the Chow motive is asserted. Chapter 3B obtains this hypothesis from a curve correspondence and a polynomial inverse on its Hodge-theoretic image.
 
-### Relative support over a curve
+### Projectors from curve correspondences
 
-**Relative support lemma.** Let \(p:\mathcal T\to U\) be a smooth projective family of threefolds over a smooth complex curve, with a fiberwise algebraic involution \(\sigma\). Suppose
+Let \(T\) be a smooth projective threefold and \(P\) an algebraic projector acting only in degree three. Suppose there is a correspondence \(\Gamma\) from a smooth projective curve, possibly disconnected, whose image on \(H^1(C)(-1)\) contains \(\operatorname{im}P\). Suppose \(P\) is self-adjoint for the intersection form and its image is primitive. Then \([P]\) has a representative supported on \(D\times D\) for some divisor \(D\).
 
-\[
-(R^jp_*\mathbb Q)^-=0\quad(j\ne3),
-\]
+Replace \(\Gamma\) by \(P\circ\Gamma\). Its cycle on \(C\times T\) has dimension two, so its projection to \(T\) lies in a divisor \(D\). On the indicated Hodge structures the transpose is the polarization adjoint up to a fixed sign. Thus \(S=\Gamma\circ{}^t\Gamma\) has image in \(\operatorname{im}P\) and is invertible there. Indeed the kernel of the surjection is a sub-Hodge structure and the polarization is nondegenerate on it. The transpose identifies \(\operatorname{im}P\) with the orthogonal complement of that kernel. On the other degrees and on \(\ker P\) the action of \(S\) is zero.
 
-and the anti-projector \(P^-_u=(\Delta_{T_u}-\Gamma_{\sigma_u})/2\) has a cycle representative supported on \(D_u\times D_u\) at every fiber. After removing finitely many points of \(U\), one divisor in \(\mathcal T\) supports \(H^4(\mathcal T,\mathbb Q)^-\). Its closure together with the omitted fibers supports any global class on a smooth projective model whose restriction is anti-invariant.
-
-**Proof.** The flag parameter spaces from the preceding lemma have countably many proper images covering \(U\). One component dominates \(U\). A multisection and normalization give a finite extension of its function field; after shrinking, this is a finite étale cover \(U'\to U\). On the pulled-back family there are a relative divisor \(D'\) and a relative cycle \(Z'\), supported on \(D'\times_{U'}D'\), whose fiber classes equal the anti-projector. Push \(Z'\) along the finite map of relative products and divide by the cover degree. This gives a rational relative cycle \(Z\) over \(U\) with the same fiber classes, supported on \(D\times_U D\), where \(D\) is the finite image of \(D'\). Enlarge \(D\) by its involution image.
-
-Apply \((1-\sigma)/2\) on both factors to \(Z\). This preserves its support and fiber classes and makes its global class anti-invariant in both factors. Let
-
-\[
-r:\mathcal T\times_U\mathcal T\longrightarrow U,
-\qquad V=(R^3p_*\mathbb Q)^-.
-\]
-
-Relative Künneth and the concentration assumption give
-
-\[
-(R^kr_*\mathbb Q)^{--}=0\ (k\ne6),\qquad
-(R^6r_*\mathbb Q)^{--}=V\otimes V.
-\]
-
-The Leray spectral sequence therefore identifies
-
-\[
-H^6(\mathcal T\times_U\mathcal T,\mathbb Q)^{--}
-\simeq H^0(U,V\otimes V).
-\]
-
-In particular, a class in this double-anti-invariant part is determined by its restrictions to the fibers. Both \([Z]\) and the class of the relative anti-projector lie in that part, so their fiberwise equality gives \([Z]=[P^-]\) globally. Their correspondence actions on \(H^4(\mathcal T)\) agree. The action of \(P^-\) is the identity on
-
-\[
-H^4(\mathcal T)^-\simeq H^1(U,V),
-\]
-
-whereas the action of \(Z\) vanishes after restriction to \(\mathcal T\setminus D\), because its target support is in \(D\). This proves support on the open family. Taking closures and adjoining the boundary divisors proves the last assertion; proper birational pushforward transfers it to another smooth projective model, as in §3.1. ∎
-
-The three fibration inputs now have distinct roles. Rational curves kill cohomology on an affine open. Surface fibers with \(p_g=q=0\) supply global divisor classes and a Leray–Hirsch decomposition after finite base change. The relative support lemma uses a supported projector and a single nonzero anti-invariant cohomology degree. They share the same transfer and boundary arguments, but their hypotheses are not interchangeable.
-
-### Relative support for an invariant sector
-
-The involution in the preceding lemma can be replaced by any finite group, and anti-invariants by invariants. The part of the conclusion that lives in the middle Leray step needs no hypothesis on the other cohomological degrees.
-
-**Relative support lemma for an invariant sector.** Let \(p:\mathcal T\to U\) be a smooth projective family of threefolds over a smooth complex curve, with a fiberwise action of a finite group \(G\), and put \(V=(R^3p_*\mathbb Q)^G\). Suppose that at every fiber the projector of \(H^*(T_u)\) onto \(V_u\), zero in the other degrees and on the complement of the invariants, has a cycle representative supported on \(D_u\times D_u\). After removing finitely many points of \(U\), one divisor in \(\mathcal T\) supports \(H^1(U,V)\subset H^4(\mathcal T,\mathbb Q)\).
-
-**Proof.** Remove points so that \(U\) is affine. The projector is a flat section of the cohomology of the fibers of \(\mathcal T\times_U\mathcal T\), which is all the first step of the preceding proof uses. As there, flag parameter spaces and a finite trace give, after further shrinking, a rational relative cycle \(Z\) supported on \(D\times_UD\) whose fiber classes are those of the projector.
-
-The correspondence \(Z\) acts on \(Rp_*\mathbb Q\). Its action on \(H^4(\mathcal T,\mathbb Q)\) therefore preserves the Leray filtration \(L\), and on the graded piece \(H^1(U,R^3p_*\mathbb Q)\) it is induced by the fiberwise action on \(R^3p_*\mathbb Q\), the projection onto \(V\). Local systems on an affine curve have no cohomology above degree one, so
-
-\[
-L^2H^4(\mathcal T,\mathbb Q)=0,\qquad
-L^1H^4(\mathcal T,\mathbb Q)=H^1(U,R^3p_*\mathbb Q).
-\]
-
-Hence \(Z_*\beta=\beta\) for every \(\beta\in H^1(U,V)\), and \(Z_*\beta\) vanishes on \(\mathcal T\setminus D\) because the target support of \(Z\) is in \(D\). ∎
-
-The remaining step \(H^0(U,R^4p_*\mathbb Q)\) of \(H^4(\mathcal T)\) is treated separately. In [Chapter 3D](03d-hodge-loci.md), which applies this lemma to weighted Calabi–Yau threefolds with an order-three symmetry, it is spanned by the square of a polarization and is supported on a hyperplane section.
+For the characteristic polynomial \(f\) of the restriction of \(S\) to its image, \(f(0)\ne0\). The polynomial \(1-f(t)/f(0)\) has zero constant term and applied to \(S\) gives \(P\) in cohomology, by Künneth and duality. Every positive power of \(S\) factors with the same two outer correspondences and is supported on \(D\times D\). This gives the hypothesis for specialization whenever the surjection exists on a dense open.

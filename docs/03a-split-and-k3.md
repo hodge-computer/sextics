@@ -99,7 +99,11 @@ Künneth, the vanishing of \(H^{1}\) and \(H^{3}\) of the triple planes, and the
 H^{4}(T_f\times T_g)^{\operatorname{diag} \mu _{3}} = \mathbb Q(-2)^{3} \oplus  [V_f\otimes V_g]^{\operatorname{diag} \mu _{3}}.
 \]
 
-The Tate terms are algebraic and the preceding contraction supports the tensor term. Transfer first to a smooth model of the quotient, then back to \(X/\tau \) and \(X\). This supports all \(H^{4}(X)^\tau \) and proves the split theorem. The support-to-certificate theorem and higher-pole reduction of Chapter 3 then give legal certificates at every positive pole order. No Hodge conjecture for abelian varieties enters this proof. ∎
+The Tate terms are algebraic and the preceding contraction supports the tensor term. By [quotient transfer](03-geometric-support.md#finite-covers-and-quotients) and the equality of quotient fields,
+\[
+H^4_\eta(X)^\tau\simeq H^4_\eta(T_f\times T_g)^{\operatorname{diag}\mu_3}=0 .
+\]
+This proves the split theorem. Chapter 1 and the higher-pole reduction of Chapter 3 give certificates at every positive pole order. ∎
 
 The [quadratic-net theorem](03c-quadratic-nets.md) has different coefficient hypotheses. A ternary sextic expressible as a cubic in three quadratic forms belongs to a family of dimension at most \(9+10=19\): nine parameters for their span in \(\operatorname{Gr}(3,6)\), and ten for the cubic. All ternary sextics form a 28-dimensional space. The split theorem therefore covers general pairs \(f,g\) outside both orientations of the quadratic-net family.
 

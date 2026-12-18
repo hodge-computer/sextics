@@ -1,27 +1,32 @@
 # Sextic fourfolds with an involution
 
-These chapters study the generalized Hodge conjecture for the involution-invariant middle cohomology of a smooth sextic fourfold. The central question is whether that cohomology is supported on a divisor. Rational differential forms turn the support condition into an algebraic certificate equation; correspondences and quotient geometry establish it for several families.
-
-The treatment is organized around general mechanisms and their hypotheses. Examples illustrate those mechanisms, while the case of a general globally \(Y\)-even sextic remains the motivating open problem.
+Let \(X\) be a smooth sextic fourfold invariant under the involution \(\tau\) changing the signs of three coordinates. Is \(H^4(X,\mathbb Q)^\tau\) supported on a divisor? The generalized Hodge conjecture predicts an affirmative answer. The general case is open.
 
 ## Reading order
 
-The intended reader knows basic algebraic geometry, differential forms and Hodge decomposition. Chapter 1 identifies the geometric and algebraic formulations. Chapter 2 develops the algebraic calculus of rational primitives, and Chapter 2A works out the relation between binary contacts and Jacobian torsion. Chapters 3–3D establish geometric support theorems and their applications to complete families. Chapter 4 studies coefficient spaces, finite symmetries and deformation. Chapter 5 develops exact coefficient methods, strictification, rational integration tests and a normal form for cubic currents. Foundational results from the literature are cited where they enter.
+A class is supported precisely when its image at the generic point is zero. [Chapter 1](01-certificates.md#restriction-to-the-generic-point) computes that image for a hypersurface residue as a rational differential form, modulo exact forms. A Diamond certificate expresses the vanishing in ambient coordinates.
+
+[Chapter 1A](01a-generic-fiber.md) studies what happens on choosing a fibration. First take the image of middle cohomology at the generic point of the fiber. If it vanishes in the required sector, support follows. This is how rational curves, surface quotients and pencils of threefolds enter the same argument in Chapters 3–3D. A finite correspondence can change the fibration available for the calculation.
+
+If the fiber image survives, take derivatives along the base. A primitive may itself have poles on the fiber. In relative dimension one their residues give the missing term in the calculation. [Chapter 2](02-explicit-constructions.md#moving-point-currents-on-a-cubic-cover) constructs such primitives on a cubic cover. [Chapter 4](04-known-locus-and-frontier.md#47-plane-sections-and-moving-points) uses plane sections to give a criterion for a single class on any smooth sextic.
+
+A different use of differentiation is to vary the equation. One supported class can generate an entire space of targets. The geometric version uses families of algebraic cycles and the variation of Hodge structure. The algebraic version asks which linear combinations in a finite space of pole symbols acquire rational primitives. [Chapter 3B](03b-weighted-threefolds.md#regular-frames-and-rational-primitives) uses regular differentials on parameter curves to exhibit a nonzero combination and reductions at two primes to propagate it.
 
 | Chapter | Subject |
 | --- | --- |
 | [1. From invariant cohomology to rational certificates](01-certificates.md) | Diamond certificates, normalization, residues and prescribed support, trace and coefficient descent, pencils, twisted divergence, and singular specialization |
+| [1A. Cohomology of the generic fiber](01a-generic-fiber.md) | Integration in two steps, relative support and the boundary of moving points |
 | [2. Algebraic constructions and residue transport](02-explicit-constructions.md) | Cofactor transport, cyclic suspension, closed currents and variation of rational primitives |
 | [2A. Binary sextics and torsion contacts](02a-binary-blocks.md) | Genus-two three-torsion, Wronskian spanning theorems and a binary-block construction |
-| [3. Geometric support](03-geometric-support.md) | Gysin maps, level-dropping descents, normal-bundle trace pairings, finite quotients, Fano and surface fibrations, and supported projectors |
+| [3. Geometric support](03-geometric-support.md) | Gysin maps, finite correspondences, normal-bundle trace pairings, surface and threefold fibers, and supported projectors |
 | [3A. Split sextics and K3 surfaces](03a-split-and-k3.md) | Elliptic companions, polarized splitting and the algebraic Kuga–Satake criterion |
-| [3B. Weighted threefolds and two-reflection sextics](03b-weighted-threefolds.md) | Norm-contact curves, Abel–Jacobi residues, finite-jet spanning, two-reflection support, binary summands, moving lines on cubic threefolds, two-prime \(p\)-curvature simplicity, and moving matrix factorizations |
+| [3B. Weighted threefolds and two-reflection sextics](03b-weighted-threefolds.md) | Norm-contact curves, Abel–Jacobi residues, finite-jet spanning, two-reflection support, binary summands, moving lines on cubic threefolds, two-prime \(p\)-curvature simplicity, regular trace forms and dihedral sectors |
 | [3C. Quadratic nets and pair correspondences](03c-quadratic-nets.md) | Finite-cover incidence, discriminant conics, Fano threefolds and support without extra reflections |
 | [3D. Hodge loci of surface sections](03d-hodge-loci.md) | Invariant sections, trace formulas for moving curves, a Higgs-field criterion, order-three weighted sextics, split quadric sections on a paired-exchange family, and Weierstrass pencils with singular-pencil specialization |
-| [4. Families, representations and deformation](04-known-locus-and-frontier.md) | Invariant sectors, coefficient families, generic-target reduction, curve incidence and interpolation |
+| [4. Families, representations and deformation](04-known-locus-and-frontier.md) | Invariant sectors, coefficient families, generic propagation, curve incidence and the plane-section criterion |
 | [5. Computing and checking certificates](05-computation.md) | Strictification, Hessian lower-bound tests, exact coefficient systems, rational integration, cubic currents, factored Kronecker-grid checks, and algebraic residue evaluation |
 
-The geometric constructions combine supported images of algebraic correspondences. Chapter 3 also detects such images through two-forms on curve parameter spaces; Chapter 4 explains how dominance over the even coefficient space amplifies one nonzero invariant image. In Chapter 3B, Fano reflection quotients and norm-contact curves on weighted threefolds serve complementary sectors. In Chapter 3C, a finite map defined by three ternary quadrics and the six joining lines of its four-point fibers recover the entire invariant cohomology. The diagonal net gives the three-reflection case as a corollary. The two-reflection theorem also covers crossed ternary splittings. For a sextic with a binary summand, the Wronskians of Chapter 2A, finite Fano pullbacks and an order-three quotient support the negative eigenspace of the binary sign. Together with the reflection theorems this gives divisor support for \(H^4(X)^\tau\) on every even sextic with an additive \(4+2\) splitting. Chapter 4 applies deck/exchange descent to the full cyclic-six coefficient family.
+For theorems on complete families, start with the [comparison of coefficient spaces](04-known-locus-and-frontier.md). The proof for additive \(4+2\) splittings, for instance, combines the Wronskians of Chapter 2A with finite Fano pullbacks, an order-three quotient and the reflection theorems. For the construction or verification of a rational field, Chapters 2 and 5 can be read directly after Chapter 1.
 
 ## Notation
 
