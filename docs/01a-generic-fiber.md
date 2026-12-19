@@ -12,11 +12,17 @@ Let \(T\) be smooth, integral and projective over a field \(k\) of characteristi
 \[
 H^i_\eta(T/k)=\operatorname{im}\bigl(H^i_{\mathrm{dR}}(T/k)\longrightarrow H^i_{\mathrm{dR}}(L/k)\bigr).
 \]
-For a complex variety let \(N^1H^i\) consist of the classes that vanish off a divisor. Taking unions of divisors shows that this is a subspace. We also write \(H^i_\eta(T,\mathbb Q)=H^i(T,\mathbb Q)/N^1H^i(T,\mathbb Q)\). Its complexification is \(H^i_\eta(T/\mathbb C)\). Indeed the complex of field differentials is the filtered direct limit of the complexes of regular forms on nonempty affine opens. Taking cohomology commutes with this limit. By de Rham comparison the kernel consists precisely of classes vanishing on some such open, and a finite set of these classes vanishes on a common open. We often omit the ground field.
+For a complex variety let \(N^1H^i\) consist of the classes that vanish off a divisor. Taking unions of divisors shows that this is a subspace. We also write \(H^i_\eta(T,\mathbb Q)=H^i(T,\mathbb Q)/N^1H^i(T,\mathbb Q)\). Its complexification is \(H^i_\eta(T/\mathbb C)\). Indeed the complex of field differentials is the filtered direct limit of the complexes of regular forms on nonempty affine opens. Taking cohomology commutes with this limit. By [de Rham comparison](https://www.numdam.org/item/PMIHES_1966__29__95_0/), on each such open the kernel of restriction is the complexification of the rational kernel. A finite set of classes vanishing on possibly different opens vanishes on their intersection. We often omit the ground field.
 
 The distinction between the image and the whole field cohomology matters even for a line. One has \(H^1_\eta(\mathbb P^1)=0\), whereas \(dt/t\) has nonzero class in the function field, as its residue at zero is one.
 
-For the sextic our question is thus whether \(H^4_\eta(X,\mathbb Q)^\tau=0\). To compute a generic image in the presence of a fibration we must allow differentiation both along the fiber and along the base.
+In dimension \(n\) a middle degree class restricts to a rational top form \(\rho\) modulo exact forms. Thus
+\[
+\text{the class is supported on a divisor}
+\quad\Longleftrightarrow\quad
+\rho=d\sigma,\qquad \sigma\in\Omega^{n-1}_{L/k}
+\]
+over \(k=\mathbb C\). For the sextic we ask whether \(H^4_\eta(X,\mathbb Q)^\tau=0\). A fibration lets us do the integration in two steps.
 
 ## 1A.1 The image from the projective fiber
 
@@ -24,7 +30,7 @@ Let \(k\subset E\subset L\) be finitely generated field extensions in characteri
 \[
 M=H^r_{\mathrm{dR}}(L/E)=\Omega^r_{L/E}/d_{L/E}\Omega^{r-1}_{L/E}.
 \]
-Let \(T/E\) be a smooth projective geometrically integral model of \(L/E\). The inclusion
+Assume that \(L/E\) admits a smooth projective geometrically integral model \(T\). The inclusion
 \[
 P=H^r_\eta(T/E)\ \subset\ M
 \]
@@ -98,7 +104,7 @@ h^\ell:H^{r-\ell}_{\mathrm{dR}}(T/E)\xrightarrow{\sim}H^{r+\ell}_{\mathrm{dR}}(T
 \]
 One may check them over \(\mathbb C\) after descending the polarized variety to a finitely generated subfield. The primitive decomposition is horizontal as well, since it is defined by kernels and images of these powers.
 
-For clarity, the [Lefschetz argument of Deligne](https://www.numdam.org/articles/10.1007/BF02698925/) gives degeneration at \(E_2\) as follows. Suppose the preceding differentials from page two on vanish. On a primitive summand in row \(j\le r\), \(h^{r-j+1}\) is zero. It is injective on the target row \(j-l+1\) of \(d_l\) for \(l\ge2\), by the split Lefschetz decomposition. Since \(d_l\) commutes with \(h\), it kills that primitive summand and hence all its translates. They span the page.
+The [Lefschetz argument of Deligne](https://www.numdam.org/articles/10.1007/BF02698925/) gives degeneration at \(E_2\) as follows. Suppose \(d_2,\ldots,d_{l-1}\) vanish. On a primitive summand in row \(j\le r\), \(h^{r-j+1}\) is zero. It is injective on the target row \(j-l+1\) of \(d_l\) for \(l\ge2\), by the split Lefschetz decomposition. Since \(d_l\) commutes with \(h\), it kills that primitive summand and hence all its translates. They span the page.
 
 Now consider total degree \(n\). In column \(a<b\) the row is \(r+b-a\). Every graded class in this position is \(h^{b-a}\) times a class in column \(a\), row \(r-(b-a)\), with a negative row understood as zero. By degeneration lift the latter class in the same filtration step and subtract its product with \(h^{b-a}\). This moves the given class one step deeper in the filtration without changing its restriction to \(L\), where every line bundle is trivial.
 
@@ -106,7 +112,7 @@ Only column \(b\) remains. Its term is \(H^b_\nabla(E,H^r_{\mathrm{dR}}(T/E))\).
 
 For the inclusion, resolve the rational map from \(X\) to a model of \(E\). Pullback leaves the class at the generic point unchanged. Restrict first to the smooth projective generic fiber of the resolution and apply the equality just proved. Its right side is independent of the model. ∎
 
-**Example (strict inclusion).** Take \(X=\mathbb P^1\times C_0\) with \(C_0\) the elliptic curve of §1A.1. The two fiber classes generate \(H^2_{\mathrm{dR}}(X/k)\), so \(H^2_\eta(X/k)=0\). On the other hand \(dt/t\wedge\alpha\) represents a class in \(I\). Its residue at \(t=0\) is \([\alpha]\ne0\) up to sign, whereas the residue of an exact form is exact. The generic fiber allows poles over the boundary of the base.
+**Example (strict inclusion).** Take \(X=\mathbb P^1\times C_0\) with \(C_0\) the elliptic curve of §1A.1. The pullbacks of the point classes of the two factors span \(H^2_{\mathrm{dR}}(X/k)\), so \(H^2_\eta(X/k)=0\). On the other hand \(dt/t\wedge\alpha\) represents a class in \(I\). Its residue at \(t=0\) is \([\alpha]\ne0\) up to sign, whereas the residue of an exact form is exact. The generic fiber allows poles over the boundary of the base.
 
 ### Testing one class
 
@@ -126,7 +132,7 @@ eH^n_\eta(X/k)\ \subseteq\ eI(T/E/k)
 =\operatorname{im}\bigl(H^b_\nabla(E,eP)\longrightarrow H^b_\nabla(E,eM)\bigr).
 \qquad\text{(3)}
 \]
-In particular \(eP=0\) suffices.
+In particular \(eP=0\) implies \(eH^n_\eta(X/k)=0\).
 
 **Corollary 2 (relative support).** Let \(X\) be smooth projective over \(\mathbb C\), of dimension \(n\), and let \(X\dashrightarrow B\) have smooth geometrically integral generic fiber of dimension \(r\) on a resolution. Suppose the group acts over \(B\). If \(eH^r(T_t,\mathbb Q)\) is supported on a divisor for very general smooth fibers \(T_t\) of the resolution, then \(eH^n(X,\mathbb Q)\) is supported on a divisor.
 
@@ -192,4 +198,33 @@ H^1_{\mathrm{dR}}(E/k)\otimes_k H^1_{\mathrm{dR}}(C_0/k).
 \]
 Indeed the corresponding divisor on \(C_0\times C_0\) is the diagonal minus \(C_0\times\{o\}\). Its fiber degree is zero. Its middle Künneth component acts by the identity on \(H^1(C_0)\) and survives restriction in the first factor by (4). Yet its class dies on restriction to the function field of the product. Consequently testing exactness using only derivatives of classes on the complete fiber would miss even the diagonal.
 
-[Chapter 1B](01-certificates.md#restriction-to-the-generic-point) gives the rational form representing a hypersurface residue in \(I\). [Chapter 2](02-explicit-constructions.md#moving-point-currents-on-a-cubic-cover) computes (5) on a cyclic cover. For a fourfold, [§3.2](03-geometric-support.md#curve-fibrations-of-fourfolds) interprets the kernel of the map to \(I\) in terms of supports. [§4.7](04-known-locus-and-frontier.md#47-plane-sections-and-moving-points) applies this to plane sections of a sextic.
+### Integration on the projective line
+
+For \(C=\mathbb P^1_E\), (4) identifies relative cohomology with residue data since \(H^1_{\mathrm{dR}}(C/E)=0\). There is also an explicit way to lift primitives of the residues. Take an affine coordinate \(y\), a finite closed point \(p\), and put \(E_p=E(\theta)\), where \(\theta=y(p)\). Write logarithmic differentials last. The map
+\[
+s_p(\lambda)=\operatorname{Tr}_{E_p(y)/E(y)}
+   \bigl(\lambda\wedge d\log(y-\theta)\bigr),
+\qquad \lambda\in\Omega^j_{E_p/k},
+\]
+commutes with \(d\), has residue \(\lambda\) at \(p\) and has no other finite poles. Indeed, over a splitting field only the summand for the chosen root has a pole there. The residue of \(s_p(\lambda)\) at infinity is \(-\operatorname{Tr}_{E_p/E}\lambda\). It is essential to differentiate the moving root in \(d\log(y-\theta)\).
+
+**Lemma (lifting a primitive).** Let \(\omega\in\Omega^{b+1}_{E(y)/k}\). At each finite pole \(p\) let \(\rho_p\in\Omega^b_{E_p/k}\) be its residue, computed with \(y-\theta\) as parameter. Then
+\[
+\omega=d\gamma+\sum_p s_p(\rho_p).
+\]
+At a finite pole of order \(m\), \(\gamma\) has order at most \(m-1\), and it has no other finite poles. Thus \(\omega\) is exact if and only if every \(\rho_p\) is exact. Given \(d\sigma_p=\rho_p\), a primitive is \(\gamma+\sum_p s_p(\sigma_p)\).
+
+*Proof.* Write \(\omega=R(y)\eta\wedge dy\) for a base volume form \(\eta\). Expand \(R\) in partial fractions over a splitting field. The simple fractions give the displayed sum since \(\eta\wedge d\theta=0\). Integrate the polynomial and higher fractions in \(y\), taking zero integration constants. The result \(H\) is invariant under permutation of the conjugate roots and \(\gamma=(-1)^b H\eta\) has the asserted bounds. Conversely, in a Laurent expansion with \(u=y-\theta\), the coefficient of \(du/u\) in an exterior derivative is the derivative of that coefficient in the primitive. The \(u\)-derivative of a Laurent series has zero residue. ∎
+
+For instance over \(E=k(u)\) consider \(du\wedge dy/(y^2-u)\). At the closed point \(y^2=u\) the residue is \(du/(2\theta)=d\theta\). The lift gives
+\[
+\operatorname{Tr}\bigl(\theta\,d\log(y-\theta)\bigr)
+   =\frac{2u\,dy-y\,du}{y^2-u},\qquad
+d\left(\frac{2u\,dy-y\,du}{y^2-u}\right)
+   =\frac{du\wedge dy}{y^2-u}.
+\]
+The term \(-y\,du\) comes from differentiating \(\theta\). The nonzero relative residue rules out integration in \(y\) alone.
+
+In general, if \(\omega\) has just one finite pole \(p\) and is regular at infinity, the residue theorem puts \(\rho_p\) in the kernel of trace. In testing its exactness one may restrict the primitive to that kernel by subtracting its normalized trace.
+
+[Chapter 1B](01-certificates.md#restriction-to-the-generic-point) applies the lemma to the ambient space of a hypersurface and obtains a strict certificate from a primitive on the hypersurface. [Chapter 2](02-explicit-constructions.md#moving-point-currents-on-a-cubic-cover) computes (5) on a cyclic cover. For a fourfold, [§3.2](03-geometric-support.md#curve-fibrations-of-fourfolds) interprets the kernel of the map to \(I\) in terms of supports. [§4.7](04-known-locus-and-frontier.md#47-plane-sections-and-moving-points) applies this to plane sections of a sextic.
