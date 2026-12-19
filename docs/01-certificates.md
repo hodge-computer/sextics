@@ -128,6 +128,61 @@ The coordinate derivatives extend uniquely to \(L_0\), with \(\partial_{z_i}\the
 \]
 The last differential has no pole at infinity since \(\deg a\le3q-1\). Hence \(\operatorname{Tr}c=0\). The substitution \(s=t^2\) is étale at the generic point of \(X\), so the generic residue is the pullback of \(c\eta\). Exactness descends by normalized trace from \(k(X)\) to \(L_0\). Subtracting the normalized trace to \(E\) then gives a primitive with coefficients in \(V\). Writing it as \(\sum_i b_i\iota_{\partial_{z_i}}\eta\) gives the equation. Conversely the lifting lemma in \(s\), followed by pullback to \(t\), gives a primitive of \(\omega_A\) and hence a strict certificate. ∎
 
+**Cardano reduction.** Depress the cubic to
+\[
+T^3+PT+Q=0,\qquad V=ET\oplus E\left(T^2+\frac{2P}{3}\right).
+\]
+Put \(D=Q^2/4+P^3/27\). If \(D\) is nonsquare in \(E\), set
+\[
+E'=E(\delta),\qquad \delta^2=D,\qquad H=-\frac Q2+\delta.
+\]
+The discriminant of the monic cubic is \(-108D\), so \(E'\) agrees with the discriminant field when \(\sqrt{-3}\in E\). Over a general field of characteristic zero the two extensions can differ.
+
+For \(\kappa\in E^\times\), the map
+\[
+\begin{aligned}
+V&\longrightarrow E',\\
+c=c_1T+c_2\left(T^2+\frac{2P}{3}\right)&\longmapsto
+c_+=c_1+\frac{P^2}{9H}c_2
+\end{aligned}
+\]
+is an \(E\)-linear isomorphism intertwining the connections
+\[
+d-\frac12d\log\kappa
+\qquad\text{and}\qquad
+d+\frac13d\log H-\frac12d\log\kappa
+=d-\frac16d\log(\kappa^3/H^2).
+\]
+In particular, the equation
+\[
+c=\sum_i\left(\partial_i-\frac{\partial_i\kappa}{2\kappa}\right)b_i,
+\qquad b_i\in V,
+\]
+is equivalent to the single scalar equation
+\[
+c_+=\sum_i\left(\partial_i+\frac{\partial_iH}{3H}
+                        -\frac{\partial_i\kappa}{2\kappa}\right)u_i,
+\qquad u_i\in E'.
+\]
+Taking \(\kappa=1\) recovers the preceding corollary. In general the first equation tests exactness of \(c\,dz_1\wedge\cdots\wedge dz_4/u\) in the quadratic étale algebra \(u^2=\kappa\) over \(L_0\). Indeed the quadratic character and cubic trace-zero projectors commute with differentiation.
+
+*Proof.* The irreducible cubic remains irreducible over the quadratic field \(E'\). Since \(D\) is nonsquare, \(P\ne0\) and \(H\ne0\). Choose \(R^3=H\) and identify \(L_0\otimes_E E'\) with \(E'(R)\) by Cardano's identities
+\[
+T=R-\frac{P}{3R},\qquad
+T^2+\frac{2P}{3}=\frac{P^2}{9H}R+HR^{-1}.
+\]
+The two lines \(E'R\) and \(E'R^{-1}\) span \(V\otimes_E E'\) and are preserved by differentiation. The conjugation \(\sigma\) of \(E'/E\) extends by fixing \(T\), with
+\[
+\sigma(H)=-\frac{P^3}{27H},\qquad \sigma(R)=-\frac{P}{3R}.
+\]
+Thus taking the coefficient of \(R\) on \(V\) has inverse
+\[
+u_i\longmapsto Ru_i-\frac{P}{3R}\sigma(u_i).
+\]
+Since \(dR/R=\tfrac13d\log H\), projection intertwines the stated connections. In the inverse formula differentiation of the factor \(P\) accounts for the term \(d\log P\) in \(\tfrac13d\log\sigma(H)=d\log P-\tfrac13d\log H\). ∎
+
+If \(D\) is a nonzero square and \(P\ne0\), the same formulas split \(V\) over \(E\) and both scalar equations are required, with opposite signs on \(\tfrac13d\log H\). For \(P=0\) the lines \(ET\) and \(ET^2\) are already preserved by differentiation. Neither construction requires cube roots of unity in \(E\).
+
 ## Residues of forms with higher poles
 
 For a smooth sextic fourfold and a homogeneous \(D\) of positive degree coprime to \(F\), put \(U=\mathbb P^5\setminus V(D)\) and \(X^\circ=X\cap U\). At pole order three write \(c_A=\operatorname{Res}_X(A\Omega/F^3)\). Consider the maps
@@ -532,7 +587,7 @@ The last congruence follows by iterating the two-term rule. Reduce the expressio
 
 ### Twisted divergence and singular specialization
 
-A rational top form on a cyclic cover can be integrated one character at a time. Write \(M=K(z_1,\ldots,z_r)\), \(H\in M^\times\), and \(\alpha=a/m\in\mathbb Q\) with \(m>0\). In the finite étale \(M\)-algebra \(u^m=H\), the summand \(u^{-a}M\) is preserved by differentiation. Indeed
+A rational top form on a cyclic cover can be integrated one character at a time. Let \(M\) be a finite extension of \(K(z_1,\ldots,z_r)\), with the extended coordinate derivations, and choose \(H\in M^\times\) and \(\alpha=a/m\in\mathbb Q\) with \(m>0\). In the finite étale \(M\)-algebra \(u^m=H\), the summand \(u^{-a}M\) is preserved by differentiation. Indeed
 \[
 d(u^{-a}f)=u^{-a}\nabla_{H,\alpha} f,\qquad
 \nabla_{H,\alpha}=d-\alpha\,d\log H\wedge .
@@ -542,7 +597,7 @@ The direct sum over a complete set of exponents modulo \(m\) holds for different
 \mathcal D_{H,\alpha}(W)=\sum_i\nabla_{H,\alpha,\partial_i}W_i
 =\operatorname{div} W-\frac{\alpha}{H}W(H).
 \]
-Here \(\nabla_{H,\alpha,D}f=Df-\alpha D(H)f/H\). Flatness follows from \(d(d\log H)=0\). In particular coefficient derivations fixing the coordinates act on the quotient \(M/\operatorname{im}\mathcal D_{H,\alpha}\) by these operators. Multiplication by \(H^s\) intertwines twists \(\alpha-s\) and \(\alpha\) for every integer \(s\). For the strict ambient equation the twist is the integer \(q\) and \(y=-A/F\). The homogeneity and regularity of \(W\) along \(F=0\) are additional requirements there.
+Here \(\nabla_{H,\alpha,D}f=Df-\alpha D(H)f/H\). Flatness follows from \(d(d\log H)=0\). In particular coefficient derivations fixing the coordinates act on the quotient \(M/\operatorname{im}\mathcal D_{H,\alpha}\) by these operators. Multiplication by \(H^s\) intertwines twists \(\alpha-s\) and \(\alpha\) for every integer \(s\). For \(b\in M^\times\), changing \(H\) by an \(m\)-th power gives \(\nabla_{Hb^m,a/m}(b^a f)=b^a\nabla_{H,a/m}f\). For the strict ambient equation the twist is the integer \(q\) and \(y=-A/F\). The homogeneity and regularity of \(W\) along \(F=0\) are additional requirements there.
 
 **Pole symbols.** For polynomial \(H\) over a ring \(R\), let \(\mathcal S(R,H)\) be generated by symbols \(\langle P,j\rangle\), linear in \(P\in R[z]\), \(j\ge0\), subject to
 \[
