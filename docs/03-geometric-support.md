@@ -20,7 +20,15 @@ in total degree \(k\) for intersections of \(c\) components. Their weights are \
 
 On a fourfold the \((3,1)\) part must consequently come from \(H^{2,0}(E_i)\). Components contracted into codimension at least two have zero \((3,1)\) image. Indeed, degree-four classes supported in codimension two come from degree-zero classes of surfaces with twist \((-2)\), and hence have type \((2,2)\). Thus resolutions of the actual divisor components supply the relevant holomorphic two-forms. A count of singularities or contact multiplicities does not determine their Gysin map.
 
-On a smooth sextic fourfold this forces singularities on any divisor supporting a nonzero (3,1) class. Lefschetz gives \(\operatorname{Pic}(X)=\mathbb Z[\mathcal O_X(1)]\), so every nonzero effective divisor \(D\) is ample. The sequence \(0\to\mathcal O_X(-D)\to\mathcal O_X\to\mathcal O_D\to0\), the vanishing \(H^2(X,\mathcal O_X)=0\), and Kodaira vanishing with Serre duality give \(H^2(D,\mathcal O_D)=0\). If \(D\) is normal with rational singularities, a resolution \(\widetilde D\to D\) has the same coherent cohomology, hence \(H^{2,0}(\widetilde D)=0\). Such a component has zero (3,1) Gysin image. Therefore a support for a nonzero (3,1) class must contain a component which is nonnormal or has nonrational singularities. In particular, replacing a support by a smooth divisor need not preserve its cohomological role.
+**Corollary (singularities of supports).** Let a divisor \(Z\) on a smooth sextic fourfold \(X\) support a nonzero primitive class in \(H^4(X,\mathbb C)\). Some irreducible component of \(Z_{\mathrm{red}}\) is singular. If the class has a nonzero \((3,1)\) component, some irreducible component of \(Z_{\mathrm{red}}\) is nonnormal or has nonrational singularities.
+
+*Proof.* Write \(h=c_1(\mathcal O_X(1))\). By Lefschetz, \(\operatorname{Pic}(X)=\mathbb Z[\mathcal O_X(1)]\), so each component \(i:D\hookrightarrow X\) is ample. If \(D\) is smooth, weak Lefschetz and the projection formula give
+\[
+H^2(D,\mathbb C)=\mathbb C\,i^*h,\qquad i_*H^2(D,\mathbb C)=\mathbb C\,h^2 .
+\]
+Each \(E_j\) in the embedded resolution above maps into some \(D\). When \(D\) is smooth, pushforward from \(E_j\) factors through \(H^2(D,\mathbb C)\), even if its image lies in an intersection of components. Thus if all components are smooth, the supported classes lie in the ambient line.
+
+For the second assertion, the sequence \(0\to\mathcal O_X(-D)\to\mathcal O_X\to\mathcal O_D\to0\), the vanishing \(H^2(X,\mathcal O_X)=0\), and Kodaira vanishing with Serre duality give \(H^2(D,\mathcal O_D)=0\). If \(D\) is normal with rational singularities, a resolution \(\widetilde D\to D\) has the same coherent cohomology, hence \(H^{2,0}(\widetilde D)=0\). Such components contribute nothing in type \((3,1)\). ∎
 
 ### Finite covers and quotients
 

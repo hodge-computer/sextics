@@ -99,7 +99,7 @@ For the sextic fourfold write \(Z=(X_0,X_1,X_2,Y_0,Y_1,Y_2)\) and \(\tau(X,Y)=(X
 
 **Corollary (reduction to pole order three).** One has \(H^4_\eta(X,\mathbb Q)^\tau=0\) if and only if every odd monomial of degree twelve has a certificate at \(q=2\) over \(\mathbb C\).
 
-*Proof.* The ambient class is the square of the hyperplane class, hence supported. By the [residue theorem](01-certificates.md#residues-of-forms-with-higher-poles) and projection onto invariants, the indicated residues span the invariant part of \(F^2H^4(X,\mathbb C)_{\mathrm{prim}}\). If they die at the generic point, so do their conjugates since the kernel is defined over \(\mathbb Q\). Together \(F^2\) and \(\overline{F^2}\) exhaust the invariant primitive part. The converse is the generic residue criterion. ∎
+*Proof.* The ambient class is the square of the hyperplane class, hence supported. By the [residue theorem](01-certificates.md#projective-residues-and-the-hodge-filtration) and projection onto invariants, the indicated residues span the invariant part of \(F^2H^4(X,\mathbb C)_{\mathrm{prim}}\). If they die at the generic point, so do their conjugates since the kernel is defined over \(\mathbb Q\). Together \(F^2\) and \(\overline{F^2}\) exhaust the invariant primitive part. The converse is the generic residue criterion. ∎
 
 ### The cubic cover
 
@@ -180,7 +180,17 @@ If \(D\) is a nonzero square and \(P\ne0\), the same formulas split \(V\) over \
 
 ## Residues of forms with higher poles
 
-We now keep an open set fixed. The calculation that makes this possible works for any smooth divisor \(X\) in a smooth \(n\)-fold \(P\), with algebraic or holomorphic forms. For a local equation \(f\) of \(X\), a logarithmic form is
+For a smooth sextic fourfold and a homogeneous \(D\) of positive degree coprime to \(F\), put \(U=\mathbb P^5\setminus V(D)\) and \(X^\circ=X\cap U\). At pole order three write \(c_A=\operatorname{Res}_X(A\Omega/F^3)\). Consider the maps
+\[
+\mathbb C[Z]_{12}
+ \xrightarrow{\ A\mapsto c_A\ } F^2H^4(X,\mathbb C)_{\mathrm{prim}}
+ \xrightarrow{\ \mathrm{restriction}\ } H^4(X^\circ,\mathbb C).
+\]
+The projective residue theorem makes the first map surjective. The second kills \(c_A\) exactly when \(c_A\) is supported on \(X\cap V(D)\). We will show that the kernel of the composite consists of the numerators admitting certificates with poles confined to \(V(D)\). Allowing \(D\) to vary gives the test at the generic point.
+
+Both maps can be computed with the same complex. We begin with a smooth divisor \(X\) in a smooth \(n\)-fold \(P\), using algebraic or holomorphic forms.
+
+For a local equation \(f\) of \(X\), a logarithmic form is
 \[
 \alpha=\lambda\wedge df/f+\mu,\qquad
 \operatorname{res}\alpha=\lambda|_X ,
@@ -227,6 +237,27 @@ For \(m=1\) the kernel before quotienting is exactly the logarithmic forms. Ther
 \]
 The resulting class is \(\operatorname{Res}_X(\omega)\). It commutes with restriction and is unchanged on increasing \(q\). Truncating in degree \(p\) gives a lift to \(\mathbb H^{n-1}(X\cap W,\sigma_{\ge p-1}\Omega_X^\bullet)\). More generally a closed form of any degree in \(P^p\Omega_P^\bullet(*X)\) has such a residue one degree lower.
 
+### Projective residues and the Hodge filtration
+
+**Residue theorem (Griffiths).** For \(X\subset P=\mathbb P^n_\mathbb C\) smooth and \(0\le q\le n-1\), the residues of global sections of \(\Omega_P^n((q+1)X)\) fill
+\[
+F^{n-1-q}H^{n-1}(X,\mathbb C)_{\mathrm{prim}}.
+\]
+
+*Proof.* Put \(p=n-q\). The terms of \(P^p\Omega_P^\bullet(*X)\) have positive twists and hence no higher cohomology by [Bott vanishing](https://people.math.harvard.edu/~mpopa/papers/SI.pdf#page=66). Thus global top forms represent all degree \(n\) classes. By the truncated pole-order lemma their residues fill the kernel of the connecting map
+\[
+\mathbb H^{n-1}(X,\sigma_{\ge p-1}\Omega_X^\bullet)
+\longrightarrow \mathbb H^{n+1}(P,\sigma_{\ge p}\Omega_P^\bullet)
+\]
+of the logarithmic residue sequence. The target injects into \(H^{n+1}(P,\mathbb C)\) since \(H^i(P,\Omega_P^j)=0\) for \(i\ne j\). The source maps onto \(F^{p-1}\) by definition. The untruncated connecting map is Gysin up to a nonzero scalar, with kernel the primitive cohomology [Voisin, II, §6.1.1 and Remark 6.8](https://doi.org/10.1017/CBO9780511615177). This proves the assertion. ∎
+
+For the sextic at \(q=2\), the complex to which Bott vanishing applies is
+\[
+\Omega_P^3(X)\xrightarrow{d}\Omega_P^4(2X)
+ \xrightarrow{d}\Omega_P^5(3X).
+\]
+Thus every class in its fifth hypercohomology has a representative \(A\Omega/F^3\). In [Diamond, §1.1](https://arxiv.org/html/2603.29157v3#S1.SS1), Bott vanishing makes the first connecting map in the pole reduction surjective and the subsequent ones isomorphisms. The last Čech component then gives the leading Hodge piece. [Theorem 2.3](https://arxiv.org/html/2603.29157v3#S2.SS1) recovers the filtered space by induction and adjoins the ambient summand. The truncated complex treats the Hodge pieces together. The nesting of the residue spaces follows from \(A\Omega/F^{q+1}=AF\Omega/F^{q+2}\).
+
 ### Principal parts on an affine open
 
 **Certificate criterion on a fixed open.** Let \(X=V(F)\subset P=\mathbb P^n_\mathbb C\) be smooth and \(1\le q\le n-1\). Fix \(U=P\setminus V(D)\) with \(D\) nonconstant, homogeneous and coprime to \(F\). Write \(X^\circ=X\cap U\). Then
@@ -241,7 +272,7 @@ This bounds the pole of the primitive along \(X\). The [bound on its poles along
 \[
 B_m^j(U)=\Gamma(U,\Omega_U^j(mX^\circ))/\Gamma(U,\Omega_U^j).
 \]
-The terms of \(\mathcal B_q^\bullet\) are acyclic on \(U\), and taking sections commutes with the quotients. Thus (3) in top degree is
+Affineness makes every term of \(\mathcal B_q^\bullet\) acyclic on \(U\) and makes taking sections commute with the quotients. Applying (3) first on \(P\) and then on \(U\) computes the restriction of the projective residue. On \(U\) we obtain
 \[
 \boxed{\operatorname{coker}\bigl(d:B_q^{n-1}(U)\longrightarrow B_{q+1}^n(U)\bigr)
        \ \xrightarrow[\ \operatorname{Res}\ ]{\sim}\ H^{n-1}_{\mathrm{dR}}(X^\circ).}
@@ -255,7 +286,14 @@ To see the primitive explicitly, the pole-order lemma on \(U\) gives
 \psi\in\Gamma(U,\Omega_U^{n-1}(qX^\circ)),\qquad
 \omega_1\in\Gamma(U,\Omega_U^n(X^\circ)).
 \]
-Put \(\rho=\operatorname{res}\omega_1\). Under (4) the class of \(\omega_A\) maps to \([\rho]\). If this class vanishes, write \(\rho=d\kappa\) on \(X^\circ\) and lift \(\kappa\) to a logarithmic form \(\gamma_0\) on \(U\) by the residue sequence. Then
+Put \(\rho=\operatorname{res}\omega_1\). By compatibility with restriction,
+\[
+\operatorname{Res}_X(\omega_A)|_{X^\circ}
+ =[\rho]\in H^{n-1}_{\mathrm{dR}}(X^\circ)
+ =\frac{\Gamma(X^\circ,\Omega_{X^\circ}^{n-1})}
+ {d\Gamma(X^\circ,\Omega_{X^\circ}^{n-2})}.
+\]
+Thus vanishing gives an algebraic \(\kappa\) on \(X^\circ\) with \(d\kappa=\rho\). Lift \(\kappa\) to a logarithmic form \(\gamma_0\) on \(U\) by the residue sequence. Then
 \[
 \beta=\psi+\gamma_0,\qquad
 \omega_A-d\beta=\omega_1-d\gamma_0 .
@@ -275,66 +313,41 @@ As \(U\) shrinks, the right side of (4) passes to the cohomology of \(k(X)\). On
 
 ### The Čech description
 
-**Remark (comparison of representatives).** [Diamond, Construction 2.1](https://arxiv.org/html/2603.29157v3#S2.SS1) reduces the pole on a cover of \(P\) before restricting to \(U\). Each local reduction creates a new input on the overlaps, the Čech coboundary of the correction. Reverse the order and run the construction on the one-set cover \(\{U\}\). The first reduction still lowers the pole \(q\) times, but now its correction \(\psi\) is global. Its Čech coboundary is zero and the construction ends with \(\omega_1\).
-
-To compare the outputs, work analytically on the restricted cover, with Stein intersections. Write \(d_{\mathrm{tot}}=\delta+(-1)^i d\) in Čech degree \(i\). In the notation of Construction 2.1 take \(\Theta^{(i)}=(-1)^i\vartheta^{(i)}\) for \(i<q\) and zero otherwise. The two logarithmic cocycles on this cover are
+**Remark (comparison of representatives).** Adjoin \(U_*=U\) to the affine cover \(\{U_i\}\) of \(P\) in [Diamond, Construction 2.1](https://arxiv.org/html/2603.29157v3#S2.SS1). Keep the original choices on all old intersections. On \(U_*\) choose the \(q\) steps of pole reduction giving \(\psi\) above. Complete the construction on the new intersections as usual. With \(d_{\mathrm{tot}}=\delta+(-1)^i d\) in Čech degree \(i\), the construction gives a logarithmic cocycle
 \[
 s=\omega_A-d_{\mathrm{tot}}\Theta,\qquad
-\omega_1=\omega_A-d_{\mathrm{tot}}\psi .
+\Theta^{(i)}=(-1)^i\vartheta^{(i)}\quad(0\le i<q),
+\qquad \Theta_*^{(0)}=\psi .
 \]
-The difference \(s-\omega_1=d_{\mathrm{tot}}(\psi-\Theta)\) is exact among forms with higher poles. To take residues we need a *logarithmic* primitive of this difference.
+Here \(\Theta^{(i)}=0\) for \(i\ge q\). In particular \(s_*^{(0)}=\omega_1\). Write \(r=\operatorname{res}s\), so \(r_*^{(0)}=\rho\).
 
-Now \(\psi-\Theta\) is closed modulo \(\mathcal C_0^\bullet\) in \(\mathcal C_q^\bullet\). The quotient complex is exact by the lemma and its terms are coherent. Its total Čech complex is therefore acyclic, and quotient cochains lift on the intersections. Choose a cochain \(\Xi\) of total degree \(n-2\) so that
+After restriction to \(U\), the distinguished member covers the whole space. On this cover and the induced cover of \(X^\circ\), let \(H\) vanish in Čech degree zero and act on alternating cochains of positive Čech degree by inserting the distinguished index first, so that
 \[
-L=\psi-\Theta-d_{\mathrm{tot}}\Xi
-\quad\text{is logarithmic}.
+(Ha)^{(i)}_{j_0\ldots j_i}=a^{(i+1)}_{*j_0\ldots j_i}.
 \]
-Since \(d_{\mathrm{tot}}L=s-\omega_1\), we obtain an equality of cochains
+Expanding the Čech differential gives \(\delta H+H\delta=1-\iota e_*\), where \(e_*a=a_*^{(0)}\) and \(\iota\) restricts a single form to the cover in degree zero. Since \(H\) commutes with \(d\) and lowers Čech degree by one, the two signed de Rham terms cancel. Hence the same identity holds for \(d_{\mathrm{tot}}\). Applying it on \(X^\circ\) gives
 \[
-\boxed{\operatorname{res}s=\rho+d_{\mathrm{tot}}\operatorname{res}L.}
+\boxed{r|_{X^\circ}-\iota\rho=d_{\mathrm{tot}}Hr.}
 \]
-For \(q=1\) take \(\Xi=0\). If \(\psi_i=\Theta^{(0)}_i\), then \(\lambda_i=\operatorname{res}(\psi-\psi_i)\) makes the identity read
-\[
-\operatorname{res}(\omega_A-d\psi_i)=\rho+d\lambda_i,\qquad
-\operatorname{res}(\psi_i-\psi_j)=\lambda_j-\lambda_i .
-\]
-The same correction accounts for the change of local top forms and for the entire overlap term.
+For \(q=2\) the primitive of the difference on the original restricted cover is \((r^{(1)}_{*i},r^{(2)}_{*ij})\), the residues on double and triple intersections involving \(U_*\). Thus all the overlap terms are accounted for, leaving the single equation \(d\kappa=\rho\) on \(X^\circ\).
 
-The identity also compares primitives. Given \(d\kappa=\rho\), with logarithmic lift \(\gamma_0\) as above, take \(\widetilde s=L+\gamma_0\). Then \(s-d_{\mathrm{tot}}\widetilde s\) is regular and
+The same identity compares the primitives. Suppress restriction and \(\iota\). Given \(d\kappa=\rho\) and a logarithmic lift \(\gamma_0\) of \(\kappa\), put \(\widetilde s=Hs+\gamma_0\). Then \(s-d_{\mathrm{tot}}\widetilde s=\omega_1-d\gamma_0\) is regular. Applying the identity to \(\Theta\) gives
 \[
-\Theta+\widetilde s=\underbrace{\psi+\gamma_0}_{\beta}-d_{\mathrm{tot}}\Xi .
+\Theta+\widetilde s=\underbrace{\psi+\gamma_0}_{\beta}+d_{\mathrm{tot}}H\Theta.
 \]
-Conversely, given any logarithmic \(\widetilde s\) with regular error, \(\operatorname{res}(\widetilde s-L)\) is a total primitive of \(\rho\). Thus the two tests agree even when one starts with the particular cocycle produced on \(P\).
+Conversely, for any logarithmic \(\widetilde s\) with regular error, \(\operatorname{res}\widetilde s-Hr\) is a total primitive of \(\rho\).
 
 ### Which steps can be omitted?
 
-The two proofs use the same local calculation. The successive quotients in the pole-order lemma are the sequences of [Diamond, §1.1](https://arxiv.org/html/2603.29157v3#S1.SS1) with the logarithmic kernel divided out. The sheaves \(\mathcal K_\ell\) introduced before [Construction 2.10](https://arxiv.org/html/2603.29157v3#S2.SS2) are \(\mathcal C_q^{n-\ell}\). Deligne's filtered comparison expresses this exactness for the whole complex. The savings come from computing a class by global sections on \(U\). The analytic version of (4) holds there as well, by Cartan's theorem B.
+The two proofs use the same local calculation. The successive quotients in the pole-order lemma are the sequences of [Diamond, §1.1](https://arxiv.org/html/2603.29157v3#S1.SS1) with the logarithmic kernel divided out. The sheaves \(\mathcal K_\ell\) introduced before [Construction 2.10](https://arxiv.org/html/2603.29157v3#S2.SS2) are \(\mathcal C_q^{n-\ell}\). Deligne's filtered comparison expresses this exactness for the whole complex. On \(U\) one can compute with global sections throughout. The analytic version of (4) holds there as well, by Cartan's theorem B.
 
-- **From a primitive to a Čech coboundary.** Given \(\beta\), [Construction 2.8](https://arxiv.org/html/2603.29157v3#S2.SS2) subtracts a total differential from \(\beta-\Theta\) to make it logarithmic, just as for \(L\) above. This exhibits a primitive for the chosen \(s\). In (4) the principal part of \(\beta\) already witnesses vanishing.
+- **From a primitive to a Čech coboundary.** Given \(\beta\), [Construction 2.8](https://arxiv.org/html/2603.29157v3#S2.SS2) subtracts a total differential from \(\beta-\Theta\) to make it logarithmic. This exhibits a primitive for the chosen \(s\). In (4) the principal part of \(\beta\) already witnesses vanishing.
 - **From a Čech coboundary to a primitive.** Starting with \(\Theta+\widetilde s\), the first descent in [Construction 2.10](https://arxiv.org/html/2603.29157v3#S2.SS2) adjusts holomorphic errors so that the differential has no positive Čech degrees. The second removes the positive Čech degrees of the primitive itself. In (4) one takes principal parts at the outset and computes cohomology by global sections. These two operations replace the two descents.
 - **From holomorphic to algebraic forms.** [Construction 2.14](https://arxiv.org/html/2603.29157v3#S2.SS3) reduces \(\omega_A\) algebraically by \(\alpha_1=\psi\). Starting from a holomorphic solution \(\beta_{\mathrm{hol}}\), its corrections \(\mu_h\) make \(\beta_{\mathrm{hol}}-\psi-d\mu_1\) logarithmic, proving that \(\rho\) is exact. It then constructs \(\kappa,\gamma_0\) and returns \(\psi+\gamma_0\). When the starting hypothesis is vanishing of the residue class, the cochain identity already gives \([\rho]=0\). One can pass directly from \(\alpha_1\) to the algebraic \(\kappa\) by de Rham comparison.
 
-Thus the proof of necessity on a fixed open can be read within Construction 2.14 itself. Keep its initial pole reduction and its final logarithmic lift. [Theorem 2.7](https://arxiv.org/html/2603.29157v3#S2.SS2) constructs an intervening holomorphic primitive from a total one, and the middle of Construction 2.14 uses that primitive to recover exactness on \(X^\circ\). Formula (4) lets us stay on \(X^\circ\) for this step.
-
-The global calculation in [Theorem 2.3](https://arxiv.org/html/2603.29157v3#S2.SS1) determines which projective classes occur as residues. One cannot replace the projective cover by a single affine open for that calculation. Neither proof of the fixed-open criterion uses logarithmic \(E_1\)-degeneration, the result singled out in [Remark 2.5](https://arxiv.org/html/2603.29157v3#S2.SS1).
+[Theorem 2.7](https://arxiv.org/html/2603.29157v3#S2.SS2) constructs a holomorphic ambient primitive from a total one, and the middle of Construction 2.14 uses it to recover exactness on \(X^\circ\). Formula (4) gives this exactness directly. The initial pole reduction and final logarithmic lift of Construction 2.14 suffice. Neither proof of the fixed-open criterion uses logarithmic \(E_1\)-degeneration, the result singled out in [Remark 2.5](https://arxiv.org/html/2603.29157v3#S2.SS1).
 
 **Remark (essential singularities).** Even an unrestricted holomorphic primitive on \(U\setminus X\) modulo a holomorphic error on \(U\) suffices. Indeed if \(\omega_A=d\beta+h\) there, the integral over a small normal circle bundle above any \((n-1)\)-cycle in \(X^\circ\) vanishes by Stokes, since the tube bounds in \(U\) and \(dh=0\). By [Leray's residue formula](https://www.numdam.org/item/BSMF_1959__87__81_0/) applied after reduction to a simple pole, all periods of the residue vanish. Thus (4) supplies an algebraic primitive modulo regular forms even if the original \(\beta\) has essential singularities.
-
-### Projective residues and the Hodge filtration
-
-**Residue theorem (Griffiths).** For \(X\subset P=\mathbb P^n_\mathbb C\) smooth and \(0\le q\le n-1\), the residues of global sections of \(\Omega_P^n((q+1)X)\) fill
-\[
-F^{n-1-q}H^{n-1}(X,\mathbb C)_{\mathrm{prim}}.
-\]
-
-*Proof.* Put \(p=n-q\). The terms of \(P^p\Omega_P^\bullet(*X)\) have positive twists and hence no higher cohomology by [Bott vanishing](https://people.math.harvard.edu/~mpopa/papers/SI.pdf#page=66). Thus global top forms represent all degree \(n\) classes. By the truncated pole-order lemma their residues fill the kernel of the connecting map
-\[
-\mathbb H^{n-1}(X,\sigma_{\ge p-1}\Omega_X^\bullet)
-\longrightarrow \mathbb H^{n+1}(P,\sigma_{\ge p}\Omega_P^\bullet)
-\]
-of the logarithmic residue sequence. The target injects into \(H^{n+1}(P,\mathbb C)\) since \(H^i(P,\Omega_P^j)=0\) for \(i\ne j\). The source maps onto \(F^{p-1}\) by definition. The untruncated connecting map is Gysin up to a nonzero scalar, with kernel the primitive cohomology [Voisin, II, §6.1.1 and Remark 6.8](https://doi.org/10.1017/CBO9780511615177). This proves the assertion. ∎
-
-[Diamond, Theorem 2.3](https://arxiv.org/html/2603.29157v3#S2.SS1) expresses this by adjoining the ambient summand to the residues. There the last Čech component computes the leading Hodge piece and the lower ones recover the filtered class. Here the truncation keeps them together. The nesting of the residue spaces follows immediately from \(A\Omega/F^{q+1}=AF\Omega/F^{q+2}\).
 
 ## Jacobian reduction and exact verification
 
@@ -463,6 +476,8 @@ The implication \(3\Rightarrow2\) is immediate. Averaging preserves the denomina
 Every effective divisor on the sextic fourfold is cut out by an ambient polynomial, by Lefschetz for the Picard group and \(H^1(\mathbb P^5,\mathcal O(e-6))=0\). A stable support admits an even equation by replacing \(D\) by \(D\,\tau^*D\). The theorem bounds multiplicities on that support. It gives no bound on its degree.
 
 For \(1\le q<n-1\), the pairs \((A,q)\) and \((FA,q+1)\) define the same form and have the same possible supports. Explicitly \(K_{q+1}(F,FA;Fv)=F K_q(F,A;v)\). The reverse implication with support fixed follows from (4).
+
+On a smooth sextic fourfold, [§3.1](03-geometric-support.md#31-divisor-support-and-its-source) rules out every power of \(D\) for a nonzero primitive residue if each irreducible component of \(T_{\mathrm{red}}\) is smooth.
 
 ### Why the square can be necessary
 
