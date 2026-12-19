@@ -128,13 +128,13 @@ and the part \(mH\) of \([\Gamma]\) contributes nothing, because complete-inters
 
 ## 3D.3 One moving class and the Higgs field
 
-**Higgs lemma.** Let \(\mathbb V\) be a polarized rational variation of Hodge structure of weight three with \(V^{3,0}=0\) over a smooth connected base \(B\). For a tangent vector \(v\) at \(b\), the map \(\overline\nabla_v:V^{2,1}_b\to V^{1,2}_b\simeq(V^{2,1}_b)^\vee\) is a symmetric bilinear form \(H_v\) on \(V^{2,1}_b\). Suppose that at one point the only endomorphisms \(P\) of \(V^{2,1}_b\) with
+**Higgs lemma.** Let \(\mathbb V\) be a polarized rational variation of Hodge structure of weight three over a smooth connected base \(B\), with Hodge types contained in \(\{(2,1),(1,2)\}\). For a tangent vector \(v\) at \(b\), the map \(\overline\nabla_v:V^{2,1}_b\to V^{1,2}_b\simeq(V^{2,1}_b)^\vee\) is a symmetric bilinear form \(H_v\) on \(V^{2,1}_b\). Suppose that at one point the only endomorphisms \(P\) of \(V^{2,1}_b\) with
 
 \[
 P^{\mathsf T}H_v=H_vP\quad\text{for all }v
 \]
 
-are the scalars. Then on every finite étale cover of a dense open subset of \(B\), the pullback of \(\mathbb V\) has no rational sub-variation other than zero and itself.
+are the scalars. Then on every connected finite étale cover of a dense open subset of \(B\), the pullback of \(\mathbb V\) has no rational sub-variation other than zero and itself.
 
 **Proof.** The condition fails only on a proper closed analytic subset, so it holds at some point of the given open subset. A rational sub-variation has an orthogonal complement for the polarization, and the projector onto it is flat, self-adjoint and of type \((0,0)\). Flatness makes it commute with every \(\overline\nabla_v\). Self-adjointness makes its action on \(V^{1,2}\) the transpose of its action \(P\) on \(V^{2,1}\). Hence \(P^{\mathsf T}H_v=H_vP\), so \(P\) is a scalar idempotent: zero or the identity. By conjugation the same holds on \(V^{1,2}\). ∎
 
@@ -708,7 +708,7 @@ The middle row consists of the \(H\)-invariant part \(H^4(X)_{\mathrm{prim}}^H\)
 
 Let \(\det\) be the determinant character of \(H\): it is \(-1\) on \(\tau,\sigma_0,\sigma_1\) and \(+1\) on the \(s_i\). An element \(g\in H\) multiplies the form \(\Omega\) by \(\det(g)\), so the residue of a form with numerator in \(S^{[\psi]}\) lies in the sector of character \(\psi\det\). Residues in \(H^4(X)^H_{\mathrm{prim}}\) therefore have numerators in \(R(F)^{[\det]}\): odd in \(Y\), even in each pair, and odd under both exchanges. Residues in \(H^4(X)[\chi]\) have numerators in \(R(F)^{[\chi\det]}\): odd in \(Y\), even in each pair, and even under both exchanges. The Hessian determinant of \(F\) spans the socle \(R(F)_{24}\), and \(g\in H\) multiplies it by \(\det(g)^{-2}=1\). So \(H\) acts trivially on \(R(F)_{24}\), and the functional \(\operatorname{soc}_{R(F)}\) vanishes on \(R(F)_{24-k}^{[\psi]}\cdot R(F)_k^{[\psi']}\) unless \(\psi=\psi'\).
 
-**Weight-four Higgs lemma.** Let \(\mathbb V\) be a polarized rational variation of Hodge structure of weight four with \(V^{4,0}=0\) over a smooth connected base \(B\). For tangent vectors \(u,v\) at \(b\in B\), the composite \(\overline\nabla_v\circ\overline\nabla_u:V^{3,1}_b\to V^{1,3}_b\simeq(V^{3,1}_b)^\vee\) is a symmetric bilinear form \(\theta_{u,v}\) on \(V^{3,1}_b\). Suppose that at one point \(b\in B\):
+**Weight-four Higgs lemma.** Let \(\mathbb V\) be a polarized rational variation of Hodge structure of weight four over a smooth connected base \(B\), with Hodge types contained in \(\{(3,1),(2,2),(1,3)\}\). For tangent vectors \(u,v\) at \(b\in B\), the composite \(\overline\nabla_v\circ\overline\nabla_u:V^{3,1}_b\to V^{1,3}_b\simeq(V^{3,1}_b)^\vee\) is a symmetric bilinear form \(\theta_{u,v}\) on \(V^{3,1}_b\). Suppose that at one point \(b\in B\):
 
 1. the images \(\overline\nabla_uV^{3,1}_b\) span \(V^{2,2}_b\), and the maps \(\overline\nabla_u:V^{2,2}_b\to V^{1,3}_b\) have zero common kernel;
 2. the only endomorphisms \(\Xi\) of \(V^{3,1}_b\) with \(\Xi^{\mathsf T}\theta_{u,v}=\theta_{u,v}\,\Xi\) for all \(u,v\) are the scalars.
@@ -717,7 +717,7 @@ Then over every smooth connected variety with a dominant morphism to \(B\), the 
 
 **Proof.** Each condition fails only on a proper closed analytic subset of \(B\). Let \(\phi:B'\to B\) be dominant, from a smooth connected variety, and choose \(b'\in B'\) at which \(\phi\) is submersive and both conditions hold at \(\phi(b')\). Let \(\mathbb U\subset\phi^*\mathbb V\) be a rational sub-variation. As in the Higgs lemma of §3D.3, the projector \(\Pi\) onto \(\mathbb U\) along its orthogonal complement for the polarization is flat, self-adjoint and of type \((0,0)\). Flatness makes \(\Pi\) commute with every \(\overline\nabla_u\), hence with every composite \(\overline\nabla_v\circ\overline\nabla_u\). Self-adjointness makes its action on \(V^{1,3}\) the transpose of its action \(\Xi\) on \(V^{3,1}\). Thus \(\Xi^{\mathsf T}\theta_{u,v}=\theta_{u,v}\,\Xi\) at \(\phi(b')\), in all directions, and \(\Xi\) is a scalar idempotent: zero or the identity. The rest is as in the [sector alternative of Chapter 4, §4.4](04-known-locus-and-frontier.md#strict-growth-and-sectors). If \(\Xi\) is the identity, then \(U^{3,1}=V^{3,1}\), by conjugation \(U^{1,3}=V^{1,3}\), and \(U^{2,2}\) contains every \(\overline\nabla_uV^{3,1}\), so it is \(V^{2,2}\). If \(\Xi=0\), then \(U^{3,1}=0\) and \(U^{1,3}=0\), so every \(\overline\nabla_u\) kills \(U^{2,2}\), which is therefore zero. The ranks of the Hodge pieces of \(\mathbb U\) are constant on \(B'\). ∎
 
-**Cyclotomic Higgs lemma.** Suppose that \(\mathbb V\) as above carries a flat automorphism \(\sigma\) of Hodge structures of odd prime order \(\ell\), preserving the polarization, and that \(V^\sigma=0\). Under condition 1 of the weight-four Higgs lemma, its conclusion also holds if, at the same point, the complex vector space
+**Cyclotomic Higgs lemma.** In the weight-four Higgs lemma, suppose further that \(\mathbb V\) carries a flat automorphism \(\sigma\) of Hodge structures of odd prime order \(\ell\), preserving the polarization, and that \(V^\sigma=0\). Then condition 2 may be replaced by the requirement that, at the point \(b\) of condition 1, the complex vector space
 
 \[
 \left\{\Xi\in\operatorname{End}(V^{3,1}_b):\ \Xi^{\mathsf T}\theta_{u,v}=\theta_{u,v}\,\Xi\ \text{for all }u,v\right\}
@@ -725,13 +725,13 @@ Then over every smooth connected variety with a dominant morphism to \(B\), the 
 
 has dimension \((\ell-1)/2\).
 
-**Proof.** The rational endomorphism algebra \(K=\mathbb Q[\sigma]\) is isomorphic to \(\mathbb Q(\zeta_\ell)\), since the cyclotomic polynomial \(\Phi_\ell\) is irreducible and \(V^\sigma=0\). The adjoint involution sends \(\sigma\) to \(\sigma^{-1}\), so every element of the totally real field
+**Proof.** The subalgebra \(K=\mathbb Q[\sigma]\) generated by \(\sigma\) is isomorphic to \(\mathbb Q(\zeta_\ell)\), since the cyclotomic polynomial \(\Phi_\ell\) is irreducible and \(V^\sigma=0\). The adjoint involution sends \(\sigma\) to \(\sigma^{-1}\), so every element of the totally real field
 
 \[
 K^+=\mathbb Q[\sigma+\sigma^{-1}],\qquad [K^+:\mathbb Q]=(\ell-1)/2,
 \]
 
-is self-adjoint, flat and of Hodge type \((0,0)\). Its restriction to \(V^{3,1}\) therefore satisfies the displayed equations. Every pair of inverse characters occurs in \(V^{3,1}\): if a pair were absent there, complex conjugation would make it absent in \(V^{1,3}\), and the spanning condition would make it absent in \(V^{2,2}\), contradicting the rational \(K\)-module structure of \(V\). Thus the restriction of \(K^+\otimes_{\mathbb Q}\mathbb C\) to \(V^{3,1}\) is injective. The dimension hypothesis says that it is the whole solution space. By semicontinuity, the same equality and the spanning condition hold on a nonempty open subset of \(B\).
+is self-adjoint, flat and of Hodge type \((0,0)\). Its restriction to \(V^{3,1}\) therefore satisfies the displayed equations. At least one character from each nontrivial inverse pair occurs in \(V^{3,1}\). Indeed, if both were absent there, complex conjugation would exclude both from \(V^{1,3}\), and the spanning condition would exclude both from \(V^{2,2}\), contradicting the rational \(K\)-module structure of \(V\). Thus the restriction of \(K^+\otimes_{\mathbb Q}\mathbb C\) to \(V^{3,1}\) is injective. The dimension hypothesis says that it is the whole solution space. By semicontinuity, the same equality and the spanning condition hold on a nonempty open subset of \(B\).
 
 Let \(B'\to B\) be dominant, and let \(\Pi\) be the rational orthogonal projector onto a sub-variation over \(B'\). At a submersive point over this open subset, \(\Pi|_{V^{3,1}}\) is scalar on each pair of inverse characters. Since \(\Pi^2=\Pi\), each scalar is zero or one. Complex conjugation gives the same scalar on the corresponding part of \(V^{1,3}\), and commutation with the Higgs maps and the spanning condition give it on \(V^{2,2}\). Hence \(\Pi\) itself lies in \(K^+\otimes_{\mathbb Q}\mathbb C\). Both \(\Pi\) and \(K^+\) act on the rational local system, so
 
