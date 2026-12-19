@@ -427,16 +427,7 @@ Every effective divisor on the sextic fourfold is cut out by an ambient polynomi
 
 For \(1\le q<n-1\), the pairs \((A,q)\) and \((FA,q+1)\) define the same form and have the same possible supports. Explicitly \(K_{q+1}(F,FA;Fv)=F K_q(F,A;v)\). The reverse implication with support fixed follows from (4).
 
-**Corollary (smooth support).** On a smooth sextic fourfold, if \(T_{\mathrm{red}}\) is smooth, no power of \(D\) can be a certificate denominator for a nonzero primitive residue.
-
-*Proof.* Write \(i:T_{\mathrm{red}}\hookrightarrow X\) and let \(h\) be the hyperplane class. Since \(T_{\mathrm{red}}\) is ample, weak Lefschetz gives \(H^2(T_{\mathrm{red}},\mathbb C)=\mathbb C\,i^*h\). The Gysin sequence and the projection formula give
-\[
-\ker\bigl(H^4(X,\mathbb C)\to H^4(X\setminus T,\mathbb C)\bigr)
-=i_*H^2(T_{\mathrm{red}},\mathbb C)=\mathbb C\,h^2 .
-\]
-The result follows from the fixed-open criterion. ∎
-
-For classes with a nonzero \((3,1)\) component, [§3.1](03-geometric-support.md#31-divisor-support-and-its-source) gives a stronger restriction on the singularities of the support.
+On a smooth sextic fourfold, [§3.1](03-geometric-support.md#31-divisor-support-and-its-source) rules out every power of \(D\) for a nonzero primitive residue if each irreducible component of \(T_{\mathrm{red}}\) is smooth.
 
 ### Why the square can be necessary
 
