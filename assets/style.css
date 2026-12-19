@@ -3867,7 +3867,8 @@ body:not(.exploring) .caption-divider {
 
 /* Not Found */
 .not-found {
-  max-width: 520px;
+  max-width: 720px;
+  margin-inline: auto;
   padding: 32px;
   background: var(--card);
   border: 1px solid var(--rule);
