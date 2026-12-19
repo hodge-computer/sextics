@@ -1134,6 +1134,19 @@ The degree condition identifies the exceptional case of Euler integration. With 
 \]
 Thus the nonresonant degrees have explicit primitives without a parity hypothesis. At \(\alpha=1/2\), the theorem supplies precisely the remaining odd degrees \(d=12r\). Decomposing a diagonal polynomial by degree shows that every odd element of the diagonal polynomial ring localized at \(\mathcal H\) is exact.
 
+The restriction on the denominator is essential. Take
+\[
+\mathcal H=x_0^{12}s_0^{12},\qquad
+\mathcal G=\frac{2x_0^{18}s_0^{17}}{(x_1^2-x_0^2)s_1X}.
+\]
+The rational numerator \(\mathcal G\) is odd of bidegree \((12,12)\). With \(s_0=1\) and \(a=x_1/x_0\), however,
+\[
+h^{-1/2}\frac{g_*}{h}\,dx_0\wedge dx_1\wedge ds_1\wedge dX
+=d\log x_0\wedge d\log\frac{a-1}{a+1}
+ \wedge d\log s_1\wedge d\log X.
+\]
+Its iterated residue at \(x_0=0,a=1,s_1=0,X=0\) is \(1\), so it is not rationally exact. Thus degree and parity alone do not extend the theorem to arbitrary rational numerators.
+
 **Example: a sextic with broken paired signs.** Consider the sextic
 \[
 F=X_0^6+X_1^6+X_2^6+Y_0^6+Y_1^6+Y_2^6+\tfrac12 X_0^3X_1Y_0Y_1+\tfrac13 X_0^2X_1X_2Y_0Y_2+\tfrac12 X_1^3X_2Y_1Y_2.
