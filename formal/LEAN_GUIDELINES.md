@@ -74,3 +74,17 @@ For computational checks, understand the difference between `:= rfl`, plain `by 
   1. Zero compiler warnings and zero banned tokens/options (`scripts/check-lean-style.py`, `scripts/proposals/check.py`).
   2. `#print axioms Submission.certificate` is a subset of `[propext, Classical.choice, Quot.sound]`.
   3. Explanation and content checks pass (`scripts/proposals/check-explanation.py`, `scripts/build-content.py`, `scripts/validate-records.py`, `scripts/check-content.py`).
+
+## 6. Lean 4.36 `module` Hygiene and Palomar Registry Readiness
+
+If formalizations from this repository (or standalone exports derived from them) may later be submitted to the **Palomar Registry** (`palomar-registry.org`), keep its mechanical verification requirements in mind alongside Sections 2–3:
+
+- **What Palomar enforces:** Before running `lake comparator` across independent kernels (Lean + `con-ron` + `nanoda`), Palomar's `check-lean-sources.py` requires (1) a leading `module` header on every `.lean` file, (2) a hard **`≤ 10,000`-line** cap per `.lean` file (`≤ 1,000` lines and `≤ 100 KiB` for `Challenge.lean`), and (3) strict Lean 4.36 `module` visibility (no `private` definitions, structures, or lemmas referenced in `public` theorem types or `public` definitions).
+- **Current repository status (`scripts/proposals/check.py`):** This repository presently uses standard (non-`module`) Lean files, and `scripts/proposals/check.py` currently parses plain `import` headers only. Do **not** add `module` headers to solve PRs unless the repository explicitly enables `module` support in `/formal` and the verifier.
+- **Why adopting `module` early pays off (if/when opted in):**
+  - **No retroactive conversion tax:** Migrating a large multi-hundred-file corpus to `module` after the fact changes the `.olean` ABI (forcing a full cold rebuild of the entire dependency tree) and surfaces latent visibility bugs (`private` helpers referenced in public signatures/defs, `private structure` field-notation issues, and separate matcher auxiliaries across `public`/`private` boundaries).
+  - **Tighter `public import` cones and faster incremental builds:** In `module` mode, use `public import` strictly for types and definitions appearing in public signatures, and plain (private) `import` for proof-only tactics, helper lemmas, and large reflection tables. That prevents proof dependencies from leaking into downstream environments or RAM, and ensures private proof-body edits do not invalidate downstream `.olean`s.
+- **Zero-cost habits today (even without `module` headers):**
+  - Keep cohesive files well under Palomar's `10,000`-line ceiling (consistent with Section 2's mathematical organization—avoiding both `< 50 LOC` stub sprawl and monolithic `> 10,000 LOC` certificate dumps).
+  - Do not reference `private` definitions, structures, or helper lemmas from public signatures or `def` bodies.
+  - Separate lightweight interface modules from heavy proof/reflection modules so minimal `public import` vs. private `import` cones remain natural if exported to Palomar later.
