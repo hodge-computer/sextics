@@ -71,7 +71,7 @@ variable (F : Type*) [Field F] [CharZero F] [Algebra (Poly K) F] [IsFractionRing
 
 def transport : List Base → F →+ F
   | [] => AddMonoidHom.id F
-  | i :: s => (transport s).comp (op (generic K F) (param F (direction K i)))
+  | i :: s => (transport s).comp (TwistedDeRham.op (1 / 2 : ℚ) (generic K F) (param F (direction K i)))
 
 omit [CharZero F] [CharZero K] in
 theorem transport_exact {x : F} (h : Exact K (generic K F) x) (s : List Base) :
@@ -84,7 +84,7 @@ def term (j : ℕ) (a : Exp) (p : Params) : F :=
   letter (generic K F) j (monomial a (algebraMap Params K p))
 
 theorem step (i : Base) (j : ℕ) (a : Exp) (p : Params) :
-    op (generic K F) (param F (direction K i)) (term K F j a p) =
+    TwistedDeRham.op (1 / 2 : ℚ) (generic K F) (param F (direction K i)) (term K F j a p) =
       term K F j a (pderiv i p) -
         Sum.elim (fun e : Oct => term K F (j+1) (a+e.val) p) (fun _ => 0) i := by
   rw [term, param_letter (H := generic K F) (f := oct K) rfl generic_ne, vertical_monomial, direction_map,

@@ -2,7 +2,7 @@
 
 [Previous: Hodge loci of surface sections](03d-hodge-loci.md) · [Contents](README.md) · [Next: computation](05-computation.md)
 
-Support theorems have two kinds of hypotheses: restrictions on the coefficient family and restrictions on the cohomological representation. This chapter computes the dimensions of coefficient families, applies finite quotients and deck/exchange descent, and proves a criterion propagating one nonzero supported class over a dominant deformation family. The final section analyzes the representations of natural quotients and a dimension obstruction to an ordinary Fano-extension argument.
+A support theorem can cover a large family of equations yet apply to only one representation in cohomology. We compare the dimensions of the families and their supported sectors, and show how a single supported class can propagate under variation of the coefficients. After examining the limitations of the quotient and extension methods we give a criterion for an individual class on an arbitrary smooth sextic by projection from a line.
 
 ## 4.1 Coefficient spaces, Hodge structures and orbit dimensions
 
@@ -26,7 +26,7 @@ R_F = S/J(F).
 \end{gathered}
 \]
 
-For example, the trace follows by dividing \((1-t^{5})^{3}(1+t^{5})^{3}\) by \((1-t)^{3}(1+t)^{3}\). Griffiths' residue identification from Chapter 1 therefore gives primitive invariant Hodge numbers \((208,866,208)\), in types \((3,1),(2,2),(1,3)\). In degree six, the same calculation is \(226-18=208\): the odd Jacobian directions are \(Y_{j}F_{X_{i}}\) and \(X_{i}F_{Y_{j}}\), and there are no linear syzygies among the quintic partials. The ambient \(h^{2}\) adds one algebraic middle direction.
+For example, the trace follows by dividing \((1-t^{5})^{3}(1+t^{5})^{3}\) by \((1-t)^{3}(1+t)^{3}\). Griffiths' residue identification from Chapter 1B therefore gives primitive invariant Hodge numbers \((208,866,208)\), in types \((3,1),(2,2),(1,3)\). In degree six, the same calculation is \(226-18=208\): the odd Jacobian directions are \(Y_{j}F_{X_{i}}\) and \(X_{i}F_{Y_{j}}\), and there are no linear syzygies among the quintic partials. The ambient \(h^{2}\) adds one algebraic middle direction.
 
 Let \(G=GL_{3}(X)\times GL_{3}(Y)\), of dimension eighteen. For a linear coefficient family \(V\) preserved by a connected subgroup \(H\subset G\), the image of \(G\times V\to S_{6}\) has dimension at most \(\operatorname{dim} V+18-\operatorname{dim} H\): the action of \(H\) on the source, \((g,F)\mapsto(gh^{-1},hF)\), supplies fibres of dimension \(\operatorname{dim} H\). A matching differential rank at any point proves equality. At the Fermat member \(F_{0}=\sum Z_{i}^{6}\) the eighteen orbit derivatives are the distinct monomials \(6\cdot Z_{i}^{5}\cdot Z_{j}\), with \(i,j\) in the same parity block. Thus, for a monomial coefficient family containing \(F_{0}\), counting those derivatives outside \(V\) proves the required lower bound without a generic-rank assumption.
 
@@ -43,6 +43,8 @@ Each family in the following table has \(H^4(X)^\tau\subset N^1H^4(X)\) througho
 | Block-sign split \(f(X)+g(Y)\) | Elliptic companions and contraction | 55 | 38 |
 | Paired signs with two coordinate exchanges | Split quadric Hodge loci, paired signs and reflections | 53 | 36 |
 | Polarized split \(f(X+Y)+f(X-Y)\), with the order-three plane family | Algebraic Kuga–Satake correspondence | 24 | 7 |
+
+The table concerns the entire invariant cohomology. For comparison, the [dihedral sector theorem](03b-weighted-threefolds.md#proof-of-the-dihedral-sector-theorem) supports a rank-96 subspace in a 21-coefficient family, and the [paired-sign sector theorem](04-known-locus-and-frontier.md#paired-signs-and-a-surface-quotient) supports a rank-118 primitive subspace in a 26-coefficient family.
 
 The order-three family is \(f(z_0,z_1,z_2)=g_6(z_0,z_1)+z_2^3g_3(z_0,z_1)+a z_2^6\).
 
@@ -219,7 +221,7 @@ Its Fano property follows directly from the finite quotient. The smooth sextic t
 \pi^*(-K_{V/\langle r,\sigma\rangle})=\mathcal O_V(1).
 \]
 
-The quotient is normal with quotient singularities and ample rational anticanonical divisor. Its general fibers are therefore uniruled. A smooth projective model of the total quotient \(\mathcal V/\langle r,\sigma\rangle\) is uniruled as well, so Chapter 3's covering-curve theorem supports its entire fourth cohomology.
+The quotient is normal with quotient singularities and ample rational anticanonical divisor. Thus the smooth projective model of a general quotient fiber is uniruled, so its \(H^3_\eta\) vanishes by §3.2. The [relative support corollary](01a-generic-fiber.md#fiberwise-support) gives \(H^4_\eta=0\) on a smooth projective model of \(\mathcal V/\langle r,\sigma\rangle\).
 
 For the second quotient, choose any of the six simple projective roots of \(P_6\). It gives a fixed point of \(g\) on \(X_F\) with \(X=y=0\). In a chart with a nonzero binary coordinate, the three \(X\)-directions have eigenvalue \(\zeta\), the \(y\)-direction has eigenvalue \(\zeta^2\), and the binary-ratio direction has eigenvalue one. The simple-root derivative eliminates this last direction from the tangent space to \(X_F\). Hence the tangent age is
 
@@ -236,17 +238,17 @@ This family is not contained in the quadratic-net family in the \(Y\) orientatio
 Let \(P\) be generated by the paired signs \(s_i:(X_i,Y_i)\mapsto(-X_i,-Y_i)\), and let
 \[
 h=\operatorname{diag}(\zeta^2,\zeta,1,\zeta^3,\zeta^2,\zeta),
-\qquad \zeta^6=1.
+\qquad \zeta=e^{2\pi i/6}.
 \]
 Projectively \(P\cong(\mathbb Z/2)^2\), since \(s_0s_1s_2\) is scalar. Its intersection with \(\langle h\rangle\) is trivial, and \(\tau=s_1h^3\). Thus \(\Gamma=P\times\langle h\rangle\) has order 24 and contains the prescribed involution. The \(\Gamma\)-invariant sextics form a 26-coefficient space: a monomial exponent \(e\) satisfies \(e_i+e_{i+3}\equiv0\pmod2\) for each pair and has \(h\)-weight zero modulo six. These conditions also imply global \(Y\)-evenness.
 
-**Paired-sign sector theorem.** Suppose \(F\) lies in this space and \(X=V(F)\) is smooth. If the surface \(S\) over the passive field defined below is geometrically smooth, then
+**Paired-sign sector theorem.** Suppose \(F\) lies in this space and \(X=V(F)\) is smooth. Then
 \[
 H^4(X,\mathbb Q)^\Gamma\subseteq N^1H^4(X,\mathbb Q).
 \]
-The surface-smoothness condition holds on a nonempty open of the coefficient space. The supported primitive sector has Hodge dimensions \((22,74,22)\), hence rank 118; the ambient class raises the invariant rank to 119.
+The supported primitive sector has Hodge dimensions \((22,74,22)\), hence rank 118; the ambient class raises the invariant rank to 119.
 
-**The quotient field.** On the coordinate open put
+*Proof.* On the coordinate open put
 \[
 [u_0:u_1:u_2]=[X_0^2:X_1^2:X_2^2],\qquad
 v=Y_0/X_0,\qquad c_i=(Y_i/X_i)/v\quad(i=1,2).
@@ -268,27 +270,31 @@ Here \(C_0,C_3\) lie in the span of \(u_0^3,u_1^3,u_2^3,u_0u_1u_2\), \(C_1\) in 
 \]
 It preserves \(H\), and \(X/\Gamma\) is birational over the passive surface to the family \(T=S/\langle\phi\rangle\).
 
-**The surface cohomology.** Adjunction and the hypersurface exact sequence give
+**The surface cohomology.** First assume \(S\) geometrically smooth. Adjunction and the hypersurface exact sequence give
 \[
 K_S=\mathcal O_S(0,1),\qquad q(S)=0,\qquad p_g(S)=2.
 \]
 For example, \(H^1(\mathcal O_S)=0\) follows from Künneth applied to \(\mathcal O(-3,-3)\), and the two canonical sections are represented on \(r=1\) by residues with numerators \(1,b\). The determinant of the action on \(u\) is one, while \(db\) has character \(\omega\). The two holomorphic forms therefore have characters \(\omega,\omega^2\).
 
-The action is free. A fixed point would lie over \(b=0\) or \(r=0\) and at one of the three coordinate vertices in \(\mathbb P^2\). None is on \(S\): the six pure sixth-power coefficients are nonzero, since otherwise the corresponding coordinate vertex would be singular on \(X\). Thus \(T\) is smooth and
+Consequently \(H^2_\eta(S)^\phi=0\) on general complex fibers. Apply the [surface corollary](03-geometric-support.md#surface-fibers-with-algebraic-second-cohomology) over the \((c_1,c_2)\)-plane to a smooth projective model of \(X/\langle P,\tau\rangle\). It gives \(H^4_\eta(X)^\Gamma=0\) by finite-quotient transfer. Neither the irregularity nor the fixed points enter this proof.
+
+The quotient geometry is instructive. The action is free. A fixed point would lie over \(b=0\) or \(r=0\) and at one of the three coordinate vertices in \(\mathbb P^2\). None is on \(S\): the six pure sixth-power coefficients are nonzero, since otherwise the corresponding coordinate vertex would be singular on \(X\). Thus \(T\) is smooth and
 \[
 p_g(T)=q(T)=0.
 \]
-It has \(\chi(\mathcal O_T)=1\) and \(b_2(T)=10\), since the free cover has degree three, \(\chi(\mathcal O_S)=3\), and \(K_S^2=0\). The surface-fibration theorem of §3.2 supports all fourth cohomology on a smooth projective model of \(X/\Gamma\). Quotient transfer proves the claimed support on \(X\).
+It has \(\chi(\mathcal O_T)=1\) and \(b_2(T)=10\), since the free cover has degree three, \(\chi(\mathcal O_S)=3\), and \(K_S^2=0\).
 
-Since \(S\to T\) is étale, \(K_S\) is the pullback of \(K_T\), and \(T\) has Kodaira dimension one. Its genus-one fibration has multiple fibers of order three over the images of \(b=0,\infty\). The support input is the algebraicity of \(H^2(T)\); this example shows why the surface-fibration theorem also applies beyond uniruled fibers.
+Since \(S\to T\) is étale, \(K_S\) is the pullback of \(K_T\), and \(T\) has Kodaira dimension one. Its genus-one fibration has multiple fibers of order three over the images of \(b=0,\infty\). Thus the surface-fibration corollary applies even to this example of Kodaira dimension one.
 
-**Openness and dimensions.** At the Fermat member,
+**Specialization.** At the Fermat member,
 \[
 H=\sum_{i=0}^2(r^3+c_i^6b^3)u_i^3,\qquad c_0=1.
 \]
-Choose nonzero \(c_i\) with distinct sixth powers. The zero sets of the three coefficients on \(\mathbb P^1\) are disjoint and reduced. At a putative singular point, the \(u\)-partials force all but one coordinate to vanish; the derivative of its nonzero coordinate's coefficient then excludes singularity. At \(b=0,\infty\), the fiber is a smooth diagonal cubic. Properness and openness of smoothness therefore give the required nonempty coefficient open. The theorem is stated with this condition; it does not infer it for every special member from smoothness of \(X\) alone.
+Choose nonzero \(c_i\) with distinct sixth powers. The zero sets of the three coefficients on \(\mathbb P^1\) are disjoint and reduced. At a putative singular point, the \(u\)-partials force all but one coordinate to vanish; the derivative of its nonzero coordinate's coefficient then excludes singularity. At \(b=0,\infty\), the fiber is a smooth diagonal cubic. Properness and openness of smoothness give a nonempty coefficient open on which \(S\) is geometrically smooth over \(K\).
 
-The equivariant Koszul series is constant on the smooth coefficient locus, so the Hodge dimensions may be counted in the Fermat ring \(\mathbb C[Z]/(Z_0^5,\ldots,Z_5^5)\). The projective volume has \(h\)-weight nine, hence numerator weight three modulo six is required. The exact count is
+To pass to any smooth member choose a countable field of definition containing its coefficients and \(\zeta\). At a complex point of the 26-dimensional coefficient space generic over this field, the preceding argument gives certificates for all monomial residues of trivial character at \(q=1,2,3\). The character condition on the numerator is independent of the coefficients. Apply the [specialization corollary](01-certificates.md#specialization) to each such monomial over this coefficient space. These residues span the invariant primitive cohomology by the residue description and averaging, since neither extreme Hodge piece is invariant. The ambient class is supported on a hyperplane section. This proves the theorem even when the auxiliary surface degenerates. ∎
+
+**Dimensions.** The equivariant Koszul series is constant on the smooth coefficient locus, so the Hodge dimensions may be counted in the Fermat ring \(\mathbb C[Z]/(Z_0^5,\ldots,Z_5^5)\). The projective volume has \(h\)-weight nine, hence numerator weight three modulo six is required. The exact count is
 
 ```python
 from itertools import product
@@ -342,7 +348,7 @@ Its kernel consists of \(\sigma \) and the simultaneous sign change of \(x,y,z\)
 
 We check quasismoothness on every coordinate stratum. Smoothness of \(F\) implies smoothness of its plane restrictions \(F(X,0)\) and \(g(Y)\), because derivatives in the omitted coordinates vanish there. It also forces \(ab\cdot c\ne0\) by examining the three \(X\)-coordinate points. On \(U\cdot V\cdot W\ne 0\), the coordinate map is étale, with Jacobian \(14\cdot x\cdot y\cdot z\), so a singular cone point of \(P\) would lift to one of \(F\). If \(U=0\) and \(V\cdot W\ne 0\), then \(P_V=W(cW+Q_{2})\) and \(P_W=V(2\cdot cW+Q_{2})\); these cannot both vanish. The other two such strata follow cyclically. If \(U\ne 0,V=W=0\), the equation reduces to \(g=0\): for \(Y\ne 0\) use \(\nabla g\ne 0\), while for \(Y=0\) use \(P_W=aU^{2}\ne 0\). Treat the \(V\)-only and \(W\)-only strata in the same way. If \(U=V=W=0\), use smoothness of \(g\) once more. These exhaust the nonzero cone points.
 
-The singular locus of the weighted ambient space meets \(\mathcal W\) along the smooth plane cubic \(p=0\) at \(Y=0\). Transversely the singularities are \(\frac12(1,1,1)\), since the three \(Y\) directions are the odd stabilizer directions. Their age is \(\frac32\), so they are terminal. Weighted adjunction gives \(-K_\mathcal W=\mathcal O(3)\). The normal-Fano support theorem of Chapter 3 gives divisor-supported \(H^4\) on a resolution. Quotient transfer then supports \(H^4(X)^{\tau,\sigma}\), including the boundary terms introduced when resolving the rational map. ∎
+The singular locus of the weighted ambient space meets \(\mathcal W\) along the smooth plane cubic \(p=0\) at \(Y=0\). Transversely the singularities are \(\frac12(1,1,1)\), since the three \(Y\) directions are the odd stabilizer directions. Their age is \(\frac32\), so they are terminal. Weighted adjunction gives \(-K_\mathcal W=\mathcal O(3)\). The [uniruledness corollary](03-geometric-support.md#fano-varieties) gives divisor-supported \(H^4\) on a resolution. Quotient transfer then supports \(H^4(X)^{\tau,\sigma}\), including the boundary terms introduced when resolving the rational map. ∎
 
 **Character dimensions.** The residue volume is invariant under \(\sigma\) and anti-invariant under \(\tau\). The corresponding degree-six numerator space is
 
@@ -417,7 +423,7 @@ Distinct support signatures give distinct joint eigenvalue tuples, regardless of
 
 If \(U^{3,1}=V\), stability under the Higgs field and the verified equality \(G\cdot V=W\) force \(U^{2,2}=W\). Complex conjugation gives its whole (1,3) part as well. Apply this to the image of the component Gysin maps, intersected with the invariant primitive sector. The assumed nonzero class rules out the zero alternative. Strictness gives a surjection \(\bigoplus _i H^{2,0}(E_i)\to H^{3,1}(X)^\tau \), proving the lower bound 208. Exceptional components whose image has codimension at least two contribute no (3,1) part, so they do not weaken that bound. ∎
 
-A certificate over the algebraic closure of the universal coefficient field uses finitely many algebraic coefficients. They lie in a finite extension; the denominator and its support spread over a nonempty open of a finite-type base change. Thus the theorem applies. Chapter 1 then converts the resulting support back to certificates for every \(q=1\) and \(q=2\) target. In particular, an odd sextic monomial with every exponent at most four is nonzero in the Fermat Jacobian ring, hence represents a nonzero generic class to which the criterion applies.
+A certificate over the algebraic closure of the universal coefficient field uses finitely many algebraic coefficients. They lie in a finite extension; the denominator and its support spread over a nonempty open of a finite-type base change. Thus the theorem applies. Chapter 1B then converts the resulting support back to certificates for every \(q=1\) and \(q=2\) target. In particular, an odd sextic monomial with every exponent at most four is nonzero in the Fermat Jacobian ring, hence represents a nonzero generic class to which the criterion applies.
 
 ### Curve families and the parity of deformations
 
@@ -484,15 +490,11 @@ The coefficient dimension of this family is 158, by counting even-\(Y\), even-\(
 
 The zero-or-full alternative of the theorem has a second form. Hodge symmetry replaces the Hodge metric, the hypothesis is a matching condition on monomials, and the conclusion concerns the real sub-variations of one sector at a time. It applies to weighted threefolds as well as to fourfolds.
 
-**Strict-growth lemma.** Let \(A\) and \(B\) be vector spaces of the same finite dimension, with bases \((a_i)_{i\in I}\) and \((b_j)_{j\in J}\) indexed by totally ordered sets. Let \(M_1,\ldots,M_r:A\to B\) be linear maps, each sending every \(a_i\) either to zero or to a nonzero multiple of a basis vector \(b_{\phi_m(i)}\), where the partial map \(\phi_m\) is strictly increasing. Join \(i\in I\) to \(j\in J\) when \(j=\phi_m(i)\) for some \(m\), and let \(N(S)\subset J\) be the set of neighbours of \(S\subset I\). Suppose
-
+Use the [strict-growth lemma](03b-weighted-threefolds.md#strict-growth) with equal dimensions. In ordered bases indexed by \(I,J\), each multiplication below takes surviving indices to distinct indices in increasing order. In the graph of all these multiplications it suffices to cover the output indices and to have
 \[
-|N(S)|>|S|\qquad\text{for every nonempty proper }S\subset I.
+|N(S)|>|S|\qquad(\varnothing\ne S\subsetneq I).
 \]
-
-If subspaces \(W\subset A\) and \(W'\subset B\) satisfy \(M_m(W)\subset W'\) for all \(m\), and \(0<\dim W<\dim A\), then \(\dim W'>\dim W\).
-
-**Proof.** For a subspace \(W\), let \(P(W)\) be the set of indices that occur as the largest index of a nonzero coordinate of a nonzero vector of \(W\). Row reduction gives \(|P(W)|=\dim W\). Let \(w\in W\) have largest index \(i\), and suppose \(\phi_m(i)\) is defined. The term of \(w\) at \(i\) goes to a nonzero multiple of \(b_{\phi_m(i)}\). Every other term goes to zero or to a multiple of a basis vector of smaller index, because \(\phi_m\) is increasing. Hence \(M_mw\) has largest index \(\phi_m(i)\), so \(N(P(W))\subset P(W')\). The hypothesis gives \(\dim W'\ge|N(P(W))|>|P(W)|=\dim W\). ∎
+Then the images of every nonzero proper subspace span a space of strictly larger dimension.
 
 One matching verifies the hypothesis. Suppose the graph has a perfect matching \(\mu:I\to J\), and draw an arrow \(i\to i'\) on \(I\) whenever \(i\) is joined to \(\mu(i')\). If this directed graph is strongly connected, the hypothesis holds: \(\mu(S)\) consists of \(|S|\) neighbours of \(S\), and if \(S\) had no other neighbour, no arrow would leave \(S\). When \(I=J\) and the relation is symmetric, a closed path of odd length through every vertex exactly once is such a certificate. Take \(\mu\) to be its successor map. The arrows then include the two-step translation along the path, which is transitive because the length is odd.
 
@@ -500,7 +502,7 @@ One matching verifies the hypothesis. Suppose the graph has a perfect matching \
 
 Let \(G\) be a finite group of diagonal matrices fixing \(F_0\), let \(\mathcal B_G\) be the family of smooth \(G\)-invariant sextics, and let \(\chi:G\to\{\pm1\}\) be a character. Write \(V_\chi\) for the part of the primitive middle cohomology of the members on which \(G\) acts through \(\chi\). It is a rational sub-variation over \(\mathcal B_G\). Let \(\delta\) be the character of the product of the coordinates. By the character formulas of [Chapter 3, §3.3](03-geometric-support.md#finite-quotients-beyond-reflections) and [Chapter 3D, §3D.1](03d-hodge-loci.md#3d1-invariant-sections-and-the-dimension-count), the residue of a monomial numerator lies in \(V_\chi\) exactly when the monomial has character \(\chi\delta^{-1}\). Let \(\mathcal U_k\) be the set of reduced monomials of weighted degree \(k\) with this character, and let \(\mathcal T\) be the set of reduced \(G\)-invariant monomials of degree six.
 
-At \(F_0\) the Hodge pieces of \(V_\chi\) have the bases \(\mathcal U_0,\mathcal U_6,\mathcal U_{12},\ldots\), in order of decreasing first Hodge index. The two extreme pieces are nonzero only when \(\chi=\delta\): one is spanned by the constant monomial, the other by the socle monomial, whose character is \(\delta^{-2}\), and \(\chi\) is its own inverse. The remaining pieces have types \((2,1),(1,2)\) for a threefold and \((3,1),(2,2),(1,3)\) for a fourfold. Call the first of them the upper piece and the last the lower piece. Their bases are \(\mathcal U_6\) and, respectively, \(\mathcal U_{12}\) or \(\mathcal U_{18}\), and division into the socle monomial is a bijection between the two. The Higgs maps of \(\mathcal B_G\) at \(F_0\) are spanned by the multiplications by the monomials of \(\mathcal T\), up to nonzero scalars, a product that is not reduced being zero.
+At \(F_0\) the Hodge pieces of \(V_\chi\) have the bases \(\mathcal U_0,\mathcal U_6,\mathcal U_{12},\ldots\), in order of decreasing first Hodge index. The two extreme pieces are nonzero only when \(\chi=\delta\): one is spanned by the constant monomial, the other by the socle monomial, whose character is \(\delta^{-2}\), and \(\chi\) is its own inverse. For a threefold, \(\chi\ne\delta\) gives \(H^{3,0}[\chi]=0\). The [threefold criterion](03-geometric-support.md#threefold-fibers) still requires geometric support. The remaining pieces have types \((2,1),(1,2)\) for a threefold and \((3,1),(2,2),(1,3)\) for a fourfold. Call the first of them the upper piece and the last the lower piece. Their bases are \(\mathcal U_6\) and, respectively, \(\mathcal U_{12}\) or \(\mathcal U_{18}\), and division into the socle monomial is a bijection between the two. The Higgs maps of \(\mathcal B_G\) at \(F_0\) are spanned by the multiplications by the monomials of \(\mathcal T\), up to nonzero scalars, a product that is not reduced being zero.
 
 **Sector alternative.** Suppose \(\chi\ne\delta\). For a threefold, join \(u\in\mathcal U_6\) to \(u\cdot t\in\mathcal U_{12}\) for each \(t\in\mathcal T\). For a fourfold, join \(u\in\mathcal U_6\) to \(u\cdot t\cdot t'\in\mathcal U_{18}\) for all \(t,t'\in\mathcal T\), and suppose in addition that every monomial of \(\mathcal U_{12}\) is a product \(u\cdot t\) with \(u\in\mathcal U_6\) and \(t\in\mathcal T\), and has a reduced product with some element of \(\mathcal T\). If the graph satisfies the hypothesis of the strict-growth lemma, then over every smooth connected variety with a dominant morphism to \(\mathcal B_G\), the pullback of \(V_\chi\) has no real sub-variation other than zero and itself.
 
@@ -520,7 +522,7 @@ The following sectors satisfy the hypotheses. Here \(\tau\) is the global involu
 | \(\mathbb P^5\) | \(\tau,\ s_2\) | \(1,\ -1\) | \((100,424,100)\) | 118 |
 | \(\mathbb P^5\) | \(\tau,\ s_2\) | \(1,\ 1\) | \((108,442,108)\) | 118 |
 
-The first two rows are the sectors of the weighted threefold theorem of [Chapter 3B](03b-weighted-threefolds.md#3b1-the-weighted-threefold-theorem) and of the order-three theorem of [Chapter 3D, §3D.4](03d-hodge-loci.md#3d4-order-three-weighted-sextics). For the second, the alternative gives the conclusion of the [Higgs lemma of §3D.3](03d-hodge-loci.md#3d3-one-moving-class-and-the-higgs-field). The third and fourth rows are the sectors of the theorem and of the one-reflection corollary above. The fifth is the part of the \(Y\)-even cohomology that the paired-sign proposition of [§3B.9](03b-weighted-threefolds.md#3b9-paired-signs) leaves. The last two rows together make up \(H^4(X)^\tau\) for an even sextic that is also even in the pair \((X_2,Y_2)\).
+The first two rows are the sectors of the weighted threefold theorem of [Chapter 3B](03b-weighted-threefolds.md#3b1-the-weighted-threefold-theorem) and of the order-three theorem of [Chapter 3D, §3D.4](03d-hodge-loci.md#3d4-order-three-weighted-sextics). For the second, the alternative gives the conclusion of the [Higgs lemma of §3D.3](03d-hodge-loci.md#3d3-one-moving-class-and-the-higgs-field). The third and fourth rows are the sectors of the theorem and of the one-reflection corollary above. The fifth is the part of the \(Y\)-even cohomology that the paired-sign corollary of [§3B.9](03b-weighted-threefolds.md#3b9-paired-signs) leaves. The last two rows together make up \(H^4(X)^\tau\) for an even sextic that is also even in the pair \((X_2,Y_2)\).
 
 The script below checks the matching, the strong connectivity, the two further conditions for fourfolds, and the counts in the table. The arguments of `sector` are the weights, the largest reduced exponents, the conditions defining \(\mathcal U_k\) and \(\mathcal T\), and the number of Higgs maps composed.
 
@@ -584,13 +586,13 @@ assert sector(*fourfold, both(odd(*Y), even(2, 5)), both(even(*Y), even(2, 5)), 
 
 **Proof.** As in the geometric step of the theorem, resolve the support family and shrink its base. The image of the component Gysin maps is a rational sub-variation over a dominant base change, and it is stable under \(G\). The averaging projector of \(\chi\) carries it onto its intersection with \(V_\chi\), a rational sub-variation of the pullback of \(V_\chi\), which is nonzero by assumption. The sector alternative makes it everything. ∎
 
-A family of supports becomes \(G\)-stable on adjoining its translates. As after the theorem, a certificate over the generic member of \(\mathcal B_G\), for one target whose residue has a nonzero component in \(V_\chi\), supplies such a family.
+A family of supports becomes \(G\)-stable on adjoining its translates. The full subspace of supported classes in a sector is the kernel of its restriction to the generic point. A single family of divisors need only give a nonzero subspace of that kernel. The [rational realization argument](03b-weighted-threefolds.md#regular-frames-and-rational-primitives) has the same form when a differential module replaces the variation. In both arguments nonvanishing must be tested before passing to rational forms modulo exact forms. As after the theorem, a certificate over the generic member of \(\mathcal B_G\), for one target whose residue has a nonzero component in \(V_\chi\), supplies such a family.
 
 ## 4.5 Coefficient variation and pole order
 
 The coefficient-raising identity of [Chapter 2](02-explicit-constructions.md) gives a second propagation argument over the generic coefficient field. Differentiating in an even sextic direction \(C\) takes a certificate for \((q,A)\) to one for \((q+1,AC)\), preserving the reduced denominator support.
 
-Over the universal coefficient field, the direction \(\dot{F}=C\) is a derivation. It extends uniquely to every finite separable coefficient extension in characteristic zero. Applying the identity there and then the normalized trace of Chapter 1 produces a certificate over the original field. Thus an analytic choice of solutions is unnecessary, but a generic family is necessary.
+Over the universal coefficient field, the direction \(\dot{F}=C\) is a derivation. It extends uniquely to every finite separable coefficient extension in characteristic zero. Applying the identity there and then the normalized trace of Chapter 1B produces a certificate over the original field. Thus an analytic choice of solutions is unnecessary, but a generic family is necessary.
 
 Every odd monomial of degree \(6\cdot q\) is a product of an odd sextic and \(q-1\) even sextics. To prove this, let its total \(Y\)-degree be \(s\), and choose \(b\in \{1,3,5\}\) congruent to \(s\) modulo six. Select \(b Y\) factors and \(6-b X\) factors for the odd sextic; there are enough since both remaining totals are nonnegative multiples of six. Group the remaining \(Y\) factors into all-\(Y\) sextics and the remaining \(X\) factors into all-\(X\) sextics. Iterating the raising identity and taking linear combinations proves the all-positive-\(q\) assertion.
 
@@ -628,7 +630,7 @@ Indeed, at fixed nonzero \(c_i\) every degree-six \(X\)-monomial occurs in each 
 \]
 records the dimensions of holomorphic two-forms after the successive quotients.
 
-Even on the smooth \((3,3)\) surface, the nontrivial order-three characters remain substantial. Its Euler number is 36 and \(b_2=34\), while its free quotient has \(b_2=10\). Each nontrivial complex eigenspace therefore has dimension twelve; the characters of the holomorphic forms give Hodge dimensions \((1,10,1)\). The ten-dimensional invariant eigenspace is entirely algebraic; the other two contain holomorphic two-forms. Thus the surface-fibration theorem does not extend to a nontrivial character merely by replacing the numerator or increasing its pole order.
+Even on the smooth \((3,3)\) surface, the nontrivial order-three characters remain substantial. Its Euler number is 36 and \(b_2=34\), while its free quotient has \(b_2=10\). Each nontrivial complex eigenspace therefore has dimension twelve; the characters of the holomorphic forms give Hodge dimensions \((1,10,1)\). The ten-dimensional invariant eigenspace is entirely algebraic; the other two contain holomorphic two-forms. Thus \(P=H^2_\eta(S)\) retains both nontrivial characters. This excludes a proof by vanishing of the whole fiber sector. By [Chapter 1A](01a-generic-fiber.md#1a2-the-middle-degree-theorem), a particular class may still vanish after taking cohomology in the two base variables or passing to the image in rational cohomology.
 
 Without the extra diagonal symmetry, the paired cubic has coefficients of degree at most three in \(b\); its Jacobian coefficients have degrees at most twelve and eighteen. A minimal Weierstrass model with fundamental line bundle \(\mathcal O_{\mathbb P^1}(n)\) has \(\chi(\mathcal O)=n\) and canonical bundle pulled back from \(\mathcal O(n-2)\); see [Schütt–Shioda, §§6.6 and 8.2](https://arxiv.org/abs/0907.0298). The minimal degree-\((12,18)\) case has \(n=3\) and Kodaira dimension one, so the surface is not dominated by a family of rational curves with passive parameters fixed. Coprime coefficients and an exact degree-eighteen coefficient give a useful minimality criterion: they exclude nonminimality at finite places and infinity, respectively.
 
@@ -664,7 +666,7 @@ Let \(Z\) be a smooth equivariant projective model of the \(S_3\)-Galois closure
 | \(A_3\) | 0 | The discriminant double cover |
 | \(S_3\) | 0 | The rational base \(B\) |
 
-The first two quotients are not uniruled: uniruledness of \(Z\) would descend through its generically finite map to \(Q\). The other two have no standard invariants. Consequently no collection of uniruled intermediate quotients of this natural Galois closure can serve \(V_{\mathrm{std}}\) through the averaging ideal of §3.1. This is a restriction on that quotient strategy. As the surface-fibration theorem shows, nonuniruledness itself is compatible with divisor support.
+The first two quotients are not uniruled: uniruledness of \(Z\) would descend through its generically finite map to \(Q\). The other two have no standard invariants. Consequently no collection of uniruled intermediate quotients of this natural Galois closure can serve \(V_{\mathrm{std}}\) through the averaging ideal of §3.1. This is a restriction on that quotient strategy. As the surface-fibration corollary shows, nonuniruledness itself is compatible with divisor support.
 
 ### A dimension obstruction to the direct Fano-extension density test
 
@@ -745,3 +747,33 @@ where \(s\) marks odd degree in \(Y\) and \(a_i\) is \(0\) or \(1\) as \(h_i\) i
 The best case is two linear forms of the same parity: two motions against three invariant two-forms. For linear sections that are not \(\tau\)-stable, \(h^0(N_{D/X})=8\) and \(p_g(D)=10\). The command `python3 scripts/verify-extension-dimensions.py` reconstructs the table.
 
 This count concerns classes whose locus is cut out transversally, on complete-intersection surfaces of these degrees. It gives no obstruction to loci of excess dimension, to surfaces that are not complete intersections, to curve families constructed directly as in [Chapter 3B](03b-weighted-threefolds.md), or to Hodge loci on a second fourfold cut by singular quadric sections as in [Chapter 3D, §3D.8](03d-hodge-loci.md#3d8-split-quadric-sections-and-a-paired-exchange-fourfold-family).
+
+## 4.7 Plane sections and moving points
+
+Projection from a general line gives a criterion for an individual class on **every** smooth sextic fourfold. The relative cohomology involved has rank twenty, independently of the symmetries of the fourfold.
+
+Choose a line \(\ell\subset\mathbb P^5\) meeting \(X\) transversely in six points. Projection from \(\ell\) is a morphism
+\[
+f:\widehat X=\operatorname{Bl}_{X\cap\ell} X\longrightarrow\mathbb P^3.
+\]
+The six exceptional divisors are sections, since the four linear forms of the projection are local parameters at each base point. A general plane through \(\ell\) cuts a smooth curve by Bertini away from the base points and transversality there. The generic fiber \(C\) over \(E=\mathbb C(\mathbb P^3)\) is therefore a smooth plane sextic of genus ten. Put \(V=H^1_{\mathrm{dR}}(C/E)\).
+
+**Corollary (plane-section criterion).** For \(\alpha\in H^4(X,\mathbb C)\) let \(\xi_\ell(\alpha)\) denote restriction of its pullback to the generic curve, in \(H^3_\nabla(E,V)\). Then
+
+- \(\xi_\ell(\alpha)=0\) exactly when the pullback is supported over a proper closed subset of \(\mathbb P^3\).
+- \(\alpha\) is divisor-supported exactly when
+  \[
+  \xi_\ell(\alpha)=\partial[(\eta_p)_p]
+  \]
+  for a finite tuple of closed two-forms on the point fields with trace sum zero. For type \((3,1)\) one may require holomorphic two-forms on smooth projective models.
+- For a rational class of type \((2,2)\), algebraicity is equivalent to \(\xi_\ell(\alpha)=0\).
+
+*Proof.* Apply the [corollary on curve fibrations](03-geometric-support.md#curve-fibrations-of-fourfolds). Its trace hypothesis holds for every class since \(H^2(\mathbb P^3)\) is generated by the hyperplane class. Divisor support is unchanged by pullback to the blowup by §3.1. The displayed formula is the [moving-point criterion](01a-generic-fiber.md#1a3-moving-points-on-a-curve). ∎
+
+For a smooth even sextic an odd numerator at \(q=1\) gives a class of type \((3,1)\). If \(\xi_\ell(\alpha)\ne0\), every support of \(\alpha\) must contain a component whose strict transform dominates \(\mathbb P^3\) and whose resolution carries a nonzero holomorphic two-form. Indeed, the six exceptional sections have rational point fields and supply no such forms. The line may be general since the projection need not respect the involution.
+
+At \(q=2\) one can always use closed rational two-forms. Rational coefficients of the numerator do not imply that its residue is a rational Betti class of type \((2,2)\). When that additional hypothesis holds, the boundary search drops out. For example, if \(\xi_\ell(\alpha)\) is represented by \(dt_1\wedge dt_2\wedge dt_3\otimes v\) in affine coordinates on the base, the algebraicity test is
+\[
+v=\sum_{i=1}^3\nabla_{\partial_{t_i}}v_i,\qquad v_i\in V.
+\]
+The rank twenty is the dimension of \(V\) over \(E\). Solving this rational differential equation in three variables is a separate problem. For arbitrary classes the criterion gives no bound on the degrees or number of point fields in the boundary.

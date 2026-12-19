@@ -57,7 +57,7 @@ theorem small {a : Exp} (hw : wt a = pole j) (hs : Small a) :
   · rw [map_one, one_mul, realize_single, hb]
     change Exact _ _ (_ - letter (fieldValue F f) j (monomial a (1 : K)))
     rw [sub_self]
-    exact exact_zero
+    exact TwistedDeRham.twistedExact_zero
   · rw [one_smul, highest_single, hb]
     rw [show b.val = a by rfl, sub_self]
     exact (gradient f).zero_mem

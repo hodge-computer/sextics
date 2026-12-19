@@ -267,7 +267,7 @@ The geometric context in the [motivation](why.md) and [Chapter 3D](../../docs/03
 
 ## Attribution
 
-`benediamond` (Benjamin E. Diamond) and the repository authors supplied the fixed instance, the certificate contract, the residue/support correspondence in [Chapter 1](../../docs/01-certificates.md), and the paired-exchange and residual-sector framework of [Chapter 3D](../../docs/03d-hodge-loci.md). Griffiths's hypersurface residue theory underlies the bridge between rational forms and primitive cohomology.
+`benediamond` (Benjamin E. Diamond) and the repository authors supplied the fixed instance, the certificate contract, the residue/support correspondence in [Chapter 1B](../../docs/01-certificates.md), and the paired-exchange and residual-sector framework of [Chapter 3D](../../docs/03d-hodge-loci.md). Griffiths's hypersurface residue theory underlies the bridge between rational forms and primitive cohomology.
 
 `fqlx` contributed earlier low-degree exclusions, the reusable [`CechDeRham`](../../formal/lean/HodgeComputer/Constructions/CechDeRham/README.md) framework, and certificate and explanation conventions. The [`four-plus-two-residual` explanation](../four-plus-two-residual/solution.md) records the earlier arithmetic-simplicity and supported-cohomology construction; the [holdout explanation](../holdout/solution.md) records polynomial clearing, finite trace, and homogeneous certificate techniques. Their authors and disclosed collaborators retain credit. `king-p3nguin` contributed the direct Fermat-seed discussion notes that informed the seed route.
 

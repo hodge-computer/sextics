@@ -39,9 +39,10 @@ variable [CharZero K]
 theorem untwist {B : Type} [Field B] (ι : B →+* K) (d : Diff B) (D : Diff K)
     (hd : ∀ z, D (ι z) = ι (d z)) {H : B} {Y : K}
     (hy : Y ≠ 0) (he : ι H = Y^2) (v : B) :
-    ι (op H d v) / Y = D (ι v / Y) := by
-  rw [op_apply,map_sub,map_div₀,map_mul,map_mul,map_ofNat,← hd,← hd,he,
-    Derivation.leibniz_div,sq,Derivation.leibniz]
+    ι (TwistedDeRham.op (1 / 2 : ℚ) H d v) / Y = D (ι v / Y) := by
+  have hhalf : ((1 / 2 : ℚ) : B) = 1 / 2 := by rw [Rat.cast_def]; norm_num
+  rw [TwistedDeRham.op_apply, hhalf, map_sub, map_div₀, map_mul, map_mul, map_div₀, map_one,
+    map_ofNat, ← hd, ← hd, he, Derivation.leibniz_div, sq, Derivation.leibniz]
   simp only [smul_eq_mul]
   field_simp
   ring

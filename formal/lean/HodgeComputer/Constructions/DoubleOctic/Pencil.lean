@@ -1,5 +1,5 @@
 import HodgeComputer.Constructions.DoubleOctic.ClearDenom
-import HodgeComputer.Constructions.DoubleOctic.Removal
+import HodgeComputer.Constructions.TwistedDeRham.Specialization
 import Mathlib.Algebra.MvPolynomial.Funext
 
 /-!
@@ -16,8 +16,8 @@ namespace DoubleOctic.Pencil
 
 open MvPolynomial DoubleOctic.Euler DoubleOctic.Grading DoubleOctic.Kernel DoubleOctic.Twist DoubleOctic.OddFrame
   DoubleOctic.Family DoubleOctic.SeedRelation DoubleOctic.Slice DoubleOctic.Seed DoubleOctic.Directions DoubleOctic.Labels
-  DoubleOctic.Presentation DoubleOctic.Normal DoubleOctic.Differential DoubleOctic.Line DoubleOctic.ClearDenom
-  DoubleOctic.Homotopy ResidueCalculus
+  DoubleOctic.Presentation DoubleOctic.Normal DoubleOctic.Differential DoubleOctic.ClearDenom
+  DoubleOctic.Homotopy ResidueCalculus TwistedDeRham.Specialization
 
 open scoped Polynomial
 noncomputable section
@@ -132,7 +132,11 @@ def pencil (B : Type*) [Field B] [Algebra (Poly k) B] (L : Type*) [Field L]
   (algebraMap B[X] L).comp (along B t u)
 
 theorem rule (t u : ι → k) (i : Fin 4) (P : Poly (MvPolynomial ι ℚ)) :
-    DoubleOctic.Line.space B L (dx k B i) (pencil B L t u P) = pencil B L t u (pderiv i P) := by
+    TwistedDeRham.Specialization.space B L (dx k B i) (pencil B L t u P) = pencil B L t u (pderiv i P) := by
+  have heq : coefficientPolynomialDerivation (dx k B i) = extend (dx k B i) := by
+    ext p n
+    rfl
+  rw [TwistedDeRham.Specialization.space, heq]
   exact (extendRingDerivation_apply (P := B[X]) (L := L) (extend (dx k B i))
     (along B t u P)).trans (congrArg (algebraMap B[X] L) (spatial t u i P))
 
@@ -155,7 +159,7 @@ theorem specialize_at [CharZero B] (t u : ι → k) {H A D : Poly (MvPolynomial 
     Exact k (g H) (-(g A / g H ^ j)) := by
   let T := FractionRing B[X]
   let f := pencil B T t u
-  let d := fun i => DoubleOctic.Line.space B T (dx k B i)
+  let d := fun i => TwistedDeRham.Specialization.space B T (dx k B i)
   let g := (algebraMap (Poly k) B).comp
     (MvPolynomial.map (aeval t : MvPolynomial ι ℚ →ₐ[ℚ] k).toRingHom)
   have hH : At (f H) (g H) := value T t u H
@@ -168,7 +172,7 @@ theorem specialize_at [CharZero B] (t u : ι → k) {H A D : Poly (MvPolynomial 
   have hu : f D ≠ 0 := (map_ne_zero_iff _ (IsFractionRing.injective B[X] T)).mpr
     (finish (B := B) t hd)
   have he := (evaluate f d (rule T t u) j H A D N hn' hu).mp (congrArg f hc)
-  exact DoubleOctic.Removal.specialize (D := dx k B) hH hn
+  exact TwistedDeRham.Specialization.specialize (D := dx k B) hH hn
     (hA.div (hH.pow j) (pow_ne_zero j hn)).neg ⟨_, he⟩
 
 end

@@ -63,7 +63,7 @@ Scaling either input scales the output according to its weights. Substitution gi
 
 The cone gradient is \((\nabla f,3\cdot s^{2},3\cdot t^{2})\), so the cone is smooth away from its vertex. The ambient singular locus is the weighted line \(z=0\). Its intersection with \(W_f\) consists of the three distinct points \(s^{3}+t^{3}=0\). Near each, the derivative along that weighted line is nonzero, leaving three transverse coordinates on which \(\mu _{2}\) acts by simultaneous negation. The local singularity is 1/2(1,1,1). These quotient points are the only singularities; their terminality also follows from the quotient age 3/2>1, though normality and the anticanonical class already suffice for the curve theorem used here.
 
-Weighted adjunction gives \(-K_{W_f}=\mathcal O(1)\), an ample rational line bundle. Thus \(W_f\) is Fano. The covering-curve theorem of Chapter 3 gives a divisor supporting all \(H^{3}(\widetilde W_f)\) on a smooth resolution.
+Weighted adjunction gives \(-K_{W_f}=\mathcal O(1)\), an ample rational line bundle. Thus \(W_f\) is Fano. The covering-curve corollary of Chapter 3 gives a divisor supporting all \(H^{3}(\widetilde W_f)\) on a smooth resolution.
 
 The quotient-transfer lemma then supplies a divisor \(D_f\subset T_f\times E\) supporting \(U_f\). Indeed, \(H^{1}(T_f)=H^{3}(T_f)=0\), and the invariant hyperplane part of \(H^{2}(T_f)\) contributes nothing after tensoring with \(H^{1}(E)\), which has no \(\epsilon \)-invariants. Thus \(U_f\) is exactly \(H^{3}(T_f\times E)^{\operatorname{diag} \mu _{3}}\). All graph and exceptional boundaries are included by the transfer proof. This is an algebraic support construction, not an inference from a Hodge-theoretic half twist.
 
@@ -99,7 +99,11 @@ Künneth, the vanishing of \(H^{1}\) and \(H^{3}\) of the triple planes, and the
 H^{4}(T_f\times T_g)^{\operatorname{diag} \mu _{3}} = \mathbb Q(-2)^{3} \oplus  [V_f\otimes V_g]^{\operatorname{diag} \mu _{3}}.
 \]
 
-The Tate terms are algebraic and the preceding contraction supports the tensor term. Transfer first to a smooth model of the quotient, then back to \(X/\tau \) and \(X\). This supports all \(H^{4}(X)^\tau \) and proves the split theorem. The support-to-certificate theorem and higher-pole reduction of Chapter 3 then give legal certificates at every positive pole order. No Hodge conjecture for abelian varieties enters this proof. ∎
+The Tate terms are algebraic and the preceding contraction supports the tensor term. By [quotient transfer](03-geometric-support.md#finite-covers-and-quotients) and the equality of quotient fields,
+\[
+H^4_\eta(X)^\tau\simeq H^4_\eta(T_f\times T_g)^{\operatorname{diag}\mu_3}=0 .
+\]
+This proves the split theorem. Chapter 1B and the higher-pole reduction of Chapter 3 give certificates at every positive pole order. ∎
 
 The [quadratic-net theorem](03c-quadratic-nets.md) has different coefficient hypotheses. A ternary sextic expressible as a cubic in three quadratic forms belongs to a family of dimension at most \(9+10=19\): nine parameters for their span in \(\operatorname{Gr}(3,6)\), and ten for the cubic. All ternary sextics form a 28-dimensional space. The split theorem therefore covers general pairs \(f,g\) outside both orientations of the quadratic-net family.
 

@@ -76,7 +76,7 @@ variable {t : Test ℚ K} {f p q : Poly K} {track : Prop} {x z : F} {y w : Vec �
 theorem rep_zero : Rep t f track (0 : F) 0 0 := by
   refine ⟨1, 0, t.ones, fun _ => t.zeros, ?_, ?_⟩
   · rw [mul_zero, map_zero, sub_zero]
-    exact exact_zero
+    exact TwistedDeRham.twistedExact_zero
   · simp
 
 theorem Rep.add (h : Rep t f track x y p) (h' : Rep t f track z w q) :
