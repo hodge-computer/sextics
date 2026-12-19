@@ -352,7 +352,7 @@ x\cdot y\cdot z\cdot k[Y_{0},Y_{1},Y_{2}]_{3} \oplus  \operatorname{span}\{x^{3}
 
 There are \(10+9=19\) directions. The degree-six odd Jacobian generators \(Y_jF_{X_i}\) and \(X_iF_{Y_j}\) have nonzero \(\sigma\)-characters \(-w_i\) and \(w_i\), with \(w_i\in\{1,2,4\}\). None of the nineteen invariant directions is therefore Jacobian-trivial.
 
-For completeness, all character dimensions here follow from one explicit Koszul series. In the ring with \(u^{7}=v^{2}=1\), take the coefficient of \(t^{6\cdot q}\cdot u^{0}\cdot v^{1}\) in
+For any character \(\zeta^k\), its Hodge dimensions follow from one equivariant Koszul series. In the ring with \(u^{7}=v^{2}=1\), take the coefficient of \(t^{6q}u^kv\) in
 
 \[
 \begin{gathered}
@@ -361,7 +361,59 @@ w=(1,2,4,0,0,0),     e=(0,0,0,1,1,1).
 \end{gathered}
 \]
 
-At \(q=1\) it is 19; at \(q=2\) it is \(395-276+9=128\), the three terms being the polynomial, first Koszul and second Koszul contributions. Hodge symmetry gives \((19,128,19)\). The same monomial count in \(S_6\) gives fifty coefficients. Diagonal \(X\) changes and all \(Y\) changes preserve the family, so its projective saturation has dimension at most \(49+6=55\). At the smooth split Klein member, the six off-diagonal \(X\) orbit derivatives are nonzero and have the six distinct nontrivial \(\sigma\)-characters. They supply six independent directions outside the invariant family, proving equality. The member is smooth: a zero coordinate at a common zero of the ternary Klein gradient forces all coordinates to vanish; on the coordinate torus, multiplying its three derivative equations gives \(1=(-5)^3\), a contradiction. Thus the family has projective dimension 49 and saturated dimension 55, while the supported primitive representation has rank 166.
+The odd-numerator dimensions are as follows. The rows of degrees \(6,12,18\) give the Hodge types \((3,1),(2,2),(1,3)\), respectively.
+
+| Degree | \(k=0\) | \(k=1\) | \(k=2\) | \(k=3\) | \(k=4\) | \(k=5\) | \(k=6\) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| \(6\) | \(19\) | \(37\) | \(37\) | \(26\) | \(37\) | \(26\) | \(26\) |
+| \(12\) | \(128\) | \(123\) | \(123\) | \(123\) | \(123\) | \(123\) | \(123\) |
+| \(18\) | \(19\) | \(26\) | \(26\) | \(37\) | \(26\) | \(37\) | \(37\) |
+
+For the invariant character, the middle entry is \(395-276+9=128\), the three terms being the polynomial, first Koszul and second Koszul contributions. The same monomial count in \(S_6\) gives fifty coefficients. Diagonal \(X\) changes and all \(Y\) changes preserve the family, so its projective saturation has dimension at most \(49+6=55\). At the smooth split Klein member, the six off-diagonal \(X\) orbit derivatives are nonzero and have the six distinct nontrivial \(\sigma\)-characters. They supply six independent directions outside the invariant family, proving equality. The member is smooth: a zero coordinate at a common zero of the ternary Klein gradient forces all coordinates to vanish; on the coordinate torus, multiplying its three derivative equations gives \(1=(-5)^3\), a contradiction. Thus the family has projective dimension 49 and saturated dimension 55, while the supported invariant primitive representation has rank 166.
+
+### Rational character sectors
+
+Write \(H=H^4(X,\mathbb Q)^\tau_{\mathrm{prim}}\) and \(e_0=\frac17\sum_{j=0}^6\sigma^{j*}\). The rational group algebra is \(\mathbb Q[C_7]\simeq\mathbb Q\times\mathbb Q(\zeta)\), so its two isotypic projectors give
+
+\[
+H=e_0H\oplus(1-e_0)H,\qquad
+h(e_0H)=(19,128,19),\qquad
+h((1-e_0)H)=(189,738,189).
+\]
+
+All six nontrivial characters belong to one orbit under \(\operatorname{Gal}(\mathbb Q(\zeta)/\mathbb Q)\). The inverse-character pairs \(\{1,6\},\{2,5\},\{3,4\}\) define three real summands, each of type \((63,246,63)\); their projectors have coefficients in \(\mathbb Q(\zeta+\zeta^{-1})\), rather than \(\mathbb Q\). This is a statement about the rational character decomposition. Irreducibility as a rational variation requires the Higgs calculation below.
+
+### Irreducibility of the nontrivial sector
+
+Let \(\mathcal B\) be the smooth locus of the fifty-dimensional coefficient family, and let \(\mathbb V=(1-e_0)H^4(\mathcal X/\mathcal B,\mathbb Q)^\tau_{\mathrm{prim}}\). Then the pullback of \(\mathbb V\) to every smooth connected variety dominating \(\mathcal B\) has no proper nonzero rational sub-variation.
+
+**Proof.** At the split member
+
+\[
+F_K=X_0^5X_1+X_1^5X_2+X_2^5X_0+Y_0^6+Y_1^6+Y_2^6,
+\]
+
+the six partial derivatives reduce modulo five to a permutation of \(Z_0^5,\ldots,Z_5^5\). Thus \(F_K\) has smooth reduction and its Jacobian ring there is \(\mathbb F_5[Z]/(Z_0^5,\ldots,Z_5^5)\). Write \(R_d^{\pm,k}\) for numerator parity \(\pm\) and \(\sigma\)-weight \(k\), and put \(T=R_6^{+,0}\) and \(U=\bigoplus_{k=1}^6R_6^{-,k}\). The standard monomials have exponents between zero and four. The verifier [`verify-klein-characters.py`](../scripts/verify-klein-characters.py) computes the following exact results in this ring:
+
+| Calculation | Result |
+| --- | --- |
+| \(\dim T\), \(\dim U\), \(\dim R_{12}^{+,0}\) | \(38,189,111\) |
+| \(T\cdot T\) | all of \(R_{12}^{+,0}\) |
+| \(T\cdot R_6^{-,k}\), for each \(k\ne0\) | all \(123\) dimensions of \(R_{12}^{-,k}\) |
+| Common kernel of \(T:R_{12}^{-,k}\to R_{18}^{-,k}\) | zero, for each \(k\ne0\) |
+| \(\Xi^{\mathsf T}B_m=B_m\Xi\) on \(U\), for every \(m\in R_{12}^{+,0}\) | dimension three, consisting of scalars on each inverse-character pair |
+
+Here \(B_m(a,b)=\operatorname{soc}(mab)\), with the socle functional normalized by \(Z_0^4\cdots Z_5^4\). Each monomial \(m\) gives a partial permutation matrix: an entry is one precisely when the exponents of \(m,a,b\) sum to \((4,\ldots,4)\). The self-adjoint equations therefore equate two entries of \(\Xi\) or set one entry to zero. They force every off-diagonal entry to vanish and identify the diagonal entries exactly within the three inverse-character pairs. In particular, the calculation checks maps between different pairs as well as maps within one pair.
+
+The graded Jacobian components are free over \(\mathbb Z_{(5)}\), and the standard monomials lift bases. Multiplication and the normalized socle pairing consequently lift over \(\mathbb Z_{(5)}\), so these ranks are lower bounds in characteristic zero. The three operators \(1,\sigma^*+(\sigma^*)^{-1},(\sigma^*)^2+(\sigma^*)^{-2}\) always give independent solutions to the self-adjoint equations on \(U\). Hence the solution space has dimension exactly three in characteristic zero. The products of tangent directions span every \(B_m\), and the [cyclotomic Higgs lemma of §3D.8](03d-hodge-loci.md#3d8-split-quadric-sections-and-a-paired-exchange-fourfold-family) proves the assertion. ∎
+
+**Divisor-support consequence.** Suppose a family of divisor supports is defined over a smooth connected base dominating \(\mathcal B\). Resolve its components and shrink the base so that their Gysin images form sub-variations. A nonzero image after projection to \(\mathbb V\) is the whole of \(\mathbb V\). Strictness of the Hodge filtration therefore gives, for the original resolved components \(E_i\),
+
+\[
+\sum_i h^{2,0}(E_i)\ge189.
+\]
+
+The rational projector \(\frac12(1+\tau^*)(1-e_0)\) preserves divisor support, using the union of the translates of the original divisor. If the unprojected Gysin image already contains a nonzero class of \(\mathbb V_{\mathbb C}\), its intersection with \(\mathbb V\) is a nonzero rational sub-variation and is therefore all of \(\mathbb V\); in that case the original divisor supports the entire sector. These conclusions require dominance over \(\mathcal B\). A class supported on an isolated member, or a construction over a proper subfamily, does not by itself satisfy that hypothesis.
 
 ## 4.4 A generic support criterion
 

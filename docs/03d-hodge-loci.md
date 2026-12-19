@@ -725,6 +725,30 @@ Then over every smooth connected variety with a dominant morphism to \(B\), the 
 
 **Proof.** Each condition fails only on a proper closed analytic subset of \(B\). Let \(\phi:B'\to B\) be dominant, from a smooth connected variety, and choose \(b'\in B'\) at which \(\phi\) is submersive and both conditions hold at \(\phi(b')\). Let \(\mathbb U\subset\phi^*\mathbb V\) be a rational sub-variation. As in the Higgs lemma of §3D.3, the projector \(\Pi\) onto \(\mathbb U\) along its orthogonal complement for the polarization is flat, self-adjoint and of type \((0,0)\). Flatness makes \(\Pi\) commute with every \(\overline\nabla_u\), hence with every composite \(\overline\nabla_v\circ\overline\nabla_u\). Self-adjointness makes its action on \(V^{1,3}\) the transpose of its action \(\Xi\) on \(V^{3,1}\). Thus \(\Xi^{\mathsf T}\theta_{u,v}=\theta_{u,v}\,\Xi\) at \(\phi(b')\), in all directions, and \(\Xi\) is a scalar idempotent: zero or the identity. The rest is as in the [sector alternative of Chapter 4, §4.4](04-known-locus-and-frontier.md#strict-growth-and-sectors). If \(\Xi\) is the identity, then \(U^{3,1}=V^{3,1}\), by conjugation \(U^{1,3}=V^{1,3}\), and \(U^{2,2}\) contains every \(\overline\nabla_uV^{3,1}\), so it is \(V^{2,2}\). If \(\Xi=0\), then \(U^{3,1}=0\) and \(U^{1,3}=0\), so every \(\overline\nabla_u\) kills \(U^{2,2}\), which is therefore zero. The ranks of the Hodge pieces of \(\mathbb U\) are constant on \(B'\). ∎
 
+**Cyclotomic Higgs lemma.** Suppose that \(\mathbb V\) as above carries a flat automorphism \(\sigma\) of Hodge structures of odd prime order \(\ell\), preserving the polarization, and that \(V^\sigma=0\). Under condition 1 of the weight-four Higgs lemma, its conclusion also holds if, at the same point, the complex vector space
+
+\[
+\left\{\Xi\in\operatorname{End}(V^{3,1}_b):\ \Xi^{\mathsf T}\theta_{u,v}=\theta_{u,v}\,\Xi\ \text{for all }u,v\right\}
+\]
+
+has dimension \((\ell-1)/2\).
+
+**Proof.** The rational endomorphism algebra \(K=\mathbb Q[\sigma]\) is isomorphic to \(\mathbb Q(\zeta_\ell)\), since the cyclotomic polynomial \(\Phi_\ell\) is irreducible and \(V^\sigma=0\). The adjoint involution sends \(\sigma\) to \(\sigma^{-1}\), so every element of the totally real field
+
+\[
+K^+=\mathbb Q[\sigma+\sigma^{-1}],\qquad [K^+:\mathbb Q]=(\ell-1)/2,
+\]
+
+is self-adjoint, flat and of Hodge type \((0,0)\). Its restriction to \(V^{3,1}\) therefore satisfies the displayed equations. Every pair of inverse characters occurs in \(V^{3,1}\): if a pair were absent there, complex conjugation would make it absent in \(V^{1,3}\), and the spanning condition would make it absent in \(V^{2,2}\), contradicting the rational \(K\)-module structure of \(V\). Thus the restriction of \(K^+\otimes_{\mathbb Q}\mathbb C\) to \(V^{3,1}\) is injective. The dimension hypothesis says that it is the whole solution space. By semicontinuity, the same equality and the spanning condition hold on a nonempty open subset of \(B\).
+
+Let \(B'\to B\) be dominant, and let \(\Pi\) be the rational orthogonal projector onto a sub-variation over \(B'\). At a submersive point over this open subset, \(\Pi|_{V^{3,1}}\) is scalar on each pair of inverse characters. Since \(\Pi^2=\Pi\), each scalar is zero or one. Complex conjugation gives the same scalar on the corresponding part of \(V^{1,3}\), and commutation with the Higgs maps and the spanning condition give it on \(V^{2,2}\). Hence \(\Pi\) itself lies in \(K^+\otimes_{\mathbb Q}\mathbb C\). Both \(\Pi\) and \(K^+\) act on the rational local system, so
+
+\[
+\Pi\in(K^+\otimes_{\mathbb Q}\mathbb C)\cap\operatorname{End}_{\mathbb Q}(V)=K^+.
+\]
+
+A field has no idempotents other than zero and one. The rank of the sub-variation is constant, proving the assertion. ∎
+
 For \(\mathbb V=H^4(\mathcal X/\mathcal B_H,\mathbb Q)[\chi]\) the Higgs maps at \(F\) are the multiplications by the \(g\in R(F)_6^H\), and \(\theta_{g,h}(a,b)\) is a fixed nonzero multiple of \(\operatorname{soc}_{R(F)}(ghab)\) on \(R(F)_6^{[\chi\det]}\). By Macaulay duality, an element of \(R(F)_{12}^{[\chi\det]}\) killed by every \(g\) is orthogonal to \(R(F)_6^H\cdot R(F)_6^{[\chi\det]}\). Both parts of the first condition therefore hold when the multiplication \(R(F)_6^H\otimes R(F)_6^{[\chi\det]}\to R(F)_{12}^{[\chi\det]}\) is surjective.
 
 **Split quadrics and the second fourfold.** Put
