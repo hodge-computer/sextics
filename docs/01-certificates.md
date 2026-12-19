@@ -20,15 +20,14 @@ A negative polynomial degree means that the polynomial is zero.
 
 **Definition (Diamond certificate).** A certificate for \((F,q,A)\) is a rational field \(v=(v_0,\ldots,v_n)\) with components homogeneous of degree \(dq-n\), denominators coprime to \(F\), and
 \[
-\boxed{F^{q+1}\mid K_q(F,A;v),\qquad
-K_q(F,A;v)=A-q\,v(F)+F\operatorname{div}v.}
+\boxed{F^{q+1}\;\bigm|\; A-q\cdot\mathrm dF(v)+F\cdot\operatorname{div}(v)}
 \]
-Here \(v(F)=\sum_i v_i\partial_i F\) and \(\operatorname{div}v=\sum_i\partial_i v_i\). Divisibility is taken after inverting all polynomials coprime to \(F\), hence in \(k[Z]_{(F)}\) when \(F\) is irreducible. The certificate is **strict** if \(K_q(F,A;v)=0\).
+Here \(\mathrm dF(v)=v(F)=\sum_i v_i\partial_i F\) and \(\operatorname{div}(v)=\sum_i\partial_i v_i\). Divisibility is taken after inverting all polynomials coprime to \(F\), hence in \(k[Z]_{(F)}\) when \(F\) is irreducible. The certificate is **strict** if the expression on the right vanishes identically.
 
 The corresponding projective \((n-1)\)-form is
 \[
 \beta=-\frac{\iota_v\Omega}{F^q},\qquad
-\omega_A-d\beta=K_q(F,A;v)\frac{\Omega}{F^{q+1}}.
+\omega_A-d\beta=\bigl(A-q\,v(F)+F\operatorname{div}(v)\bigr)\frac{\Omega}{F^{q+1}}.
 \qquad\text{(1)}
 \]
 Indeed \(\beta\) has weight zero and \(\iota_\epsilon\beta=0\). On the cone write \(\mathrm{vol}=dZ_0\wedge\cdots\wedge dZ_n\). Cartan's formula gives
@@ -180,59 +179,96 @@ The resulting class is \(\operatorname{Res}_X(\omega)\). It commutes with restri
 
 ### Principal parts on an affine open
 
-Suppose \(W=U\) is affine, write \(X^\circ=X\cap U\), and put
+**Certificate criterion on a fixed open.** Let \(X=V(F)\subset P=\mathbb P^n_\mathbb C\) be smooth and \(1\le q\le n-1\). Fix \(U=P\setminus V(D)\) with \(D\) nonconstant, homogeneous and coprime to \(F\). Write \(X^\circ=X\cap U\). Then
+\[
+\operatorname{Res}_X(\omega_A)|_{X^\circ}=0
+\quad\Longleftrightarrow\quad
+\text{a certificate exists with poles confined to }V(D).
+\]
+This bounds the pole of the primitive along \(X\). The [bound on its poles along \(V(D)\)](01-certificates.md#prescribed-support-and-pole-multiplicity) is a separate assertion.
+
+*Proof.* Work with algebraic forms. Both \(U\) and \(X^\circ\) are affine. Put
 \[
 B_m^j(U)=\Gamma(U,\Omega_U^j(mX^\circ))/\Gamma(U,\Omega_U^j).
 \]
-For \(q\ge1\) formula (3) reads
+The terms of \(\mathcal B_q^\bullet\) are acyclic on \(U\), and taking sections commutes with the quotients. Thus (3) in top degree is
 \[
 \boxed{\operatorname{coker}\bigl(d:B_q^{n-1}(U)\longrightarrow B_{q+1}^n(U)\bigr)
        \ \xrightarrow[\ \operatorname{Res}\ ]{\sim}\ H^{n-1}_{\mathrm{dR}}(X^\circ).}
 \qquad\text{(4)}
 \]
-Indeed all terms are acyclic on \(U\), and sections commute with the quotients. The last two terms alone compute top cohomology. For \(q=0\) the source of the last differential instead consists of logarithmic principal parts.
+By [de Rham comparison](https://www.numdam.org/item/PMIHES_1966__29__95_0/) the right side is singular cohomology. Vanishing on the left means precisely that \(\omega_A-d\beta\) is regular on \(U\) for some \(\beta\in\Gamma(U,\Omega_U^{n-1}(qX^\circ))\).
 
-For \(P=\mathbb P^n\), \(U=P\setminus V(D)\) with \(D\) nonconstant and coprime to \(F\), the class of \(\omega_A\) in the cokernel vanishes exactly when
+To see the primitive explicitly, the pole-order lemma on \(U\) gives
 \[
-\omega_A=d\beta+h,\qquad
-\beta\in\Gamma(U,\Omega_U^{n-1}(qX^\circ)),\quad
-h\in\Gamma(U,\Omega_U^n).
+\omega_A=d\psi+\omega_1,\qquad
+\psi\in\Gamma(U,\Omega_U^{n-1}(qX^\circ)),\qquad
+\omega_1\in\Gamma(U,\Omega_U^n(X^\circ)).
 \]
-To construct \(\beta\), reduce to a simple pole \(\omega_1=\omega_A-d\psi\) by the lemma on \(U\). If its residue is \(d\sigma\), lift \(\sigma\) to a logarithmic form \(\widetilde\sigma\) on \(U\) by the residue sequence and take \(\beta=\psi+\widetilde\sigma\). The remaining logarithmic top form has zero residue and is regular. Over \(\mathbb C\), [Grothendieck's comparison theorem](https://www.numdam.org/item/PMIHES_1966__29__95_0/) identifies the right side of (4) with singular cohomology.
+Put \(\rho=\operatorname{res}\omega_1\). Under (4) the class of \(\omega_A\) maps to \([\rho]\). If this class vanishes, write \(\rho=d\kappa\) on \(X^\circ\) and lift \(\kappa\) to a logarithmic form \(\gamma_0\) on \(U\) by the residue sequence. Then
+\[
+\beta=\psi+\gamma_0,\qquad
+\omega_A-d\beta=\omega_1-d\gamma_0 .
+\]
+The last form is logarithmic with zero residue, hence regular.
+
+Finally, \(\beta\) extends to \(P\) with denominator \(B=D^m\) for some \(m\). For any homogeneous \(B\) of degree \(e\), put \(\ell=qd+e-n\). The twisted Euler sequence
+\[
+0\longrightarrow\mathcal O_P(\ell-1)
+\longrightarrow\mathcal O_P(\ell)^{n+1}
+\longrightarrow\Omega_P^{n-1}(qX+V(B))
+\longrightarrow0
+\]
+is exact on global sections since \(n\ge2\). Here \(V(B)\) includes multiplicities. Thus \(\beta=-\iota_N\Omega/(F^qB)\) for a polynomial tuple \(N\) of degree \(\ell\). By (1) regularity of the error is exactly the certificate condition on \(v=N/B\). ∎
+
+As \(U\) shrinks, the right side of (4) passes to the cohomology of \(k(X)\). On the chart where \(G\ne0\), using the reduction in (2) for \(\psi\) gives \(\rho=\rho_A\). The trace construction goes further by making the regular error zero, possibly after another restriction.
 
 ### The Čech description
 
-There are two ways to compute (3). On an affine cover one can first replace higher poles by logarithmic ones, keeping the differences of local primitives on overlaps. Alternatively, on an affine \(U\) one can first take global sections of \(\mathcal B_q^\bullet\). The comparison between the two calculations can be seen already at \(q=1\).
+**Remark (comparison of representatives).** [Diamond, Construction 2.1](https://arxiv.org/html/2603.29157v3#S2.SS1) reduces the pole on a cover of \(P\) before restricting to \(U\). Each local reduction creates a new input on the overlaps, the Čech coboundary of the correction. Reverse the order and run the construction on the one-set cover \(\{U\}\). The first reduction still lowers the pole \(q\) times, but now its correction \(\psi\) is global. Its Čech coboundary is zero and the construction ends with \(\omega_1\).
 
-Choose local simple-pole forms \(\psi_i\) with \(\omega_i=\omega_A-d\psi_i\) of pole order at most one. Then \(\psi_i-\psi_j\) is logarithmic since its derivative is \(\omega_j-\omega_i\). The data on \(X\) are
+To compare the outputs, work analytically on the restricted cover, with Stein intersections. Write \(d_{\mathrm{tot}}=\delta+(-1)^i d\) in Čech degree \(i\). In the notation of Construction 2.1 take \(\Theta^{(i)}=(-1)^i\vartheta^{(i)}\) for \(i<q\) and zero otherwise. The two logarithmic cocycles on this cover are
 \[
-\begin{gathered}
-\rho_i=\operatorname{res}\omega_i,\qquad
-\lambda_{ij}=\operatorname{res}(\psi_i-\psi_j),\\
-\rho_j-\rho_i=d\lambda_{ij},\qquad
-\lambda_{ij}+\lambda_{jk}=\lambda_{ik}.
-\end{gathered}
+s=\omega_A-d_{\mathrm{tot}}\Theta,\qquad
+\omega_1=\omega_A-d_{\mathrm{tot}}\psi .
 \]
-On \(U\) choose a single reduction \(\psi\) as above, and put \(\mu_i=\operatorname{res}(\psi_i-\psi)\). Then
+The difference \(s-\omega_1=d_{\mathrm{tot}}(\psi-\Theta)\) is exact among forms with higher poles. To take residues we need a *logarithmic* primitive of this difference.
+
+Now \(\psi-\Theta\) is closed modulo \(\mathcal C_0^\bullet\) in \(\mathcal C_q^\bullet\). The quotient complex is exact by the lemma and its terms are coherent. Its total Čech complex is therefore acyclic, and quotient cochains lift on the intersections. Choose a cochain \(\Xi\) of total degree \(n-2\) so that
 \[
-\lambda_{ij}=\mu_i-\mu_j,\qquad
-\rho_i+d\mu_i=\operatorname{res}(\omega_A-d\psi).
+L=\psi-\Theta-d_{\mathrm{tot}}\Xi
+\quad\text{is logarithmic}.
 \]
-The correction that eliminates the overlap terms also changes the local top forms. It is the corrected forms that glue.
-
-In [Diamond, Construction 2.1](https://arxiv.org/html/2603.29157v3#S2.SS1), the successive leading-term lifts in the lemma give a cochain \(\Theta\) with \(s=\omega_A-d_{\mathrm{tot}}\Theta\) logarithmic. At Čech degree \(i<q\) the allowed pole of \(\Theta^{(i)}\) is \(q-i\). The sheaves \(\mathcal K_\ell\) introduced just before [Construction 2.10](https://arxiv.org/html/2603.29157v3#S2.SS2) are exactly \(\mathcal C_q^{n-\ell}\). If \(\widetilde s\) is a logarithmic total primitive of \(s\) modulo holomorphic forms, passing to principal parts gives
+Since \(d_{\mathrm{tot}}L=s-\omega_1\), we obtain an equality of cochains
 \[
-\bar s=d_{\mathrm{tot}}\bar{\widetilde s}
-\quad\Longrightarrow\quad
-\bar\omega_A=d_{\mathrm{tot}}(\bar\Theta+\bar{\widetilde s}).
+\boxed{\operatorname{res}s=\rho+d_{\mathrm{tot}}\operatorname{res}L.}
 \]
-Construction 2.10 adjusts the lifts by holomorphic cochains and removes positive Čech degrees to obtain a global \(\beta\). Conversely, given \(\beta\), Construction 2.8 reduces \(\beta-\Theta\) to a logarithmic total primitive. This is [Theorem 2.7](https://arxiv.org/html/2603.29157v3#S2.SS2). Formula (4) obtains the same existence criterion by acyclicity of the terms of \(\mathcal B_q^\bullet\). It bypasses the two changes of representative.
+For \(q=1\) take \(\Xi=0\). If \(\psi_i=\Theta^{(0)}_i\), then \(\lambda_i=\operatorname{res}(\psi-\psi_i)\) makes the identity read
+\[
+\operatorname{res}(\omega_A-d\psi_i)=\rho+d\lambda_i,\qquad
+\operatorname{res}(\psi_i-\psi_j)=\lambda_j-\lambda_i .
+\]
+The same correction accounts for the change of local top forms and for the entire overlap term.
 
-The analytic version of (4) holds on a Stein open by Cartan's theorem B. [Theorem 2.13 and Construction 2.14](https://arxiv.org/html/2603.29157v3#S2.SS3) pass from a holomorphic solution to an algebraic one by comparing the simple residue on \(X^\circ\). Equivalently, under (4) the map from algebraic to analytic cokernels is de Rham comparison on \(X^\circ\). The comparison identifies classes, so it need not preserve the chosen primitive.
+The identity also compares primitives. Given \(d\kappa=\rho\), with logarithmic lift \(\gamma_0\) as above, take \(\widetilde s=L+\gamma_0\). Then \(s-d_{\mathrm{tot}}\widetilde s\) is regular and
+\[
+\Theta+\widetilde s=\underbrace{\psi+\gamma_0}_{\beta}-d_{\mathrm{tot}}\Xi .
+\]
+Conversely, given any logarithmic \(\widetilde s\) with regular error, \(\operatorname{res}(\widetilde s-L)\) is a total primitive of \(\rho\). Thus the two tests agree even when one starts with the particular cocycle produced on \(P\).
 
-In the notation of Construction 2.14 the reduction \(\psi\), the primitive \(\sigma\) on \(X^\circ\) and its logarithmic lift \(\widetilde\sigma\) are \(\alpha_1,\kappa,\gamma_0\). The intermediate corrections \(\mu_h\) there establish exactness of the simple residue starting from a holomorphic \(\beta\). Starting with vanishing on \(X^\circ\) in (4) gives this exactness directly. Neither computation uses logarithmic \(E_1\)-degeneration, the result singled out in [Remark 2.5](https://arxiv.org/html/2603.29157v3#S2.SS1).
+### Which steps can be omitted?
 
-Even an unrestricted holomorphic primitive on \(U\setminus X\) modulo a holomorphic error on \(U\) suffices. Indeed if \(\omega_A=d\beta+h\) there, the integral over a small normal circle bundle above any \((n-1)\)-cycle in \(X^\circ\) vanishes by Stokes, since the tube bounds in \(U\) and \(dh=0\). By [Leray's residue formula](https://www.numdam.org/item/BSMF_1959__87__81_0/) applied after reduction to a simple pole, all periods of the residue vanish. Thus (4) supplies an algebraic primitive modulo regular forms even if the original \(\beta\) has essential singularities.
+The two proofs use the same local calculation. The successive quotients in the pole-order lemma are the sequences of [Diamond, §1.1](https://arxiv.org/html/2603.29157v3#S1.SS1) with the logarithmic kernel divided out. The sheaves \(\mathcal K_\ell\) introduced before [Construction 2.10](https://arxiv.org/html/2603.29157v3#S2.SS2) are \(\mathcal C_q^{n-\ell}\). Deligne's filtered comparison expresses this exactness for the whole complex. The savings come from computing a class by global sections on \(U\). The analytic version of (4) holds there as well, by Cartan's theorem B.
+
+- **From a primitive to a Čech coboundary.** Given \(\beta\), [Construction 2.8](https://arxiv.org/html/2603.29157v3#S2.SS2) subtracts a total differential from \(\beta-\Theta\) to make it logarithmic, just as for \(L\) above. This exhibits a primitive for the chosen \(s\). In (4) the principal part of \(\beta\) already witnesses vanishing.
+- **From a Čech coboundary to a primitive.** Starting with \(\Theta+\widetilde s\), the first descent in [Construction 2.10](https://arxiv.org/html/2603.29157v3#S2.SS2) adjusts holomorphic errors so that the differential has no positive Čech degrees. The second removes the positive Čech degrees of the primitive itself. In (4) one takes principal parts at the outset and computes cohomology by global sections. These two operations replace the two descents.
+- **From holomorphic to algebraic forms.** [Construction 2.14](https://arxiv.org/html/2603.29157v3#S2.SS3) reduces \(\omega_A\) algebraically by \(\alpha_1=\psi\). Starting from a holomorphic solution \(\beta_{\mathrm{hol}}\), its corrections \(\mu_h\) make \(\beta_{\mathrm{hol}}-\psi-d\mu_1\) logarithmic, proving that \(\rho\) is exact. It then constructs \(\kappa,\gamma_0\) and returns \(\psi+\gamma_0\). When the starting hypothesis is vanishing of the residue class, the cochain identity already gives \([\rho]=0\). One can pass directly from \(\alpha_1\) to the algebraic \(\kappa\) by de Rham comparison.
+
+Thus the proof of necessity on a fixed open can be read within Construction 2.14 itself. Keep its initial pole reduction and its final logarithmic lift. [Theorem 2.7](https://arxiv.org/html/2603.29157v3#S2.SS2) constructs an intervening holomorphic primitive from a total one, and the middle of Construction 2.14 uses that primitive to recover exactness on \(X^\circ\). Formula (4) lets us stay on \(X^\circ\) for this step.
+
+The global calculation in [Theorem 2.3](https://arxiv.org/html/2603.29157v3#S2.SS1) determines which projective classes occur as residues. One cannot replace the projective cover by a single affine open for that calculation. Neither proof of the fixed-open criterion uses logarithmic \(E_1\)-degeneration, the result singled out in [Remark 2.5](https://arxiv.org/html/2603.29157v3#S2.SS1).
+
+**Remark (essential singularities).** Even an unrestricted holomorphic primitive on \(U\setminus X\) modulo a holomorphic error on \(U\) suffices. Indeed if \(\omega_A=d\beta+h\) there, the integral over a small normal circle bundle above any \((n-1)\)-cycle in \(X^\circ\) vanishes by Stokes, since the tube bounds in \(U\) and \(dh=0\). By [Leray's residue formula](https://www.numdam.org/item/BSMF_1959__87__81_0/) applied after reduction to a simple pole, all periods of the residue vanish. Thus (4) supplies an algebraic primitive modulo regular forms even if the original \(\beta\) has essential singularities.
 
 ### Projective residues and the Hodge filtration
 
@@ -269,7 +305,11 @@ At \(q=0\) the key equation forces \(F\mid A\), hence \(A=0\) by degree. Geometr
 
 ## One denominator and the normalized equations
 
-Return to \(P=\mathbb P^n\). Write \(v=N/D\) with \(D\) homogeneous, coprime to \(F\), and \(\deg N_i=\deg D+dq-n\). For \(q\ge1\) a certificate over \(D\) exists exactly when one can solve
+Return to \(P=\mathbb P^n\) and abbreviate the numerator in (1) by
+\[
+K_q(F,A;v)=A-q\,v(F)+F\operatorname{div}(v).
+\]
+Write \(v=N/D\) with \(D\) homogeneous, coprime to \(F\), and \(\deg N_i=\deg D+dq-n\). For \(q\ge1\) a certificate over \(D\) exists exactly when one can solve
 \[
 \begin{aligned}
 E_1&:\quad qN(F)=AD,\\
@@ -309,24 +349,13 @@ Let \(X\subset P=\mathbb P^n\) be smooth, \(n\ge2\), \(1\le q\le n-1\), and let 
 
 Thus \(D^q\) also suffices. The numerator can be taken over the field of definition of \(F,A,D\). On the even sextic, for odd \(A\) and even \(D\), one may impose the component parities on the field.
 
-*Forms and fields.* To prescribe denominator \(B\) of degree \(e\) is to allow
-\[
-\beta\in H^0(P,\Omega_P^{n-1}(qX+V(B))).
-\]
-Indeed for \(\ell=qd+e-n\) the twisted Euler sequence is
-\[
-0\longrightarrow\mathcal O_P(\ell-1)
-\longrightarrow\mathcal O_P(\ell)^{n+1}
-\longrightarrow\Omega_P^{n-1}(qX+V(B))
-\longrightarrow0 .
-\]
-Here \(V(B)\) includes multiplicities and \(X^\circ=X\cap U\). Since \(H^1(P,\mathcal O_P(\ell-1))=0\), every such \(\beta\) is \(-\iota_N\Omega/(F^qB)\). Every algebraic section of \(\Omega_U^{n-1}(qX^\circ)\) extends with some finite pole order on \(R\). Taking \(B=D_{\mathrm{red}}^m\) for arbitrary \(m\), (1) and (4) prove \(1\Leftrightarrow2\).
+The [fixed-open criterion](01-certificates.md#principal-parts-on-an-affine-open) proves \(1\Leftrightarrow2\). For \(1\Rightarrow3\) we must bound the pole order on \(R\) by \(q\).
 
-For this fixed \(U\), the regular error \(h=\omega_A-d\beta\) has a class in \(H^n_{\mathrm{dR}}(U)\). Its vanishing is exactly what permits a correction of \(\beta\) by a regular form on \(U\) to obtain a strict primitive. The [generic construction](01-certificates.md#restriction-to-the-generic-point) can shrink \(U\). See [§5.3](05-computation.md#the-regular-error-and-its-cohomological-obstruction) for the effect on denominators.
+**Strictness.** On this fixed \(U\), the regular error \(h=\omega_A-d\beta\) has a class in \(H^n_{\mathrm{dR}}(U)\). Its vanishing is exactly what permits a correction of \(\beta\) by a regular form on \(U\) to obtain a strict primitive. The [generic construction](01-certificates.md#restriction-to-the-generic-point) can shrink \(U\). See [§5.3](05-computation.md#the-regular-error-and-its-cohomological-obstruction) for the effect on denominators.
 
 ### Bounding the order along the support
 
-The remaining task is to take \(m=q\). We use the pole-order complex on a possibly singular divisor \(T\) on a smooth projective variety \(X\),
+We use the pole-order complex on a possibly singular divisor \(T\) on a smooth projective variety \(X\),
 \[
 P^p\Omega_X^j(*T)=
 \begin{cases}
@@ -377,7 +406,7 @@ Both twists in the definition of \(\mathcal K^j\) are positive, so Bott vanishin
 \[
 \beta\in H^0(P,\Omega_P^{n-1}(qX+qR)).
 \]
-This section is algebraic by projectivity. We have \(\omega_A-d\beta\) regular off \(R\), as required. The exponent \(q\) is exactly \(a_{n-1}\), the twist in the degree of the primitive.
+This section is algebraic by projectivity. We have \(\omega_A-d\beta\) regular off \(R\), so the Euler sequence in the fixed-open criterion gives the desired field over \(D_{\mathrm{red}}^q\). The exponent \(q\) is exactly \(a_{n-1}\), the twist in the degree of the primitive.
 
 The implication \(3\Rightarrow2\) is immediate. Averaging preserves the denominator \(D_{\mathrm{red}}^q\) for even \(D\), since \(\tau^*D_{\mathrm{red}}=\pm D_{\mathrm{red}}\). With denominator \(D^q\) the numerator has the field's parities. Finally the fixed-denominator system is linear over the field of definition, so consistency descends by elimination. ∎
 
