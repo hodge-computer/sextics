@@ -380,7 +380,37 @@ This step includes the cyclic covers \(u^3=h(x_0,x_1,y_0,y_1)\). They lie in a s
 
 ## 3B.7 The two-reflection support theorem
 
-**Two-reflection support theorem.** Let \(X=(F=0)\subset\mathbb P^5\) be smooth, with coordinates \((X_0,X_1,s,Y_0,Y_1,t)\). Suppose \(F\) is invariant under
+### The paired-sign pencil
+
+Let \(X=(F(x,s,t)=0)\subset\mathbb P^5\) be a smooth sextic with \(x\) a block of four coordinates. Suppose \(F\) is invariant under the sign \(\beta\) changing \(s,t\) together. Let a finite group \(G\) act linearly on \(x\), fixing \(s,t\) and preserving \(F\). Over the pencil \(\lambda=t/s\) put
+\[
+V_\lambda=\{F(x,s,\lambda s)=0\}\subset\mathbb P^4,\qquad
+T_\lambda=V_\lambda/\beta .
+\]
+
+**Corollary (paired-sign pencil).** For general \(\lambda\), the quotient \(T_\lambda\) is a quasismooth sextic in \(\mathbb P(1,1,1,1,2)\) avoiding the vertex. For any idempotent \(e\in\mathbb Q[G]\),
+\[
+ eH^3_\eta(T_\lambda)=0\quad\text{for very general }\lambda
+ \qquad\Longrightarrow\qquad eH^4_\eta(X)^\beta=0.
+\]
+
+*Proof.* The derivatives in \(s,t\) vanish on the base surface \(S=X\cap\{s=t=0\}\), so \(S\) is smooth. Along \(x=0\) all four \(x\)-derivatives vanish by parity, so \(F(0,s,t)\) is nonzero and squarefree. Blow up \(S\). A general member \(V_\lambda\) is smooth by Bertini off \(S\) and by the core gradient along \(S\). It is unchanged by the blowup since \(S\) is Cartier in it.
+
+On \(V_\lambda\) the involution changes the sign of \(s\). In the coordinate \(w=s^2\) the quotient equation is
+\[
+h_6(x)+w h_4(x,\lambda)+w^2h_2(x,\lambda)+w^3 F(0,1,\lambda)=0.
+\]
+Excluding the six binary roots removes the weighted vertex. The quotient is smooth since the only fixed locus is the smooth divisor \(s=0\), where the action is a reflection. Thus the equation is quasismooth.
+
+Put \(p_\beta=(1+\beta)/2\). By [quotient transfer](03-geometric-support.md#finite-covers-and-quotients),
+\[
+ ep_\beta H^3_\eta(V_\lambda)\simeq eH^3_\eta(T_\lambda).
+\]
+The group fixes the pencil parameter. The hypothesis therefore kills \(ep_\beta P\) on the generic fiber of the blowup, so \(ep_\beta I=0\). The [relative support corollary](01a-generic-fiber.md#fiberwise-support) and birational invariance give the assertion. ∎
+
+### Two reflections
+
+**Corollary (two reflections).** Let \(X=(F=0)\subset\mathbb P^5\) be smooth, with coordinates \((X_0,X_1,s,Y_0,Y_1,t)\). Suppose \(F\) is invariant under
 
 \[
 \tau:(X,Y)\mapsto(X,-Y),\qquad
@@ -389,56 +419,21 @@ r_s:s\mapsto-s,\qquad r_t:t\mapsto-t.
 
 Then \(H^4(X,\mathbb Q)^\tau\subset N^1H^4(X,\mathbb Q)\).
 
-**Proof.** The reflection theorem of [§3.3](03-geometric-support.md#33-reflection-quotients) supports \(H^4(X)^{r_s=+}\) and \(H^4(X)^{r_t=+}\): each quotient is a smooth Fano sextic in \(\mathbb P(1^5,2)\). Its weighted vertex is absent because the relevant pure sixth-power coefficient is nonzero; otherwise the corresponding coordinate-axis point would be singular on \(X\). The branch divisor is smooth and the quotient action is a reflection in its normal direction.
-
-It remains to support the simultaneous character
-
+*Proof.* The [reflection theorem](03-geometric-support.md#33-reflection-quotients) supports the parts fixed by \(r_s\) or \(r_t\). On the remaining sector
 \[
-V_{--}=H^4(X)^{\tau=+,\ r_s=-,\ r_t=-}.
+V_{--}=H^4(X)^{\tau=+,\ r_s=-,\ r_t=-}
 \]
-
-Put \(\beta=r_sr_t\) and \(\sigma=\tau r_t\). On this subspace \(\beta=+\) and \(\sigma=-\). The latter involution negates precisely \(Y_0,Y_1\), fixing \(X_0,X_1,s,t\).
-
-Write \(x=(X_0,X_1,Y_0,Y_1)\). The pencil \([s:t]\) has base
-
-\[
-S=X\cap(s=t=0)=\{h_6(x)=0\}\subset\mathbb P^3.
-\]
-
-Both binary derivatives vanish there by separate evenness. A singular point of \(S\) would therefore be singular on \(X\), so \(S\) is smooth. Blow up \(S\) to obtain a morphism to \(\mathbb P^1\). Bertini gives smooth general fibers
-
-\[
-V_\lambda=\{F(x,s,\lambda s)=0\}\subset\mathbb P^4.
-\]
-
-All pencil members are smooth along their base surface, where the core gradient is nonzero. Blowing up restricts to an isomorphism on a smooth fiber because \(S\) is a Cartier divisor in it.
-
-The involution \(\beta\) fixes \(\lambda\) and acts on \(V_\lambda\) by \(s\mapsto-s\). With \(w=s^2\), its quotient is
-
-\[
-T_\lambda:
-h_6(x)+w h_4(x,\lambda)+w^2h_2(x,\lambda)+w^3h_0(\lambda)=0
-\subset\mathbb P(1,1,1,1,2).
-\]
-
-Each core coefficient is invariant under \(\sigma\). The binary restriction \(F(0,s,t)\) is nonzero and squarefree: separate evenness forces every core monomial degree to be even, so all core first derivatives vanish on the binary line; a zero restriction or a multiple root would make \(X\) singular. Excluding its roots makes \(h_0(\lambda)\ne0\), so the weighted vertex is absent. The only remaining fixed locus of \(\beta\) in a fiber is the smooth branch surface \(s=0\), where it is a reflection. Thus, after removing finitely many parameters and one affine-chart boundary, the quotients form a smooth projective family \(p:\mathcal T\to U\) of the weighted threefolds just treated.
-
-On a smooth projective model of the quotient \(X/\beta\), the pencil therefore has \(H^3_\eta(T_\lambda)^-=0\) on the general fiber, by the weighted threefold theorem. The [relative support theorem](01a-generic-fiber.md#fiberwise-support) and [quotient transfer](03-geometric-support.md#finite-covers-and-quotients) give
-\[
-\bigl(H^4_\eta(X)^\beta\bigr)^{\sigma=-1}
-\simeq H^4_\eta(X/\beta)^{\sigma=-1}=0.
-\]
-This supports \(V_{--}\). Together with the two reflection quotients it proves the theorem. ∎
+the paired sign \(\beta=r_sr_t\) acts as \(+1\) and \(\sigma=\tau r_t\) as \(-1\). Here \(\sigma\) negates just \(Y_0,Y_1\) in the block \(x=(X_0,X_1,Y_0,Y_1)\). The weighted threefold theorem gives \(H^3_\eta(T_\lambda)^{\sigma=-1}=0\). Apply the paired-sign pencil with \(e=(1-\sigma)/2\). ∎
 
 ## 3B.8 Scope, examples and certificates
 
-The theorem covers the entire smooth locus of a 104-coefficient linear family, of projective dimension 103 before changes of coordinates. The spaces of core forms of degrees \(6,4,2,0\), even in \((Y_0,Y_1)\), have dimensions \(44,19,6,1\). The powers \(s^{2a}t^{2b}\) with \(a+b=m\) give \(m+1\) choices, so the coefficient count is
+The two-reflection corollary covers the entire smooth locus of a 104-coefficient linear family, of projective dimension 103 before changes of coordinates. The spaces of core forms of degrees \(6,4,2,0\), even in \((Y_0,Y_1)\), have dimensions \(44,19,6,1\). The powers \(s^{2a}t^{2b}\) with \(a+b=m\) give \(m+1\) choices, so the coefficient count is
 
 \[
 44+2\cdot19+3\cdot6+4\cdot1=104.
 \]
 
-The coordinate orbit and comparison with other supported families are discussed in [Chapter 4](04-known-locus-and-frontier.md). The Fano quotient results remain part of the theorem: they supply the sectors with either reflection positive, while the weighted family supplies the simultaneous negative sector.
+The coordinate orbit and comparison with other supported families are discussed in [Chapter 4](04-known-locus-and-frontier.md).
 
 The two-reflection and [quadratic-net families](03c-quadratic-nets.md) are incomparable, even after block-linear changes. In the bidegree-\((4,2)\) part of a general two-reflection equation, the quadrics appearing as coefficients of \(X\)-quartics span the four-dimensional space
 \[
@@ -448,27 +443,21 @@ A presentation through three \(Y\)-quadrics would bound this rank by three; the 
 
 For example, suppose two \(X\)-coordinates can be transposed and two \(Y\)-coordinates can be transposed independently. Passing to sums and differences in each pair gives the two reflections over \(\mathbb Q\).
 
-Over a characteristic-zero field, the support-to-certificate equivalence and coefficient descent of [Chapter 1](01-certificates.md), together with the higher-pole reduction of [§3.5](03-geometric-support.md#35-from-divisor-support-to-every-pole-order), give certificates for the admissible numerators at every positive pole order.
+Over a characteristic-zero field, the support-to-certificate equivalence and coefficient descent of [Chapter 1B](01-certificates.md), together with the higher-pole reduction of [§3.5](03-geometric-support.md#35-from-divisor-support-to-every-pole-order), give certificates for the admissible numerators at every positive pole order.
 
 ## 3B.9 Paired signs
 
-The proof of the two-reflection theorem uses the two reflections only through the involutions \(\beta=r_sr_t\) and \(\sigma=\tau r_t\), each of which negates a pair of coordinates. The same proof therefore applies to three paired signs.
+The argument for \(V_{--}\) requires only the two paired signs \(\beta\) and \(\sigma\).
 
-**Paired-sign proposition.** Let \(X=(F=0)\subset\mathbb P^5\) be a smooth sextic and \(\mathbb C^6=P_0\oplus P_1\oplus P_2\) a decomposition into coordinate planes. Suppose \(F\) is invariant under the three involutions \(s_i\) acting by \(-1\) on \(P_i\) and by \(+1\) on the other two planes. Let \(\pi_P\) be the averaging projector of the group \(P=\{1,s_0,s_1,s_2\}\subset PGL_6\). Then
+**Corollary (paired signs).** Let \(X=(F=0)\subset\mathbb P^5\) be a smooth sextic and \(\mathbb C^6=P_0\oplus P_1\oplus P_2\) a decomposition into coordinate planes. Suppose \(F\) is invariant under the three involutions \(s_i\) acting by \(-1\) on \(P_i\) and by \(+1\) on the other two planes. Let \(\pi_P\) be the averaging projector of the group \(P=\{1,s_0,s_1,s_2\}\subset PGL_6\). Then
 
 \[
 (1-\pi_P)\,H^4(X,\mathbb Q)\subset N^1H^4(X,\mathbb Q).
 \]
 
-**Proof.** A nontrivial character of \(P\) is \(+1\) on exactly one \(s_i\). Call that involution \(\beta\), let \(\sigma\) be another one, write \((s,t)\) for the coordinates of the plane of \(\beta\) and \(x\) for the remaining four. On the corresponding isotypic part \(\beta=+\) and \(\sigma=-\), as for \(V_{--}\) in §3B.7, and each step of that proof holds with evenness in the pair \((s,t)\) and in each of the other two planes:
+*Proof.* A nontrivial character of \(P\) is positive on exactly one \(s_i\). Use that pair for the [pencil](03b-weighted-threefolds.md#the-paired-sign-pencil), with \(\beta=s_i\) and \(\sigma=s_j\) for \(j\ne i\). The weighted threefold theorem kills \(eH^3_\eta(T_\lambda)\) for \(e=(1-\sigma)/2\). The pencil corollary therefore supports this character. Summing over the three choices proves the assertion. ∎
 
-- on \(X\cap\{s=t=0\}\) the derivatives \(\partial_sF,\partial_tF\) vanish, being odd in \((s,t)\), so this surface is smooth;
-- every monomial has even degree in each plane, so the four core derivatives vanish on the line \(x=0\); hence \(F(0,s,t)\) is nonzero and squarefree, and the weighted vertex is absent for general \(\lambda=t/s\);
-- \(\beta\) fixes \(\lambda\) and acts on \(V_\lambda=X\cap\{t=\lambda s\}\) as the reflection \(s\mapsto-s\), so \(T_\lambda=V_\lambda/\beta\) is a quasismooth sextic in \(\mathbb P(1,1,1,1,2)\) with \(\sigma\)-invariant equation, and \(\sigma\) negates exactly two of its four coordinates of weight one.
-
-As in §3B.7, \(H^3_\eta(T_\lambda)^{\sigma=-1}=0\) eliminates the indicated character on the total space. ∎
-
-No further involution is assumed, and \(H^{4,0}(X)\) is \(P\)-invariant. When the planes are the pairs \((X_i,Y_i)\), the \(Y\)-even invariant sextics form the 74-coefficient family of [Chapter 4, §4.6](04-known-locus-and-frontier.md). On its smooth members the proposition supports the part of type \((150,636,150)\) of the \(Y\)-even primitive cohomology, and leaves the \(P\)-invariant part, of type \((58,230,58)\). A \(Y\)-odd numerator is served when it has odd degree in at least one pair \((X_i,Y_i)\). [Chapter 3D](03d-hodge-loci.md) supports part of the remaining sector in the presence of an order-three symmetry, and [§3D.8](03d-hodge-loci.md#3d8-split-quadric-sections-and-a-paired-exchange-fourfold-family) together with the reflection theorem supports the entire remaining sector when two coordinate exchanges \(X_0\leftrightarrow Y_0\) and \(X_1\leftrightarrow Y_1\) also preserve the equation.
+No further involution is assumed, and \(H^{4,0}(X)\) is \(P\)-invariant. When the planes are the pairs \((X_i,Y_i)\), the \(Y\)-even invariant sextics form the 74-coefficient family of [Chapter 4, §4.6](04-known-locus-and-frontier.md). On its smooth members the corollary supports the part of type \((150,636,150)\) of the \(Y\)-even primitive cohomology, and leaves the \(P\)-invariant part, of type \((58,230,58)\). A \(Y\)-odd numerator is served when it has odd degree in at least one pair \((X_i,Y_i)\). [Chapter 3D](03d-hodge-loci.md) supports part of the remaining sector in the presence of an order-three symmetry, and [§3D.8](03d-hodge-loci.md#3d8-split-quadric-sections-and-a-paired-exchange-fourfold-family) together with the reflection theorem supports the entire remaining sector when two coordinate exchanges \(X_0\leftrightarrow Y_0\) and \(X_1\leftrightarrow Y_1\) also preserve the equation.
 
 ## 3B.10 Sextics with a binary summand
 
@@ -492,7 +481,7 @@ The radical of \(T\) vanishes by smoothness, so \(p\) and \(p'\) commute. Their 
 
 If the binary plane has one coordinate of each sign, \(\tau\)-invariance and the even degree of \(B\) make \(B\) even in each coordinate separately. The two-reflection theorem applies. If the two signs agree, replace \(\tau\) by its projectively identical negative if necessary so that both are negative. The core then has just one negative coordinate \(y\). Reflection \(r_y\) preserves \(H\), and \(\tau=\beta r_y\). In \(H^4(X)^\tau\), the \(r_y\)-positive part is supported by the [reflection quotient](03-geometric-support.md#33-reflection-quotients), and the \(r_y\)-negative part is \(\beta\)-negative. ∎
 
-Consequently an even sextic with a binary summand admits certificates for every odd numerator at every positive pole order by [§3.5](03-geometric-support.md#35-from-divisor-support-to-every-pole-order) and the coefficient descent of [Chapter 1](01-certificates.md).
+Consequently an even sextic with a binary summand admits certificates for every odd numerator at every positive pole order by [§3.5](03-geometric-support.md#35-from-divisor-support-to-every-pole-order) and the coefficient descent of [Chapter 1B](01-certificates.md).
 
 ## 3B.11 Moving lines on a cubic threefold and global residue cancellation
 
@@ -541,15 +530,15 @@ The global rational residue theorem on \(\mathbb P^1_U\) then equates the sum of
 -\sum_{r\in R_{\mathrm{sp}}}\operatorname{Res}_{U=r}(\eta),
 \]
 
-where \(R_{\mathrm{sp}}\) is the finite locus of spurious elimination poles where the leading elimination denominators vanish. The essential gain is algebraic: while \(R_m\) lives in a high-degree splitting field, the three terms on the right depend only on local Laurent expansions at \(U=0\) and \(U=\infty\) and a symmetric Euler power-sum trace over \(R_{\mathrm{sp}}\), all lying in \(K_5\). Once their sum is proved equal to \(P_{\mathrm{horiz}}\) in \(K_5\), adding the vertical Poisson field cancels \(P_{\mathrm{horiz}}\) over \(L\), finite normalized-trace descent ([Chapter 1](01-certificates.md#combining-certificates-and-descending-coefficients)) returns a rational solution in \(K_5^4\), and the ambient Piola lift produces a certificate on the sextic fourfold. Because the moving-line coordinates \((W,a,b)\) above each simple root \(r\in R_m\) are rational in \(r\) over \(K_5\), the summed horizontal field \(w_H=\sum_{r\in R_m}w_{\mathrm{horiz}}(r)=\operatorname{Tr}_{K_5[U]/(P_m)}(w_{\mathrm{horiz}})\) is already Galois-invariant in \(K_5^4\) and constructively determines an explicit cleared witness \((N,D)\); descending the residue-divergence equation on the cover avoids multiplying out the degree-\(m\) norms of the sheet denominators across all \(m\) branches.
+where \(R_{\mathrm{sp}}\) is the finite locus of spurious elimination poles where the leading elimination denominators vanish. The essential gain is algebraic: while \(R_m\) lives in a high-degree splitting field, the three terms on the right depend only on local Laurent expansions at \(U=0\) and \(U=\infty\) and a symmetric Euler power-sum trace over \(R_{\mathrm{sp}}\), all lying in \(K_5\). Once their sum is proved equal to \(P_{\mathrm{horiz}}\) in \(K_5\), adding the vertical Poisson field cancels \(P_{\mathrm{horiz}}\) over \(L\), finite normalized-trace descent ([Chapter 1B](01-certificates.md#combining-certificates-and-descending-coefficients)) returns a rational solution in \(K_5^4\), and the ambient Piola lift produces a certificate on the sextic fourfold. Because the moving-line coordinates \((W,a,b)\) above each simple root \(r\in R_m\) are rational in \(r\) over \(K_5\), the summed horizontal field \(w_H=\sum_{r\in R_m}w_{\mathrm{horiz}}(r)=\operatorname{Tr}_{K_5[U]/(P_m)}(w_{\mathrm{horiz}})\) is already Galois-invariant in \(K_5^4\) and constructively determines an explicit cleared witness \((N,D)\); descending the residue-divergence equation on the cover avoids multiplying out the degree-\(m\) norms of the sheet denominators across all \(m\) branches.
 
-The moving lines thus give a sum of derivatives in all the coordinates, after vertical integration has removed part of the source. The distinction is the one in the [top-degree formula](01a-generic-fiber.md#1a1-integration-in-two-steps). A residual term surviving the vertical calculation may vanish upon differentiation in the base.
+The moving lines thus give a sum of derivatives in all the coordinates, after vertical integration has removed part of the source. The distinction is the one in the [top-degree formula](01a-generic-fiber.md#integration-in-two-steps). A residual term surviving the vertical calculation may vanish upon differentiation in the base.
 
 ## 3B.12 Two-prime \(p\)-curvature simplicity and algebraic formalization
 
 ### Regular frames and rational primitives
 
-Let \(K=k(t_e:e\in E)\) be a coefficient field with constants \(k\) of characteristic zero and \(H_t=H_0+\sum_{e\in E}t_e z^e\). Choose a finite-dimensional space \(V\) with connection, given in a basis of pole symbols with the differentiation rule of [Chapter 1](01-certificates.md#twisted-divergence-and-singular-specialization). Suppose that rational realization of these symbols intertwines the connections. Put
+Let \(K=k(t_e:e\in E)\) be a coefficient field with constants \(k\) of characteristic zero and \(H_t=H_0+\sum_{e\in E}t_e z^e\). Choose a finite-dimensional space \(V\) with connection, given in a basis of pole symbols with the differentiation rule of [Chapter 1B](01-certificates.md#twisted-divergence-and-singular-specialization). Suppose that rational realization of these symbols intertwines the connections. Put
 \[
 W_{\mathrm{rat}}=\ker\left(V\xrightarrow{\rho_{\alpha,s}}
 K(z)/\operatorname{im}\mathcal D_{H_t,\alpha}\right).
@@ -560,7 +549,7 @@ Here is the frame calculation for a sextic. Give the variables weights \(w_i\) d
 
 ### Strict growth
 
-Let \(\mathcal M\) be a collection of maps from an \(m\)-dimensional space \(A\) to an \(n\)-dimensional space \(B\), with \(m,n>0\). For \(U\subseteq A\) put \(\mathcal M U=\sum_{M\in\mathcal M} M(U)\). Say that the maps **grow strictly** if \(\mathcal M A=B\) and
+**Definition (strict growth).** Let \(\mathcal M\) be a collection of linear maps from an \(m\)-dimensional space \(A\) to an \(n\)-dimensional space \(B\), with \(m,n>0\). For \(U\subseteq A\) put \(\mathcal M U=\sum_{M\in\mathcal M} M(U)\). Say that the maps **grow strictly** if \(\mathcal M A=B\) and
 \[
 \frac{\dim\mathcal M U}{n}>\frac{\dim U}{m}
 \qquad (0\ne U\subsetneq A).
@@ -623,7 +612,7 @@ Consequently \(W\in\{0,K^N\}\). Applying this dichotomy to \(W=W_{\mathrm{rat}}\
 
 ### Specialization and algebraic homogenization
 
-For any fixed target \(A\) whose generic representative belongs to \(W_{\mathrm{rat}}\) with realization \([A]\), restricting along a line \(H(s)=H_{\mathrm{target}}+s\cdot H'\) off the generic denominator and applying the [singular specialization theorem of Chapter 1](01-certificates.md#twisted-divergence-and-singular-specialization) immediately yields a rational primitive \(W_0\in\mathbb C(z)^r\) solving \(\mathcal D_{H_{\mathrm{target}},\alpha}(W_0)=A\) for every \(H_{\mathrm{target}}\ne0\), with no smoothness assumption on \(H_{\mathrm{target}}\).
+For any fixed target \(A\) whose generic representative belongs to \(W_{\mathrm{rat}}\) with realization \([A]\), restricting along a line \(H(s)=H_{\mathrm{target}}+s\cdot H'\) off the generic denominator and applying the [singular specialization theorem of Chapter 1B](01-certificates.md#twisted-divergence-and-singular-specialization) immediately yields a rational primitive \(W_0\in\mathbb C(z)^r\) solving \(\mathcal D_{H_{\mathrm{target}},\alpha}(W_0)=A\) for every \(H_{\mathrm{target}}\ne0\), with no smoothness assumption on \(H_{\mathrm{target}}\).
 
 When \(H_{\mathrm{target}}\) and \(A\) are homogeneous, substituting \(z\mapsto u\cdot z\) and extracting the required homogeneous Taylor coefficient via a polynomial derivative recursion yields a homogeneous rational core primitive of the exact degree required by the [cyclic suspension of Chapter 2, §2.8](02-explicit-constructions.md#suspending-a-weighted-core-primitive). On a separated sextic \(F=H_{\mathrm{target}}(x)+B(v_0,v_1)\), pure monicity in the binary coordinates proves coprimality of the suspended denominator with \(F\) directly, producing an ambient fourfold certificate with no smoothness assumption on \(H_{\mathrm{target}}\) in the specialization step.
 
@@ -729,7 +718,7 @@ In a family of presentations of a fixed polynomial, differentiating the presenta
 
 Let \(K\) be a field of characteristic zero, \(H\in K[z_1,\ldots,z_N]\) and \(v_1,\ldots,v_r\) polynomial \(K\)-derivations. Choose an ideal \(I\) containing all \(v_iH\), with radical \((z_1,\ldots,z_N)\), and put \(R=K[z]/I\). The number of derivations can differ from the number of variables. Let \(B\) be a smooth integral projective variety over \(K\) with function field \(L\). The \(v_i\) fix \(L\), and parameter differentials \(d_B\) fix the \(z_i\).
 
-**Trace form.** For a matrix \(D\) over \(L[z]\) with \(D^2=H\operatorname{id}\), put
+**Definition (trace form).** For a matrix \(D\) over \(L[z]\) with \(D^2=H\operatorname{id}\), put
 \[
 \theta_D=\operatorname{Tr}\bigl((v_1D)\cdots(v_rD)\,d_BD\bigr)\bmod I
 \quad\in R\otimes_K\Omega^1_{L/K}.
@@ -753,9 +742,9 @@ A/IA=\mathcal O\otimes_K R\ \subset\ L\otimes_K R=A'/IA'.
 \]
 The equalities use nilpotence of the ideal of the origin in \(R\). Testing on the dual of a local basis of differentials shows that \(\theta_D\) is regular there. A rational section of a vector bundle on a smooth variety regular in codimension one is regular everywhere. ∎
 
-**Non-exactness on a parameter curve.** Suppose \(\dim B=1\) and \(0\ne\delta\in\operatorname{Der}_K L\). No nonzero scalar component of \(\theta_D(\delta)\) lies in \(\delta L\). Indeed equality to \(\delta g\) would identify the corresponding regular differential with \(dg\), since evaluation on \(\delta\) is injective. In characteristic zero a pole of \(g\) would give a pole of \(dg\), and a regular function on a projective integral curve is algebraic over \(K\). Thus \(dg=0\).
+**Corollary (non-exactness on a parameter curve).** Suppose \(\dim B=1\) and \(0\ne\delta\in\operatorname{Der}_K L\). No nonzero scalar component of \(\theta_D(\delta)\) lies in \(\delta L\). Indeed equality to \(\delta g\) would identify the corresponding regular differential with \(dg\), since evaluation on \(\delta\) is injective. In characteristic zero a pole of \(g\) would give a pole of \(dg\), and a regular function on a projective integral curve is algebraic over \(K\). Thus \(dg=0\).
 
-In particular, if \(\theta_D\ne0\) there is a \(K\)-linear functional \(m:L\to K\) killing \(\delta L\) with \((1\otimes m)\theta_D(\delta)\ne0\). Choose a nonzero component and separate its class in \(L/\delta L\) by a linear functional. This is the parameter-curve analogue of retaining a nonzero class in the [field cohomology of a curve](01a-generic-fiber.md#1a3-moving-points-on-a-curve). It also gives an exclusion test. A rational parameter curve can never supply the required nonzero determinant modulo \(I\).
+In particular, if \(\theta_D\ne0\) there is a \(K\)-linear functional \(m:L\to K\) killing \(\delta L\) with \((1\otimes m)\theta_D(\delta)\ne0\). Choose a nonzero component and separate its class in \(L/\delta L\) by a linear functional. Equivalently, the regular differential survives in [field cohomology](01a-generic-fiber.md#1a3-moving-points-on-a-curve). A rational parameter curve cannot supply a nonzero trace form.
 
 ### Detecting the trace by a tangent motion
 
@@ -775,7 +764,7 @@ In coordinates the right side says \(z=C\lambda^{\mathsf T}\) for a skew matrix 
 \]
 It is injective on homology. In the long exact sequence for multiplication by the nonzerodivisor \(v_iH\) the connecting map takes this new class back to \([w]\), by the same identity. After \(r\) steps the result is in top exterior degree, with no incoming boundaries. Its coefficient is the determinant up to sign. ∎
 
-When this determinant equals the trace modulo the indicated ideal and the quotient is supported at the origin, there is a further constraint on any smooth projective parameter variety \(B\). The dimension over \(L\) of the space of its infinitesimal motions modulo Koszul boundaries is at most \(h^0(B,\Omega^1_{B/K})\). Indeed the criterion identifies that dimension with the rank of \(\delta\mapsto\theta_D(\delta)\), and the scalar components of \(\theta_D\) are regular one-forms. Thus a variety with no regular one-forms can supply only Koszul motions in this situation.
+**Corollary (rank of the motion).** Under the regular sequence hypothesis, suppose that \((v_1H,\ldots,v_rH)\) has radical the ideal of the origin and that the determinant agrees with the trace in this quotient for every parameter derivation. For a smooth projective parameter variety \(B\) the dimension over \(L\) of the space of its infinitesimal motions modulo Koszul boundaries is at most \(h^0(B,\Omega^1_{B/K})\). Indeed the criterion identifies that dimension with the rank of \(\delta\mapsto\theta_D(\delta)\), and the scalar components of \(\theta_D\) are regular one-forms. Thus a variety with no regular one-forms can supply only Koszul motions in this situation.
 
 ### Scalar-square matrix factorizations and mod-8 two-prime propagation
 
@@ -814,7 +803,7 @@ Applying the trace form to the moving quadratic presentation \(f=-a^2+b\cdot c+h
 
 3. **Mod-\(8\) two-prime propagation and singular specialization.** Applying §3B.12 at twist \(\alpha=1/2\) over the \(144\)-element frame \(I_1\sqcup I_2\) (degrees \(8\) and \(16\), \(72\) monomials each), primes \(p\equiv1\pmod8\) give forward shifts \(a\mapsto a+e\) from \(V_1\to V_2\) and primes \(p\equiv7\pmod8\) give reverse shifts \(a\mapsto a-e\) from \(V_2\to V_1\). Combined with the matching strict-growth lemma, the kernel \(W_{\mathrm{rat}}\) is either \(0\) or \(K^{144}\); step 2 excludes \(0\), proving exactness generically for every pole order \(q\ge1\). For clarity, the frame covers all the pole indices in this statement. At degree \(8j\) a monomial outside the reduced box is divisible by a Fermat partial, and reduction lowers \(j\). The scalar \(1/8\) in the Fermat equation only rescales the nonzero entries in the reduction formula. The same decomposition into reduced monomials and multiples of partials holds generically in each degree by a nonvanishing minor at Fermat, taking the odd projection. There are no odd reduced terms in degrees zero or \(24\) and none in higher multiples of eight. Independence of the two blocks at Fermat follows by the coordinate reduction in §3B.12, which gives a left inverse on symbols because reductions in different variables commute. These arguments work at all sufficiently large primes for the finitely many frame and connection relations.
 
-   The [singular specialization theorem of Chapter 1](01-certificates.md#twisted-divergence-and-singular-specialization) then descends the primitive to every nonzero even octic \(H\), including reducible or singular targets. To ensure degree one take the coefficient of \(t^1\) in the Laurent expansion of \(w(t\mathbf x)\) at zero. Its twisted divergence is the degree-zero part of the source, which is the entire source. ∎
+   The [singular specialization theorem of Chapter 1B](01-certificates.md#twisted-divergence-and-singular-specialization) then descends the primitive to every nonzero even octic \(H\), including reducible or singular targets. To ensure degree one take the coefficient of \(t^1\) in the Laurent expansion of \(w(t\mathbf x)\) at zero. Its twisted divergence is the degree-zero part of the source, which is the entire source. ∎
 
 ### Proof of the dihedral sector theorem
 
@@ -847,7 +836,7 @@ In particular the apparent denominators \(U,V\) disappear. The expression for \(
 \]
 Indeed the ambient volume in the new coordinates has coefficient proportional to \(1/(m\Delta)\). Contracting with the Euler field and setting \(p_0=1\) leaves the factor \(2p_0=2\), and the pole of order three takes half the second normal derivative of the coefficient.
 
-By double-octic twisted divergence at \(q=2\) there is a degree-one field \(W\) with \(\mathcal D_{H_\lambda,1/2}(W)=-G/H_\lambda^2\). The relative three-form \(\iota_W(dp_0\wedge\cdots\wedge dp_3)/Z\) has weight zero and differential \(-G\,dp_0\wedge\cdots\wedge dp_3/(Z H_\lambda^2)\). Contract with \(E_p\), lifted by \(E_p Z=4Z\), and use Cartan's formula. This gives a relative primitive on \(p_0=1\). Wedging with \(d\lambda\) gives exactness on the total space by [§1A.1](01a-generic-fiber.md#1a1-integration-in-two-steps). Normalized trace removes the chart cover.
+By double-octic twisted divergence at \(q=2\) there is a degree-one field \(W\) with \(\mathcal D_{H_\lambda,1/2}(W)=-G/H_\lambda^2\). The relative three-form \(\iota_W(dp_0\wedge\cdots\wedge dp_3)/Z\) has weight zero and differential \(-G\,dp_0\wedge\cdots\wedge dp_3/(Z H_\lambda^2)\). Contract with \(E_p\), lifted by \(E_p Z=4Z\), and use Cartan's formula. This gives a relative primitive on \(p_0=1\). Wedging with \(d\lambda\) gives exactness on the total space by [§1A.1](01a-generic-fiber.md#integration-in-two-steps). Normalized trace removes the chart cover.
 
 **Dimensions.** The linear group has the 64 elements \(\pm g^i j^a\tau^b\) for \(0\le i<8\), \(0\le a,b<2\). Let \(M\) be their action on linear forms and let \(\chi\) be the numerator character with values \(1,1,-1\) on \(g,j,\tau\). For a direct count, average
 \[

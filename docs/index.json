@@ -15,22 +15,22 @@
       "content": "docs/introduction.html"
     },
     {
-      "id": "certificates",
-      "number": "1",
-      "title": "1. From invariant cohomology to rational certificates",
-      "shortTitle": "Rational certificates",
-      "description": "Diamond certificates, residues at the generic point, prescribed support, twisted divergence and specialization.",
-      "source": "docs/01-certificates.md",
-      "content": "docs/certificates.html"
-    },
-    {
       "id": "generic-fiber",
       "number": "1a",
-      "title": "1A. Cohomology of the generic fiber",
+      "title": "1A. Divisor support and the generic fiber",
       "shortTitle": "The generic fiber",
-      "description": "Integration in two steps, the middle degree theorem, relative support and the boundary of moving points.",
+      "description": "The image from the projective fiber, the middle degree theorem and its consequences for support and moving points.",
       "source": "docs/01a-generic-fiber.md",
       "content": "docs/generic-fiber.html"
+    },
+    {
+      "id": "certificates",
+      "number": "1b",
+      "title": "1B. From invariant cohomology to rational certificates",
+      "shortTitle": "Rational certificates",
+      "description": "The generic residue criterion, Diamond certificates, prescribed support, pencils and specialization.",
+      "source": "docs/01-certificates.md",
+      "content": "docs/certificates.html"
     },
     {
       "id": "explicit-constructions",

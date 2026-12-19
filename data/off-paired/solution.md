@@ -266,7 +266,7 @@ For any interior index \(\chi(e)>0\), induct on \(\sum_i\max(0,\chi_i(b)-\chi_i(
 
 ## Specialization through a possible pole
 
-Clear the generic primitive's denominators over the polynomial coefficient ring (`DoubleOctic.ClearDenom.clear`), and choose a line from the target coefficients to a point where the common denominator is nonzero as a spatial polynomial (`DoubleOctic.Pencil.avoid`). Applying the [singular specialization theorem of Chapter 1](../../docs/01-certificates.md#twisted-divergence-and-singular-specialization) at twist \(\alpha=1/2\) (`DoubleOctic.Pencil.specialize_at`, invoking [`TwistedDeRham.Specialization.specialize`](../../formal/lean/HodgeComputer/Constructions/TwistedDeRham/README.md)) removes any pole at \(\tau=0\) whenever \(h(0)\ne 0\), with no smoothness or discriminant hypothesis on the target pencil. Linearity in the odd numerator proves the exactness theorem.
+Clear the generic primitive's denominators over the polynomial coefficient ring (`DoubleOctic.ClearDenom.clear`), and choose a line from the target coefficients to a point where the common denominator is nonzero as a spatial polynomial (`DoubleOctic.Pencil.avoid`). Applying the [singular specialization theorem of Chapter 1B](../../docs/01-certificates.md#twisted-divergence-and-singular-specialization) at twist \(\alpha=1/2\) (`DoubleOctic.Pencil.specialize_at`, invoking [`TwistedDeRham.Specialization.specialize`](../../formal/lean/HodgeComputer/Constructions/TwistedDeRham/README.md)) removes any pole at \(\tau=0\) whenever \(h(0)\ne 0\), with no smoothness or discriminant hypothesis on the target pencil. Linearity in the odd numerator proves the exactness theorem.
 
 ## Clearing the residue and extracting a certificate
 

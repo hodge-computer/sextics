@@ -17,9 +17,9 @@ D\cdot \operatorname{div}(N)-N(D)=F^q\cdot C.
 
 Here \(C\) has degree \(2\cdot\deg(D)-6\). Introducing its full coefficient space makes both equations linear in \(N\) and \(C\). A negative degree means \(C=0\); at \(\deg(D)=3\), \(C\) is a \(Y\)-odd constant and also vanishes. Thus a normalized certificate with these parities and \(\deg(D)\le 3\) is necessarily strict. Exact linear algebra therefore decides whether this particular \(D\) serves this particular \(A\), with the full numerator space. Allowing \(A\) to vary computes the target image at that pole bound. To obtain the complete target image supported on \(V(D)\), use denominator \(D^q\) for \(1\le q\le 4\); \(D\) alone can miss targets when \(q=2\). At invariant \(q=1\), passing to the Jacobian quotient separates nonzero primitive directions from polynomial corrections. At \(q=2\) it records only the leading Hodge-graded piece, and lower-pole contributions must be retained.
 
-For a candidate supporting divisor, this gives a deterministic target-map computation without a separate geometric resolution. A geometric calculation can explain its source and image; the coefficient system supplies an independent algebraic test. The prescribed-support theorem in Chapter 1 proves that this complete coefficient test and geometric support have the same image when the stated pole bound is used.
+For a candidate supporting divisor, this gives a deterministic target-map computation without a separate geometric resolution. A geometric calculation can explain its source and image; the coefficient system supplies an independent algebraic test. The prescribed-support theorem in Chapter 1B proves that this complete coefficient test and geometric support have the same image when the stated pole bound is used.
 
-Denominator multiplicity and presentation redundancy must be distinguished. Multiplying both \(N\) and \(D\) by the same polynomial changes no rational field. Searching all numerators over \(D^{m}\) instead changes the allowed pole order. At \(q=1\) the prescribed-support theorem proves that this cannot rescue a denominator rejected by the complete numerator system over \(D\). At \(q=2\) it can: \(D^{2}\) may be necessary. Chapter 1 gives the precise statement.
+Denominator multiplicity and presentation redundancy must be distinguished. Multiplying both \(N\) and \(D\) by the same polynomial changes no rational field. Searching all numerators over \(D^{m}\) instead changes the allowed pole order. At \(q=1\) the prescribed-support theorem proves that this cannot rescue a denominator rejected by the complete numerator system over \(D\). At \(q=2\) it can: \(D^{2}\) may be necessary. Chapter 1B gives the precise statement.
 
 ## 5.2 Solving \(E_{1}\) does not solve \(E_{2}\)
 
@@ -237,7 +237,7 @@ The Euler normalization just proved therefore replaces the numerator by \(M-\fra
 
 This corollary preserves the exact denominator supplied: if existence is known over \(D^2\), it preserves \(D^2\) and does not imply existence over \(D\). For a general fixed denominator, strictness can still impose additional equations. The full quotient in the fixed-denominator systems of §§5.1–5.2 must therefore be retained unless such a strictification argument applies.
 
-The resultant support in the homogeneous strictification theorem depends only on the restriction of the denominator to \(X\). If \(D\) is replaced by \(D+F\cdot G\) of the same homogeneous degree, then \(\operatorname{Res}_x(F,D+F\cdot G)=\operatorname{Res}_x(F,D)\) up to a nonzero scalar; the equality is exact when \(F\) is monic in \(x\). Thus the denominator gauge in Chapter 1 leaves this cone unchanged, although it can change the ambient open set on which the original primitive is defined.
+The resultant support in the homogeneous strictification theorem depends only on the restriction of the denominator to \(X\). If \(D\) is replaced by \(D+F\cdot G\) of the same homogeneous degree, then \(\operatorname{Res}_x(F,D+F\cdot G)=\operatorname{Res}_x(F,D)\) up to a nonzero scalar; the equality is exact when \(F\) is monic in \(x\). Thus the denominator gauge in Chapter 1B leaves this cone unchanged, although it can change the ambient open set on which the original primitive is defined.
 
 ### The regular error and its cohomological obstruction
 
@@ -345,7 +345,7 @@ ds=\omega,\qquad
 
 Here all rational functions of the first integrals are coefficients in \(k\). Poles along equations in the \(a_i\) are therefore permitted without choosing their orders in advance. If the initial equation is \(C(\theta)+b\cdot\theta=R\) and a nonzero \(\mu\in E\) satisfies \(C(\mu)=b\cdot\mu\), the substitution \(s=\mu\cdot\theta\) gives the same additive problem with right side \(\mu\cdot R\).
 
-For a top form \(\omega\wedge da_1\wedge\cdots\wedge da_r\) this tests the first step of [§1A.1](01a-generic-fiber.md#1a1-integration-in-two-steps). Failure means that \([\omega]\ne0\) in \(H^1_{\mathrm{dR}}(E/k)\). To exclude a general primitive one would also need to rule out a sum of derivatives in the \(a_i\) with coefficients in this cohomology. The distinction persists when the relative form has no residues, as the constant elliptic curve of §1A.1 shows.
+For a top form \(\omega\wedge da_1\wedge\cdots\wedge da_r\) this tests the first step of [§1A.1](01a-generic-fiber.md#integration-in-two-steps). Failure means that \([\omega]\ne0\) in \(H^1_{\mathrm{dR}}(E/k)\). To exclude a general primitive one would also need to rule out a sum of derivatives in the \(a_i\) with coefficients in this cohomology. The distinction persists when the relative form has no residues, as the constant elliptic curve of §1A.1 shows.
 
 ### A finite pole bound
 
@@ -381,7 +381,7 @@ The spaces of sections and their differentiation map commute with constant-field
 d\left(\frac{\operatorname{Tr}_{L/E}(s)}{[L:E]}\right)=\omega.
 \]
 
-This is the differential trace identity of Chapter 1. The finite criterion concerns the supplied curve and differential; it gives no bound for an unknown supporting divisor in a higher-dimensional variety.
+This is the differential trace identity of Chapter 1B. The finite criterion concerns the supplied curve and differential; it gives no bound for an unknown supporting divisor in a higher-dimensional variety.
 
 ### Periods in families
 

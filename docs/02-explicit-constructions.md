@@ -1,10 +1,10 @@
 # 2. Algebraic constructions and residue transport
 
-[Previous: the generic fiber](01a-generic-fiber.md) · [Contents](README.md) · [Next: binary sextics and torsion contacts](02a-binary-blocks.md)
+[Previous: rational certificates](01-certificates.md) · [Contents](README.md) · [Next: binary sextics and torsion contacts](02a-binary-blocks.md)
 
 A transport identity relates rational primitives on different equations. A change of variables converts \(F\) into an equation with accessible geometry; a rational field on that equation is pulled back by cofactors. Its Jacobian determines the target. Algebraic cycle classes can then prove that the resulting targets span the required space.
 
-We first work at \(q=1\). An Euler-normalized strict certificate satisfies \(v(F)=A\) and \(\operatorname{div} v=0\). After writing \(v=N/D\), these are \(N(F)=A\cdot D\) and \(D\cdot \operatorname{div} N-N(D)=0\). The residue constructions in §§2.7–2.9 also permit a nonzero quotient in the cleared certificate equation. Every construction requires the homogeneity, involution parity, and denominator legality of [Chapter 1](01-certificates.md). Finite sums and normalized field traces preserve the identities.
+We first work at \(q=1\). An Euler-normalized strict certificate satisfies \(v(F)=A\) and \(\operatorname{div} v=0\). After writing \(v=N/D\), these are \(N(F)=A\cdot D\) and \(D\cdot \operatorname{div} N-N(D)=0\). The residue constructions in §§2.7–2.9 also permit a nonzero quotient in the cleared certificate equation. Every construction requires the homogeneity, involution parity, and denominator legality of [Chapter 1B](01-certificates.md). Finite sums and normalized field traces preserve the identities.
 
 ## 2.1 Cofactor transport
 
@@ -313,7 +313,7 @@ Then
 \quad\text{satisfies}\quad d\beta=\omega_L.
 \]
 
-The terms differentiated in \(E\) vanish after wedging with its top form \(\eta\). By [§1A.1](01a-generic-fiber.md#1a1-integration-in-two-steps), \([L:K]^{-1}\operatorname{Tr}_{L/K}\beta\) is a primitive of \(\omega\). More generally one can integrate a rational coefficient in \(t\) in this way exactly when the associated rational differential on \(\mathbb P^1_E\) has zero residues, by (4) of Chapter 1A. A nonzero residue precludes this particular primitive. The full equation also allows derivatives in \(E\).
+The terms differentiated in \(E\) vanish after wedging with its top form \(\eta\). By [§1A.1](01a-generic-fiber.md#integration-in-two-steps), \([L:K]^{-1}\operatorname{Tr}_{L/K}\beta\) is a primitive of \(\omega\). More generally one can integrate a rational coefficient in \(t\) in this way exactly when the associated rational differential on \(\mathbb P^1_E\) has zero residues, by (4) of Chapter 1A. A nonzero residue precludes this particular primitive. The full equation also allows derivatives in \(E\).
 
 A dominant family of polynomial curves can provide the presentation \(E(t)\). For a hypersurface \(H=0\), a polynomial normal \(\psi(t)\) satisfying \(\nabla H(\phi(t))\cdot\psi(t)=1\), together with the curve tangent and independent endpoint derivatives, supplies the residue-volume determinant. The Piola identity then tests whether the pulled-back source has the polynomial form above. Dominance, finiteness, a nonzero determinant, and polynomiality of the source must all be established. The existence of a rational curve alone does not give this integration theorem for arbitrary rational densities.
 
@@ -377,7 +377,7 @@ For homogeneous sextics \(F,A\), homogeneity can also be recovered algebraically
 V'=\frac{D}{D'}V+\frac{FU}{g_0D'}A\partial_0.
 \]
 
-Then \(V'(F)=A\), and \(V'-V=FW\) with \(W(F)=0\). Hence \(\operatorname{div}V'\) still vanishes modulo \(F\). Expand \(V'(tZ)\) as a Laurent series at \(t=0\) and retain its \(t^1\) coefficient. This is a rational field with homogeneous components of degree one; its denominator is a power of \(g_0D'_e\), so is legal. The normal and divergence identities, compared coefficientwise, show that it sends \(F\) to \(A\) and has divergence divisible by \(F\). Only finitely many terms of the expansion contribute to this coefficient. Clearing its denominator gives a homogeneous pole-one certificate, and the averaging of Chapter 1 gives the required involution character.
+Then \(V'(F)=A\), and \(V'-V=FW\) with \(W(F)=0\). Hence \(\operatorname{div}V'\) still vanishes modulo \(F\). Expand \(V'(tZ)\) as a Laurent series at \(t=0\) and retain its \(t^1\) coefficient. This is a rational field with homogeneous components of degree one; its denominator is a power of \(g_0D'_e\), so is legal. The normal and divergence identities, compared coefficientwise, show that it sends \(F\) to \(A\) and has divergence divisible by \(F\). Only finitely many terms of the expansion contribute to this coefficient. Clearing its denominator gives a homogeneous pole-one certificate, and the averaging of Chapter 1B gives the required involution character.
 
 ## 2.8 A cyclic quotient and its density character
 
@@ -422,7 +422,7 @@ There is a direct algebraic bridge from a cyclic-cover primitive to a certificat
 F=H(x_0,x_1,x_2,x_3)+B(s,t),
 \]
 
-where \(H,B\) are nonzero homogeneous sextics over a characteristic-zero field, and let \(A\) be a homogeneous core sextic. Suppose a rational core field \(U=M/G\), homogeneous of degree seven, solves the [twisted-divergence equation of Chapter 1](01-certificates.md#twisted-divergence-and-singular-specialization) at twist \(\alpha=5/3\):
+where \(H,B\) are nonzero homogeneous sextics over a characteristic-zero field, and let \(A\) be a homogeneous core sextic. Suppose a rational core field \(U=M/G\), homogeneous of degree seven, solves the [twisted-divergence equation of Chapter 1B](01-certificates.md#twisted-divergence-and-singular-specialization) at twist \(\alpha=5/3\):
 
 \[
 \mathcal D_{H,5/3}(U)=\operatorname{div}U-\frac{5}{3\cdot H}\cdot U(H)=A.
@@ -456,7 +456,7 @@ Indeed, binary Euler gives \(sB_s+tB_t=6B\), so \(N(F)=-12BK+6BC=AD\). Product-r
  +216B^2GK-72HBGC.
 \]
 
-Substituting (2.8.1) yields (2.8.2). The cleared pole-one equation is therefore \(F^2(-72BGC)\), as allowed in Chapter 1. Its denominator has degree \(\deg G+12\), and the numerator components have degree one more. Every irreducible factor of a core polynomial remains prime after adjoining \(s,t\); it cannot divide \(H+B\), since a nonzero binary coefficient of \(B\) is a scalar. The corresponding argument for binary factors shows \(\gcd(D,F)=1\). Thus any supplied \(U\) gives a legal certificate. Involution averaging is available when \(F,A\) have the required characters.
+Substituting (2.8.1) yields (2.8.2). The cleared pole-one equation is therefore \(F^2(-72BGC)\), as allowed in Chapter 1B. Its denominator has degree \(\deg G+12\), and the numerator components have degree one more. Every irreducible factor of a core polynomial remains prime after adjoining \(s,t\); it cannot divide \(H+B\), since a nonzero binary coefficient of \(B\) is a scalar. The corresponding argument for binary factors shows \(\gcd(D,F)=1\). Thus any supplied \(U\) gives a legal certificate. Involution averaging is available when \(F,A\) have the required characters.
 
 The coefficient \(5/3\) has a differential meaning. On an affine core chart let \(h=H(x,1,y,z)\), \(a=A(x,1,y,z)\), and \(w^3=-h\). For a rational three-component field \(W\),
 

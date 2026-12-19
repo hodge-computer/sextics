@@ -26,7 +26,7 @@ The theorem also applies after interchanging the two coordinate blocks: their si
 
 Let \(S\to B\) be a generically finite cover of degree \(n\). On the étale locus select any monodromy-stable set of unordered pairs of distinct sheets. Regard the sheets as vertices and the chosen pairs as edges of a graph. Let \(Z\) be the resulting edge cover. In statements about projective cohomology take smooth projective models of all components.
 
-**Pair transfer.** If every connected component of the graph contains an odd cycle, then point-pair incidence induces an injection
+**Corollary (pair transfer).** If every connected component of the graph contains an odd cycle, then point-pair incidence induces an injection
 \[
 H^k_\eta(S)\longrightarrow H^k_\eta(Z).
 \]
@@ -150,7 +150,7 @@ K_{W_\lambda}=\mathcal O_{W_\lambda}(6-3-4)
 \]
 Its only possible singularities are local quotients \(\mathbb A^3/\{\pm1\}\), obtained by eliminating the invariant coordinate in a chart along \(X=0\). They are klt. Indeed blowing up the vertex of this Veronese cone gives the total space of \(\mathcal O_{\mathbb P^2}(-2)\). The exceptional divisor has normal bundle \(\mathcal O(-2)\), so adjunction gives restriction \(\mathcal O(-1)\) for the canonical bundle and discrepancy \(1/2\).
 
-Thus over each component of \(\widehat E\) a smooth model of the general fiber has \(H^3_\eta=0\) by [Fano support](03-geometric-support.md#fano-varieties). The [relative support theorem](01a-generic-fiber.md#fiberwise-support) gives \(H^4_\eta(\widetilde Z)=0\). Pair transfer for the four sheets of \(V/\tau\to W\) and quotient transfer now give
+Thus over each component of \(\widehat E\) a smooth model of the general fiber has \(H^3_\eta=0\) by [Fano support](03-geometric-support.md#fano-varieties). Thus \(P=0\) on each generic fiber, so \(I=0\). By [relative support](01a-generic-fiber.md#fiberwise-support) we obtain \(H^4_\eta(\widetilde Z)=0\). Pair transfer for the four sheets of \(V/\tau\to W\) and quotient transfer now give
 \[
 H^4_\eta(V)^\tau\simeq H^4_\eta(V/\tau)\hookrightarrow H^4_\eta(\widetilde Z)=0.
 \]
