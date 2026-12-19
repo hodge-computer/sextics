@@ -15,11 +15,20 @@
       "content": "docs/introduction.html"
     },
     {
+      "id": "generic-fiber",
+      "number": "1a",
+      "title": "1A. Divisor support and the generic fiber",
+      "shortTitle": "The generic fiber",
+      "description": "The image from the projective fiber, the middle degree theorem and its consequences for support and moving points.",
+      "source": "docs/01a-generic-fiber.md",
+      "content": "docs/generic-fiber.html"
+    },
+    {
       "id": "certificates",
-      "number": "1",
-      "title": "1. From invariant cohomology to rational certificates",
+      "number": "1b",
+      "title": "1B. From invariant cohomology to rational certificates",
       "shortTitle": "Rational certificates",
-      "description": "From invariant cohomology to the key equation, normalization, and support.",
+      "description": "The generic residue criterion, Diamond certificates, prescribed support, pencils and specialization.",
       "source": "docs/01-certificates.md",
       "content": "docs/certificates.html"
     },
@@ -46,7 +55,7 @@
       "number": "3",
       "title": "3. Geometric support, finite groups and surface fibrations",
       "shortTitle": "Geometric support",
-      "description": "Gysin maps, finite-group projectors, Fano and surface fibrations, and supported projectors in families.",
+      "description": "Gysin maps, finite correspondences, trace pairings, fiberwise support and specialization of projectors.",
       "source": "docs/03-geometric-support.md",
       "content": "docs/geometric-support.html"
     },
@@ -64,7 +73,7 @@
       "number": "3b",
       "title": "3B. Weighted threefolds and two-reflection sextics",
       "shortTitle": "Weighted threefolds",
-      "description": "Norm-contact curves, Abel–Jacobi residues, finite-jet spanning, two-reflection support, binary summands, moving lines on cubic threefolds, two-prime p-curvature simplicity with algebraic de Rham formalization, and double-octic and six-factor Koszul matrix factorizations.",
+      "description": "Norm contacts, reflection quotients, binary summands, two-prime simplicity and regular trace forms.",
       "source": "docs/03b-weighted-threefolds.md",
       "content": "docs/weighted-threefolds.html"
     },
@@ -73,7 +82,7 @@
       "number": "3c",
       "title": "3C. Quadratic nets and pair correspondences",
       "shortTitle": "Quadratic nets",
-      "description": "Four-point fibers, six-line incidence, Fano resolvents and divisor support for quadratic-net sextics.",
+      "description": "Incidence on sheets of a cover, singular conics and Fano threefolds for quadratic nets.",
       "source": "docs/03c-quadratic-nets.md",
       "content": "docs/quadratic-nets.html"
     },
@@ -91,7 +100,7 @@
       "number": "4",
       "title": "4. Families, representations and deformation",
       "shortTitle": "Families and deformation",
-      "description": "Coefficient spaces, cyclic-six descent, invariant sectors and generic-target propagation.",
+      "description": "Coefficient spaces, invariant sectors, generic propagation and a plane-section criterion for individual classes.",
       "source": "docs/04-known-locus-and-frontier.md",
       "content": "docs/known-locus.html"
     },

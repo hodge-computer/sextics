@@ -1,6 +1,7 @@
 import Proposal.FptSuspension
 import HodgeComputer.Constructions.ResidueCalculus.FiniteDifferentials
 import HodgeComputer.Constructions.ResidueCalculus.PolynomialCalculus
+import HodgeComputer.Constructions.TwistedDeRham.Specialization
 import Mathlib.Algebra.MvPolynomial.Funext
 import Mathlib.Algebra.Polynomial.Degree.TrailingDegree
 import Mathlib.Algebra.Polynomial.Div
@@ -16,8 +17,8 @@ Given a generic four-variable rational core primitive solving
 over the fraction field `K = Frac(ℂ[t_e : e ∈ E])` of a polynomial family `H_t` specializing
 to `H_fpt` at a point `t0 : E → ℂ`, this module:
 1. Clears spatial and parameter denominators to a cleared polynomial PDE over `ℂ[t_e][z]`;
-2. Specializes unconditionally to `H_fpt` (removing any parameter pole `s^{-m}` via iterated
-   twisted differentiation `∇_s^m` on `RegularAtZero ⊆ Frac((ℂ[z])[s])`);
+2. Specializes unconditionally to `H_fpt` by delegating to
+   `TwistedDeRham.Specialization.specialize` at twist `α = 5 / 3`;
 3. Algebraically homogenizes the specialized rational solution to degree 7 via the exact
    polynomial recursion `P_{k+1} = G_tilde * P_k' - (k + 1) * P_k * G_tilde'` and a
    skew-homogeneity invariant;
@@ -94,20 +95,20 @@ private theorem polyTime_spatial_commute (i : Fin 4) :
     Function.Commute polyTimeDeriv (polySpatialDeriv i) :=
   time_coefficientPolynomialDerivation_commute (integerPartial (R := ℂ) i)
 
-/-- Spatial partial derivation `∂_{z_i}` on `Frac((ℂ[z])[s])` (default `Algebra ℤ RatS`). -/
-def ratSpatialDeriv (i : Fin 4) : Derivation ℤ RatS RatS :=
-  retagIntDeriv (i1 := Ring.toIntAlgebra RatS)
-    (extendRingDerivation (P := PolyS) (L := RatS) (polySpatialDeriv i))
+/-- Spatial partial derivation `∂_{z_i}` on `Frac((ℂ[z])[s])` (`Ring.toIntAlgebra RatS`). -/
+def ratSpatialDeriv (i : Fin 4) :
+    @Derivation ℤ RatS RatS _ _ _ (Ring.toIntAlgebra RatS) _ _ :=
+  extendRingDerivation (P := PolyS) (L := RatS) (polySpatialDeriv i)
 
-/-- Parameter derivation `∂_s` on `Frac((ℂ[z])[s])` (default `Algebra ℤ RatS`). -/
-def ratTimeDeriv : Derivation ℤ RatS RatS :=
-  retagIntDeriv (i1 := Ring.toIntAlgebra RatS)
-    (extendRingDerivation (P := PolyS) (L := RatS) polyTimeDeriv)
+/-- Parameter derivation `∂_s` on `Frac((ℂ[z])[s])` (`Ring.toIntAlgebra RatS`). -/
+def ratTimeDeriv :
+    @Derivation ℤ RatS RatS _ _ _ (Ring.toIntAlgebra RatS) _ _ :=
+  extendRingDerivation (P := PolyS) (L := RatS) polyTimeDeriv
 
-/-- Spatial partial derivation `∂_{z_i}` on `ℂ(z) = Frac(ℂ[z])` (default `Algebra ℤ CoreRat`). -/
-def coreRatDeriv (i : Fin 4) : Derivation ℤ CoreRat CoreRat :=
-  retagIntDeriv (i1 := Ring.toIntAlgebra CoreRat)
-    (extendRingDerivation (P := CorePoly) (L := CoreRat) (corePartialDeriv i))
+/-- Spatial partial derivation `∂_{z_i}` on `ℂ(z) = Frac(ℂ[z])` (`Ring.toIntAlgebra CoreRat`). -/
+def coreRatDeriv (i : Fin 4) :
+    @Derivation ℤ CoreRat CoreRat _ _ _ (Ring.toIntAlgebra CoreRat) _ _ :=
+  extendRingDerivation (P := CorePoly) (L := CoreRat) (corePartialDeriv i)
 
 theorem ratTimeDeriv_commute_spatial (i : Fin 4) (x : RatS) :
     ratTimeDeriv (ratSpatialDeriv i x) = ratSpatialDeriv i (ratTimeDeriv x) :=
@@ -141,32 +142,25 @@ private theorem fieldDeriv_div {F : Type*} [Field F] {instA : Algebra ℤ F}
   rw [eq_div_iff (pow_ne_zero 2 hy)]
   linear_combination -h2
 
+/-- Bridge between the shared `TwistedDeRham.op (5 / 3)` sum and the explicit formula. -/
+private theorem sum_op_five_thirds {F : Type*} [Field F]
+    (D : Fin 4 → Derivation ℤ F F) (H : F) (W : Fin 4 → F) :
+    (∑ i : Fin 4, TwistedDeRham.op (5 / 3 : ℚ) H (D i) (W i)) =
+      (∑ i : Fin 4, D i (W i)) - ((5 : F) / 3) * (∑ i : Fin 4, W i * D i H) / H := by
+  have h53 : ((5 / 3 : ℚ) : F) = (5 : F) / 3 := by rw [Rat.cast_def]; norm_num
+  simp only [TwistedDeRham.op_apply, h53, Finset.sum_sub_distrib, ← Finset.sum_div, Finset.mul_sum]
+  congr 2
+  apply Finset.sum_congr rfl
+  intro i _
+  ring
+
 /-- Twisted divergence operator `D_H(W) = ∑ ∂_i W_i - (5/3) * (∑ W_i ∂_i H) / H` on `Frac((ℂ[z])[s])`. -/
 def twistedDivS (H : RatS) (W : Fin 4 → RatS) : RatS :=
-  (∑ i : Fin 4, ratSpatialDeriv i (W i)) -
-    ((5 : RatS) / 3) * (∑ i : Fin 4, W i * ratSpatialDeriv i H) / H
-
-/-- Twisted parameter connection `∇_s(f) = ∂_s f - (5/3) * (∂_s H / H) * f` on `Frac((ℂ[z])[s])`. -/
-def twistedNablaS (H : RatS) (f : RatS) : RatS :=
-  ratTimeDeriv f - ((5 : RatS) / 3) * (ratTimeDeriv H / H) * f
+  ∑ i : Fin 4, TwistedDeRham.op (5 / 3 : ℚ) H (ratSpatialDeriv i) (W i)
 
 /-- Twisted divergence operator `D_{H0}(W)` on `ℂ(z)`. -/
 def twistedDivCore (H0 : CoreRat) (W : Fin 4 → CoreRat) : CoreRat :=
-  (∑ i : Fin 4, coreRatDeriv i (W i)) -
-    ((5 : CoreRat) / 3) * (∑ i : Fin 4, W i * coreRatDeriv i H0) / H0
-
-theorem twistedNablaS_add (H f g : RatS) :
-    twistedNablaS H (f + g) = twistedNablaS H f + twistedNablaS H g := by
-  unfold twistedNablaS
-  rw [map_add]
-  ring
-
-theorem twistedNablaS_mul (H a f : RatS) :
-    twistedNablaS H (a * f) = ratTimeDeriv a * f + a * twistedNablaS H f := by
-  unfold twistedNablaS
-  rw [Derivation.leibniz]
-  simp only [smul_eq_mul]
-  ring
+  ∑ i : Fin 4, TwistedDeRham.op (5 / 3 : ℚ) H0 (coreRatDeriv i) (W i)
 
 private theorem polySpatialDeriv_X_pow (i : Fin 4) (m : ℕ) :
     polySpatialDeriv i (Polynomial.X ^ m : PolyS) = 0 := by
@@ -182,27 +176,6 @@ private theorem deriv_natCast_zero {R : Type*} [CommRing R] {instA : Algebra ℤ
     (D : @Derivation ℤ R R _ _ _ instA _ _) (n : ℕ) : D (n : R) = 0 := by
   have h : (n : R) = n • (1 : R) := by rw [nsmul_eq_mul, mul_one]
   rw [h, map_nsmul, D.map_one_eq_zero, smul_zero]
-
-private theorem deriv_five_div_three {F : Type*} [Field F] {instA : Algebra ℤ F}
-    (D : @Derivation ℤ F F _ _ _ instA _ _) (h3 : (3 : F) ≠ 0) : D ((5 : F) / 3) = 0 := by
-  have h5 : D (5 : F) = 0 := by
-    rw [show (5 : F) = ((5 : ℕ) : F) by norm_num]
-    exact deriv_natCast_zero D 5
-  have hd3 : D (3 : F) = 0 := by
-    rw [show (3 : F) = ((3 : ℕ) : F) by norm_num]
-    exact deriv_natCast_zero D 3
-  rw [fieldDeriv_div D 5 3 h3, h5, hd3]
-  ring
-
-private theorem div_add_div_field {F : Type*} [Field F]
-    (a1 b1 a2 b2 : F) (hb1 : b1 ≠ 0) (hb2 : b2 ≠ 0) :
-    a1 / b1 + a2 / b2 = (a1 * b2 + a2 * b1) / (b1 * b2) := by
-  field_simp [hb1, hb2]
-
-private theorem div_sub_div_field {F : Type*} [Field F]
-    (a1 b1 a2 b2 : F) (hb1 : b1 ≠ 0) (hb2 : b2 ≠ 0) :
-    a1 / b1 - a2 / b2 = (a1 * b2 - a2 * b1) / (b1 * b2) := by
-  field_simp [hb1, hb2]
 
 private theorem frac4_0 {F : Type*} [Field F] (a b0 b1 b2 b3 : F)
     (h0 : b0 ≠ 0) (h1 : b1 ≠ 0) (h2 : b2 ≠ 0) (h3 : b3 ≠ 0) :
@@ -282,405 +255,45 @@ private theorem three_ne_zero_ratS : (3 : RatS) ≠ 0 := by
     rw [show (Polynomial.C (3 : CorePoly) : PolyS) = 3 from map_ofNat Polynomial.C 3, map_ofNat]]
   exact algebraMap_polyS_ne_zero (by rw [Polynomial.coeff_C_zero]; exact three_ne_zero_corePoly)
 
-private theorem natCast_ne_zero_coreRat {n : ℕ} (hn : n ≠ 0) : (n : CoreRat) ≠ 0 := by
-  rw [show (n : CoreRat) = algebraMap CorePoly CoreRat (MvPolynomial.C (n : ℂ)) by
-    simp only [map_natCast]]
-  exact algebraMap_core_ne_zero (MvPolynomial.C_ne_zero.mpr (Nat.cast_ne_zero.mpr hn))
-
-/-- Abstract commutator identity for twisted divergence and twisted parameter connection
-over any field `F` with `3 ≠ 0` and commuting `ℤ`-derivations `Dx`, `Dt`. -/
-private theorem twistedDiv_twistedNabla_abstract {F : Type*} [Field F] {instA : Algebra ℤ F}
-    (h3 : (3 : F) ≠ 0)
-    (Dx : Fin 4 → @Derivation ℤ F F _ _ _ instA _ _)
-    (Dt : @Derivation ℤ F F _ _ _ instA _ _)
-    (hcomm : ∀ i x, Dt (Dx i x) = Dx i (Dt x))
-    (H : F) (hH : H ≠ 0) (W : Fin 4 → F) :
-    (∑ i : Fin 4, Dx i (Dt (W i) - ((5 : F) / 3) * (Dt H / H) * W i)) -
-      ((5 : F) / 3) * (∑ i : Fin 4, (Dt (W i) - ((5 : F) / 3) * (Dt H / H) * W i) * Dx i H) / H =
-    Dt ((∑ i : Fin 4, Dx i (W i)) - ((5 : F) / 3) * (∑ i : Fin 4, W i * Dx i H) / H) -
-      ((5 : F) / 3) * (Dt H / H) *
-        ((∑ i : Fin 4, Dx i (W i)) - ((5 : F) / 3) * (∑ i : Fin 4, W i * Dx i H) / H) := by
-  have hd53_t : Dt ((5 : F) / 3) = 0 := deriv_five_div_three Dt h3
-  have hd53_x (i : Fin 4) : Dx i ((5 : F) / 3) = 0 := deriv_five_div_three (Dx i) h3
-  have h1 (i : Fin 4) :
-      Dx i (Dt (W i) - (5 : F) / 3 * (Dt H / H) * W i) -
-      (5 : F) / 3 * ((Dt (W i) - (5 : F) / 3 * (Dt H / H) * W i) * Dx i H) / H =
-      Dt (Dx i (W i)) -
-      (5 : F) / 3 * (Dt (W i) * Dx i H + W i * Dt (Dx i H)) / H +
-      (5 : F) / 3 * (W i * Dx i H * Dt H) / H ^ 2 -
-      (5 : F) / 3 * (Dt H / H) * (Dx i (W i) - (5 : F) / 3 * (W i * Dx i H) / H) := by
-    rw [map_sub, (Dx i).leibniz, (Dx i).leibniz, hd53_x i, fieldDeriv_div (Dx i) (Dt H) H hH,
-      ← hcomm i (W i), ← hcomm i H]
-    simp only [smul_eq_mul, mul_zero, add_zero]
-    field_simp [hH]
-    ring
-  have hdt_sum : Dt ((5 : F) / 3 * (∑ i : Fin 4, W i * Dx i H) / H) =
-      (5 : F) / 3 * (∑ i : Fin 4, (Dt (W i) * Dx i H + W i * Dt (Dx i H))) / H -
-      (5 : F) / 3 * (∑ i : Fin 4, W i * Dx i H * Dt H) / H ^ 2 := by
-    have hmul_sum : (∑ i : Fin 4, W i * Dx i H) * Dt H = ∑ i : Fin 4, W i * Dx i H * Dt H :=
-      Finset.sum_mul ..
-    have hsum_dt : Dt (∑ i : Fin 4, W i * Dx i H) =
-        ∑ i : Fin 4, (Dt (W i) * Dx i H + W i * Dt (Dx i H)) := by
-      rw [map_sum]
-      apply Finset.sum_congr rfl; intro i _
-      rw [Dt.leibniz]; simp only [smul_eq_mul]; ring
-    rw [fieldDeriv_div Dt _ H hH, Dt.leibniz, hd53_t, hsum_dt]
-    simp only [smul_eq_mul, mul_zero, add_zero]
-    rw [mul_assoc ((5 : F) / 3) (∑ i : Fin 4, W i * Dx i H) (Dt H), hmul_sum]
-    field_simp [hH]
-    congr 2
-    apply Finset.sum_congr rfl; intro i _; ring
-  rw [Finset.mul_sum, Finset.sum_div, ← Finset.sum_sub_distrib, map_sub, map_sum, hdt_sum]
-  have hmul_div (a : F) (f : Fin 4 → F) (b : F) :
-      a * (∑ i : Fin 4, f i) / b = ∑ i : Fin 4, a * f i / b := by
-    rw [Finset.mul_sum, Finset.sum_div]
-  rw [hmul_div, hmul_div, mul_sub, Finset.mul_sum, hmul_div, Finset.mul_sum]
-  trans ∑ i : Fin 4, (Dt (Dx i (W i)) -
-      (5 : F) / 3 * (Dt (W i) * Dx i H + W i * Dt (Dx i H)) / H +
-      (5 : F) / 3 * (W i * Dx i H * Dt H) / H ^ 2 -
-      (5 : F) / 3 * (Dt H / H) * (Dx i (W i) - (5 : F) / 3 * (W i * Dx i H) / H))
-  · exact Finset.sum_congr rfl fun i _ => h1 i
-  · simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, mul_sub]
-    ring
-
-/-- Fundamental commutator identity `D_H(∇_s W) = ∇_s(D_H(W))` on `Frac((ℂ[z])[s])`. -/
-theorem twistedDivS_twistedNablaS (H : RatS) (hH : H ≠ 0) (W : Fin 4 → RatS) :
-    twistedDivS H (fun i => twistedNablaS H (W i)) = twistedNablaS H (twistedDivS H W) :=
-  twistedDiv_twistedNabla_abstract three_ne_zero_ratS ratSpatialDeriv ratTimeDeriv
-    ratTimeDeriv_commute_spatial H hH W
-
-theorem twistedDivS_iterate_twistedNablaS (H : RatS) (hH : H ≠ 0) (k : ℕ) (W : Fin 4 → RatS) :
-    twistedDivS H (fun i => (twistedNablaS H)^[k] (W i)) =
-      (twistedNablaS H)^[k] (twistedDivS H W) := by
+private theorem twistedDivS_iterate_ratTimeDeriv_C (H0 : CorePoly) (k : ℕ) (W : Fin 4 → RatS) :
+    twistedDivS (algebraMap PolyS RatS (Polynomial.C H0)) (fun i => ratTimeDeriv^[k] (W i)) =
+      ratTimeDeriv^[k] (twistedDivS (algebraMap PolyS RatS (Polynomial.C H0)) W) := by
+  have hnab (x : RatS) :
+      TwistedDeRham.op (5 / 3 : ℚ) (algebraMap PolyS RatS (Polynomial.C H0)) ratTimeDeriv x =
+        ratTimeDeriv x := by
+    rw [TwistedDeRham.op_apply, ratTimeDeriv_algebraMap, Polynomial.derivative_C, map_zero]
+    simp
+  have hstep (V : Fin 4 → RatS) :
+      twistedDivS (algebraMap PolyS RatS (Polynomial.C H0)) (fun i => ratTimeDeriv (V i)) =
+        ratTimeDeriv (twistedDivS (algebraMap PolyS RatS (Polynomial.C H0)) V) := by
+    unfold twistedDivS
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    have hc := TwistedDeRham.commute (5 / 3 : ℚ) (algebraMap PolyS RatS (Polynomial.C H0))
+      ratTimeDeriv (ratSpatialDeriv i) (ratTimeDeriv_commute_spatial i) (V i)
+    rw [hnab (V i), hnab _] at hc
+    exact hc.symm
   induction k generalizing W with
   | zero => rfl
   | succ k ih =>
     simp only [Function.iterate_succ_apply]
-    rw [ih (fun i => twistedNablaS H (W i)), twistedDivS_twistedNablaS H hH W]
+    rw [ih (fun i => ratTimeDeriv (W i)), hstep W]
 
-/-- Elements of `Frac((ℂ[z])[s])` with a denominator nonzero at `s = 0`. -/
-def RegularAtZero (x : RatS) : Prop :=
-  ∃ a b : PolyS, b.coeff 0 ≠ 0 ∧ x = algebraMap PolyS RatS a / algebraMap PolyS RatS b
+/-- Embedding `(ℂ[z])[s] →+* (ℂ(z))[s]` used to invoke `TwistedDeRham.Specialization.specialize`. -/
+private def toCoreRatPoly : PolyS →+* Polynomial CoreRat :=
+  Polynomial.mapRingHom (algebraMap CorePoly CoreRat)
 
-theorem regularAtZero_algebraMap (a : PolyS) : RegularAtZero (algebraMap PolyS RatS a) :=
-  ⟨a, 1, by simp, by simp⟩
+private theorem toCoreRatPoly_injective : Function.Injective toCoreRatPoly :=
+  Polynomial.map_injective (algebraMap CorePoly CoreRat) (IsFractionRing.injective CorePoly CoreRat)
 
-theorem regularAtZero_add {x y : RatS} (hx : RegularAtZero x) (hy : RegularAtZero y) :
-    RegularAtZero (x + y) := by
-  obtain ⟨a₁, b₁, hb₁, rfl⟩ := hx
-  obtain ⟨a₂, b₂, hb₂, rfl⟩ := hy
-  refine ⟨a₁ * b₂ + a₂ * b₁, b₁ * b₂, by rw [Polynomial.mul_coeff_zero]; exact mul_ne_zero hb₁ hb₂, ?_⟩
-  simp only [map_add, map_mul]
-  exact div_add_div_field _ _ _ _ (algebraMap_polyS_ne_zero hb₁) (algebraMap_polyS_ne_zero hb₂)
-
-theorem regularAtZero_sub {x y : RatS} (hx : RegularAtZero x) (hy : RegularAtZero y) :
-    RegularAtZero (x - y) := by
-  obtain ⟨a₁, b₁, hb₁, rfl⟩ := hx
-  obtain ⟨a₂, b₂, hb₂, rfl⟩ := hy
-  refine ⟨a₁ * b₂ - a₂ * b₁, b₁ * b₂, by rw [Polynomial.mul_coeff_zero]; exact mul_ne_zero hb₁ hb₂, ?_⟩
-  simp only [map_sub, map_mul]
-  exact div_sub_div_field _ _ _ _ (algebraMap_polyS_ne_zero hb₁) (algebraMap_polyS_ne_zero hb₂)
-
-theorem regularAtZero_mul {x y : RatS} (hx : RegularAtZero x) (hy : RegularAtZero y) :
-    RegularAtZero (x * y) := by
-  obtain ⟨a₁, b₁, hb₁, rfl⟩ := hx
-  obtain ⟨a₂, b₂, hb₂, rfl⟩ := hy
-  refine ⟨a₁ * a₂, b₁ * b₂, by rw [Polynomial.mul_coeff_zero]; exact mul_ne_zero hb₁ hb₂, ?_⟩
-  simp only [map_mul, div_mul_div_comm]
-
-theorem regularAtZero_natCast (n : ℕ) : RegularAtZero (n : RatS) :=
-  ⟨(n : PolyS), 1, by rw [Polynomial.coeff_one]; simp,
-    by simp only [map_natCast, map_one, div_one]⟩
-
-theorem regularAtZero_rat53 : RegularAtZero ((5 : RatS) / 3) := by
-  refine ⟨5, 3, ?_, by simp only [map_ofNat]⟩
-  have h3 : (3 : CorePoly) ≠ 0 := by
-    have : (3 : CorePoly) = C (3 : ℂ) := (map_ofNat C 3).symm
-    rw [this]; exact C_ne_zero.mpr (by norm_num)
-  have hc : (3 : PolyS).coeff 0 = (3 : CorePoly) := by
-    rw [show (3 : PolyS) = Polynomial.C (3 : CorePoly) from (map_ofNat Polynomial.C 3).symm,
-      Polynomial.coeff_C_zero]
-  rw [hc]
-  exact h3
-
-theorem regularAtZero_div_poly {a b : PolyS} (hb : b.coeff 0 ≠ 0) :
-    RegularAtZero (algebraMap PolyS RatS a / algebraMap PolyS RatS b) :=
-  ⟨a, b, hb, rfl⟩
-
-private theorem regularAtZero_ratDeriv (D : Derivation ℤ RatS RatS) (d : PolyS → PolyS)
-    (hd : ∀ p, D (algebraMap PolyS RatS p) = algebraMap PolyS RatS (d p))
-    {x : RatS} (hx : RegularAtZero x) : RegularAtZero (D x) := by
-  obtain ⟨a, b, hb, rfl⟩ := hx
-  rw [fieldDeriv_div D _ _ (algebraMap_polyS_ne_zero hb), hd a, hd b]
-  refine ⟨d a * b - a * d b, b ^ 2, ?_, ?_⟩
-  · rw [pow_two, Polynomial.mul_coeff_zero]
-    exact mul_ne_zero hb hb
-  · simp only [map_sub, map_mul, map_pow]
-
-theorem regularAtZero_ratSpatialDeriv (i : Fin 4) {x : RatS} (hx : RegularAtZero x) :
-    RegularAtZero (ratSpatialDeriv i x) :=
-  regularAtZero_ratDeriv (ratSpatialDeriv i) (polySpatialDeriv i) (ratSpatialDeriv_algebraMap i) hx
-
-theorem regularAtZero_ratTimeDeriv {x : RatS} (hx : RegularAtZero x) :
-    RegularAtZero (ratTimeDeriv x) :=
-  regularAtZero_ratDeriv ratTimeDeriv Polynomial.derivative ratTimeDeriv_algebraMap hx
-
-theorem regularAtZero_twistedNablaS {H : PolyS} (hH0 : H.coeff 0 ≠ 0) {x : RatS}
-    (hx : RegularAtZero x) :
-    RegularAtZero (twistedNablaS (algebraMap PolyS RatS H) x) := by
-  unfold twistedNablaS
-  refine regularAtZero_sub (regularAtZero_ratTimeDeriv hx) ?_
-  rw [ratTimeDeriv_algebraMap]
-  exact regularAtZero_mul (regularAtZero_mul regularAtZero_rat53 (regularAtZero_div_poly hH0)) hx
-
-theorem regularAtZero_iterate_twistedNablaS {H : PolyS} (hH0 : H.coeff 0 ≠ 0) (k : ℕ)
-    {x : RatS} (hx : RegularAtZero x) :
-    RegularAtZero ((twistedNablaS (algebraMap PolyS RatS H))^[k] x) := by
-  induction k with
-  | zero => exact hx
-  | succ k ih =>
-    rw [Function.iterate_succ_apply']
-    exact regularAtZero_twistedNablaS hH0 ih
-
-/-- Evaluation at `s = 0` for any `RegularAtZero` element of `Frac((ℂ[z])[s])`. -/
-def evalAtZero (x : RatS) (hx : RegularAtZero x) : CoreRat :=
-  algebraMap CorePoly CoreRat ((Classical.choose hx).coeff 0) /
-    algebraMap CorePoly CoreRat ((Classical.choose (Classical.choose_spec hx)).coeff 0)
-
-theorem evalAtZero_congr {x y : RatS} (hxy : x = y) (hx : RegularAtZero x) (hy : RegularAtZero y) :
-    evalAtZero x hx = evalAtZero y hy := by
-  subst hxy
-  rfl
-
-theorem evalAtZero_eq {x : RatS} (hx : RegularAtZero x) (a b : PolyS) (hb : b.coeff 0 ≠ 0)
-    (heq : x = algebraMap PolyS RatS a / algebraMap PolyS RatS b) :
-    evalAtZero x hx =
-      algebraMap CorePoly CoreRat (a.coeff 0) / algebraMap CorePoly CoreRat (b.coeff 0) := by
-  unfold evalAtZero
-  set a₁ := Classical.choose hx
-  set b₁ := Classical.choose (Classical.choose_spec hx)
-  have hb₁ : b₁.coeff 0 ≠ 0 := (Classical.choose_spec (Classical.choose_spec hx)).1
-  have heq₁ : x = algebraMap PolyS RatS a₁ / algebraMap PolyS RatS b₁ :=
-    (Classical.choose_spec (Classical.choose_spec hx)).2
-  have hb₁_ne := algebraMap_polyS_ne_zero hb₁
-  have hb_ne := algebraMap_polyS_ne_zero hb
-  have hcross : a₁ * b = a * b₁ := by
-    apply IsFractionRing.injective PolyS RatS
-    rw [map_mul, map_mul]
-    exact (div_eq_div_iff hb₁_ne hb_ne).mp (heq₁.symm.trans heq)
-  have hcross0 : a₁.coeff 0 * b.coeff 0 = a.coeff 0 * b₁.coeff 0 := by
-    have h0 := congrArg (fun p : PolyS => p.coeff 0) hcross
-    simpa only [Polynomial.mul_coeff_zero] using h0
-  have hb₁_core := algebraMap_core_ne_zero hb₁
-  have hb_core := algebraMap_core_ne_zero hb
-  rw [div_eq_div_iff hb₁_core hb_core, ← map_mul, ← map_mul, hcross0]
-
-theorem evalAtZero_algebraMap (a : PolyS) :
-    evalAtZero (algebraMap PolyS RatS a) (regularAtZero_algebraMap a) =
-      algebraMap CorePoly CoreRat (a.coeff 0) := by
-  rw [evalAtZero_eq _ a 1 (by simp) (by simp)]
-  simp
-
-theorem evalAtZero_add {x y : RatS} (hx : RegularAtZero x) (hy : RegularAtZero y) :
-    evalAtZero (x + y) (regularAtZero_add hx hy) = evalAtZero x hx + evalAtZero y hy := by
-  have ⟨a₁, b₁, hb₁, hx_eq⟩ := hx
-  have ⟨a₂, b₂, hb₂, hy_eq⟩ := hy
-  have hb₁_ne := algebraMap_polyS_ne_zero hb₁
-  have hb₂_ne := algebraMap_polyS_ne_zero hb₂
-  have hsum : x + y = algebraMap PolyS RatS (a₁ * b₂ + a₂ * b₁) /
-      algebraMap PolyS RatS (b₁ * b₂) := by
-    rw [hx_eq, hy_eq, map_add, map_mul, map_mul, map_mul]
-    exact div_add_div_field _ _ _ _ hb₁_ne hb₂_ne
-  rw [evalAtZero_eq _ _ _ (by rw [Polynomial.mul_coeff_zero]; exact mul_ne_zero hb₁ hb₂) hsum,
-      evalAtZero_eq hx a₁ b₁ hb₁ hx_eq, evalAtZero_eq hy a₂ b₂ hb₂ hy_eq]
-  have hb₁c := algebraMap_core_ne_zero hb₁
-  have hb₂c := algebraMap_core_ne_zero hb₂
-  simp only [Polynomial.coeff_add, Polynomial.mul_coeff_zero, map_add, map_mul]
-  exact (div_add_div_field _ _ _ _ hb₁c hb₂c).symm
-
-theorem evalAtZero_sub {x y : RatS} (hx : RegularAtZero x) (hy : RegularAtZero y) :
-    evalAtZero (x - y) (regularAtZero_sub hx hy) = evalAtZero x hx - evalAtZero y hy := by
-  have ⟨a₁, b₁, hb₁, hx_eq⟩ := hx
-  have ⟨a₂, b₂, hb₂, hy_eq⟩ := hy
-  have hb₁_ne := algebraMap_polyS_ne_zero hb₁
-  have hb₂_ne := algebraMap_polyS_ne_zero hb₂
-  have hsub : x - y = algebraMap PolyS RatS (a₁ * b₂ - a₂ * b₁) /
-      algebraMap PolyS RatS (b₁ * b₂) := by
-    rw [hx_eq, hy_eq, map_sub, map_mul, map_mul, map_mul]
-    exact div_sub_div_field _ _ _ _ hb₁_ne hb₂_ne
-  rw [evalAtZero_eq _ _ _ (by rw [Polynomial.mul_coeff_zero]; exact mul_ne_zero hb₁ hb₂) hsub,
-      evalAtZero_eq hx a₁ b₁ hb₁ hx_eq, evalAtZero_eq hy a₂ b₂ hb₂ hy_eq]
-  have hb₁c := algebraMap_core_ne_zero hb₁
-  have hb₂c := algebraMap_core_ne_zero hb₂
-  simp only [Polynomial.coeff_sub, Polynomial.mul_coeff_zero, map_sub, map_mul]
-  exact (div_sub_div_field _ _ _ _ hb₁c hb₂c).symm
-
-theorem evalAtZero_mul {x y : RatS} (hx : RegularAtZero x) (hy : RegularAtZero y) :
-    evalAtZero (x * y) (regularAtZero_mul hx hy) = evalAtZero x hx * evalAtZero y hy := by
-  have ⟨a₁, b₁, hb₁, hx_eq⟩ := hx
-  have ⟨a₂, b₂, hb₂, hy_eq⟩ := hy
-  have hmul : x * y = algebraMap PolyS RatS (a₁ * a₂) / algebraMap PolyS RatS (b₁ * b₂) := by
-    rw [hx_eq, hy_eq, map_mul, map_mul, div_mul_div_comm]
-  rw [evalAtZero_eq _ _ _ (by rw [Polynomial.mul_coeff_zero]; exact mul_ne_zero hb₁ hb₂) hmul,
-      evalAtZero_eq hx a₁ b₁ hb₁ hx_eq, evalAtZero_eq hy a₂ b₂ hb₂ hy_eq]
-  simp only [Polynomial.mul_coeff_zero, map_mul, div_mul_div_comm]
-
-theorem evalAtZero_spatialDeriv (i : Fin 4) {x : RatS} (hx : RegularAtZero x) :
-    evalAtZero (ratSpatialDeriv i x) (regularAtZero_ratSpatialDeriv i hx) =
-      coreRatDeriv i (evalAtZero x hx) := by
-  have ⟨a, b, hb, hx_eq⟩ := hx
-  have hdx : ratSpatialDeriv i x =
-      algebraMap PolyS RatS (polySpatialDeriv i a * b - a * polySpatialDeriv i b) /
-        algebraMap PolyS RatS (b ^ 2) := by
-    rw [hx_eq, fieldDeriv_div (ratSpatialDeriv i) _ _ (algebraMap_polyS_ne_zero hb),
-      ratSpatialDeriv_algebraMap, ratSpatialDeriv_algebraMap]
-    simp only [map_sub, map_mul, map_pow]
-  rw [evalAtZero_eq _ _ _ (by rw [pow_two, Polynomial.mul_coeff_zero]; exact mul_ne_zero hb hb) hdx,
-      evalAtZero_eq hx a b hb hx_eq,
-      fieldDeriv_div (coreRatDeriv i) _ _ (algebraMap_core_ne_zero hb),
-      coreRatDeriv_algebraMap, coreRatDeriv_algebraMap]
-  simp only [Polynomial.coeff_sub, Polynomial.mul_coeff_zero, pow_two, polySpatialDeriv_coeff,
-    map_sub, map_mul]
-
-private theorem evalAtZero_sum_fin4 (f : Fin 4 → RatS) (hf : ∀ i, RegularAtZero (f i)) :
-    ∃ hreg : RegularAtZero (∑ i : Fin 4, f i),
-      evalAtZero (∑ i : Fin 4, f i) hreg = ∑ i : Fin 4, evalAtZero (f i) (hf i) := by
-  have h01 := regularAtZero_add (hf 0) (hf 1)
-  have h012 := regularAtZero_add h01 (hf 2)
-  have h0123 := regularAtZero_add h012 (hf 3)
-  have hsum : (∑ i : Fin 4, f i) = ((f 0 + f 1) + f 2) + f 3 := by simp only [Fin.sum_univ_four]
-  refine ⟨hsum.symm ▸ h0123, ?_⟩
-  rw [evalAtZero_congr hsum (hsum.symm ▸ h0123) h0123,
-    evalAtZero_add h012 (hf 3), evalAtZero_add h01 (hf 2), evalAtZero_add (hf 0) (hf 1),
-    Fin.sum_univ_four]
-
-/-- `evalAtZero` intertwines `twistedDivS` with `twistedDivCore` at `s = 0`. -/
-theorem evalAtZero_twistedDivS {H : PolyS} (hH0 : H.coeff 0 ≠ 0) {W : Fin 4 → RatS}
-    (hW : ∀ i, RegularAtZero (W i)) :
-    ∃ hreg : RegularAtZero (twistedDivS (algebraMap PolyS RatS H) W),
-      evalAtZero (twistedDivS (algebraMap PolyS RatS H) W) hreg =
-        twistedDivCore (algebraMap CorePoly CoreRat (H.coeff 0))
-          (fun i => evalAtZero (W i) (hW i)) := by
-  obtain ⟨hsum1, hs1_raw⟩ := evalAtZero_sum_fin4 (fun i => ratSpatialDeriv i (W i))
-    (fun i => regularAtZero_ratSpatialDeriv i (hW i))
-  obtain ⟨hsum2, hs2_raw⟩ := evalAtZero_sum_fin4
-    (fun i => W i * ratSpatialDeriv i (algebraMap PolyS RatS H))
-    (fun i => regularAtZero_mul (hW i) (regularAtZero_ratSpatialDeriv i (regularAtZero_algebraMap H)))
-  have hinvH : RegularAtZero ((algebraMap PolyS RatS H)⁻¹) :=
-    ⟨1, H, hH0, by simp only [map_one, inv_eq_one_div]⟩
-  have hdiv_eq : twistedDivS (algebraMap PolyS RatS H) W =
-      (∑ i : Fin 4, ratSpatialDeriv i (W i)) -
-        ((5 : RatS) / 3) * (∑ i : Fin 4, W i * ratSpatialDeriv i (algebraMap PolyS RatS H)) *
-          (algebraMap PolyS RatS H)⁻¹ := by
-    unfold twistedDivS; rw [div_eq_mul_inv]
-  have hreg_r := regularAtZero_sub hsum1
-    (regularAtZero_mul (regularAtZero_mul regularAtZero_rat53 hsum2) hinvH)
-  have hreg : RegularAtZero (twistedDivS (algebraMap PolyS RatS H) W) := hdiv_eq.symm ▸ hreg_r
-  refine ⟨hreg, ?_⟩
-  have h53 : evalAtZero ((5 : RatS) / 3) regularAtZero_rat53 = (5 : CoreRat) / 3 := by
-    have hc5 : (5 : PolyS).coeff 0 = (5 : CorePoly) := by
-      rw [show (5 : PolyS) = Polynomial.C (5 : CorePoly) from (map_ofNat Polynomial.C 5).symm,
-        Polynomial.coeff_C_zero]
-    have hc3 : (3 : PolyS).coeff 0 = (3 : CorePoly) := by
-      rw [show (3 : PolyS) = Polynomial.C (3 : CorePoly) from (map_ofNat Polynomial.C 3).symm,
-        Polynomial.coeff_C_zero]
-    rw [evalAtZero_eq regularAtZero_rat53 5 3 (by rw [hc3]; exact three_ne_zero_corePoly)
-      (by simp only [map_ofNat]), hc5, hc3, map_ofNat, map_ofNat]
-  have hinvH_ev : evalAtZero ((algebraMap PolyS RatS H)⁻¹) hinvH =
-      (algebraMap CorePoly CoreRat (H.coeff 0))⁻¹ := by
-    rw [evalAtZero_eq hinvH 1 H hH0 (by simp only [map_one, inv_eq_one_div]),
-      Polynomial.coeff_one]
-    simp only [↓reduceIte, map_one, inv_eq_one_div]
-  have hs1 : evalAtZero (∑ i : Fin 4, ratSpatialDeriv i (W i)) hsum1 =
-      ∑ i : Fin 4, coreRatDeriv i (evalAtZero (W i) (hW i)) := by
-    rw [hs1_raw]
-    exact Finset.sum_congr rfl fun i _ => evalAtZero_spatialDeriv i (hW i)
-  have hs2 : evalAtZero (∑ i : Fin 4, W i * ratSpatialDeriv i (algebraMap PolyS RatS H)) hsum2 =
-      ∑ i : Fin 4, evalAtZero (W i) (hW i) * coreRatDeriv i (algebraMap CorePoly CoreRat (H.coeff 0)) := by
-    rw [hs2_raw]
-    apply Finset.sum_congr rfl; intro i _
-    rw [evalAtZero_mul (hW i) (regularAtZero_ratSpatialDeriv i (regularAtZero_algebraMap H)),
-      evalAtZero_spatialDeriv i (regularAtZero_algebraMap H), evalAtZero_algebraMap]
-  rw [evalAtZero_congr hdiv_eq hreg hreg_r,
-    evalAtZero_sub hsum1 (regularAtZero_mul (regularAtZero_mul regularAtZero_rat53 hsum2) hinvH),
-    evalAtZero_mul (regularAtZero_mul regularAtZero_rat53 hsum2) hinvH,
-    evalAtZero_mul regularAtZero_rat53 hsum2,
-    h53, hinvH_ev, hs1, hs2]
-  rfl
-
-/-- Inductive pole-cancellation lemma: `∇_s^k(s^m * A) = (m.descFactorial k) * s^(m - k) * A + s^(m - k + 1) * r`
-with `RegularAtZero r`, for all `k ≤ m`. -/
-theorem iterate_twistedNablaS_X_pow {H : PolyS} (hH0 : H.coeff 0 ≠ 0) (A : CorePoly) (m : ℕ) :
-    ∀ k ≤ m, ∃ r : RatS, RegularAtZero r ∧
-      (twistedNablaS (algebraMap PolyS RatS H))^[k]
-        (algebraMap PolyS RatS (Polynomial.X ^ m * Polynomial.C A)) =
-      (m.descFactorial k : RatS) * algebraMap PolyS RatS (Polynomial.X ^ (m - k) * Polynomial.C A) +
-        algebraMap PolyS RatS (Polynomial.X ^ (m - k + 1)) * r := by
-  intro k
-  induction k with
-  | zero =>
-    intro _
-    refine ⟨0, by simpa only [map_zero] using regularAtZero_algebraMap 0, ?_⟩
-    simp
-  | succ k ih =>
-    intro hk
-    obtain ⟨r, hr, heq⟩ := ih (Nat.le_of_succ_le hk)
-    rw [Function.iterate_succ_apply', heq, twistedNablaS_add]
-    set s : RatS := algebraMap PolyS RatS Polynomial.X
-    set A' : RatS := algebraMap PolyS RatS (Polynomial.C A)
-    set H' : RatS := algebraMap PolyS RatS H
-    have hmk_eq : m - k = (m - (k + 1)) + 1 := by omega
-    have hds_pow (j : ℕ) : ratTimeDeriv (s ^ j) = (j : RatS) * s ^ (j - 1) := by
-      have h1 : s ^ j = algebraMap PolyS RatS (Polynomial.X ^ j) := by rw [map_pow]
-      rw [h1, ratTimeDeriv_algebraMap, Polynomial.derivative_X_pow]
-      simp only [map_mul, map_natCast, map_pow, s]
-    have hterm1 : twistedNablaS H' ((m.descFactorial k : RatS) *
-        algebraMap PolyS RatS (Polynomial.X ^ (m - k) * Polynomial.C A)) =
-        (m.descFactorial (k + 1) : RatS) *
-          algebraMap PolyS RatS (Polynomial.X ^ (m - (k + 1)) * Polynomial.C A) +
-        algebraMap PolyS RatS (Polynomial.X ^ (m - (k + 1) + 1)) *
-          ((m.descFactorial k : RatS) * twistedNablaS H' A') := by
-      have hrew : (m.descFactorial k : RatS) *
-          algebraMap PolyS RatS (Polynomial.X ^ (m - k) * Polynomial.C A) =
-          ((m.descFactorial k : RatS) * s ^ (m - k)) * A' := by
-        rw [map_mul, map_pow, mul_assoc]
-      rw [hrew, twistedNablaS_mul]
-      have hd_const : ratTimeDeriv (m.descFactorial k : RatS) = 0 :=
-        deriv_natCast_zero ratTimeDeriv (m.descFactorial k)
-      rw [ratTimeDeriv.leibniz, hd_const, hds_pow (m - k)]
-      simp only [smul_eq_mul, mul_zero, add_zero]
-      have hsub_eq : m - k - 1 = m - (k + 1) := by omega
-      have hdesc : (m.descFactorial (k + 1) : RatS) =
-          (m.descFactorial k : RatS) * ((m - k : ℕ) : RatS) := by
-        rw [Nat.descFactorial_succ]
-        push_cast
-        ring
-      have hmap1 : algebraMap PolyS RatS (Polynomial.X ^ (m - (k + 1)) * Polynomial.C A) =
-          s ^ (m - (k + 1)) * A' := by rw [map_mul, map_pow]
-      have hmap2 : algebraMap PolyS RatS (Polynomial.X ^ (m - (k + 1) + 1)) =
-          s ^ (m - (k + 1) + 1) := by rw [map_pow]
-      rw [hsub_eq, hdesc, hmk_eq, hmap1, hmap2]
-      ring
-    have hterm2 : twistedNablaS H' (algebraMap PolyS RatS (Polynomial.X ^ (m - k + 1)) * r) =
-        algebraMap PolyS RatS (Polynomial.X ^ (m - (k + 1) + 1)) *
-          (((m - k + 1 : ℕ) : RatS) * r + s * twistedNablaS H' r) := by
-      have hrew : algebraMap PolyS RatS (Polynomial.X ^ (m - k + 1)) = s ^ (m - k + 1) := by
-        rw [map_pow]
-      rw [hrew, twistedNablaS_mul, hds_pow (m - k + 1)]
-      have hexp1 : m - k + 1 - 1 = m - (k + 1) + 1 := by omega
-      have hexp2 : m - k + 1 = (m - (k + 1) + 1) + 1 := by omega
-      rw [hexp1, hexp2, pow_succ, show algebraMap PolyS RatS (Polynomial.X ^ (m - (k + 1) + 1)) =
-        s ^ (m - (k + 1) + 1) by rw [map_pow]]
-      ring
-    rw [hterm1, hterm2]
-    refine ⟨(m.descFactorial k : RatS) * twistedNablaS H' A' +
-        (((m - k + 1 : ℕ) : RatS) * r + s * twistedNablaS H' r), ?_, ?_⟩
-    · refine regularAtZero_add
-        (regularAtZero_mul (regularAtZero_natCast _)
-          (regularAtZero_twistedNablaS hH0 (regularAtZero_algebraMap _)))
-        (regularAtZero_add (regularAtZero_mul (regularAtZero_natCast _) hr)
-          (regularAtZero_mul (regularAtZero_algebraMap _) (regularAtZero_twistedNablaS hH0 hr)))
-    · ring
+private theorem toCoreRatPoly_spatial (i : Fin 4) (p : PolyS) :
+    coefficientPolynomialDerivation (coreRatDeriv i) (toCoreRatPoly p) =
+      toCoreRatPoly (polySpatialDeriv i p) := by
+  ext n
+  rw [toCoreRatPoly, Polynomial.coe_mapRingHom, Polynomial.coeff_map, polySpatialDeriv_coeff,
+    ← coreRatDeriv_algebraMap]
+  change coreRatDeriv i ((Polynomial.map (algebraMap CorePoly CoreRat) p).coeff n) = _
+  rw [Polynomial.coeff_map]
 
 /-! ### Part 2: Clearing a rational core solution & unconditional specialization to `H_0` -/
 
@@ -756,6 +369,7 @@ theorem clear_coreRat_solution {H0 A : CorePoly} (hH0 : H0 ≠ 0)
     rw [hW_common i, fieldDeriv_div (coreRatDeriv i) _ _ hG0_rat,
       coreRatDeriv_algebraMap, coreRatDeriv_algebraMap]
   unfold twistedDivCore at hW
+  rw [sum_op_five_thirds] at hW
   simp only [hdiv_i] at hW
   simp only [hW_common, coreRatDeriv_algebraMap] at hW
   have hsum_div :
@@ -921,7 +535,8 @@ theorem specialize_cleared_pde {E : Type*} [Fintype E]
         change polySwitch (MvPolynomial.map lineHom (MvPolynomial.X j)) = _
         rw [MvPolynomial.map_X, polySwitch_X]
       rw [hX, map_mul]
-  -- Step 3: Factor out s^m from G_s = φ G.
+  -- Step 3: Transport the cleared PDE on the line into `L = FractionRing CoreRat[X]`
+  -- and delegate pole-removal specialization to `TwistedDeRham.Specialization.specialize`.
   let H_s : PolyS := φ H_param
   let G_s : PolyS := φ G
   let M_s : Fin 4 → PolyS := fun i => φ (M i)
@@ -934,17 +549,6 @@ theorem specialize_cleared_pde {E : Type*} [Fintype E]
     rw [Polynomial.eval_zero, show (0 : CorePoly).coeff α = 0 from rfl,
       hφ_eval1, MvPolynomial.coeff_map] at h1
     exact ht1 h1
-  let m : ℕ := G_s.natTrailingDegree
-  have hdvd : Polynomial.X ^ m ∣ G_s :=
-    Polynomial.X_pow_dvd_iff.mpr fun d hd => Polynomial.coeff_eq_zero_of_lt_natTrailingDegree hd
-  obtain ⟨G_tilde, hGs_eq⟩ := hdvd
-  have hGt0_ne : G_tilde.coeff 0 ≠ 0 := by
-    have hm : G_s.coeff m ≠ 0 := Polynomial.coeff_natTrailingDegree_ne_zero.mpr hGs_ne
-    have hcoeff : (Polynomial.X ^ m * G_tilde).coeff m = G_tilde.coeff 0 := by
-      simpa using Polynomial.coeff_X_pow_mul G_tilde m 0
-    rwa [hGs_eq, hcoeff] at hm
-  have hGt_ne : G_tilde ≠ 0 := fun h => hGt0_ne (by simp [h])
-  -- Step 4: Cancel s^m from φ(hPDE) and verify D_{H_s}(M_s / G_tilde) = s^m * A in RatS.
   have hPDE_s : 3 * H_s * (G_s * (∑ i : Fin 4, polySpatialDeriv i (M_s i)) -
         (∑ i : Fin 4, polySpatialDeriv i G_s * M_s i)) -
       5 * G_s * (∑ i : Fin 4, polySpatialDeriv i H_s * M_s i) =
@@ -953,141 +557,79 @@ theorem specialize_cleared_pde {E : Type*} [Fintype E]
     simp only [HodgeTestbed.divergence, HodgeTestbed.directional, map_sub, map_mul, map_pow,
       map_sum, map_ofNat, ← hφ_pderiv, hφ_const] at h
     exact h
-  have hdp_Gs (i : Fin 4) :
-      polySpatialDeriv i G_s = Polynomial.X ^ m * polySpatialDeriv i G_tilde := by
-    rw [hGs_eq, (polySpatialDeriv i).leibniz, polySpatialDeriv_X_pow i m]
-    simp only [smul_eq_mul, mul_zero, add_zero]
-  have hPDE_cancel :
-      3 * H_s * (G_tilde * (∑ i : Fin 4, polySpatialDeriv i (M_s i)) -
-        (∑ i : Fin 4, polySpatialDeriv i G_tilde * M_s i)) -
-      5 * G_tilde * (∑ i : Fin 4, polySpatialDeriv i H_s * M_s i) =
-      3 * H_s * G_tilde ^ 2 * (Polynomial.X ^ m * Polynomial.C A) := by
-    apply mul_left_cancel₀ (pow_ne_zero m (Polynomial.X_ne_zero : (Polynomial.X : PolyS) ≠ 0))
-    have hsum_dir : (∑ i : Fin 4, polySpatialDeriv i G_s * M_s i) =
-        Polynomial.X ^ m * (∑ i : Fin 4, polySpatialDeriv i G_tilde * M_s i) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [hdp_Gs i]; ring
-    rw [hsum_dir, hGs_eq] at hPDE_s
-    linear_combination hPDE_s
-  let W_tilde : Fin 4 → RatS := fun i =>
-    algebraMap PolyS RatS (M_s i) / algebraMap PolyS RatS G_tilde
-  have hW_reg (i : Fin 4) : RegularAtZero (W_tilde i) := regularAtZero_div_poly hGt0_ne
-  have hHs_rat := algebraMap_polyS_ne_zero hHs0_ne
-  have hGt_rat := algebraMap_polyS_ne_zero hGt0_ne
-  have hDH_W : twistedDivS (algebraMap PolyS RatS H_s) W_tilde =
-      algebraMap PolyS RatS (Polynomial.X ^ m * Polynomial.C A) := by
-    unfold twistedDivS
-    have hdiv_i (i : Fin 4) : ratSpatialDeriv i (W_tilde i) =
-        (algebraMap PolyS RatS (polySpatialDeriv i (M_s i)) * algebraMap PolyS RatS G_tilde -
-          algebraMap PolyS RatS (M_s i) * algebraMap PolyS RatS (polySpatialDeriv i G_tilde)) /
-          algebraMap PolyS RatS G_tilde ^ 2 := by
-      rw [fieldDeriv_div (ratSpatialDeriv i) _ _ hGt_rat,
-        ratSpatialDeriv_algebraMap, ratSpatialDeriv_algebraMap]
-    simp only [hdiv_i]
-    simp only [ratSpatialDeriv_algebraMap, W_tilde]
+  let L := FractionRing (Polynomial CoreRat)
+  let ψ : PolyS →+* L := (algebraMap (Polynomial CoreRat) L).comp toCoreRatPoly
+  have hψ_inj : Function.Injective ψ :=
+    (IsFractionRing.injective (Polynomial CoreRat) L).comp toCoreRatPoly_injective
+  have hψ_ne {p : PolyS} (hp : p ≠ 0) : ψ p ≠ 0 := fun h => hp (hψ_inj (by simpa using h))
+  have hψ_space (i : Fin 4) (p : PolyS) :
+      TwistedDeRham.Specialization.space CoreRat L (coreRatDeriv i) (ψ p) =
+        ψ (polySpatialDeriv i p) :=
+    (extendRingDerivation_apply (P := Polynomial CoreRat) (L := L)
+      (coefficientPolynomialDerivation (coreRatDeriv i)) (toCoreRatPoly p)).trans
+      (congrArg (algebraMap (Polynomial CoreRat) L) (toCoreRatPoly_spatial i p))
+  have : CharZero CoreRat :=
+    charZero_of_injective_algebraMap (IsFractionRing.injective CorePoly CoreRat)
+  have hH_at : TwistedDeRham.Specialization.At (B := CoreRat) (L := L)
+      (ψ H_s) (algebraMap CorePoly CoreRat H0) := by
+    have h0 : Polynomial.constantCoeff (toCoreRatPoly H_s) = algebraMap CorePoly CoreRat H0 := by
+      rw [Polynomial.constantCoeff_apply, toCoreRatPoly, Polynomial.coe_mapRingHom,
+        Polynomial.coeff_map, hHs0]
+    rw [← h0]
+    exact TwistedDeRham.Specialization.At.polynomial L (toCoreRatPoly H_s)
+  have hA_at : TwistedDeRham.Specialization.At (B := CoreRat) (L := L)
+      (ψ (Polynomial.C A)) (algebraMap CorePoly CoreRat A) := by
+    have h0 : Polynomial.constantCoeff (toCoreRatPoly (Polynomial.C A)) =
+        algebraMap CorePoly CoreRat A := by
+      rw [Polynomial.constantCoeff_apply, toCoreRatPoly, Polynomial.coe_mapRingHom,
+        Polynomial.coeff_map, Polynomial.coeff_C_zero]
+    rw [← h0]
+    exact TwistedDeRham.Specialization.At.polynomial L (toCoreRatPoly (Polynomial.C A))
+  have hExact_s : TwistedDeRham.TwistedExact (5 / 3 : ℚ)
+      (fun i => TwistedDeRham.Specialization.space CoreRat L (coreRatDeriv i))
+      (ψ H_s) (ψ (Polynomial.C A)) := by
+    refine ⟨fun i => ψ (M_s i) / ψ G_s, ?_⟩
+    rw [sum_op_five_thirds]
+    have hGs_L : ψ G_s ≠ 0 := hψ_ne hGs_ne
+    have hHs_L : ψ H_s ≠ 0 := hψ_ne hHs_ne
+    have h3_L : (3 : L) ≠ 0 := by
+      rw [show (3 : L) = ψ (Polynomial.C 3) by
+        rw [show (Polynomial.C (3 : CorePoly) : PolyS) = 3 from map_ofNat Polynomial.C 3, map_ofNat]]
+      exact hψ_ne (fun h => three_ne_zero_corePoly (by simpa using congrArg (fun q : PolyS => q.coeff 0) h))
+    have hdiv_i (i : Fin 4) :
+        TwistedDeRham.Specialization.space CoreRat L (coreRatDeriv i) (ψ (M_s i) / ψ G_s) =
+        (ψ (polySpatialDeriv i (M_s i)) * ψ G_s - ψ (M_s i) * ψ (polySpatialDeriv i G_s)) /
+          ψ G_s ^ 2 := by
+      rw [fieldDeriv_div _ _ _ hGs_L, hψ_space, hψ_space]
+    simp only [hdiv_i, hψ_space]
     have hsum1 :
         (∑ i : Fin 4,
-          (algebraMap PolyS RatS (polySpatialDeriv i (M_s i)) * algebraMap PolyS RatS G_tilde -
-            algebraMap PolyS RatS (M_s i) * algebraMap PolyS RatS (polySpatialDeriv i G_tilde)) /
-            algebraMap PolyS RatS G_tilde ^ 2) =
-        algebraMap PolyS RatS (G_tilde * (∑ i : Fin 4, polySpatialDeriv i (M_s i)) -
-            (∑ i : Fin 4, polySpatialDeriv i G_tilde * M_s i)) /
-          algebraMap PolyS RatS G_tilde ^ 2 := by
+          (ψ (polySpatialDeriv i (M_s i)) * ψ G_s - ψ (M_s i) * ψ (polySpatialDeriv i G_s)) /
+            ψ G_s ^ 2) =
+        ψ (G_s * (∑ i : Fin 4, polySpatialDeriv i (M_s i)) -
+            (∑ i : Fin 4, polySpatialDeriv i G_s * M_s i)) / ψ G_s ^ 2 := by
       rw [← Finset.sum_div]
       congr 1
       simp only [map_sub, map_mul, map_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
       apply Finset.sum_congr rfl; intro i _; ring
     have hsum2 :
-        (∑ i : Fin 4, algebraMap PolyS RatS (M_s i) / algebraMap PolyS RatS G_tilde *
-            algebraMap PolyS RatS (polySpatialDeriv i H_s)) =
-        algebraMap PolyS RatS (∑ i : Fin 4, polySpatialDeriv i H_s * M_s i) /
-          algebraMap PolyS RatS G_tilde := by
-      have ht (i : Fin 4) : algebraMap PolyS RatS (M_s i) / algebraMap PolyS RatS G_tilde *
-          algebraMap PolyS RatS (polySpatialDeriv i H_s) =
-          algebraMap PolyS RatS (polySpatialDeriv i H_s * M_s i) /
-            algebraMap PolyS RatS G_tilde := by
+        (∑ i : Fin 4, ψ (M_s i) / ψ G_s * ψ (polySpatialDeriv i H_s)) =
+        ψ (∑ i : Fin 4, polySpatialDeriv i H_s * M_s i) / ψ G_s := by
+      have ht (i : Fin 4) : ψ (M_s i) / ψ G_s * ψ (polySpatialDeriv i H_s) =
+          ψ (polySpatialDeriv i H_s * M_s i) / ψ G_s := by
         rw [div_mul_eq_mul_div, ← map_mul, mul_comm (M_s i)]
       simp only [ht, ← Finset.sum_div, map_sum]
     rw [hsum1, hsum2]
-    have hc : 3 * algebraMap PolyS RatS H_s *
-          algebraMap PolyS RatS (G_tilde * (∑ i : Fin 4, polySpatialDeriv i (M_s i)) -
-            (∑ i : Fin 4, polySpatialDeriv i G_tilde * M_s i)) -
-        5 * algebraMap PolyS RatS G_tilde *
-          algebraMap PolyS RatS (∑ i : Fin 4, polySpatialDeriv i H_s * M_s i) =
-        3 * algebraMap PolyS RatS H_s * algebraMap PolyS RatS G_tilde ^ 2 *
-          algebraMap PolyS RatS (Polynomial.X ^ m * Polynomial.C A) := by
-      have h0 := congrArg (algebraMap PolyS RatS) hPDE_cancel
+    have hc : 3 * ψ H_s *
+          ψ (G_s * (∑ i : Fin 4, polySpatialDeriv i (M_s i)) -
+            (∑ i : Fin 4, polySpatialDeriv i G_s * M_s i)) -
+        5 * ψ G_s * ψ (∑ i : Fin 4, polySpatialDeriv i H_s * M_s i) =
+        3 * ψ H_s * ψ G_s ^ 2 * ψ (Polynomial.C A) := by
+      have h0 := congrArg ψ hPDE_s
       simpa only [map_sub, map_mul, map_pow, map_ofNat] using h0
-    exact twisted_div_of_cleared_field _ _ _ _ _ hHs_rat hGt_rat three_ne_zero_ratS hc
-  -- Step 5: Apply ∇_s^m and evaluate at s = 0, dividing by m! ≠ 0.
-  let Wm : Fin 4 → RatS := fun i => (twistedNablaS (algebraMap PolyS RatS H_s))^[m] (W_tilde i)
-  have hWm_reg (i : Fin 4) : RegularAtZero (Wm i) :=
-    regularAtZero_iterate_twistedNablaS hHs0_ne m (hW_reg i)
-  obtain ⟨r, hr_reg, hnab_m⟩ := iterate_twistedNablaS_X_pow hHs0_ne A m m (le_refl m)
-  have hDH_Wm : twistedDivS (algebraMap PolyS RatS H_s) Wm =
-      (m.factorial : RatS) * algebraMap PolyS RatS (Polynomial.C A) +
-        algebraMap PolyS RatS Polynomial.X * r := by
-    have hcomm := twistedDivS_iterate_twistedNablaS (algebraMap PolyS RatS H_s) hHs_rat m W_tilde
-    rw [hDH_W] at hcomm
-    rw [hcomm, hnab_m]
-    simp [Nat.descFactorial_self]
-  obtain ⟨hreg_lhs, hev_lhs⟩ := evalAtZero_twistedDivS hHs0_ne hWm_reg
-  have hreg_rhs : RegularAtZero ((m.factorial : RatS) * algebraMap PolyS RatS (Polynomial.C A) +
-      algebraMap PolyS RatS Polynomial.X * r) :=
-    regularAtZero_add (regularAtZero_mul (regularAtZero_natCast _) (regularAtZero_algebraMap _))
-      (regularAtZero_mul (regularAtZero_algebraMap _) hr_reg)
-  have hev_rhs : evalAtZero _ hreg_rhs =
-      (m.factorial : CoreRat) * algebraMap CorePoly CoreRat A := by
-    rw [evalAtZero_add (regularAtZero_mul (regularAtZero_natCast _) (regularAtZero_algebraMap _))
-          (regularAtZero_mul (regularAtZero_algebraMap _) hr_reg),
-        evalAtZero_mul (regularAtZero_natCast _) (regularAtZero_algebraMap _),
-        evalAtZero_mul (regularAtZero_algebraMap _) hr_reg,
-        evalAtZero_algebraMap, evalAtZero_algebraMap]
-    have hnat : evalAtZero (m.factorial : RatS) (regularAtZero_natCast m.factorial) =
-        (m.factorial : CoreRat) := by
-      rw [evalAtZero_eq (regularAtZero_natCast m.factorial) (m.factorial : PolyS) 1
-        (by rw [Polynomial.coeff_one]; simp) (by simp only [map_natCast, map_one, div_one]),
-        Polynomial.coeff_one]
-      have hcm : ((m.factorial : PolyS)).coeff 0 = (m.factorial : CorePoly) := by
-        rw [show (m.factorial : PolyS) = Polynomial.C (m.factorial : CorePoly) by simp,
-          Polynomial.coeff_C_zero]
-      rw [hcm]
-      simp
-    rw [hnat]
-    simp
-  have heq_ev : twistedDivCore (algebraMap CorePoly CoreRat H0)
-      (fun i => evalAtZero (Wm i) (hWm_reg i)) =
-      (m.factorial : CoreRat) * algebraMap CorePoly CoreRat A := by
-    rw [← hHs0, ← hev_lhs, evalAtZero_congr hDH_Wm hreg_lhs hreg_rhs, hev_rhs]
-  have hfac_ne : (m.factorial : CoreRat) ≠ 0 :=
-    natCast_ne_zero_coreRat (Nat.factorial_ne_zero m)
-  let W_spec : Fin 4 → CoreRat := fun i => (m.factorial : CoreRat)⁻¹ * evalAtZero (Wm i) (hWm_reg i)
-  have hW_spec : twistedDivCore (algebraMap CorePoly CoreRat H0) W_spec =
-      algebraMap CorePoly CoreRat A := by
-    have hscale : twistedDivCore (algebraMap CorePoly CoreRat H0) W_spec =
-        (m.factorial : CoreRat)⁻¹ *
-          twistedDivCore (algebraMap CorePoly CoreRat H0) (fun i => evalAtZero (Wm i) (hWm_reg i)) := by
-      unfold twistedDivCore W_spec
-      have hd_inv (i : Fin 4) : coreRatDeriv i ((m.factorial : CoreRat)⁻¹) = 0 := by
-        have hnat : coreRatDeriv i (m.factorial : CoreRat) = 0 :=
-          deriv_natCast_zero (coreRatDeriv i) m.factorial
-        rw [inv_eq_one_div, fieldDeriv_div (coreRatDeriv i) 1 _ hfac_ne,
-          (coreRatDeriv i).map_one_eq_zero, hnat]
-        ring
-      have hterm1 (i : Fin 4) :
-          coreRatDeriv i ((m.factorial : CoreRat)⁻¹ * evalAtZero (Wm i) (hWm_reg i)) =
-          (m.factorial : CoreRat)⁻¹ * coreRatDeriv i (evalAtZero (Wm i) (hWm_reg i)) := by
-        rw [(coreRatDeriv i).leibniz, hd_inv i]; simp
-      have hterm2 (i : Fin 4) :
-          (m.factorial : CoreRat)⁻¹ * evalAtZero (Wm i) (hWm_reg i) *
-            coreRatDeriv i (algebraMap CorePoly CoreRat H0) =
-          (m.factorial : CoreRat)⁻¹ * (evalAtZero (Wm i) (hWm_reg i) *
-            coreRatDeriv i (algebraMap CorePoly CoreRat H0)) := by ring
-      simp only [hterm1, hterm2, ← Finset.mul_sum]
-      ring
-    rw [hscale, heq_ev, inv_mul_cancel_left₀ hfac_ne]
+    exact twisted_div_of_cleared_field _ _ _ _ _ hHs_L hGs_L h3_L hc
+  obtain ⟨W_spec, hW_spec⟩ := TwistedDeRham.Specialization.specialize (B := CoreRat) (L := L)
+    (α := 5 / 3) (D := coreRatDeriv) hH_at (algebraMap_core_ne_zero hH0_ne) hA_at hExact_s
   exact clear_coreRat_solution hH0_ne W_spec hW_spec
 
 /-! ### Part 3: Algebraic homogenization to degree 7 via skew-homogeneity -/
@@ -1417,6 +959,7 @@ theorem homogenize_core_pde {H0 A : CorePoly}
   have hDH_Wu : twistedDivS (algebraMap PolyS RatS (Polynomial.C H0)) W_u =
       algebraMap PolyS RatS (Polynomial.X ^ (d + 7) * Polynomial.C A) := by
     unfold twistedDivS
+    rw [sum_op_five_thirds]
     have hdiv_i (i : Fin 4) : ratSpatialDeriv i (W_u i) =
         (algebraMap PolyS RatS (polySpatialDeriv i (M_u i)) * algebraMap PolyS RatS G_tilde -
           algebraMap PolyS RatS (M_u i) * algebraMap PolyS RatS (polySpatialDeriv i G_tilde)) /
@@ -1458,10 +1001,6 @@ theorem homogenize_core_pde {H0 A : CorePoly}
       have h0 := congrArg (algebraMap PolyS RatS) hPDE_u
       simpa only [map_sub, map_mul, map_pow, map_ofNat] using h0
     exact twisted_div_of_cleared_field _ _ _ _ _ hH0_rat hGt_rat three_ne_zero_ratS hc
-  have hnab_eq : twistedNablaS (algebraMap PolyS RatS (Polynomial.C H0)) = ratTimeDeriv := by
-    funext x
-    unfold twistedNablaS
-    rw [ratTimeDeriv_algebraMap, Polynomial.derivative_C, map_zero, zero_div, mul_zero, zero_mul, sub_zero]
   have hiter_rhs (n : ℕ) :
       ratTimeDeriv^[n] (algebraMap PolyS RatS (Polynomial.X ^ n * Polynomial.C A)) =
         (n.factorial : RatS) * algebraMap PolyS RatS (Polynomial.C A) := by
@@ -1473,7 +1012,8 @@ theorem homogenize_core_pde {H0 A : CorePoly}
       | zero => intro _; simp
       | succ k ih =>
         intro hk
-        rw [Function.iterate_succ_apply', ih (Nat.le_of_succ_le hk), ratTimeDeriv.leibniz]
+        rw [Function.iterate_succ_apply', ih (Nat.le_of_succ_le hk),
+          @Derivation.leibniz ℤ RatS RatS _ _ _ (Ring.toIntAlgebra RatS) _ _ ratTimeDeriv]
         have hd_const : ratTimeDeriv (n.descFactorial k : RatS) = 0 :=
           deriv_natCast_zero ratTimeDeriv (n.descFactorial k)
         rw [hd_const, ratTimeDeriv_algebraMap, Polynomial.derivative_mul, Polynomial.derivative_X_pow,
@@ -1491,9 +1031,8 @@ theorem homogenize_core_pde {H0 A : CorePoly}
   have hDH_rec : twistedDivS (algebraMap PolyS RatS (Polynomial.C H0))
       (fun i => algebraMap PolyS RatS (N_rec i) / algebraMap PolyS RatS G_pow) =
       (((d + 7).factorial : ℕ) : RatS) * algebraMap PolyS RatS (Polynomial.C A) := by
-    have hcomm := twistedDivS_iterate_twistedNablaS
-      (algebraMap PolyS RatS (Polynomial.C H0)) hH0_rat (d + 7) W_u
-    rw [hnab_eq, hDH_Wu, hiter_rhs (d + 7)] at hcomm
+    have hcomm := twistedDivS_iterate_ratTimeDeriv_C H0 (d + 7) W_u
+    rw [hDH_Wu, hiter_rhs (d + 7)] at hcomm
     rw [← hcomm]
     congr 1
     funext i
@@ -1507,6 +1046,7 @@ theorem homogenize_core_pde {H0 A : CorePoly}
     have hGp_rat : algebraMap PolyS RatS G_pow ≠ 0 := fun h =>
       hGpow_ne (IsFractionRing.injective PolyS RatS (by simpa using h))
     unfold twistedDivS at hDH_rec
+    rw [sum_op_five_thirds] at hDH_rec
     have hdiv_i (i : Fin 4) :
         ratSpatialDeriv i (algebraMap PolyS RatS (N_rec i) / algebraMap PolyS RatS G_pow) =
         (algebraMap PolyS RatS (polySpatialDeriv i (N_rec i)) * algebraMap PolyS RatS G_pow -

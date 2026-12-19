@@ -16,7 +16,7 @@ where \(P_0,P_1\) are binary sextics and \(P_2\) is a binary cubic over a charac
 \[
 qv(F)=A,\qquad \operatorname{div}v=0,
 \]
-with the homogeneity and legal poles of Chapter 1. It is obtained from cubic-square contacts, cubic-surface lines, linear combinations and coefficient differentiation. Normalized finite trace gives a field over the original coefficient field.
+with the homogeneity and legal poles of Chapter 1B. It is obtained from cubic-square contacts, cubic-surface lines, linear combinations and coefficient differentiation. Normalized finite trace gives a field over the original coefficient field.
 
 Write the three binary variable blocks as \(V_{0},V_{1},V_{2}\), and let \(P_{i}\) also denote the ordinary sextic in its block. Smoothness is equivalent to squarefreeness of all three sextics. Indeed, a multiple projective root of one block gives a nonzero zero of both its partials and hence a singular point of \(F\) with the other blocks zero. Conversely, the partials of a squarefree binary form vanish simultaneously only at the origin. For the third block, squarefreeness says that the endpoint coefficients and discriminant of \(P_{2}\) are nonzero.
 
@@ -69,7 +69,7 @@ Since \(R^2+S^2\alpha^6=0\), the functions
 V=\alpha^2D/C,\qquad U=\beta/C
 \]
 
-satisfy \(U^3+V^3+1=0\). Thus \(\eta=dV/U^2\) is the pullback of a regular elliptic differential and is closed. This is a source of nonexact closed forms, distinct from integrating a rational function of a single parameter.
+satisfy \(U^3+V^3+1=0\). Thus \(\eta=dV/U^2\) is the pullback of a regular elliptic differential and is closed. In the [moving-point criterion](01a-generic-fiber.md#1a3-moving-points-on-a-curve) it supplies the coefficient of a residue tuple on a finite cover of the parameter plane. When the map to the elliptic curve is dominant this coefficient is nonexact, as one sees by restricting to a general curve mapping onto the elliptic curve and taking trace.
 
 Write
 
