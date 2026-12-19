@@ -1,0 +1,286 @@
+# Twisted connections for the reflection residual
+
+For the fixed target in [`instance.rec`](instance.rec), the rational certificate problem is equivalent to a scalar twisted-divergence equation with twist \(1/6\) over an explicit quadratic extension of a four-variable rational field. The genus-one construction also admits an exact character projection that removes its finite-root correction. Neither reduction establishes a primitive.
+
+The genus-one formulas below come from the [construction and continuation by `fqlx`](https://github.com/hodge-computer/sextics/discussions/154#discussioncomment-19087146) and the subsequent [incidence-curve analysis by `benediamond`](https://github.com/hodge-computer/sextics/discussions/154#discussioncomment-19216662). The universal exactness argument is the one used in [the `off-paired` proof](../off-paired/solution.md), with the algebraic formulation in [Chapter 3D](../../docs/03d-hodge-loci.md#3d9-weierstrass-pencils-moving-curves-and-singular-pencil-specialization). The reductions and checks here were prepared by `benediamond` with OpenAI assistance.
+
+## 1. The cubic source
+
+On the chart
+\[
+X=(1,x,v),\qquad Y=t(1,y,z),\qquad s=t^2,
+\]
+the protected equation is \(g(s)=as^3+bs^2+cs+d\), where
+\[
+\begin{aligned}
+a&=1+y^6+z^6,\\
+b&=\frac57x\bigl(y+(1+2y^2)z^2+vy^3\bigr),\\
+c&=\frac57y(x+3v^3+2x^3v),\\
+d&=1+x^6+v^6.
+\end{aligned}
+\]
+Since \(A=t^3\), the normal one-form is \(s^2\,ds/(2g(s)^2)\). At \(s=\theta\), its residue is
+\[
+\rho=\frac{\theta(b\theta+c)}{g'(\theta)^3}.
+\]
+This has trace zero in the cubic field: it is the residue of a rational differential on the \(s\)-line with no residue at infinity. The original residue descends through \(t^2=s\), and rational exactness is equivalent before and after this finite pullback by normalized trace. By the [generic-fiber criterion](../../docs/01-certificates.md#restriction-to-the-generic-point), it is enough to study this four-form. Equivalently, for the universal derivation in the coefficient \(b\), fixing \(a,c,d\),
+\[
+\rho=-\frac12\partial_b\frac1{g'(\theta)}.
+\]
+That universal coefficient derivation must not be substituted for an actual spatial derivative without transforming the volume.
+
+## 2. Preserve the reflection character
+
+Put \(k=z^2\), and now regard \(a,b,c,d\) as the displayed rational functions of \((x,v,y,k)\). Let \(E_0=\mathbb C(x,v,y,k)\). The exact target is represented by
+\[
+\frac{\rho}{2\sqrt{k}}\,dx\wedge dv\wedge dy\wedge dk.
+\]
+Any primitive can be projected onto its cubic trace-zero part by subtracting one third of its trace, and onto its anti-invariant part for \(z\mapsto-z\). These projections commute with the differential. Its coefficients then have the form \(b_i/\sqrt{k}\), with \(b_i\in E_0(\theta)\) of cubic trace zero. This accounts for the logarithmic term below without losing any spatial derivative.
+Let
+\[
+\eta=\frac b{3a},\quad T=\theta+\eta,\quad
+p=\frac ca-3\eta^2,\quad q=\frac da-\eta\frac ca+2\eta^3,
+\quad \Delta=4p^3+27q^2.
+\]
+Then \(T^3+pT+q=0\), and the trace-zero module has basis
+\[
+e_1=T,\qquad e_2=T^2+\frac{2p}3.
+\]
+Its connection matrices in the independent coefficient directions are
+\[
+M_p=\frac1\Delta
+\begin{pmatrix}2p^2&-6pq\\9q&4p^2\end{pmatrix},\qquad
+M_q=\frac1\Delta
+\begin{pmatrix}9q&4p^2\\-6p&18q\end{pmatrix}.
+\]
+Thus, in each actual spatial direction \(i\), the connection of the target module is
+\[
+\partial_i+p_iM_p+q_iM_q-\frac{\partial_i k}{2k}I_2.
+\]
+No spatial direction has been omitted. The source column \(\gamma\), defined by \(\rho=\gamma_1e_1+\gamma_2e_2\), is
+\[
+\begin{aligned}
+\gamma_1&=\frac{54\eta p^2q-(81q^2-6p^3)(\eta^2-p/3)}{a^2\Delta^2},\\
+\gamma_2&=\frac{(81q^2-24p^3)\eta+81pq(\eta^2-p/3)}{a^2\Delta^2}.
+\end{aligned}
+\]
+One way to verify these formulas is to set
+\[
+\alpha=\frac{(-9q,6p)^{\mathsf T}}{a\Delta},\quad
+p_b=-\frac{2\eta}{a},\quad q_b=\frac{\eta^2-p/3}{a}
+\]
+and use \(1/g'(\theta)=\alpha_1e_1+\alpha_2e_2\) and
+\[
+\gamma=-\frac12\bigl[p_b(\partial_p+M_p)+q_b(\partial_q+M_q)\bigr]\alpha.
+\]
+The actual exactness equation has right-hand side \(\gamma/2\), because \(dz=dk/(2\sqrt{k})\).
+
+## 3. One scalar equation at twist one sixth
+
+Adjoin
+\[
+\delta^2=\frac{q^2}4+\frac{p^3}{27},\qquad
+H=-\frac q2+\delta,
+\]
+and put \(E_1=E_0(\delta)\). The quadratic extension is genuine for this fixed target. Indeed, on the line \(x=v=y=1\), the discriminant of \(g\) is
+\[
+-\frac3{2401}\bigl(194481k^6-396900k^4+859824k^3+121500k^2-757800k+750724\bigr).
+\]
+The polynomial in parentheses has degree six and is squarefree. A square in \(\mathbb C(x,v,y,k)\), if it is a polynomial, is a square polynomial up to a constant; its nonzero specialization could not be this squarefree polynomial. Since the discriminant of \(g\) is \(-a^4\Delta\), this also proves that \(\delta\notin E_0\).
+
+Choose \(R^3=H\). Cardano gives
+\[
+T=R-\frac p{3R},\qquad
+e_2=\frac{p^2}{9H}R+HR^{-1}.
+\]
+The cubic trace-zero module splits over \(E_1\) into the two character lines generated by \(R\) and \(R^{-1}\). Put
+\[
+S_+=\gamma_1+\frac{p^2}{9H}\gamma_2,\qquad
+S_-=-\frac p3\gamma_1+H\gamma_2.
+\]
+The target becomes
+\[
+\frac{S_+R+S_-R^{-1}}{2\sqrt{k}}\,\Omega_0,
+\qquad \Omega_0=dx\wedge dv\wedge dy\wedge dk.
+\]
+The two scalar connections are
+\[
+\nabla_i^{\pm}=\partial_i\pm\frac{\partial_iH}{3H}-\frac{\partial_i k}{2k}.
+\]
+Only the plus equation needs to be solved. The nontrivial automorphism \(\sigma\) of \(E_1/E_0\) extends to the splitting field by
+\[
+H\longmapsto-\frac{p^3}{27H},\qquad
+R\longmapsto-\frac p{3R},\qquad
+S_-=-\frac p3\sigma(S_+).
+\]
+It fixes \(T\) and the original cubic field. If \(u_i\) solves the plus equation, the coefficients
+\[
+b_i=Ru_i-\frac{p}{3R}\sigma(u_i)
+\]
+are fixed by \(\sigma\) and have cubic trace zero; hence they lie in \(E_0(T)\). They reconstruct a primitive of the full target. In checking the conjugate equation, one must retain
+\[
+\frac13d\log\sigma(H)=d\log p-\frac13d\log H.
+\]
+The \(d\log p\) term is canceled by differentiating the factor \(-p/3\). Conversely, extend a primitive to the splitting field and apply the cyclic order-three character projector. These projections and finite-field trace show that neither component needed by the original target is discarded.
+
+The original certificate problem is therefore equivalent to the following single scalar equation over the specified algebraic field \(E_1\):
+\[
+\boxed{\quad
+\sum_{i\in\{x,v,y,k\}}
+\left(\partial_i+\frac{\partial_iH}{3H}-\frac{\partial_i k}{2k}\right)u_i
+=\frac{S_+}2,\qquad u_i\in E_1.
+\quad}
+\]
+This is precisely the rank-one connection of twist \(\alpha=1/6\) for
+\[
+h=\frac{k^3}{H^2},\qquad
+\partial_i-\frac16\frac{\partial_i h}{h}
+=\partial_i+\frac{\partial_iH}{3H}-\frac{\partial_i k}{2k}.
+\]
+This is the [generalized twisted connection](../../docs/01-certificates.md#twisted-divergence-and-singular-specialization). Its definition does not show that the displayed source is in the image of its divergence. In particular, \(E_1\) is the actual discriminant double cover of the rational spatial base, and \(h\) is a rational function on it. Neither the even bidegree-\((12,12)\) polynomial model nor the numerator-character hypotheses of the universal Weierstrass theorem follow from Cardano's formulas. Over independent universal coefficient variables the discriminant cover is rational, since \(q=p^3/(27H)-H\); replacing the actual finite coefficient field by that rational field would discard necessary components.
+
+## 4. Why direct coefficient trace does not solve the problem
+
+Before passing to \(k=z^2\), the map
+\[
+(x,v,y,z)\longmapsto(a,b,c,d)
+\]
+is dominant and generically finite: its Jacobian \(J\) equals \(28800/49\) at \((1,1,1,1)\). All four coefficients are invariant under \(z\mapsto-z\), while \(J\) is odd. Thus in coefficient coordinates the original target coefficient \(\rho/J\) is odd, and its trace to \(\mathbb C(a,b,c,d,\theta)\) is zero. This trace kills the class whose exactness was to be proved.
+
+For completeness, let \(V_b\) be the rational spatial vector field that induces \(\partial_b\), fixing \(a,c,d\). Piola's identity gives
+\[
+\operatorname{div}V_b=-V_b(\log J).
+\]
+Hence the tempting coefficient primitive leaves the explicit correction
+\[
+\rho=-\frac12\sum_i\partial_i\!\left(\frac{V_b^i}{g'(\theta)}\right)
+       -\frac{V_b(\log J)}{2g'(\theta)}.
+\]
+The correction is genuinely present: \(V_b(\log J)=-175/64\) at \((1,1,1,1)\). This does not prove nonexactness; it explains why the universal coefficient derivative does not already provide a primitive.
+
+## 5. The target character of the genus-one remainder
+
+In the reflection chart, write the protected equation as
+\[
+F=\mathscr H(Y_2^2),\qquad
+\mathscr H(u)=u^3+B_{\rm phys}u+C_{\rm phys},\qquad
+B_{\rm phys}=\frac57X_0X_1(Y_0^2+2Y_1^2).
+\]
+Its normal source density is indeed
+\[
+-\frac{AF_{Y_2Y_2}}{F_{Y_2}^3}
+=-\frac{A(15u^2+B_{\rm phys})}{4Y_2^3(3u^2+B_{\rm phys})^3}.
+\]
+After the normal-change transgression, the [genus-one packet](https://github.com/user-attachments/files/34648705/reflection-residual-progress.zip) represents this source on the incidence \(\mathscr H(\Phi(t),U(t))=0\), with \(U\) a monic quartic, \(\Phi_3=C+Bt\), the other four coordinate polynomials quadratic, and the endpoint gauge \(\Phi_1(1)=1\). Its finite coefficient field \(E\) is an extension of the rational field of the four quartic parameters \(\boldsymbol u\). The letters \(p,q,r\) in this section refer to the depressed quartic \(U=x^4+px^2+qx+r\), independently of the depressed cubic above.
+
+For the source deformation \(\mathscr H+\varepsilon A\), keep \(U\) and the gauge fixed and let \(\dot\Phi\) be the resulting implicit coefficient velocity. If \(J\) denotes the normal-last volume determinant, the full cofactor transgression gives a time-independent source \(g=-\dot J/2\). The fixed-infinity correction then gives the compact pair
+\[
+h=(h_0,h_2)=\frac J2\Gamma(v_\infty)e_0,
+\]
+where \(\Gamma\) is the quartic Gauss–Manin connection in the basis represented by \(dx/w\) and \((x^2+p/6)\,dx/w\), with \(w^2=U\). Let \(L\) be the packet's logarithmic compact direction, and put \(\ell=(\Gamma_L e_0)_2\ne0\). If \(k=(k_0,k_2)\) is its finite-\(Y_0\)-root forcing, the two actual representatives are
+\[
+R_{\rm base}=h_0-L(h_2/\ell),\qquad
+R_*=h_0-k_0-L\bigl((h_2-k_2)/\ell\bigr).
+\]
+The abstract two-coefficient compact-reduction formula does not identify these algebraic functions with polynomial numerators of bounded bidegree.
+
+Let \(\sigma_Y\) negate \(\Phi_3,\Phi_4\) and fix \(\Phi_0,\Phi_1,\Phi_2,U\). The protected equation and gauge are preserved, but \(A=\Phi_0^3\Phi_3^3\) changes sign. Work on a stable incidence component when available, and otherwise on its full finite sign-orbit algebra with the formulas transported equivariantly. The parameter derivations commute with \(\sigma_Y\). With \(S_Y=\operatorname{diag}(1,1,1,-1,-1)\), implicit differentiation of the coefficient equations gives
+\[
+\sigma_Y(\dot\Phi)=-S_Y\dot\Phi.
+\]
+This follows from the transformation \((\Phi,\varepsilon)\mapsto(S_Y\Phi,-\varepsilon)\) and the invertible coefficient Jacobian.
+
+Put \(\alpha_i=[t^2]\Phi_i\) and \(y_\infty=(\alpha_0,\alpha_1,\alpha_2,B)\). Its parameter derivative matrix changes by left multiplication with \(\operatorname{diag}(1,1,1,-1)\), whereas its source velocity acquires the additional minus sign. Thus \(v_\infty\) is odd. The exact volume formula is
+\[
+J=-\frac4{g_\infty}\det(D_{\boldsymbol u}y_\infty),\qquad
+g_\infty=6\alpha_4^5+\frac{20}{7}\alpha_0\alpha_1\alpha_4.
+\]
+Both determinant and denominator are odd, so \(J\) is even and \(h\) is odd.
+
+For the finite root \(z_0=-C/B\), the functions \(z_0\) and \(R_0=U(z_0)\) are invariant. Its source velocity must include the moving root: \(\dot z_0=(-\dot C B+C\dot B)/B^2\) is odd because \(\dot C,\dot B\) are even and \(C,B\) are odd. Consequently the source velocity of \((\Phi_0(z_0),\Phi_1(z_0),\Phi_2(z_0),U(z_0))\) is odd, while its parameter matrix is even. Hence \(v_{\rm root}\), \(W_0=v_\infty-v_{\rm root}\), and the radial repair
+\[
+\widetilde W_0=W_0+\frac{W_0(R_0)}{4R_0}S
+\]
+are odd; the radial field \(S\) is invariant. The residue-current coefficient \(\mathcal A=(J/B)\widetilde W_0\) is therefore even. Its compact forcing \(k\) is even as well: in the packet's formulas,
+\[
+k=\frac{J}{BR_0}\sum_j\Lambda_jW_0^j,
+\]
+where \(\Lambda_j\) is rational in invariant \(U,z_0,R_0\) and their parameter derivatives. This assertion does not require choosing a lift of \(\sigma_Y\) to an auxiliary square root of \(R_0\). The auxiliary sign used to call this an odd residue is a different involution.
+
+Finally,
+\[
+\iota_L\Omega_{\boldsymbol u}
+=2\,d\log(\alpha_0B^2)\wedge d\log q\wedge d\log\Delta_U,
+\qquad
+\Delta_U=4(p^2+12r)^3-(72pr-27q^2-2p^3)^2.
+\]
+Thus \(L\) and \(\ell\) are invariant, and the target-character projector satisfies
+\[
+\boxed{\quad \frac{1-\sigma_Y}{2}R_*=R_{\rm base}.\quad}
+\]
+The other character is \(-k_0+L(k_2/\ell)\). The full divergence identity remains valid, but an improved valuation of the unprojected \(R_*\) does not show a reduction of its target-character part. The character-specific application should start from \(R_{\rm base}\).
+
+## 6. The quadratic twist retained by sign descent
+
+On the same incidence field or orbit algebra, take the nonzero odd coefficient \(a=\alpha_4\), set \(W=a^2\), and write \(R_{\rm base}=a\overline R\) with \(\overline R\) invariant. Then
+\[
+\frac{R_{\rm base}}{\sqrt U}
+=\frac{\overline R}{\sqrt{U/W}}
+=\frac{W\overline R}{\sqrt{UW}}.
+\]
+The connection after this sign descent is
+\[
+d-\frac12d\log U+\frac12d\log W,
+\]
+equivalently the half-twisted connection for \(UW\) after multiplying the coefficients by \(W\). For the quartic invariants
+\[
+I=p^2+12r,\qquad J_q=72pr-27q^2-2p^3,
+\]
+the twisted quartic has invariants \(W^2I,W^3J_q\), and a Jacobian equation is
+\[
+V^2=Z^3-27W^2IZ-27W^3J_q.
+\]
+This is a legitimate Weierstrass equation, but its coefficients belong to the actual incidence field. They vary under the four parameter derivatives. No rational base with two pairs of homogeneous coordinates, or the required bidegrees \(8,12\), has been established. For example, a hypothetical diagonal grading with \(\deg(p,q,r)=(2m,3m,4m)\) and \(\deg W=d\) would have to satisfy \(d+2m=4\) even to give those two coefficient degrees. Such a grading and the numerator bound still need proof.
+
+On that sign-orbit algebra, trace to the bare quartic field annihilates the odd incidence component; treating the incidence coefficients as constants omits their derivatives. Neither operation applies the universal theorem to the original source. The [incidence-curve packet](https://github.com/user-attachments/files/34648706/reflection-residual-research.zip) retains this distinction: its remaining rational integration is on the normalization of the incidence curve over fixed \((p,q,r)\), which is a different curve from \(w^2=U(x)\). The required global section basis for that calculation has not been constructed here.
+
+## 7. What higher-pole propagation supplies
+
+The [algebraic Weierstrass theorem](../../docs/03d-hodge-loci.md#3d9-weierstrass-pencils-moving-curves-and-singular-pencil-specialization) applies to a nonzero even polynomial \(\mathcal H\) of bidegree \((12,12)\) in variables of weights
+\[
+\deg(x_0,x_1,s_1,X,s_0)=((1,0),(1,0),(0,1),(4,4),(0,1)),
+\]
+with parity \((x_1,s_1)\mapsto(-x_1,-s_1)\). Its moment propagation proves exactness of \(g/h^m\) for every odd polynomial \(\mathcal G\) of bidegree \((12m,12m)\), where \(h,g\) are the restrictions at \(s_0=1\). No smoothness hypothesis is required. For a diagonal numerator of degree \(d\), the Euler field \(E=x_0\partial_{x_0}+x_1\partial_{x_1}+4X\partial_X\) gives
+\[
+\mathcal D_{h,\alpha}\bigl((g/h^m)E\bigr)
+=\bigl(d+6-12(m+\alpha)\bigr)g/h^m.
+\]
+Thus at \(\alpha=1/2\), every odd element of the diagonal polynomial ring localized at \(\mathcal H\) is exact. Higher powers of this denominator are covered.
+
+Arbitrary rational numerators are not covered, even when their degree and character match. For an explicit counterexample, take
+\[
+\mathcal H=x_0^{12}s_0^{12},\qquad
+\mathcal G=\frac{2x_0^{18}s_0^{17}}{(x_1^2-x_0^2)s_1X}.
+\]
+The rational function \(\mathcal G\) is odd of bidegree \((12,12)\). With \(s_0=1\) and \(a=x_1/x_0\), however,
+\[
+h^{-1/2}\frac gh\,dx_0\wedge dx_1\wedge ds_1\wedge dX
+=d\log x_0\wedge d\log\frac{a-1}{a+1}
+ \wedge d\log s_1\wedge d\log X.
+\]
+Its iterated residue at \(x_0=0,a=1,s_1=0,X=0\) is \(1\), so it is not rationally exact.
+
+The gauge identities
+\[
+\mathcal D_{h,\alpha}(h^n v)
+=h^n\mathcal D_{h,\alpha-n}(v),\qquad
+\mathcal D_{hd^2,1/2}(dv)
+=d\,\mathcal D_{h,1/2}(v)
+\]
+are valid, but replacing \(h\) by \(hd^2\) to absorb an additional denominator changes its bidegree. These identities alone do not place an arbitrary rational density within the theorem.
+
+## Verification and remaining equation
+
+Run `python3 scripts/verify-reflection-reductions.py` from the repository root. The [`verify-reflection-reductions.py`](../../scripts/verify-reflection-reductions.py) reads the protected equation and source, and checks the normal density, cubic residue, both connection matrices and flatness, the source column, the squarefree discriminant specialization, Cardano and conjugacy identities, the twist \(1/6\), both Jacobian evaluations, the genus-one sign projection, the gauge identities, and the rational-numerator counterexample. It uses exact SymPy arithmetic and PyYAML; it proves no rational-divergence membership.
+
+The outstanding constructive problem is the scalar equation in §3, or equivalently an actual primitive for the target-character genus-one remainder after all incidence derivatives are retained. The reductions supply neither such a primitive nor a nonexistence obstruction for this target. The higher-pole result is a mathematical extension of the propagation argument; no additional Lean theorem is asserted here.
