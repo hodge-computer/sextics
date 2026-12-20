@@ -1021,6 +1021,10 @@ dialog#infoDialog,
   min-width: 0;
 }
 
+.topbar-left {
+  flex: 1;
+}
+
 .topbar-actions {
   position: relative;
 }
@@ -1159,9 +1163,15 @@ dialog#infoDialog,
 }
 
 .sign-in-button {
+  min-width: 0;
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--rule);
+}
+
+.sign-in-button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sign-in-button:hover:not([aria-disabled='true']) {
@@ -4320,8 +4330,13 @@ dialog#infoDialog::backdrop {
     transition: transform 0.2s ease, visibility 0s linear 0s, box-shadow 0.2s ease;
   }
 
+  .topbar-left {
+    min-width: 34px;
+  }
+
   .menu-button {
     display: inline-flex;
+    flex-shrink: 0;
   }
 
   .topbar {
@@ -4510,10 +4525,13 @@ dialog#infoDialog::backdrop {
     flex-shrink: 1;
   }
 
+  .topbar-left {
+    min-width: 32px;
+  }
+
   .menu-button {
     width: 32px;
     height: 32px;
-    flex-shrink: 0;
   }
 
   .topbar-label-full {
@@ -4542,11 +4560,6 @@ dialog#infoDialog::backdrop {
 
   .sign-in-button {
     max-width: 112px;
-  }
-
-  .sign-in-button > span {
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 }
 
