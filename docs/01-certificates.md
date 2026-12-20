@@ -555,6 +555,76 @@ For a smooth geometrically integral generic section, this realizes the case \([\
 
 *Proof.* Apply the generic residue criterion to the section and descend coefficients to \(k(\lambda_0)\). Transport the certificate by \(\lambda_0\mapsto\lambda\) and apply the lemma. ∎
 
+### Testing exactness on a pencil
+
+The pencil lemma asks for exactness with the parameter held fixed. There are two useful tests for this hypothesis. The first uses coefficient extraction after reduction at a prime. The second uses the variation of the projective residue. Both allow arbitrary poles in the primitive.
+
+Let \(K\) be a number field with a place over a prime \(p\). Normalize the valuation by \(v(p)=1\) and use its Gauss extension to rational functions. A list of coefficient parameters may be adjoined to \(K\). For independent variables \(z=(z_1,\ldots,z_r)\) and \(N=p^n\), write
+\[
+ g(z)=\sum_{0\le a_i<N} z^a g_a(z^N),\qquad
+ \Lambda_N(g)=g_{(N-1,\ldots,N-1)} .
+\]
+Only the spatial variables are replaced by their powers. The coefficient functions are written in the original variable names after extraction.
+
+Every coefficient projection is valuation nondecreasing. Indeed, scale the coefficients to minimum valuation zero. The residue monomials are still linearly independent over the rational functions in \(z^N\), as one sees by clearing denominators. Thus integral elements project to integral elements, and the projections commute with reduction. The identity \(\Lambda_{MN}=\Lambda_M\Lambda_N\) follows by expanding each coefficient again.
+
+**Coefficient extraction lemma.** If \(g=\sum_i\partial_i W_i\), then
+\[
+ v(\Lambda_{p^n}g)\ge n+\min_i v(W_i).
+\]
+
+*Proof.* For \(\partial_i W_i\) only the term with \(a_i=0\) and \(a_j=N-1\) for \(j\ne i\) contributes. Its contribution is \(N\partial_i(W_i)_a\). Differentiation preserves the valuation ring by the quotient rule. ∎
+
+In particular, if \(g\) is integral and \(g\,dz_1\wedge\cdots\wedge dz_r\) is rationally exact, the reduction of \(g\) is killed by some iterate of \(\mathcal C=\Lambda_p\). The primitive need not have good reduction. For data over \(K\) this applies also to primitives over complex constants. Clear the finitely many coefficient identities, keeping one coefficient of each denominator nonzero, and specialize to a finite extension of \(K\). Extend the chosen place to this field. A single extraction would not suffice, as \(z^{p-1}\,dz=d(z^p/p)\) illustrates.
+
+On polynomials in characteristic \(p\), \(\mathcal C\) retains the terms with all exponents \(p-1\bmod p\) and replaces each exponent by its integer quotient by \(p\). We keep coefficients fixed, so this is the coefficient form of Cartier extraction, before undoing Frobenius on constants. In particular \(\mathcal C(B^p A)=B\mathcal C(A)\) for \(B\) over \(\mathbb F_p\).
+
+**Hypersurface pencils.** Let \(m\ge1\), and let \(f,S\) be homogeneous of degrees \(d,md-r-1\) in \(r+1\) variables. Consider the relative form \(S\Omega/f^m\) on \(\mathbb P^r\). Suppose the coefficients are integral at the chosen place with reductions in \(\mathbb F_p\), \(f\ne0\) there, and \(p\ge m\). Put \(e=d-r-1\). If \(e\ge0\), take the vector space of degree-\(e\) forms and define, using the reduced polynomials,
+\[
+ b=\mathcal C(S f^{p-m}),\qquad M(B)=\mathcal C(B f^{p-1}).
+\]
+Here extraction can be made in all homogeneous variables. Total degree forces the missing congruence on any affine chart, and the resulting degree is \(e\). The successive extracted coefficients on that chart have denominator \(f\) and numerators \(b,Mb,M^2b,\ldots\). If \(M^{\binom{e+r}{r}}b\ne0\), rational exactness in characteristic zero is impossible, by stabilization of the kernels of powers of \(M\). For \(e=0\) this requires just two nonzero coefficients at \(z_0^{p-1}\cdots z_r^{p-1}\).
+
+For a parameter \(s\), one may first specialize in characteristic zero wherever the displayed rational form is regular in \(s\) as a function-field element. Indeed, take the constant Laurent coefficient of a putative relative primitive in \(s-s_0\). The relative derivatives act coefficientwise. Apply the test when the specialized data admit a reduction as above. When the generic equation is integral, the [lifting lemma on the projective line](01a-generic-fiber.md#integration-on-the-projective-line) identifies this question with exactness of the generic residue. Nonvanishing in the fiber still permits the relative class to be a derivative along the base.
+
+**All pencils through a hyperplane.** Take \(e=1\), \(n=r+1\) and \(m=q+1\). Let \(F,A\) be defined over a number field. Fix a hyperplane \(H\) over the same field and write each pencil through it as \(z_{r+1}=h(z)+sL(z)\), with \(H\) the member at zero and \(L\ne0\). Here \(h,L\) are linear forms in \(z_0,\ldots,z_r\). Put \(f=F|_H\), \(A_0=A|_H\). The volume factor gives numerator \(L A_0\) at zero. In addition to \(M\), form the linear map
+\[
+ B(L)=\mathcal C(L A_0 f^{p-m}).
+\]
+Assume the reduction hypotheses above for \(f,A_0\). If \(M\) and \(B\) are invertible, the relative ambient form on every pencil through \(H\) is nonexact, even with complex coefficients.
+
+*Proof.* Specialize at zero. Descend the primitive and \(L\) together to a finite extension of the field of definition, keeping \(L\ne0\). Scale them by the same constant to give \(L\) minimum coefficient valuation zero. The successive numerators \(M^{j-1}B(\bar L)\) for \(j\ge1\) are all nonzero, contradicting the coefficient extraction lemma. ∎
+
+If one hyperplane passes this test, the conclusion holds for every pencil through a very general hyperplane. Indeed, take the coefficients of \(h\) algebraically independent over the field of definition. A relation modulo exact forms between the forms with numerators \(z_i A_0\) descends to the rational function field in these coefficients. Normalize one coefficient of the relation to 1, descend to a finite extension and take normalized trace. Specialize the coefficients of \(h\) one at a time to the tested values. At each step give the relation minimum order zero by scaling it and its primitive by the same parameter power. Constant Laurent coefficients then give a nonzero relation on the tested hyperplane, a contradiction.
+
+**Valuations for even sextics.** On the chart \(X_0=1\), take \(F\) of degree at most six, even in the three \(Y\)'s, and \(A\) of degree at most \(6(m-1)\), odd in the \(Y\)'s, with \(m\ge2\). Take \(p\)-integral rational coefficients with \(v(F)=0\). Then
+\[
+ v(\Lambda_{p^n}(A/F^m))\ \ge\
+ \begin{cases}
+ n-m+2 & p\text{ odd},\\
+ n-m+1 & p=2.
+ \end{cases}
+\]
+Thus the necessary linear growth of valuations holds on the original chart independently of exactness.
+
+*Proof.* Set \(L=\lceil m/p\rceil\), \(G=(F(z)^p-F(z^p))/p\), and expand in the completion for the Gauss valuation. One extraction gives
+\[
+ \Lambda_p(A/F^m)=
+ \sum_{j\ge0}(-p)^j\binom{L+j-1}{j}
+ \frac{\Lambda_p(A F^{pL-m}G^j)}{F^{L+j}}.
+\]
+The numerator before projection has degree at most \(6p(L+j)-6\). Extraction in five variables leaves degree at most \(6(L+j-1)\). For odd \(p\), odd \(Y\)-parity survives, so no pole-one term occurs. For \(p=2\) a pole-one numerator is constant and its next extraction vanishes exactly, since \(1/F\) is even under simultaneous negation of the three \(Y\)'s while the selected basis monomial is odd.
+
+Along a nonzero path of \(n\) extractions let \(m_0=m\) and \(m_{i+1}=\lceil m_i/p\rceil+j_i\). Every input \(m_i\) is at least two. Its contribution to the valuation is at least \(j_i\ge1+m_{i+1}-m_i\). Summing gives \(n+m_n-m\), with \(m_n\ge2\) at odd primes and \(m_n\ge1\) at two. The projections are continuous, and truncation at any fixed valuation makes the expansions finite. ∎
+
+**Differentiating the relative residue.** A complementary test uses the bottom Hodge component. Let \(f_s\) define a one-parameter family of degree-\(d\) hypersurfaces in \(\mathbb P^r\) with smooth generic member, \(r\ge2\) and \(d\ge2\). Let \(\deg S_s=md-r-1\) with \(1\le m\le r\). If the residue of \(S_s\Omega/f_s^m\) is exact at the generic point over the parameter field, then
+\[
+ S_s(\partial_s f_s)^{r-m}=0
+ \quad\text{in the Jacobian ring of } f_s .
+\]
+
+*Proof.* [Restriction to the generic point](01a-generic-fiber.md#integration-in-two-steps) is horizontal. The \((r-m)\)-th derivative must therefore vanish there too. Spread the rational primitive of the derivative over an open set of the parameter line. On a general complex member the resulting projective class is supported on a divisor and so has zero component of type \((0,r-1)\). By [Griffiths reduction](#projective-residues-and-the-hodge-filtration), the last graded piece of primitive cohomology is represented by the pole of order \(r\) modulo Jacobian numerators. Only the derivatives falling on the denominator at every step reach this order. Their numerator is the stated product times \((-1)^{r-m}m(m+1)\cdots(r-1)\). ∎
+
 ### Specialization
 
 The issue in specializing an exact form is that its primitive may have a pole in the parameter. The following observation applies to both ordinary and twisted differentiation.
