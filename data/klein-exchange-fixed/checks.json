@@ -1,0 +1,13 @@
+{
+  "id": "klein-exchange-fixed",
+  "degreeSixJacobianRanks": [
+    36,
+    37
+  ],
+  "hessianSymmetrizerDimension": 1,
+  "quadraticRanksYX": [
+    6,
+    6
+  ],
+  "socleCoefficientMod5": 2
+}

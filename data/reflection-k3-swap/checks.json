@@ -1,0 +1,42 @@
+{
+  "id": "reflection-k3-swap",
+  "degreeSixJacobianRanks": [
+    36,
+    37
+  ],
+  "hessianSymmetrizerDimension": 2,
+  "quadraticRanksYX": [
+    6,
+    6
+  ],
+  "ternaryJacobianRanks": [
+    9,
+    10
+  ],
+  "frobenius": {
+    "3": {
+      "traces": [
+        1,
+        7,
+        -17,
+        319,
+        691,
+        -467
+      ],
+      "irreducibleModulo": 23,
+      "determinant": "20/9"
+    },
+    "5": {
+      "traces": [
+        1,
+        51,
+        -149,
+        -1949,
+        2251,
+        60201
+      ],
+      "irreducibleModulo": 79,
+      "determinant": "41/25"
+    }
+  }
+}

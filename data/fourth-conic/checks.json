@@ -1,0 +1,18 @@
+{
+  "id": "fourth-conic",
+  "degreeSixJacobianRanks": [
+    36,
+    37
+  ],
+  "hessianSymmetrizerDimension": 1,
+  "quadraticRanksYX": [
+    4,
+    6
+  ],
+  "cubicPrincipalMinorMod101": 54,
+  "pencilPrime": 7,
+  "pencilDeterminantsYX": [
+    1,
+    5
+  ]
+}

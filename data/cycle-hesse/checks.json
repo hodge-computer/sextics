@@ -1,0 +1,25 @@
+{
+  "id": "cycle-hesse",
+  "degreeSixJacobianRanks": [
+    36,
+    37
+  ],
+  "hessianSymmetrizerDimension": 1,
+  "quadraticRanksYX": [
+    3,
+    0
+  ],
+  "diagonalOrders": [
+    72,
+    24
+  ],
+  "residueHodgeNumbers": [
+    6,
+    26,
+    6
+  ],
+  "surfaceRanksMod11": [
+    22,
+    23
+  ]
+}

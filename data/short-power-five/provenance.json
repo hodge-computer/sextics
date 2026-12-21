@@ -1,0 +1,23 @@
+{
+  "instanceId": "short-power-five",
+  "variables": [
+    "X0",
+    "X1",
+    "X2",
+    "Y0",
+    "Y1",
+    "Y2"
+  ],
+  "statementSource": "instance.rec",
+  "contextSource": "why.md",
+  "sameVarietyInstances": [],
+  "mathematicalChecks": "checks.json",
+  "checkCommand": "python3 scripts/audit-atlas-boundaries.py",
+  "references": [
+    "data/short-power-presentation/why.md",
+    "docs/03-geometric-support.md",
+    "docs/03b-weighted-threefolds.md",
+    "docs/03c-quadratic-nets.md"
+  ],
+  "existenceStatus": "The free sixth power gives no deck descent for this character. Neither a binary summand nor a net is present."
+}

@@ -83,6 +83,12 @@
     "quadratic-cubic-pullback",
     "eight-plane-configuration",
     "diagonal-permutation",
-    "klein-conjugate-invariant"
+    "klein-conjugate-invariant",
+    "short-power-five",
+    "reflection-k3-swap",
+    "triple-deck-k3",
+    "cycle-hesse",
+    "fourth-conic",
+    "klein-exchange-fixed"
   ]
 }

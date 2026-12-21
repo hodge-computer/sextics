@@ -79,6 +79,14 @@
     ],
     "category": "Challenge instances"
   },
+  "cycle-hesse": {
+    "F": "F_0+\\tfrac12\\cdot\\sum_{\\rm cyc} X_0^3\\cdot X_1\\cdot Y_0\\cdot Y_1+(X_0\\cdot X_1\\cdot X_2)^2",
+    "A": "\\sum_{\\rm cyc} X_0\\cdot Y_0\\cdot X_1^2\\cdot X_2^2",
+    "definitions": [
+      "F_0=\\sum_{i=0}^2(X_i^6+Y_i^6)"
+    ],
+    "category": "Challenge instances"
+  },
   "cycle-q2": {
     "F": "F_0 + \\frac{X_{0}^{3} X_{1} Y_{0} Y_{1}}{2} + \\frac{X_{0} X_{2}^{3} Y_{0} Y_{2}}{2} + \\frac{X_{1}^{3} X_{2} Y_{1} Y_{2}}{2}",
     "A": "X_{0}^{2} X_{1}^{2} X_{2}^{3} Y_{0}^{2} Y_{1}^{2} Y_{2}",
@@ -250,6 +258,17 @@
     ],
     "category": "Challenge instances"
   },
+  "fourth-conic": {
+    "F": "F_0+5\\bigl(P+R+C\\cdot Q\\bigr)",
+    "A": "X_0^3\\cdot Y_0^3",
+    "definitions": [
+      "F_0=\\sum_{i=0}^2(X_i^6+Y_i^6)",
+      "P=X_1^2\\cdot X_2^2\\cdot Y_0^2+2X_2^2\\cdot X_0^2\\cdot Y_1^2+3X_0^2\\cdot X_1^2\\cdot Y_2^2",
+      "R=\\sum_{\\rm cyc}\\bigl(X_0^2\\cdot Y_0^4+(X_1\\cdot X_2+X_0^2)\\cdot Y_1^2\\cdot Y_2^2\\bigr)",
+      "C=X_0\\cdot X_1\\cdot X_2\\cdot(X_0+X_1+X_2),\\qquad Q=Y_0\\cdot Y_1+Y_1\\cdot Y_2+Y_2\\cdot Y_0"
+    ],
+    "category": "Challenge instances"
+  },
   "hesse-radial-hesse-cofactor-d4-rational": {
     "F": "F_0 + X_{0}^{2} X_{2}^{2} Y_{2}^{2} + 4 X_{1}^{6} + 21 X_{1}^{4} Y_{1}^{2} + 30 X_{1}^{2} Y_{1}^{4} + 13 Y_{1}^{6}",
     "A": "X_{0} X_{1} X_{2}^{3} Y_{1}",
@@ -394,6 +413,16 @@
       "t=\\frac57",
       "K=X_0^5\\cdot X_1+X_1^5\\cdot X_2+X_2^5\\cdot X_0",
       "P=2 \\cdot X_{0}^{3} \\cdot X_{2} \\cdot Y_{1} \\cdot Y_{2} + X_{0} \\cdot X_{1}^{3} \\cdot Y_{0} \\cdot Y_{1} + 3 \\cdot X_{1} \\cdot X_{2}^{3} \\cdot Y_{0} \\cdot Y_{2}"
+    ],
+    "category": "Challenge instances"
+  },
+  "klein-exchange-fixed": {
+    "F": "H(X)+H(Y)+5\\cdot\\bigl(P(X,Y)+P(Y,X)\\bigr)",
+    "A": "Q\\cdot\\bigl(K(X)-K(Y)\\bigr)",
+    "definitions": [
+      "Q=\\sum_{i=0}^2 X_i\\cdot Y_i,\\qquad K(Z)=\\sum_{\\rm cyc} Z_0^3\\cdot Z_1",
+      "H(Z)=Z_0^5\\cdot Z_2+Z_1^5\\cdot Z_0+Z_2^5\\cdot Z_1-5Z_0^2\\cdot Z_1^2\\cdot Z_2^2",
+      "P(X,Y)=\\sum_{\\mathrm{cyc}}\\bigl(X_0^4\\cdot Y_2^2+4X_0^3\\cdot X_2\\cdot Y_0\\cdot Y_1-2X_0^2\\cdot X_1^2\\cdot Y_0\\cdot Y_2-4X_0^2\\cdot X_1\\cdot X_2\\cdot Y_1^2\\bigr)"
     ],
     "category": "Challenge instances"
   },
@@ -581,6 +610,26 @@
     ],
     "category": "Challenge instances"
   },
+  "reflection-k3-swap": {
+    "F": "\\tfrac12\\cdot\\bigl(f(U)+f(V)\\bigr)",
+    "A": "\\tfrac14\\cdot\\bigl(B(U)-B(V)\\bigr)",
+    "definitions": [
+      "U=X+Y,\\quad V=X-Y,\\quad B(x,y,z)=x^2\\cdot y^2\\cdot z^2",
+      "f(x,y,z)=g(x,y)+z^2\\cdot h(x,y)+z^4\\cdot(x\\cdot y-y^2)+z^6",
+      "g(x,y)=x^6-x^5\\cdot y+2x^3\\cdot y^3+y^6",
+      "h(x,y)=-x^3\\cdot y+x^2\\cdot y^2+2x\\cdot y^3+y^4"
+    ],
+    "category": "Challenge instances"
+  },
+  "short-power-five": {
+    "F": "F_0+\\frac5{7^7}\\cdot\\bigl((L+M)^6+(L-M)^6\\bigr)",
+    "A": "X_0^3\\cdot Y_0^3",
+    "definitions": [
+      "F_0=\\sum_{i=0}^2(X_i^6+Y_i^6)",
+      "L=X_0+2X_1+3X_2,\\qquad M=Y_0+3Y_1"
+    ],
+    "category": "Challenge instances"
+  },
   "short-power-presentation": {
     "F": "F_0+\\frac5{7^7}\\cdot\\bigl((L+M)^6+(L-M)^6\\bigr)",
     "A": "X_{0}^{3} \\cdot Y_{0}^{3}",
@@ -657,6 +706,15 @@
     "A": "X_{0}^{3} Y_{0} Y_{1} Y_{2}",
     "definitions": [
       "F_0=X_0^6+X_1^6+X_2^6+Y_0^6+Y_1^6+Y_2^6"
+    ],
+    "category": "Challenge instances"
+  },
+  "triple-deck-k3": {
+    "F": "F_0+\\tfrac57\\cdot\\bigl(P+X_0\\cdot Y_0^2\\cdot X_2^3+X_1^2\\cdot Y_0\\cdot Y_1^3+X_0^2\\cdot Y_0\\cdot Y_2^3\\bigr)",
+    "A": "X_0^3\\cdot Y_0^3",
+    "definitions": [
+      "F_0=\\sum_{i=0}^2(X_i^6+Y_i^6)",
+      "P=X_0\\cdot X_1^3\\cdot Y_0^2+X_0\\cdot X_1\\cdot Y_0^4"
     ],
     "category": "Challenge instances"
   },

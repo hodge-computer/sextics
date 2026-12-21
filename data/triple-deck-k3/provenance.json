@@ -1,0 +1,23 @@
+{
+  "instanceId": "triple-deck-k3",
+  "variables": [
+    "X0",
+    "X1",
+    "X2",
+    "Y0",
+    "Y1",
+    "Y2"
+  ],
+  "statementSource": "instance.rec",
+  "contextSource": "why.md",
+  "sameVarietyInstances": [],
+  "mathematicalChecks": "checks.json",
+  "checkCommand": "python3 scripts/audit-atlas-boundaries.py",
+  "references": [
+    "data/cyclic-triple-residual/why.md",
+    "docs/03-geometric-support.md",
+    "docs/03c-quadratic-nets.md",
+    "docs/04-known-locus-and-frontier.md"
+  ],
+  "existenceStatus": "The junior quotients cover every other rational deck sector. The equal nonzero characters meet the holomorphic part of a K3 fibration."
+}

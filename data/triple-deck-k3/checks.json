@@ -1,0 +1,19 @@
+{
+  "id": "triple-deck-k3",
+  "degreeSixJacobianRanks": [
+    36,
+    37
+  ],
+  "hessianSymmetrizerDimension": 1,
+  "quadraticRanksYX": [
+    1,
+    3
+  ],
+  "groupOrder": 54,
+  "kernelOrder": 18,
+  "residueHodgeNumbers": [
+    26,
+    50,
+    6
+  ]
+}

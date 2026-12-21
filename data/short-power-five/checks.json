@@ -1,0 +1,19 @@
+{
+  "id": "short-power-five",
+  "degreeSixJacobianRanks": [
+    36,
+    37
+  ],
+  "hessianSymmetrizerDimension": 2,
+  "quadraticRanksYX": [
+    1,
+    1
+  ],
+  "catalecticantRank": 8,
+  "restrictionGaloisOrder": 720,
+  "residueHodgeNumbers": [
+    88,
+    154,
+    6
+  ]
+}
