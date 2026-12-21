@@ -5,4 +5,4 @@ Put \((u,w,x)=(X_0^2,Y_0^2,X_1^2)\). On the line \(u+w+C\cdot x=0\), the cubic \
 -\frac{3C-2}{4}\cdot x\cdot(u-w)^2
 \qquad\text{if}\qquad C^3+2C^2-4=0.
 \]
-The parameter polynomial is irreducible over \(\mathbb Q\). The three tangent lines are conjugate, and tracing the [contact fields](../../docs/02-explicit-constructions.md) gives a rational field for the single monomial.
+The parameter polynomial is irreducible over \(\mathbb Q\). The three tangent lines are conjugate. Can we use them together to obtain a rational field for the single monomial?

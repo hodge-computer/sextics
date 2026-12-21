@@ -1,5 +1,5 @@
-Write \(p(u,w,x)\) for the cubic in \((X_0^2,Y_0^2,X_1^2)\) inside \(F\). The identity
+In the [first collision](../ternary-collision-cb-d2/solution.md) the point of triple contact lies on \(x=0\). Here we change the cubic and the line to put it on \(u=0\). In the same coordinates \((u,w,x)=(X_0^2,Y_0^2,X_1^2)\), the new cubic \(p\) satisfies
 \[
-p(u,w,u+w)=4u^3
+p(u,w,u+w)=4u^3.
 \]
-puts all three intersections with \(x=u+w\) at \((0:1:1)\). Here \(u=0\) plays the role of \(x=0\) in the [first collision](../ternary-collision-cb-d2/why.md). The odd factors in the numerator are correspondingly \(X_1\cdot Y_0\), and the field differentiates just these two variables.
+All three intersections with \(x=u+w\) now occur at \((0:1:1)\). This time the restriction pulls back to \(4X_0^6\), and the target is odd in the other pair \(X_1,Y_0\).

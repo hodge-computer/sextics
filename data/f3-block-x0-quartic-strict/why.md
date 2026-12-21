@@ -7,4 +7,4 @@ With mixed coefficient \(1\), the cubic restricts to a square on the conic \(u^2
 \[
 p(s\cdot r,s^2,r^2)=(s^3+r^3)^2.
 \]
-Pulling the conic back gives the quartic denominator. The corresponding field produces the two terms of \(A\) in the ratio \(1\) to \(-5/3\). The [Hesse web](../family-hesse-web/why.md) changes the mixed coefficient to \(-2\) and asks for the first monomial alone.
+The [tangent line](../ternary-tangent-residual-h2-d2/why.md) pulled back to a quadric. Here the conic pulls back to the quartic \(X_0^4-X_1^2\cdot Y_0^2\). The target asks for a particular combination of \(X_0^3\cdot Y_0^3\) and \(X_0\cdot X_1^4\cdot Y_0\) on this sextic.

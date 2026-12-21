@@ -3,4 +3,4 @@ The quadratic \(R\) multiplying \(X_0^2\cdot X_1^2\) contains a mixed term \(\fr
 a^3+b^3+c^3-3a\cdot b\cdot c
 =X_0^6+X_1^6+X_0^2\cdot X_1^2\cdot R-R^3/27.
 \]
-The [quartic example](../passive-quadratic-d4-strict-rational/why.md) uses two of the three factors as its denominator. Here we use all three. The field differentiates only \(X_0,X_1\), so it treats both \(R\) and the factor \(X_2\cdot Y_1\) in the target as constants.
+The [quartic example](../passive-quadratic-d4-strict-rational/solution.md) uses two of the three factors as its denominator. The whole cubic is another possible denominator. In either case, differentiation in \(X_0,X_1\) treats both \(R\) and the multiplier \(X_2\cdot Y_1\) as constants.

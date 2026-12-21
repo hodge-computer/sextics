@@ -4,4 +4,4 @@ Removing that term restores a symmetry. For a primitive ninth root \(\zeta\), th
 \[
 (X_0,X_1,X_2)\longmapsto(\zeta\cdot X_0,\zeta^4\cdot X_1,\zeta^7\cdot X_2)
 \]
-preserves \(F\) and scales \(U,V\) by \(\zeta^2,\zeta^8\), respectively. Given a certificate for the difference on this sextic, we could combine it with its transform to recover each monomial separately. The [split theorem](../../docs/03a-split-and-k3.md) gives existence for all odd targets.
+preserves \(F\) and scales \(U,V\) by \(\zeta^2,\zeta^8\), respectively. Given a certificate for the difference on this sextic, we could combine it with its transform to recover each monomial separately.

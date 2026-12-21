@@ -4,4 +4,4 @@ Write \(u=X_0^2\), \(w=Y_0^2\) and \(L=u-2w\). The binary part of \(F\) satisfie
 \[
 u^3-2u^2\cdot w+w^3=L^3+w\cdot(2u-3w)^2.
 \]
-This pairs \(L^3\) with \(Y_1^6\). The quartic factor of \(L^3+Y_1^6\) supplies the denominator up to a constant. [The second Y-type example](../ytype-companion-231-d4-strict-rational/why.md) uses the same factorization with a different \(L\).
+The factorization of \(L^3+Y_1^6\) suggests trying a quartic denominator, as in the [Fermat pair](../fermat-pair-rational-d4-strict/solution.md). Here one also has to account for the square \((Y_0\cdot(2u-3w))^2\).

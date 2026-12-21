@@ -12,4 +12,4 @@ Writing \(U=X+Y,\ V=X-Y\), we take
 \[
 F=f(U)+f(V),\qquad A=g(U)-g(V).
 \]
-The [block swap](../../docs/03a-split-and-k3.md#3a4-when-the-involution-swaps-the-blocks) makes the difference odd. Compare [contact along a single line](../cone-ladder-linear/why.md) and [coupling the two copies](../polarized-contact-coupled-d2/why.md).
+Negating \(Y\) exchanges \(U,V\), so the difference is odd.
