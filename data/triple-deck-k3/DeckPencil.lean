@@ -23,7 +23,7 @@ section Coefficients
 variable {R : Type*} [CommRing R]
 
 /-- A numerator of the twisted divergence after multiplication by
-twice the polynomial and the square of the common denominator. -/
+the equation and the square of the common denominator. -/
 def current (H D : Poly R) (N : Fin 5 → Poly R) : Poly R :=
   ∑ i, (H * (D * pderiv i (N i) - N i * pderiv i D) -
     D * pderiv i H * N i)

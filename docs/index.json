@@ -73,7 +73,7 @@
       "number": "3b",
       "title": "3B. Weighted threefolds and two-reflection sextics",
       "shortTitle": "Weighted threefolds",
-      "description": "Norm contacts, reflection quotients, binary summands, two-prime simplicity and regular trace forms.",
+      "description": "Norm contacts, reflection quotients, binary summands, moving presentations, three cubic decks and a common quadratic form.",
       "source": "docs/03b-weighted-threefolds.md",
       "content": "docs/weighted-threefolds.html"
     },

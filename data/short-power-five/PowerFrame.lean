@@ -1,3 +1,4 @@
+import HodgeComputer.Constructions.DoubleOctic.FermatShifts
 import Proposal.PowerNormal
 
 /-!
@@ -46,17 +47,7 @@ theorem level_pack {j : ℕ} {a : Exp} (hw : wt a = pole j) (ha : Small a) :
     level (pack a hw ha) = j :=
   same_pole ((level_eq _).symm.trans hw)
 
-/-- One factor for every application of the Fermat reduction. -/
-def weight (d n : ℕ) : ℕ :=
-  if n < d+1 then 1 else (n-d) * weight d (n-(d+1))
-termination_by n
-
-theorem weight_low {d n : ℕ} (h : n < d+1) : weight d n = 1 := by
-  rw [weight, ite_eq_left h]
-
-theorem weight_step (d n : ℕ) : weight d (n+(d+1)) = (n+1) * weight d n := by
-  rw [weight, ite_eq_right (by omega), Nat.add_sub_cancel,
-    show n + (d+1) - d = n+1 by omega]
+open DoubleOctic.FermatShifts (weight weight_low weight_step)
 
 def amplitude (a : Exp) : ℕ := ∏ i, weight (cap i) (a i)
 

@@ -56,7 +56,11 @@ The common angular calculation in [`KleinAngular.lean`](KleinAngular.lean) gives
  D_2=14m^2,\qquad (CF-P_3)^2+E_6=c_0 f_1^2.
 \]
 
-The new identity in [`KleinCross.lean`](KleinCross.lean) concerns the expression
+The [mixed term of §3B.13](../../docs/03b-weighted-threefolds.md#proof-of-the-dihedral-sector-theorem) predicts the quintic. The characteristic polynomial of \(T\) is \(t\cdot(t^2-28)\). On the two nonzero angular pieces of \(F,K\) the eigenvalues of \(\omega\) thus have square \(4^2\cdot28=448\). Direct differentiation gives \(\omega^3 K=448\cdot\omega K\), and differentiating the squared identity above gives \(F_0=F-\omega^2 F/448=P_3/C\). Since \(Q\) is constant in this direction, the mixed term after removing \(Q\) is
+\[
+ F_0\cdot K+\frac{f_1\cdot k_1-F\cdot k_2}{448}.
+\]
+Multiplication by \(112\cdot7\cdot C\) clears the scale. The identity in [`KleinCross.lean`](KleinCross.lean) concerns the expression
 
 \[
  B_5=112\left(7P_3K+4\cdot14^3(f_1 k_1-F k_2)\right).
@@ -110,7 +114,7 @@ They give both identities needed to first order,
  J^2=H+sR_J,\qquad A R_J+2(G-Ha_s)=sR_A.
 \]
 
-The first follows by squaring the determinant. For the second, replace \(H\) by \(D_2 c_0 f_1^2/32-sR_J\), use \(f_1a_s=Qk_1\) and \(u+4v=56Q\), and substitute the mixed identity for \(B_5\). The terms in \(P_3K\) and \(f_1 k_1\) cancel. This explains the additional derivative, and why the quintic includes the term \(-F k_2\).
+The first follows by squaring the determinant. For the second, replace \(H\) by \(D_2 c_0 f_1^2/32-sR_J\), use \(f_1a_s=Qk_1\) and \(u+4v=56Q\), and substitute the mixed identity for \(B_5\). The terms in \(P_3K\) and \(f_1 k_1\) cancel. The term \(-F\cdot k_2\) completes the angular cancellation before restriction and contributes to \(R_A\) after division by \(F\).
 
 [`KleinInput.lean`](KleinInput.lean) checks both homogeneous degrees, the exact target polynomials, and primality of \(F\). On the plane \(X_0=1,\ Y=0\), the restriction is \(z^5-5t^2z^2+t^5z+t\) in \(z=X_1,\ t=X_2\). It is Eisenstein at \(t\), and the line \(z=t\) retains degree six. Thus a nonconstant factor cannot specialize to a unit.
 
@@ -141,7 +145,9 @@ In the new coordinates use \(V_*=(A,0,w)\). Since \(H\) is independent of \(s\),
  2H\operatorname{div}_Z V_*-V_*(H)=-2(G-Ha_s).
 \]
 
-[`KleinCriterion.lean`](KleinCriterion.lean) proves this version of transport and uses `DoubleOctic.Lift.finish`. The six entries of the field \(b=M^{-1}V_*\) are regular at \((F)\) and \(b(F)=A\). The change-of-variables formula for divergence yields
+The moving-numerator lift of [§3B.13](../../docs/03b-weighted-threefolds.md#dihedral-quotients-deck-involution-descent-and-squared-jacobian-pullback) is implemented by `DoubleOctic.MovingLift.of_chart` in [`MovingLift.lean`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/MovingLift.lean). [`KleinCriterion.lean`](KleinCriterion.lean) supplies the branch, the field embedding and the two regular remainders.
+
+The six entries of the field \(b=M^{-1}V_*\) are regular at \((F)\) and \(b(F)=A\). The change-of-variables formula for divergence yields
 
 \[
 \begin{aligned}
