@@ -18,7 +18,9 @@ Changes on `main` trigger `.github/workflows/deploy-website.yml`, which publishe
 
 ## Catalogue curation
 
-The catalogue lists fixed instances of the existence problem in `formal/README.md`. `data/catalogue.json` determines displayed instance numbers; append new instances to preserve the order of existing entries. Solving an instance does not renumber other entries. The sidebar shows both open and solved targets by descending number. Previous/next navigation follows that same order. These numbers are presentation labels; proofs, discussion mappings, and acceptance records use stable instance IDs. Each instance has an exact statement, motivation, mathematical context, and saved visualization.
+The catalogue lists fixed instances of the existence problem in `formal/README.md`. Each instance has an exact statement, motivation, mathematical context, and saved visualization. Instance IDs are permanent. Use them in proofs, discussion mappings, acceptance records, Discord announcements and other persistent references.
+
+The website assigns display numbers by position in `data/catalogue.json`. Reordering the catalogue changes these numbers. Solving an instance leaves them unchanged. The sidebar lists open targets first, then solved targets, in descending numerical order within each group. Previous/next navigation follows that same order.
 
 A target is open until a checked and merged PR has an acceptance record. The publisher derives solved status, contributor attribution, and leaderboard credit from that record. Solution files are first introduced by their solve PR and remain beside the target after acceptance.
 
@@ -36,7 +38,7 @@ Meshes are approximations for navigation and exploration. A real slice and camer
 
 Preserve any distinct mathematical results and credit in the surviving explanation. Remove the target from the catalogue, data directory, presentation, slices, related-instance lists, technique index and discussion mapping. Update links in the remaining content. The atlas numbers the remaining entries consecutively in catalogue order.
 
-Run the content checks, review Lean dependencies and compare the release manifests and leaderboards. Publish the site and [redeploy the discussion service](infra/aws/README.md) from the same revision. For any GitHub discussion approved for deletion, verify the original mapping, instance marker and comments, including replies, before deleting it. Atlas numbers can change.
+Run the content checks, review Lean dependencies and compare the release manifests and leaderboards. Publish the site and [redeploy the discussion service](infra/aws/README.md) from the same revision. For any GitHub discussion approved for deletion, verify the original mapping, instance marker and comments, including replies, before deleting it.
 
 ## Leaderboard
 

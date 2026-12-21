@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Unit tests for Discord discussion comment creation, deletion, and reconciliation."""
+"""Unit tests for Discord announcements, deletion, and reconciliation."""
 import importlib.util
+import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 import urllib.error
 from unittest.mock import patch
@@ -26,6 +28,37 @@ class FakeResponse:
 
 
 class DiscordAlertsTests(unittest.TestCase):
+    def test_atlas_alerts_use_instance_ids_across_reorders(self):
+        with TemporaryDirectory() as folder:
+            site = Path(folder)
+            (site / 'proof.json').write_text(json.dumps({
+                'credit': {'githubLogin': 'solver'},
+                'pullRequest': {'number': 5, 'url': f'{alerts.REPO}/pull/5'}}))
+            records = [{'id': 'target-a', 'title': 'A', 'formalStatus': 'proved', 'path': 'proof.json'},
+                       {'id': 'target-b', 'title': 'B', 'formalStatus': 'open'}]
+            state = alerts.snapshot({'records': []})
+            messages = []
+            alerts.announce({'records': records}, state, site, messages.append, lambda _: None)
+            self.assertEqual([m['embeds'][0]['title'] for m in messages],
+                             ['New solve · `target-a`', 'New atlas instance · `target-b`'])
+            self.assertEqual(alerts.pending_events({'records': records[::-1]}, state), [])
+
+    def test_discussion_alert_labels_only_atlas_targets(self):
+        with TemporaryDirectory() as folder:
+            site = Path(folder)
+            (site / 'discussions').mkdir()
+            (site / 'data').mkdir()
+            (site / 'discussions/index.json').write_text(json.dumps({
+                'repository': 'hodge-computer/sextics', 'instances': {'target-a': {'number': 7}}}))
+            (site / 'data/catalogue.json').write_text(json.dumps({'instanceIds': ['target-a']}))
+            for number, heading in [(7, 'New discussion comment · `target-a`'), (8, 'New discussion comment')]:
+                event = {'action': 'created', 'repository': {'full_name': 'hodge-computer/sextics'},
+                         'discussion': {'title': 'Topic', 'number': number},
+                         'comment': {'id': 1, 'user': {'login': 'reader'},
+                                     'html_url': f'{alerts.REPO}/discussions/{number}#discussioncomment-1'}}
+                _, message = alerts.discussion_payload(event, site)
+                self.assertEqual(message['embeds'][0]['title'], heading)
+
     def test_delete_message_treats_204_and_404_as_success(self):
         with patch.object(alerts.urllib.request, 'urlopen', return_value=FakeResponse(204)) as mock_open:
             self.assertEqual(alerts.delete_message(WEBHOOK, '987654321'), 'deleted')
