@@ -49,7 +49,6 @@
     "mixed-biweight",
     "off-paired",
     "mixed-polar",
-    "dense-rational",
     "holdout-q2",
     "cycle-q2",
     "holdout-bundle",
@@ -80,6 +79,7 @@
     "triple-deck-k3",
     "cycle-hesse",
     "fourth-conic",
-    "klein-exchange-fixed"
+    "klein-exchange-fixed",
+    "dense-rational"
   ]
 }

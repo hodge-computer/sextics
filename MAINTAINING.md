@@ -20,7 +20,7 @@ Changes on `main` trigger `.github/workflows/deploy-website.yml`, which publishe
 
 The catalogue lists fixed instances of the existence problem in `formal/README.md`. Each instance has an exact statement, motivation, mathematical context, and saved visualization. Instance IDs are permanent. Use them in proofs, discussion mappings, acceptance records, Discord announcements and other persistent references.
 
-The website assigns display numbers by position in `data/catalogue.json`. Reordering the catalogue changes these numbers. Solving an instance leaves them unchanged. The sidebar lists open targets first, then solved targets, in descending numerical order within each group. Previous/next navigation follows that same order.
+The website numbers instances in `data/catalogue.json` order, starting at `00`. Reordering the catalogue changes these labels. Solving an instance leaves them unchanged. The sidebar lists open targets first, then solved targets, in descending numerical order within each group. Previous/next navigation follows that same order.
 
 A target is open until a checked and merged PR has an acceptance record. The publisher derives solved status, contributor attribution, and leaderboard credit from that record. Solution files are first introduced by their solve PR and remain beside the target after acceptance.
 

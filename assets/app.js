@@ -975,7 +975,7 @@
     state.chapters = chapters.pages;
     state.overview = chapters.overview;
     buildChapterIndex();
-    state.records = data.records.map((r, i) => ({ ...r, number: String(i + 1).padStart(2, '0') }));
+    state.records = data.records.map((r, i) => ({ ...r, number: String(i).padStart(2, '0') }));
     HodgeRoutes.startLinks(state.records, chapters, discussions);
     updateOpenInstanceLinks();
     updateAtlasTelemetry();
