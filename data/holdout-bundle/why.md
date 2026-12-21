@@ -1,13 +1,13 @@
-This target combines two residue characters on the central chain sextic:
-
+Could adding a second monomial make the [central holdout](../holdout/why.md) easier? On the same sextic, try
 \[
-A=X_0^3\cdot Y_0^3+X_0^3\cdot Y_0\cdot Y_1^2.
+ A=A_0+A_*,\qquad A_0=X_0^3\cdot Y_0^3,\qquad A_*=X_0^3\cdot Y_0\cdot Y_1^2.
 \]
+A Jacobian determinant or a contact construction might produce the sum more naturally than \(A_0\) alone. A certificate for the sum would still give one for \(A_0\).
 
-The first summand is served by the [central holdout's Fermat cover](../holdout/why.md) and its moving-conic construction. For the second, the corresponding deck exponent is zero: the antisymmetrized source used by that cover vanishes. The bundle therefore probes the image of the construction, rather than merely another coefficient choice in the same source formula.
+Indeed, let \(\zeta\) be a primitive sixth root of unity. Let \(g\) fix the \(X_i\) and multiply \((Y_0,Y_1,Y_2)\) by \((\zeta^{-1},\zeta,\zeta^{-1})\) coordinatewise. This preserves \(F\). The residue of \(A_*\) has weight zero, since the monomial has weight \(1\) and the volume form has weight \(-1\). Thus the [cyclic quotient](../../docs/04-known-locus-and-frontier.md#a-cyclic-six-family-and-complementary-quotients) already gives divisor support for this summand. The residue of \(A_0\) has weight \(2\), so the same argument misses it.
 
-The second summand is invariant as a residue under a complementary diagonal action, with weights \((5,1,5)\) on the odd coordinates. The original equation is invariant under that action as well. **Geometric existence is known** from the quotient-support argument in [Chapter 4](../../docs/04-known-locus-and-frontier.md), together with the cover argument for the first summand. The challenge is to turn that complementary support into a rational-field certificate, or to formalize the existence argument itself.
-
-An explicit construction must supply a primitive on the serving geometry and transport its density, normal derivative, and denominator back to the original sextic. The polynomial-family integration machinery gives a route once a suitable curve family and source have been established; knowing that a residue descends does not supply those inputs.
-
-Combining the two resulting certificates is a separate algebraic step. A common denominator must retain both quotient remainders; there is no reason to demand strict certificates or the same denominator for the two summands. Thus the bundle tests whether two supporting mechanisms can be assembled without narrowing the unrestricted existence problem. It does not ask for a single source formula covering every character of the sextic.
+To recover \(A_0\) from the sum, use the order-three symmetry \(h=g^4\). It fixes \(A_0\) and multiplies \(A_*\) by \(\zeta^4\). If \(v\) certifies \(A\), then
+\[
+ \frac13\cdot\sum_{j=0}^2 h^{-j}\cdot v(h^j\cdot Z)
+\]
+certifies \(A_0\). By the chain rule each transformed field certifies \(A_0+\zeta^{4j}\cdot A_*\), and \(1+\zeta^4+\zeta^8=0\).

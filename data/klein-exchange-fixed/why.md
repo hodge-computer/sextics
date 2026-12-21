@@ -39,11 +39,3 @@ The numerator on the right has weight zero, is fixed by \(j\) and is negated by 
 Neither plane \(p_0=\pm2p_2\) divides \(H_\lambda\). Indeed \(m^2=p_3^2-p_1^2+\lambda^2\cdot D\) restricts to a nonzero polynomial on each. The other factor \(F_0^2-4U\cdot V\) specializes at \(p_1=p_3=0\) on these planes to the square of the binary restriction \(F(a,0,0,b,0,0)\) at \(a=\pm b\). The binary form has simple roots since \(g^2\) fixes this line pointwise and forces all transverse derivatives there to vanish. Neither \(a=b\) nor \(a=-b\) can be a root, since exchange symmetry and homogeneity would then force both binary derivatives to vanish.
 
 Thus this presentation gains exactly two branch planes. The double-octic theorem allows singularities but requires degree eight.
-
-For \(A\), take the ratio of the **sums** instead. Put
-\[
- \mu=S/R,\qquad p'=(d,e,c,w).
-\]
-The normal derivative is unchanged because both sets of base coordinates generate fields over which the angular weight-zero field is algebraic. The product \(g\tau\) fixes \(R\) and negates all of \(p'\). Both the branch expression \(m^2\cdot(F_0^2-4U\cdot V)\) and the numerator of the normal derivative above are fixed by \(g\tau\). By the weight-zero calculation each has degree eight in \(R,p'\) after putting \(S=\mu\cdot R\). Each can therefore be written using only even powers of \(R\), which disappear by \(R^2=d^2+4c^2\). The branch is an octic in \(p'\), and the derivative numerator is an octic odd under the sign of \(c,w\).
-
-The [dihedral theorem](../../docs/03b-weighted-threefolds.md#proof-of-the-dihedral-sector-theorem) gives divisor support for the full \((13,60,13)\) primitive sector containing this line, as well as the \((18,60,18)\) sector containing the residue of \(Q^3\). Together with paired signs it supports all \(\tau\)-invariant fourth cohomology on every smooth member of the Klein pencil. In particular [§3.5](../../docs/03-geometric-support.md#35-from-divisor-support-to-every-pole-order) gives existence of a rational certificate for this target.
