@@ -103,19 +103,25 @@
     </form>
   </section>`;
   }
-  function mount(panel) {
+  function mount(panel, threadNumber) {
     current?.destroy();
     const id = panel.dataset.instance,
       endpoint = '/api/discussions/' + encodeURIComponent(id),
       account = window.HodgeAccount;
     const q = (s) => panel.querySelector(s),
       feed = q('.discussion-feed'),
+      github = q('.discussion-github'),
       notice = q('.discussion-notice'),
       form = q('form'),
       draft = q('textarea'),
       preview = q('.discussion-preview'),
       submit = q('.discussion-submit'),
       refresh = q('.discussion-refresh');
+    // The published index can reach browsers before the discussion service is updated.
+    if (Number.isSafeInteger(threadNumber) && threadNumber > 0) {
+      github.href = `https://github.com/hodge-computer/sextics/discussions/${threadNumber}`;
+      github.hidden = false;
+    }
     const requests = new AbortController(),
       comments = new Map(),
       expandedComments = new Map();
@@ -363,20 +369,6 @@
       count.title = 'Comments, including replies';
       countChanged(id, total);
       q('.discussion-more').hidden = !data.comments.pageInfo.hasNextPage;
-      const github = q('.discussion-github');
-      try {
-        const u = new URL(data.url);
-        if (u.protocol === 'https:' && u.hostname === 'github.com') {
-          github.href = u.href;
-          github.hidden = false;
-        } else {
-          github.removeAttribute('href');
-          github.hidden = true;
-        }
-      } catch {
-        github.removeAttribute('href');
-        github.hidden = true;
-      }
       const intro = q('.discussion-intro');
       intro.hidden = !data.body;
       if (data.body)
@@ -415,7 +407,11 @@
         return true;
       } catch (e) {
         if (active() && run === version) {
-          message(e.message);
+          message(
+            e.status === 404 && !github.hidden
+              ? 'Open this discussion on GitHub while it is unavailable here.'
+              : e.message
+          );
           if (e.status === 401 || e.status === 403) {
             data = null;
             comments.clear();
@@ -598,7 +594,6 @@
       feed.replaceChildren();
       q('.discussion-intro').hidden = true;
       q('.discussion-intro div').replaceChildren();
-      q('.discussion-github').hidden = true;
       q('.discussion-count').hidden = true;
       q('.discussion-more').hidden = true;
       updateComposer();

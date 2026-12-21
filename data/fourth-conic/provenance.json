@@ -17,5 +17,6 @@
     "docs/01-certificates.md",
     "docs/03c-quadratic-nets.md"
   ],
-  "existenceStatus": "Neither net orientation applies. The relative pencil test excludes linear pencils in either single block and leaves absolute support open."
+  "existenceStatus": "Neither net orientation applies. The relative pencil test excludes linear pencils in either single block and leaves absolute support open.",
+  "discussionUrl": "https://github.com/hodge-computer/sextics/discussions/341"
 }

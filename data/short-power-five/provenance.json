@@ -19,5 +19,6 @@
     "docs/03b-weighted-threefolds.md",
     "docs/03c-quadratic-nets.md"
   ],
-  "existenceStatus": "The free sixth power gives no deck descent for this character. Neither a binary summand nor a net is present."
+  "existenceStatus": "The free sixth power gives no deck descent for this character. Neither a binary summand nor a net is present.",
+  "discussionUrl": "https://github.com/hodge-computer/sextics/discussions/337"
 }

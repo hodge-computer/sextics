@@ -22,5 +22,6 @@
     "docs/03d-hodge-loci.md",
     "docs/04-known-locus-and-frontier.md"
   ],
-  "existenceStatus": "The solved dihedral character is complementary. The fixed residue gives a degree-ten branch equation on the same chart."
+  "existenceStatus": "The solved dihedral character is complementary. The fixed residue gives a degree-ten branch equation on the same chart.",
+  "discussionUrl": "https://github.com/hodge-computer/sextics/discussions/342"
 }

@@ -19,5 +19,6 @@
     "docs/03c-quadratic-nets.md",
     "docs/04-known-locus-and-frontier.md"
   ],
-  "existenceStatus": "The junior quotients cover every other rational deck sector. The equal nonzero characters meet the holomorphic part of a K3 fibration."
+  "existenceStatus": "The junior quotients cover every other rational deck sector. The equal nonzero characters meet the holomorphic part of a K3 fibration.",
+  "discussionUrl": "https://github.com/hodge-computer/sextics/discussions/339"
 }

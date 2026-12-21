@@ -10,6 +10,7 @@
 
   const state = {
     records: [],
+    discussions: {},
     cache: new Map(),
     current: null,
     page: 'home',
@@ -225,7 +226,15 @@
     return math(polynomialTex(p.latex), true);
   }
 
-  function renderMath(root) {
+  function typeset(root) {
+    // Let the table use native column sizing and scroll only its wrapper.
+    for (const table of root.querySelectorAll('.mathematical-prose table')) {
+      if (table.parentElement.classList.contains('table-scroll')) continue;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'table-scroll';
+      table.replaceWith(wrapper);
+      wrapper.append(table);
+    }
     root.querySelectorAll('[data-math]:not([data-rendered])').forEach((node) => {
       node.innerHTML = math(node.textContent, node.hasAttribute('data-display'));
       node.dataset.rendered = 'true';
@@ -439,7 +448,7 @@
           ${record.D ? `<a href="data/${encodeURIComponent(record.id)}/witness.json" download>Exact witness ↓</a>` : ''}
           <a href="data/${encodeURIComponent(record.id)}/provenance.json" download>Context &amp; related targets ↓</a>
         </footer>`;
-      renderMath($('dialogContent'));
+      typeset($('dialogContent'));
       syncMainPaneBounds();
       if (anchor) {
         const target = [...$('dialogContent').querySelectorAll('[id]')].find(
@@ -498,7 +507,7 @@
     $('participateCopyTarget')?.addEventListener('click', () =>
       copyText(formatInstanceText(record))
     );
-    renderMath($('dialogContent'));
+    typeset($('dialogContent'));
     syncMainPaneBounds();
     dialog.showModal();
     dialog.scrollTop = 0;
@@ -559,7 +568,7 @@
       const content = await loadContent(page.content);
       if (loadId !== state.loadId) return;
       $('chapterBody').innerHTML = content;
-      renderMath($('chapterBody'));
+      typeset($('chapterBody'));
       if (anchor) {
         const target = [...$('chapterBody').querySelectorAll('[id]')].find((n) => n.id === anchor);
         if (target) scrollTargetInContainer(target, { block: 'start', behavior: 'instant' });
@@ -875,7 +884,7 @@
       </div>
       ${HodgeDiscussion.markup(record)}
       ${caseNavigation(record)}`;
-    renderMath($('caseView'));
+    typeset($('caseView'));
 
     $('caseView')
       .querySelector('.case-pagination')
@@ -883,7 +892,10 @@
         if (event.target.closest('a')) $('main').focus({ preventScroll: true });
       });
 
-    const discussion = HodgeDiscussion.mount($('instanceDiscussion'));
+    const discussion = HodgeDiscussion.mount(
+      $('instanceDiscussion'),
+      state.discussions[record.id]?.number
+    );
     $('discussionToggle').addEventListener('click', () => {
       const panel = $('instanceDiscussion'),
         open = panel.hidden;
@@ -959,6 +971,7 @@
     if (responses.some((r) => !r.ok)) throw new Error('Catalogue content unavailable');
     const [data, chapters, home, discussions] = await Promise.all(responses.map((r) => r.json()));
     state.homeScene = home;
+    state.discussions = discussions.instances;
     state.chapters = chapters.pages;
     state.overview = chapters.overview;
     buildChapterIndex();
@@ -1076,7 +1089,7 @@
           const content = await loadContent(state.overview.content);
           if (id === state.loadId) {
             $('technicalBody').innerHTML = content;
-            renderMath($('technicalBody'));
+            typeset($('technicalBody'));
           }
         }
       }
@@ -1198,7 +1211,7 @@
   /* ---- Bootstrap ---- */
   async function main() {
     initTheme();
-    renderMath(document);
+    typeset(document);
     $('technicalDisclosure').addEventListener('click', () =>
       setChaptersExpanded($('technicalChapters').hidden)
     );

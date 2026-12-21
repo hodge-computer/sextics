@@ -2777,17 +2777,19 @@ body:not(.exploring) .caption-divider {
   overflow-wrap: normal;
 }
 
-.mathematical-prose table {
-  display: block;
-  max-width: 100%;
+.mathematical-prose .table-scroll {
+  margin: 16px 0;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  border-collapse: collapse;
-  margin: 16px 0;
-  font-family: var(--sans);
-  font-size: 13px;
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+.mathematical-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 13px;
 }
 
 .mathematical-prose th,
