@@ -7,13 +7,13 @@
     "xtype-strict-rational-113",
     "ytype-companion-fiberA-d4-strict-rational",
     "ytype-companion-231-d4-strict-rational",
-    "ternary-tangent-residual-h2-d2",
     "three-block-rational-d4-strict",
-    "ternary-collision-cbp-d2",
+    "ternary-tangent-residual-h2-d2",
     "ternary-collision-cb-d2",
+    "ternary-collision-cbp-d2",
     "f3-block-x0-quartic-strict",
-    "completed-square-nambu-holdout",
     "twoties-tie2-x2-quartic-strict",
+    "completed-square-nambu-holdout",
     "tie-singleton-3odd-strict",
     "tie-offblock-ytype-d4-strict-rational",
     "coupled-pair-rational-d4-strict",
@@ -49,7 +49,6 @@
     "mixed-biweight",
     "off-paired",
     "mixed-polar",
-    "dense-rational",
     "holdout-q2",
     "cycle-q2",
     "holdout-bundle",
@@ -80,6 +79,7 @@
     "triple-deck-k3",
     "cycle-hesse",
     "fourth-conic",
-    "klein-exchange-fixed"
+    "klein-exchange-fixed",
+    "dense-rational"
   ]
 }

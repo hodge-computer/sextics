@@ -1,12 +1,7 @@
-All three binary blocks are non-diagonal and have different coefficients. For example, the first is
+The target \(X_0\cdot Y_0\cdot X_1^2\cdot X_2^2\) involves all three binary blocks. To separate the first block into two cubes, write it in \(u=X_0^2,\ v=Y_0^2\). Its Hessian, up to scale, is
 \[
-p(u,w)=u^3+2\cdot u^2\cdot w+3\cdot u\cdot w^2+5\cdot w^3,
-\qquad (u,w)=(X_0^2,Y_0^2).
+5u^2+39u\cdot v+21v^2.
 \]
-Its discriminant is \(-367\). The Hessian quadratic splits over \(\mathbb Q(\sqrt{1101})\), providing a natural extension field in which the binary cubic can be expressed as a sum of two cubes.
+The discriminant is \(1101\), so the two linear forms used for the cubes are conjugate over \(\mathbb Q\).
 
-The target \(X_0\cdot X_1^2\cdot X_2^2\cdot Y_0\) crosses the three blocks. Its \(X_0\cdot Y_0\) factor is suited to the Jacobian density of a quadratic-coordinate change, while the two remaining squares have a balanced role in the other pairs. This makes the example a test of adapting the geometry to a prescribed rational class, rather than selecting any class that happens to appear after diagonalization.
-
-The arithmetic issue is central. A convenient construction over a quadratic extension does not yet give a rational tuple of polynomials. Conjugate fields may have different denominators, and descent must preserve the entire rational-field equation. Multiplying conjugate denominator factors without transporting and combining the corresponding fields would leave that issue unresolved.
-
-This fiber was chosen to demonstrate a family construction across several target directions, with the atlas retaining one representative. Its role is to separate geometric simplification over an extension from the eventual rational presentation. Comparing it with [the root-cube example](../family-root-cube/why.md) also distinguishes two ways of adapting a binary cubic: split its Hessian, or choose a root of the cubic itself. [Chapter 2](../../docs/02-explicit-constructions.md) develops the general contact-and-descent setting. The denominator degree in a particular descended answer is secondary to understanding why the target survives the descent.
+The two cubes suggest a [weighted Euler field](../../docs/02-explicit-constructions.md#22-euler-and-nambu-fields) over \(\mathbb Q(\sqrt{1101})\). Can we pair a cube with one of the remaining blocks so that averaging with the conjugate gives a rational field for the prescribed monomial?

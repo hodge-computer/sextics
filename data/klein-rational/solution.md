@@ -1,24 +1,41 @@
-# Use the cyclic monomial map
-Define
+# Two conjugate Euler fields for the Klein sextic
+
+Write \(F=K(X)+K(Y)\) with \(K(X)=X_0^5\cdot X_1+X_1^5\cdot X_2+X_2^5\cdot X_0\). Set
 \[
-U=X_0^3\cdot X_1^2,\qquad V=X_1^3\cdot X_2^2,\qquad W=X_2^3\cdot X_0^2,
+r=X_0\cdot X_1\cdot X_2,\qquad
+Z=(U,V,W)=(X_0^3\cdot X_1^2,X_1^3\cdot X_2^2,X_2^3\cdot X_0^2).
+\]
+Then \(K(X)=P(Z/r)\) for the cubic \(P(u,v,w)=u^2\cdot w+u\cdot v^2+v\cdot w^2\). We first construct a divergence-free field \(L\) with \(L(P)=u\).
+
+## A field on the cubic
+
+For a primitive cube root \(\omega\), take coordinates
+\[
+a=u+v+w,\qquad b=u+\omega\cdot v+\omega^2\cdot w,\qquad c=u+\omega^2\cdot v+\omega\cdot w.
+\]
+Then \(9P=a^3+\omega\cdot b^3+\omega^2\cdot c^3\). Put
+\[
+H_b=a^3+\omega\cdot b^3,\qquad H_c=a^3+\omega^2\cdot c^3,
 \]
 \[
-P=U^2\cdot W+U\cdot V^2+V\cdot W^2,\qquad
-Q=U^2+V^2+W^2-U\cdot V-U\cdot W-V\cdot W.
+L=\frac{a+2b}{2H_b}\cdot(a\cdot\partial_a+b\cdot\partial_b)
+ +\frac{a+2c}{2H_c}\cdot(a\cdot\partial_a+c\cdot\partial_c).
 \]
-The target is the individual monomial \(A=U\cdot Y_0\). The rational denominator is
+Each Euler field has divergence \(2\) and its multiplier has degree \(-2\) in the same two variables. Thus each summand has zero divergence. The Euler fields send \(P\) to \(H_b/3\) and \(H_c/3\), so \(L(P)=(a+b+c)/3=u\). Conjugation interchanges the summands, giving rational coefficients in \(u,v,w\).
+
+## Pullback to the sextic
+
+The map \(\Phi=Z/r\) has Jacobian determinant \(14r\). By [cofactor transport](../../docs/02-explicit-constructions.md#21-cofactor-transport), the field
 \[
-D=Q^3+9\cdot (U+V+W)^3\cdot P,
+T=\frac1{14}\cdot\operatorname{adj}(d\Phi)\cdot L(\Phi)
 \]
-which has degree thirty in the original variables.
+satisfies \(\operatorname{div}T=0\) and \(T(K)=r\cdot(U/r)=U\).
 
-## Fourier channels and rational descent
-The construction diagonalizes the cyclic structure using a primitive cube root of unity. It constructs logarithmic fields in the resulting Fourier coordinates, then transports them through the monomial map by the rational Piola formula. The two conjugate fields are combined by a normalized trace, giving coefficients in \(\mathbb Q\).
+The denominator is \(D=(H_b\cdot H_c)(Z)\), a nonzero form of degree thirty. To see that this clears all poles, let \(B\) be the exponent matrix of \(\Phi\), with rows \((2,1,-1),(-1,2,1),(1,-1,2)\). Factoring \(d\Phi\) into diagonal matrices and \(B\), and using the degree \(-1\) of the components of \(L\), gives
+\[
+T=\operatorname{diag}(X)\cdot B^{-1}\cdot
+\operatorname{diag}(r^3/U,r^3/V,r^3/W)\cdot L(Z).
+\]
+All three diagonal ratios are monomials. Since \(F\) contains \(Y_0^5\cdot Y_1\) with coefficient one, it is coprime to \(D\).
 
-After simplification, only the three active \(X\)-components remain. The exact rational expressions are supplied in [`witness.json`](witness.json) and verified in [`Solution.lean`](Solution.lean). Their total degree is 31. The multiplier \(Y_0\) is passive, so it does not introduce an extra derivative in the active field.
-
-The descended tuple satisfies \(N(F)=A\cdot D\) and \(D\cdot\operatorname{div}N=N(D)\). These identities establish the strict certificate; the denominator norm by itself would not.
-
-## What the larger denominator buys
-The lower-degree Klein–Hesse branch serves zero-sum combinations of \(U,V,W\). This construction reaches individual monomials. Cyclic permutation and the three passive linear multipliers give nine target directions, with a mirrored block yielding a corresponding packet. The scope is this explicit family and target space, not all odd sextic targets. Degree thirty is a usable rational denominator, without a minimality claim.
+Finally take \(N(X)=Y_0\cdot D\cdot T,\ N(Y)=0\). This degree-thirty-one numerator satisfies \(N(F)=U\cdot Y_0\cdot D\) and \(D\cdot\operatorname{div}N=N(D)\). [`Solution.lean`](Solution.lean) checks the expanded zero-quotient certificate in [`witness.json`](witness.json).

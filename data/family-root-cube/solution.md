@@ -1,33 +1,22 @@
-# A weighted split rather than a separated sum
-In adapted binary coordinates \(R,S\), the cubic block has the root-cube form \(\alpha\cdot R^3+\kappa\cdot R\cdot S^2\). Write the full sextic as \(F=C+D\) so that the weighted derivation
-\[
-W=\frac16\cdot (2\cdot R\partial_R-S\partial_S+z\partial_z+w\partial_w)
-\]
-obeys \(W(C)=0\) and \(W(D)=D\). Crossed-block terms are allowed precisely when they have the required weight. Thus the construction does not require the original polynomial to split into independent variable sets.
+# Two weights in the sextic
 
-## Transport to the prescribed monomial
-Piola transport through the quadratic coordinate map, with the appropriate density, gives the target \(A=X_0\cdot X_1\cdot X_2^3\cdot Y_0\). At this specialization the nonzero numerator components simplify to
-\[
-N_0=\frac1{24}\cdot Y_0\cdot X_1\cdot X_2^3\cdot (X_0^2-3\cdot Y_0^2),\qquad
-N_3=\frac1{24}\cdot X_0\cdot X_1\cdot X_2^3\cdot (-3\cdot X_0^2+Y_0^2),
-\]
-\[
-N_2=\frac16\cdot A\cdot X_2,\qquad N_5=\frac16\cdot A\cdot Y_2.
-\]
-Although the expanded sextic and denominator have many rational terms, this tuple remains short. Its derivatives satisfy \(N(F)=A\cdot D\) and \(N(D)=D\cdot\operatorname{div}N\). The exact expanded denominator is retained in [`witness.json`](witness.json), so there is no ambiguity about which weighted specialization is being used.
-
-## The constraint behind the flexibility
-The numerous crossed terms are not arbitrary perturbations. Their weights make the complementary part invariant and the denominator an eigenfunction of the adapted field. This is the hypothesis that must survive when extending the family. The argument applies to sextics and targets satisfying these weight identities; it supplies no universal denominator-degree bound.
-
-## The retained numerator
-
-In the fixed order \(X_0,X_1,X_2,Y_0,Y_1,Y_2\), the nonzero components are shown below; omitted components are zero. These are the literal rational tuple in [`witness.json`](witness.json), checked in [`Solution.lean`](Solution.lean).
-
+Replace \(X_0,Y_0\) by \(R=X_0^2-Y_0^2,\ S=X_0^2+Y_0^2\). The Jacobian is \(J=8X_0\cdot Y_0\). Give \(R,S,X_2,Y_2\) weights \(2,-1,1,1\) and \(X_1,Y_1\) weight zero. Writing \(H,K\) for the binary sextics in \((X_1,Y_1),(X_2,Y_2)\) and \(c=101/103\), we obtain
 \[
 \begin{aligned}
-N_{0}&=\frac{X_{1}\cdot X_{2}^{3}\cdot Y_{0}\cdot \left(X_{0}^{2} - 3\cdot Y_{0}^{2}\right)}{24}\\
-N_{2}&=\frac{X_{0}\cdot X_{1}\cdot X_{2}^{4}\cdot Y_{0}}{6}\\
-N_{3}&=- \frac{X_{0}\cdot X_{1}\cdot X_{2}^{3}\cdot \left(3\cdot X_{0}^{2} - Y_{0}^{2}\right)}{24}\\
-N_{5}&=\frac{X_{0}\cdot X_{1}\cdot X_{2}^{3}\cdot Y_{0}\cdot Y_{2}}{6}
+D&=3R^3+K+c\cdot R^2\cdot(2X_2^2+Y_2^2)+c\cdot R\cdot(X_2^4+Y_2^4),\\
+F-D&=2R\cdot S^2+H+c\cdot S^2\cdot(X_2^2+2Y_2^2)\\
+&\quad+c\cdot S\cdot X_1^2\cdot(X_1\cdot X_2+Y_1\cdot Y_2).
 \end{aligned}
 \]
+Every term in \(D\) has weight six, and every term in \(F-D\) has weight zero. Thus
+\[
+E=\frac16\cdot(2R\cdot\partial_R-S\cdot\partial_S+X_2\cdot\partial_{X_2}+Y_2\cdot\partial_{Y_2})
+\]
+satisfies \(E(F)=E(D)=D\).
+
+Put \(b=X_1\cdot X_2^3/8\). Since \(E(b)=b/2\) and \(\operatorname{div}E=1/2\), we have \(\operatorname{div}(b\cdot E)=b\). The [cofactor transport](../../docs/02-explicit-constructions.md#21-cofactor-transport) of \(b\cdot E\) therefore satisfies
+\[
+N(F)=N(D)=J\cdot b\cdot D=A\cdot D,\qquad \operatorname{div}N=A.
+\]
+
+The term \(X_2^6\) makes \(D\) a nonzero sextic. It omits \(X_1\), in which \(F\) is monic, so \(\gcd(F,D)=1\). The numerator has degree seven and the quotient is zero, as checked by `witness` in [`Solution.lean`](Solution.lean).

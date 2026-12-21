@@ -1,15 +1,5 @@
-This instance changes Fermat in just one pair of coordinates. In \(u=X_0^2\), \(w=Y_0^2\), its active block is
+Replace the two Fermat terms \(X_0^6+Y_0^6\) by a binary cubic \(p\) in \(u=X_0^2,\ w=Y_0^2\). For this particular cubic,
 \[
-p(u,w)=u^3+u^2\cdot w-\frac14\cdot u\cdot w^2+2\cdot w^3,
+(u+w)^3-\tfrac12\cdot p(u,w)=\tfrac18\cdot u\cdot(2u+5w)^2.
 \]
-while the other four coordinates retain separate sixth powers. The equation remains highly structured, but scaling either active coordinate alone no longer preserves the pattern needed by the simplest diagonal formula.
-
-The target is a particular direction in the two-dimensional space
-\[
-X_1\cdot Y_0^3\cdot\langle X_0^2,Y_0^2\rangle.
-\]
-Its coefficient \(-1/29\) is essential. A construction for a linear combination of two monomials need not give either monomial individually, so the first question is which combinations the geometry of the binary cubic makes accessible. This is a small setting in which to study the target map of a proposed support, rather than merely whether that support exists.
-
-The coefficients were selected from a rational specialization of a companion family. Consequently, this is a test of a repeatable relation between the cubic and its target, rather than an arbitrary rational point expected to work by chance. Comparing it with [the single-monomial X-type instance](../xtype-strict-rational-113/why.md) distinguishes a compatible bundle from a specialization where its companion coefficient disappears.
-
-The reflection theorem in [Chapter 3](../../docs/03-geometric-support.md) establishes all-target existence on the surrounding family. What makes this particular entry useful is the possibility of retaining sparse data and rational coefficients throughout. It asks how the spectator coordinates can participate in the divergence cancellation without obscuring the active binary geometry. Those are questions about the form of an explicit certificate, even when abstract existence on the surrounding family is known.
+Taking \(D=(u+w)^3+X_1^6/2\) cancels the \(X_1^6\) term in \(D-F/2\). This suggests asking which combinations of \(X_1\cdot Y_0^5\) and \(X_0^2\cdot X_1\cdot Y_0^3\) this denominator can produce. The prescribed ratio is \(-1/29\).

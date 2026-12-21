@@ -1,12 +1,7 @@
-The \(Y\)-block of this sextic is
+Put \((U,V,W)=(Y_0^2,Y_1^2,Y_2^2)\). Subtracting \(2W^3\) from the \(Y\)-block leaves the Hesse triangle
 \[
-Y_0^6+Y_1^6+3\cdot Y_2^6
--3\cdot Y_0^2\cdot Y_1^2\cdot Y_2^2.
+C=U^3+V^3+W^3-3U\cdot V\cdot W.
 \]
-In \(u=Y_0^2\), \(v=Y_1^2\), \(w=Y_2^2\), subtracting \(2\cdot w^3\) exposes the singular Hesse member \(u^3+v^3+w^3-3\cdot u\cdot v\cdot w\). Over a field containing cube roots of unity, that member is a triangle of lines. The full sextic still retains the additional sixth power and the separate \(X\)-block.
+The cubic splits into three lines over \(\mathbb Q(\sqrt{-3})\). The vector field \(W\cdot\partial_U+U\cdot\partial_V+V\cdot\partial_W\) preserves \(C\) over \(\mathbb Q\). Its derivative of \(W\) gives the factor \(V\) in \(A=X_0\cdot V\cdot Y_0\cdot Y_1\cdot Y_2\). The product \(Y_0\cdot Y_1\cdot Y_2\) comes from the Jacobian of the squaring map.
 
-This distinction is important: a reducible member of an auxiliary pencil can be useful even when the hypersurface under study is smooth. Its components suggest candidate divisors or adapted directions; they do not imply that the challenge's \(F\) itself factors.
-
-The target \(X_0\cdot Y_0\cdot Y_1^3\cdot Y_2\) combines a passive \(X\) factor with a nontrivial character in the Hesse block. The question is how the triangle geometry interacts with that particular class and whether its algebraic components can be organized into a rational presentation.
-
-This example was used to compare a general three-quadric construction with more economical representations of the same fixed target. It is a useful elementary model for a larger theme: auxiliary factorizations can simplify a rational primitive without changing the variety or class being solved. [The trace-zero example](../family-trace-zero/why.md) replaces the triangle by a line times a conic, while [the fixed-target Hesse example](../fixed-witness-hesse-cofactor-d4-rational/why.md) mixes the quadratic coordinates. Those comparisons distinguish the role of factorization from the accident of a convenient coordinate system.
+The [quartic cofactor example](../fixed-witness-hesse-cofactor-d4-rational/why.md) has the same triangle in different quadratic coordinates.

@@ -1,15 +1,15 @@
-This example begins with a plane sextic having a prescribed contact presentation,
+The large coefficients come from a plane sextic \(f=h^2+C\cdot k\) with
 \[
-f=h^2+C\cdot k,
+\begin{aligned}
+h&=z_0^3+2z_2^3,\\
+C&=(z_1-4z_2)\cdot(z_1+2z_2)\cdot(z_1+7z_2),\\
+k&=z_1^3-10z_1^2\cdot z_2+z_1\cdot z_2^2+120z_2^3.
+\end{aligned}
 \]
-where \(h,C,k\) are cubics. Along \(C=0\), the sextic restricts to a square. That is substantially more information than knowing that some curve meets the sextic: it specifies an algebraic relation that can potentially control both a rational pole and its derivative.
+On each of these three lines \(f\) restricts to a square. The [contact construction](../../docs/02-explicit-constructions.md#23-perfect-power-contact-and-its-source-surface) gives \(g=(\nabla C\times\nabla h)\cdot\nabla k\).
 
-The six-variable equation is obtained by polarization:
+Writing \(U=X+Y,\ V=X-Y\), we take
 \[
-F=f(U)+f(V),\qquad U=X+Y,\quad V=X-Y.
+F=f(U)+f(V),\qquad A=g(U)-g(V).
 \]
-The involution \(Y\mapsto-Y\) exchanges the two blocks. This matters because a block swap acts differently on the split cohomology from the usual sign change of an entire ternary block. The all-target block-sign argument cannot simply be imported with the variables renamed; [Chapter 3A](../../docs/03a-split-and-k3.md) explains the remaining K3 component.
-
-The target is likewise an antisymmetric difference, \(g(U)-g(V)\), with \(g\) determined by the plane contact data. It is therefore a selected class naturally attached to the presentation, not a claim that every target on this polarized sextic is equally accessible. The relevant question is how the contact geometry selects this target and how a construction can respect the swap involution after returning to \(X,Y\) coordinates.
-
-The cubic-contact presentation suggests several controlled variations: change the degree of the contact form, replace a square by another perfect power, or couple the two polarized copies through quantities that the contact field preserves. [The factored binary example](../cone-ladder-linear/why.md) and [the coupled polarized example](../polarized-contact-coupled-d2/why.md) pursue those directions. The significance here comes from the special algebraic presentation; the topology of a rendered real slice is a separate visualization, not evidence for the certificate.
+Negating \(Y\) exchanges \(U,V\), so the difference is odd.

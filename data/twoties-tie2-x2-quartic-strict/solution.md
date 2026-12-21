@@ -1,31 +1,17 @@
-# Localize the contact construction to the second block
-The active variables are \((X_2,Y_1,Y_2)\). Their sextic block has the same form as a Hesse cubic in their squares. The chosen target and denominator are
+# The same contact conic in the second triple
+
+Take \(x=X_2,\ y=Y_2,\ z=Y_1\). The equation is
 \[
-A=X_2^3\cdot Y_1^3-\frac53\cdot X_2\cdot Y_1\cdot Y_2^4,\qquad D=X_2^4-Y_1^2\cdot Y_2^2.
+F=x^6+y^6+z^6+x^2\cdot y^2\cdot z^2+G(X_0,X_1,Y_0).
 \]
-The contact-conic identity underlying this divisor is the same square restriction \((s^3+r^3)^2\) that occurs for a single three-coordinate tie. Here it is applied in the second block, while the first block remains unchanged.
-
-The numerator has exactly three active components:
+Use the [contact conic](../f3-block-x0-quartic-strict/solution.md) in these three variables. With \(D=x^4-y^2\cdot z^2\), set
 \[
-N_2=\frac16\cdot (X_2^2\cdot Y_1^3-Y_1\cdot Y_2^4),\quad
-N_4=-\frac13\cdot X_2^3\cdot Y_2^2,\quad
-N_5=\frac13\cdot X_2\cdot Y_1^3\cdot Y_2.
+6\cdot(N_x,N_y,N_z)=
+\bigl(z\cdot(x^2\cdot z^2-y^4),\,2x\cdot y\cdot z^3,\,-2x^3\cdot y^2\bigr)
 \]
-Since it differentiates none of the variables in the first block, that block contributes nothing to \(N(F)\). The identities reduce to the three-variable calculation: \(N(F)=A\cdot D\) and \(D\cdot\operatorname{div}N=N(D)\).
-
-## Why this is a separate instance
-The construction survives an additional deformation because the second tie is disjoint from the active coordinates. This is a precise stability mechanism, not a general claim that extra mixed terms are harmless. A term crossing the two active blocks could contribute to \(N(F)\) and destroy the equality.
-
-The resulting quartic supplies a strict certificate for this target. The explicit tuple records both the active-block mechanism and its exact boundary of applicability.
-
-## The retained numerator
-
-In the fixed order \(X_0,X_1,X_2,Y_0,Y_1,Y_2\), the nonzero components are shown below; omitted components are zero. These are the literal rational tuple in [`witness.json`](witness.json), checked in [`Solution.lean`](Solution.lean).
-
+and set the other components to zero. Since \(N(G)=0\), the same calculation gives
 \[
-\begin{aligned}
-N_{2}&=\frac{Y_{1}\cdot \left(X_{2}\cdot Y_{1} - Y_{2}^{2}\right)\cdot \left(X_{2}\cdot Y_{1} + Y_{2}^{2}\right)}{6}\\
-N_{4}&=- \frac{X_{2}^{3}\cdot Y_{2}^{2}}{3}\\
-N_{5}&=\frac{X_{2}\cdot Y_{1}^{3}\cdot Y_{2}}{3}
-\end{aligned}
+N(F)=A\cdot D,\qquad
+N(D)=\frac23\cdot x\cdot z^3\cdot D=D\cdot\operatorname{div}N.
 \]
+Thus the degree-five numerator and zero quotient in [`Solution.lean`](Solution.lean) work unchanged. The quartic \(D\) is nonzero and coprime to \(F\) because it omits \(X_0\), in which \(F\) is monic.

@@ -1,20 +1,30 @@
-# Diagonalize the binary cubic over its Hessian field
-The first block is \(p(u,v)=u^3+2\cdot u^2\cdot v+3\cdot u\cdot v^2+5\cdot v^3\), where \((u,v)=(X_0^2,Y_0^2)\). For a general binary cubic \(a\cdot u^3+b\cdot u^2\cdot v+c\cdot u\cdot v^2+d\cdot v^3\), use the Hessian quadratic
+# Averaging two conjugate fields
+
+Put \(u=X_0^2,\ v=Y_0^2\) and write \(F=p+H+K\), where
 \[
-H_p=(3\cdot a\cdot c-b^2)u^2+(9\cdot a\cdot d-b\cdot c)u\cdot v+(3\cdot b\cdot d-c^2)v^2.
+p=u^3+2u^2\cdot v+3u\cdot v^2+5v^3
 \]
-Its discriminant is \(\Delta_H=-3\operatorname{disc}(p)\). Over the corresponding quadratic extension, its factors provide linear coordinates \(R,S\) in which \(p=\alpha\cdot R^3+\beta\cdot S^3\).
-
-## Construct a field upstairs, then trace the field
-In the adapted coordinates, one groups \(\alpha\cdot R^3\) with one passive binary sextic \(H\), and \(\beta\cdot S^3\) with the other. A weighted partial Euler field scales the first group and annihilates the second. Multiplication by the prescribed density and Piola transport realize the target \(X_0\cdot X_1^2\cdot X_2^2\cdot Y_0\).
-
-The conjugate construction serves the same rational target. Averaging the rational vector fields therefore preserves the certificate equation. Clearing their conjugate denominators produces their norm. With this normalization, the rational degree-twelve denominator is
+and \(H,K\) are the binary blocks in \((X_1,Y_1)\) and \((X_2,Y_2)\), respectively. The Hessian of \(p\), up to scale, splits as
 \[
-D=H^2+p\cdot H+\frac{H_p^3}{9\cdot\Delta_H},
+H_p=5u^2+39u\cdot v+21v^2=5R\cdot S,\qquad
+R=u+r\cdot v,\quad S=u+s\cdot v,
 \]
-where \(H=2\cdot X_1^6+3\cdot X_1^4\cdot Y_1^2+5\cdot X_1^2\cdot Y_1^4+7\cdot Y_1^6\), and all binary forms are evaluated at \((u,v)\).
+where \(r,s=(39\pm\sqrt{1101})/10\). Taking \(\alpha=(2/3-s)/(r-s)\) gives
+\[
+p=\alpha\cdot R^3+(1-\alpha)\cdot S^3.
+\]
 
-## Why the order of operations matters
-One traces the fields, not the numerator tuples independently of their denominators. After a common denominator is chosen, the conjugate contributions combine into rational coefficients and satisfy both strict identities. This distinction is essential to a correct descent.
+Replace \(X_0,Y_0\) by \(R,S\), with Jacobian \(J=4(s-r)\cdot X_0\cdot Y_0\). For \(d=\alpha\cdot R^3+H\), take
+\[
+E=\frac R3\cdot\partial_R+\frac{X_1}6\cdot\partial_{X_1}+\frac{Y_1}6\cdot\partial_{Y_1},
+\qquad b=\frac{X_1^2\cdot X_2^2}{4(s-r)}.
+\]
+Then \(E(F)=E(d)=d\). Since \(\operatorname{div}E=2/3\) and \(E(b)=b/3\), the field \((b/d)\cdot E\) has zero divergence. Its [cofactor transport](../../docs/02-explicit-constructions.md#21-cofactor-transport) \(P/d\) sends \(F\) to \(J\cdot b=A\).
 
-The family supplies a finite construction and several target directions, with additional legality conditions. This specialization, recorded in [`witness.json`](witness.json) and verified in [`Solution.lean`](Solution.lean), is not a claim that every cubic is diagonalizable over \(\mathbb Q\), nor that a degree-twelve norm is minimal.
+Conjugation exchanges \(r,s\) and fixes \(F,A\). Averaging the two fields preserves both identities and gives the rational certificate
+\[
+\frac{P\cdot\bar d+\bar P\cdot d}{2D},\qquad
+D=d\cdot\bar d=H^2+p\cdot H+\frac{H_p^3}{9909}.
+\]
+
+The norm \(D\) has degree twelve with \(X_1^{12}\) coefficient \(4\). Since \(D\) omits \(X_2\) and \(F\) has leading coefficient \(11\) in \(X_2\), they are coprime. The averaged numerator has degree thirteen and the quotient is zero, as verified by `witness` in [`Solution.lean`](Solution.lean).

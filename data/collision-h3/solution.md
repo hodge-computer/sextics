@@ -1,27 +1,25 @@
-# A line with triple contact
-In square coordinates \((u,w,x)=(X_0^2,Y_0^2,X_1^2)\), the active cubic is
+# A field tangent to the contact quadric
+
+Put \(u=X_0^2,\ w=Y_0^2,\ x=X_1^2\), and write \(L=u-2w,\ D=L+x\). The terms of \(F\) involving these variables form the cubic
 \[
-p=(u-2\cdot w)^3+(u-2\cdot w+x)\cdot (2\cdot u^2+3\cdot u\cdot w+5\cdot w^2+7\cdot u\cdot x+12\cdot w\cdot x+13\cdot x^2).
-\]
-Its restriction to \(u-2\cdot w+x=0\) is the cube \((u-2\cdot w)^3\). Thus the contact line meets the cubic with multiplicity three at \((2:1:0)\). Pull it back to
-\[
-D=X_0^2-2\cdot Y_0^2+X_1^2.
+p=L^3+D\cdot Q,\qquad Q=2u^2+3u\cdot w+5w^2+7u\cdot x+12w\cdot x+13x^2.
 \]
 
-## A compact numerator despite a long target
 Take
 \[
-N_0=-2\cdot Y_0\cdot (X_0^2-2\cdot Y_0^2),\qquad N_3=X_0\cdot X_1^2,
+N=-2Y_0\cdot L\cdot\partial_{X_0}+X_0\cdot x\cdot\partial_{Y_0}.
 \]
-with all other components zero. The logarithmic equation is immediate:
+Since \(N(x)=0\), we have
 \[
-\operatorname{div}N=-4\cdot X_0\cdot Y_0,\qquad N(D)=-4\cdot X_0\cdot Y_0\cdot D.
+N(D)=N(L)=-4X_0\cdot Y_0\cdot D=D\cdot\operatorname{div}N.
 \]
-Differentiating the displayed cubic produces
+Thus \(N/D\) has zero divergence. The remaining sixth powers in \(F\) are constant along \(N\), so differentiating \(p\) gives
 \[
-\frac{N(F)}D=X_0\cdot Y_0\cdot \bigl(-36\cdot X_0^4-50\cdot X_0^2\cdot X_1^2+56\cdot X_0^2\cdot Y_0^2-28\cdot X_1^4+28\cdot X_1^2\cdot Y_0^2-44\cdot Y_0^4\bigr),
+\begin{aligned}
+\frac{N(F)}D&=N(Q)-4X_0\cdot Y_0\cdot(3L^2+Q)\\
+&=X_0\cdot Y_0\cdot(-36u^2+56u\cdot w-44w^2-50u\cdot x+28w\cdot x-28x^2)\\
+&=A.
+\end{aligned}
 \]
-which is exactly the recorded target. The passive sixth powers do not contribute.
 
-## What the example demonstrates
-The target looks complicated when expanded, but the field and the contact presentation are simple. This is a construction-first mechanism: a geometric divisor supplies a logarithmic field, and its derivative identifies the served target. The exact record fixes that target afterward, so verification in [`Solution.lean`](Solution.lean) against [`witness.json`](witness.json) is still a concrete polynomial calculation. The conclusion is a strict degree-two certificate on this inflection fiber, not a proof that the same quadric works away from the collision.
+The quadric \(D\) is nonzero and coprime to \(F\) since it omits \(X_2\) and \(F\) is monic in \(X_2\). The cubic numerator gives quotient zero in the cleared identity verified by `witness` in [`Solution.lean`](Solution.lean).

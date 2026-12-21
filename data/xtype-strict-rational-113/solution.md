@@ -1,25 +1,28 @@
-# Interpolating along a binary-cubic pencil
-Use \(u=X_0^2\), \(w=Y_0^2\), and set
-\[
-P=u^3+u^2\cdot w+u\cdot w^2+3\cdot w^3,\qquad C=(u+w)^3.
-\]
-The pencil \(C-s\cdot P\) has discriminant
-\[
-\operatorname{disc}(C-s\cdot P)=-4\cdot s^2(3\cdot s-1)\cdot (17\cdot s-27).
-\]
-Its two nonzero singular parameters, \(1/3\) and \(27/17\), supply the coefficients of the spectator channels:
-\[
-D=C+\frac13\cdot X_1^6+\frac{27}{17}\cdot (X_2^6+Y_1^6).
-\]
-This explains the otherwise unusual rational numbers in the polar divisor. They encode special members of a pencil, rather than coefficients found without structure.
+# Two singular members of a binary cubic pencil
 
-## A strict linear completion
-The target is \(A=X_1\cdot Y_0^5\). Equating coefficients in the two strict identities gives a linear system for the numerator. [`witness.json`](witness.json) supplies an exact rational solution. For example, two of its components are
+Put \(x=X_0,\ y=Y_0,\ t=X_1,\ u=x^2,\ w=y^2,\ L=u+w\). For \(p=u^3+u^2\cdot w+u\cdot w^2+3w^3\),
 \[
-N_0=-\frac{2}{153}\cdot X_0\cdot X_1\cdot Y_0\cdot (u+w)\cdot (u+4\cdot w),\qquad
-N_2=-\frac1{34}\cdot u\cdot X_1\cdot X_2\cdot Y_0\cdot (u+2\cdot w).
+\operatorname{disc}(L^3-s\cdot p)=-4s^2\cdot(3s-1)\cdot(17s-27).
 \]
-The remaining components, including the compensating \(Y_0\) component, are recorded in [`witness.json`](witness.json) and checked in [`Solution.lean`](Solution.lean). Together they satisfy \(N(F)=A\cdot D\) and \(D\cdot\operatorname{div}N=N(D)\). The latter equation couples the pencil channels and is the reason one cannot simply add arbitrary single-block antiderivatives.
+Use the two nonzero roots to form
+\[
+D=L^3+\tfrac13\cdot t^6+\tfrac{27}{17}\cdot B,\qquad B=X_2^6+Y_1^6.
+\]
+In \(D-s\cdot F\) the first root cancels \(t^6\) and the second cancels \(B\).
 
-## Why interpolation matters
-The numerator combines more than one pencil degeneration, using the spare coordinates to cancel the divergence obstruction. The conclusion is an exact strict certificate for this specialization and target; it is not an assertion that every binary cubic admits the same denominator with the same coefficients.
+With \(D\) fixed, the two strict equations are linear in the coefficients of a degree-seven numerator. A solution, scaled to \(M=306N\), is
+\[
+\begin{aligned}
+M_x&=-4x\cdot t\cdot y\cdot L\cdot(u+4w),\\
+M_y&=t\cdot\bigl(L\cdot(12u^2+32u\cdot w+17w^2)+3t^6+27B\bigr),\\
+M_t&=-t^2\cdot y\cdot(u-2w)\cdot(u+4w),\\
+M_z&=-9z\cdot t\cdot y\cdot u\cdot(u+2w)\qquad(z=X_2,Y_1),\\
+M_{Y_2}&=0.
+\end{aligned}
+\]
+The common multiplier of \(X_2,Y_1\) allows us to differentiate \(B\) as a single term. Substitution gives
+\[
+M(F)=306t\cdot y^5\cdot D,\qquad
+M(D)=6t\cdot y\cdot(8u^2+16u\cdot w+17w^2)\cdot D=D\cdot\operatorname{div}M.
+\]
+Thus \(N/D\) has zero divergence and the quotient is zero. The nonzero sextic \(D\) omits \(Y_2\), in which \(F\) is monic. [`Solution.lean`](Solution.lean) checks this certificate.
