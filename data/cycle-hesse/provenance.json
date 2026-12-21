@@ -20,5 +20,6 @@
     "docs/03d-hodge-loci.md",
     "docs/04-known-locus-and-frontier.md"
   ],
-  "existenceStatus": "The surviving character meets the variation of a holomorphic surface form. The additional order-three projector of the undeformed case is unavailable."
+  "existenceStatus": "The surviving character meets the variation of a holomorphic surface form. The additional order-three projector of the undeformed case is unavailable.",
+  "discussionUrl": "https://github.com/hodge-computer/sextics/discussions/340"
 }

@@ -332,6 +332,30 @@
     "klein-conjugate-invariant": {
       "number": 299,
       "nodeId": "D_kwDOVLOOJc4Arx9I"
+    },
+    "short-power-five": {
+      "number": 337,
+      "nodeId": "D_kwDOVLOOJc4AsVLs"
+    },
+    "reflection-k3-swap": {
+      "number": 338,
+      "nodeId": "D_kwDOVLOOJc4AsVLu"
+    },
+    "triple-deck-k3": {
+      "number": 339,
+      "nodeId": "D_kwDOVLOOJc4AsVLw"
+    },
+    "cycle-hesse": {
+      "number": 340,
+      "nodeId": "D_kwDOVLOOJc4AsVLx"
+    },
+    "fourth-conic": {
+      "number": 341,
+      "nodeId": "D_kwDOVLOOJc4AsVL1"
+    },
+    "klein-exchange-fixed": {
+      "number": 342,
+      "nodeId": "D_kwDOVLOOJc4AsVL3"
     }
   }
 }
