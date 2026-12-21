@@ -28,4 +28,4 @@ Off-block tie uses a section with `Y1 = X0` and matching phases `s0 = s4 = -s1`,
 
 The central holdout, its pole-two target and its character-separating bundle share one unrestricted four-plane and camera. The two quadric-contact targets also share a view. Neither group needs a special section to display a denominator.
 
-`one-reflection` and `one-reflection-y2-sector` share a section and camera. The choice `Y1 = 0.7 * Y0` avoids repeated-factor junctions in the divisor highlights. The residual sector's degree-60 denominator can also be evaluated on unrestricted sections. The transverse sector has no exported denominator.
+`one-reflection` and `one-reflection-y2-sector` share an unrestricted four-plane and camera. The residual sector's degree-60 denominator gives visible curves on this section. The transverse sector has no exported denominator.
