@@ -4,7 +4,7 @@ A=X_0\cdot X_1\cdot X_2\cdot Y_0\cdot Y_1\cdot Y_2,
 \]
 on a deformation of the holdout with chain coefficients \(1/2\) and an additional term \(\tfrac13\cdot X_0\cdot X_1\cdot Y_0\cdot Y_1^3\). That term has bidegree \((2,4)\), whereas the chain terms have bidegree \((4,2)\). The paired sign changes preserve both equation and target.
 
-Compare the identical target on [the all-six holdout instance](../holdout-all-six/why.md). Its cover construction uses \(T^6=Y_0^6+Y_2^6\), \(y=Y_1\), and the exchange \(y\leftrightarrow T\). In the present equation the extra coupling becomes
+Compare the identical target on [the holdout](../holdout/solution.md#the-two-residual-characters). Its cover construction uses \(T^6=Y_0^6+Y_2^6\), \(y=Y_1\), and the exchange \(y\leftrightarrow T\). In the present equation the extra coupling becomes
 \[
 \frac13\cdot\alpha\cdot X_0\cdot X_1\cdot y^3\cdot T,
 \qquad \alpha=Y_0/T.

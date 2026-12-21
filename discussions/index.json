@@ -121,42 +121,6 @@
       "number": 54,
       "nodeId": "D_kwDOVLOOJc4AqE9S"
     },
-    "holdout-x04-p": {
-      "number": 53,
-      "nodeId": "D_kwDOVLOOJc4AqE9Q"
-    },
-    "holdout-x0-x14-y0": {
-      "number": 52,
-      "nodeId": "D_kwDOVLOOJc4AqE9P"
-    },
-    "holdout-all-six": {
-      "number": 51,
-      "nodeId": "D_kwDOVLOOJc4AqE9O"
-    },
-    "holdout-x0-y03-y12": {
-      "number": 50,
-      "nodeId": "D_kwDOVLOOJc4AqE9N"
-    },
-    "holdout-x13-y13": {
-      "number": 49,
-      "nodeId": "D_kwDOVLOOJc4AqE9M"
-    },
-    "holdout-x12-p-y02": {
-      "number": 48,
-      "nodeId": "D_kwDOVLOOJc4AqE9L"
-    },
-    "holdout-x1-y04-y1": {
-      "number": 47,
-      "nodeId": "D_kwDOVLOOJc4AqE9J"
-    },
-    "holdout-p3": {
-      "number": 46,
-      "nodeId": "D_kwDOVLOOJc4AqE9I"
-    },
-    "holdout-p-y14": {
-      "number": 45,
-      "nodeId": "D_kwDOVLOOJc4AqE9H"
-    },
     "holdout": {
       "number": 44,
       "nodeId": "D_kwDOVLOOJc4AqE9G"

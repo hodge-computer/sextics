@@ -45,20 +45,20 @@ def pending_events(index, state):
     added = set(current['instances']) - set(state['instances'])
     solved = set(current['solves']) - set(state['solves'])
     events = []
-    for number, record in enumerate(index['records'], 1):
+    for record in index['records']:
         rid = record['id']
         # An entry introduced already solved gets one solve announcement.
         if rid in solved:
-            events.append(('solve', number, record))
+            events.append(('solve', record))
         elif rid in added:
-            events.append(('instance', number, record))
+            events.append(('instance', record))
     return events
 
 
-def payload(kind, number, record, site):
+def payload(kind, record, site):
     rid = record['id']
     title = record['title']
-    embed = {'title': f'{"New solve" if kind == "solve" else "New atlas instance"} · {number:02d}',
+    embed = {'title': f'{"New solve" if kind == "solve" else "New atlas instance"} · `{rid}`',
              'description': title, 'url': f'{SITE}/#case/{rid}',
              'color': 0x6ECCA8 if kind == 'solve' else 0x9CBCE4}
     if kind == 'solve':
@@ -190,8 +190,8 @@ def wait_for_site(site):
 
 
 def announce(index, state, site, deliver, save):
-    for kind, number, record in pending_events(index, state):
-        deliver(payload(kind, number, record, site))
+    for kind, record in pending_events(index, state):
+        deliver(payload(kind, record, site))
         rid = record['id']
         state['instances'] = sorted(set(state['instances']) | {rid})
         if kind == 'solve':
@@ -229,8 +229,7 @@ def discussion_payload(event, site):
         catalogue = json.loads((site / 'data/catalogue.json').read_text())['instanceIds']
         if rid not in catalogue:
             raise ValueError('Discussion instance is absent from the atlas')
-        atlas_number = catalogue.index(rid) + 1
-        heading += f' · {atlas_number:02d}'
+        heading += f' · `{rid}`'
         url = f'{SITE}/#case/{rid}/discussion/{comment_id}'
     # Titles of non-atlas discussions are user content. Render them as text.
     title = re.sub(r'([\\`*_~|\[\]()<>])', r'\\\1', ' '.join(title.split())[:512])

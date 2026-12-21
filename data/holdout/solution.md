@@ -593,6 +593,45 @@ These counts concern the displayed source maps. Coordinate transport supplies fu
 
 The [character-separating bundle](../holdout-bundle/why.md), formalized by `fqlx`, combines the cover source \(X_0^3Y_0^3\) with the complementary polynomial source \(X_0^3Y_0Y_1^2\). These concrete certificates and the geometric all-target theorem have different scopes; neither asserts an expanded common denominator. The theorem is for the fixed sextic (1), and supplies no family dominating the space of all even sextics.
 
+### The two residual characters
+
+The ten paired-sign directions singled out in the [motivation](why.md) admit a common calculation. Keep \(m,e,C\) as above. For the physical source \(A=M(X)\cdot Y_0^a\cdot Y_1^b\cdot Y_2^c\), set
+\[
+\begin{aligned}
+L&=\frac{T^m\cdot y^b-T^b\cdot y^m}{T^2-y^2},\\
+B&=\frac{M(X)\cdot\beta^c}{2\alpha^{5-a}}\cdot L.
+\end{aligned}
+\]
+Since \(m-b\) is even, cancelling the difference of powers gives a symmetric polynomial in \(y,T\) invariant under simultaneous negation. Thus \(L\) is polynomial in \(S,P\). Substitution in Section 7 gives \(J_c\cdot B=A-C\cdot T^e\). Only \(M\) varies under \(\partial_0\), so the normal identity follows by the same substitution with \(M\) replaced by \(\partial_0 M\). The conic and integration argument are independent of \(M,a,b,c\).
+
+| Character | Numerators | \(e\) | \(L\) |
+| --- | --- | ---: | --- |
+| \(\chi\) | \(X_0^3\cdot Y_0^3\), \(X_2^3\cdot Y_2^3\), \(X_1\cdot Y_0^4\cdot Y_1\), \(X_1^2\cdot X_2\cdot Y_0^2\cdot Y_2\) | \(-4\) | \({S\cdot P^b}\) |
+| \(\chi\) | \(X_2\cdot Y_1^4\cdot Y_2\), \(X_1^3\cdot Y_1^3\) | \(2\) | \(-P^m\) |
+| \(\bar\chi\) | \(X_0\cdot Y_0^3\cdot Y_1^2\), \(X_0\cdot X_1\cdot X_2\cdot Y_0\cdot Y_1\cdot Y_2\), \(X_0\cdot X_1^4\cdot Y_0\), \(X_0^4\cdot X_2\cdot Y_2\) | \(-2\) | \(P^b\) |
+
+Here \(\chi\) is the character of the first residue under the diagonal group fixing \(F\). Indeed, add \((1,1,1,1,1,1)\) to the numerator exponents to account for the volume form, then reduce modulo six and modulo the span of the two coupling vectors
+\[
+(3,1,0,1,1,0),\qquad (0,3,1,0,1,1).
+\]
+These are precisely the relations since the diagonal entries are sixth roots and the couplings must be fixed. Write \(u,v\) for the two vectors and \(h=(4,1,1,4,1,1)\) for the first shifted weight. Then \(3h=3v\) modulo six and \(h\) is outside their span. The shifted weight of the all-six product is \(-h+3v\) modulo six. For each sign, enumerate \(\pm h+r\cdot u+s\cdot v\) with \(0\le r,s<6\), subtract the volume shift and take least nonnegative residues. Keeping the vectors of degree six with odd \(Y\)-degree and exponents at most four gives exactly the six and four entries displayed. In particular the ten classes are independent. The three exponents in the table are all nonzero modulo six, so the same deck trace removes every correction. For the second summand of the [bundle](../holdout-bundle/solution.md), \(b=m\) and \(L=0\), which explains the need for a different quotient there.
+
+`fqlx` contributed the certificates for these ten targets. Building on [`fqlx`’s count](https://github.com/hodge-computer/sextics/discussions/44#discussioncomment-18985807), `fringewidth` [identified the two characters](https://github.com/hodge-computer/sextics/discussions/44#discussioncomment-18986310). `DiamondJM` [tabulated the nine companion sources and checked both identities](https://github.com/hodge-computer/sextics/discussions/44#discussioncomment-19046728). Both credited Claude Code assistance. The formal specializations and shared assembly were prepared with OpenAI Codex assistance for `benediamond`.
+
+### A restriction on monomial substitutions
+
+For \(X_0\cdot X_1^4\cdot Y_0\), `1337isnot1337` reported an exact exclusion of homogeneous denominators of degree at most five and a separate obstruction to monomial substitutions, with OpenAI Codex assistance. Neither exclusion is needed for the certificate. The character calculation above extends the second obstruction to all ten numerators.
+
+Write \(Z=(X_0,X_1,X_2,Y_0,Y_1,Y_2)\) and let \(n\) be the volume-shifted weight of a numerator in the table. Consider a generically finite change of variables in which the \(Z_j\) are monomials in active variables \(t_i\) up to factors depending on passive parameters. Allow fractional powers on a cover. Write the transformed \(F\) as \(M\cdot G\) with \(M\) a common monomial factor, possibly \(1\). Suppose that the eight terms of \(G\) are ordinary monomials of common degree \(\delta\) for positive weights \(w_i\), and that the transformed numerator, including the full Jacobian and divided by \(M^2\), is polynomial in the \(t_i\).
+
+Let \(r_i\) be the row of exponents of \(t_i\) in the six terms \(Z_j^6/M\). Integrality of the two mixed terms gives \(u\cdot r_i\equiv v\cdot r_i\equiv0\pmod6\). Writing the volume form in logarithmic differentials gives exponent \(n\cdot r_i/6-1\) in \(t_i\) for the resulting numerator. Indeed the logarithmic Jacobian depends only on the passive parameters, and the contribution from \(M\) cancels since \(\sum_j n_j=12\). Hence \(n\cdot r_i\) is a positive multiple of six. Since \(n\) is congruent to \(\pm(2,2,2,2,2,2)\) modulo six and the span of \(u,v\), the row sum \(|r_i|\) is a positive multiple of three.
+
+A row \((x,a,c,y,b,d)\) of sum three is impossible. The first congruence forces \(a+y+b=0\) or \(3\). In the latter case \(x=0\), contradicting \(3x+a+y+b\equiv0\pmod6\). In the former, the second congruence forces \(c+d=0\), leaving \(x=3\), again impossible. Summing the six weighted degrees therefore gives
+\[
+6\delta=\sum_i w_i\cdot |r_i|\ \ge\ 6\sum_i w_i.
+\]
+Thus the strict Fano inequality \(\delta<\sum_i w_i\) cannot hold in this construction. In (6) the strict inequality \(6<1+1+1+2+2\) comes from the exchange quotient. Its coordinate \(S=y^2+T^2\) combines two monomials, and the individual sixth powers of \(y,T\) do not descend. See also [`1337isnot1337`’s related calculation for `mixed-polar`](https://github.com/hodge-computer/sextics/discussions/58#discussioncomment-19051338).
+
 ## 12. Context and attribution
 
 The [motivation](why.md), provenance record ([`provenance.json`](provenance.json)), and full [existing holdout discussion][discussion] were read before developing this construction. They explain the oriented-chain difficulty and record substantial earlier work on supports and rational fields. The present route uses an auxiliary cover and a moving conic on its quotient. It neither infers nonexistence from a failed bounded search nor assumes that an algebraic primitive descends without checking trace and derivation compatibility.
