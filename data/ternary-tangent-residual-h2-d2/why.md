@@ -4,4 +4,4 @@ Let \(p\) be the cubic in \((u,w,x)=(X_0^2,Y_0^2,X_1^2)\) obtained by dropping t
 \[
 p(s+2r,s+r,s)=-\tfrac52\cdot s\cdot r^2.
 \]
-Thus the line is tangent at \((1:1:1)\) and meets the cubic once more at \((2:1:0)\). On pulling back, \(s=X_1^2\) and \(r=Y_0^2-X_1^2\), so the restriction is \(-5/2\) times the square of \(X_1\cdot(Y_0^2-X_1^2)\). This suggests using the pullback of the line as a quadratic denominator.
+Thus the line is tangent at \((1:1:1)\) and meets the cubic once more at \((2:1:0)\). On pulling back, \(s=X_1^2\) and \(r=Y_0^2-X_1^2\), so the restriction is \(-5/2\) times the square of \(X_1\cdot(Y_0^2-X_1^2)\). Can this contact along a line give a certificate with a quadratic denominator for the displayed four-term target?

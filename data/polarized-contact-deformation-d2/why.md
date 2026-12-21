@@ -1,6 +1,7 @@
-Keep the numerator \(N\) and denominator \(D=X_2^2-Y_2^2\) from the [coupled example](../polarized-contact-coupled-d2/solution.md). Since \(N(D)=0\), the product rule gives the change in the target exactly. For \(s=101000303\),
+Perturb the [coupled sextic](../polarized-contact-coupled-d2/solution.md) by
 \[
-F=F_0+s\cdot D\cdot Y_1^4,\qquad
-A=A_0+4s\cdot Y_1^3\cdot N(Y_1).
+101000303\cdot(X_2^2-Y_2^2)\cdot Y_1^4.
 \]
-Here the correction comes entirely from differentiating \(Y_1^4\). In the [quartic example](../coupled-pair-rational-d4-strict/solution.md) the field instead differentiates the denominator and kills the multiplier.
+This time the target changes as well. In \(U=X+Y,\ V=X-Y\), the correction to \(A\) vanishes on each of \(U=0\) and \(V=0\), yet is nonzero. Thus it cannot be a difference of two polynomials in the separate blocks.
+
+Can the same quadric still serve as denominator? In the [Fermat deformation](../coupled-pair-rational-d4-strict/solution.md) the multiplier of the denominator was constant along the field. Here \(Y_1^4\) varies along the previous field.

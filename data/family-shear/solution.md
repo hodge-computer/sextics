@@ -1,4 +1,14 @@
-# Opposite weights on a product
+# A linear denominator and a weighted construction
+
+The field
+\[
+v=-\frac{2X_1\cdot Y_1}{X_0}\cdot\partial_{X_2}
+\]
+sends \(F\) to \(A\) and has zero divergence. The denominator \(X_0\) does not divide \(F\).
+
+Degree one is minimal. With constant denominator a field would have linear components. Its degree-six defect would have to vanish, since it is divisible by \(F^2\). Neither \(F\) nor any linear multiple of a partial derivative can contribute the monomial \(X_1\cdot X_2^4\cdot Y_1\). Indeed, every term with exactly four factors of \(X_2\) still contains \(X_0\).
+
+The following construction illustrates how to use opposite weights on a product.
 
 Put
 \[

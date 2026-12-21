@@ -11,7 +11,7 @@ M &=\frac{B}{6}\cdot\bigl(y\cdot(U-V),x\cdot U\bigr),\\
 M'&=\frac{B}{6}\cdot\bigl(y\cdot V,x\cdot(V-U)\bigr)
 \end{aligned}
 \]
-and zero components elsewhere. Their respective targets are \(B\cdot x^3\cdot y\) and \(B\cdot x\cdot y^3\). Since \(D\) is symmetric, taking \(N=4M+5M'\) gives
+and zero components elsewhere. Their respective targets are \(B\cdot x^3\cdot y\) and \(B\cdot x\cdot y^3\). Since \(D\) is symmetric, arbitrary linear combinations use the same denominator. In particular, taking \(N=4M+5M'\) gives
 \[
 \begin{aligned}
 N(F)&=B\cdot x\cdot y\cdot(4x^2+5y^2)\cdot D=A\cdot D,\\

@@ -7,4 +7,4 @@ With mixed coefficient \(1\), the cubic restricts to a square on the conic \(u^2
 \[
 p(s\cdot r,s^2,r^2)=(s^3+r^3)^2.
 \]
-The [tangent line](../ternary-tangent-residual-h2-d2/why.md) pulled back to a quadric. Here the conic pulls back to the quartic \(X_0^4-X_1^2\cdot Y_0^2\). The target asks for a particular combination of \(X_0^3\cdot Y_0^3\) and \(X_0\cdot X_1^4\cdot Y_0\) on this sextic.
+The [tangent line](../ternary-tangent-residual-h2-d2/why.md) pulled back to a quadric. Here the conic pulls back to the quartic \(X_0^4-X_1^2\cdot Y_0^2\). Can contact along this conic play the same role for the prescribed combination of \(X_0^3\cdot Y_0^3\) and \(X_0\cdot X_1^4\cdot Y_0\)?

@@ -1,5 +1,13 @@
 # A quartic cofactor in two variables
 
+The [previous field](../tie-singleton-3odd-strict/solution.md) already gives a sextic denominator. It scales \(X_1,X_2,Y_0,Y_2\) equally, so it annihilates
+\[
+\frac{B}{Y_0\cdot Y_2}
+\]
+for any homogeneous quadratic \(B\) in those four variables. Multiplying the field by this ratio therefore preserves zero divergence. Every numerator component contains \(Y_0\cdot Y_2\), so the denominator stays unchanged and the new target is \(X_0^3\cdot Y_1\cdot B\). Take \(B=Y_0^2\).
+
+A quartic denominator suffices for both examples.
+
 Write \(x=X_0,\ y=Y_1,\ R=X_1^2,\ B=Y_0^2\). Then
 \[
 F=x^6+y^6+x^2\cdot y^2\cdot R+G,\qquad A=B\cdot x^3\cdot y.
@@ -30,5 +38,7 @@ M(F)=h\cdot(2U-V+U+V+3w)\cdot D_0
     =A\cdot D_0.
 \]
 Thus \(M/D_0\) has zero divergence and sends \(F\) to \(A\).
+
+Taking \(B=Y_0\cdot Y_2\) gives the earlier target as well.
 
 To clear fractions, the certificate in [`witness.json`](witness.json) uses \(N=18M,\ D=18D_0\), with quotient \(Q=0\). Their degrees are five and four, as verified in [`Solution.lean`](Solution.lean). The quartic has \(x^4\)-coefficient \(18\) and omits \(X_2\), in which \(F\) is monic, proving coprimality.

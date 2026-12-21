@@ -1,6 +1,8 @@
 # A field that fixes one of the cubes
 
-Put \(x=X_1,\ y=Y_1,\ z=X_2,\ L=x^2-2y^2,\ s=z^2\). The part of \(F\) involving these variables is
+For a first quartic certificate, use the [Fermat pair](../fermat-pair-rational-d4-strict/solution.md) with \(x=X_2,\ y=X_0,\ B=X_1\cdot Y_1\). The two derivatives ignore the mixed sextic, and the denominator omits \(Y_0\), in which \(F\) is monic.
+
+To obtain a field fixing \(X_0\), use a different pair of cubes. Put \(x=X_1,\ y=Y_1,\ z=X_2,\ L=x^2-2y^2,\ s=z^2\). The part of \(F\) involving these variables is
 \[
 7(x^2-y^2)^3+s^3-L^3,\qquad s^3-L^3=(s-L)\cdot D,\qquad D=s^2+s\cdot L+L^2.
 \]

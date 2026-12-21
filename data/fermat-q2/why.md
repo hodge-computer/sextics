@@ -1,1 +1,1 @@
-This is a direct application of [Diamond’s Lemma 3.6](https://arxiv.org/pdf/2603.29157#page=20) at \(q=2\). For \(I=\{X_1,X_2\}\) the [subset Euler construction](../../docs/02-explicit-constructions.md#22-euler-and-nambu-fields) applies because \(\deg_I A+|I|=4+2=6\).
+This is a basic test case at \(q=2\) on the same Fermat sextic. It too is covered by [Diamond’s paper](https://arxiv.org/pdf/2603.29157#page=20).

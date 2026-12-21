@@ -7,7 +7,13 @@ U&=X_0^2+Y_0^2,\qquad V=X_0^2-Y_0^2,\qquad Q=\frac{101}{103}\cdot(X_1^2+Y_1^2),\
 D&=2X_1^6+3X_2^6+5Y_1^6+7Y_2^6,\qquad F=U\cdot(U^2+V^2+Q^2)+D.
 \end{aligned}
 \]
-In the independent coordinates \((U,V,z)\), take \(B=X_1^2\) and define the field
+First, a quadratic denominator suffices. Put \(x=X_0,\ y=Y_0\). Since \(V^2=U^2-4x^2\cdot y^2\), the [rotation](../two-reflection-cubic-surface-d2/solution.md)
+\[
+v=-\frac{X_1^2}{U}\cdot(x\cdot\partial_y-y\cdot\partial_x)
+\]
+differentiates only the term \(-4U\cdot x^2\cdot y^2\) in this expansion. Thus \(v(F)=8X_1^2\cdot x\cdot y\cdot V=A\). The multiplier is constant along the rotation, giving zero divergence. The denominator omits \(X_2\), in which \(F\) has constant leading coefficient \(3\).
+
+For a field preserving the line and conic, we instead differentiate the remaining sixth powers. In the independent coordinates \((U,V,z)\), take \(B=X_1^2\) and define the field
 \[
 P(U)=0,\qquad P(V)=B\cdot Q^2/3,\qquad P(z)=-V\cdot B\cdot z/6.
 \]
