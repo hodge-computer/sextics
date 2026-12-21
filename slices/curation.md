@@ -18,7 +18,7 @@ The browser traces denominator zeros on the surface once per scene and draws the
 
 Klein · rational Piola trace keeps `X0 = 0`, where `D = X1^18 * X2^12`. Sample new planes within that hyperplane to retain real divisor curves. Making `F` real-valued alone does not ensure that `D = 0` has real codimension one.
 
-The homepage takes the section and camera from the atlas entry selected in `home.json`. There is no separate camera to fit. Its four coloured curve layers illustrate the double-plane construction. A change to the section or display transform requires regenerating the homepage curves as described in MAINTAINING.md.
+The homepage takes the section, orientation and camera center from the atlas entry selected in `home.json`. Its distance in that file sets an independent crop and is exempt from atlas normalization. Its four coloured curve layers illustrate the double-plane construction. A change to the section or display transform requires regenerating the homepage curves as described in MAINTAINING.md.
 
 Targets with the same sextic share the same section and camera unless a special section is needed to display a divisor. Shared views include the two Fermat targets, the coupled Fano reflection and its complementary-character target, the cyclic triple cover and its complementary-character target, and the two conjugate Klein targets. Their accepted denominators, when available, are evaluated independently. The exact `sliceIdentity` mechanism described in MAINTAINING.md checks special factorizations on a saved section.
 

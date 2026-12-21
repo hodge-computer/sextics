@@ -122,6 +122,7 @@ home = json.loads((ROOT / 'slices/home.json').read_text())
 # from the accepted certificate data on the two atlas pages.
 source = json.loads(outputs[ATLAS / home['pairId'] / 'record.json'])
 view = json.loads((ROOT / 'slices' / (home['pairId'] + '.json')).read_text())
+view['camera']['distance'] = home['distance']
 dump(ROOT / 'assets/home-scene.json', {
     'id': 'home', 'title': home['title'], 'F': source['F'],
     'render': {**view, 'curves': home['curves']},

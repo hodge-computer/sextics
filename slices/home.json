@@ -1,5 +1,6 @@
 {
   "pairId": "one-reflection-y2-sector",
   "title": "One reflection · double planes",
+  "distance": 2.36,
   "curves": "meshes/home-curves.bin.gz"
 }
