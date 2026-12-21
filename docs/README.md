@@ -23,7 +23,7 @@ A different use of differentiation is to vary the equation. One supported class 
 | --- | --- |
 | [1A. Divisor support and the generic fiber](01a-generic-fiber.md) | The two generic images, the middle degree theorem, relative support and moving points |
 | [1B. From invariant cohomology to rational certificates](01-certificates.md) | Diamond certificates, the generic residue criterion, normalization, prescribed support, coefficient descent, pencils and specialization |
-| [2. Algebraic constructions and residue transport](02-explicit-constructions.md) | Cofactor transport, cyclic suspension, closed currents and variation of rational primitives |
+| [2. Algebraic constructions and residue transport](02-explicit-constructions.md) | Cofactor transport, cubic surfaces, double planes and bitangents, cyclic suspension, closed currents and variation of rational primitives |
 | [2A. Binary sextics and torsion contacts](02a-binary-blocks.md) | Genus-two three-torsion, Wronskian spanning theorems and a binary-block construction |
 | [3. Geometric support, finite groups and surface fibrations](03-geometric-support.md) | Gysin maps, finite correspondences, vertical support, surface and threefold fibers, normal pairings, supported projectors and divided Frobenius |
 | [3A. Split sextics, elliptic contraction and the K3 remainder](03a-split-and-k3.md) | Elliptic companions, polarized splitting and the algebraic Kuga–Satake criterion |
