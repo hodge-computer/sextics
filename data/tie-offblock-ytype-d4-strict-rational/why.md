@@ -1,11 +1,7 @@
-The sextic is Fermat plus the single tie \(X_0^2\cdot X_1^2\cdot Y_1^2\). The requested monomial is
+The field differentiates only \(X_0,Y_1\). Consequently the same quartic denominator works for
 \[
-A=X_0^3\cdot Y_0^2\cdot Y_1.
+A=X_0^3\cdot Y_1\cdot B
 \]
-The square \(Y_0^2\) lies outside the coupled ternary block. This is the central feature of the example: the target is neither confined to that block nor an arbitrary six-variable expression.
+with any \(Y\)-even quadratic \(B\) in \(X_1,X_2,Y_0,Y_2\). Replacing the common factor \(Y_0^2\) in both numerator components by \(B\) introduces no derivative of \(B\). This instance takes \(B=Y_0^2\), and the [companion](../tie-singleton-3odd-strict/why.md) takes \(B=Y_0\cdot Y_2\).
 
-Relabeling \(Y_0,Y_1\) turns the equation into the familiar single-tie sextic, but transforms the target into \(X_0^3\cdot Y_0\cdot Y_1^2\). That is a different target direction in the same character as the central cubic \(X_0^3\cdot Y_0^3\). Recognizing the same hypersurface is consequently not enough to recycle a certificate; the requested cohomology class must be tracked through the coordinate change as well.
-
-The Hesse cubic in the active squares supplies candidate contact geometry. The passive square raises a separate question: can it multiply an active construction without altering the required divergence? The answer depends on which variables the field actually differentiates, rather than simply on which variables appear somewhere in \(F\). This makes the entry useful for distinguishing geometric structure from a superficial pattern in the expanded polynomial.
-
-The example compares target characters on one-tie equations while keeping the prescribed monomial fixed. The mathematical question is which passive factors a construction can tolerate, without imposing a denominator-degree bound. [The three-odd-coordinate target](../tie-singleton-3odd-strict/why.md) offers a companion test of passive-factor substitution, while [the mixed passive-quadratic example](../family-passive-contact/why.md) asks how much of the same idea survives when the coupling itself is enlarged. Together they probe a controlled route from isolated monomials to useful target spaces.
+In the [mixed quadratic example](../family-passive-contact/why.md) the quadratic coefficient in the equation itself also varies.

@@ -1,25 +1,25 @@
-# A binary block and its compatible degree-twelve bundle
-Use \(u=X_0^2\), \(w=Y_0^2\), and
-\[
-D=P(u,w)=u^3+2\cdot u^2\cdot w-u\cdot w^2+w^3.
-\]
-The full sextic adds the four spectator sixth powers. The target is
-\[
-A=X_0\cdot Y_0^{11}-\frac{610}{87}\cdot X_0\cdot Y_0^5\cdot Y_2^6.
-\]
-The coefficient is determined by the binary cubic, not chosen for numerical convenience. For the parameters \((\mu,\nu,\gamma)=(2,-1,1)\), the cubic discriminant is \(-87\), and the compatibility expression is
-\[
-\frac{10\cdot (2\cdot\mu^3-9\cdot\mu\cdot\nu+27\cdot\gamma)}{\operatorname{disc}(P)}=-\frac{610}{87}.
-\]
+# The coefficient forced by a binary denominator
 
-## A complete fixed-denominator solve
-At \(q=2\) and \(\deg D=6\), the numerator degree is thirteen. The numerator is obtained by solving
+Put \(x=X_0,\ y=Y_0,\ z=(X_1,X_2,Y_1,Y_2)\), with \(z_4=Y_2\). Write
 \[
-2\cdot N(F)=A\cdot D,\qquad D\cdot\operatorname{div}N-N(D)=0.
+D=x^6+2x^4\cdot y^2-x^2\cdot y^4+y^6,\qquad
+F=D+\sum_{i=1}^4 z_i^6,\qquad
+A=a\cdot x\cdot y^{11}+b\cdot x\cdot y^5\cdot z_4^6.
 \]
-This provides a strict certificate, so the residual is zero and in particular divisible by \(F^3\).
+For a degree-thirteen field \(N\) impose
+\[
+2N(F)=A\cdot D,\qquad D\cdot\operatorname{div}N=N(D).
+\]
+Here is a small linear system that determines the allowed pairs \((a,b)\).
 
-## Interpret the coefficient correctly
-At this fiber the compatibility calculation forces the displayed target ratio. That conclusion belongs to the fixed denominator and the retained target bundle. Rank jumps at other parameter values can change the compatibility conditions, and failure for a different ratio here does not exclude every possible denominator.
+Project onto the character of \(A\) under independent sign changes of \(x,y\) and multiplication of each \(z_i\) by sixth roots of unity. This loses no solutions for \((a,b)\) because \(F,D\) are invariant and the two operations on \(N\) commute with these changes of coordinates. Thus for each variable \(t\) we need only the degree-thirteen monomials \(m\) in \(N(t)\) for which \(m/t\) has odd exponents of \(x,y\) and exponents divisible by six for every \(z_i\).
 
-The exact rational tuple is given in [`witness.json`](witness.json) and verified in [`Solution.lean`](Solution.lean), where the selected denominator is also checked to be nonzero and coprime to the full sextic rather than inferred to be legal merely because it is one visible block.
+Use one column per such monomial, recording coefficients in the pair of polynomials
+\[
+\bigl(2m\cdot\partial_t F,\ D\cdot\partial_t m-m\cdot\partial_t D\bigr).
+\]
+Append the two columns \((-x\cdot y^{11}\cdot D,0)\) and \((-x\cdot y^5\cdot z_4^6\cdot D,0)\) for \(a,b\). Equating coefficients gives \(126\) rows and \(138+2\) columns. Rational row reduction gives rank \(113\), and the projection of the kernel onto its last two coordinates is the line
+\[
+610a+87b=0.
+\]
+For \(a=1\) this gives \(b=-610/87\). The [`witness.json`](witness.json) tuple gives one solution at this ratio. The denominator is coprime to \(F\) since \(F\) is monic in \(z_1\) and \(D\) is independent of \(z_1\). [`Solution.lean`](Solution.lean) checks this zero-quotient certificate.

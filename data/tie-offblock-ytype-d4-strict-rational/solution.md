@@ -1,38 +1,34 @@
-# A Hesse cofactor with a passive multiplier
-Use the quadratic quantities
+# A quartic cofactor in two variables
+
+Write \(x=X_0,\ y=Y_1,\ R=X_1^2,\ B=Y_0^2\). Then
 \[
-u=X_0^2,\qquad v=Y_1^2,\qquad w=-\frac13\cdot X_1^2.
+F=x^6+y^6+x^2\cdot y^2\cdot R+G,\qquad A=B\cdot x^3\cdot y.
 \]
-The Hesse identity
+The calculation uses only that \(R,B,G\) are independent of \(x,y\). Put
 \[
-u^3+v^3+w^3-3\cdot u\cdot v\cdot w=(u+v+w)\cdot (u^2+v^2+w^2-u\cdot v-u\cdot w-v\cdot w)
+w=-R/3,\qquad U=x^2-w,\qquad V=y^2-w,\qquad
+D_0=U^2-U\cdot V+V^2.
 \]
-produces the rational quartic
+The Hesse factorization gives
 \[
-D=18\cdot (u^2+v^2+w^2-u\cdot v-u\cdot w-v\cdot w).
+F=(U+V+3w)\cdot D_0-w^3+G.
 \]
-After substitution this is exactly the six-term denominator shown on the instance page. The scale factor 18 clears convenient coefficients without affecting the rational field once the numerator is scaled with it.
 
-## Two active components suffice
-For \(A=X_0^3\cdot Y_0^2\cdot Y_1\), take
+Choose a numerator \(M\) with only two nonzero components
 \[
-N_0=3\cdot Y_0^2\cdot Y_1\cdot (X_0^2-Y_1^2),\qquad
-N_4=X_0\cdot Y_0^2\cdot (3\cdot X_0^2+X_1^2).
+M_x=\frac{B}{6}\cdot y\cdot(U-V),\qquad
+M_y=\frac{B}{6}\cdot x\cdot U.
 \]
-Every other component is zero. The multiplier \(Y_0^2\) is passive: neither active derivative differentiates it. This is why it can accompany the construction without creating a new divergence term.
-
-The Hesse cofactor identity organizes the verification of \(N(F)=A\cdot D\). A second direct calculation gives \(N(D)=D\cdot\operatorname{div}N\), establishing the strict rational certificate. Both numerator components have degree five.
-
-## Scope
-The construction shows how a passive factor can extend an active target direction. It does not say that an arbitrary multiplier is passive, or that multiplying by a coordinate differentiated by the field would preserve the same equations.
-
-## The retained numerator
-
-In the fixed order \(X_0,X_1,X_2,Y_0,Y_1,Y_2\), the nonzero components are shown below; omitted components are zero. These are the literal rational tuple in [`witness.json`](witness.json), checked in [`Solution.lean`](Solution.lean).
-
+With \(h=B\cdot x\cdot y/3\), direct differentiation gives
 \[
-\begin{aligned}
-N_{0}&=3\cdot Y_{0}^{2}\cdot Y_{1}\cdot \left(X_{0} - Y_{1}\right)\cdot \left(X_{0} + Y_{1}\right)\\
-N_{4}&=X_{0}\cdot Y_{0}^{2}\cdot \left(3\cdot X_{0}^{2} + X_{1}^{2}\right)
-\end{aligned}
+M(U)=h\cdot(U-V),\qquad M(V)=h\cdot U,\qquad
+\operatorname{div}M=h.
 \]
+Consequently \(M(D_0)=h\cdot D_0\), and the factorization gives
+\[
+M(F)=h\cdot(2U-V+U+V+3w)\cdot D_0
+    =A\cdot D_0.
+\]
+Thus \(M/D_0\) has zero divergence and sends \(F\) to \(A\).
+
+To clear fractions, the certificate in [`witness.json`](witness.json) uses \(N=18M,\ D=18D_0\), with quotient \(Q=0\). Their degrees are five and four, as verified in [`Solution.lean`](Solution.lean). The quartic has \(x^4\)-coefficient \(18\) and omits \(X_2\), in which \(F\) is monic, proving coprimality.

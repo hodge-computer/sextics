@@ -1,38 +1,22 @@
-# Expose a product with opposite weights
-Take the weighted coordinate map
+# Opposite weights on a product
+
+Put
 \[
-\Phi=(X_0,T,X_1^2,Y_0,Y_1,Y_2),\qquad
-T=X_0^5+2\cdot X_0^3\cdot Y_0^2+3\cdot X_0\cdot Y_0^4+X_2^5.
+T=X_0^5+2X_0^3\cdot Y_0^2+3X_0\cdot Y_0^4+X_2^5,\qquad
+\Phi=(X_0,T,X_1^2,Y_0,Y_1,Y_2).
 \]
-In target coordinates the sextic is a product of the first two coordinates plus a complementary weighted sextic. Give those first two coordinates opposite infinitesimal weights so that the product is invariant.
-
-With \(R=Y_1\), the target-space flux is
+Call the six target coordinates \(s,t,b,y_0,y_1,y_2\). Then \(F=G(\Phi)\), where
 \[
-P=\left(\frac{R\cdot X_0}{6},-\frac{R\cdot T}{6},\frac{R\cdot X_1^2}{3},\frac{R\cdot Y_0}{6},\frac{R\cdot Y_1}{6},\frac{R\cdot Y_2}{6}\right).
+G=s\cdot t+H,\qquad H=b^3+y_0^6+y_1^6+y_2^6.
 \]
-Here the entries are interpreted as functions of independent target coordinates before substitution. In particular, \(T\) is independent of \(X_0\) when computing the target-space divergence.
-
-## Transport restores the original coordinates
-The complementary denominator is an eigenfunction with \(P(D)=R\cdot D\), while \(P(X_0\cdot T)=0\) and \(\operatorname{div}P=R\). Put
+Use the field
 \[
-\Delta=\det(d\Phi),\qquad N=\operatorname{adj}(d\Phi)P(\Phi),\qquad A=\Delta R.
+P=\frac{y_1}{6}\cdot(s,-t,2b,y_0,y_1,y_2).
 \]
-Piola's identity gives \(\operatorname{div}N=A\), and the chain rule gives \(N(F)=N(D)=A\cdot D\). This yields a strict certificate with the recorded sextic denominator.
+The first two weights cancel on \(s\cdot t\), so \(P(G)=P(H)=y_1\cdot H\). The weights sum to \(5\), and differentiating the multiplier contributes one more unit. Thus \(\operatorname{div}P=y_1\).
 
-## Why the first jet matters
-The triangular map makes the polynomial dependence on \(T\) linear in the complement's missing direction. The large shear polynomial therefore does not require solving a general six-variable equation: its Jacobian cofactors perform the transport exactly. Other passive densities may give compatible target directions by the same transport identity. Each choice must satisfy the displayed invariance conditions; arbitrary changes to the product structure or target do not follow automatically.
-
-## The retained numerator
-
-In the fixed order \(X_0,X_1,X_2,Y_0,Y_1,Y_2\), the nonzero components are shown below; omitted components are zero. These are the literal rational tuple in [`witness.json`](witness.json), checked in [`Solution.lean`](Solution.lean).
-
+Now \(\det(d\Phi)=-10X_1\cdot X_2^4\). By [cofactor transport](../../docs/02-explicit-constructions.md#21-cofactor-transport), the polynomials
 \[
-\begin{aligned}
-N_{0}&=- \frac{5\cdot X_{0}\cdot X_{1}\cdot X_{2}^{4}\cdot Y_{1}}{3}\\
-N_{1}&=- \frac{5\cdot X_{1}^{2}\cdot X_{2}^{4}\cdot Y_{1}}{3}\\
-N_{2}&=\frac{X_{1}\cdot Y_{1}\cdot \left(6\cdot X_{0}^{5} + 12\cdot X_{0}^{3}\cdot Y_{0}^{2} + 18\cdot X_{0}\cdot Y_{0}^{4} + X_{2}^{5}\right)}{3}\\
-N_{3}&=- \frac{5\cdot X_{1}\cdot X_{2}^{4}\cdot Y_{0}\cdot Y_{1}}{3}\\
-N_{4}&=- \frac{5\cdot X_{1}\cdot X_{2}^{4}\cdot Y_{1}^{2}}{3}\\
-N_{5}&=- \frac{5\cdot X_{1}\cdot X_{2}^{4}\cdot Y_{1}\cdot Y_{2}}{3}
-\end{aligned}
+N=\operatorname{adj}(d\Phi)\cdot P(\Phi),\qquad D=H(\Phi)=X_1^6+Y_0^6+Y_1^6+Y_2^6
 \]
+satisfy \(N(F)=N(D)=A\cdot D\) and \(\operatorname{div}N=A=-10X_1\cdot X_2^4\cdot Y_1\). The sextic \(D\) is coprime to \(F\) since \(F\) is monic in \(X_0\) and \(D\) is independent of \(X_0\). The degree-seven components in [`witness.json`](witness.json) give the zero-quotient certificate in [`Solution.lean`](Solution.lean).

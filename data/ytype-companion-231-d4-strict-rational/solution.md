@@ -1,34 +1,22 @@
-# A second rational companion
-The active cubic in squared coordinates is \(u^3+2\cdot u^2\cdot w+3\cdot u\cdot w^2+w^3\), and the target is
+# A cube minus a square
+
+Put \(x=X_0,\ y=Y_0,\ z=Y_1\) and \(u=x^2,\ w=y^2\). With \(L=u+w,\ H=u\cdot y\), the three-variable part of \(F\) is \(L^3+z^6-H^2\). As in the [companion example](../ytype-companion-fiberA-d4-strict-rational/solution.md), take the quartic factor of \(L^3+z^6\),
 \[
-A=X_0^3\cdot Y_0^2\cdot Y_1+\frac97\cdot X_0\cdot Y_0^4\cdot Y_1.
+D=L^2-L\cdot z^2+z^4.
 \]
-Writing \(L=X_0^2+Y_0^2\), the denominator is the cyclotomic cofactor
-\[
-D=L^2-L\cdot Y_1^2+Y_1^4,\qquad
-(L+Y_1^2)D=L^3+Y_1^6.
-\]
-This identity organizes the cancellations in the numerator. Only the \(X_0,Y_0,Y_1\) components are nonzero:
+The three nonzero components of \(N\) are
 \[
 \begin{aligned}
-N_0&=\frac{Y_1}{14}\cdot (X_0^2\cdot Y_0^2+Y_0^4-Y_0^2\cdot Y_1^2+Y_1^4),\\
-N_3&=\frac17\cdot X_0\cdot Y_0\cdot Y_1\cdot (L-Y_1^2),\\
-N_4&=-\frac1{14}\cdot X_0\cdot (X_0^2-2\cdot Y_0^2)L.
+N_x&=z\cdot\bigl(w\cdot(L-z^2)+z^4\bigr)/14,\\
+N_y&=x\cdot y\cdot z\cdot(L-z^2)/7,\\
+N_z&=-x\cdot(u-2w)\cdot L/14.
 \end{aligned}
 \]
-All other sixth powers are spectators. Substituting this tuple into the two strict equations verifies \(N(F)=A\cdot D\) and \(D\cdot\operatorname{div}N=N(D)\). The term \(9/7\) in the target is precisely the coefficient compatible with these cancellations at this fiber.
-
-## From a search to an intelligible witness
-The displayed field satisfies both the derivative identity and the strict divergence identity. The final witness makes the mechanism transparent: a cubic identity in quadratic quantities, followed by a low-degree field tangent to its polar divisor. This is a separate specialization of the companion mechanism, not a statement that any choice of binary-cubic coefficients works unchanged.
-
-## The retained numerator
-
-In the fixed order \(X_0,X_1,X_2,Y_0,Y_1,Y_2\), the nonzero components are shown below; omitted components are zero. These are the literal rational tuple in [`witness.json`](witness.json), checked in [`Solution.lean`](Solution.lean).
-
+Now \(v=N/D\) gives
 \[
-\begin{aligned}
-N_{0}&=\frac{Y_{1}\cdot \left(X_{0}^{2}\cdot Y_{0}^{2} + Y_{0}^{4} - Y_{0}^{2}\cdot Y_{1}^{2} + Y_{1}^{4}\right)}{14}\\
-N_{3}&=\frac{X_{0}\cdot Y_{0}\cdot Y_{1}\cdot \left(X_{0}^{2} + Y_{0}^{2} - Y_{1}^{2}\right)}{7}\\
-N_{4}&=- \frac{X_{0}\cdot \left(X_{0}^{2} - 2\cdot Y_{0}^{2}\right)\cdot \left(X_{0}^{2} + Y_{0}^{2}\right)}{14}
-\end{aligned}
+v(H)=\tfrac17\cdot x\cdot y\cdot z,\qquad
+v(L^3+z^6)=\tfrac97\cdot x\cdot w\cdot z\cdot L.
 \]
+Subtracting \(2H\cdot v(H)\) leaves \(x\cdot w\cdot z\cdot(9L-2u)/7=A\).
+
+Both \(N(D)/D\) and \(\operatorname{div}N\) equal \(x\cdot z\cdot(u+4w-z^2)/7\), so the degree-one field has zero divergence and the quotient vanishes. The nonzero quartic \(D\) omits \(X_1\), in which \(F\) is monic. [`Solution.lean`](Solution.lean) verifies the certificate.

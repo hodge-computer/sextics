@@ -1,18 +1,20 @@
-# A linear-contact constituent of a larger family
-Write
+# A Hesse triangle with a quadratic parameter
+
+Write \(x=X_0,\ y=X_1,\ B=X_2\cdot Y_1\) and
 \[
 R=\frac{13}{17}\cdot Y_0^2+\frac59\cdot Y_0\cdot Y_2+\frac7{11}\cdot Y_2^2.
 \]
-The active part of the sextic is \(X_0^6+X_1^6+X_0^2\cdot X_1^2\cdot R\). The displayed divisor is
+Set \(c=-R/3\). The [Hesse triangle](../hesse-triangle/solution.md) in \(x^2,y^2,c\) gives
 \[
-D_L=X_0^6+X_1^6+X_0^2\cdot X_1^2\cdot R-\frac{R^3}{27}.
+D=x^6+y^6+c^3-3x^2\cdot y^2\cdot c.
 \]
-This is the singular Hesse value: in squared active coordinates the cubic correction turns the expression into a product of three conjugate linear factors, whose pullbacks are quadrics. Their product is rational even when the factors are not individually rational.
-
-## Serve the selected target with a logarithmic field
-The target is \(A=X_0^3\cdot X_1\cdot X_2\cdot Y_1\). The factor \(X_2\cdot Y_1\) is passive for the active contact construction. The retained family formula chooses the appropriate ordered active pair and logarithmic density, then clears \(D_L\) to obtain a degree-seven numerator. The resulting identities are strict: \(N(F)=A\cdot D_L\) and \(D_L\operatorname{div}N=N(D_L)\).
-
-The passive quadratic \(R\) enters the factorization algebraically, but its variables are not differentiated by the active part. This is why a mixed term such as \(Y_0\cdot Y_2\) can be included without forcing a new denominator shape.
-
-## Keep the constituent distinct from the whole bundle
-This instance uses the strict linear-contact field for the displayed target, recorded in [`witness.json`](witness.json) and verified in [`Solution.lean`](Solution.lean). Combining it with other Piola fields generally requires a common denominator, and those fields can have nonzero quotients. The degree-six denominator here certifies the stated target; extending the target space requires additional fields satisfying both certificate equations.
+The difference \(F-D\) is independent of \(x,y\). Define a field acting only on those two coordinates by
+\[
+N(x)=\frac{B\cdot y}{6}\cdot(x^4-y^2\cdot c),\qquad
+N(y)=\frac{B\cdot x}{6}\cdot(x^2\cdot y^2-c^2).
+\]
+Since \(B,c\) are constant under both derivatives, \(\operatorname{div}N=B\cdot x^3\cdot y=A\). For the directional derivative use
+\[
+(x^4-y^2\cdot c)^2+(y^4-x^2\cdot c)\cdot(x^2\cdot y^2-c^2)=x^2\cdot D.
+\]
+This gives \(N(F)=N(D)=A\cdot D\), so the quotient is zero. The sextic \(D\) omits \(X_2\) and \(F\) is monic in \(X_2\), proving coprimality. The degree-seven components expand to [`witness.json`](witness.json), checked in [`Solution.lean`](Solution.lean).

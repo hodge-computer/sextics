@@ -1,34 +1,27 @@
-# A conic hidden in quadratic coordinates
-Set \(U=X_0^2-X_1^2\), \(W=X_2^2-Y_1^2\), \(r=Y_0\), \(s=Y_2\), and use \(x=X_1^2\), \(y=Y_1^2\) as active coordinates. With \(U,W,r,s\) fixed, the sextic becomes a quadratic polynomial
+# A conic in quadratic coordinates
+
+Use the coordinates
 \[
-f=a\cdot x^2+h\cdot x\cdot y+b\cdot y^2+c\cdot x+d\cdot y+e.
+\Phi=(U,W,r,s,x,y)=(X_0^2-X_1^2,X_2^2-Y_1^2,Y_0,Y_2,X_1^2,Y_1^2).
 \]
-Here \(a,b,h\) are homogeneous of degree two in the original grading, \(c,d\) have degree four, and \(e\) has degree six. Their values are determined by expanding the fixed sextic in the adapted coordinates. The target factors as \(16\cdot X_0\cdot X_1\cdot X_2\cdot Y_1\cdot (k\cdot x+m)\), with \(k=9/16\) and \(m=U/4-5\cdot r^2/16\).
-
-## Solve a three-by-three problem
-Seek an affine radial field \(w=(\rho\cdot x+p_1)\partial_x+(\rho\cdot y+p_2)\partial_y\). The identity
+Their Jacobian is \(\Delta=16X_0\cdot X_1\cdot X_2\cdot Y_1\). Holding \(U,W,r,s\) fixed gives \(F=f\circ\Phi\) with
 \[
-w(f)-f\cdot\operatorname{div}w=k\cdot x+m
+f=a\cdot x^2+h\cdot x\cdot y+b\cdot y^2+c\cdot x+d\cdot y+e,\qquad
+A/\Delta=(9x+4U-5r^2)/16.
 \]
-reduces to
+
+Take \(w=(\rho\cdot x+p)\cdot\partial_x+(\rho\cdot y+q)\cdot\partial_y\) with \(p,q,\rho\) functions of the four fixed coordinates. Since \(\operatorname{div}w=2\rho\), the quadratic terms cancel in \(w(f)-f\cdot\operatorname{div}w\). Equating the remaining coefficients to those of \(A/\Delta\) gives
 \[
-\begin{pmatrix}2a&h&-c\\h&2\cdot b&-d\\c&d&-2\cdot e\end{pmatrix}
-\begin{pmatrix}p_1\\p_2\\\rho\end{pmatrix}
-=\begin{pmatrix}k\\0\\m\end{pmatrix}.
+\begin{pmatrix}2a&h&-c\\h&2b&-d\\c&d&-2e\end{pmatrix}
+\cdot\begin{pmatrix}p\\q\\\rho\end{pmatrix}
+=\frac1{16}\cdot\begin{pmatrix}9\\0\\4U-5r^2\end{pmatrix}.
 \]
-Cramer's rule explains the denominator:
+The determinant is the degree-ten denominator in [`witness.json`](witness.json).
+
+By [cofactor transport](../../docs/02-explicit-constructions.md#21-cofactor-transport), \(V=\operatorname{adj}(d\Phi)\cdot(w\circ\Phi)\) satisfies
 \[
-D=-2\cdot\bigl((4\cdot a\cdot b-h^2)\cdot e-b\cdot c^2-a\cdot d^2+h\cdot c\cdot d\bigr).
+V(F)=A+t\cdot F,\qquad \operatorname{div}V=t,\qquad t=2\Delta\cdot(\rho\circ\Phi).
 \]
-Its degree is ten. This is the determinant of the conic's coefficient problem, rather than an arbitrary high-degree guess.
+In the original grading \(\rho\) has degree \(-4\), so \(t\) has degree zero. The Euler field \(E\) therefore satisfies \(E(t)=0\). Since \(E(F)=6F\) and \(\operatorname{div}E=6\), the field \(V-(t/6)\cdot E\) has zero divergence and sends \(F\) to \(A\).
 
-## Transport and strictify
-Piola transport through the quadratic coordinate map supplies the Jacobian density \(16\cdot X_0\cdot X_1\cdot X_2\cdot Y_1\), producing the required original-coordinate target. An Euler correction then removes the divergence: if \(V\) is the transported field, replace it by \(V-(\operatorname{div}V)\cdot E/6\), where \(E\) is the six-variable Euler field. The divergence has degree zero, so the correction kills it, and Euler's identity \(E(F)=6\cdot F\) preserves the certificate equation.
-
-The resulting degree-eleven numerator is supplied in [`witness.json`](witness.json) and checked in [`Solution.lean`](Solution.lean). The result is one compatible target on the conic family; no denominator-minimality or general-even-sextic theorem is asserted.
-
-## Checking tangency without expanding the product
-
-Write \(E\) for the Euler field and \(M=r\cdot N-N_3\cdot E\), with \(r=Y_0\) and components numbered from zero. The identities \(X_0\cdot M_0=X_1\cdot M_1\) and \(X_2\cdot M_2=Y_1\cdot M_4\) give \(M(U)=M(W)=0\). Also \(M_3=M_5=0\). Hence \(M\) annihilates the conic determinant \(D\), which depends only on \(U,W,r,s\).
-
-The degree-ten Euler identity now gives \(r\cdot N(D)=10\cdot N_3\cdot D\). Direct differentiation of the numerator gives \(r\cdot\operatorname{div}N=10\cdot N_3\). Subtracting after multiplication by \(D\) and cancelling the nonzero polynomial \(r\) proves \(D\cdot\operatorname{div}N=N(D)\) everywhere. This is the calculation in `div_zero` of [`Solution.lean`](Solution.lean).
+Clearing the determinant \(D\) gives a homogeneous numerator of degree eleven and quotient zero. On \((z,1,1,1,1,1)\), \(F\) retains degree six and the Euclidean algorithm gives \(\gcd(F,D)=1\) in \(\mathbb Q[z]\). Thus \(D\ne0\) and no common homogeneous factor is possible, since every factor of \(F\) retains its degree on this line. See `witness` and `div_zero` in [`Solution.lean`](Solution.lean).

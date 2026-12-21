@@ -1,36 +1,23 @@
-# A fixed denominator serving a companion bundle
-The first binary block has coefficients \((-11/8,0,1)\) after its leading cube; the second has coefficients \((7/3,-2,1)\). The target and selected divisor are
-\[
-A=X_0^3\cdot Y_0^2\cdot Y_1-3\cdot X_0\cdot Y_0^4\cdot Y_1,
-\]
-\[
-D=Y_0^2\cdot (X_0^2-3\cdot Y_0^2)^2+\frac1{17}\cdot Y_1^6+8\cdot X_1^6.
-\]
-The factor \(Y_0^2\cdot (X_0^2-3\cdot Y_0^2)^2\) records the binary-block structure; the two spectator sixth powers complete a legal denominator.
+# A field in four variables
 
-## Completing the numerator
-With \(D\) fixed, impose the two equations
+Write \(u=X_0^2,\ b=Y_0^2,\ G=X_1^6+Y_1^6\). The part of \(F\) in these four variables is \(u^3-\tfrac{11}{8}\cdot u^2\cdot b+b^3+G\). Use
 \[
-N(F)=A\cdot D,\qquad D\cdot\operatorname{div}N-N(D)=F\cdot C
+D=b\cdot(u-3b)^2+8X_1^6+Y_1^6/17,\qquad
+A=X_0\cdot b\cdot Y_1\cdot(u-3b).
 \]
-on the degree-seven character supports. Reducing the second equation modulo \(F\) gives a linear system for the numerator coefficients. The tuple in [`witness.json`](witness.json) supplies a solution. In this completion \(N_2=N_5=0\), and, for example,
+For fixed \(D\), the equations \(N(F)=A\cdot D\) and \(N(D)=D\cdot\operatorname{div}N\) are linear in the degree-seven coefficients of \(N\). Setting \(N_{X_2}=N_{Y_2}=0\) gives a solution with \(M=68N\) as follows.
 \[
-N_1=-\frac1{34}\cdot X_0\cdot X_1\cdot Y_1\cdot (X_0^2-8\cdot Y_0^2)\cdot (4\cdot X_0^2-17\cdot Y_0^2),
+\begin{aligned}
+M_{X_0}&=Y_1\cdot(8G-11u^2\cdot b+81u\cdot b^2-144b^3),\\
+M_{X_1}&=-2X_0\cdot X_1\cdot Y_1\cdot(u-8b)\cdot(4u-17b),\\
+M_{Y_0}&=-6X_0\cdot Y_0\cdot Y_1\cdot(u-3b)\cdot(4u-17b),\\
+M_{Y_1}&=-2X_0\cdot Y_1^2\cdot(2u-b)^2.
+\end{aligned}
 \]
+Indeed, differentiation gives \(M(F)=68A\cdot D\) and
 \[
-N_3=-\frac3{34}\cdot X_0\cdot Y_0\cdot Y_1\cdot (X_0^2-3\cdot Y_0^2)\cdot (4\cdot X_0^2-17\cdot Y_0^2),\qquad
-N_4=-\frac1{34}\cdot X_0\cdot Y_1^2\cdot (2\cdot X_0^2-Y_0^2)^2.
+M(D)/D=\operatorname{div}M=-4X_0\cdot Y_1\cdot(12u^2-148u\cdot b+411b^2).
 \]
-Direct substitution proves that this particular completion has \(C=0\). It is therefore strict. The construction method allowed a nonzero remainder; its use did not by itself imply that the resulting remainder was nonzero.
+Only the four displayed variables enter either calculation.
 
-## Why non-strict certificates also work
-For any completion satisfying the two displayed equations,
-\[
-A-\mathrm dF(v)+F\cdot\operatorname{div}v=\frac{F^2\cdot C}{D^2},\qquad v=N/D.
-\]
-Since \(D\) is coprime to \(F\), the quotient \(C/D^2\) belongs to the relevant localization. Thus a nonzero \(C\) is fully allowed by the challenge. Strictness is only the special case \(C=0\), not an additional acceptance requirement.
-
-## What transport preserves
-The exact witness accommodates the second binary block in the displayed companion target. That is a statement about the chosen companion target and denominator shape. Replacing its multiplier by a different coordinate can fail the same fixed-denominator system, but such a failure says nothing about all possible denominators for the altered target.
-
-All six exact rational numerator polynomials and the quotient \(C=0\) are stored in [`witness.json`](witness.json) and verified in [`Solution.lean`](Solution.lean).
+The term \(8X_1^6\) makes \(D\) a nonzero sextic. Since \(D\) omits \(X_2\) and \(F\) is monic in \(X_2\), they are coprime. The two identities give quotient zero, as checked by `witness` in [`Solution.lean`](Solution.lean).

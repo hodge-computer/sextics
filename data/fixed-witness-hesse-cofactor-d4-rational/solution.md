@@ -1,30 +1,30 @@
-# Reveal a hidden cubic identity
-Introduce three quadratic forms
+# The Hesse cofactor in mixed quadratic coordinates
+
+Put
 \[
-u=X_0^2,\qquad v=X_2^2-2\cdot X_0^2,\qquad w=X_1^2+X_0^2.
+\begin{gathered}
+u=X_0^2,\qquad v=X_2^2-2X_0^2,\qquad w=X_1^2+X_0^2,\\
+U=u-w,\qquad V=v-w.
+\end{gathered}
 \]
-Set \(Q=u^2+v^2+w^2-u\cdot v-u\cdot w-v\cdot w\). In this specialization the displayed quartic satisfies \(Q=9\cdot D\), and
+The \(X\)-part of \(F\) is \(u^3+v^3+2w^3-3u\cdot v\cdot w\), so
 \[
-u^3+v^3+w^3-3\cdot u\cdot v\cdot w=(u+v+w)Q.
+9D=U^2-U\cdot V+V^2,\qquad
+F=9(U+V+3w)\cdot D+w^3+Y_0^6+2Y_1^6+3Y_2^6.
 \]
-Thus a Hesse factorization becomes available after a nontrivial quadratic substitution. In the original coordinates it is easy to miss this structure among the expanded mixed terms.
 
-## Transport the field, including its density
-Use Piola transport through the quadratic coordinate map. This is the adjugate-Jacobian version of pulling back a vector field: the Jacobian determinant supplies the density needed to transport divergence correctly. A naive substitution of vector components would not preserve the second certificate equation.
-
-The resulting numerator has nonzero components only in the three \(X\) slots. It realizes the fixed target \(X_0\cdot X_1\cdot X_2^3\cdot Y_1\), and satisfies \(N(F)=A\cdot D\), \(D\cdot\operatorname{div}N=N(D)\). The exact tuple is retained below, so the transport argument can be replaced by direct polynomial differentiation at this fiber.
-
-## Two useful denominators, one displayed witness
-Subtracting \((u+v+w)9\cdot D\) from \(F\) exposes a complementary sextic denominator used in an alternative construction. That alternative helps explain the family but is not the displayed quartic witness. The record deliberately retains the quartic construction for this fixed target. The quartic witness establishes existence for this target; it does not give a universal denominator bound for the quadratic-map family.
-
-## The retained numerator
-
-In the fixed order \(X_0,X_1,X_2,Y_0,Y_1,Y_2\), the nonzero components are shown below; omitted components are zero. These are the literal rational tuple in [`witness.json`](witness.json), checked in [`Solution.lean`](Solution.lean).
-
+The Jacobian determinant of \((u,v,w)\) in the \(X\) variables is \(-8X_0\cdot X_1\cdot X_2\). As in [cofactor transport](../../docs/02-explicit-constructions.md#21-cofactor-transport), this product clears the denominators from differentiating the square roots. Set \(h=X_0\cdot X_1\cdot X_2\cdot Y_1/27\). To keep \(w\) fixed, take
 \[
-\begin{aligned}
-N_{0}&=\frac{X_{1}\cdot X_{2}\cdot Y_{1}\cdot \left(3\cdot X_{0}^{2} - X_{1}^{2} - X_{2}^{2}\right)}{54}\\
-N_{1}&=- \frac{X_{0}\cdot X_{2}\cdot Y_{1}\cdot \left(3\cdot X_{0}^{2} - X_{1}^{2} - X_{2}^{2}\right)}{54}\\
-N_{2}&=\frac{X_{0}\cdot X_{1}\cdot Y_{1}\cdot \left(3\cdot X_{0}^{2} - 4\cdot X_{1}^{2} - X_{2}^{2}\right)}{54}
-\end{aligned}
+(N_0,N_1,N_2)=\frac{h}{2}\cdot
+\left(\frac{2U-V}{X_0},-\frac{2U-V}{X_1},\frac{5U-V}{X_2}\right),
 \]
+with the three \(Y\)-components zero. The divisions cancel in \(h\), giving polynomials of degree five. Differentiation yields
+\[
+N(U)=h\cdot(2U-V),\qquad N(V)=h\cdot(U+V),\qquad
+\operatorname{div}N=3h.
+\]
+Hence \(N(D)=3h\cdot D\). Applying \(N\) to the factorization gives
+\[
+N(F)=27h\cdot(2U+V+3w)\cdot D=A\cdot D
+\]
+because \(2U+V+3w=2u+v=X_2^2\). This gives the zero quotient in [`Solution.lean`](Solution.lean). The nonzero quartic \(D\) omits \(Y_0\), in which \(F\) is monic, so the field \(N/D\) is defined at the generic point of \(F=0\).

@@ -1,30 +1,25 @@
-# Contact geometry supplies a quadric
-Put \((u,w,x)=(X_0^2,Y_0^2,X_1^2)\). The relevant line is
+# A square on the contact quadric
+
+Write \(a=X_0,\ b=Y_0,\ c=X_1\) and \((u,w,x)=(a^2,b^2,c^2)\). Put
 \[
-\ell=u-2\cdot w+x=0,\qquad D=X_0^2-2\cdot Y_0^2+X_1^2.
+D=u-2w+x,\quad H=c\cdot(w-x),\quad
+K=u^2+3u\cdot w+x^2-2x\cdot w+7w^2.
 \]
-In the plane cubic, this line is tangent at \((1:1:1)\), with residual intersection \((2:1:0)\). The residual point lies on the coordinate line \(x=0\), a condition that interacts favorably with the square-coordinate pullback. Parametrize \(\ell\) by
-\[
-(u,w,x)=(s+2\cdot r,s+r,s).
-\]
-The cubic restricts to \(-\frac52\cdot s\cdot r^2\). The repeated factor exhibits tangency, and the remaining factor records the residual intersection. Thus the contact information is an exact polynomial identity.
-
-## Turning contact into a strict field
-Pulling \(\ell\) back gives a degree-two denominator. The construction supplies a degree-three numerator supported in the three active coordinate slots. The numerator is logarithmic along this quadric: its normal derivative \(N(D)\) equals \(D\cdot\operatorname{div}N\). Simultaneously its derivative of the sextic is \(A\cdot D\). The exact tuple below makes both statements directly checkable.
-
-The first identity realizes the requested target; the second removes the extra term created when differentiating \(N/D\). Contact geometry suggests the divisor, but these algebraic equalities are what establish the certificate.
-
-## Extent of the result
-The special tangent/residual configuration is a genuine hypothesis; an arbitrary tangent to an arbitrary ternary cubic need not give this same field.
-
-## The retained numerator
-
-In the fixed order \(X_0,X_1,X_2,Y_0,Y_1,Y_2\), the nonzero components are shown below; omitted components are zero. These are the literal rational tuple in [`witness.json`](witness.json), checked in [`Solution.lean`](Solution.lean).
-
+The ternary part of \(F\) equals \(D\cdot K-\tfrac52\cdot H^2\). This suggests looking for a cubic field that preserves both \(D=0\) and the value of \(H\) there. Take
 \[
 \begin{aligned}
-N_{0}&=\frac{Y_{0}\cdot \left(41\cdot X_{0}^{2} + 33\cdot X_{1}^{2} - 78\cdot Y_{0}^{2}\right)}{150}\\
-N_{1}&=- \frac{2\cdot X_{0}\cdot X_{1}\cdot Y_{0}}{75}\\
-N_{3}&=- \frac{X_{0}\cdot \left(24\cdot X_{0}^{2} + 27\cdot X_{1}^{2} - 49\cdot Y_{0}^{2}\right)}{75}
+N_a&=b\cdot(41u+33x-78w)/150,\\
+N_b&=-a\cdot(24u+27x-49w)/75,\\
+N_c&=-2a\cdot b\cdot c/75
 \end{aligned}
 \]
+and set the other components to zero. Direct differentiation gives
+\[
+N(H)=-\tfrac{16}{25}\cdot a\cdot b\cdot c\cdot D,\qquad
+N(D)=\tfrac{137}{75}\cdot a\cdot b\cdot D=D\cdot\operatorname{div}N.
+\]
+Consequently \(N/D\) is divergence-free. Applying it to \(F\) gives
+\[
+N(K)+\tfrac{137}{75}\cdot a\cdot b\cdot K+\tfrac{16}{5}\cdot a\cdot b\cdot c\cdot H=A.
+\]
+The quotient is zero. The nonzero quadric \(D\) is coprime to \(F\) since \(F\) is monic in \(X_2\) and \(D\) omits it. [`Solution.lean`](Solution.lean) checks the polynomial identities.

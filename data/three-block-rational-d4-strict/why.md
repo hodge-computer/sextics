@@ -1,16 +1,5 @@
-Group the variables into the three pairs \((X_i,Y_i)\). The first and third binary blocks are diagonal, while the middle one is
+The coefficients of the middle block come from a difference of cubes. Put \(u=X_1^2\), \(w=Y_1^2\) and \(L=u-2w\). Then
 \[
-6\cdot X_1^6-15\cdot X_1^4\cdot Y_1^2
-+9\cdot X_1^2\cdot Y_1^4+Y_1^6.
+6u^3-15u^2\cdot w+9u\cdot w^2+w^3=7\cdot(u-w)^3-L^3.
 \]
-The target \(A=X_0\cdot X_1\cdot X_2^3\cdot Y_1\) involves all three blocks. This makes it a useful test of how a construction can use one pair actively, take a multiplier from another, and still accommodate a third coordinate with a different exponent.
-
-The middle coefficients have a concrete organizing relation. With \(u=X_1^2\), \(w=Y_1^2\), and \(L=u-2\cdot w\), the binary cubic equals
-\[
-7\cdot(u-w)^3-L^3.
-\]
-The change of quadratic coordinates is invertible. Thus the displayed mixed terms conceal a sum of cubes, but exposing that sum is only part of the problem: transport changes the volume density and the divergence equation, while the target is fixed in the original coordinates.
-
-The fiber was selected from a family suggested by an earlier algebraic-coefficient example. Choosing rational parameters asks whether the same structural relation can be realized entirely over \(\mathbb Q\). It is a sharper question than demonstrating another numerical solution with unrelated coefficients.
-
-[Chapter 3](../../docs/03-geometric-support.md) places the surrounding family within the general reflection-support theorem. This entry isolates a small part of that framework where the arithmetic of the adapted coordinates and the distribution of target exponents can be examined explicitly. It is particularly useful for comparing an additive block decomposition with a certificate that crosses those blocks: separation of \(F\) does not mean that the prescribed class separates in the same way.
+The field fixes \(u-w\). This leaves \(X_2^6-L^3\) to differentiate, and its quartic factor \(X_2^4+X_2^2\cdot L+L^2\) supplies the denominator. The target involves all three pairs \((X_i,Y_i)\), but \(X_0\) enters only as a multiplier.

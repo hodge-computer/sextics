@@ -1,34 +1,21 @@
-# Move the passive variables inside the quadratic map
-Use
+# Scaling the cubic coordinate and \(X_2\)
+
+Use the coordinates
 \[
-C=X_0^2+X_0\cdot X_1+2\cdot X_1^2-2\cdot Y_0^2+Y_1^2+Y_2^2,
+C=X_0^2+X_0\cdot X_1+2X_1^2-2Y_0^2+Y_1^2+Y_2^2,\qquad
+r=Y_0\cdot(C-X_1^2+Y_0^2/2)
 \]
+in place of \(X_0,Y_0\), with Jacobian \(J=\det\frac{\partial(C,r)}{\partial(X_0,Y_0)}\). Expanding gives
 \[
-r=Y_0\cdot \left(X_0^2+X_0\cdot X_1+X_1^2-\frac32\cdot Y_0^2+Y_1^2+Y_2^2\right),\qquad
-J=C_{X_0}r_{Y_0}-C_{Y_0}r_{X_0}.
+F=C^3+C\cdot X_1^2\cdot Y_1^2+X_1^6+Y_1^6+Y_2^6+D,\qquad D=4r^2+X_2^6.
 \]
-The adapted sextic has form \(F=H(C,X_1,Y_1,Y_2)+4\cdot r^2+X_2^6\). The selected denominator is \(D=4\cdot r^2+X_2^6\), with target \(A=JX_2^2\cdot Y_1\).
 
-## Pull back a weighted radial field
-Only \(r\) and \(X_2\) move in the adapted coordinates. Their weights are \(1/2\) and \(1/6\), making both \(4\cdot r^2\) and \(X_2^6\) scale equally. Cofactor transport gives
+In these coordinates \(w=(r/2)\cdot\partial_r+(X_2/6)\cdot\partial_{X_2}\) fixes \(F-D\) and satisfies \(w(D)=D\). Its divergence is \(2/3\), so the multiplier \(b=X_2^2\cdot Y_1\) supplies the missing third through \(w(b)=b/3\). Thus \(\operatorname{div}(b\cdot w)=b\).
+
+[Cofactor transport](../../docs/02-explicit-constructions.md#21-cofactor-transport) of \(b\cdot w\) gives
 \[
-N_0=-\frac12\cdot X_2^2\cdot Y_1\cdot r C_{Y_0},\quad
-N_3=\frac12\cdot X_2^2\cdot Y_1\cdot r C_{X_0},\quad
-N_2=\frac16\cdot A\cdot X_2.
+N(F)=N(D)=J\cdot b\cdot D=A\cdot D,\qquad \operatorname{div}N=J\cdot b=A.
 \]
-The cofactor pair preserves \(C\), and \(N(r)=A\cdot r/2\). Consequently \(N(H)=0\), \(N(D)=A\cdot D\), and \(N(F)=A\cdot D\). The density and radial weights also give \(\operatorname{div}N=A\), so the rational field is divergence-free.
+The dependence of \(C,r\) on \(Y_1,Y_2\) introduces no further terms because \(N\) fixes both variables.
 
-## Why this survives mixed blocks
-The method uses an adapted-coordinate first integral \(C\), not an assumption that \(C\) contains only \(X\)-variables. Its dependence on \(Y_1,Y_2\) is harmless because those coordinates remain fixed by the field. The passive factors \(Y_1\) and \(Y_2\) give two target directions; this instance uses the first. Arbitrary new active dependence in \(H\) would require checking the invariant condition again.
-
-## The retained numerator
-
-In the fixed order \(X_0,X_1,X_2,Y_0,Y_1,Y_2\), the nonzero components are shown below; omitted components are zero. These are the literal rational tuple in [`witness.json`](witness.json), checked in [`Solution.lean`](Solution.lean).
-
-\[
-\begin{aligned}
-N_{0}&=X_{2}^{2}\cdot Y_{0}^{2}\cdot Y_{1}\cdot \left(2\cdot X_{0}^{2} + 2\cdot X_{0}\cdot X_{1} + 2\cdot X_{1}^{2} - 3\cdot Y_{0}^{2} + 2\cdot Y_{1}^{2} + 2\cdot Y_{2}^{2}\right)\\
-N_{2}&=\frac{X_{2}^{3}\cdot Y_{1}\cdot \left(2\cdot X_{0} + X_{1}\right)\cdot \left(2\cdot X_{0}^{2} + 2\cdot X_{0}\cdot X_{1} + 2\cdot X_{1}^{2} - Y_{0}^{2} + 2\cdot Y_{1}^{2} + 2\cdot Y_{2}^{2}\right)}{12}\\
-N_{3}&=\frac{X_{2}^{2}\cdot Y_{0}\cdot Y_{1}\cdot \left(2\cdot X_{0} + X_{1}\right)\cdot \left(2\cdot X_{0}^{2} + 2\cdot X_{0}\cdot X_{1} + 2\cdot X_{1}^{2} - 3\cdot Y_{0}^{2} + 2\cdot Y_{1}^{2} + 2\cdot Y_{2}^{2}\right)}{4}
-\end{aligned}
-\]
+On the line \((z,1,1,1,1,1)\), the resultant of \(F,D\) in \(z\) is \(506944\). Every homogeneous factor of \(F\) retains its degree there because \(F\) is monic in \(X_0\). Hence \(D\) is a nonzero sextic coprime to \(F\). The numerator has degree seven and the quotient is zero, as verified by `witness` in [`Solution.lean`](Solution.lean).

@@ -1,35 +1,17 @@
-# A cyclotomic cofactor across blocks
-Let \(L=X_1^2-2\cdot Y_1^2\). The denominator is
+# A field that fixes one of the cubes
+
+Put \(x=X_1,\ y=Y_1,\ z=X_2,\ L=x^2-2y^2,\ s=z^2\). The part of \(F\) involving these variables is
 \[
-D=L^2+L\cdot X_2^2+X_2^4.
+7(x^2-y^2)^3+s^3-L^3,\qquad s^3-L^3=(s-L)\cdot D,\qquad D=s^2+s\cdot L+L^2.
 \]
-Over \(\mathbb Q(\omega)\), where \(\omega^2+\omega+1=0\), it factors as \((L-\omega\cdot X_2^2)\cdot (L-\omega^2\cdot X_2^2)\). Taking the product keeps the construction rational.
-
-For \(A=X_0\cdot X_1\cdot X_2^3\cdot Y_1\), take
+Take
 \[
-N_1=\frac16\cdot X_0\cdot X_2^3\cdot Y_1,\qquad
-N_2=\frac16\cdot X_0\cdot X_1\cdot Y_1\cdot (L+X_2^2),\qquad
-N_4=\frac16\cdot X_0\cdot X_1\cdot X_2^3.
+N=\tfrac16\cdot X_0\cdot\bigl(z^3\cdot(y\cdot\partial_x+x\cdot\partial_y)
++x\cdot y\cdot(L+s)\cdot\partial_z\bigr).
 \]
-The non-diagonal middle block is
+This field kills \(x^2-y^2\). Writing \(B=X_0\cdot x\cdot y\cdot z/3\), we get \(N(L)=-B\cdot s\) and \(N(s)=B\cdot(L+s)\). Hence
 \[
-6\cdot X_1^6-15\cdot X_1^4\cdot Y_1^2+9\cdot X_1^2\cdot Y_1^4+Y_1^6.
+N(F)=3B\cdot s\cdot D=A\cdot D,\qquad
+N(D)=B\cdot D=D\cdot\operatorname{div}N.
 \]
-Its coefficients are compatible with the same quadratic quantity \(L\). Differentiating this block and the \(X_2^6\) term against the three components gives \(A\cdot D\); the remaining coordinates are untouched.
-
-## Why the rational field works
-Direct differentiation of the quartic yields \(N(D)=D\cdot\operatorname{div}N\). This cancels the denominator derivative in the divergence of \(N/D\), so the normalized equation is already the complete certificate. Each numerator has degree five, and the field has total degree one as required at \(q=1\).
-
-The norm combines the conjugate factors into a rational quartic denominator. Both certificate equations must be checked after combining the fields: satisfying the derivative equation alone does not resolve the divergence condition.
-
-## The retained numerator
-
-In the fixed order \(X_0,X_1,X_2,Y_0,Y_1,Y_2\), the nonzero components are shown below; omitted components are zero. These are the literal rational tuple in [`witness.json`](witness.json), checked in [`Solution.lean`](Solution.lean).
-
-\[
-\begin{aligned}
-N_{1}&=\frac{X_{0}\cdot X_{2}^{3}\cdot Y_{1}}{6}\\
-N_{2}&=\frac{X_{0}\cdot X_{1}\cdot Y_{1}\cdot \left(X_{1}^{2} + X_{2}^{2} - 2\cdot Y_{1}^{2}\right)}{6}\\
-N_{4}&=\frac{X_{0}\cdot X_{1}\cdot X_{2}^{3}}{6}
-\end{aligned}
-\]
+Thus \(N/D\) has degree one and zero divergence, with certificate quotient zero. The nonzero quartic \(D\) omits \(X_0\), in which \(F\) is monic. [`Solution.lean`](Solution.lean) verifies this field.

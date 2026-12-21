@@ -1,35 +1,16 @@
-# A rotation field with a radial denominator
-The denominator and numerator are unusually small:
+# An infinitesimal rotation
+
+Write \(x=X_0,\ y=Y_0,\ S=x^2+y^2\). The terms in \(F\) involving these variables combine to
 \[
-D=4\cdot (X_0^2+Y_0^2),\qquad
-N=(-Y_0\cdot X_1^2,0,0,X_0\cdot X_1^2,0,0).
+S^3+2S\cdot x^2\cdot y^2+5S\cdot
+(X_1^2\cdot Y_1^2+X_1\cdot X_2\cdot Y_1\cdot Y_2+X_2^2\cdot Y_2^2).
 \]
-This is an infinitesimal rotation in the \((X_0,Y_0)\) plane, multiplied by the passive square \(X_1^2\). Rotation preserves \(X_0^2+Y_0^2\), hence \(N(D)=0\). It also has zero divergence.
-
-## The target comes from a difference of partial derivatives
-Let \(u=X_0^2\), \(w=Y_0^2\), keeping the other variables fixed. The sextic's active dependence obeys
+Take \(D=4S\) and the cubic numerator
 \[
-F_u-F_w=-2\cdot (u-w)\cdot (u+w).
+N=X_1^2\cdot(x\cdot\partial_y-y\cdot\partial_x).
 \]
-Applying the rotation field therefore gives
+Since \(N(S)=0\), only the middle term contributes. Thus
 \[
-N(F)=2\cdot X_0\cdot Y_0\cdot X_1^2\cdot (F_w-F_u)
-=4\cdot X_0\cdot Y_0\cdot X_1^2\cdot (u-w)\cdot (u+w)=A\cdot D.
+N(F)=4S\cdot X_1^2\cdot x\cdot y\cdot(x^2-y^2)=D\cdot A.
 \]
-Since both divergence and the normal derivative of \(D\) vanish, the field \(N/D\) gives a strict certificate immediately.
-
-## Why the example is informative
-The proof depends on a rotation identity and two reflection symmetries, not on invariance under all individual coordinate sign changes. Smoothness and primitivity of the target are independent of the displayed real slice and of the short vector-field calculation.
-
-The small quadric is a genuine legal polar divisor, not a factor extracted from the sextic. Its usefulness comes from being a first integral of the chosen field. The calculation establishes this particular target; it does not solve all targets in the two-reflection sector.
-
-## The retained numerator
-
-In the fixed order \(X_0,X_1,X_2,Y_0,Y_1,Y_2\), the nonzero components are shown below; omitted components are zero. These are the literal rational tuple in [`witness.json`](witness.json), checked in [`Solution.lean`](Solution.lean).
-
-\[
-\begin{aligned}
-N_{0}&=- X_{1}^{2}\cdot Y_{0}\\
-N_{3}&=X_{0}\cdot X_{1}^{2}
-\end{aligned}
-\]
+Also \(\operatorname{div}N=0\) and \(N(D)=0\), so \(N/D\) is divergence-free and the quotient in [`Solution.lean`](Solution.lean) is zero. The nonzero quadric \(D\) is independent of \(X_1\), in which \(F\) is monic, proving coprimality.
