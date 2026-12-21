@@ -2,6 +2,12 @@ The [coupled Fano construction](../reflection-coupled-fano/solution.md) supplies
 
 The residue volume changes sign under the reflection. The served target \(X_0^3\cdot Y_2^3\) is odd, so its residue descends; the present target has the opposite residue character. Under \(\tau\) and the reflection \(Y_2\mapsto-Y_2\), the primitive \(\tau\)-invariant middle cohomology \((208,866,208)\) splits into the served \(Y_2\)-odd sector \((82,374,82)\) and the complementary \(Y_2\)-even target sector \((126,492,126)\). Equivalently, the map \(u=Y_2^2\) has Jacobian density \(2Y_2\). Changing the polynomial source on the quotient changes the even factor multiplying that density, but cannot produce this target. The [reflection theorem](../../docs/03-geometric-support.md) therefore gives no existence conclusion for the selected class.
 
+The [two-parameter construction](../../docs/03b-weighted-threefolds.md#3b16-two-moving-parameters-and-a-common-quadratic-form) serves this entire complementary sector on a smaller family. Its \((4,2)\) term is \(H_4(X)\cdot u^2+T_2(X)^2\cdot B_2(a,b)\). Here the quadratic coefficient space is the line of \(Y_0\cdot Y_1\), which contains no square of a nonzero linear form. Thus \(B_2\ne0\) and the quartic factor would have to be proportional to \(T_2^2\). But the quartic
+\[
+ X_0^3\cdot X_1+2X_1^3\cdot X_2+3X_0\cdot X_2^3
+\]
+has no pure fourth powers, so a prospective square root would have no pure squares and could produce no cubed variable. In the opposite orientation the quadratic coefficient space \(\langle X_0\cdot X_1,X_1\cdot X_2\rangle\) has dimension two and would have to contain a nonzero square. Every member is a product of \(X_1\) with a linear combination of \(X_0,X_2\), excluding this as well.
+
 The [cubic-cover criterion](../../docs/01-certificates.md#the-cubic-cover) expresses the same character boundary in the residue field. On \(X_0=1\), put \(Y=t(1,y,z)\), \(s=t^2\), \(k=z^2\), and write \(F=g(s)=as^3+bs^2+cs+d\). Its coefficients belong to \(E_0=\mathbb C(X_1,X_2,y,k)\), and the numerator is \(A=t^3\). For \(g(\theta)=0\), the prescribed residue is
 \[
 \frac{\theta(b\theta+c)}{2\sqrt{k}\,g'(\theta)^3}

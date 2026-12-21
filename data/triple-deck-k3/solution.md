@@ -1,6 +1,6 @@
 # A degree-twelve pencil for three cubic decks
 
-The three cube coordinates suggest a pencil on which a different symmetry is visible. On each fibre we need a rational divergence in **five** variables. We first produce one relation by moving a presentation of the equation as a sum of three products. Two classes of primes then propagate the relation to every required numerator. Specialization, pullback and pole reduction give `Submission.certificate` for [the prescribed sextic](instance.rec).
+This is the [three-deck pencil of §3B.15](../../docs/03b-weighted-threefolds.md#3b15-a-degree-twelve-pencil-for-three-cubic-decks) with a numerator fixed by the three rotations. On each fibre we need a rational divergence in **five** variables. We first produce one relation by moving a presentation of the equation as a sum of three products. Two classes of primes then propagate the relation to every required numerator. Specialization, pullback and pole reduction give `Submission.certificate` for [the prescribed sextic](instance.rec).
 
 ## The pencil
 
@@ -22,7 +22,7 @@ Over \(\mathbb C(h)\) take
 
 These pull back to \(q^6F\) and \(q^6A\). The variables have weights \((2,2,2,3,3)\) and characters \((0,0,2,1,-1)\) modulo four. Thus \(H\) has bidegree \((12,0)\) and \(P\) has bidegree \((12,2)\).
 
-The intermediate result used in [`DeckTarget.lean`](DeckTarget.lean) and [`DeckSeed.lean`](DeckSeed.lean) works for **every** nonzero \(H\) and every \(P\) of these bidegrees over a characteristic-zero field. It gives rational functions \(w_i\) in the five variables with
+The weighted divergence theorem of §3B.15 treats every pole index. The case used in [`DeckTarget.lean`](DeckTarget.lean) and [`DeckSeed.lean`](DeckSeed.lean) works for **every** nonzero \(H\) and every \(P\) of these bidegrees over a characteristic-zero field. It gives rational functions \(w_i\) in the five variables with
 
 \[
  \sum_i\partial_i w_i=P/H^2.
@@ -32,7 +32,7 @@ This includes singular members. For the required \(H\), nonvanishing follows by 
 
 ## One moving presentation
 
-Write \(z=(X,Y,Z,U,V)\) and let \(f\) be the universal linear combination of the 33 monomials of bidegree \((12,0)\), over the rational function field \(K\) of their coefficients. We use a curve of presentations
+Write \(z=(X,Y,Z,U,V)\) and let \(f\) be the universal linear combination of the 33 monomials of bidegree \((12,0)\), over the rational function field \(K\) of their coefficients. We use the curve case of the [moving presentation criterion](../../docs/03b-weighted-threefolds.md#the-moving-presentation-criterion), with five spatial columns and one vertical column. The presentations are
 
 \[
  f=\mathcal Q(B)=B_0B_1+B_2B_3+B_4B_5
@@ -59,7 +59,7 @@ Its coefficient of \(X^3Z^3U^2V^2\) is \(-73728\). This monomial survives modulo
 
 ### Passing to a curve over the generic equation
 
-[`DeckDirections.lean`](DeckDirections.lean) supplies integer preimages of 24 times **each** of the 33 monomials under \(d\mathcal Q_B\). Taking the indicated homogeneous components and dividing by 24 gives 33 independent transverse directions. Adjoin \(\dot B\) and vary the presentation linearly in these 34 directions. The differential of the equation map in the transverse coordinates is the identity at the origin. Its 33 coefficients are therefore algebraically independent. The function field \(L\) of this slice is essentially of finite type over \(K\), with transcendence degree one.
+[`DeckDirections.lean`](DeckDirections.lean) supplies integer preimages of 24 times **each** of the 33 monomials under \(d\mathcal Q_B\). This is the computational counterpart of the factor-ideal calculation in §3B.15. Taking the indicated homogeneous components and dividing by 24 gives 33 independent transverse directions. Adjoin \(\dot B\) and vary the presentation linearly in these 34 directions. The differential of the equation map in the transverse coordinates is the identity at the origin. Its 33 coefficients are therefore algebraically independent. The function field \(L\) of this slice is essentially of finite type over \(K\), with transcendence degree one.
 
 For a varying presentation let \(T\) be the transverse derivative matrix and \(b\) the derivative column for \(\dot B\). The velocity \((\det T,-\operatorname{adj}(T)b)\), in the order tangent then transverse, kills the coefficients of \(f\) and specializes to the original tangent. This yields a \(K\)-derivation \(\delta\) on \(L\). See [`DeckSection.lean`](DeckSection.lean) and [`DeckFiber.lean`](DeckFiber.lean).
 
@@ -90,58 +90,13 @@ After inverting only nonzero elements of \(K[z]\), choose \(c_0B_0+c_2B_2=1\). D
 
 ## Propagation to all required numerators
 
-We give the details of the passage from one relation to the whole space. This step uses the universal family. The final specialization to the pencil comes afterwards.
+At \((\alpha,s)=(1,0)\) the symbol \([B]_j=j!\cdot B/f^j\) represents the ordinary divergence problem for \(j!\cdot B/f^{j+1}\), since \(\partial_i(u/f)=(\partial_i u-u\cdot\partial_i f/f)/f\). Thus \([G]_2\) is exact. The degree-24 component after reduction is nonzero because \(G\) survives modulo the gradient.
 
-### Reduction and a nonzero relation
+Use the normalized Fermat point \(f_0=\sum_i z_i^{d_i+1}/(d_i+1)\). The words of [`DeckNormal.lean`](DeckNormal.lean) now specialize to monomials. The reduced frame in [`DeckFrame.lean`](DeckFrame.lean) has 24 vertices each at indices one and two, of character two modulo four. [`DeckReduction.lean`](DeckReduction.lean) and [`DeckRelations.lean`](DeckRelations.lean) lower gradient multiples and take a least-order nonzero derivative of the relation vector at \(f_0\). This gives a nonzero space of specialized relations even if the original vector vanished there.
 
-Use the twist-one operators and normalized symbols
+Use the [connected translation criterion of §3B.12](../../docs/03b-weighted-threefolds.md#two-prime-p-curvature-simplicity) in base-five order. [`DeckPropagation.lean`](DeckPropagation.lean) applies the prime iterate in [`PrimeMoments.lean`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/PrimeMoments.lean) to the specialized coefficient recurrence. [`DeckShifts.lean`](DeckShifts.lean) combines the one-variable tests of periods six and four in [`FermatShifts.lean`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/FermatShifts.lean). For large primes congruent to \(1,-1\) modulo twelve, the surviving terms give forward and reverse translations respectively. The argument in [`PivotTranslation.lean`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/PivotTranslation.lean) gives the same pivot status at both ends of every edge.
 
-\[
- \nabla_D u=D u-uD(f)/f,\qquad [B]_j=j! B/f^j.
-\]
-
-A symbol is exact if it is a sum of \(\nabla_{\partial_i} u_i\). This is equivalent to ordinary rational divergence after division by \(f\), since \(\partial_i(u/f)=\nabla_{\partial_i}u/f\). In particular \([G]_2\) is exact. The identity
-
-\[
- \nabla_D[B]_j=[DB]_j-[B\,Df]_{j+1}
-\]
-
-gives reduction for spatial derivatives and a connection on relations for coefficient derivatives. These operators commute when the derivations commute.
-
-Use the normalized Fermat point \(f_0=\sum_i z_i^{d_i+1}/(d_i+1)\), taking the universal parameters relative to this origin. The word matrix of [`DeckNormal.lean`](DeckNormal.lean) now specializes to the identity. Expansion in words followed by reduction replaces a gradient factor by differentiation of its multiplier, lowering the pole index. Precisely the reduced exponents
-
-\[
- 0\le e_i<d_i,\qquad \deg(z^e)=(12j,2)
-\]
-
-are retained. There are 24 at each of \(j=1,2\), and none at other levels. These 48 symbols give the frame in [`DeckFrame.lean`](DeckFrame.lean). At level two the highest part of the reduction agrees with the original numerator modulo the gradient ideal. Since \(G\) survives, reducing its symbol and clearing coefficient denominators yields a nonzero polynomial vector giving an exact linear combination over the generic field.
-
-Let \(W\subseteq\mathbb Q^{48}\) consist of values at the Fermat point of all such polynomial relations. The first vector could vanish at this point. Differentiate along a shortest list of coefficient directions for which some component has nonzero derivative there. In the connection formula all terms involving fewer differentiations of the coefficients then vanish at the origin. The resulting relation has nonzero value. In this argument the word reductions can be cleared using determinants with value one at the origin. Thus \(W\ne0\). See [`DeckReduction.lean`](DeckReduction.lean) and [`DeckRelations.lean`](DeckRelations.lean).
-
-### Two classes of primes
-
-For a deformation monomial \(z^e\) of bidegree \((12,0)\), differentiating a polynomial coefficient times a symbol differentiates the coefficient and subtracts the symbol with exponent shifted by \(e\) and pole index raised by one. The two operations commute. Iterate \(\ell\) times at a sufficiently large prime \(\ell\). The intermediate binomial coefficients vanish modulo \(\ell\), and the pure coefficient derivative vanishes by the degree bound. The surviving term is minus the Fermat reduction of the shift by \(\ell e\).
-
-For clarity, the reduction of an exponent \(a\) has at most one output, indexed by the residues \(a_i\bmod (d_i+1)\) when reduced. Its multiplier is the product of the integers \(w_{d_i}(a_i)\) determined by
-
-\[
- w_d(n)=1\quad(0\le n<d+1),\qquad
- w_d(n+d+1)=(n+1)w_d(n).
-\]
-
-If a residue equals \(d_i\), the output vanishes. Denote the resulting shift matrix by \(M_{\ell,e}\), with the input indexing its rows. For any \(v\in W\) and annihilator \(\lambda\in W^\perp\), [`DeckPropagation.lean`](DeckPropagation.lean) obtains
-
-\[
- v^{\mathsf T} M_{\ell,e}\lambda=0\pmod{\ell}
-\]
-
-for all sufficiently large primes, using one fixed polynomial lift of \(v\). The bound controls the coefficient denominators, degrees and entries of \(\lambda\) before iteration.
-
-[`DeckShifts.lean`](DeckShifts.lean) checks each progression of factors in \(w_d\). For \(\ell\equiv 1\pmod {12}\), the nonzero entries from \(a\) to \(b\) are exactly those with \(a+e=b\). For \(\ell\equiv-1\pmod {12}\), they are exactly those with \(b+e=a\). The essential point is that wrapping an exponent the wrong way introduces a factor divisible by \(\ell\). There are arbitrarily large primes in both classes.
-
-Order the reduced exponents by an injective additive encoding. If \(a\) is the first nonzero coordinate of a vector in \(W\) and \(b=a+e\) were missing as such a pivot, the dual space would have a vector with last nonzero coordinate \(b\). The pairing above would have exactly one nonzero term for sufficiently large primes in the first class. This is impossible. The second class gives the reverse implication. The graph of these shifts is connected. Every lower vertex has a common upper neighbour with \((1,1,1,1,1)\), and every upper vertex has a lower neighbour, as checked in [`DeckGraph.lean`](DeckGraph.lean). Therefore every coordinate is a pivot and \(W=\mathbb Q^{48}\).
-
-Lifting a basis gives a relation matrix with invertible specialization, hence invertible over the generic field. All frame symbols are exact. Reduction then gives exactness for every numerator of bidegree \((12j,2)\) at index \(j\).
+Every lower vertex has a common upper neighbour with \((1,1,1,1,1)\), and every upper vertex has a lower neighbour, as checked in [`DeckGraph.lean`](DeckGraph.lean). Hence all 48 positions are pivots. Lifting a basis gives a matrix of relations invertible at Fermat and therefore generically invertible. Reduction gives exactness for every numerator of bidegree \((12j,2)\) at index \(j\).
 
 ## Specialization and pullback
 
@@ -166,22 +121,15 @@ Each has zero divergence and kills \(h\). After dividing by \(q^6\) they are dua
 
 ## From arbitrary poles to the certificate
 
-The new shared [`PoleReduction.lean`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/PoleReduction.lean) works for any prime sextic with a sextic numerator. Here [`DeckSextic.lean`](DeckSextic.lean) proves primality by viewing \(F\) as monic in \(x\) and specializing \(y=T+1,\ p=i,\ a=q=r=0\). The result \(x^6+(T+1)^6-1\) is Eisenstein at \(T\). The same file checks both degrees.
+We use [pole reduction on the cone](../../docs/01-certificates.md#from-a-rational-divergence-to-a-certificate) at \(q=1\). [`DeckSextic.lean`](DeckSextic.lean) proves primality by viewing \(F\) as monic in \(x\) and specializing \(y=T+1,\ p=i,\ a=q=r=0\). The result \(x^6+(T+1)^6-1\) is Eisenstein at \(T\). The same file checks both degrees.
 
-Work in the local ring at \((F)\). Euler's identity and the degree of the partials give a regular field \(u\) with \(u(F)=1\). Suppose \(W\) is the rational field with \(\operatorname{div}W=A/F^2\), and \(v=F^{m+2}W\) is regular for some \(m\ge0\). Then \(v(F)=F(\operatorname{div}v-F^m A)/(m+2)\). Add to \(W_i\) the correction
-
+The shared [`PoleReduction.lean`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/PoleReduction.lean) removes higher poles by skew corrections without changing the divergence. Once \(F\cdot W\) is regular at \((F)\), choose a regular \(u\) with \(u(F)=1\) and set
 \[
- \frac{1}{m+1}\sum_j\partial_j
- \left(\frac{v_i u_j-u_i v_j}{F^{m+1}}\right).
+ e=\operatorname{div}(F\cdot W),\qquad b=F\cdot(e\cdot u-W).
 \]
+Then \(b(F)=A\) and \(\operatorname{div} b=F\cdot\operatorname{div}(e\cdot u)\). Clear the regular entries and use homogeneous normalization in [`Legal.lean`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/Legal.lean).
 
-Its divergence vanishes by skew symmetry. Contraction with \(dF\) in the numerator gives \(v_i-u_i v(F)\), so the highest pole cancels. Iterate until \(FW\) is regular. Put \(e=\operatorname{div}(FW)\) and \(b=F(eu-W)\). The product rule gives
-
-\[
- b(F)=A,\qquad \operatorname{div}b=F\operatorname{div}(eu).
-\]
-
-Both \(b\) and \(\operatorname{div}(eu)\) are regular at \((F)\). Clear them by a common polynomial away from \(F\) and apply the shared homogeneous normalization in [`Legal.lean`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/Legal.lean). This gives a nonzero homogeneous denominator \(D\) relatively prime to \(F\), six homogeneous numerators \(N_i\) of degree \(\deg D+1\) and a polynomial \(Q\) with
+This gives a nonzero homogeneous denominator \(D\) relatively prime to \(F\), six homogeneous numerators \(N_i\) of degree \(\deg D+1\) and a polynomial \(Q\) with
 
 \[
  N(F)=AD,\qquad D\operatorname{div}N-N(D)=FQ.

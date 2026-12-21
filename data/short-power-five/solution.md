@@ -9,6 +9,8 @@ The extra two powers in [`instance.rec`](instance.rec) share a linear form in th
 
 with arbitrary ternary sextics subject to the indicated parity. We prove that \(P/f^2\) is a rational divergence for every homogeneous sextic \(P\) odd under simultaneous negation of \(a,b\) and even in \(p\). The added term \(x^4p^2\) lets us pass between three different exponents of \(p\), even though its coefficient vanishes in the requested equation.
 
+The [common quadratic theorem of §3B.16](../../docs/03b-weighted-threefolds.md#3b16-two-moving-parameters-and-a-common-quadratic-form) allows a general quadratic form in place of \(z^2\). Here \(T=z^2\) suffices. The proof below keeps the two \(z^6\) coefficients separate and uses an explicit change of the second factor pair. Its arithmetic separation step is the case \(n=6,r=2,k=4,d=6,p=7\) of [§3B.14](../../docs/03b-weighted-threefolds.md#a-cartier-test-in-several-parameters).
+
 We first produce one exact numerator that survives modulo the gradient ideal. Two moving parameters give the numerator as a projected determinant. The key issue is to show that projection can preserve a nonzero coefficient while killing **both** parameter derivatives, including derivatives of rational functions with arbitrary denominators. A calculation in characteristic seven detects this. Arithmetic propagation then gives the whole indicated space, and local pole reduction supplies the certificate.
 
 ## Four complementary pairs
@@ -79,57 +81,20 @@ Write \(\beta=\rho(\mathcal J)\). We will prove \(\beta\notin dL+eL\). This give
 
 ## Two vertical derivatives
 
-Use two subrings of \(L\) consisting of quotients of integral polynomials in the raw inputs. In the smaller ring the denominator is nonzero at the origin modulo seven. In the larger ring it need only be a nonzero polynomial modulo seven. The coordinate Jacobian is invertible over the smaller ring. Both rings are stable under the divided derivatives \(H_n^d=d^n/n!\) and \(H_n^e=e^n/n!\).
+Apply the [Cartier test](../../docs/03b-weighted-threefolds.md#a-cartier-test-in-several-parameters) with the 47 raw inputs, the 45 coefficient outputs and the final two coordinates. This proves non-exactness by arithmetic, independently of the regularity argument on a projective surface.
 
-For the stability argument, induct on \(n\). Subtract from the divided derivative the ordinary derivation agreeing with it on the raw variables. The cross terms in the product rule involve only smaller indices, so the difference is integral on polynomials and extends over the allowed quotients. Evaluating on the new coordinates, whose divided derivatives are known, and using the inverse Jacobian proves integrality on the raw variables themselves. See [`PowerHasse.lean`](PowerHasse.lean) and [`PowerStable.lean`](PowerStable.lean).
+The Jacobian is a unit at the marked point modulo seven. Divided Taylor operators in \(d,e\) preserve both the local ring at that point and the larger ring obtained by allowing all denominators nonzero as polynomials modulo seven. See [`PowerHasse.lean`](PowerHasse.lean) and [`PowerStable.lean`](PowerStable.lean). Taylor expansion at that point with the equation fixed gives \(\alpha=[X^m]\mathcal J\in\mathbf F_7[[u,v]]\) with constant coefficient \(3\).
 
-Taking both Taylor series and evaluating at the origin modulo seven now gives a homomorphism to \(\mathbf F_7[[u]][[v]]\). It carries \(d,e\) to \(\partial_u,\partial_v\) and keeps \(f\) diagonal. The image of \(\beta\) is therefore \(\alpha=[X^m]\mathcal J\) for the resulting family of eight entries over this series ring. Its constant term is \(3\).
-
-### The Cartier identity
-
-In this paragraph work over the series ring and write \(d,e\) for its two derivatives. We claim
-
+For \(T\) the product of sixth derivatives in all eight directions, [`PowerClosed.lean`](PowerClosed.lean), [`PowerRows.lean`](PowerRows.lean) and [`PowerDet.lean`](PowerDet.lean) give \(T(\mathcal J\cdot\prod_iY_i^6)=\mathcal J^7\). In the comparison of the four pair products with the six diagonal summands, the surviving exponent vectors are \((6,6,6,6)\) and \(m+\mathbf1=(5,2,5,2,5,5)\). Their respective coefficients \(24!/(7^3\cdot\prod_i v_i!)\) are \(6,5\) modulo seven. Since \(\prod_i c_i^{m_i+1}=3\), the comparison in [`PowerPairs.lean`](PowerPairs.lean) and [`PowerCartier.lean`](PowerCartier.lean) gives
 \[
- d^6e^6\alpha=-\alpha^7.
+ 5\cdot3\cdot d^6 e^6\alpha=6\alpha^7,\qquad d^6 e^6\alpha=-\alpha^7.
 \]
 
-Let \(T=\prod_{j=0}^7D_j^6\). Each \(D_j^7=0\), so \(T\) kills divergences. The first determinant identity is
-
-\[
- T\left(\mathcal J\prod_iY_i^6\right)=\mathcal J^7.
-\]
-
-Indeed, with coordinates \(t_j\) dual to the derivations, the closed row \(y^6\,dy\) differs from \(\sum_j(D_jy)^7t_j^6\,dt_j\) by an exact row. The sixth derivative of each difference component in its own direction vanishes, so successive one-variable integrations suffice. Replacing such a row in a determinant of closed rows changes it by a divergence, by cofactor expansion. The eight signs from \(6!=-1\) cancel. See [`PowerClosed.lean`](PowerClosed.lean), [`PowerRows.lean`](PowerRows.lean) and [`PowerDet.lean`](PowerDet.lean).
-
-Set \(A'=m+\mathbf1\), \(G_i=c_i X_i^6\), \(E_j=Y_{2j}Y_{2j+1}\), and
-
-\[
- I(P)=[X^{7m}]T(P)=d^6e^6[X^{7A'-\mathbf1}]P.
-\]
-
-Thus \(I\) kills every multiple of \(G_i^{A'_i+1}\), and \(I(\mathcal J\prod_j E_j^6)=\alpha^7\). Form the integral polynomial \(C(Z)=((\sum Z_i)^7-\sum Z_i^7)/7\) before reduction. Put \(V=C(E)\) and \(W=C(G)-V\).
-
-For the cofactor derivation \(\Delta_j\) obtained by scaling row \(2j\) by its entry, the product rule gives
-
-\[
-\begin{aligned}
- I(P\mathcal J+\Delta_jP)&=0,\\
- \Delta_j E_k&=\delta_{jk}\mathcal J E_k,\\
- \Delta_j W&=\mathcal J E_j^7-\sum_iG_i^6\Delta_jG_i.
-\end{aligned}
-\]
-
-The last sum is invisible under \(I\) even after multiplication. Apply the first identity to \(W^r E^b\). If \(b_j+1\) is invertible, induction on \(r\) gives \(I(\mathcal J W^r E^b)=0\), since the error lowers \(r\) and increases \(b_j\) by seven. In \((V+W)^3 f^3\) only the term with exponents \((6,6,6,6)\) can contribute. On the other side, in \(C(G)^3 f^3\) only \(G^{A'}\) survives by truncation.
-
-For either exponent vector \(a'\) the coefficient is \(24!/(7^3\prod_i a'_i!)\), since any discarded pure seventh power exceeds the target in one coordinate. Modulo seven this gives \(5\) for \(A'\) and \(6\) for the balanced vector. Hence \(5I(\mathcal J G^{A'})=6\alpha^7\). Since \(\prod_i c_i^{A'_i}=3\) and \(6A'+m=7A'-\mathbf1\), this proves the claim. The comparison is in [`PowerPairs.lean`](PowerPairs.lean) and [`PowerCartier.lean`](PowerCartier.lean).
-
-### Returning to characteristic zero
-
-The identity and Frobenius imply that the coefficient of \(u^{7^r-1}v^{7^r-1}\) in \(\alpha\) is nonzero for every \(r\ge0\). Suppose \(\beta=ds+et\). By removing powers of seven from polynomial contents, choose \(h\ge0\) such that \(7^h s,7^h t\) belong to the larger ring. For \(n=7^{h+1}-1\), the identity \(H_n^d d=(n+1)H_{n+1}^d\) and its analogue for \(e\) imply that \(H_n^e H_n^d\beta\) is seven times an element of the larger ring. It also belongs to the smaller ring. Cross-multiplication and reduction in the polynomial domain show its residue at the origin is zero, contradicting the coefficient just found. [`PowerGauss.lean`](PowerGauss.lean), [`PowerTaylor.lean`](PowerTaylor.lean) and [`PowerDetect.lean`](PowerDetect.lean) implement this argument.
+Thus \([u^{7^j-1}v^{7^j-1}]\alpha\ne0\) for every \(j\ge0\). If \(\beta=ds+et\), multiplying \(s,t\) by a fixed power of seven places them in the larger ring. For large \(j\) the divided derivative of \(\beta\) of this bidegree belongs to seven times that ring, since differentiation supplies a factor \(7^j\). It belongs to the smaller ring too, so would reduce to zero at the marked point. This contradiction in [`PowerGauss.lean`](PowerGauss.lean), [`PowerTaylor.lean`](PowerTaylor.lean) and [`PowerDetect.lean`](PowerDetect.lean) allows arbitrary rational poles in both primitives.
 
 ## Turning the determinant into a divergence
 
-Consider \(Y_0,Y_6,Y_2\) over \(L\). The first two set \(z=R,\ p=\ell\). Then \(Y_2=R^2-Q\) is nonzero since the coefficient of \(a^2\) in \(Q\) is nonzero at our point. Hence every prime containing the three entries has quotient of transcendence degree at most three over \(L\), at most five over \(K\). If their ideal missed all nonzero polynomials over \(K\), we could find such a prime by localization and embed \(K[X]\) in its quotient. This contradicts the six independent variables. Thus, after inverting a nonzero polynomial over \(K\), choose \(u_0Y_0+u_2Y_2+u_6Y_6=1\).
+For the [homotopy in §3B.14](../../docs/03b-weighted-threefolds.md#the-moving-presentation-criterion), consider \(Y_0,Y_6,Y_2\) over \(L\). The first two set \(z=R,\ p=\ell\). Then \(Y_2=R^2-Q\) is nonzero since the coefficient of \(a^2\) in \(Q\) is nonzero at our point. Hence every prime containing the three entries has quotient of transcendence degree at most three over \(L\), at most five over \(K\). If their ideal missed all nonzero polynomials over \(K\), we could find such a prime by localization and embed \(K[X]\) in its quotient. This contradicts the six independent variables. Thus, after inverting a nonzero polynomial over \(K\), choose \(u_0Y_0+u_2Y_2+u_6Y_6=1\).
 
 Deform \(Y_4\) to \(sY_4\), adding \((1-s)Y_4Y_5u_i\) to \(Y_{i+1}\) for \(i=0,2,6\). This preserves \(f\). The determinant vanishes at \(s=0\), and its derivative in \(s\) is the divergence of the cofactor field in the eight directions. This field is tangent to \(f\) by the chain rule. Integrate in \(s\) from zero to one and divide by \(f^4\). Tangency removes the derivative of the denominator. All spatial denominators are over \(K\), so \(\mu\) commutes with the spatial derivatives and kills the two remaining terms. We obtain a rational vector field of divergence \(\mu(\mathcal J)/f^4\). See [`PowerCuts.lean`](PowerCuts.lean) and [`PowerCurrent.lean`](PowerCurrent.lean).
 
@@ -150,13 +115,11 @@ Reduce to monomials of the two indicated signs with exponents at most four and d
 
 ### Moving a pivot
 
-Order the reduced exponents by their base-five codes. Apply a parameter operator a large prime number \(l\) of times. Modulo \(l\) the intermediate binomial coefficients vanish, and \(l\) exceeds the degrees of the polynomial coefficients, so only translation by \(lb\) remains up to sign. At Fermat, \(\partial_i H=X_i^5\). Each reduction from exponent \(n\ge5\) contributes \(n-5\) and lowers \(n\) by six, with zero contribution at \(n=5\).
-
-For primes \(l\equiv1\pmod{12}\) the product of these factors survives exactly when the shift by \(b\) stays in the frame. For \(l\equiv-1\pmod{12}\) the shift is by \(-b\). This follows by checking when the step-six product meets a multiple of \(l\). On the surviving entries the order changes by a constant translation. Consequently if a pivot survives a shift, its translate is a pivot. Indeed, if the translated position were missing, a rational annihilator with that opposing pivot would give a nonzero pairing modulo every sufficiently large prime of the chosen progression, contrary to the relation. The finitely many denominators and nonzero pivot coefficients can all be avoided. See [`PowerShifts.lean`](PowerShifts.lean) and [`PowerPropagation.lean`](PowerPropagation.lean).
+Use the [connected translation criterion of §3B.12](../../docs/03b-weighted-threefolds.md#two-prime-p-curvature-simplicity) in base-five order. [`PowerPropagation.lean`](PowerPropagation.lean) applies the prime iterate in [`PrimeMoments.lean`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/PrimeMoments.lean) to the specialized coefficient recurrence. [`PowerShifts.lean`](PowerShifts.lean) combines the one-variable tests of period six in [`FermatShifts.lean`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/FermatShifts.lean). For large primes congruent to \(1,-1\) modulo twelve, the surviving terms give forward and reverse translations respectively. The argument in [`PivotTranslation.lean`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/PivotTranslation.lean) gives the same pivot status at both ends of every edge.
 
 ### Connecting the three levels
 
-There are 744 reduced monomials. Fix the last three exponents \(i_a,i_b,i_p\). The first three sum to \(r\) or \(r+6\), with \(r\) the odd representative of \(-i_a-i_b-i_p\) between zero and five. Two lower triples have a common upper triple because the coordinatewise maximum sums to at most \(2r\le r+6\), and the total capacity is twelve. Every upper triple contains a lower one. All these edges use the unrestricted first ternary sextic.
+There are \(126+492+126=744\) reduced monomials. Without the \(x^4\cdot p^2\) direction the three possible \(p\)-exponents separate them into three components of 248 each. Fix the last three exponents \(i_a,i_b,i_p\). The first three sum to \(r\) or \(r+6\), with \(r\) the odd representative of \(-i_a-i_b-i_p\) between zero and five. Two lower triples have a common upper triple because the coordinatewise maximum sums to at most \(2r\le r+6\), and the total capacity is twelve. Every upper triple contains a lower one. All these edges use the unrestricted first ternary sextic.
 
 Within a connected triple set we may arrange \(i_z=0\). Thus any positive even increase in the last binary pair within bounds is possible by putting the rest of the degree in \(z\). Each odd pair lies above \((1,0)\) or \((0,1)\), and both lie below \((1,2)\). Finally we may arrange \(i_x=0\), allowing \(x^4p^2\) to connect \(i_p=0,2,4\). This proves connectivity in [`PowerGraph.lean`](PowerGraph.lean). Every position is a pivot, so a matrix of relations is invertible at Fermat and hence generically invertible. All the symbols are exact over the generic coefficient field.
 
@@ -180,14 +143,7 @@ The polynomial \(F\) is monic in \(Y_2\) with only a constant term below the lea
 
 that term becomes \(730((T+1)^6-1)\) with a simple zero. The Eisenstein argument in [`PowerSextic.lean`](PowerSextic.lean) gives primeness.
 
-Work locally at \((F)\). Choose a regular vector field \(u\) with \(u(F)=1\) using a nonzero partial of degree five. If \(v=F^{m+2}W\) is regular for \(m\ge0\), then \((m+2)v(F)=F(\operatorname{div}v-F^m A)\). Add to \(W_i\) the correction
-
-\[
- \frac1{m+1}\sum_j\partial_j
- \left(\frac{v_i u_j-u_i v_j}{F^{m+1}}\right).
-\]
-
-It has zero divergence by skew symmetry and cancels the leading pole since \(v(F)\) is divisible by \(F\). Iterate until \(FW\) is regular. Put \(e_0=\operatorname{div}(FW)\) and \(b_0=F(e_0u-W)\). Then \(b_0(F)=A\) and \(\operatorname{div}b_0=F\operatorname{div}(e_0u)\). Both \(b_0\) and \(\operatorname{div}(e_0u)\) are regular at \((F)\).
+By [pole reduction on the cone](../../docs/01-certificates.md#from-a-rational-divergence-to-a-certificate) the higher poles of \(W\) can be removed by skew corrections. With \(F\cdot W\) regular at \((F)\), take a regular field \(u\) with \(u(F)=1\). Put \(e_0=\operatorname{div}(F\cdot W)\) and \(b_0=F\cdot(e_0\cdot u-W)\). Then \(b_0(F)=A\) and \(\operatorname{div}b_0=F\cdot\operatorname{div}(e_0\cdot u)\).
 
 [`PoleReduction.lean`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/PoleReduction.lean) clears the denominators away from \(F\) and invokes [`Legal.lean`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/Legal.lean) for homogeneous normalization. This gives nonzero homogeneous \(D\) coprime to \(F\), six homogeneous numerators \(N_i\) of degree \(\deg D+1\) and a polynomial \(Q_0\) with
 
@@ -201,6 +157,6 @@ Consequently \(AD^2-DN(F)+F(D\operatorname{div}N-N(D))=F^2Q_0\), as required for
 
 The instance and the analysis of the deck characters are due to `benediamond` and the project contributors. See [the motivation](why.md) and [the discussion of fixed and moving supports](https://github.com/hodge-computer/sextics/discussions/337#discussioncomment-20583047). The extra direction in this proof connects the three levels in a larger family.
 
-The method builds on [Chapter 3B](../../docs/03b-weighted-threefolds.md), the [`DoubleOctic`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/README.md) construction from `fqlx`'s [`klein-conjugate-invariant`](../klein-conjugate-invariant/solution.md), and the propagation arguments of `fqlx` in [`cycle-q2`](../cycle-q2/solution.md) and `benediamond` in [`four-plus-two-residual`](../four-plus-two-residual/solution.md). We also drew on our work on [`triple-deck-k3`](../triple-deck-k3/why.md) for the successive pole levels. The shared [`KoszulTrace`](../../formal/lean/HodgeComputer/Constructions/KoszulTrace/README.md) and [`TwistedDeRham`](../../formal/lean/HodgeComputer/Constructions/TwistedDeRham/README.md) libraries supply separation and specialization results. The prime test adapts `fqlx`'s [`off-paired` proof](../off-paired/solution.md). The pole argument draws on `kejace`'s [`quadric-contact-residual` proof](../quadric-contact-residual/solution.md).
+The method builds on [Chapter 3B](../../docs/03b-weighted-threefolds.md), the [`DoubleOctic`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/README.md) construction from `fqlx`'s [`klein-conjugate-invariant`](../klein-conjugate-invariant/solution.md), and the propagation arguments of `fqlx` in [`cycle-q2`](../cycle-q2/solution.md) and `benediamond` in [`four-plus-two-residual`](../four-plus-two-residual/solution.md). We also drew on our work on [`triple-deck-k3`](../triple-deck-k3/solution.md) for the successive pole levels. The shared [`KoszulTrace`](../../formal/lean/HodgeComputer/Constructions/KoszulTrace/README.md) and [`TwistedDeRham`](../../formal/lean/HodgeComputer/Constructions/TwistedDeRham/README.md) libraries supply separation and specialization results. The prime test adapts `fqlx`'s [`off-paired` proof](../off-paired/solution.md). The pole argument draws on `kejace`'s [`quadric-contact-residual` proof](../quadric-contact-residual/solution.md).
 
 Exploratory calculations used CASPAR for shifts and Python with FLINT and SymPy for finite linear algebra and coefficient calculations. OpenAI Codex assisted with the mathematics, Lean implementation, checking and exposition.
