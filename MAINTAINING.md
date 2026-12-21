@@ -6,7 +6,7 @@ Contributor instructions are in [`CONTRIBUTING.md`](CONTRIBUTING.md); this docum
 
 The project uses direct GitHub PRs with protected Lean verification, GitHub merge permissions, and a trusted publication step. GitHub provides contributor identities, PRs, and discussions; the website backend handles GitHub sign-in and discussion access. Contribution format and checks are documented in [`CONTRIBUTING.md`](CONTRIBUTING.md); the verification and publication procedure is described below.
 
-Each instance lives permanently in `data/<id>/`. Its protected target and prospective context exist before a solve. A solve PR adds proof sources, an explanation, and optional witness data to that same folder. After a checked merge, the publisher adds an acceptance record. The atlas, explanations, PR links, and leaderboard are generated from the accepted sources and records. `/data` contains mathematical statements, context, proofs, and acceptance records. It contains no rendering settings or derived coefficient lists. The content builder expands exact expressions into coefficients and writes browser records and rendered explanations to `assets/atlas/`, which is untracked build output. Do not commit this directory.
+Each active instance lives in `data/<id>/`. Its protected target and prospective context exist before a solve. A solve PR adds proof sources, an explanation, and optional witness data to that same folder. After a checked merge, the publisher adds an acceptance record. The atlas, explanations, PR links, and leaderboard are generated from the accepted sources and records. `/data` contains mathematical statements, context, proofs, and acceptance records. It contains no rendering settings or derived coefficient lists. The content builder expands exact expressions into coefficients and writes browser records and rendered explanations to `assets/atlas/`, which is untracked build output. Do not commit this directory.
 
 `formal/lean/` pins the shared contract, Lean toolchain, and mathlib manifest. `scripts/proposals/` implements source restrictions, sandboxed compilation, kernel replay, theorem/axiom auditing, and publication. The protected `solve-proposal.yml` workflow invokes trusted base-branch code; candidate workflow and setup files are never executed as part of solve verification. The separate `repository-build.yml` workflow checks the proposed repository tree, including maintenance changes.
 
@@ -18,7 +18,7 @@ Changes on `main` trigger `.github/workflows/deploy-website.yml`, which publishe
 
 ## Catalogue curation
 
-The catalogue lists fixed instances of the existence problem in `formal/README.md`. `data/catalogue.json` determines displayed instance numbers; append new instances to preserve existing numbers. Solving an instance does not renumber other entries. The sidebar shows both open and solved targets by descending number. Previous/next navigation follows that same order. These numbers are presentation labels; proofs, discussion mappings, and acceptance records use stable instance IDs. Each instance has an exact statement, motivation, mathematical context, and saved visualization.
+The catalogue lists fixed instances of the existence problem in `formal/README.md`. `data/catalogue.json` determines displayed instance numbers; append new instances to preserve the order of existing entries. Solving an instance does not renumber other entries. The sidebar shows both open and solved targets by descending number. Previous/next navigation follows that same order. These numbers are presentation labels; proofs, discussion mappings, and acceptance records use stable instance IDs. Each instance has an exact statement, motivation, mathematical context, and saved visualization.
 
 A target is open until a checked and merged PR has an acceptance record. The publisher derives solved status, contributor attribution, and leaderboard credit from that record. Solution files are first introduced by their solve PR and remain beside the target after acceptance.
 
@@ -32,9 +32,15 @@ Adding or changing targets requires a separate owner-reviewed maintenance PR. Ke
 
 Meshes are approximations for navigation and exploration. A real slice and camera do not provide evidence of smoothness, topology, or certificate validity. Preserve exact statements independently of rendering settings. A new catalogue entry needs a saved slice in `slices/<id>.json` and typesetting in `assets/atlas-presentation.json`.
 
+### Removing a redundant target
+
+Preserve any distinct mathematical results and credit in the surviving explanation. Remove the target from the catalogue, data directory, presentation, slices, related-instance lists, technique index and discussion mapping. Update links in the remaining content. The atlas numbers the remaining entries consecutively in catalogue order.
+
+Run the content checks, review Lean dependencies and compare the release manifests and leaderboards. Publish the site and [redeploy the discussion service](infra/aws/README.md) from the same revision. For any GitHub discussion approved for deletion, verify the original mapping, instance marker and comments, including replies, before deleting it. Atlas numbers can change.
+
 ## Leaderboard
 
-The board is generated from acceptance records. Each distinct accepted instance gives one point to its direct PR author. Equal scores are ordered by when the contributors reached that score: compare the acceptance time (solve PR merge time) of each contributor's latest counted solve, earliest first. Alphabetical login order breaks an exact timestamp tie. Displayed ranks follow that order. Do not edit scores manually or award credit merely for local compilation, an unmerged proof, or a status flag.
+The board is generated from acceptance records. Each distinct accepted instance in the current catalogue gives one point to its direct PR author. Equal scores are ordered by when the contributors reached that score: compare the acceptance time (solve PR merge time) of each contributor's latest counted solve, earliest first. Alphabetical login order breaks an exact timestamp tie. Displayed ranks follow that order. Do not edit scores manually or award credit merely for local compilation, an unmerged proof, or a status flag.
 
 The atlas index contains each accepted instance’s contributor and acceptance time. The solve board ranks those records directly; profile lookup reads the same published index. Solve scores and attribution have no GitHub API dependency at runtime. Names and avatars come from GitHub profiles through the existing backend; no contributor receives a local profile override or bundled photograph.
 

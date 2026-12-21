@@ -1,8 +1,0 @@
-# Exact mathematical target; acceptance is derived from a checked, merged proposal.
-id: holdout-p3
-title: Holdout · central cubic
-q: 1
-F: X0**6 + X0**3*X1*Y0*Y1 + X1**6 + X1**3*X2*Y1*Y2 + X2**6 + Y0**6 + Y1**6 + Y2**6
-A: X2**3*Y2**3
-rationale: why.md
-provenanceFile: provenance.json
