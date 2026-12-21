@@ -4,7 +4,9 @@ Each `slices/<instance-id>.json` records the phase choices, orthonormal real fou
 
 A camera has three fields: a unit quaternion `orientation` in `[x,y,z,w]` order, a `distance`, and a three-coordinate `center`. The quaternion maps the camera's right/up/back axes into world coordinates and is the sole saved orientation. Exploration and background parallax apply rotations directly to it; reset restores the saved pose.
 
-Normalize a new saved camera by measuring the projected triangle silhouette in a 320×200 viewport with the renderer's field of view. Choose the distance for 32% coverage, or a farther distance if needed to keep every projected vertex within 90% of the viewport extent; then increase that distance by 10%. Preserve the chosen quaternion and center.
+For atlas entries, normalize only the camera distance. Keep the chosen quaternion, center, section and display transform. Measure the union of projected triangles in a 320×200 viewport at the renderer's vertical field of view (36.5° at this aspect ratio). Count each covered pixel center once. Aim for 32% coverage, moving farther away if needed to keep every vertex in the central 90% of both viewport dimensions. Save this distance directly.
+
+Run `python3 scripts/build-content.py` to compile the equations, then `node scripts/normalize-cameras.mjs --write` to fit every atlas entry. Append one or more instance IDs to fit a subset. The fitter uses the renderer’s full atlas meshes. It rounds the vertex constraint outward to five decimal places and, when coverage exceeds 32%, bisects at that precision, keeping the endpoint at or below the target. Run the same command with `--check` to report any outstanding changes without writing. Rebuild the content after changing the saved views.
 
 A new slice needs `centerOriginal` and `displayScale`, the map `p = (q − centerOriginal) / displayScale` from stereographic to display coordinates, chosen so the surface inside the box lies within `|p| ≤ 1`; and `complexScale`, which normalizes the colour observable. The camera is expressed in these display coordinates, so changing them moves the view.
 
@@ -16,9 +18,11 @@ Denominators are evaluated directly at each pixel, independently of the geometri
 
 Klein · rational Piola trace keeps `X0 = 0`, where `D = X1^18 * X2^12`. Sample new planes within that hyperplane to retain real divisor curves. Making `F` real-valued alone does not ensure that `D = 0` has real codimension one.
 
-The homepage uses its separately saved Contact cone view in `home.json`. The Contact cone atlas entry uses `contact46006.json`.
+The homepage uses a separately composed crop of the compact Contact cone mesh. Its camera in `home.json` is exempt from normalization. The Contact cone atlas entry uses `contact46006.json` and follows the atlas rule.
 
-Equal-sextic targets share the same geometric section and camera: the two Fermat targets, the two cross-block Two ties targets, the coupled Fano reflection and its complementary-character target, and the cyclic triple cover and its complementary-character target. Their accepted denominators, when available, are evaluated independently. Special sections used to expose repeated-factor divisors are checked by the exact `sliceIdentity` mechanism described in MAINTAINING.md.
+Targets with the same sextic share the same section and camera unless a special section is needed to display a divisor. Shared views include the two Fermat targets, the coupled Fano reflection and its complementary-character target, the cyclic triple cover and its complementary-character target, and the two conjugate Klein targets. Their accepted denominators, when available, are evaluated independently. The exact `sliceIdentity` mechanism described in MAINTAINING.md checks special factorizations on a saved section.
+
+The cross-block Two ties target with the Hesse cofactor uses `Y2 = X2` to expose the factorization `(X2^2 + Y1^2/3)^2`. Its companion retains its own section.
 
 Off-block tie uses a section with `Y1 = X0` and matching phases `s0 = s4 = -s1`, on which its positive semidefinite denominator collapses to `2*(3*X0^2 + X1^2)^2` and cuts real curves via the exact square-root program in `slices/divisors/tie-offblock-ytype-d4-strict-rational.json`. One tie retains its own unrestricted section and camera. Coupled pair restricts to `X0 = 0`, where `D = Y0^4` via `slices/divisors/coupled-pair-rational-d4-strict.json`.
 

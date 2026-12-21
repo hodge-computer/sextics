@@ -1,0 +1,9 @@
+# Exact mathematical target; acceptance is derived from a checked, merged proposal.
+id: triple-deck-k3
+title: Three cubic decks · the K3 sector
+q: 1
+F: X0**6 + 5*X0**2*Y0*Y2**3/7 + 5*X0*X1**3*Y0**2/7 + 5*X0*X1*Y0**4/7 + 5*X0*X2**3*Y0**2/7
+  + X1**6 + 5*X1**2*Y0*Y1**3/7 + X2**6 + Y0**6 + Y1**6 + Y2**6
+A: X0**3*Y0**3
+rationale: why.md
+provenanceFile: provenance.json

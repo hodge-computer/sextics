@@ -1,0 +1,21 @@
+{
+  "instanceId": "reflection-k3-swap",
+  "variables": [
+    "X0",
+    "X1",
+    "X2",
+    "Y0",
+    "Y1",
+    "Y2"
+  ],
+  "statementSource": "instance.rec",
+  "contextSource": "why.md",
+  "sameVarietyInstances": [],
+  "mathematicalChecks": "checks.json",
+  "checkCommand": "python3 scripts/audit-atlas-boundaries.py",
+  "references": [
+    "data/polarized-k3-remainder/why.md",
+    "docs/03a-split-and-k3.md"
+  ],
+  "existenceStatus": "The target reaches the exterior square of a rank-thirteen transcendental lattice. The order-three algebraicity criterion does not apply."
+}

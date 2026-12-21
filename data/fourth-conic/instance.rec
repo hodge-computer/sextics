@@ -1,0 +1,8 @@
+# Exact mathematical target; acceptance is derived from a checked, merged proposal.
+id: fourth-conic
+title: A fourth conic · birational plane map
+q: 1
+F: X0**6 + X1**6 + X2**6 + Y0**6 + Y1**6 + Y2**6 + 5*(X1**2*X2**2*Y0**2 + 2*X2**2*X0**2*Y1**2 + 3*X0**2*X1**2*Y2**2 + X0**2*Y0**4 + X1**2*Y1**4 + X2**2*Y2**4 + (X1*X2+X0**2)*Y1**2*Y2**2 + (X2*X0+X1**2)*Y2**2*Y0**2 + (X0*X1+X2**2)*Y0**2*Y1**2 + X0*X1*X2*(X0+X1+X2)*(Y0*Y1+Y1*Y2+Y2*Y0))
+A: X0**3*Y0**3
+rationale: why.md
+provenanceFile: provenance.json

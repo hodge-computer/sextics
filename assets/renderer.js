@@ -1666,13 +1666,24 @@ void main() {
     ]);
   }
 
-  const SCRIPT_BASE = new URL('.', location.href);
+  // The offline camera fitter uses the same projection and camera axes.
+  function verticalFov(aspect) {
+    const fov = (36.5 * Math.PI) / 180;
+    return aspect < 1.22
+      ? 2 * Math.atan(Math.tan(fov / 2) * (1.22 / Math.max(0.48, aspect)))
+      : fov;
+  }
+
+  function cameraBasis(orientation) {
+    return ScreenTrackball.basis(ScreenTrackball.normalize(orientation));
+  }
+
   function create(canvas, options = {}) {
     // In production this core runs only in a dedicated worker, drawing into a
     // worker-owned OffscreenCanvas. The host forwards sizes and input and
     // presents finished frames; no graphics API is called by the page's UI thread.
     const { view: window, page: document, reducedMotion: reduced } = options.host;
-    const assetBase = SCRIPT_BASE;
+    const assetBase = new URL('.', location.href);
     const onStatus = typeof options.onStatus === 'function' ? options.onStatus : () => {};
     const onModeChange =
       typeof options.onModeChange === 'function' ? options.onModeChange : () => {};
@@ -1757,8 +1768,7 @@ void main() {
       awaitingFirstFrame = false,
       lastFrameTick = performance.now();
     const listeners = [];
-    const FOV = (36.5 * Math.PI) / 180,
-      minDistance = 0.035,
+    const minDistance = 0.035,
       maxDistance = 12;
     let baseDistance = 1,
       baseCenter = [0, 0, 0];
@@ -2243,10 +2253,7 @@ void main() {
       };
     }
     function effectiveFov() {
-      const aspect = canvas.width / Math.max(1, canvas.height);
-      return aspect < 1.22
-        ? 2 * Math.atan(Math.tan(FOV / 2) * (1.22 / Math.max(0.48, aspect)))
-        : FOV;
+      return verticalFov(canvas.width / Math.max(1, canvas.height));
     }
     function pannedCenter(center, dx, dy, orientation, distance) {
       return ScreenTrackball.pan(
@@ -2642,5 +2649,5 @@ void main() {
       }
     };
   }
-  globalThis.HodgeSurfaceCore = Object.freeze({ create });
+  globalThis.HodgeSurfaceCore = Object.freeze({ create, verticalFov, cameraBasis });
 })();

@@ -10,7 +10,9 @@
   ],
   "statementSource": "instance.rec",
   "contextSource": "why.md",
-  "sameVarietyInstances": [],
+  "sameVarietyInstances": [
+    "klein-exchange-fixed"
+  ],
   "references": [
     "docs/03-geometric-support.md",
     "docs/03a-split-and-k3.md",

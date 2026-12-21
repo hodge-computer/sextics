@@ -1,0 +1,9 @@
+# Exact mathematical target; acceptance is derived from a checked, merged proposal.
+id: short-power-five
+title: Eight powers · one free coordinate
+q: 1
+F: X0**6 + X1**6 + X2**6 + Y0**6 + Y1**6 + Y2**6
+  + 5*((X0+2*X1+3*X2+Y0+3*Y1)**6+(X0+2*X1+3*X2-Y0-3*Y1)**6)/823543
+A: X0**3*Y0**3
+rationale: why.md
+provenanceFile: provenance.json
