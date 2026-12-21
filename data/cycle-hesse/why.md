@@ -9,15 +9,27 @@ The target uses \(t=1\). At \(t=0\), [§3D.5](../../docs/03d-hodge-loci.md#3d5-s
 
 Smoothness follows by taking a coordinate of maximum modulus one. The pure derivative has modulus six and the remaining terms contribute at most four. In a Jacobian expression of degree six for \(A\), each coefficient of \(Y_j\cdot F_{X_i}\) would vanish by looking at \(X_i^5\cdot Y_j\). The remaining odd generators \(X_j\cdot F_{Y_i}\) contain no monomial of \(A\). Thus the target has nonzero primitive residue.
 
-### The surviving character
-
 Use \(P,\tau,h\) of §4.2, where \(h\) has weights \((2,1,0,3,2,1)\) modulo six. The residue is fixed by \(P,\tau,\rho\). Its character on \(h\) is \(\zeta_6^{7+9}=\zeta_6^4\), including the volume factor. Hence the paired-sign theorem of [§3B.9](../../docs/03b-weighted-threefolds.md#3b9-paired-signs) and the invariant-sector theorem of §4.2 both miss it. At \(t=0\) each monomial is served by one of the three diagonal order-three actions of §3D.5. Their common weight on the added monomial is \(2\) modulo three.
 
 The chosen complex character has Hodge dimensions \((6,26,6)\). Indeed the \(P,\tau\)-fixed part nontrivial on \(h^2\) has dimensions \((36,156,36)\) by §3D.5. At Fermat each of the two nontrivial weights occurs equally often by interchanging the blocks and reversing the cyclic order. Each orbit of reduced monomials of these weights under \(\rho\) has length three, since a fixed monomial has constant exponents on each block and hence trivial \(h^2\)-weight. Taking cyclic sums gives the claimed count, constant by equivariant deformation.
 
-### The added coefficient moves a holomorphic form
+At \(t=1\) any divisor supporting the residue of \(A\) must carry **all twelve directions of type \((3,1)\)** in this pair of characters. Thus the sum of \(h^{2,0}\) over its resolved components must be at least twelve, even if the divisor exists only on this member.
 
-Use \(u_i=X_i^2,\ Y_i=v\cdot c_i\cdot X_i,\ c_0=1,\ b=v^2\). Over \(\mathbb C(c_1,c_2)\) the surface equation on \(\mathbb P^2_u\times\mathbb P^1_{(b:r)}\) becomes
+Apply [§3.7](../../docs/03-geometric-support.md#37-divided-frobenius-and-support-on-a-fixed-fourfold) to \(f=2F_1\) at eleven. The rational projector takes \(P,\tau,\rho\) invariants and removes the \(h^2\) invariants, since \(h^2+h^4\) is Galois invariant and the cycle preserves the subgroup projectively. The numerator weights on \(h\) are one and five. In each use cyclic sums of monomials of degree six even in each pair. Eliminate the unique orbit with an exponent five by the cyclic sum of \(Y_i\cdot f_{X_i}\) or \(X_i\cdot f_{Y_i}\), respectively. The two maps of \(C_{11}\) exchanging the resulting six-dimensional spaces have rank six, and the columns \(C_{11}^{2j}(A)\) for \(0\le j<6\) have rank six in the first. Their images therefore fill the second.
+
+To check good reduction, write \(D_i=\tfrac12\cdot X_i^3\cdot X_{i+1}\cdot Y_i\cdot Y_{i+1}\) and \(N=(X_0\cdot X_1\cdot X_2)^2\). At a singular point,
+\[
+6X_i^6=-3D_i-D_{i-1}-2N,\qquad 6Y_i^6=-D_i-D_{i-1}.
+\]
+If \(N=0\), at most one link survives. All zero forces the origin and one nonzero link forces \(64\cdot1728=1\), impossible modulo eleven. Otherwise scale to \(N=1\) and denote the right sides by \(a_i,b_i\). Substitution gives
+\[
+\prod_i a_i=216,\qquad
+12^6\cdot D_i^6=a_i^3\cdot a_{i+1}\cdot b_i\cdot b_{i+1},\qquad
+(48\cdot D_0\cdot D_1\cdot D_2)^3=\prod_i b_i .
+\]
+The Gröbner basis in \(D_0,D_1,D_2\) modulo eleven is \(\{1\}\).
+
+The role of the added coefficient can also be seen on the surface fibers. Use \(u_i=X_i^2,\ Y_i=v\cdot c_i\cdot X_i,\ c_0=1,\ b=v^2\). Over \(\mathbb C(c_1,c_2)\) the surface equation on \(\mathbb P^2_u\times\mathbb P^1_{(b:r)}\) becomes
 \[
 \begin{aligned}
  H_t&=\sum_i (r^3+c_i^6\cdot b^3)\cdot u_i^3\\
@@ -42,9 +54,7 @@ At \((c_1,c_2)=(2,3)\) modulo eleven their rank is \(22\), rising to \(23\) on a
 
 To see why this tests variation, let \(S=V(H)\) in the product \(W\). The normal sequence twisted by \(K_S=\mathcal O_S(0,1)\) sends \(b\cdot r^3\cdot M\) to the contracted Kodaira–Spencer class in \(H^1(S,\Omega_S^1)\). Its kernel consists of derivatives by restricted ambient fields. These lift to \(W\) since \(H^1(W,T_W(-3,-2))=0\) by Künneth and the Euler sequence. The displayed columns span all those derivatives and include \(b\cdot H,r\cdot H\). The rank increase proves the assertion. This calculation concerns the surface before taking cohomology in the two passive variables.
 
-### Why a change of coordinates does not restore the lost action
-
-The full projective linear symmetry group is \(\langle P,h,\rho\rangle\) of order \(72\). Indeed the only directions \(w\) for which \(D_w^2 F_1\) is a nonzero fourth power up to scale are the three \(Y\)-axes. If \(w\) has a \(Y_i\)-component, the \(Y_i^4\) coefficient is nonzero and there are no terms \(Y_i^3\cdot Z\) for \(Z\ne Y_i\). Comparing the other pure fourth powers forces all other components of \(w\) to vanish. For \(w\) in the \(X\) block, the coefficients of \(X_i\cdot X_{i+1}\cdot Y_i\cdot Y_{i+1}\) force all its components to vanish, since a fourth power with no \(Y_i^4\) is independent of \(Y\).
+A change of coordinates cannot restore the lost order-three action. The full projective linear symmetry group is \(\langle P,h,\rho\rangle\) of order \(72\). Indeed the only directions \(w\) for which \(D_w^2 F_1\) is a nonzero fourth power up to scale are the three \(Y\)-axes. If \(w\) has a \(Y_i\)-component, the \(Y_i^4\) coefficient is nonzero and there are no terms \(Y_i^3\cdot Z\) for \(Z\ne Y_i\). Comparing the other pure fourth powers forces all other components of \(w\) to vanish. For \(w\) in the \(X\) block, the coefficients of \(X_i\cdot X_{i+1}\cdot Y_i\cdot Y_{i+1}\) force all its components to vanish, since a fourth power with no \(Y_i^4\) is independent of \(Y\).
 
 Consequently a symmetry permutes both the \(Y\)-axes and their dual lines. The mixed coefficients \(X_i^3\cdot X_{i+1}\) then force the same cyclic permutation on the two blocks. After normalizing the diagonal multipliers to sixth roots and fixing the \(X_2\) multiplier to one, the remaining conditions on their weights are
 \[

@@ -22,6 +22,6 @@
     "docs/03d-hodge-loci.md",
     "docs/04-known-locus-and-frontier.md"
   ],
-  "existenceStatus": "The solved dihedral character is complementary. The fixed residue gives a degree-ten branch equation on the same chart.",
+  "existenceStatus": "The complementary double-octic pencil in §3B.13 gives divisor support and hence certificate existence for the fixed residue.",
   "discussionUrl": "https://github.com/hodge-computer/sextics/discussions/342"
 }

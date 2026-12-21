@@ -424,7 +424,8 @@
       "H(Z)=Z_0^5\\cdot Z_2+Z_1^5\\cdot Z_0+Z_2^5\\cdot Z_1-5Z_0^2\\cdot Z_1^2\\cdot Z_2^2",
       "P(X,Y)=\\sum_{\\mathrm{cyc}}\\bigl(X_0^4\\cdot Y_2^2+4X_0^3\\cdot X_2\\cdot Y_0\\cdot Y_1-2X_0^2\\cdot X_1^2\\cdot Y_0\\cdot Y_2-4X_0^2\\cdot X_1\\cdot X_2\\cdot Y_1^2\\bigr)"
     ],
-    "category": "Challenge instances"
+    "category": "Challenge instances",
+    "existenceKnown": true
   },
   "klein-hesse": {
     "F": "X_{0}^{5} X_{1} + 2 X_{0}^{2} X_{1}^{2} X_{2}^{2} + X_{0} X_{2}^{5} + X_{1}^{5} X_{2} + Y_{0}^{5} Y_{1} + Y_{0} Y_{2}^{5} + Y_{1}^{5} Y_{2}",

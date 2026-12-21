@@ -42,9 +42,10 @@ Each family in the following table has \(H^4(X)^\tau\subset N^1H^4(X)\) througho
 | Additive \(4+2\) splitting | Binary summand theorem | 60 | 43 |
 | Block-sign split \(f(X)+g(Y)\) | Elliptic companions and contraction | 55 | 38 |
 | Paired signs with two coordinate exchanges | Split quadric Hodge loci, paired signs and reflections | 53 | 36 |
+| [Dihedral family of §3B.13](03b-weighted-threefolds.md#dihedral-quotients-deck-involution-descent-and-squared-jacobian-pullback) | Paired signs and complementary double-octic pencils | 36 | 19 |
 | Polarized split \(f(X+Y)+f(X-Y)\), with the order-three plane family | Algebraic Kuga–Satake correspondence | 24 | 7 |
 
-The table concerns the entire invariant cohomology. For comparison, the [dihedral sector theorem](03b-weighted-threefolds.md#proof-of-the-dihedral-sector-theorem) supports a rank-96 subspace in a 21-coefficient family, and the [paired-sign sector theorem](04-known-locus-and-frontier.md#paired-signs-and-a-surface-quotient) supports a rank-118 primitive subspace in a 26-coefficient family.
+The table concerns the entire invariant cohomology. For comparison, the [paired-sign sector theorem](04-known-locus-and-frontier.md#paired-signs-and-a-surface-quotient) supports a rank-118 primitive subspace in a 26-coefficient family.
 
 The order-three family is \(f(z_0,z_1,z_2)=g_6(z_0,z_1)+z_2^3g_3(z_0,z_1)+a z_2^6\).
 
@@ -83,6 +84,8 @@ F_0+\sum_{i=0}^2\bigl(X_i^4Y_i^2+X_i^2Y_i^4\bigr)+X_0X_1Y_0Y_1(X_2^2+Y_2^2)+X_0X
 \]
 
 with \(F_0\) the Fermat sextic. Its part of bidegree \((4,2)\) pairs the six quartics \(X_0^4\), \(X_1^4\), \(X_2^4\), \(X_0X_1X_2^2\), \(X_0X_1^2X_2\), \(X_0^2X_1X_2\) with the six quadrics \(Y_0^2\), \(Y_1^2\), \(Y_2^2\), \(Y_0Y_1\), \(Y_0Y_2\), \(Y_1Y_2\), one to one, so its contraction \(S^4X\to S^2Y^*\) has rank six. The same holds in bidegree \((2,4)\). The rank of a contraction is lower semicontinuous and invariant under \(G\), so both contractions of a general member have rank six. A quadratic-net presentation, in either orientation, bounds one of the two ranks by three. A reflection in the \(Y\) block that preserves the equation forces the image of the contraction of bidegree \((4,2)\) into the four-dimensional space of quadrics that it fixes, and a reflection in the \(X\) block does the same in bidegree \((2,4)\). A general member is therefore not in the orbit of a member of either family. The command `python3 scripts/verify-hodge-locus-span.py` recomputes the dimension \(54\) and the two ranks.
+
+For the [dihedral family](03b-weighted-threefolds.md#proof-of-the-dihedral-sector-theorem) the invariant coefficient space has dimension 21. The centralizer in \(G\) of the symmetries \(g,j,\tau\) has dimension two. Commuting with \(g^2\) makes each block diagonal in the angular basis, \(j\) identifies the two angular scales within each block, and \(g\) matches the blocks. At any smooth member \(F\), the map from linear vector fields to sextics given by \(B\mapsto B(F)\) is injective because the quintic partials form a regular sequence and have no linear syzygy. Thus if \(B(F)\) is invariant, conjugation by each symmetry fixes \(B\). The overlap of the block orbit tangent with the invariant space is exactly the Lie algebra of the centralizer, giving saturated cone dimension \(21+18-2=37\), projective dimension 36 and quotient dimension 19.
 
 For the polarized family, the twelve coefficients are \(7+4+1\). Put \(U=X+Y\) and \(V=X-Y\). At \(f=\sum z_{i}^{6}\) the family tangent consists of \(h(U)+h(V)\) for the twelve order-three monomials \(h\). A block-linear infinitesimal change in \(X,Y\) becomes
 
