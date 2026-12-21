@@ -192,6 +192,136 @@ Both \(D\) and \(N_i\) have active degree \(m\). This is a coefficient-functiona
 
 The four constant fields serving \(G_i\), together with selected functionals of \(J\), give a matrix of quadratic sources. An invertible ten-by-ten minor proves spanning. Localizing the passive coefficient ring at that determinant makes the construction valid throughout the corresponding open set.
 
+## 2.4A Double planes and the 28 bitangents
+
+The anticanonical map of a degree-two del Pezzo surface is a double cover of the plane branched over a smooth quartic. Each bitangent lifts to two exceptional curves. As on a cubic surface, the curves supply the missing directions in a Jacobian quotient. Here one can sum over all the bitangents with explicit coefficients. In a family, multiplying this sum by the product of the bitangents clears the poles in the coefficients of the quartic as well.
+
+**Double-plane theorem.** Let \(Q\) be a smooth ternary quartic over a field of characteristic zero. Put \(P=(X,Y,Z)\) and
+\[
+G=W^2-Q(P)/4,\qquad \operatorname{wt}(X,Y,Z,W)=(1,1,1,2).
+\]
+For each integer \(q\ge 1\) and weighted homogeneous polynomial \(B\) of weight \(4q-1\), there is a rational derivation \(w_q\) of weight \(4q-5\) satisfying
+\[
+q\cdot w_q(G)=B,\qquad \operatorname{div} w_q=0.
+\]
+The product \(H(Q,P)\) of the 28 bitangent lines suffices as a common denominator. It is coprime to \(G\) since \(G\) is monic in \(W\). We give it a polynomial normalization below. With this normalization, at \(q=1\) the numerator \(H\cdot w_1\) is polynomial in the coefficients of \(Q\) and linear in those of \(B\).
+
+At \(q=1\) write \(B=S(P)+W\cdot L(P)\). The field \((L/2)\cdot\partial_W\) serves the second summand. For the first we construct a plane field \(v_Q(S)\) of component degree zero with
+\[
+v_Q(S)(Q)=S,\qquad \operatorname{div}v_Q(S)=0.
+\]
+Then \(-4v_Q(S)\) at fixed \(W\) serves \(S\) on the double plane.
+
+### The cubic Jacobian quotient
+
+Over an algebraic closure a smooth plane quartic has [28 bitangents](https://mathweb.ucsd.edu/~eizadi/207A-14/Dolgachev-topics.pdf#page=163), counting a hyperflex line once. On each line \(\ell=0\) the restriction of \(Q\) is a square. Lift its square root to a ternary quadratic \(h\) and write
+\[
+Q=h^2+\ell\cdot m,\qquad
+J_\ell=\det d(\ell,m,h),\qquad
+u_\ell=\frac{\nabla h\times\nabla\ell}{\ell}.
+\]
+Thus \(u_\ell(Q)=J_\ell\). The numerator has zero divergence and annihilates \(\ell\), so \(u_\ell\) has zero divergence too. The three constant coordinate fields serve the partials \(Q_i\), which are independent by smoothness. Replacing \(h\) by \(h+\ell\cdot L\) adds the constant field \(\nabla L\times\nabla\ell\) to \(u_\ell\), hence changes \(J_\ell\) by a linear combination of partials. We may therefore choose the lifts separately for each pairing below.
+
+Write \(\operatorname{Res}_f\) for the homogeneous complete-intersection residue, normalized to send \(\det df\) to the product of the degrees. We use the projective-space cases of [Cattani, Cox and Dickenstein, Theorems 0.1 and 0.4](https://arxiv.org/pdf/alg-geom/9506024), for the transformation law and the local residue formula. On the seven-dimensional space of cubics modulo the partials set
+\[
+R(S,T)=-2\operatorname{Res}_{\nabla Q}(S\cdot T).
+\]
+The matrix expressing \(\nabla Q\) in terms of \((\ell,m,h)\) has columns \(\nabla m,\nabla\ell,2\nabla h\) and determinant \(-2J_\ell\). The three forms have no common projective zero by smoothness. Hence
+\[
+R(S,J_\ell)=\operatorname{Res}_{\ell,m,h}(S),\qquad
+R(J_\ell,J_\ell)=6.
+\]
+
+For two distinct bitangents use coordinates \(X=\ell,\ Y=\ell'\). Their intersection lies off the quartic since a smooth point has only one tangent. Choose the two square roots to agree there. Then
+\[
+\begin{aligned}
+Q&=p(X,Z)^2+h(Y,Z)^2-k^2Z^4+XY\cdot D,\\
+p(0,Z)&=h(0,Z)=kZ^2,\qquad k\ne0,\\
+m&=(p^2-k^2Z^4)/X+Y\cdot D,\qquad
+m'=(h^2-k^2Z^4)/Y+X\cdot D.
+\end{aligned}
+\]
+At \((0,1,t)\) expansion gives
+\[
+J_{\ell'}=\det d(Y,m',p)=-2kt\cdot m+2p_X\cdot h\cdot h_Z.
+\]
+After eliminating \(X\), the residue of \(S\) is \(1/k\) times the coefficient of \(t\) in the remainder of \(S/m\) modulo \(h(1,t)\). For simple roots this is the sum of \(S/(m\cdot h_Z)\) at the roots by interpolation. The remainder formula extends to a double root since \(m\) stays invertible modulo \(h\). Thus \(R(J_\ell,J_{\ell'})=-2\) with these signs. Changing either square root's sign negates its cubic. The two Jacobian determinants in the pairing cancel the coordinate factors of the residue.
+
+The \(28\times28\) Gram matrix \(M\) has integer entries, rank at most seven, diagonal \(6\) and off-diagonal entries \(\pm2\). Viewing this symmetric matrix over the reals gives
+\[
+\operatorname{tr}M=168,\qquad
+\operatorname{tr}(M^2)=28\cdot36+28\cdot27\cdot4=168^2/7.
+\]
+Equality in Cauchy–Schwarz forces rank seven, with every nonzero eigenvalue equal to \(24\). Thus the cubics span the quotient and \(M^2=24M\). Pairing with the spanning cubics gives
+\[
+\begin{aligned}
+a_\ell&=R(S,J_\ell)/24,\\
+S&=\sum_\ell a_\ell\cdot J_\ell+\sum_i b_i\cdot Q_i,\\
+v_Q(S)&=\sum_\ell a_\ell\cdot u_\ell+\sum_i b_i\cdot\partial_i .
+\end{aligned}
+\]
+
+The unique partial correction absorbs the constant fields caused by changing lifts. Scaling \(\ell\) leaves the field unchanged, and changing the sign of \(h\) changes the signs of both \(a_\ell\) and \(u_\ell\). The sum therefore descends to the ground field. Under a coordinate change \(T\), each Jacobian acquires a factor \(\det T\), while the residue pairing acquires \((\det T)^{-2}\). The chain rule thus gives, for \(g\ne0\) and \(T\) invertible,
+\[
+v_{g\cdot Q\circ T}(S\circ T)(P)=g^{-1}\cdot T^{-1}v_Q(S)(TP).
+\]
+
+### The product of the bitangents
+
+There is a formula for the common denominator that requires no choices of lines. Complete \(P\) to a basis \(P,E_1,E_2\), put \(E=\alpha E_1+\beta E_2\) and expand
+\[
+Q(P+tE)=u+jt+mt^2+nt^3+pt^4.
+\]
+For \(u\ne0\), comparison with the square of a quadratic gives two equations, cubic and quartic in \((\alpha,\beta)\). Put
+\[
+\begin{aligned}
+A&=j^3-4u\cdot j\cdot m+8u^2\cdot n,\\
+B&=j^2\cdot m-4u\cdot m^2+2u\cdot j\cdot n+16u^2\cdot p,\\
+H(Q,P)&=\frac{\operatorname{Res}_{\alpha,\beta}(A,B)}
+ {u^5\cdot\det(P,E_1,E_2)^{12}}.
+\end{aligned}
+\]
+The numerator uses the binary resultant. Adding \(\lambda P\) to \(E\), with \(\lambda\) linear in the direction parameters, fixes \(A\) and replaces \(B\) by \(B+3\lambda A\). Changing the pair of directions modulo \(P\) scales the resultant by the twelfth power of the change-of-basis determinant. Thus the quotient is independent of directions. In particular the three coordinate charts remove the apparent pole from the frame determinant.
+
+To check divisibility by \(u^5\), treat the coefficients in a fixed frame as indeterminates. Use \(j\) as an affine coordinate on the direction pencil. At generic \(u=0\) the equation \(A=0\) has two roots of order \(1/2\) in \(u\) and one of order one, by the terms \(j^3,-4u\cdot j\cdot m(0),8u^2\cdot n(0)\). On these roots
+\[
+B=16u^2\cdot(p-u\cdot n^2/j^2).
+\]
+The leading coefficient of \(A\) is a unit, so the resultant has order at least \(2+2+1=5\). This proves the divisibility in the universal polynomial ring.
+
+Consequently \(H\) has degree \(21-5=16\) in the quartic coefficients and \(4\cdot9+3\cdot8-20-12=28\) in \(P\). It vanishes at a general point of each bitangent by taking the direction along the line, and is nonzero at a general point of the plane. Hence each line occurs exactly once. The formula also gives
+\[
+H(g\cdot Q\circ T,T^{-1}P)=g^{16}\cdot\det(T)^{12}\cdot H(Q,P).
+\]
+
+### Regularity in the quartic coefficients
+
+We show that \(N_Q(S)=H\cdot v_Q(S)\) is polynomial even in the coefficients of \(Q\). Work with the universal quartic and check each height-one valuation of its coefficient ring, normalized to have value group \(\mathbb Z\). Extend the valuation to a splitting field without renormalizing. Choose each line equation integral with a unit coefficient. Eliminating the corresponding coordinate, the square root on the line is integral by Gauss's lemma, so \(h,m\) and \(H/\ell\) can all be taken integral. At a smooth reduction the Jacobian quotient in degree six is free of rank one with basis the Hessian determinant. Its residue is \(27\), so the residue is regular, and a unit minor of the three partials gives an integral correction.
+
+The discriminant is irreducible by the incidence of quartics with a marked singular point. At its generic point one can take \(Z=1\) with nine simple affine solutions of \(Q_X=Q_Y=0\), just one on the curve. These are open conditions on the incidence and hold for a sum of two univariate quartics with simple critical points and distinct critical-value sums, shifted to make one sum zero. For any sextic \(D\) the local residue formula gives
+\[
+\operatorname{Res}_{\nabla Q}(D)=
+\sum_{Q_X=Q_Y=0}
+\frac{D(X,Y,1)}{Q_Z(X,Y,1)\cdot\det\operatorname{Hess}_{X,Y}Q(X,Y,1)}.
+\]
+Only the critical point specializing to the node can contribute a pole. Its critical value \(Q_Z/4=Q\) vanishes simply, as variation of the coefficient of \(Z^4\) shows.
+
+At the node \(J_\ell\) vanishes for every limiting decomposition. Indeed,
+\[
+0=m\cdot\nabla\ell+\ell\cdot\nabla m+2h\cdot\nabla h
+\]
+gives a dependence unless \(\ell=m=h=0\), when the Euler vector lies in the kernel of \(d(\ell,m,h)\). Each \(a_\ell\) consequently has valuation strictly greater than \(-1\). The partial correction has the same bound since a quartic with just one ordinary node is not a cone. The coefficients of \(N_Q(S)\) descend, so their valuations are integers and hence nonnegative. Factoriality proves polynomiality. Scaling \(Q\) shows that the coefficient degree of \(N_Q(S)\) is \(15\).
+
+In particular the two cleared field identities are polynomial identities under specialization. Thus a pole of an individual residue along the discriminant does not force a pole of the field there. After substitution one must still verify that the resulting denominator is nonzero and legal.
+
+### Higher poles on the double plane
+
+The weighted Jacobian quotient of \(G\) is the ternary quotient by the three partials of \(Q\), with Hilbert series \((1+t+t^2)^3\). For \(q\ge2\) we have \(4q-1>6\), so write \(B=b(G)\) for a polynomial field \(b\) of weight \(4q-5\). Set \(c=\operatorname{div}b\) and use induction to serve \(c\) with \(w_{q-1}\). For the weighted Euler field \(\mathcal E\) put
+\[
+w_q=\frac1q\left(b+G\cdot w_{q-1}-\frac{c\cdot\mathcal E}{4(q-1)}\right).
+\]
+As in the cubic case, the two corrections cancel on \(G\), and \(\operatorname{div}(c\cdot\mathcal E)=4q\cdot c\) makes the divergence zero. This introduces no new pole in the active variables.
+
 ## 2.5 The image of a transport map
 
 A complete target map downstairs need not reach every target upstairs. Suppose a linear transformation \(\rho\) fixes a rational map \(\Phi\). Differentiating \(\Phi\rho=\Phi\) gives
