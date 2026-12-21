@@ -6,7 +6,7 @@ Write
 \]
 Removing just \(5C\cdot Q\) puts the equation in the diagonal quadratic net of [Chapter 3C](../../docs/03c-quadratic-nets.md), with support for every invariant class. Both equations reduce to Fermat modulo \(5\). This proves smoothness, and \(X_0^3\cdot Y_0^3\) survives in both Jacobian rings since it survives modulo the fifth powers and the smooth Jacobian complete intersections have constant Hilbert function.
 
-**What changes at four quadrics?** The coefficients of the \(X\)-quartics now span exactly
+With the fourth quadric present, the coefficients of the \(X\)-quartics now span exactly
 \[
  N=\langle Y_0^2,Y_1^2,Y_2^2,Q\rangle.
 \]
@@ -14,11 +14,9 @@ The opposite contraction has rank six, since the three \(Y_i^4\) supply the squa
 
 The failure of the line construction in [§3C.5](../../docs/03c-quadratic-nets.md#3c5-scope-of-the-construction) is particularly narrow here. On any line where the three coordinate restrictions are pairwise independent, their squares span the binary quadrics. On \(Y_i=t\cdot Y_j\), the cross term in \(Q\) has coefficient \(1+t\), so only the three lines \(Y_i+Y_j=0\) give rank two. Thus no pencil of lines retains rank two throughout. For a general line the weighted equations have degrees \((4,6)\) in \(\mathbb P(1,1,1,2,2,2)\), with canonical sheaf \(\mathcal O(1)\). Thus the Fano argument fails even on a general line of an arbitrarily chosen pencil.
 
-**Hidden presentations.** Index a matrix by the 56 monomials of degree three, with entry \((a+b)!\cdot[Z^{a+b}]F\) for exponent vectors \(a,b\) and multi-index factorial. The row for \(Y_0\cdot Y_1\cdot Y_2\) vanishes. Deleting that row and column gives determinant \(54\bmod 101\). Thus the only cubic differential operator killing \(F\), up to scale, is \(\partial_{Y_0}\partial_{Y_1}\partial_{Y_2}\). A linear additive splitting would give many mixed operators. Unique factorization forces every linear symmetry to permute the three \(Y\) axes. The common kernel of the linear forms \(\partial_{Y_i}^5 F\) recovers the \(X\) block.
+One can also control changes of coordinates. Index a matrix by the 56 monomials of degree three, with entry \((a+b)!\cdot[Z^{a+b}]F\) for exponent vectors \(a,b\) and multi-index factorial. The row for \(Y_0\cdot Y_1\cdot Y_2\) vanishes. Deleting that row and column gives determinant \(54\bmod 101\). Thus the only cubic differential operator killing \(F\), up to scale, is \(\partial_{Y_0}\partial_{Y_1}\partial_{Y_2}\). A linear additive splitting would give many mixed operators. Unique factorization forces every linear symmetry to permute the three \(Y\) axes. The common kernel of the linear forms \(\partial_{Y_i}^5 F\) recovers the \(X\) block.
 
 The Fermat restriction to that block has Hessian determinant proportional to \((X_0\cdot X_1\cdot X_2)^4\), so both blocks act by monomial matrices. Normalize to preserve \(F\) exactly. All scales are sixth roots of unity. The distinct absolute coefficients \(5,10,15\) on \(X_j^2\cdot X_k^2\cdot Y_i^2\), for complementary indices, fix both permutations. Preserving \(C\cdot Q\) then forces equal scales within each block by comparing its monomials. The \(X_i^2\cdot Y_i^4\) terms force their ratio to be a sign. Only the imposed involution remains projectively.
-
-### A test on the class itself
 
 The assertion about relative exactness follows from a uniform version of the [pencil test in Chapter 1](../../docs/01-certificates.md#testing-exactness-on-a-pencil).
 
@@ -36,3 +34,9 @@ Two polynomial checks suffice over \(\overline{\mathbb F}_7\).
 Consequently every line of hyperplanes has a member with \(M\) invertible and \(\ker B=\langle N\rangle\), since both are open conditions. To apply this to a putative exact pencil, specialize its coefficients and primitive together to a number field, preserving independence and nonzero denominators. At a place over \(7\) take an integral basis of the saturated pencil lattice, so its reduction is still a line. After a finite extension lift a good member and an independent direction \(L\) to a basis. Changing the pencil parameter preserves relative exactness. Specialize there by the constant Laurent coefficient after solving for a coordinate with unit coefficient. The relative volume supplies \(L\) up to a nonzero scalar. The section retains the pure \(X\) Fermat terms, so its denominator has nonzero reduction.
 
 The initial extraction is nonzero. Over a residue extension each further step uses the corresponding Frobenius twist of the matrix on the section, still invertible, because clearing a pole with denominator \(f^7\) replaces \(f\) by its coefficientwise Frobenius twist after extraction. This contradicts eventual vanishing for an exact form. The argument requires no smooth reduction of the section. It leaves open primitives using differentiation along the base and correspondences other than these pencil constructions. Mixed pencils are outside this test.
+
+The size of a possible support can also be tested on the fixed fourfold. In fact **any divisor supporting this residue supports every odd sextic residue at pole order two**. Thus the resolutions of its components must supply at least \(208\) independent holomorphic two-forms in total.
+
+Use [§3.7](../../docs/03-geometric-support.md#37-divided-frobenius-and-support-on-a-fixed-fourfold) at \(11\). The Jacobian ideal has colength \(5^6\) modulo \(11\), checked by homogeneous Gröbner reduction. Order the odd sextic monomials lexicographically by increasing exponent tuple in the displayed variable order. Eliminate the eighteen containing fifth powers using the partials multiplied by coordinates from the opposite block. In the remaining basis the determinants of \(C_{11}\) and of the columns \(A,C_{11}A,\ldots,C_{11}^{207}A\) are respectively \(2,9\) modulo \(11\).
+
+The same calculation works with algebraically independent complex coefficients on all even monomials and the same \(A\). Indeed they can be embedded in \(\mathbb Q_{11}\) with the prescribed residues modulo \(121\), choosing each successively transcendental over the field generated by its predecessors. The test therefore has the same full rank on such a fourfold. The need to support all \(208\) directions is already present in this sparse example.
