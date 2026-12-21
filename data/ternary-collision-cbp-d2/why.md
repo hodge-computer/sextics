@@ -1,4 +1,4 @@
-In the [first collision](../ternary-collision-cb-d2/solution.md) the point of triple contact lies on \(x=0\). Here we change the cubic and the line to put it on \(u=0\). In the same coordinates \((u,w,x)=(X_0^2,Y_0^2,X_1^2)\), the new cubic \(p\) satisfies
+In the [first collision](../ternary-collision-cb-d2/why.md) the point of triple contact lies on \(x=0\). Here we change the cubic and the line to put it on \(u=0\). In the same coordinates \((u,w,x)=(X_0^2,Y_0^2,X_1^2)\), the new cubic \(p\) satisfies
 \[
 p(u,w,u+w)=4u^3.
 \]
