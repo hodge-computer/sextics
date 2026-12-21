@@ -1,5 +1,5 @@
-The [Fermat cofactor](../fermat-pair-rational-d4-strict/solution.md) construction works with the pair \(X_0,Y_0\) and multiplier \(X_1\cdot X_2\). Its denominator is
+For the Fermat sextic, the [quartic construction](../fermat-pair-rational-d4-strict/solution.md) applies to \(X_0^3\cdot X_1\cdot X_2\cdot Y_0\). Here we deform the equation by
 \[
-D=X_0^4-X_0^2\cdot Y_0^2+Y_0^4.
+Y_1^2\cdot(X_0^4-X_0^2\cdot Y_0^2+Y_0^4).
 \]
-Adding \(D\cdot Y_1^2\) to the Fermat equation lets us keep the field \(N/D\) unchanged. Since \(N(Y_1)=0\) and \(N(D)=D\cdot\operatorname{div}N\), the target gains exactly \(Y_1^2\cdot\operatorname{div}N\). This explains the second term of \(A\), including its coefficient \(1/3\).
+This changes the derivatives in the very pair \(X_0,Y_0\) used in the construction. Can we keep the quartic denominator if we allow a second term in the target? In particular, what accounts for its coefficient \(1/3\)?

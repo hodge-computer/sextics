@@ -1,5 +1,3 @@
-In the [three-line example](../contact46006/solution.md) the restriction of a plane sextic to a cubic was a square. Here one line suffices. Write the \(X\)-block as
-\[
-X_0^6+P\cdot k,\qquad P=X_1-X_2,\qquad k=X_1^5+X_2^5.
-\]
-Its restriction to \(P=0\) is a sixth power. The derivative of \(k\) in the direction \((0,1,1)\) accounts for the two fourth powers in \(A\). This suggests trying \(P\) itself as denominator.
+The target uses both fourth powers \(X_1^4,X_2^4\), and the [subset Euler construction](../../docs/02-explicit-constructions.md#22-euler-and-nambu-fields) gives a sextic denominator. A constant denominator is impossible. Each target monomial involves three blocks, \(X_0\), the pair \(X_1,X_2\), and \(Y_0\). A linear multiple of a partial derivative meets at most two.
+
+Can we attain the smallest possible positive denominator degree, as in the [chain example](../family-shear/solution.md), even though both \(X_1\) and \(X_2\) occur in several terms?

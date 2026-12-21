@@ -1,5 +1,7 @@
 # A field preserving the Hesse triangle
 
+For a quartic solution, use the [two-variable formula](../tie-offblock-ytype-d4-strict-rational/solution.md) with \(x=Y_1,\ y=Y_0,\ R=-3Y_2^2,\ B=X_0\cdot Y_2\). Its denominator omits \(X_0\), in which \(F\) is monic. Since this field sends \(F\) to \(A\) and fixes the three \(X_i\) and \(Y_2\), it sends the triangle polynomial to \(A\) as well.
+
 Replace \(Y_0,Y_1,Y_2\) by \(U=Y_0^2,\ V=Y_1^2,\ W=Y_2^2\), keeping the \(X_i\) fixed. In these coordinates
 \[
 F=C+D,\quad C=U^3+V^3+W^3-3U\cdot V\cdot W,\quad

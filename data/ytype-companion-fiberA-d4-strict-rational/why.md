@@ -1,7 +1,3 @@
-In the [X-type example](../xtype-sparse-rational-1m142/why.md) the odd power of a \(Y\) variable occurs in the mixed pair \(X_0,Y_0\). Here it comes from \(Y_1\).
+In the [X-type example](../xtype-sparse-rational-1m142/why.md) the odd power of a \(Y\) variable occurs inside the mixed pair \(X_0,Y_0\). Here both terms of \(A\) take their odd power from \(Y_1\), outside that pair. The subset test still misses six by at least one.
 
-Write \(u=X_0^2\), \(w=Y_0^2\) and \(L=u-2w\). The binary part of \(F\) satisfies
-\[
-u^3-2u^2\cdot w+w^3=L^3+w\cdot(2u-3w)^2.
-\]
-The factorization of \(L^3+Y_1^6\) suggests trying a quartic denominator, as in the [Fermat pair](../fermat-pair-rational-d4-strict/solution.md). Here one also has to account for the square \((Y_0\cdot(2u-3w))^2\).
+The [Fermat pair](../fermat-pair-rational-d4-strict/solution.md) admitted a quartic denominator. Can we retain that degree when the field has to account for a mixed term in \(F\)?

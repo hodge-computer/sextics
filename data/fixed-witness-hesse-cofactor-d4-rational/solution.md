@@ -13,7 +13,11 @@ The \(X\)-part of \(F\) is \(u^3+v^3+2w^3-3u\cdot v\cdot w\), so
 F=9(U+V+3w)\cdot D+w^3+Y_0^6+2Y_1^6+3Y_2^6.
 \]
 
-The Jacobian determinant of \((u,v,w)\) in the \(X\) variables is \(-8X_0\cdot X_1\cdot X_2\). As in [cofactor transport](../../docs/02-explicit-constructions.md#21-cofactor-transport), this product clears the denominators from differentiating the square roots. Set \(h=X_0\cdot X_1\cdot X_2\cdot Y_1/27\). To keep \(w\) fixed, take
+The Jacobian determinant of \((u,v,w)\) in the \(X\) variables is \(-8X_0\cdot X_1\cdot X_2\). As in [cofactor transport](../../docs/02-explicit-constructions.md#21-cofactor-transport), this product clears the denominators from differentiating the square roots. Set \(h=X_0\cdot X_1\cdot X_2\cdot Y_1/27\). The target contains \(X_2^2=2u+v\) after removing the factors \(X_0\cdot X_1\cdot X_2\cdot Y_1\). This suggests combining the [two-variable cofactor calculation](../tie-offblock-ytype-d4-strict-rational/solution.md) in the two orders. In \((U,V)\) the corresponding directions combine as
+\[
+2(U-V,U)+(V,V-U)=(2U-V,U+V).
+\]
+To lift this direction while keeping \(w\) fixed, take
 \[
 (N_0,N_1,N_2)=\frac{h}{2}\cdot
 \left(\frac{2U-V}{X_0},-\frac{2U-V}{X_1},\frac{5U-V}{X_2}\right),

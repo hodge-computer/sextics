@@ -1,1 +1,3 @@
-The mixed binary sextic in \(X_1,Y_1\) can be replaced by any even binary sextic without changing the calculation. Only \(X_0,X_2\) are differentiated. The term \(X_0^2\cdot X_2^2\cdot Y_2^2\) enters the [quartic cofactor formula](../tie-offblock-ytype-d4-strict-rational/solution.md), while \(X_1\cdot Y_1\) simply multiplies the field.
+The target \(X_0\cdot X_1\cdot X_2^3\cdot Y_1\) is the same as in the [three-block example](../three-block-rational-d4-strict/solution.md). Both quartic constructions there used an isolated \(X_2^6\). Here \(X_2\) also occurs in \(X_0^2\cdot X_2^2\cdot Y_2^2\).
+
+There is a second change. In \(u=X_1^2,\ w=Y_1^2\) the binary cubic has Hessian determinant \(36(u^2-2w^2)\). For a sum of two cubes of independent linear forms, the Hessian determinant is proportional to their product. Thus the rational decomposition used there is unavailable here. Can we still retain a quartic denominator over \(\mathbb Q\)?

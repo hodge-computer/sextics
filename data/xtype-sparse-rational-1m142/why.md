@@ -1,5 +1,3 @@
-Replace the two Fermat terms \(X_0^6+Y_0^6\) by a binary cubic \(p\) in \(u=X_0^2,\ w=Y_0^2\). For this particular cubic,
-\[
-(u+w)^3-\tfrac12\cdot p(u,w)=\tfrac18\cdot u\cdot(2u+5w)^2.
-\]
-Taking \(D=(u+w)^3+X_1^6/2\) cancels the \(X_1^6\) term in \(D-F/2\). This suggests asking which combinations of \(X_1\cdot Y_0^5\) and \(X_0^2\cdot X_1\cdot Y_0^3\) this denominator can produce. The prescribed ratio is \(-1/29\).
+What happens to the [Fermat construction](../../docs/02-explicit-constructions.md#22-euler-and-nambu-fields) when we mix just two variables? Before adding the mixed terms, we could handle \(X_1\cdot Y_0^5\) and \(X_0^2\cdot X_1\cdot Y_0^3\) separately, using \(I=\{Y_0\}\) and \(I=\{X_1,Y_0\}\), respectively.
+
+Now the two mixed terms force a coordinate subset to take \(X_0,Y_0\) together or leave both out. For either monomial \(M\) this makes \(\deg_I M+|I|\) at least seven or at most five. Can we still reach the prescribed linear combination even though neither term passes the subset test?

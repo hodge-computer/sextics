@@ -1,15 +1,3 @@
-The large coefficients come from a plane sextic \(f=h^2+C\cdot k\) with
-\[
-\begin{aligned}
-h&=z_0^3+2z_2^3,\\
-C&=(z_1-4z_2)\cdot(z_1+2z_2)\cdot(z_1+7z_2),\\
-k&=z_1^3-10z_1^2\cdot z_2+z_1\cdot z_2^2+120z_2^3.
-\end{aligned}
-\]
-On each of these three lines \(f\) restricts to a square. The [contact construction](../../docs/02-explicit-constructions.md#23-perfect-power-contact-and-its-source-surface) gives \(g=(\nabla C\times\nabla h)\cdot\nabla k\).
+In the coordinates \(U=X+Y,\ V=X-Y\), the equation has the form \(f(U)+f(V)\) and the target has the form \(g(U)-g(V)\). Negating \(Y\) exchanges the two ternary blocks. Each summand of \(A\) has degree six in one block, whereas the [subset Euler formula](../../docs/02-explicit-constructions.md#22-euler-and-nambu-fields) would require degree three.
 
-Writing \(U=X+Y,\ V=X-Y\), we take
-\[
-F=f(U)+f(V),\qquad A=g(U)-g(V).
-\]
-Negating \(Y\) exchanges \(U,V\), so the difference is odd.
+The plane sextic \(f\) restricts to a square on each of three concurrent lines. Can these three contacts account for the particular polynomial \(g\)?
