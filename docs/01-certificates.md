@@ -391,6 +391,29 @@ D^2K_q(F,A;N/D)=D\bigl(AD-qN(F)\bigr)+FB_D(N).
 \]
 Divisibility by \(F\) first gives \(AD-qN(F)=FH\). Replacing \(N\) by \(N+H\epsilon/(dq)\) enforces \(E_1\) and leaves \(K_q\) unchanged since \(\iota_\epsilon\Omega=0\). Equation (5) now gives \(E_2\). Conversely the two equations imply the key equation, with strictness exactly when \(B_D(N)=0\). For a fixed denominator the quotient \(B_D(N)/F^q\) must be allowed to vary. See [§5.1](05-computation.md#51-fixing-a-denominator-makes-the-problem-linear).
 
+### From a rational divergence to a certificate
+
+**Pole reduction on the cone.** Suppose \(F\) is prime and \(q\ge1\). A rational identity \(\operatorname{div}W=A/F^{q+1}\) gives a certificate with no smoothness assumption on the projective hypersurface. No bound on the poles of \(W\) is needed.
+
+*Proof.* Work at \((F)\). A nonzero partial of \(F\) has smaller degree and hence is a unit there. Dividing its coordinate field by this partial gives a regular field \(u\) with \(u(F)=1\). If \(v=F^m\cdot W\) is regular and \(m>q\), then
+\[
+ m\cdot v(F)=F\cdot\operatorname{div}v-F^{m-q}\cdot A.
+\]
+In particular \(F\mid v(F)\). Add to \(W_i\) the correction
+\[
+ \frac{1}{m-1}\sum_j\partial_j
+ \left(\frac{v_i\cdot u_j-u_i\cdot v_j}{F^{m-1}}\right).
+\]
+The corrections have zero divergence by skew symmetry. Their numerators at pole order \(m\) are \(-v_i+u_i\cdot v(F)\), so the pole drops. Iteration gives \(b=-F^q\cdot W\) regular at \((F)\) with \(q\cdot b(F)-F\cdot\operatorname{div}b=A\).
+
+To recover homogeneity, write \(b=N/D\) and delete from \(D\) the homogeneous summands divisible by \(F\), obtaining \(D'\). Replace \(1/D\) by
+\[
+ \frac1{D'}\sum_{j=0}^q\left(\frac{D'-D}{D'}\right)^j.
+\]
+This changes \(b\) by an element of \(F^{q+1}\mathcal O_{(F)}^{n+1}\) and hence preserves the key equation modulo \(F^{q+1}\). The lowest nonzero homogeneous part of \(D'\) is a unit at \((F)\). Thus Laurent expansion under \(Z\mapsto t\cdot Z\) has regular coefficients there, also for the error divided by \(F^{q+1}\) since its polynomial numerator is divisible by that power. Taking the component of \(b\) of degree \(dq-n\) gives the required certificate. The Euler correction above then gives the normalized equations. ∎
+
+For \(q=1\) one can normalize before homogenizing. Once \(F\cdot W\) is regular, set \(e=\operatorname{div}(F\cdot W)\) and \(b=F\cdot(e\cdot u-W)\). Then \(b(F)=A\) and \(\operatorname{div}b=F\cdot\operatorname{div}(e\cdot u)\). For a sextic fourfold [§2.7](02-explicit-constructions.md#clearing-a-residue-primitive) preserves both conditions under homogenization.
+
 ### Euler freedom and denominator gauges
 
 Any Euler shift \(v\mapsto v+\phi\epsilon\) of the correct degree leaves \(\beta\) unchanged. One must still require \(\phi\) to be regular along \(F=0\). For example the formally invisible field \((A/F)\epsilon\) is inadmissible if \(F\) is irreducible and \(F\nmid A\).
