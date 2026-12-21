@@ -277,7 +277,7 @@
           <header class="stage-header">
             <div class="stage-caption scene-caption">
               <span id="sceneSwatch" class="scene-swatch" aria-hidden="true"></span>
-              <span id="sceneLabel" class="stage-title">Contact cone 46006</span>
+              <span id="sceneLabel" class="stage-title">One reflection · double planes</span>
               <span class="caption-divider" aria-hidden="true">·</span>
               <span id="sliceLabel" class="stage-slice">a real slice of X = {F = 0}</span>
               <span id="surfaceStatus" class="stage-status" role="status" aria-live="polite"></span>
@@ -307,7 +307,7 @@
               <div class="explore-guide-content">
                 <div>
                   <h2>A real slice of a complex fourfold</h2>
-                  <p>We intersect a fixed real four-plane in the complex coordinates with the unit sphere, cut it by <span data-math>F=0</span>, and stereographically project the resulting two-dimensional surface into three dimensions. Color follows a complex-valued observable; bright curves, when present, mark <span data-math>D=0</span>.</p>
+                  <p>We intersect a fixed real four-plane in the complex coordinates with the unit sphere, cut it by <span data-math>F=0</span>, and stereographically project the resulting two-dimensional surface into three dimensions. Color follows a complex-valued observable. <span id="atlasCurveGuide" hidden>Bright curves, when present, trace the certificate denominator <span data-math>D=0</span>.</span><span id="homeCurveGuide">Pink traces the bitangents, cyan the branch locus, gold <span data-math>X_2=0</span> and green the other coordinate sections. These curves illustrate an alternative double-plane construction.</span></p>
                 </div>
                 <p class="explore-guide-controls">
                   <span>Drag or arrow keys to rotate</span>
@@ -328,8 +328,8 @@
               <button type="button" data-shader="crystal" aria-pressed="false">Crystal</button>
             </div>
             <div class="stage-actions">
-              <button id="divisorToggle" class="stage-btn" type="button" aria-pressed="true" hidden title="Toggle D = 0 certificate locus ribbon">
-                <span class="locus-dot" aria-hidden="true"></span><span data-math>D = 0</span>
+              <button id="divisorToggle" class="stage-btn" type="button" aria-pressed="true" hidden title="Toggle highlighted curves">
+                <span class="locus-dot" aria-hidden="true"></span><span id="homeCurveLabel">Curves</span><span id="atlasCurveLabel" hidden><span data-math>D = 0</span></span>
               </button>
               <button id="autoRotateToggle" class="stage-btn" type="button" aria-pressed="true" aria-label="Toggle continuous turntable orbit" title="Toggle continuous turntable orbit">Orbit</button>
               <button id="resetCameraBtn" class="stage-btn" type="button" title="Reset camera view (R)">Reset</button>

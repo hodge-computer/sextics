@@ -633,5 +633,5 @@
       }
     };
   }
-  root.HodgeSliceMesh = Object.freeze({ build, restrict });
+  root.HodgeSliceMesh = Object.freeze({ build, restrict, evaluator });
 })(globalThis);

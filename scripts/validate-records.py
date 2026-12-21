@@ -6,6 +6,8 @@ import math
 from fractions import Fraction
 from pathlib import Path
 
+from home_curves import validate_home_curves
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -152,6 +154,9 @@ def main():
         )
         for source in record.get("sources", []):
             require((ROOT / source["path"]).is_file(), f"{rid}: missing research source")
+
+    home = json.loads((ROOT / "assets/home-scene.json").read_text())
+    validate_home_curves(ROOT / "assets" / home["render"]["curves"], home)
 
     print(
         f"Validated {len(ids)} records: {proved} accepted Lean proofs, {len(ids)-proved} open targets."

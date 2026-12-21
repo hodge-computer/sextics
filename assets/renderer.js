@@ -57,6 +57,14 @@ void main() {
   gl_Position = uProjection * uView * world;
 }`;
 
+  const curveColors = `
+vec3 curveColor(int layer) {
+  if (layer == 1) return vec3(1., .03, .245); // Bitangents
+  if (layer == 2) return vec3(.005, .86, 1.); // Branch
+  if (layer == 4) return vec3(1., .295, .006); // X2
+  return vec3(.40, 1., .05); // Chart
+}`;
+
   const FS = `#version 300 es
 precision highp float;
 precision highp int;
@@ -70,14 +78,12 @@ uniform vec3 uCamUp;
 uniform vec3 uCamBack;
 uniform vec3 uOriginalCenter;
 uniform float uDisplayScale;
-uniform float uComplexScale;
 uniform float uDivisorStrength;
 uniform float uThemeDark;
 uniform float uProjectionBox;
 uniform int uShaderMode; // 0: observable, 1: copperplate, 2: ceramic, 3: cage, 4: crystal
 uniform bool uHomeScene;
 uniform bool uDepthOnly;
-uniform vec4 uDivisorPlane[6];
 uniform int uRenderPass; // 0: opaque, 2: depth peel / glass interior, 3: glass front G-buffer
 uniform bool uHasPreviousDepth;
 uniform highp sampler2D uPreviousDepth;
@@ -87,77 +93,41 @@ layout(location = 1) out vec4 outAux;
 const float PI = 3.141592653589793;
 const float TAU = 6.283185307179586;
 
-// DIVISOR_EXPRESSION
-// The homepage retains its separately curated contact-cone shading.
-vec4 contactBlock(vec3 u){
-  float x=u.x,y=u.y,z=u.z,h=x*x*x+2.0*z*z*z;
-  float c=y*y*y+5.0*y*y*z-22.0*y*z*z-56.0*z*z*z;
-  float k=y*y*y-10.0*y*y*z+y*z*z+120.0*z*z*z;
-  return vec4(h*h+c*k,6.0*h*x*x,
-    (3.0*y*y+10.0*y*z-22.0*z*z)*k+c*(3.0*y*y-20.0*y*z+z*z),
-    12.0*h*z*z+(5.0*y*y-44.0*y*z-168.0*z*z)*k+c*(-10.0*y*y+2.0*y*z+360.0*z*z));
-}
-vec4 projectContact(vec4 sphere,out vec4 normal){
-  // Correct flat-triangle interpolation to the curved F=0 slice before
-  // evaluating D. This changes shading only, not the accepted polynomial.
-  for(int step=0;step<3;step++){
-    vec3 a=vec3(dot(uDivisorPlane[0],sphere),dot(uDivisorPlane[1],sphere),dot(uDivisorPlane[2],sphere));
-    vec3 b=vec3(dot(uDivisorPlane[3],sphere),dot(uDivisorPlane[4],sphere),dot(uDivisorPlane[5],sphere));
-    vec4 plus=contactBlock(a+b),minus=contactBlock(a-b);
-    vec3 da=plus.yzw+minus.yzw,db=plus.yzw-minus.yzw;
-    vec4 g=da.x*uDivisorPlane[0]+da.y*uDivisorPlane[1]+da.z*uDivisorPlane[2]+db.x*uDivisorPlane[3]+db.y*uDivisorPlane[4]+db.z*uDivisorPlane[5];
-    g-=sphere*dot(sphere,g);
-    vec4 correction=(plus.x+minus.x)*g/max(dot(g,g),1e-25);
-    correction*=min(1.0,0.025/max(length(correction),1e-20));
-    sphere=normalize(sphere-correction);
-    normal=g;
+uniform highp usampler2D uGrid;
+uniform highp sampler2D uSegments;
+${curveColors}
+
+// The grid is in display space, so rotating or zooming does not rebuild it.
+// Project onto the local screen basis to measure the ribbon width in pixels.
+float curveDistance(vec3 v, vec3 dx, vec3 dy, out int layer) {
+  layer = 0;
+  ivec3 cell = clamp(ivec3((v + 1.) * 32.), ivec3(0), ivec3(63));
+  int c = cell.x + 64 * (cell.y + 64 * cell.z);
+  uvec2 info = texelFetch(uGrid, ivec2(c & 1023, c >> 10), 0).xy;
+  if (info.y == 0u) return 100.;
+  vec3 n = cross(dx, dy);
+  float den = max(dot(n,n), 1e-25);
+  vec3 tx = cross(dy,n)/den, ty = cross(n,dx)/den;
+  float best = 100., colorBest = 100.;
+  for (int k = int(info.x); k < int(info.x + 2u * info.y); k += 2) {
+    vec4 start = texelFetch(uSegments, ivec2(k & 2047, k >> 11), 0);
+    vec3 a = start.xyz - v, b = texelFetch(uSegments, ivec2((k+1) & 2047, (k+1) >> 11), 0).xyz;
+    vec2 p = vec2(dot(a,tx), dot(a,ty)), q = vec2(dot(b,tx), dot(b,ty));
+    float t = clamp(-dot(p,q)/max(dot(q,q),1e-12), 0., 1.);
+    vec3 offset = a + t*b;
+    // Avoid painting a nearby fold of the same surface.
+    if (abs(dot(n,offset)) > .004 * sqrt(den)) continue;
+    vec2 delta = p + t*q;
+    float d = max(dot(delta,delta), 25.*smoothstep(.014, .020, length(offset)));
+    best = min(best, d);
+    // Let the branch remain visible where a bitangent follows it within a pixel.
+    float score = d + (start.w == 1. ? .18 : 0.);
+    if (score < colorBest) {
+      layer = int(start.w);
+      colorBest = score;
+    }
   }
-  return sphere;
-}
-float contactCubic(vec3 u) {
-  return (u.y-4.0*u.z)*(u.y+2.0*u.z)*(u.y+7.0*u.z);
-}
-vec4 projectSurface(vec4 sphere,out vec4 normal){
-  // Atlas triangles approximate F=0. Correct their interpolated points before
-  // evaluating D, so flat faces cannot introduce false divisor contours.
-  for(int step=0;step<4;step++){
-    vec3 a=vec3(dot(uDivisorPlane[0],sphere),dot(uDivisorPlane[1],sphere),dot(uDivisorPlane[2],sphere));
-    vec3 b=vec3(dot(uDivisorPlane[3],sphere),dot(uDivisorPlane[4],sphere),dot(uDivisorPlane[5],sphere));
-    DivJet4 f=surfaceField(a,b);
-    vec4 g=f.g-sphere*dot(sphere,f.g);
-    vec4 correction=f.v*g/max(dot(g,g),1e-25);
-    float size=length(correction);
-    correction*=min(1.0,0.025/max(size,1e-20));
-    sphere=normalize(sphere-correction);
-    normal=g;
-    // A correction of two units in the last place leaves nothing for a further step.
-    if(size<2.4e-7)break;
-  }
-  return sphere;
-}
-float pixelDivisor(out vec2 complexValue) {
-  vec3 p=vPosition*uDisplayScale+uOriginalCenter;
-  float r2=dot(p,p);
-  vec4 sphere=vec4(2.0*p,r2-1.0)/(1.0+r2);
-  // The point's motion across one pixel, from the smooth interpolated position.
-  vec4 sx=dFdx(sphere),sy=dFdy(sphere),normal=vec4(0.0);
-  if(uHomeScene)sphere=projectContact(sphere,normal);
-  else if(uDivisorStrength>0.0)sphere=projectSurface(sphere,normal);
-  // Flat triangles are not tangent to the surface. Keep only the motion along it, so a factor
-  // that meets the surface at a shallow angle is measured by how it changes on the surface.
-  normal/=max(length(normal),1e-30);
-  sx-=sphere*dot(sphere,sx); sx-=normal*dot(normal,sx);
-  sy-=sphere*dot(sphere,sy); sy-=normal*dot(normal,sy);
-  divAx=vec3(dot(uDivisorPlane[0],sx),dot(uDivisorPlane[1],sx),dot(uDivisorPlane[2],sx));
-  divBx=vec3(dot(uDivisorPlane[3],sx),dot(uDivisorPlane[4],sx),dot(uDivisorPlane[5],sx));
-  divAy=vec3(dot(uDivisorPlane[0],sy),dot(uDivisorPlane[1],sy),dot(uDivisorPlane[2],sy));
-  divBy=vec3(dot(uDivisorPlane[3],sy),dot(uDivisorPlane[4],sy),dot(uDivisorPlane[5],sy));
-  vec3 a=vec3(dot(uDivisorPlane[0],sphere),dot(uDivisorPlane[1],sphere),dot(uDivisorPlane[2],sphere));
-  vec3 b=vec3(dot(uDivisorPlane[3],sphere),dot(uDivisorPlane[4],sphere),dot(uDivisorPlane[5],sphere));
-  // Preserve the homepage's contact-cubic palette at its corrected point.
-  complexValue = uHomeScene
-    ? vec2(contactCubic(a+b),contactCubic(a-b))/uComplexScale : vComplex;
-  return divisorField(a,b);
+  return sqrt(best);
 }
 
 float pixelNoise(ivec2 pixel) {
@@ -358,10 +328,8 @@ void main() {
     outAux = vec4(0.0);
     return;
   }
-  // Derivatives need neighbouring fragments, including those this pass drops,
-  // so the divisor and screen-space contour derivatives are evaluated before discard.
-  vec2 complexValue;
-  float divisorDist = pixelDivisor(complexValue);
+  // Screen derivatives need neighbouring fragments, including those this pass drops.
+  vec2 complexValue = vComplex;
   vec3 stereo = vPosition * uDisplayScale + uOriginalCenter;
   float stereoR2 = dot(stereo, stereo);
   float sphereW = (stereoR2 - 1.0) / (1.0 + stereoR2);
@@ -407,6 +375,10 @@ void main() {
 
   if(dropped()) discard;
 
+  int layer = 0;
+  float divisorDist = 100.;
+  if (uDivisorStrength > 0.) divisorDist = curveDistance(vPosition, dPx, dPy, layer);
+  if (!uHomeScene) layer = 0;
   float rim = safePow(oneMinusNdotV, 2.4);
   float divisorCore = (1.0 - smoothstep(0.55, 1.45, divisorDist)) * uDivisorStrength;
   float divisorCasing = (1.0 - smoothstep(1.30, 2.45, divisorDist)) * (1.0 - divisorCore) * uDivisorStrength;
@@ -417,7 +389,7 @@ void main() {
   // Pass 3: Front Glass Layer-0 G-Buffer for Crystal pipeline.
   if (uRenderPass == 3) {
     outColor = vec4(N, distToCam);
-    outAux = vec4(divisorCore, divisorCasing, divisorHalo, phase);
+    outAux = vec4(divisorCore, divisorCasing, divisorHalo, float(layer));
     return;
   }
 
@@ -465,7 +437,8 @@ void main() {
 
     color *= (1.0 - 0.88 * divisorCasing);
     color += vec3(1.25, 0.22, 0.14) * divisorHalo * 0.36;
-    color = mix(color, vec3(2.85, 0.28, 0.14) * mix(1.0, 1.15, uThemeDark), divisorCore);
+    vec3 divCol = vec3(2.85, 0.28, 0.14) * mix(1.0, 1.15, uThemeDark);
+    color = mix(color, layer == 0 ? divCol : 2.4 * curveColor(layer), divisorCore);
 
   } else if (uShaderMode == 2) {
     // Ceramic: smooth, dense, clean minimal architectural glazed porcelain.
@@ -510,7 +483,7 @@ void main() {
     color *= (1.0 - 0.88 * divisorCasing);
     vec3 divCol = mix(vec3(2.35, 0.68, 0.12), vec3(0.18, 1.88, 2.60), uThemeDark);
     color += divCol * divisorHalo * 0.36;
-    color = mix(color, divCol, divisorCore);
+    color = mix(color, layer == 0 ? divCol : 2.4 * curveColor(layer), divisorCore);
 
   } else if (uShaderMode == 3) {
     // Cage: material-intrinsic translucent 6-layer architectural lattice & S3 rings.
@@ -547,7 +520,7 @@ void main() {
     vec3 divCol = mix(vec3(0.35, 2.35, 1.65), vec3(0.42, 2.55, 1.65), uThemeDark);
     color *= (1.0 - 0.78 * divisorCasing);
     color += divCol * divisorHalo * 0.36;
-    color = mix(color, divCol, divisorCore);
+    color = mix(color, layer == 0 ? divCol : 2.4 * curveColor(layer), divisorCore);
 
     float divAlpha = clamp(divisorCore * 0.98 + divisorCasing * 0.68, 0.0, 0.985);
     finalAlpha = clamp(max(max(cellOpacity + 0.18 * silhouette, lineAlpha), divAlpha), 0.04, 0.985);
@@ -578,7 +551,7 @@ void main() {
     vec3 divCol = mix(vec3(5.2, 2.35, 0.48), vec3(0.42, 3.85, 4.75), uThemeDark);
     color *= (1.0 - 0.74 * divisorCasing);
     color += divCol * divisorHalo * 0.44;
-    color = mix(color, divCol, divisorCore);
+    color = mix(color, layer == 0 ? divCol : 2.4 * curveColor(layer), divisorCore);
 
     float wallAlpha = clamp(0.30 + 0.54 * innerF + clamp(dot(internalSpec, vec3(0.16)), 0.0, 0.34), 0.18, 0.88);
     float divAlpha = clamp(divisorCore * 0.985 + divisorCasing * 0.68 + divisorHalo * 0.26, 0.0, 0.99);
@@ -620,6 +593,7 @@ void main() {
 
     color *= (1.0 - 0.78 * divisorCasing);
     vec3 divisorColor = mix(vec3(1.0, 0.88, 0.64), vec3(0.70, 0.96, 1.0), 0.5 + 0.5 * sin(TAU * phase));
+    if (layer != 0) divisorColor = curveColor(layer);
     color += mix(vec3(0.32, 0.92, 1.18), divisorColor, 0.45) * divisorHalo * 0.44;
     color = mix(color, divisorColor * mix(2.25, 2.65, uThemeDark), divisorCore);
 
@@ -688,6 +662,7 @@ void main() {
   // 8-tap world-space horizon crevice AO + 4-tap ground-glass frosted refraction + AgX-style tone curve.
   const GLASS_RESOLVE_FS = `#version 300 es
 precision highp float;
+${curveColors}
 precision highp int;
 uniform highp sampler2D uFrontGeom;
 uniform highp sampler2D uFrontMeta;
@@ -1149,6 +1124,7 @@ void main() {
   vec3 divCol = mix(vec3(4.2, 1.95, 0.42), vec3(0.36, 3.25, 4.05), uThemeDark);
   color *= (1.0 - 0.80 * divCasing0);
   color += divCol * divHalo0 * 0.36;
+  if (meta.w > 0.) divCol = 2.4 * curveColor(int(meta.w));
   color = mix(color, divCol, divCore0);
 
   color = blenderAgX(color);
@@ -1678,6 +1654,66 @@ void main() {
     return ScreenTrackball.basis(ScreenTrackball.normalize(orientation));
   }
 
+  function createCurveGrid(gl, U) {
+    const grid = gl.createTexture(), lines = gl.createTexture();
+    if (!grid || !lines) throw new Error('Could not allocate curve textures.');
+    gl.uniform1i(U.Grid, 6);
+    gl.uniform1i(U.Segments, 7);
+    function store(slot, texture, format, type, internal, width, height, data) {
+      gl.activeTexture(gl.TEXTURE0 + slot);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, internal, width, height, 0, format, type, data);
+    }
+
+    // Bin each segment into the cells of a 64³ grid within reach of its halo.
+    // First count the entries, then fill contiguous runs without per-cell lists.
+    function upload(segments) {
+      const size = segments.length ? 64 ** 3 : 1;
+      const ranges = new Uint32Array(2 * size);
+      const cell = (v) => Math.max(0, Math.min(63, Math.floor((v + 1) * 32)));
+      function visit(put) {
+        for (let i = 0; i < segments.length; i += 7) {
+          const lo = (j) => cell(Math.min(segments[i+j], segments[i+j+3]) - 0.020);
+          const hi = (j) => cell(Math.max(segments[i+j], segments[i+j+3]) + 0.020);
+          const x0 = lo(0), x1 = hi(0), y0 = lo(1), y1 = hi(1), z0 = lo(2), z1 = hi(2);
+          for (let z = z0; z <= z1; z++)
+            for (let y = y0; y <= y1; y++)
+              for (let x = x0; x <= x1; x++) put(2 * (x + 64 * (y + 64 * z)), i);
+        }
+      }
+      visit((cell) => ranges[cell + 1]++);
+      let count = 0;
+      for (let i = 0; i < ranges.length; i += 2) {
+        ranges[i] = 2 * count;
+        count += ranges[i + 1];
+        ranges[i + 1] = 0;
+      }
+      const rows = Math.ceil(count / 1024);
+      if (rows > gl.getParameter(gl.MAX_TEXTURE_SIZE) || rows > 2048)
+        throw new Error('Curve data exceeds the 64 MiB texture budget.');
+      const data = new Float32Array(rows ? 8192 * rows : 4);
+      visit((cell, i) => {
+        const offset = 4 * (ranges[cell] + 2 * ranges[cell + 1]++);
+        for (let j = 0; j < 3; j++) {
+          data[offset + j] = segments[i + j];
+          data[offset + 4 + j] = segments[i + j + 3] - segments[i + j];
+        }
+        data[offset + 3] = segments[i + 6];
+      });
+      // Even a shader with the overlay disabled needs complete sampler bindings.
+      store(6, grid, gl.RG_INTEGER, gl.UNSIGNED_INT, gl.RG32UI,
+            size > 1 ? 1024 : 1, size > 1 ? 256 : 1, ranges);
+      store(7, lines, gl.RGBA, gl.FLOAT, gl.RGBA32F, rows ? 2048 : 1, rows || 1, data);
+      gl.activeTexture(gl.TEXTURE0);
+      if (gl.getError() !== gl.NO_ERROR) throw new Error('Curve texture upload failed.');
+    }
+    return { upload, dispose() { gl.deleteTexture(grid); gl.deleteTexture(lines); } };
+  }
+
   function create(canvas, options = {}) {
     // In production this core runs only in a dedicated worker, drawing into a
     // worker-owned OffscreenCanvas. The host forwards sizes and input and
@@ -1713,44 +1749,18 @@ void main() {
     gl.depthFunc(gl.LEQUAL);
     gl.disable(gl.CULL_FACE);
     gl.clearColor(0, 0, 0, 0);
-    let p = null,
-      programSource = null;
+    const p = program(gl, VS, FS);
     const U = {};
-    function useDivisorShader(pixel) {
-      if (pixel.source !== programSource) {
-        const next = program(gl, VS, FS.replace('// DIVISOR_EXPRESSION', pixel.source));
-        if (depthPeeler) {
-          depthPeeler.dispose();
-          depthPeeler = null;
-        }
-        if (p) gl.deleteProgram(p);
-        p = next;
-        programSource = pixel.source;
-        for (const name of [
-          'Model',
-          'View',
-          'Projection',
-          'Camera',
-          'CamRight',
-          'CamUp',
-          'CamBack',
-          'OriginalCenter',
-          'DisplayScale',
-          'ComplexScale',
-          'DivisorStrength',
-          'ThemeDark',
-          'ProjectionBox',
-          'ShaderMode',
-          'HomeScene',
-          'RenderPass',
-          'DepthOnly'
-        ])
-          U[name] = gl.getUniformLocation(p, 'u' + name);
-        U.DivisorPlane = gl.getUniformLocation(p, 'uDivisorPlane[0]');
-      }
-      gl.useProgram(p);
-      gl.uniformMatrix4fv(U.Model, false, mat4Identity());
-    }
+    for (const name of [
+      'Model', 'View', 'Projection', 'Camera', 'CamRight', 'CamUp', 'CamBack',
+      'OriginalCenter', 'DisplayScale', 'DivisorStrength', 'ThemeDark', 'ProjectionBox',
+      'ShaderMode', 'HomeScene', 'RenderPass', 'DepthOnly', 'Grid', 'Segments'
+    ]) U[name] = gl.getUniformLocation(p, 'u' + name);
+    gl.useProgram(p);
+    gl.uniformMatrix4fv(U.Model, false, mat4Identity());
+    // Units 0–5 belong to depth peeling and glass.
+    const curves = createCurveGrid(gl, U);
+
     let activeVao = null,
       activeBuffers = [],
       activeCount = 0,
@@ -1810,7 +1820,8 @@ void main() {
       onStatus({ state, message, meta: meta || undefined });
     }
     function cancel() {
-      meshes.cancel();
+      loading?.abort();
+      loading = null;
       job++;
       awaitingFirstFrame = false;
     }
@@ -2023,7 +2034,7 @@ void main() {
         V[9 * i + 8] = curH[i];
       }
     }
-    function upload(mesh, selected) {
+    function upload(mesh, selected, segments) {
       if (!usable()) return;
       const { meta, buffer, indexBuffer } = mesh;
       const V = new Float32Array(buffer.slice(0));
@@ -2058,81 +2069,69 @@ void main() {
       activeVao = vao;
       activeBuffers = [vbo, ebo];
       activeCount = meta.triangleCount * 3;
-      const hasD =
-        selected.formalStatus === 'proved' &&
-        !!(selected.render?.divisorTerms?.length || selected.render?.divisorProgram);
-      const whole = meta.samplingMode === 'sphere' && meta.projectionBox === 0,
-        projectionBox = whole ? 0 : 10;
+      const hasD = segments.length > 0;
+      gl.useProgram(p);
+      curves.upload(segments);
       activeMeta = {
         ...meta,
         divisorVisible: hasD,
-        projectionBox,
+        divisorSegments: segments.length / 7,
         xray: { enabled: true, reach: 2.0, layers: 6 },
         cameraDefault: {
           orientation: homeOrientation.slice(),
           distance: baseDistance,
           center: baseCenter.slice()
         },
-        sliceDescription: whole
-          ? 'The compact real slice, stereographically projected without a box cutoff.'
-          : 'A real two-dimensional section of X, on a fixed phase-rotated real four-plane; stereographic projection in [−10, 10]³.'
+        sliceDescription: 'A real two-dimensional section of X, on a fixed phase-rotated real four-plane; stereographic projection in [−10, 10]³.'
       };
-      const r = selected.render || {},
-        pixel = HodgeDivisor.fragment(
-          hasD ? r.divisorProgram || r.divisorTerms : null,
-          meta.phaseSigns
-        );
-      pixel.source +=
-        '\n' +
-        (selected.F
-          ? HodgeDivisor.surface(selected.F, meta.phaseSigns).source
-          : 'DivJet4 surfaceField(vec3 a,vec3 b){return DivJet4(0.0,vec4(0.0),0.0);}');
-      useDivisorShader(pixel);
       gl.uniform3fv(U.OriginalCenter, new Float32Array(meta.centerOriginal));
       gl.uniform1f(U.DisplayScale, meta.displayScale);
-      gl.uniform1f(U.ComplexScale, Math.max(1e-20, meta.complexScale || 1));
-      gl.uniform1f(U.ProjectionBox, projectionBox);
+      gl.uniform1f(U.ProjectionBox, meta.projectionBox);
       gl.uniform1f(U.DivisorStrength, hasD && divisorEnabled ? 1 : 0);
       gl.uniform1i(U.ShaderMode, shaderMode);
       gl.uniform1i(U.HomeScene, selected.id === 'home' ? 1 : 0);
-      gl.uniform4fv(U.DivisorPlane, new Float32Array(meta.planeMatrix.flat()));
-      activeMeta.divisorEvaluation = 'per-pixel polynomial';
-      activeMeta.divisorOperations = pixel.operations;
       options.onLabel?.(
         selected.title +
           ' — real slice of F = 0' +
-          (hasD ? ', with certificate divisor highlighted' : '')
+          (hasD ? ', with curves highlighted' : '')
       );
       needsDraw = true;
       awaitingFirstFrame = true;
     }
-    const meshes = HodgeMeshes.create(assetBase, usable);
-    let generated = null;
+    let generated = null, loading = null;
     async function generate(selected, id) {
-      if (generated?.id === selected.id) return generated.mesh;
-      status('loading', 'Generating the slice…');
       const r = selected.render;
-      // Yield between grid rows so input and the worker heartbeat stay live.
+      const home = selected.id === 'home';
+      const controller = loading = new AbortController();
       let deadline = performance.now() + 16;
-      const mesh = await HodgeSliceMesh.build(
-        {
+      async function checkpoint() {
+        if (id !== job || !usable()) throw new Error('Cancelled');
+        if (performance.now() < deadline) return;
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        if (id !== job || !usable()) throw new Error('Cancelled');
+        deadline = performance.now() + 16;
+      }
+      // Adjacent targets can share the entire surface. Always trace their own divisors.
+      const key = JSON.stringify([selected.F, r.planeMatrix, r.phaseSigns, r.centerOriginal,
+                                  r.displayScale, r.complexScale]);
+      const [mesh, packed] = await Promise.all([
+        generated?.key === key ? generated.mesh : HodgeSliceMesh.build({
           terms: selected.F,
           planeMatrix: r.planeMatrix,
           phaseSigns: r.phaseSigns,
           centerOriginal: r.centerOriginal,
           displayScale: r.displayScale,
           complexScale: r.complexScale
-        },
-        async () => {
-          if (id !== job || !usable()) throw new Error('Cancelled');
-          if (performance.now() < deadline) return;
-          await new Promise((resolve) => setTimeout(resolve, 0));
-          if (id !== job || !usable()) throw new Error('Cancelled');
-          deadline = performance.now() + 16;
-        }
-      );
-      generated = { id: selected.id, mesh };
-      return mesh;
+        }, checkpoint),
+        home ? HodgeHomeCurves.load(new URL(r.curves, assetBase), controller.signal) : null
+      ]);
+      await checkpoint();
+      generated = { key, mesh };
+      if (home) return [mesh, packed];
+      if (selected.formalStatus !== 'proved' || !(r.divisorProgram || r.divisorTerms?.length))
+        return [mesh, new Float32Array(0)];
+      status('loading', 'Tracing the divisor…');
+      return [mesh, await HodgeTrace.build({ record: selected, mesh, checkpoint })];
     }
     async function setCase(selected) {
       if (!usable()) return;
@@ -2163,10 +2162,9 @@ void main() {
           throw new Error('Invalid saved camera orientation.');
         homeOrientation = ScreenTrackball.normalize(saved.orientation);
         resetCamera(false);
-        // The homepage ships a curated mesh; atlas slices are generated here.
-        const mesh = r.mesh ? await meshes.load(r.mesh) : await generate(selected, id);
+        const [mesh, segments] = await generate(selected, id);
         if (id !== job || !usable()) return;
-        upload(mesh, selected);
+        upload(mesh, selected, segments);
       } catch (error) {
         if (id !== job || !usable()) return;
         status('error', error.message || String(error));
@@ -2642,10 +2640,10 @@ void main() {
           if (frameFence) gl.deleteSync(frameFence);
           if (depthPeeler) depthPeeler.dispose();
           clearMesh();
+          curves.dispose();
           gl.deleteProgram(p);
         }
         destroyed = true;
-        meshes.dispose();
       }
     };
   }

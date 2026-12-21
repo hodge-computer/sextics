@@ -667,12 +667,11 @@
     $('surface').setAttribute('aria-busy', String(loading));
   }
 
-  function setStageMeta(hasDivisor, compact = false) {
+  function setStageMeta(hasDivisor) {
+    const label = state.sceneId === 'home' ? 'CURVES' : math('D = 0') + ' LOCUS';
     const html = hasDivisor
-      ? `${math('S^3')} SLICE · ${math('D = 0')} LOCUS`
-      : compact
-        ? `COMPACT ${math('S^3')} SLICE`
-        : `STEREOGRAPHIC ${math('S^3')} SLICE`;
+      ? `${math('S^3')} SLICE · ${label}`
+      : `STEREOGRAPHIC ${math('S^3')} SLICE`;
     $('stageMeta').innerHTML = `<span class="stage-meta-text">${html}</span>`;
   }
 
@@ -692,7 +691,7 @@
         const hasDivisor = !!meta.divisorVisible;
         state.sceneHasDivisor = hasDivisor;
         $('divisorToggle').hidden = !hasDivisor;
-        setStageMeta(hasDivisor, meta.projectionBox === 0);
+        setStageMeta(hasDivisor);
       }
     }
   }
@@ -702,21 +701,26 @@
     state.sceneId = record.id;
     const status = record.id === 'home' ? 'solved' : group(record),
       title = record.title;
-    const hasDivisor =
-      record.formalStatus === 'proved' &&
-      !!(record.render?.divisorTerms?.length || record.render?.divisorProgram);
+    const home = record.id === 'home';
+    const hasDivisor = home || (record.formalStatus === 'proved' &&
+      !!(record.render?.divisorTerms?.length || record.render?.divisorProgram));
+    $('homeCurveGuide').hidden = !home;
+    $('atlasCurveGuide').hidden = home;
+    $('divisorToggle').title = home ? 'Toggle highlighted curves' : 'Toggle D = 0 certificate locus';
+    $('homeCurveLabel').hidden = !home;
+    $('atlasCurveLabel').hidden = home;
     state.sceneHasDivisor = hasDivisor;
     $('divisorToggle').hidden = !hasDivisor;
     $('sceneSwatch').className = `scene-swatch ${status}`;
     $('exploreInfo').innerHTML =
       `<span class="explore-status-dot ${status}" aria-hidden="true"></span><span class="explore-instance-name">${escape(title)}</span>`;
-    $('exploreInfo').setAttribute('aria-label', `${groupNames[status] || status} instance shown`);
+    $('exploreInfo').setAttribute('aria-label', home ? title : `${groupNames[status] || status} instance shown`);
     $('exploreInfo').title = title;
     $('sceneLabel').textContent = title;
     $('sliceLabel').textContent = record.render?.phaseSigns?.some((s) => s < 0)
       ? 'real slice in complex coordinates'
       : 'real slice of X = {F = 0}';
-    setStageMeta(hasDivisor, false);
+    setStageMeta(hasDivisor);
     state.renderer?.setCase(record).catch((error) => {
       console.error(error);
       $('surfaceStatus').textContent = 'Surface unavailable';
@@ -1068,20 +1072,7 @@
         page === 'home'
           ? 'hodge.computer'
           : `${page === 'leaderboard' ? 'Leaderboard' : 'Technical information'} — hodge.computer`;
-      const contactSummary = state.records.find((r) => r.id === 'contact46006');
-      const contact = contactSummary ? await getRecord('contact46006') : null;
-      if (id !== state.loadId) return;
-      // Shared front-page camera; the atlas entry retains its own saved view.
-      setScene({
-        ...contact,
-        id: 'home',
-        title: 'Contact cone 46006',
-        render: {
-          divisorTerms: contact?.render?.divisorTerms,
-          divisorProgram: contact?.render?.divisorProgram,
-          ...state.homeScene
-        }
-      });
+      setScene(state.homeScene);
       if (page === 'technical-information') {
         setChaptersExpanded(true);
         if (chapterId) await renderChapter(chapterId, destination.anchor, id);

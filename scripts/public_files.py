@@ -42,29 +42,10 @@ def checked_file(root, name):
 
 
 def selected_meshes(site):
-    """Only saved manifests selected by the UI and their binary streams are deployed."""
-    selected = set()
-    records = json.loads(checked_file(site, "assets/atlas/index.json").read_text())["records"]
-    renders = [
-        json.loads(checked_file(site, record['path']).read_text())["render"]
-        for record in records
-    ]
-    renders.append(json.loads(checked_file(site, "assets/home-scene.json").read_text()))
-    for render in renders:
-        if "mesh" not in render:
-            continue  # generated in the browser
-        name = PurePosixPath("assets") / render["mesh"]
-        if name.parts[:2] != ("assets", "meshes") or not is_public(str(name)):
-            raise ValueError(f"Unsafe mesh path: {name}")
-        path = checked_file(site, name)
-        selected.add(name.as_posix())
-        manifest = json.loads(path.read_text())
-        for key in ["vertices", "position", "normal", "complex", "indices"]:
-            if key not in manifest:
-                continue
-            stream = name.parent / manifest[key]
-            if not is_public(str(stream)) or stream.parent != name.parent:
-                raise ValueError(f"Unsafe mesh stream: {stream}")
-            checked_file(site, stream)
-            selected.add(stream.as_posix())
-    return selected
+    """Only the homepage trace is shipped. The browser generates every surface."""
+    home = json.loads(checked_file(site, "assets/home-scene.json").read_text())
+    name = PurePosixPath("assets") / home["render"]["curves"]
+    if name.parent != PurePosixPath("assets/meshes") or not is_public(str(name)):
+        raise ValueError(f"Unsafe curve path: {name}")
+    checked_file(site, name)
+    return {name.as_posix()}

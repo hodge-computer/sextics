@@ -120,8 +120,8 @@ onmessage = (event) => pending.push(event);
 send('booting');
 const query = location.search;
 Promise.all([
-  import('./divisor.js' + query),
-  import('./mesh.js' + query),
+  import('./trace-divisor.js' + query),
+  import('./home-curves.js' + query),
   import('./slice-mesh.js' + query),
   import('./renderer.js' + query)
 ])
