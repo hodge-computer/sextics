@@ -25,7 +25,7 @@ The general-purpose residue calculus, polynomial normals, Piola transport, norma
 
 Shared changes belong in a maintenance PR; individual solve PRs only add their instance-specific files (or new companion library modules when strictly scoped per `formal/LEAN_GUIDELINES.md`). Recheck affected accepted proofs and preserve their original attribution.
 
-The Fermat-cover and moving-conic construction is due to `fqlx` (from the accepted [holdout proof](../../../../../data/holdout/solution.md), with OpenAI ChatGPT assistance and the collaborators acknowledged there). The target-parameterized assembly and additional trace characters were prepared with OpenAI Codex assistance for `benediamond`. The paired-coupling specialization (`Coupling.paired`) was adapted from `fqlx`'s proof with Claude Code assistance for `DiamondJM` ([`one-reflection-y2-sector`](../../../../../data/one-reflection-y2-sector/solution.md)).
+The Fermat-cover and moving-conic construction is due to `fqlx` (from the accepted [holdout proof](../../../../../data/holdout/solution.md), with OpenAI ChatGPT assistance and the collaborators acknowledged there). The target-parameterized assembly and additional trace characters were prepared with OpenAI Codex assistance for `benediamond`. The paired-coupling specialization (`Coupling.paired`) was adapted from `fqlx`'s proof with Claude Code assistance for `DiamondJM` ([PR #144](https://github.com/hodge-computer/sextics/pull/144)).
 
 From `formal/lean`, build the public entry points with:
 

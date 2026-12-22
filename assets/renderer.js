@@ -1766,6 +1766,7 @@ void main() {
       activeCount = 0,
       activeMeta = null;
     let job = 0,
+      sceneId = null,
       destroyed = false,
       contextLost = false,
       graphicsFault = false,
@@ -1776,6 +1777,7 @@ void main() {
       fenceStarted = 0,
       frameJob = 0,
       awaitingFirstFrame = false,
+      resumeTrace = null,
       lastFrameTick = performance.now();
     const listeners = [];
     const minDistance = 0.035,
@@ -1817,13 +1819,15 @@ void main() {
       listeners.push(() => target.removeEventListener(name, fn, opts));
     }
     function status(state, message, meta) {
-      onStatus({ state, message, meta: meta || undefined });
+      onStatus({ sceneId, state, message, meta: meta || undefined });
     }
     function cancel() {
       loading?.abort();
       loading = null;
       job++;
       awaitingFirstFrame = false;
+      resumeTrace?.();
+      resumeTrace = null;
     }
     function stop(message) {
       if (graphicsFault || destroyed) return;
@@ -2034,7 +2038,7 @@ void main() {
         V[9 * i + 8] = curH[i];
       }
     }
-    function upload(mesh, selected, segments) {
+    function upload(mesh, selected, segments, divisorPending) {
       if (!usable()) return;
       const { meta, buffer, indexBuffer } = mesh;
       const V = new Float32Array(buffer.slice(0));
@@ -2074,6 +2078,8 @@ void main() {
       curves.upload(segments);
       activeMeta = {
         ...meta,
+        sceneId,
+        divisorPending,
         divisorVisible: hasD,
         divisorSegments: segments.length / 7,
         xray: { enabled: true, reach: 2.0, layers: 6 },
@@ -2090,13 +2096,16 @@ void main() {
       gl.uniform1f(U.DivisorStrength, hasD && divisorEnabled ? 1 : 0);
       gl.uniform1i(U.ShaderMode, shaderMode);
       gl.uniform1i(U.HomeScene, selected.id === 'home' ? 1 : 0);
+      label(selected);
+      needsDraw = true;
+      awaitingFirstFrame = true;
+    }
+    function label(selected) {
       options.onLabel?.(
         selected.title +
           ' — real slice of F = 0' +
-          (hasD ? ', with curves highlighted' : '')
+          (activeMeta.divisorVisible ? ', with curves highlighted' : '')
       );
-      needsDraw = true;
-      awaitingFirstFrame = true;
     }
     let generated = null, loading = null;
     async function generate(selected, id) {
@@ -2105,7 +2114,7 @@ void main() {
       const controller = loading = new AbortController();
       let deadline = performance.now() + 16;
       async function checkpoint() {
-        if (id !== job || !usable()) throw new Error('Cancelled');
+        if (id !== job) throw new Error('Cancelled');
         if (performance.now() < deadline) return;
         await new Promise((resolve) => setTimeout(resolve, 0));
         if (id !== job || !usable()) throw new Error('Cancelled');
@@ -2126,17 +2135,40 @@ void main() {
         home ? HodgeHomeCurves.load(new URL(r.curves, assetBase), controller.signal) : null
       ]);
       await checkpoint();
+      if (id !== job || !usable()) return;
       generated = { key, mesh };
-      if (home) return [mesh, packed];
-      if (selected.formalStatus !== 'proved' || !(r.divisorProgram || r.divisorTerms?.length))
-        return [mesh, new Float32Array(0)];
-      status('loading', 'Tracing the divisor…');
-      return [mesh, await HodgeTrace.build({ record: selected, mesh, checkpoint })];
+      const trace = !home && selected.formalStatus === 'proved' &&
+        !!(r.divisorProgram || r.divisorTerms?.length);
+      upload(mesh, selected, packed || new Float32Array(), trace);
+      if (!trace || id !== job || !usable()) return;
+
+      // Let the first surface frame reach the page before any tracing. A scene
+      // switch also releases this wait, even when animation is paused.
+      await new Promise((resolve) => { resumeTrace = resolve; });
+      if (id !== job || !usable()) return;
+      let divisorSegments = 0;
+      try {
+        const segments = await options.traceDivisor(selected, mesh, controller.signal);
+        if (id !== job || !usable()) return;
+        // Only the textures change. Keep the user's live camera and controls.
+        curves.upload(segments);
+        divisorSegments = segments.length / 7;
+        needsDraw = true;
+      } catch (error) {
+        if (id !== job || !usable()) return;
+        // A failed optional overlay must not take the surface down with it.
+        console.warn('Divisor unavailable:', error);
+        curves.upload(new Float32Array());
+      }
+      activeMeta = { ...activeMeta, divisorPending: false, divisorVisible: divisorSegments > 0, divisorSegments };
+      label(selected);
+      status('ready', 'Surface ready', activeMeta);
     }
     async function setCase(selected) {
       if (!usable()) return;
       cancel();
       const id = job;
+      sceneId = selected.id;
       activeCount = 0;
       needsDraw = true;
       status('loading', 'Preparing the saved slice…');
@@ -2162,9 +2194,7 @@ void main() {
           throw new Error('Invalid saved camera orientation.');
         homeOrientation = ScreenTrackball.normalize(saved.orientation);
         resetCamera(false);
-        const [mesh, segments] = await generate(selected, id);
-        if (id !== job || !usable()) return;
-        upload(mesh, selected, segments);
+        await generate(selected, id);
       } catch (error) {
         if (id !== job || !usable()) return;
         status('error', error.message || String(error));
@@ -2456,6 +2486,8 @@ void main() {
         if (awaitingFirstFrame && frameJob === job) {
           awaitingFirstFrame = false;
           status('ready', 'Surface ready', activeMeta);
+          resumeTrace?.();
+          resumeTrace = null;
         }
       }
       if (!force && now - lastDraw < 15 && !needsDraw) return;
@@ -2480,7 +2512,7 @@ void main() {
         if (dx || dy) rotateCamera(dx * 200 * dt, dy * 200 * dt);
         if (dz) zoomCamera(dz * 1.2 * dt);
       }
-      const rotating = autoRotate && !drag && !touchGesture && !heldKeys.size && !reduced;
+      const rotating = autoRotate && !drag && !touchGesture && !heldKeys.size;
       if (rotating && dt > 0) {
         orbitOrientation = ScreenTrackball.rotate(orbitOrientation, 0.135 * dt, 0);
       }

@@ -1,14 +1,10 @@
-import Proposal.TargetBinding
-import Proposal.SexticCertificate
+import HodgeTarget
+import Proposal.Proof
+import Proposal.Assembly
 
-noncomputable section
 namespace Submission
 
-/-- The complete certificate for the exact protected open case. -/
-theorem certificate : HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A := by
-  rw [← target_F, ← target_A]
-  exact QuadricContactSextic.certificate
+theorem certificate : HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A :=
+  (Contact.verify Contact.witness).hasCertificate
 
 end Submission
-
-#print axioms Submission.certificate

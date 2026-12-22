@@ -1741,7 +1741,7 @@ body.exploring .stage-pane {
 
 .stage-caption {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
   flex: 1;
   min-width: 0;
@@ -1750,6 +1750,7 @@ body.exploring .stage-pane {
 }
 
 .scene-swatch {
+  align-self: center;
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -1958,13 +1959,31 @@ body:not(.exploring) .caption-divider {
   display: none;
 }
 
-.surface-spinner {
+.surface-spinner,
+#divisorToggle[aria-busy='true']::after {
   width: 13px;
   height: 13px;
   border: 1.5px solid rgba(255, 255, 255, 0.22);
   border-top-color: var(--stage-accent);
   border-radius: 50%;
   animation: surface-spin 0.75s linear infinite;
+}
+
+/* Keep the label's width so Orbit and Reset never move while tracing. */
+#divisorToggle[aria-busy='true'] {
+  position: relative;
+  cursor: progress;
+}
+
+#divisorToggle[aria-busy='true'] > span {
+  visibility: hidden;
+}
+
+#divisorToggle[aria-busy='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
 }
 
 @keyframes surface-spin {
