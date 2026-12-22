@@ -2187,7 +2187,7 @@ body:not(.exploring) .caption-divider {
   transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
 
-.stage-btn:hover:not(:disabled) {
+.stage-btn:hover:not(:disabled, [aria-pressed='true']) {
   color: var(--stage-ink);
   border-color: var(--stage-btn-border-hover);
   background: var(--stage-btn-hover);
