@@ -1,5 +1,5 @@
 import Proposal.Section
-import Proposal.Primitive
+import Proposal.NormBound
 
 /-! Check the grading directly on the trilinear circuit. The denominator
 contains factors from monicization, frame pivots and the content of the
@@ -103,26 +103,70 @@ private lemma grade_sound (e : Expr) : Grade.ok (ringEval args e) (grade e) := b
   | mul _ _ a b => exact ok_mul a b
   | pow _ n a => exact ok_pow a n
 
+section
+attribute [local instance] instAddExpr_proposal instSubExpr_proposal instMulExpr_proposal
+  instPowExprNat_proposal
+local instance : Neg Expr := ⟨.neg⟩
+local instance (n : ℕ) : OfNat Expr n := ⟨.num n⟩
+
+/-- The remaining boundary factor after extracting L^52. -/
+def residual : Expr :=
+  let s : Expr := .var 0
+  let q : Expr := .var 1
+  let t : Expr := .var 2
+  let w : Expr := .var 3
+  let n : Expr := .var 4
+  let d : Expr := .var 5
+  let a := -28*(s-3*q)^3
+  let b := -28*(t-3*w)^3
+  let content := w^18*s^3*(5*s-9*q)^12*(5*t-9*w)^6
+  d^11*leading^2*n^12*(n-d)^5*(a*d+b*n)^3*content
+
+theorem residual_eq {R : Type*} [CommRing R] (z : ℕ → R) :
+    ringEval z factors.2 = ringEval z leading^52 * z 5^34 * ringEval z residual := by
+  have e (x y a b c L : R) :
+      x^45*L^54*y*a*b*c = L^52*x^34*(x^11*L^2*y*a*b*c) := by ring
+  have h (x : Expr) (m : ℕ) : ringEval z (x^m) = ringEval z x ^ m := rfl
+  simp only [factors,residual,leading,ringEval,h]
+  exact e ..
+end
+
 private theorem grades : grade circuit.1 = .hom 4776 ∧
-    grade factors.1.2 = .hom 2976 ∧ grade factors.2 = .hom 1458 := by
+    grade factors.1.2 = .hom 2976 ∧ grade leading = .hom 18 ∧ grade residual = .hom 318 := by
   decide +kernel
 
-/-- After cancelling the frame norm, only the scalar boundary factor
-of degree 1458 remains. Its divisibility suffices for Taylor recovery. -/
+/-- After cancelling the frame norm and 52 copies of L and 34 of d, only the degree-318
+boundary factor remains. Its divisibility suffices for Taylor recovery. -/
 theorem boundary_reduction :
-    ∃ n : Poly6, n.IsHomogeneous 1800 ∧
-      ringEval args circuit.1 = ringEval args factors.1.2 * n ∧
-      (ringEval args factors.2).IsHomogeneous 1458 ∧
-      (ringEval args factors.2 ∣ n → n = ringEval args factors.2 * P) := by
+    ∃ n : Poly6, n.IsHomogeneous 660 ∧
+      ringEval args circuit.1 = ringEval args factors.1.2 * ringEval args leading^52 * args 5^34 * n ∧
+      (ringEval args residual).IsHomogeneous 318 ∧
+      (ringEval args residual ∣ n → n = ringEval args residual * P) := by
   have ha := grade_sound circuit.1
   have hb := grade_sound factors.1.2
-  have hc := grade_sound factors.2
+  have hl := grade_sound leading
+  have hc := grade_sound residual
   rw [grades.1] at ha
   rw [grades.2.1] at hb
-  rw [grades.2.2] at hc
-  simp only [Grade.ok] at ha hb hc
-  obtain ⟨m,hm⟩ := factors_exact args
-  have hn := ResidueCalculus.component_mul_homogeneous hb 1800 m
+  rw [grades.2.2.1] at hl
+  rw [grades.2.2.2] at hc
+  simp only [Grade.ok] at ha hb hc hl
+  let z : ℕ → Poly6 := fun i => if i = 5 then 0 else args i
+  have hn : ringEval z leading ≠ 0 := by
+    let y : ℕ → ℤ := fun i => if i = 5 then 0 else sample i
+    have h : ringEval y leading ≠ 0 := by decide +kernel
+    intro hz
+    have he : eval base (ringEval z leading) = ((ringEval y leading : ℤ) : ℂ) := by
+      have hx (i : ℕ) : eval base (z i) = (y i : ℂ) := by
+        by_cases hi : i = 5 <;> simp [z,y,hi,base_args]
+      clear hz h
+      generalize leading = e
+      induction e <;> simp_all [ringEval]
+    rw [hz,map_zero] at he
+    exact h (by exact_mod_cast he.symm)
+  obtain ⟨m,hm⟩ := joint_exact args hn
+  have hd : (args 5).IsHomogeneous 6 := by simpa using args_hom 5
+  have hn := ResidueCalculus.component_mul_homogeneous ((hb.mul (hl.pow 52)).mul (hd.pow 34)) 660 m
   rw [← hm,homogeneousComponent_eq_self ha] at hn
   refine ⟨_,homogeneousComponent_isHomogeneous _ _,hn,hc,?_⟩
   rintro ⟨q,hq⟩
@@ -131,7 +175,8 @@ theorem boundary_reduction :
   have he : ringEval args circuit.1 =
       ringEval args circuit.2 * homogeneousComponent 342 q := by
     rw [hn,ht,show ringEval args circuit.2 =
-      ringEval args factors.1.2 * ringEval args factors.2 from rfl,mul_assoc]
+      ringEval args factors.1.2 * ringEval args factors.2 from rfl,residual_eq]
+    simp only [mul_assoc]
   rw [section_eq _ (homogeneousComponent_isHomogeneous _ _) he]
   exact ht
 

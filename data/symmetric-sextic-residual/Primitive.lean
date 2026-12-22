@@ -223,7 +223,7 @@ variable {R : Type*} [CommRing R] (u v d l m n s q t w : R)
 
 /-! The concrete Taylor forms. On dW = 0 the two blocks separate. The
 four scalar arguments d,l,m,n stand for d, dL, dL² and d²L². -/
-private def jet (i j k : R) : R × R × R :=
+def jet (i j k : R) : R × R × R :=
   let side := fun i j k l m r : R =>
     7*(143*i*k*m-828*i*k*r+1404*i*l*r-594*j*l*r)
   let tr := fun (A B C : Fin 4 → R) =>
@@ -251,14 +251,14 @@ private def jet (i j k : R) : R × R × R :=
 def px (a b e : R) : Fin 4 → R :=
   ![143*a+b-25*e,-828*a-9*b+90*e,1404*a+27*b-81*e,-594*a-27*b]
 
-private def splitJet (a b : Fin 4 → R) (c i j k : R) : R × R × R :=
+def splitJet (a b : Fin 4 → R) (c i j k : R) : R × R × R :=
   (2*(v*((3*a 0*s^2+2*a 1*s*q+a 2*q^2)*i+
     (a 1*s^2+2*a 2*s*q+3*a 3*q^2+2*c*(q+w))*j)+u*(3*b 0*t^2+2*b 1*t*w+b 2*w^2)*k),
    2*(v*((3*a 0*s+a 1*q)*i^2+(2*a 1*s+2*a 2*q)*i*j+(a 2*s+3*a 3*q+c)*j^2)+
     u*(3*b 0*t+b 1*w)*k^2),
    v*(a 0*i^3+a 1*i^2*j+a 2*i*j^2+a 3*j^3)+u*b 0*k^3)
 
-private theorem jet_eq (i j k : R) :
+theorem jet_eq (i j k : R) :
     jet u v d l m n s q t w i j k =
     splitJet u v s q t w (px (7*l*u) (-28*d*u^2) (175*m))
       (px (7*l*v) (-28*v^2) (175*n)) (1215*l*u*w) i j k := by
@@ -267,14 +267,14 @@ private theorem jet_eq (i j k : R) :
   · ring
   constructor <;> ring
 
-private def polars (line : R → R → R → R × R × R) (fa fb ft : R) : Pair R :=
+def polars (line : R → R → R → R × R × R) (fa fb ft : R) : Pair R :=
   let z := (line (-ft) 0 fa).2
   let p := (line (-ft-fb) fa fa).2
   let m := (line (fb-ft) (-fa) fa).2
   let y := (line (-fb) fa 0).2
   ⟨2*z.1,p.1-m.1,2*y.1,2*z.2,p.2-m.2-2*y.2,p.2+m.2-2*z.2,2*y.2⟩
 
-private theorem polars_eq (a b : Fin 4 → R) (c f g h : R) :
+theorem polars_eq (a b : Fin 4 → R) (c f g h : R) :
     polars (splitJet u v s q t w a b c) (v*f) (v*g) (u*h) =
     rawFrame u h f g ![4*(3*a 0*s+a 1*q),4*(2*a 1*s+2*a 2*q),
       4*(a 2*s+3*a 3*q+c),0,0,4*(3*b 0*t+b 1*w)]
@@ -316,11 +316,11 @@ noncomputable section
 /-! Interpret Tri in the monic cubic algebra. Evaluating its generator at
 the companion matrix gives a ring homomorphism, so the divisibility in
 that algebra passes through the determinant without any root choices. -/
-private def rel : R[X] :=
+def rel : R[X] :=
   X^3-(C (ringEval z r.a) + C (ringEval z r.b)*X + C (ringEval z r.c)*X^2)
 
-private abbrev A := AdjoinRoot (rel z r)
-private def val (p : Tri) : A z r :=
+abbrev A := AdjoinRoot (rel z r)
+def val (p : Tri) : A z r :=
   let a := AdjoinRoot.of (rel z r)
   let x := AdjoinRoot.root (rel z r)
   a (ringEval z p.a) + a (ringEval z p.b)*x + a (ringEval z p.c)*x^2
@@ -347,7 +347,7 @@ private theorem val_prod (p q : Tri) :
   simp only [a,val]
   ring
 
-private def compMat : Matrix (Fin 3) (Fin 3) R :=
+def compMat : Matrix (Fin 3) (Fin 3) R :=
   !![0,0,ringEval z r.a;1,0,ringEval z r.b;0,1,ringEval z r.c]
 
 private theorem compRel :
@@ -357,14 +357,14 @@ private theorem compRel :
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Matrix.diagonal_apply] <;> ring
 
-private def rep : A z r →+* Matrix (Fin 3) (Fin 3) R :=
+def rep : A z r →+* Matrix (Fin 3) (Fin 3) R :=
   Ideal.Quotient.lift (Ideal.span {rel z r}) (aeval (compMat z r)).toRingHom
     (fun _ hp => (Ideal.span_singleton_le_iff_mem
       (RingHom.ker (aeval (compMat z r)).toRingHom)).mpr (compRel z r) hp)
 
 attribute [local instance] instSubExpr_proposal instAddExpr_proposal instMulExpr_proposal
 
-private theorem val_det (p : Tri) :
+theorem val_det (p : Tri) :
     ringEval z (norm r p) = (rep z r (val z r p)).det := by
   have h : rep z r (val z r p) = aeval (compMat z r)
       (C (ringEval z p.a) + C (ringEval z p.b)*X + C (ringEval z p.c)*X^2) := by
@@ -382,41 +382,34 @@ private theorem val_det (p : Tri) :
 
 attribute [local instance] instOfNatTri instAddTri instSubTri instNegTri instPowExprNat_proposal
 
-private theorem val_add (p q : Tri) :
+theorem val_add (p q : Tri) :
     val z r (p+q) = val z r p + val z r q := by
   change val z r ⟨p.a+q.a,p.b+q.b,p.c+q.c⟩ = _
   simp only [val,ringEval,map_add]
   ring
 
-private theorem val_sub (p q : Tri) :
+theorem val_sub (p q : Tri) :
     val z r (p-q) = val z r p - val z r q := by
   change val z r ⟨p.a-q.a,p.b-q.b,p.c-q.c⟩ = _
   have hs (x y : Expr) : ringEval z (x-y) = ringEval z x - ringEval z y := rfl
   simp only [val,hs,map_sub]
   ring
 
-private theorem val_neg (p : Tri) : val z r (-p) = -val z r p := by
+theorem val_neg (p : Tri) : val z r (-p) = -val z r p := by
   change val z r ⟨.neg p.a,.neg p.b,.neg p.c⟩ = _
   simp only [val,ringEval,map_neg]
   ring
 
-private theorem val_mul (p q : Tri) :
+theorem val_mul (p q : Tri) :
     letI : Mul Tri := ⟨prod r⟩
     val z r (p*q) = val z r p * val z r q := val_prod z r p q
 
-private theorem val_num (n : ℕ) :
+theorem val_num (n : ℕ) :
     val z r (no_index (OfNat.ofNat n)) = (n : A z r) := by
   change val z r ⟨.num n,.num 0,.num 0⟩ = _
   simp [val,ringEval]
 
-private theorem det_dvd (p q : Tri) (h : val z r p ∣ val z r q) :
-    ringEval z (norm r p) ∣ ringEval z (norm r q) := by
-  rw [val_det,val_det]
-  obtain ⟨u,hu⟩ := h
-  rw [hu,map_mul,Matrix.det_mul]
-  exact dvd_mul_right ..
-
-private theorem raw_divides (u v d l m n s q t w : R) :
+theorem raw_divides (u v d l m n s q t w : R) :
     let line := jet u v d l m n s q t w
     let f := (line 1 0 0).1
     let p := polars line f (line 0 1 0).1 (line 0 0 1).1
@@ -429,7 +422,7 @@ private theorem raw_divides (u v d l m n s q t w : R) :
     p.c^2*f^6*u^2*v^5 by ring]
   exact jet_divides ..
 
-private theorem frameLine_eval (u v : Tri) (d L s q t w : Expr) (i j k : Tri) :
+theorem frameLine_eval (u v : Tri) (d L s q t w : Expr) (i j k : Tri) :
     let l := frameLine r u v d L s q t w i j k
     (val z r l.1,val z r l.2.1,val z r l.2.2) =
     jet (val z r u) (val z r v) (val z r (scalar d)) (val z r (scalar (d*L)))
@@ -438,36 +431,6 @@ private theorem frameLine_eval (u v : Tri) (d L s q t w : Expr) (i j k : Tri) :
       (val z r i) (val z r j) (val z r k) := by
   simp only [frameLine,jet,Matrix.cons_val,val_add,val_neg,val_sub,val_mul,val_num,
     Nat.cast_ofNat,Nat.cast_zero]
-
-private theorem frameNorm_exact (u v : Tri) (d l m n s q t w : A z r)
-    (line : Tri → Tri → Tri → Tri × Tri × Tri)
-    (he : ∀ i j k,
-       (val z r (line i j k).1,val z r (line i j k).2.1,val z r (line i j k).2.2) =
-       jet (val z r u) (val z r v) d l m n s q t w (val z r i) (val z r j) (val z r k)) :
-    ringEval z (frameNorm r u v line).2 ∣ ringEval z (frameNorm r u v line).1 := by
-  have he1 (i j k) := congrArg Prod.fst (he i j k)
-  have he2 (i j k) := congrArg (fun x => x.2.1) (he i j k)
-  have he3 (i j k) := congrArg (fun x => x.2.2) (he i j k)
-  dsimp only at he1 he2 he3
-  dsimp only [frameNorm]
-  apply det_dvd
-  simp only [val_add,val_sub,val_neg,val_mul,val_num,Nat.cast_ofNat,Nat.cast_zero,Nat.cast_one,
-    he1,he2,he3]
-  have e := raw_divides (val z r u) (val z r v) d l m n s q t w
-  simp only [Pair.top,pow_two] at e
-  exact e
-
-theorem frameCircuit_exact (u v : Tri) (d L s q t w : Expr) :
-    ringEval z (frameCircuit r u v d L s q t w).2 ∣
-    ringEval z (frameCircuit r u v d L s q t w).1 := by
-  rw [frameCircuit]
-  exact frameNorm_exact z r u v _ _ _ _ _ _ _ _ (frameLine r u v d L s q t w)
-    (frameLine_eval z r u v d L s q t w)
-
-/-- Exact division by the entire determinant factor of the denominator.
-The scalar boundary product is the separate expression factors.2. -/
-theorem factors_exact : ringEval z factors.1.2 ∣ ringEval z circuit.1 := by
-  exact frameCircuit_exact z _ _ _ _ _ _ _ _ _
 
 end
 end

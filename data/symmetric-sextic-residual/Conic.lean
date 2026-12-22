@@ -1,6 +1,6 @@
 import Proposal.SheetValue
 
-/-! Any binary form vanishing on the sheet slopes
+/-! Any polynomial vanishing on the sheet rays
 clears the horizontal field over the generic base. We work over the
 constants of the fiber derivation on the splitting field. -/
 
@@ -57,10 +57,10 @@ private lemma div_mem {a : L} (h : a ∈ conicRing L) (n : ℕ) [n.AtLeastTwo] :
   apply const_mem
   rw [Derivation.leibniz_inv,kill_nat,smul_zero]
 
-private lemma coords : SL ∈ conicRing L ∧ QL ∈ conicRing L ∧ TL ∈ conicRing L :=
+lemma coords : SL ∈ conicRing L ∧ QL ∈ conicRing L ∧ TL ∈ conicRing L :=
   ⟨const_mem (by simp [δL_S]),const_mem (by simp [δL_Q]),const_mem (by simp [δL_T])⟩
 
-private lemma discs :
+lemma discs :
     DX2_of SL QL xL ∈ conicRing L ∧ DY2_of TL yL ∈ conicRing L := by
   obtain ⟨hs,hq,ht⟩ := coords (L := L)
   simp (config := {maxDischargeDepth := 30}) only [DX2_of,DY2_of,u3_of,v3_of,
@@ -136,66 +136,25 @@ theorem sheet_regular (a b U V : L)
     (conicRing L).mul_mem,(conicRing L).sub_mem,lit_mem,hx,hy,hu',hv',hl,hr,
     const_mem hH,const_mem hA,const_mem hB,const_mem hY,const_mem hX]
 
-/-- Binary form of degree m, written in ascending powers of the first argument. -/
-def binaryValue {R : Type*} [CommRing R] (m : ℕ) (c : ℕ → R) (x y : R) : R :=
-  ∑ j ∈ Finset.range (m+1), c j * x^j * y^(m-j)
-
-private lemma binary_factor {R : Type*} [CommRing R] (m : ℕ) (c : ℕ → R) (x y k : R)
-    (h : binaryValue m c k 1 = 0) : x - k*y ∣ binaryValue m c x y := by
-  have hz : binaryValue m c (k*y) y = 0 := by
-    rw [← mul_zero (y^m),← h]
-    unfold binaryValue
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j hj => ?_
-    have hn : j ≤ m := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
-    rw [mul_pow,one_pow,mul_one,mul_assoc,mul_assoc,← pow_add,Nat.add_sub_of_le hn]
-    ring
-  rw [← sub_zero (binaryValue m c x y), ← hz]
-  unfold binaryValue
-  rw [← Finset.sum_sub_distrib]
-  apply Finset.dvd_sum
-  intro j _
-  rw [← sub_mul,← mul_sub]
-  exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (sub_dvd_pow_sub_pow ..) _) _
-
-/-- Each sheet only needs the factor corresponding to its own slope.
-Coincidences of slopes require no multiplicity count. -/
-theorem slope_regular (m : ℕ) (c : ℕ → L) (hc : ∀ j, δL 3 (c j) = 0)
+lemma factor_regular (p : L)
     (a b U V : L)
     (hE : ∀ k : Fin 4, E_fn k SL QL TL a b U V = 0)
     (hu : U ≠ 0) (hv : V ≠ 0) (hui : U ≠ 1) (hvi : V ≠ 1)
     (hj : (J_fib SL QL TL a b U V).det ≠ 0)
     (hm : (M_abSQ SL QL TL a b U V).det ≠ 0)
-    (hz : binaryValue m c ((V-1)/(U-1)) 1 = 0) (i : Fin 4) :
-    binaryValue m c (-DX2_of SL QL xL) (DY2_of TL yL) * w_horiz a b U V i ∈ conicRing L := by
-  obtain ⟨_,_,du,dv⟩ := (sheet_horiz_data a b U V hE hu hv hui hvi hj hm).1.1
+    (hf : ∃ q : conicRing L, p = (-DX2_of SL QL xL - (V-1)/(U-1)*DY2_of TL yL) * q)
+    (i : Fin 4) : p * w_horiz a b U V i ∈ conicRing L := by
+  obtain ⟨_,_,du,_⟩ := (sheet_horiz_data a b U V hE hu hv hui hvi hj hm).1.1
   have h := (sheet_regular a b U V hE hu hv hui hvi hj hm).2.2 i
-  let x : conicRing L := ⟨-DX2_of SL QL xL,(conicRing L).neg_mem discs.1⟩
-  let y : conicRing L := ⟨DY2_of TL yL,discs.2⟩
-  let k : conicRing L := ⟨(V-1)/(U-1),const_mem (by
-    simp [Derivation.leibniz_div,Derivation.map_one_eq_zero,du,dv])⟩
-  let C : ℕ → conicRing L := fun j => ⟨c j,const_mem (hc j)⟩
-  obtain ⟨q,hq⟩ := binary_factor m C x y k (by
-    apply Subtype.ext
-    simpa [binaryValue,C,k] using hz)
-  have he : binaryValue m c (-DX2_of SL QL xL) (DY2_of TL yL) =
-      ((-9)/(U-1)) * G_of SL QL TL xL yL U V * q := by
-    have ht : (x : L) - k*y = ((-9)/(U-1)) * G_of SL QL TL xL yL U V := by
-      dsimp only [x,y,k,G_of,u_of,v_of]
-      field_simp [sub_ne_zero.mpr hui]
-      ring
-    rw [← ht]
-    simpa [binaryValue,C,x,y] using congrArg (fun t : conicRing L => (t : L)) hq
+  obtain ⟨q,he⟩ := hf
+  have ht : -DX2_of SL QL xL - (V-1)/(U-1)*DY2_of TL yL =
+      ((-9)/(U-1)) * G_of SL QL TL xL yL U V := by
+    dsimp only [G_of,u_of,v_of]
+    field_simp [sub_ne_zero.mpr hui]
+    ring
   have hs : (-9)/(U-1) ∈ conicRing L := const_mem (by
     simp [Derivation.leibniz_div,Derivation.map_one_eq_zero,kill_nat,du])
-  rw [he,mul_right_comm _ _ (q : L),mul_assoc]
+  rw [he,ht,mul_right_comm _ _ (q : L),mul_assoc]
   exact (conicRing L).mul_mem ((conicRing L).mul_mem hs q.property) h
-
-lemma binary_mem (m : ℕ) (c : ℕ → L) (hc : ∀ j, δL 3 (c j) = 0) :
-    binaryValue m c (-DX2_of SL QL xL) (DY2_of TL yL) ∈ conicRing L := by
-  let A := conicRing L
-  unfold binaryValue
-  exact A.sum_mem fun j _ => A.mul_mem (A.mul_mem (const_mem (hc j))
-    (A.pow_mem (A.neg_mem discs.1) _)) (A.pow_mem discs.2 _)
 
 end SymmetricSexticResidual.SheetCalculus

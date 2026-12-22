@@ -241,36 +241,4 @@ theorem base_clear (w : Fin 4 → K5) (p : Poly5)
   rw [map_mul toK5,baseMap_eq,map_mul]
   ring
 
-/-- For horizontal clearance, test one binary form at each sheet slope.
-No factorization, multiplicity or leading coefficient is required. -/
-theorem slope_clear {L : Type*} [Field L] [Algebra K5 L] [FiniteDimensional K5 L]
-    {ι : Type*} (s : Finset ι) (a b U V : ι → L)
-    (h : ∀ r ∈ s, (∀ k : Fin 4, E_fn k SL QL TL (a r) (b r) (U r) (V r) = 0) ∧
-      U r ≠ 0 ∧ V r ≠ 0 ∧ U r ≠ 1 ∧ V r ≠ 1 ∧
-      (J_fib SL QL TL (a r) (b r) (U r) (V r)).det ≠ 0 ∧
-      (M_abSQ SL QL TL (a r) (b r) (U r) (V r)).det ≠ 0)
-    (p : Poly5) (hn : toK5 p ≠ 0) (m : ℕ) (c : ℕ → L) (hc : ∀ j, δL 3 (c j) = 0)
-    (hp : ιL (toK5 p) = binaryValue m c (-DX2_of SL QL xL) (DY2_of TL yL))
-    (hz : ∀ r ∈ s, binaryValue m c ((V r-1)/(U r-1)) 1 = 0) :
-    let u := fun i => ∑ r ∈ s, w_horiz (a r) (b r) (U r) (V r) i
-    let w := fun i => (Algebra.normalizedTrace K5 L (ιL (VerticalIdentity.w_V i) + u i) -
-      (![0,0,0,y_K * MA_K / H0_K] : Fin 4 → K5) i) / 2
-    ∃ (d : Poly3) (n : Fin 4 → Poly5), toK5 (poly3ToPoly5 d * p) ≠ 0 ∧
-      ∀ i, toK5 (n i) = toK5 (poly3ToPoly5 d * p) * w i := by
-  intro u w
-  have hm : ∀ i, toK5 p * w i ∈ chartRing := by
-    intro i
-    apply descend_mem (toK5 p) u i
-    · rw [hp]
-      exact binary_mem m c hc
-    rw [hp,show u i = ∑ r ∈ s, w_horiz (a r) (b r) (U r) (V r) i from rfl,Finset.mul_sum]
-    apply (conicRing L).sum_mem
-    intro r hr
-    obtain ⟨he,hu,hv,hui,hvi,hj,hm⟩ := h r hr
-    exact slope_regular m c hc _ _ _ _ he hu hv hui hvi hj hm (hz r hr) i
-  obtain ⟨d,n,hd,he⟩ := base_clear w p hm
-  refine ⟨d,n,?_,he⟩
-  rw [map_mul,baseMap_eq]
-  exact mul_ne_zero (baseMap_ne hd) hn
-
 end SymmetricSexticResidual.SheetCalculus
