@@ -4240,12 +4240,21 @@ private lemma resDivW_L_sum {ι : Type*} (s : Finset ι) (f : ι → Fin 4 → C
       funext i; exact Finset.sum_insert ha
     rw [hfun, resDivW_L_add, ih, Finset.sum_insert ha]
 
+/-- Retain the sheet parameters, incidence and nondegeneracy after summation. -/
+def IsSheetSum (w : Fin 4 → CoverL) : Prop :=
+  ∃ a b V : {r // r ∈ R34} → CoverL,
+    (∀ r : {r // r ∈ R34}, (∀ k : Fin 4, E_fn k SL QL TL (a r) (b r) r.1 (V r) = 0) ∧
+      r.1 ≠ 0 ∧ V r ≠ 0 ∧ r.1 ≠ 1 ∧ V r ≠ 1 ∧
+      (J_fib SL QL TL (a r) (b r) r.1 (V r)).det ≠ 0 ∧
+      (M_abSQ SL QL TL (a r) (b r) r.1 (V r)).det ≠ 0) ∧
+    w = fun i => ∑ r ∈ R34.attach, w_horiz (a r) (b r) r.1 (V r) i
+
 /-- **Summed Horizontal Sheet Theorem on `CoverL`**:
 There exists a single 4-component vector `w_H_L : Fin 4 → CoverL` (the sum of `w_horiz` over
 all 34 nondegenerate sheets above `R34`) whose weighted residue divergence equals the sum of
 all 34 finite residues of `eta_L` on `R34`. -/
 theorem sum_R34_eq_sheet_div :
-    ∃ w_H_L : Fin 4 → CoverL,
+    ∃ w_H_L : Fin 4 → CoverL, IsSheetSum w_H_L ∧
       2 * ιL (L := CoverL) W2_K * ιL (L := CoverL) H0_K ^ 2 * resDivW_L w_H_L =
         ∑ r ∈ R34, CrossedRationalResidue.residue r eta_L := by
   classical
@@ -4259,6 +4268,10 @@ theorem sum_R34_eq_sheet_div :
     fun r => residue_eta_L_at_R34 r.1 r.2
   choose a b V hspec using hex
   refine ⟨fun i => ∑ r ∈ R34.attach, w_horiz (a r) (b r) r.1 (V r) i, ?_⟩
+  refine ⟨⟨a,b,V,?_,rfl⟩,?_⟩
+  · intro r
+    obtain ⟨he, hu, hv, hu', hv', hj, hm, _⟩ := hspec r
+    exact ⟨he, hu, hv, hu', hv', hj, hm⟩
   rw [resDivW_L_sum, Finset.mul_sum, ← Finset.sum_attach R34]
   apply Finset.sum_congr rfl
   intro r _

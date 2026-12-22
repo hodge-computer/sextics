@@ -87,10 +87,16 @@ private lemma resDivW_div_two (w : Fin 4 → K5) :
   rw [hδ i]
   field_simp [h2]
 
+/-- Keep the particular trace in the statement so it can be cleared on the sextic. -/
+def descended (u : Fin 4 → CoverL) (i : Fin 4) : K5 :=
+  (Algebra.normalizedTrace K5 CoverL (ιL_K5 (w_V i) + u i) -
+    (![0,0,0,y_K * MA_K / H0_K] : Fin 4 → K5) i) / 2
+
 /-- Descending the combined vertical + 34-sheet horizontal solution from `CoverL` to `K5`
 produces a rational vector field `w : Fin 4 → K5` solving `srcX + resDivW w = 0`. -/
-theorem exists_K5_pde_solution : ∃ w : Fin 4 → K5, srcX + resDivW w = 0 := by
-  obtain ⟨w_H_L, hwH⟩ := sum_R34_eq_sheet_div
+theorem exists_sheet_solution :
+    ∃ u : Fin 4 → CoverL, IsSheetSum u ∧ srcX + resDivW (descended u) = 0 := by
+  obtain ⟨w_H_L, hsum, hwH⟩ := sum_R34_eq_sheet_div
   rw [sum_R34_eta_L] at hwH
   let w_tot_L : Fin 4 → CoverL := fun i => ιL_K5 (w_V i) + w_H_L i
   have htot_mul :
@@ -132,12 +138,17 @@ theorem exists_K5_pde_solution : ∃ w : Fin 4 → K5, srcX + resDivW w = 0 := b
     simp only [w_tot, coeff]; ring
   let w_rad : Fin 4 → K5 := ![0, 0, 0, y_K * MA_K / H0_K]
   let w_final : Fin 4 → K5 := fun i => (w_tot i - w_rad i) / 2
-  refine ⟨w_final, ?_⟩
+  refine ⟨w_H_L, hsum, ?_⟩
+  change srcX + resDivW w_final = 0
   have hdiv_final : resDivW w_final = (resDivW w_tot - resDivW w_rad) / 2 := by
     dsimp only [w_final]
     rw [resDivW_div_two, K5Field.resDivW_sub]
   rw [hdiv_final, htot_K5]
   linear_combination (1 / 2 : K5) * radial_normal_chart_identity
+
+theorem exists_K5_pde_solution : ∃ w : Fin 4 → K5, srcX + resDivW w = 0 := by
+  obtain ⟨u, _, hu⟩ := exists_sheet_solution
+  exact ⟨descended u, hu⟩
 
 /-- Existence of a complex rational Hodge certificate for `symmetric-sextic-residual`. -/
 theorem main_certificate :

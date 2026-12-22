@@ -1403,7 +1403,7 @@ private lemma D_kills_numM (D : Derivation ℤ L L) (mi : Fin 10) (a b ξS ξQ U
       D.map_one_eq_zero, map_zero, smul_eq_mul, nsmul_eq_mul, mul_zero, add_zero, sub_zero]
 
 omit [FiniteDimensional K5 L] in
-private lemma D_kills_weights (D : Derivation ℤ L L) (a b ξS ξQ U V : L)
+lemma D_kills_weights (D : Derivation ℤ L L) (a b ξS ξQ U V : L)
     (ha : D a = 0) (hb : D b = 0) (hξS : D ξS = 0) (hξQ : D ξQ = 0) (hU : D U = 0) (hV : D V = 0) :
     D (A_0U a b ξS ξQ U V) = 0 ∧ D (A_0V a b ξS ξQ U V) = 0 ∧
     D (A_Y a b ξS ξQ U V) = 0 ∧ D (A_X a b ξS ξQ U V) = 0 ∧
@@ -1451,12 +1451,17 @@ def w_horiz (a b U V : L) : Fin 4 → L :=
   let al0 := fun k => (A1_of SL QL U V / H0) * alY k + (B1_of TL U V / H0) * alX k
   fun i => f0 * w_of_1form al0 JS JQ JT i + fY * w_of_1form alY JS JQ JT i + fX * w_of_1form alX JS JQ JT i
 
-/-- Exact pointwise horizontal sheet divergence identity over any finite extension `L / K5`. -/
-theorem sheet_horiz_identity (a b U V : L)
+/-- Exact pointwise horizontal sheet Jacobian minors and divergence identity over any finite extension `L / K5`. -/
+theorem sheet_horiz_data (a b U V : L)
     (hE : ∀ k : Fin 4, E_fn k SL QL TL a b U V = 0)
     (hU0 : U ≠ 0) (hV0 : V ≠ 0) (hU1 : U ≠ 1) (hV1 : V ≠ 1)
     (hJ : (J_fib SL QL TL a b U V).det ≠ 0)
     (hM : (M_abSQ SL QL TL a b U V).det ≠ 0) :
+    ((δL 3 a = 0 ∧ δL 3 b = 0 ∧ δL 3 U = 0 ∧ δL 3 V = 0) ∧
+      G_of SL QL TL xL yL U V ≠ 0 ∧
+      δL 1 U * δL 2 V - δL 2 U * δL 1 V = a * ((M_abSQ SL QL TL a b U V).det / (J_fib SL QL TL a b U V).det) ∧
+      δL 2 U * δL 0 V - δL 0 U * δL 2 V = b * ((M_abSQ SL QL TL a b U V).det / (J_fib SL QL TL a b U V).det) ∧
+      δL 0 U * δL 1 V - δL 1 U * δL 0 V = (M_abSQ SL QL TL a b U V).det / (J_fib SL QL TL a b U V).det) ∧
     2 * ιL W2_K * ιL H0_K ^ 2 * resDivW_L (w_horiz a b U V) =
       -P18_of SL QL TL xL yL a b U V / (81 * (J_fib SL QL TL a b U V).det) := by
   let Jf := J_fib (SL (L := L)) QL TL a b U V
@@ -1613,6 +1618,8 @@ theorem sheet_horiz_identity (a b U V : L)
     have hWG_ne : ιL (L := L) (DX2_K * δ 3 DY2_K - DY2_K * δ 3 DX2_K) ≠ 0 :=
       (map_ne_zero_iff ιL ιL.injective).mpr W_G_ne_zero
     exact mul_ne_zero hu_ne hWG_ne hWG
+  refine ⟨⟨⟨hδ3_a,hδ3_b,hδ3_U,hδ3_V⟩,hG_ne, hJS_eq.trans (congrArg (a * ·) hJT_eq),
+    hJQ_eq.trans (congrArg (b * ·) hJT_eq),hJT_eq⟩, ?_⟩
   -- 5. Compute resDivW_L of the 3 primitive vectors alY, alX, al0!
   let G := G_of (SL (L := L)) QL TL xL yL U V
   let H0 := H0_of (SL (L := L)) QL TL
@@ -1814,6 +1821,16 @@ theorem sheet_horiz_identity (a b U V : L)
   generalize u_of U = uu at hu_ne ⊢; generalize v_of V = vv at hv_ne ⊢
   field_simp [h2W2, hW2_ne, hH0_ne', hMm_ne, hJf_ne, hU0, hV0, hu_ne, hv_ne, h81]
   ring
+
+/-- Exact pointwise horizontal sheet divergence identity over any finite extension `L / K5`. -/
+theorem sheet_horiz_identity (a b U V : L)
+    (hE : ∀ k : Fin 4, E_fn k SL QL TL a b U V = 0)
+    (hU0 : U ≠ 0) (hV0 : V ≠ 0) (hU1 : U ≠ 1) (hV1 : V ≠ 1)
+    (hJ : (J_fib SL QL TL a b U V).det ≠ 0)
+    (hM : (M_abSQ SL QL TL a b U V).det ≠ 0) :
+    2 * ιL W2_K * ιL H0_K ^ 2 * resDivW_L (w_horiz a b U V) =
+      -P18_of SL QL TL xL yL a b U V / (81 * (J_fib SL QL TL a b U V).det) :=
+  (sheet_horiz_data a b U V hE hU0 hV0 hU1 hV1 hJ hM).2
 
 end SheetL
 
