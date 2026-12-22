@@ -459,7 +459,7 @@ where the entire remaining polynomial vector is
  K_y&=SW(2Q-S)/3-Sy(42T+63W)/1437.
 \end{aligned}
 \]
-The [boundary checker](../../scripts/symmetric-342/boundary.cjs) performs the calculation over \(\mathbb Q\). For each entry it divides first by \(F-H\) in \(x\), then the remainder by \(H\) in \(Q\). If the two quotients are \(q,u'\), it checks the identity with \(K=u'-q\) by multiplication. In particular
+To verify the congruence over \(\mathbb Q\), divide each entry on the left by \(F-H\) in \(x\), then divide the remainder by \(H\) in \(Q\). The second remainder vanishes. Writing the quotients as \(q,u'\), one obtains \(q(F-H)+u'H=qF+(u'-q)H\), with \(u'-q\) equal to the corresponding entry of \(K\). In particular
 \[
  2p=K-c_0\left(\frac{B_G-B_*^0}{H}+\frac{B_{00}-B_{00}^0}{H}+\frac{B_{\infty\infty}}H\right).
 \]
