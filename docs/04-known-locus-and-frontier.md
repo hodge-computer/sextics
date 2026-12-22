@@ -813,13 +813,41 @@ This count concerns classes whose locus is cut out transversally, on complete-in
 
 ## 4.7 Plane sections and moving points
 
-Projection from a general line gives a criterion for an individual class on **every** smooth sextic fourfold. The relative cohomology involved has rank twenty, independently of the symmetries of the fourfold.
+Projection from a line contained in a smooth sextic fourfold gives a rank-twelve test for an individual class. For an even sextic the center can be chosen invariant, and the test for invariant classes descends to a rational function field in three variables.
 
-Choose a line \(\ell\subset\mathbb P^5\) meeting \(X\) transversely in six points. Projection from \(\ell\) is a morphism
+### Lines on the sextic
+
+The scheme of lines on every sextic fourfold in \(\mathbb P^5\) is nonempty and connected by [Debarre and Manivel, Theorem 2.1(b)–(c)](https://arxiv.org/pdf/alg-geom/9611033#page=2), since \(\delta_-=\min\{8-7,5-2-1\}=1\). When the line scheme has the expected dimension, [Borcea, Theorem 4.1](https://msp.org/pjm/1990/143-1/pjm-v143-n1-p03-p.pdf#page=10) proves connectedness using the Koszul resolution on the Grassmannian.
+
+For an even equation there is a direct construction. The line joining \([a:0]\) to \([0:b]\) lies on \(X\) precisely when the four bihomogeneous parts of \(F\) vanish at \((a,b)\). On \(\mathbb P^2\times\mathbb P^2\) with hyperplane classes \(h,k\) their intersection product is
 \[
-f:\widehat X=\operatorname{Bl}_{X\cap\ell} X\longrightarrow\mathbb P^3.
+6h\cdot(4h+2k)\cdot(2h+4k)\cdot6k=720h^2\cdot k^2.
 \]
-The six exceptional divisors are sections, since the four linear forms of the projection are local parameters at each base point. A general plane through \(\ell\) cuts a smooth curve by Bertini away from the base points and transversality there. The generic fiber \(C\) over \(E=\mathbb C(\mathbb P^3)\) is therefore a smooth plane sextic of genus ten. Put \(V=H^1_{\mathrm{dR}}(C/E)\).
+This forces a common zero for every even equation. For a general even equation the four sections vary independently in base point free systems, so Bertini gives 720 reduced points. These are all the \(\tau\)-fixed lines on a general member, since a stable two-dimensional subspace either splits between the blocks or lies in one block, and the two fixed plane sextics contain no lines.
+
+**Proposition.** On a general even sextic the lines form a smooth connected curve and sweep out a surface.
+
+*Proof.* Away from the joins, one of the projections of the two-dimensional subspace to a coordinate block is injective. Pure sextics in that block then restrict onto all seven binary coefficients. Thus the incidence there is a projective bundle over an open of the Grassmannian, and generic smoothness gives smooth fibers of dimension \(8-7=1\) wherever nonempty.
+
+At a join with coordinates \(x,y\) in the two blocks, the four normal partials of \(F\) restrict to two arbitrary \(y\)-even and two arbitrary \(y\)-odd binary quintics. This follows by taking the four terms linear in the normal coordinates. The differential of restriction sends four linear forms to the sum of their products with the corresponding quintics. It is onto for the choice
+\[
+x^5,\quad x^3\cdot y^2,\quad x^2\cdot y^3,\quad y^5.
+\]
+The four conditions at a join are independent, so the incidence of joins is a projective bundle over \(\mathbb P^2\times\mathbb P^2\) of the same dimension as the coefficient space. Its rank-deficient locus therefore misses a general equation. This proves smoothness of the curve also at the fixed lines. A curve of distinct lines sweeps a surface. ∎
+
+In particular, the union of the lines has codimension two and cannot support a nonzero \((3,1)\) class. The [index-one construction](02-explicit-constructions.md#24b-the-lines-on-a-complete-intersection-of-index-one) uses the union as a divisor. Here we use a single line as a center of projection.
+
+### The residual quintic
+
+For any smooth sextic \(X\), choose a line \(\ell\subset X\) and write the coordinates as \((x,y,z_0,z_1,z_2,z_3)\) with \(\ell=\{z=0\}\). Projection gives
+\[
+f:\widehat X=\operatorname{Bl}_\ell X\longrightarrow\mathbb P^3.
+\]
+The ambient blowup is a plane bundle. Over \(L=(1,u,v,w)\), write \(z=t\cdot L\) in its plane with coordinates \([x:y:t]\). Smoothness along \(\ell\) gives multiplicity one there, so the strict transform has equation
+\[
+G(x,y,t)=F(x,y,t\cdot L)/t=0 .
+\]
+The map is dominant since every residual plane quintic is nonempty. Generic smoothness and Bézout give a smooth geometrically integral plane quintic \(C\) over \(E=\mathbb C(u,v,w)\). Its genus is six, so \(V=H^1_{\mathrm{dR}}(C/E)\) has rank twelve.
 
 **Corollary (plane-section criterion).** For \(\alpha\in H^4(X,\mathbb C)\) let \(\xi_\ell(\alpha)\) denote restriction of its pullback to the generic curve, in \(H^3_\nabla(E,V)\). Then
 
@@ -833,10 +861,64 @@ The six exceptional divisors are sections, since the four linear forms of the pr
 
 *Proof.* Apply the [corollary on curve fibrations](03-geometric-support.md#curve-fibrations-of-fourfolds). Its trace hypothesis holds for every class since \(H^2(\mathbb P^3)\) is generated by the hyperplane class. Divisor support is unchanged by pullback to the blowup by §3.1. The displayed formula is the [moving-point criterion](01a-generic-fiber.md#1a3-moving-points-on-a-curve). ∎
 
-For a smooth even sextic an odd numerator at \(q=1\) gives a class of type \((3,1)\). If \(\xi_\ell(\alpha)\ne0\), every support of \(\alpha\) must contain a component whose strict transform dominates \(\mathbb P^3\) and whose resolution carries a nonzero holomorphic two-form. Indeed, the six exceptional sections have rational point fields and supply no such forms. The line may be general since the projection need not respect the involution.
+One can also project from a line transverse to \(X\). Blowing up the six points of intersection gives six sections and the generic fiber is a smooth plane sextic by Bertini and transversality. Its genus is ten and the same criterion applies with rank twenty.
 
-At \(q=2\) one can always use closed rational two-forms. Rational coefficients of the numerator do not imply that its residue is a rational Betti class of type \((2,2)\). When that additional hypothesis holds, the boundary search drops out. For example, if \(\xi_\ell(\alpha)\) is represented by \(dt_1\wedge dt_2\wedge dt_3\otimes v\) in affine coordinates on the base, the algebraicity test is
+### Which points can contribute?
+
+For the contained line, the exceptional divisor \(B\) is a \(\mathbb P^2\)-bundle over \(\ell\). On \(C\) it cuts out the single closed point \(p_\infty\) of degree five given by \(t=0\). Indeed the binary quintic \(G(x,y,0)\) is nonzero over \(E\), and the generic fiber of the integral divisor \(B\) is integral.
+
+**Proposition.** The Picard group of \(C\) over \(E\) is generated by \(\mathcal O_C(1)\). Every closed point is cut out on \(C\) by a plane curve of degree \(m\) and has degree \(5m\). In the moving-point criterion each coefficient can be taken to have trace zero separately.
+
+*Proof.* A divisor on \(C\) extends by closure to a Cartier divisor on the smooth \(\widehat X\). By Lefschetz and the blowup formula, \(\operatorname{Pic}(\widehat X)\) is generated by the pullback \(H\) of the hyperplane class and by \(B\). Their difference is \(f^*\mathcal O(1)\), so both restrict to the plane class. A point \(p\) is therefore linearly equivalent to \(m\cdot p_\infty\), and the restriction sequence of the plane quintic lifts its defining section to a form of degree \(m\).
+
+For a tuple \((\eta_p)_p\) with trace sum zero, put \(\beta_p=\operatorname{Tr}_{E_p/E}(\eta_p)/[E_p:E]\), where \(E_p=\kappa(p)\). Subtract the pullback of \(\beta_p\) at each \(p\). The removed tuple is
 \[
-v=\sum_{i=1}^3\nabla_{\partial_{t_i}}v_i,\qquad v_i\in V.
+\sum_p\beta_p\cdot(p-m_p\cdot p_\infty),\qquad m_p=[E_p:E]/5,
 \]
-The rank twenty is the dimension of \(V\) over \(E\). Solving this rational differential equation in three variables is a separate problem. For arbitrary classes the criterion gives no bound on the degrees or number of point fields in the boundary.
+since \(\sum_p m_p\cdot\beta_p=0\). Writing \(p-m_p\cdot p_\infty=\operatorname{div}(g_p)\), the closed absolute forms \(\beta_p\wedge d\log g_p\) lift these residues. Their [boundary](01a-generic-fiber.md#which-motions-contribute) is zero. ∎
+
+For a class coming from \(X\), it suffices to use point fields whose smooth projective models carry nonzero holomorphic two-forms. Indeed, if the class is supported, the [Gysin description](03-geometric-support.md#31-divisor-support-and-its-source) supplies coefficients from the \(H^2\) of resolutions of horizontal divisors. Images of dimension at most two miss the generic fiber. If \(h^{2,0}=0\), the whole \(H^2\) is algebraic by Lefschetz and vanishes on the function field. Thus one may omit \(p_\infty\), since \(B\) is rational. The trace sum of the retained representatives is exact by the fiber trace. If the tuple is nonempty, subtract this sum divided by the degree at one retained point, pulling back from \(E\). This makes the trace sum zero as forms without changing the boundary. In type \((3,1)\) the coefficients themselves can be holomorphic, and each trace already vanishes because \(\mathbb P^3\) has no holomorphic two-forms.
+
+### The residue in the connection
+
+Use the volume form in the indicated coordinate order, and write \(\Omega_2\) for the projective volume form in \(x,y,t\). For \(\alpha=\operatorname{Res}_X(A\cdot\Omega/F^{q+1})\), \(q=1,2\), the class \(\xi_\ell(\alpha)\) is represented by
+\[
+du\wedge dv\wedge dw\ \otimes\
+\operatorname{Res}_C\frac{t^{2-q}\cdot A(x,y,t\cdot L)\cdot\Omega_2}{G^{q+1}}.
+\]
+Indeed the volume pulls back to \(t^3\cdot du\wedge dv\wedge dw\wedge\Omega_2\), while the denominator contributes \(t^{q+1}\). Hence the transformed form has no exceptional pole. Its residue agrees with the pullback off \(B\). Their difference comes from \(H^2(B)\) by Gysin and is algebraic, so vanishes over the generic point of the base. Taking the relative residue with the three base differentials first gives the formula in the last column of [§1A.2](01a-generic-fiber.md#1a2-the-middle-degree-theorem).
+
+For a rational class of type \((2,2)\) the algebraicity test is to express the relative residue as
+\[
+\nabla_{\partial_u} b_1+\nabla_{\partial_v} b_2+\nabla_{\partial_w} b_3,
+\qquad b_i\in V.
+\]
+A numerator with rational coefficients need not give a rational Betti class of type \((2,2)\). For arbitrary classes the moving-point terms remain available, with no degree bound on the points.
+
+### Descent for invariant classes
+
+For an even sextic choose a join and take \(x,z_0,z_1\) in the first block and \(y,z_2,z_3\) in the second. Then \(\tau\) negates \(y,v,w\). Put
+\[
+s=v^2,\qquad r=w/v,\qquad K=E^\tau=\mathbb C(u,s,r),\qquad y=v\cdot Y.
+\]
+For \(Z'=(x,v\cdot Y,t,t\cdot u,t\cdot v,t\cdot v\cdot r)\) and odd \(A\), both
+\[
+G_0=F(Z')/t,\qquad A_0=v\cdot A(Z')
+\]
+have coefficients in \(K\). The quintic descends to \(C_0=\{G_0=0\}\) over \(K\), and the invariant class is represented by
+\[
+\frac12\,du\wedge ds\wedge dr\ \otimes\
+\operatorname{Res}_{C_0}
+\frac{t^{2-q}\cdot A_0\cdot\Omega_{x,Y,t}}{G_0^{q+1}}.
+\]
+Indeed \(dv\wedge dw=ds\wedge dr/2\) and the relative volume acquires the factor \(v\).
+
+The connection still has rank twelve. Extension from \(K\) to \(E\) identifies its de Rham complex and the residue sequence of [§1A.3](01a-generic-fiber.md#1a3-moving-points-on-a-curve) over \(K\) with the invariant parts over \(E\). This follows by finite étale base change and grouping points over the same closed point of \(C_0\). Averaging is exact, so both the derivative test and the boundary test may be made over \(K\). The point-degree and trace conclusions persist, since \(\operatorname{Pic}(C_0)\) injects into \(\operatorname{Pic}(C)\) by Hilbert 90 and the plane class descends.
+
+### A single point in a dominating family
+
+Suppose a family of divisor supports as in [§4.4](#44-a-generic-support-criterion) carries a nonzero invariant primitive \((3,1)\) class at the geometric generic point. After a generically finite extension to choose a join and separate components, either all invariant primitive classes have \(\xi_\ell=0\), or **one closed point of \(C_0\)** suffices for their boundaries, with varying two-form coefficients.
+
+Indeed, after shrinking the parameter space, project the Gysin maps of the resolved components to the invariant primitive part. At least one of these maps has nonzero \((3,1)\) image. Its image is a polarizable subvariation, hence the whole invariant primitive variation by §4.4.
+
+To restrict to the generic curve, take a common resolution of this component and its strict transform. The two Gysin classes on \(\widehat X\), obtained by pullback and by pushforward from the strict transform, agree off \(B\). The difference comes from \(H^2(B)\) and vanishes on the generic curve. The ambient correction vanishes there since a hyperplane square is vertically supported. If the strict transform is vertical, the restriction is zero. Otherwise the strict transform cuts out one closed point on \(C\), and averaging its Gysin image uses only the orbit of this point. This orbit descends to one point on \(C_0\). The trace of the coefficient vanishes in field cohomology by the fiber trace, so one can subtract its exact mean to obtain a trace-zero representative.

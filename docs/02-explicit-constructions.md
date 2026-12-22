@@ -369,6 +369,9 @@ with \(B\) regular at the generic point of \(X\). In particular, for a hypersurf
 \[
 v(G)-G\cdot\operatorname{div}v\equiv S\pmod{G^2}.
 \]
+
+Here \(H\) is the [flex equation of Busé, D’Andrea, Sombra and Weimann, Theorem 1.1](https://arxiv.org/pdf/1804.08025#page=2), up to normalization and the choice of lift. Contact of order \(n+1\) with a degree-\(n\) hypersurface forces containment of the line. The logarithmic derivatives of the line equation with respect to the coefficients of \(G\) give the field.
+
 A cubic surface gives \(r=9\), two quadrics in \(\mathbb P^4\) give \(r=4\), and a quartic threefold gives \(r=80\). In the surface cases the respective 27 and 16 lines occur once each, since their total degrees are \(9\cdot3\) and \(4\cdot4\).
 
 ### A directional resultant
@@ -378,7 +381,7 @@ Fix independent vectors \(e_1,\ldots,e_n\). At a variable point \(P\) expand in 
 G_\alpha(P+E(y))=\sum_{i=0}^{d_\alpha} f_{\alpha i}(y),\qquad
 S_\alpha(P+E(y))=\sum_{i=0}^{d_\alpha-1}s_{\alpha i}(y),
 \]
-where \(i\) is the degree in \(y\). Index the positive terms by \(I=(\alpha,i)\), and put \(s_{I-1}=s_{\alpha,i-1}\). Define
+where \(i\) is the degree in \(y\). Index the positive terms by \(I=(\alpha,i)\), and put \(s_{I-1}=s_{\alpha,i-1}\), with \(s_{\alpha,d_\alpha}=0\). Define
 \[
 R=\operatorname{Res}_y(f_I:I=(\alpha,i),\ i\ge1),\qquad
 h_I[a]=\frac{\delta_{f_I,a}R}{R},\qquad
@@ -389,26 +392,42 @@ Here \(\delta_{f_I,a}\) varies just \(f_I\) in direction \(a\). The components o
 z(G_\alpha)=S_\alpha,\qquad \operatorname{div}z=0.
 \]
 
-Indeed contraction with \(dG_\alpha\) gives \(\sum_I h_I[f_{\alpha 1}\cdot s_{I-1}]/M\). Adding a multiple of \(f_{\alpha 1}\) to another form leaves the resultant unchanged, including when the other form is linear. Its degree in \(f_{\alpha 1}\) is \(M\). This leaves exactly \(s_{\alpha 0}=S_\alpha(P)\).
+### The mean direction of the lines
 
-Write \(h_{KI}[a,b]\) for the mixed logarithmic derivative, holding both inputs fixed. For \(K=(\beta,k)\) with \(k<d_\beta\), translation along \(e_j\) differentiates \(f_K\) to \(\partial_{y_j}f_{K+1}\), and likewise for the source terms. Differentiating the inputs contributes \(\sum_K k\cdot h_K[s_K]\) to \(M\cdot\operatorname{div}z\), with \(s_{\beta,d_\beta}=0\). The derivatives of the functionals cancel this sum by
+Add one coordinate \(t\) and extend the equations to
 \[
-\sum_j h_{KI}[\partial_{y_j} f_{K+1},y_j\cdot s_{I-1}]
-=-k\cdot\mathbf 1_{I=K+1}\cdot h_K[s_K].
+\widetilde G_\alpha(Z,t)=G_\alpha(Z)+t\cdot S_\alpha(Z)+O(t^2)
 \]
-Here the successor \(K+1=(\beta,k+1)\) always belongs to the **same equation**.
+by arbitrary homogeneous terms of the indicated higher orders. Put
+\[
+T_{\alpha i}(P;y,a)=[u^i]\,\widetilde G_\alpha(P+u\cdot E(y),u\cdot a),
+\qquad 1\le i\le d_\alpha .
+\]
+For \(P\in X\) with \(P,e_1,\ldots,e_n\) independent, the common zeros in \([y:a]\) parametrize the lines through \((P,0)\) on the extension. In the quintic case compare the count of \(5!\) lines through a general point of a general quintic fivefold in [Lewis, Proposition 2.3](https://www.numdam.org/item/CM_1985__56_3_315_0.pdf#page=4).
 
-To prove the formula, take generic forms. The common roots \(\gamma\) of the forms other than \(f_K\) are simple and
+Allow \(P\) to vary in the ambient vector space, so we can take all the derivatives needed for divergence. At \(a=0\) the equations are \(f_I\). Thus for \(R\ne0\) all solutions have \(a\ne0\), and Bézout gives \(M\) solutions \(y^{(b)}\) at \(a=1\), with multiplicities. For generic data they are simple. Indeed, in coordinates given by \(P,e_1,\ldots,e_n\) and the extra coordinate, the positive Taylor forms have independent coefficients.
+
+We compute the mean of the directions normalized by \(a=1\). Its negative in the original coordinates is the field
 \[
-h_K[a]=\sum_\gamma\frac{a(\gamma)}{f_K(\gamma)}.
+z=-\frac1M\sum_{b=1}^M E(y^{(b)}).
 \]
-Indeed as a polynomial in \(f_K\) the resultant is proportional to the product of these evaluations by its vanishing property and degree \(M/k\). When \(I=K\), differentiating the denominators gives zero after summing over \(j\), since \(\sum_j y_j\cdot\partial_{y_j}f_{K+1}=(k+1)\cdot f_{K+1}\) vanishes at \(\gamma\). Otherwise choose affine representatives and let \(w\) be the tangent vector in this chart with \(df_I(w)=1\) and \(df_J(w)=0\) for \(J\ne I,K\). Varying \(f_I\) by \(y_j\cdot s_{I-1}\) moves the root by \(-\gamma_j\cdot s_{I-1}(\gamma)\cdot w\). Its contribution is
+Compute the resultant of the \(T_I\) and \(a-\lambda\cdot y_j\) in two ways, by eliminating \(a\) and by taking the product over the points. After normalization this gives
 \[
--s_{I-1}(\gamma)\sum_j\gamma_j\cdot
-d\left(\frac{\partial_{y_j}f_{K+1}}{f_K}\right)_\gamma(w)
-=-k\cdot\frac{s_{I-1}(\gamma)}{f_K(\gamma)}\cdot df_{K+1}(w).
+\frac{\operatorname{Res}_y(T_I(P;y,\lambda\cdot y_j):I)}{R}
+=\prod_b(1-\lambda\cdot y^{(b)}_j).
 \]
-Here we differentiated Euler's identity and used \(f_{K+1}(\gamma)=0\). Clearing denominators extends the identities to every specialization with \(R\ne0\).
+For simple points the resultant with the extra linear form has one linear factor per point and degree \(M\) in that form. Evaluation at \(\lambda=0\) fixes the scalar. The product specializes with multiplicities since it is the norm of \(1-\lambda\cdot y_j\) in the finite flat intersection algebra over \(R\ne0\). Comparing linear terms now gives the mean formula, since the variation of \(T_I\) is \(y_j\cdot s_{I-1}\). In particular the mean is independent of the higher extension terms.
+
+For each simple branch \(y=y(P)\), the field \(-E(y(P))\) already satisfies both identities. The first Taylor equations say \(dG_\alpha(E(y))=-S_\alpha(P)\). Write \(J=D_yT\) at \((P;y,1)\), and let \(N\) shift each block of rows up one place, appending a zero. At fixed \(y\) we have
+\[
+\partial_{e_j} T_{\alpha i}=\partial_{y_j}T_{\alpha,i+1},
+\qquad T_{\alpha,d_\alpha+1}=0.
+\]
+Implicit differentiation therefore gives
+\[
+(\partial_{e_j}y_k)_{k,j}=-J^{-1}\cdot N\cdot J.
+\]
+Its trace is the divergence of \(E(y(P))\), and vanishes by nilpotence. Averaging proves the assertions for \(z\). Clearing powers of \(R\) gives the identities at every specialization with \(R\ne0\).
 
 ### Removing the hyperplane
 
@@ -421,7 +440,7 @@ R=\Delta^M\cdot H+\sum_\alpha G_\alpha\cdot C_\alpha.
 
 For a polynomial \(D\) in the coefficients and point coordinates put
 \[
-b_D=\sum_{j=0}^n\frac{\delta_{(S_\alpha\cdot X_j)_\alpha}D}{D}\cdot\partial_j
+b_D=\sum_{j=0}^n\frac{\delta_{(S_\alpha\cdot Z_j)_\alpha}D}{D}\cdot\partial_j
 \]
 using simultaneous variation of the equations. Expanding at \(P\) gives
 \[
@@ -431,11 +450,43 @@ Differentiating the lift identity shows that \(b_R-b_H\) is a multiple of the Eu
 
 Two changes preserve the asserted equations. Adding \(a\cdot\mathcal E\) with \(a\) homogeneous of degree \(-1\) adds \(d_\alpha\cdot a\) to each diagonal entry and \(n\cdot a\) to the divergence. Adding \(\sum_\beta G_\beta\cdot V_\beta\) adds \(V_\beta(G_\alpha)\) to entry \((\alpha,\beta)\) and \(\sum_\beta V_\beta(G_\beta)\) to the divergence modulo the equations. Consequently \(v=b_H/M\) works.
 
-For a single equation of degree \(d=n\), the construction varies polynomially after clearing denominators. By [coefficient differentiation](#26-coefficient-differentiation), at pole order \(q\) one can use \(H^q\) for every target of degree \(dq-1\). Indeed products of \(S\) with \(q-1\) forms of degree \(d\) span this space, and each derivative increases the denominator exponent by at most one. The index-one hypothesis matters here. For a degree-\(d\) form in only \(d\) variables the direction space would contain \(P\) itself, making the radial direction a common zero on the hypersurface.
+### Residues with poles along the line locus
+
+Let \(X\) be complex and put \(D=X\cap V(H)\). The primitive middle cohomology of \(X\) is supported on \(D\). This support also follows from the cylinder homomorphism of [Voisin, Theorem 1.13(i)](https://webusers.imj-prg.fr/~claire.voisin/Articlesweb/gt-v26-n6-p07-s.pdf#page=13). The field gives a bound on the poles of a primitive for each residue.
+
+For one equation \(G\) of degree \(n\), write \(H_G\) for the universal lift above, evaluated at \(G\). For a source \(S\) of degree \(n-1\) the formula is
+\[
+v_j=\frac{\delta_{S\cdot Z_j}H_G}{n!\cdot H_G}.
+\]
+By [coefficient differentiation](#26-coefficient-differentiation), at pole order \(q+1\) one can use denominator \(H_G^q\) for every target of degree \(nq-1\), \(q\ge1\). Products of \(S\) with \(q-1\) forms of degree \(n\) span this space, and each derivative increases the exponent by at most one. For \(n\ge3\), taking \(q=n-1\) gives the support assertion by the [fixed-open criterion](01-certificates.md#principal-parts-on-an-affine-open) and [Griffiths' theorem](01-certificates.md#projective-residues-and-the-hodge-filtration). A smooth conic has zero middle cohomology.
+
+**Example (quintic fourfold).** Here \(r=650\), so \(H_G^2\) suffices for all degree-nine numerators at pole order three. These residues fill \(F^2H^4_{\rm prim}\). By the [degree-four criterion](03-geometric-support.md#degree-four-hodge-classes), every rational primitive Hodge class is therefore represented by a rational combination of surfaces in \(D\).
+
+**Several equations.** For \(c\ge2\), cover \(\mathbb P^n\setminus X\) by the affine opens \(G_\alpha\ne0\). By localization and purity the image of \(H^{n+c-1}(\mathbb P^n\setminus X)\) under residue is the kernel of Gysin on \(H^{n-c}(X)\), the primitive part. In this top Čech–de Rham degree the only terms are \(n\)-forms on the full intersection, of the form
+\[
+\frac{A\cdot\Omega}{\prod_\alpha G_\alpha^{1+p_\alpha}},
+\qquad p_\alpha\ge0,\qquad
+\deg A=\sum_\alpha p_\alpha\cdot d_\alpha-1.
+\]
+Thus \(|p|=\sum_\alpha p_\alpha\ge1\). On \(H\ne0\) we can integrate each such form modulo terms missing one of the poles \(G_\alpha\), using an \((n-1)\)-form whose only additional denominator is \(H^{|p|}\). Terms missing a pole are Čech coboundaries.
+
+The equality \(\sum d_\alpha=n\) makes the primitive projective. Differentiating gives
+\[
+d\left(-\frac{\iota_v\Omega}{\prod_\alpha G_\alpha}\right)
+=\left(\sum_\alpha\frac{v(G_\alpha)}{G_\alpha}-\operatorname{div}v\right)
+  \cdot\frac{\Omega}{\prod_\alpha G_\alpha}
+\equiv\left(\sum_\alpha\frac{S_\alpha}{G_\alpha}\right)
+  \cdot\frac{\Omega}{\prod_\alpha G_\alpha}.
+\]
+Here the congruence discards terms missing a pole. Each off-diagonal term of \(B\) cancels a factor \(G_\beta\) in the denominator, and the trace cancels the divergence modulo the equations.
+
+These cancellations hold universally after inverting \(H\). Indeed the universal ideal \(I=(G_\alpha)_\alpha\) is prime. Away from the cone vertex the incidence is a vector bundle over the punctured coordinate space, and the vertex has codimension \(n+1>c\) in the ambient space. The complete intersection has no embedded components. Thus \(H\cdot(v(G_\alpha)-S_\alpha)\in I\), giving a choice of \(B\) with \(H\cdot B\) polynomial and each entry homogeneous in \(Z\). Its reduction modulo \(I\) agrees generically with the original one because the \(G_\alpha\) freely generate \(I/I^2\) over the quotient. Hence \(H^2\cdot(\operatorname{div}v-\operatorname{tr}B)\in I\).
+
+Choose \(\alpha\) with \(p_\alpha>0\) and set the other sources to zero. Differentiate \(p_\beta-\mathbf 1_{\beta=\alpha}\) times in each equation \(G_\beta\), varying it by arbitrary forms of degree \(d_\beta\). On the right this gives, up to a nonzero scalar, the product of \(S_\alpha\) and the varying forms as numerator. These products span the required degree. One can do this on fixed opens by giving each variation its own square-zero parameter and extracting their product. Invertible denominators stay invertible, each discarded term still omits the same pole, and each derivative raises the exponent of \(H\) in the primitive by at most one. This proves the bound and, by compatibility of residue with restriction, the support assertion.
 
 ### Keeping one coordinate fixed
 
-For a hypersurface the field \(z\) can be preferable in a family. Choose the directions to be all coordinate vectors except the one for \(X_0\). Since \(z(X_0)=0\), the field \(X_0^{d(q-1)}\cdot z/q\) serves \(X_0^{d(q-1)}\cdot S\) with zero divergence and the same denominator \(R\), at every pole order \(q\).
+For a degree-\(d\) hypersurface in \(\mathbb P^d\) the field \(z\) can be preferable in a family. Choose the directions to be all coordinate vectors except the one for \(X_0\). Since \(z(X_0)=0\), the field \(X_0^{d(q-1)}\cdot z/q\) serves \(X_0^{d(q-1)}\cdot S\) with zero divergence and the same denominator \(R\) for every \(q\ge1\). With only \(d\) variables the direction space would contain \(P\) itself, making the radial direction a common zero on the hypersurface.
 
 For clearing passive coefficients, assign a coefficient of \(G\) the exponent vector of its monomial and assign \(P_j\) weight \(-\mathbf e_j\). Under diagonal rescaling of variables and inverse rescaling of \(P\), the resultant transforms by the \(d!\)-th power of the product of the scales in the moving directions. Thus \(R\) has weight zero in \(X_0\) and \(d!\) in each moving coordinate. For a monomial \(S\) of exponent vector \(\nu\), the numerator \(R\cdot z_j\) has this weight minus \(\nu+\mathbf e_j\), by the coefficient derivative defining \(z_j\).
 
