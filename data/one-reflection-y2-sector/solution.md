@@ -27,7 +27,7 @@ Q&=(Z^2-k\cdot\xi^2)^2-4\xi^4/k
 F/U&=W^2-Q/4.
 \end{aligned}
 \]
-Indeed \(k\cdot\xi^2\cdot U=a^6\) and \(\xi^4\cdot U/k=b^6\). The terms involving \(Z\) combine by squaring \(U\cdot Z+y^3=R-\ell\cdot m\cdot y\).
+Indeed \(k\cdot\xi^2\cdot U^2=a^6\) and \(\xi^4\cdot U/k=b^6\). The terms involving \(Z\) combine by squaring \(U\cdot Z+y^3=R-\ell\cdot m\cdot y\).
 
 Apply [the double-plane construction](../../docs/02-explicit-constructions.md#24a-double-planes-and-the-28-bitangents) with \(S=y\cdot\xi^2\). The plane field \(b_*=-4v_Q(S)\) has divergence zero and sends \(Q\) to \(-4S\). Give it a fourth component
 \[

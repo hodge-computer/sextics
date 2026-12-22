@@ -4,9 +4,96 @@
 ((root) => {
   'use strict';
 
+  // A norm L(R)L(-R) is real on the section. Keep the two real factors
+  // separate. Where R is imaginary the factors are conjugate, so the
+  // simultaneous vanishing of the two components of L(R) is the test.
+  function quadraticNorm({ inputs, groups }, nodes, values) {
+    const [h, u, v, x, y, w, a, b, left, right] = inputs;
+    const indices = [], coefficients = [], blocks = [];
+    let maxPower = 0, width = 0;
+    for (const [i, j, k, c, rows] of groups) {
+      blocks.push(i, j, k, c, rows.length);
+      maxPower = Math.max(maxPower, i, j, k);
+      for (const [s, t, p, q, cs] of rows) {
+        indices.push(s, t, p, q, cs.length);
+        coefficients.push(...cs);
+        width = Math.max(width, cs.length);
+        maxPower = Math.max(maxPower, s, t, p, q, cs.length);
+      }
+    }
+    const index = Int32Array.from(indices), coeff = Float64Array.from(coefficients);
+    const line = Float64Array.from(blocks), binary = new Float64Array(width * width);
+    const [Z, T, R, X, Y, W, A, B, L, M] = inputs.map(() => new Float64Array(maxPower + 1));
+    function powers(table, value) {
+      table[0] = 1;
+      for (let i = 1; i <= maxPower; i++) table[i] = table[i - 1] * value;
+    }
+    const start = nodes.length;
+    function run() {
+      const real = values[h] >= 0, root = Math.sqrt(Math.abs(values[h]));
+      // Every group has the same i+j+2k. Remove that common positive
+      // power before computing high powers near the ramification locus.
+      const scale = Math.max(Math.abs(values[x]), root) || 1;
+      const r = root / scale, z = values[u] / scale, d = values[v] * r;
+      powers(X, (values[x] / scale) ** 2);
+      powers(R, r);
+      powers(Y, values[y]);
+      powers(W, values[w]);
+      powers(A, values[a]);
+      powers(B, values[b]);
+      powers(L, values[left]);
+      powers(M, values[right]);
+      if (real) {
+        powers(Z, z + d);
+        powers(T, z - d);
+      } else {
+        Z[0] = 1;
+        T[0] = 0;
+        for (let i = 1; i <= maxPower; i++) {
+          Z[i] = Z[i - 1] * z - T[i - 1] * d;
+          T[i] = T[i - 1] * z + Z[i - 1] * d;
+        }
+      }
+      for (let n = 0; n < width; n++)
+        for (let i = 0; i <= n; i++) binary[width * n + i] = L[i] * M[n - i];
+
+      let m = 0, p = 0, q = 0, f = 0, g = 0, af = 0, ag = 0;
+      while (m < line.length) {
+        const i = line[m++], j = line[m++], k = line[m++], c = line[m++], n = line[m++];
+        let sum = 0;
+        for (let t = 0; t < n; t++) {
+          const s = Y[index[p++]] * W[index[p++]] * A[index[p++]] * B[index[p++]];
+          const len = index[p++], end = q + len;
+          let e = (len - 1) * width, bv = 0;
+          while (q < end) bv += coeff[q++] * binary[e++];
+          sum += bv * s;
+        }
+        const value = sum * c * R[j] * X[k];
+        if (real) {
+          f += value * Z[i];
+          g += (j % 2 ? -value : value) * T[i];
+        } else {
+          const phase = j % 4 >= 2 ? -value : value;
+          f += phase * (j % 2 ? -T[i] : Z[i]);
+          g += phase * (j % 2 ? Z[i] : T[i]);
+        }
+        af += Math.abs(value * Z[i]);
+        ag += Math.abs(value * T[i]);
+      }
+      // Relative magnitudes keep differences of scale from triggering
+      // refinement of entire triangles far away from the zero set.
+      values[start] = f / ((real ? af : af + ag) || 1);
+      values[start + 1] = real ? g / (ag || 1) : values[start];
+      values[start + 2] = real ? 0 : g / (af + ag || 1);
+    }
+    return { run, factors: [[start, start + 2], [start + 1, start + 2]] };
+  }
+
+
   // Compile once per slice. Separate real and imaginary parts algebraically so
   // the inner loop only needs scalar additions and multiplications.
   function compile(formula, signs) {
+    let args;
     const nodes = [], keys = new Map();
     function node(op, a, b) {
       const key = op + ':' + a + ':' + b;
@@ -121,10 +208,19 @@
         } else if (op === 'pow') split(a);
         else collect(p[i]);
       }
-      split(formula.output);
+      if (formula.quadraticNorm) {
+        args = formula.quadraticNorm.inputs.map(i => {
+          if (p[i][1] !== zero) throw new Error('Quadratic norm inputs must be real on this section.');
+          return p[i][0];
+        });
+      } else split(formula.output);
     }
     // A multiple isolated root may have no sign change in either component.
     // Detect coordinate pairs that make both vanish directly in the expression tree.
+    const values = new Float64Array(nodes.length + (args ? 3 : 0));
+    const norm = args && quadraticNorm({ ...formula.quadraticNorm, inputs: args }, nodes, values);
+    if (norm) factors.push(...norm.factors);
+    const originalCount = factors.length;
     for (const [re, im] of factors.slice()) {
       if (!im) continue;
       function vanishes(i, j) {
@@ -132,6 +228,8 @@
         for (const [op, a, b] of nodes)
           forced.push(op === 'c' ? a === 0 : op === 'x' ? a === i || a === j :
             op === '+' ? forced[a] && forced[b] : forced[a] || forced[b]);
+        // At R = 0, u = x = 0 the common positive weight kills every group.
+        if (norm) return forced[args[0]] && forced[args[1]] && forced[args[3]];
         return forced[re] && forced[im];
       }
       for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++)
@@ -140,7 +238,7 @@
     }
     // Store one small arithmetic program for all samples, independent of
     // the graphics driver. Each instruction gives a destination and two inputs.
-    const values = new Float64Array(nodes.length), code = [];
+    const code = [];
     nodes.forEach(([op, a, b], i) => {
       if (op === 'c') values[i] = a;
       if (op === '+' || op === '*') code.push(i, op === '+', a, b);
@@ -155,15 +253,16 @@
         const a = values[ops[i + 2]], b = values[ops[i + 3]];
         values[ops[i]] = ops[i + 1] ? a + b : a * b;
       }
+      if (norm) norm.run();
     }
-    return { evaluate, values, factors };
+    return { evaluate, values, factors, originalCount, norm };
   }
 
   async function build({ record, mesh, checkpoint = async () => {} }) {
     const { planeMatrix, phaseSigns, displayScale, centerOriginal, vertexCount } = mesh.meta;
     const { divisorProgram, divisorTerms } = record.render;
     if (!divisorProgram && !divisorTerms?.length) return new Float32Array();
-    const { evaluate, values, factors } = compile(divisorProgram || divisorTerms, phaseSigns);
+    const { evaluate, values, factors, originalCount, norm } = compile(divisorProgram || divisorTerms, phaseSigns);
     const { restrict, evaluator } = root.HodgeSliceMesh;
     const { gradient } = evaluator(restrict(record.F, planeMatrix, phaseSigns));
     const vertices = new Float32Array(mesh.buffer), indices = new Uint32Array(mesh.indexBuffer);
@@ -202,10 +301,12 @@
 
     // Mesh vertices have already been projected. One step suffices to
     // compensate for rounding their storage to single precision.
+    const imaginary = norm && new Float64Array(vertexCount);
     const samples = factors.map(() => new Float64Array(vertexCount));
     for (let i = 0; i < vertexCount; i++) {
       if (!(i % 4096)) await checkpoint();
       sample(vertices[9 * i], vertices[9 * i + 1], vertices[9 * i + 2], 1);
+      if (norm) imaginary[i] = values[factors[0][1]];
       for (let j = 0; j < factors.length; j++) samples[j][i] = values[factors[j][0]];
     }
     const segments = [], marks = [];
@@ -269,6 +370,14 @@
       const active = new Uint8Array(vertexCount);
       for (let i = 0; i < indices.length; i += 3) {
         const a = indices[i], b = indices[i + 1], c = indices[i + 2];
+        // A conjugate pair shares one zero set. Away from the real sheets
+        // require a bracket for the imaginary part as well.
+        if (norm && j < originalCount && imaginary[a] && imaginary[b] && imaginary[c]) {
+          if (j === 1) continue;
+          const lo = Math.min(imaginary[a], imaginary[b], imaginary[c]);
+          const hi = Math.max(imaginary[a], imaginary[b], imaginary[c]);
+          if (lo > 0 || hi < 0) continue;
+        }
         const lo = Math.min(signs[a], signs[b], signs[c]);
         const hi = Math.max(signs[a], signs[b], signs[c]);
         if (lo !== hi && lo * 4 <= hi && hi * 4 >= lo) active[a] = active[b] = active[c] = 1;
@@ -338,12 +447,16 @@
           const y = p[1] + (q[1] - p[1]) * t;
           const z = p[2] + (q[2] - p[2]) * t;
           isolated(x, y, z, re, im);
-        } else segments.push(p[0], p[1], p[2], q[0], q[1], q[2], 1);
+        } else if (j < originalCount) {
+          // Auxiliary coordinate pairs only contribute isolated marks.
+          segments.push(p[0], p[1], p[2], q[0], q[1], q[2], 1);
+        }
       }
       for (let i = 0; i < indices.length; i += 3) {
         if (!(i % 12288)) await checkpoint();
         const a = indices[i], b = indices[i + 1], c = indices[i + 2];
         if (active[a] + active[b] + active[c] < 2) continue;
+        if (norm && j === 1 && imaginary[a] && imaginary[b] && imaginary[c]) continue;
         const x = mid(a, b), y = mid(b, c), z = mid(a, c);
         trace(a, x, z);
         trace(x, b, y);
