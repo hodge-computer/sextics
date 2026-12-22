@@ -351,6 +351,7 @@
             return;
           }
           if (data.type === 'status') {
+            if (data.value.sceneId && data.value.sceneId !== record?.id) return;
             if (data.value.meta) meta = data.value.meta;
             onStatus(data.value);
           } else if (data.type === 'mode' && mode !== data.value) {

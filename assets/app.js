@@ -17,7 +17,6 @@
     renderer: null,
     exploring: false,
     surfaceState: 'loading',
-    sceneHasDivisor: false,
     filterStatus: 'all', // 'all' | 'open' | 'solved'
     loadId: 0,
     lastFocus: null,
@@ -675,12 +674,25 @@
     $('stageMeta').innerHTML = `<span class="stage-meta-text">${html}</span>`;
   }
 
+  function updateDivisorToggle(visible, pending = false) {
+    const toggle = $('divisorToggle');
+    toggle.hidden = !visible && !pending;
+    toggle.disabled = pending;
+    toggle.setAttribute('aria-busy', String(pending));
+    toggle.title = pending ? 'Tracing the divisor…' :
+      state.sceneId === 'home' ? 'Toggle highlighted curves' : 'Toggle D = 0 certificate locus';
+    toggle.setAttribute('aria-label', toggle.title);
+  }
+
   function onStatus(status) {
     if (status.state) {
       state.surfaceState = status.state;
       updateSurfaceLoading();
     }
-    $('surfaceStatus').textContent = status.state === 'ready' ? '' : status.message || '';
+    const pending = !!status.meta?.divisorPending;
+    $('surfaceStatus').textContent = pending ? 'Tracing the divisor…' :
+      status.state === 'ready' ? '' : status.message || '';
+    if (status.state === 'error') updateDivisorToggle(false);
     if (status.state === 'ready' && state.renderer) {
       const meta = state.renderer.getMeta();
       if (meta) {
@@ -688,10 +700,8 @@
         $('sliceLabel').textContent = phased
           ? 'real slice in complex coordinates'
           : 'real slice of X = {F = 0}';
-        const hasDivisor = !!meta.divisorVisible;
-        state.sceneHasDivisor = hasDivisor;
-        $('divisorToggle').hidden = !hasDivisor;
-        setStageMeta(hasDivisor);
+        updateDivisorToggle(meta.divisorVisible, pending);
+        setStageMeta(meta.divisorVisible || pending);
       }
     }
   }
@@ -706,11 +716,9 @@
       !!(record.render?.divisorTerms?.length || record.render?.divisorProgram));
     $('homeCurveGuide').hidden = !home;
     $('atlasCurveGuide').hidden = home;
-    $('divisorToggle').title = home ? 'Toggle highlighted curves' : 'Toggle D = 0 certificate locus';
+    updateDivisorToggle(hasDivisor, hasDivisor && !home);
     $('homeCurveLabel').hidden = !home;
     $('atlasCurveLabel').hidden = home;
-    state.sceneHasDivisor = hasDivisor;
-    $('divisorToggle').hidden = !hasDivisor;
     $('sceneSwatch').className = `scene-swatch ${status}`;
     $('exploreInfo').innerHTML =
       `<span class="explore-status-dot ${status}" aria-hidden="true"></span><span class="explore-instance-name">${escape(title)}</span>`;
