@@ -1,6 +1,6 @@
 import HodgeComputer.Constructions.CubicSurfaces.DirectionalResultant
 import Mathlib.Tactic.Eval
-import HodgeComputer.Constructions.PolynomialEncoding.KroneckerCheck
+import HodgeComputer.Constructions.PolynomialEncoding.Packing
 
 /-!
 # A directional resultant in weighted coordinates
@@ -65,51 +65,7 @@ def defect (d x y z : Table) : Expr :=
     (.add (.mul n (.add (.mul ex (chart ab d)) (.mul (chart one y) (chart cm d))))
       (.mul (chart one z) (chart cn d)))
 
-private def limit (i : Fin 4) : ℕ := ![13,13,20,32] i
-private def base : ℕ := 2^68
-
-private def test (e f : Expr) : Bool :=
-  let v : ℕ → ℤ := fun
-    | 0 => Int.ofNat base
-    | 1 => Int.ofNat (Nat.pow base 13)
-    | 2 => Int.ofNat (Nat.pow base 169)
-    | 3 => Int.ofNat (Nat.pow base 3380)
-    | _ => 0
-  let t : ℕ → ℕ := fun i => if i < 4 then 1 else 0
-  let p := fastSplitNat t e
-  let q := fastSplitNat t f
-  varsInRange 4 e && varsInRange 4 f &&
-  decide (exprDeg 0 e < 13) && decide (exprDeg 1 e < 13) &&
-  decide (exprDeg 2 e < 20) && decide (exprDeg 3 e < 32) &&
-  decide (exprDeg 0 f < 13) && decide (exprDeg 1 f < 13) &&
-  decide (exprDeg 2 f < 20) && decide (exprDeg 3 f < 32) &&
-  decide (Nat.add p.1 q.2 < base) && decide (Nat.add q.1 p.2 < base) &&
-  decide (fastEvalZ v e = fastEvalZ v f)
-
-set_option exponentiation.threshold 10000 in
-private theorem sound {R : Type*} [CommRing R]
-    (v : ℕ → R) (e f : Expr) (h : test e f = true) : ringEval v e = ringEval v f := by
-  dsimp only [test] at h
-  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
-  rcases h with ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨he,hf⟩,e0⟩,e1⟩,e2⟩,e3⟩,f0⟩,f1⟩,f2⟩,f3⟩,hp⟩,hn⟩,hd⟩
-  let b : ℕ → ℤ := fun
-    | 0 => Int.ofNat base
-    | 1 => Int.ofNat (Nat.pow base 13)
-    | 2 => Int.ofNat (Nat.pow base 169)
-    | 3 => Int.ofNat (Nat.pow base 3380)
-    | _ => 0
-  have hb : b = fun i => (value limit base i : ℤ) := by
-    funext i
-    match i with
-    | 0 | 1 | 2 | 3 => simp [b, value, stride, Fin.prod_univ_four, limit]
-    | i + 4 => simp [b, value]
-  apply identity_of_kronecker v limit base e f (by decide) he hf
-  · intro i; fin_cases i <;> simpa [limit]
-  · intro i; fin_cases i <;> simpa [limit]
-  · simpa [positiveMass, fastSplitNat_eq] using hp
-  · simpa [negativeMass, fastSplitNat_eq] using hn
-  · change fastEvalZ b e = fastEvalZ b f at hd
-    simpa only [fastEvalZ_eq,hb] using hd
+private def packing : Packing 4 := ⟨![13, 13, 20, 32], 68⟩
 
 def pointValue (t : Table) : ℤ :=
   (t.map (fun (n,rs) => if n = 0 then
@@ -125,16 +81,16 @@ structure Data where
   hY : graded 19 Y = true
   hZ : graded 19 Z = true
   hp : pointValue D = -708588
-  dir : test (along X Y Z) (chart one D) = true
-  div : test (defect D X Y Z) (.num 0) = true
+  dir : packing.Certifies (along X Y Z) (chart one D)
+  div : packing.Certifies (defect D X Y Z) (.num 0)
 
 theorem Data.direction {R : Type*} [CommRing R] (data : Data) (v : ℕ → R) :
     ringEval v (along data.X data.Y data.Z) = ringEval v (chart one data.D) :=
-  sound v _ _ data.dir
+  data.dir.sound v
 
 theorem Data.divergence {R : Type*} [CommRing R] (data : Data) (v : ℕ → R) :
     ringEval v (defect data.D data.X data.Y data.Z) = 0 := by
-  simpa only [ringEval, Int.cast_zero] using sound v _ _ data.div
+  simpa only [ringEval, Int.cast_zero] using data.div.sound v
 
 open CubicResultant
 
@@ -167,11 +123,11 @@ private noncomputable def rad : Table := eval% table (endpoint.variation target 
 private noncomputable def first : Table := eval% table (endpoint.variation target 1) 48
 private noncomputable def second : Table := eval% table (endpoint.variation target 2) 48
 
-private theorem dir_check : test (along rad first second) (chart one den) = true := by
-  decide +kernel
+private theorem dir_check : packing.Certifies (along rad first second) (chart one den) := by
+  constructor <;> decide +kernel
 
-private theorem div_check : test (defect den rad first second) (.num 0) = true := by
-  decide +kernel
+private theorem div_check : packing.Certifies (defect den rad first second) (.num 0) := by
+  constructor <;> decide +kernel
 
 noncomputable def witness : Data :=
   ⟨den, rad, first, second, by decide +kernel, by decide +kernel, by decide +kernel,

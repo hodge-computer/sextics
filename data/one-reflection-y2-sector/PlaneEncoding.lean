@@ -1,6 +1,5 @@
-import HodgeComputer.Constructions.PolynomialEncoding.KroneckerCheck
+import HodgeComputer.Constructions.PolynomialEncoding.Packing
 import Mathlib.RingTheory.Derivation.Basic
-import Mathlib.Tactic.FinCases
 
 /-!
 Sparse Horner forms for the double plane. A branch of the tree factors
@@ -16,7 +15,6 @@ namespace Plane408
 
 open Lean.Grind.CommRing (Expr)
 open PolynomialEncoding.SignedExpressions
-open PolynomialEncoding.KroneckerCheck
 
 inductive Form where
   | coeff : ℤ → Form
@@ -105,80 +103,5 @@ theorem Form.chain (f : Form) (D : Derivation K R R) (z p u k a b : R)
     | 3 => simp [point, zWeight, yWeight, hk]
     | j + 4 => simp [point, zWeight, yWeight]
   simpa [Form.eval, Form.dz, Form.dy] using (mark_rule D _ a b hv f 0 0).symm
-
-/-- A summary of the four degrees and the positive and negative coefficient masses.
-Combining summaries lets the kernel check each large table just once. -/
-structure Size where
-  ok : Bool
-  z : ℕ
-  p : ℕ
-  u : ℕ
-  k : ℕ
-  mass : ℕ × ℕ
-  deriving DecidableEq
-
-def size (e : Expr) : Size :=
-  ⟨varsInRange 4 e, exprDeg 0 e, exprDeg 1 e, exprDeg 2 e, exprDeg 3 e,
-    fastSplitNat (fun i => if i < 4 then 1 else 0) e⟩
-
-def Size.plus (a b : Size) : Size :=
-  ⟨a.ok && b.ok, max a.z b.z, max a.p b.p, max a.u b.u, max a.k b.k,
-    (a.mass.1 + b.mass.1, a.mass.2 + b.mass.2)⟩
-
-def Size.minus (a b : Size) : Size :=
-  ⟨a.ok && b.ok, max a.z b.z, max a.p b.p, max a.u b.u, max a.k b.k,
-    (a.mass.1 + b.mass.2, a.mass.2 + b.mass.1)⟩
-
-def Size.times (a b : Size) : Size :=
-  ⟨a.ok && b.ok, a.z + b.z, a.p + b.p, a.u + b.u, a.k + b.k, fastPairMul a.mass b.mass⟩
-
-theorem size_add (e f : Expr) : size (.add e f) = (size e).plus (size f) := rfl
-theorem size_sub (e f : Expr) : size (.sub e f) = (size e).minus (size f) := rfl
-theorem size_mul (e f : Expr) : size (.mul e f) = (size e).times (size f) := rfl
-
-def fits (d₀ d₁ d₂ d₃ b : ℕ) (x y : Size) : Bool :=
-  x.ok && y.ok &&
-  decide (x.z < d₀) && decide (x.p < d₁) && decide (x.u < d₂) && decide (x.k < d₃) &&
-  decide (y.z < d₀) && decide (y.p < d₁) && decide (y.u < d₂) && decide (y.k < d₃) &&
-  decide (x.mass.1 + y.mass.2 < b) && decide (y.mass.1 + x.mass.2 < b)
-
-def bigVal (d₀ d₁ d₂ b : ℕ) : ℕ → ℤ
-    | 0 => Int.ofNat b
-    | 1 => Int.ofNat (Nat.pow b d₀)
-    | 2 => Int.ofNat (Nat.pow b (d₀ * d₁))
-    | 3 => Int.ofNat (Nat.pow b (d₀ * (d₁ * d₂)))
-    | _ => 0
-
-def num (d₀ d₁ d₂ b : ℕ) (e f : Expr) : Prop :=
-  let v := bigVal d₀ d₁ d₂ b
-  fastEvalZ v e = fastEvalZ v f
-
-/-- A four-variable instance of the mixed-radix identity theorem. -/
-theorem check_sound (v : ℕ → R) (d₀ d₁ d₂ d₃ b : ℕ) (hb : 0 < b) (e f : Expr)
-    (h : fits d₀ d₁ d₂ d₃ b (size e) (size f) = true) (hnum : num d₀ d₁ d₂ b e f) :
-    ringEval v e = ringEval v f := by
-  dsimp only [fits, size] at h
-  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
-  rcases h with
-    ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨he, hf⟩, e₀⟩, e₁⟩, e₂⟩, e₃⟩, f₀⟩, f₁⟩, f₂⟩, f₃⟩, hp⟩, hn⟩
-  let d : Fin 4 → ℕ := ![d₀, d₁, d₂, d₃]
-  let w := bigVal d₀ d₁ d₂ b
-  have hw : w = (fun i => (value d b i : ℤ)) := by
-    funext i
-    match i with
-    | 0 => simp [w, bigVal, value, stride, d]
-    | 1 => simp [w, bigVal, value, stride, d]
-    | 2 => simp [w, bigVal, value, stride, d, Fin.prod_univ_succ]
-    | 3 => simp [w, bigVal, value, stride, d, Fin.prod_univ_succ]
-    | j + 4 => simp [w, bigVal, value]
-  apply identity_of_kronecker (n := 4) v d b e f hb he hf
-  · intro i
-    fin_cases i <;> simpa [d]
-  · intro i
-    fin_cases i <;> simpa [d]
-  · simpa [positiveMass, fastSplitNat_eq] using hp
-  · simpa [negativeMass, fastSplitNat_eq] using hn
-  · change fastEvalZ w e = fastEvalZ w f at hnum
-    simpa only [fastEvalZ_eq, hw] using hnum
 
 end Plane408

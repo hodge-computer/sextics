@@ -1,4 +1,4 @@
-import Proposal.Tables
+import Proposal.Resultant
 
 /-!
 The divergence identity has the larger positional check. Assemble each
@@ -9,83 +9,55 @@ evaluation used in the soundness theorem.
 -/
 namespace Contact
 open PolynomialEncoding.KroneckerCheck PolynomialEncoding.SignedExpressions
-set_option exponentiation.threshold 100000
 
 def small (w : Weight) : List Row → ℤ
   | [] => 0
-  | r::rs => Int.add ((r.coeff*(w r : ℤ)) <<< (168*(r.i+31*r.j))) (small w rs)
+  | r::rs => Int.add ((r.coeff*(w r : ℤ)) <<< (packing.offset 0 * r.i + packing.offset 1 * r.j)) (small w rs)
 
 def medium (w : Weight) : Group → ℤ
   | [] => 0
-  | (k,a)::rs => Int.add ((small w a) <<< (135408*k)) (medium w rs)
+  | (k,a)::rs => Int.add ((small w a) <<< (packing.offset 2 * k)) (medium w rs)
 
 def packed (w : Weight) : Table → ℤ
   | [] => 0
-  | (n,g)::t => Int.add ((medium w g) <<< (4062240*n)) (packed w t)
-
-def contraction (d x y z : Table) : ℤ :=
-  let p := 2^(1+5208+4062240)
-  let q := 2^(1+168)
-  let h := 2^(168+5208+4062240)
-  let lhs := Int.add (Int.add (Int.mul p (packed Row.i x)) (Int.mul q (packed Row.j y)))
-    (Int.mul h (packed (fun r => e r + 2) z))
-  let rhs := Int.add (Int.add
-    (Int.mul p (Int.mul (packed one x) (packed Row.i d)))
-    (Int.mul q (Int.mul (packed one y) (packed Row.j d))))
-    (Int.mul h (Int.mul (packed one z) (packed e d)))
-  Int.sub (Int.mul (packed one d) lhs) rhs
-
-end Contact
-
-namespace Contact
-open PolynomialEncoding.KroneckerCheck PolynomialEncoding.SignedExpressions
-
-def v : ℕ → ℤ
-  | 0 => 2^168
-  | 1 => 2^5208
-  | 2 => 2^135408
-  | 3 => 2^4062240
-  | _ => 0
+  | (n,g)::t => Int.add ((medium w g) <<< (packing.offset 3 * n)) (packed w t)
 
 private theorem small_eq (w : Weight) (a : List Row) :
-    small w a = ringEval v (inner w a) := by
+    small w a = ringEval packing.point (inner w a) := by
   induction a with
   | nil => rfl
   | cons r rs ih =>
     simp only [small,inner,ringEval,ih,Int.shiftLeft_eq]
-    refine congrArg (fun a : ℤ => a + ringEval v (inner w rs)) ?_
-    change _ * 2^(168*(r.i+31*r.j)) = _ * ((2:ℤ)^168)^r.i * ((2:ℤ)^5208)^r.j
-    rw [Nat.mul_add,pow_add,pow_mul,← Nat.mul_assoc,show 168*31=5208 by decide,pow_mul]
-    rw [Int.cast_id,mul_assoc (r.coeff * (w r : ℤ))]
+    refine congrArg (fun a : ℤ => a + ringEval packing.point (inner w rs)) ?_
+    rw [pow_add, pow_mul, pow_mul, Packing.point_eq, Packing.point_eq, Int.cast_id,
+      mul_assoc (r.coeff * (w r : ℤ))]
 
 private theorem medium_eq (w : Weight) (a : Group) :
-    medium w a = ringEval v (blockExpr w a) := by
+    medium w a = ringEval packing.point (blockExpr w a) := by
   induction a with
   | nil => rfl
   | cons r rs ih =>
     rcases r with ⟨k,a⟩
-    simp only [medium,blockExpr,ringEval,ih,Int.shiftLeft_eq,small_eq,pow_mul]
-    exact congrArg (fun a : ℤ => a + ringEval v (blockExpr w rs)) (mul_comm _ _)
+    simp only [medium,blockExpr,ringEval,ih,Int.shiftLeft_eq,small_eq,pow_mul,Packing.point_eq]
+    exact congrArg (fun a : ℤ => a + ringEval packing.point (blockExpr w rs)) (mul_comm _ _)
 
 theorem packed_eq (w : Weight) (a : Table) :
-    packed w a = ringEval v (chart w a) := by
+    packed w a = ringEval packing.point (chart w a) := by
   induction a with
   | nil => rfl
   | cons r rs ih =>
     rcases r with ⟨k,a⟩
-    simp only [packed,chart,ringEval,ih,Int.shiftLeft_eq,medium_eq,pow_mul]
-    exact congrArg (fun a : ℤ => a + ringEval v (chart w rs)) (mul_comm _ _)
+    simp only [packed,chart,ringEval,ih,Int.shiftLeft_eq,medium_eq,pow_mul,Packing.point_eq]
+    exact congrArg (fun a : ℤ => a + ringEval packing.point (chart w rs)) (mul_comm _ _)
 
-theorem contraction_eq (d x y z : Table) :
-    contraction d x y z = ringEval v (defect d x y z) := by
-  have hp : (2:ℤ)^(1+5208+4062240) = 2*(v 1*v 3) := by
-    rw [pow_add,pow_add,pow_one,mul_assoc]
-    rfl
-  have hq : (2:ℤ)^(1+168) = 2*v 0 := by rw [pow_add,pow_one]; rfl
-  have hh : (2:ℤ)^(168+5208+4062240) = v 0*(v 1*v 3) := by
-    rw [pow_add,pow_add,mul_assoc]
-    rfl
-  simp only [contraction,packed_eq,defect,ringEval,Int.cast_ofNat,hp,hq,hh]
-  rfl
+theorem direction_value :
+    fastEvalZ packing.point (along First Second Third) = fastEvalZ packing.point (rhs Den) := by
+  simp only [fastEvalZ_eq, along, rhs, ringEval, ← packed_eq]
+  decide +kernel
+
+theorem cancellation_value :
+    fastEvalZ packing.point (defect Den First Second Third) = fastEvalZ packing.point (.num 0) := by
+  simp only [fastEvalZ_eq, defect, ringEval, ← packed_eq]
+  decide +kernel
 
 end Contact

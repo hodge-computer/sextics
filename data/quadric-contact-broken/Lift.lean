@@ -127,8 +127,8 @@ structure Data where
   hY : graded 40 0 Y = true
   hZ : graded 38 1 Z = true
   hp : pointValue D = 2220967984329916416
-  dir : test (along X Y Z) (rhs D) = true
-  div : test (defect D X Y Z) (.num 0) = true
+  dir : packing.Certifies (along X Y Z) (rhs D)
+  div : packing.Certifies (defect D X Y Z) (.num 0)
 
 def fs (p : Point R) := 42*p.s^2 + 7*p.t^2 + 280*(p.r^2+p.r*p.c*p.d+p.c^2*p.d^2)
 def ft (p : Point R) := 14*p.s*p.t + 20*p.r*(p.c^2+2*p.d^2)
@@ -147,8 +147,8 @@ def Cancellation (p : Point R) : Prop :=
       p.s*p.t*(poly p f.Z*poly p f.D e)
 
 theorem on_chart (s t r c : R) : Equation f (chartPoint s t r c) ∧ Cancellation f (chartPoint s t r c) := by
-  have a := sound (vars s t r c) _ _ f.dir
-  have b := sound (vars s t r c) _ _ f.div
+  have a := f.dir.sound (vars s t r c)
+  have b := f.div.sound (vars s t r c)
   simp only [Equation,Cancellation,chart_eval _ _ _ _ _ _ _ _ f.hX,
     chart_eval _ _ _ _ _ _ _ _ f.hY,chart_eval _ _ _ _ _ _ _ _ f.hD,
     chart_eval _ _ _ _ _ _ _ _ f.hZ]

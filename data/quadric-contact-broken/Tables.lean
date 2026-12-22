@@ -1,4 +1,4 @@
-import HodgeComputer.Constructions.PolynomialEncoding.KroneckerCheck
+import HodgeComputer.Constructions.PolynomialEncoding.Packing
 
 /-! Exact sparse expressions in the coordinates S,T,r,c,d. Each outer block
 has fixed n = floor((T-degree + r-degree + c-degree)/2). On substituting
@@ -76,50 +76,6 @@ def defect (d x y z : Table) : Expr :=
     (m h (m (chart one z) (chart e d)))
   .sub (m (chart one d) lhs) v
 
-private def limit (i : Fin 4) : ℕ := ![31,26,30,40] i
-private def base : ℕ := 2^168
-
-def test (e f : Expr) : Bool :=
-  let v : ℕ → ℤ := fun
-    | 0 => Int.ofNat base
-    | 1 => Int.ofNat (Nat.pow base 31)
-    | 2 => Int.ofNat (Nat.pow base 806)
-    | 3 => Int.ofNat (Nat.pow base 24180)
-    | _ => 0
-  let t : ℕ → ℕ := fun i => if i < 4 then 1 else 0
-  let p := fastSplitNat t e
-  let q := fastSplitNat t f
-  varsInRange 4 e && varsInRange 4 f &&
-  decide (exprDeg 0 e < 31) && decide (exprDeg 1 e < 26) &&
-  decide (exprDeg 2 e < 30) && decide (exprDeg 3 e < 40) &&
-  decide (exprDeg 0 f < 31) && decide (exprDeg 1 f < 26) &&
-  decide (exprDeg 2 f < 30) && decide (exprDeg 3 f < 40) &&
-  decide (Nat.add p.1 q.2 < base) && decide (Nat.add q.1 p.2 < base) &&
-  decide (fastEvalZ v e = fastEvalZ v f)
-
-set_option exponentiation.threshold 100000 in
-theorem sound {R : Type*} [CommRing R]
-    (v : ℕ → R) (e f : Expr) (h : test e f = true) : ringEval v e = ringEval v f := by
-  dsimp only [test] at h
-  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
-  rcases h with ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨he,hf⟩,e0⟩,e1⟩,e2⟩,e3⟩,f0⟩,f1⟩,f2⟩,f3⟩,hp⟩,hn⟩,hd⟩
-  let b : ℕ → ℤ := fun
-    | 0 => Int.ofNat base
-    | 1 => Int.ofNat (Nat.pow base 31)
-    | 2 => Int.ofNat (Nat.pow base 806)
-    | 3 => Int.ofNat (Nat.pow base 24180)
-    | _ => 0
-  have hb : b = fun i => (value limit base i : ℤ) := by
-    funext i
-    match i with
-    | 0 | 1 | 2 | 3 => simp [b, value, stride, Fin.prod_univ_four, limit]
-    | i + 4 => simp [b, value]
-  apply identity_of_kronecker v limit base e f (by decide) he hf
-  · intro i; fin_cases i <;> simpa [limit]
-  · intro i; fin_cases i <;> simpa [limit]
-  · simpa [positiveMass, fastSplitNat_eq] using hp
-  · simpa [negativeMass, fastSplitNat_eq] using hn
-  · change fastEvalZ b e = fastEvalZ b f at hd
-    simpa only [fastEvalZ_eq,hb] using hd
+def packing : Packing 4 := ⟨![31, 26, 30, 40], 168⟩
 
 end Contact

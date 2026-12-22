@@ -69,6 +69,7 @@ Large exact polynomial identities are verified without expanding symbolic normal
 
 - `SignedExpressions`, `BivariateExpressions`, `BivariateDifferentiation`, and `PolynomialDigitCheck` split ring expressions into nonnegative parts, differentiate sparse bivariate expressions, and prove positional evaluation injectivity under a coefficient sum bound.
 - `KroneckerCheck` generalizes positional encoding to arbitrary arity (`identity_of_kronecker`, `identity_of_kronecker2`, `identity_of_kronecker3`, `biv_denote_eq_of_kronecker3`) and introduces the polymorphic backend abstraction `PolyOps` / `PolyOpsRel` / `letB` together with certified 3-variable hybrid Kronecker × grid vanishing theorems (`mvPoly3_eq_zero_of_kronecker_grid`, `mvPoly3_eq_zero_of_kronecker2D_gridT`).
+- [`Packing`](lean/HodgeComputer/Constructions/PolynomialEncoding/Packing.lean) takes a strict degree bound per variable and a coefficient bit width. For a closed identity, prove `d.Certifies e f` with `constructor <;> decide +kernel`. The theorem `h.sound v` then gives equality at any point over any commutative ring.
 - `PolyOps` provides dense univariate (`UPoly`), bivariate (`BivL`), and trivariate (`UBivL`) list-polynomial arithmetic over any `PolyOps` backend, with relational lifts, synthetic division by `X - 1`, quadratic-relation reduction (`bivRedOnce`), bilinear weight contraction (`dotW` / `combineBivDot`), and ring-evaluation homomorphisms.
 
 ## Cubic covariants and moving maps
