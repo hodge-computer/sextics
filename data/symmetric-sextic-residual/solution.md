@@ -201,7 +201,76 @@ H_0\cdot(A_Y\cdot D_Y-A_X\cdot D_X)}
 \cdot\mathcal C(\beta,a,b,1).
 \]
 
-These identities hold on the nondegenerate sheets of §3. Thus summing the field over the 34 sheets requires no separate norms of \(\det M_{abSQ}\) or \(U\cdot V\). Further cancellations in the sum, the behavior at chart boundaries and the denominators of the physical lift would all matter for an expanded certificate.
+These identities hold on the nondegenerate sheets of §3. Thus summing the field over the 34 sheets requires no separate norms of \(\det M_{abSQ}\) or \(U\cdot V\).
+
+### The poles on the generic conic
+
+Over \(K=\mathbb C(S,Q,T)\), the affine conic \(F_5=0\) carries **136 simple poles** of \(w_{\rm final}\). They form a single closed point of degree \(136\) over \(K\). The calculation below concerns this particular field. It supplements the existence proof and uses a separate exact verification in [`verify-symmetric-poles.py`](../../scripts/verify-symmetric-poles.py).
+
+Put \(k=(V-1)/(U-1)\) on each sheet. The only possible affine poles of this summand satisfy
+\[
+ D_X+k\cdot D_Y=0.
+\]
+At such a point \(E_0=0\) gives \(N=-9U\cdot V\cdot H_0\cdot D_Y/(U-1)\). Thus the scalar numerator of the simplified field, after removing \(H_0\cdot D_Y/(U-1)\), is
+\[
+ (U-1)\cdot A_Y+(V-1)\cdot A_X-9V\cdot A_{0U}-9U\cdot A_{0V}.
+\]
+The verification checks that this is nonzero on every sheet. The contraction in the \(T\) component is \(2S\cdot T\cdot(L_X\cdot dL_Y-L_Y\cdot dL_X)\) evaluated on the tangent \(F_x\cdot\partial_y-F_y\cdot\partial_x\). It cannot vanish at a simple zero of \(G\). Indeed \(P_Q=-U\cdot V\cdot G\) on the conic. If both linear forms vanish, so does the differential of \(P_Q\). Otherwise vanishing of the contraction makes their derivative vector proportional to their value vector, again giving zero derivative of \(P_Q\).
+
+The line equations depend only on \(S,Q,T\). In particular all the factors in the denominator except \(G\) are constant along the conic. To check simplicity, form the product of the 34 polynomials \(D_X+k\cdot D_Y\) and multiply by its conjugate under \(x\mapsto-x\), using \(3S\cdot x^2=-3T\cdot y^2-H_0\). This gives a polynomial of degree at most \(136\) in \(y\). At \((S,Q)=(2,3)\) modulo \(1009\) the script finds 34 solutions of the line equations with distinct \(U\), invertible fiber Jacobians and nonzero elimination pivots. In each test the product with its conjugate is squarefree of degree \(136\), coprime to \(D_Y\) and to \(x^2\) expressed in \(y\). The factor degrees are
+\[
+\begin{array}{c|l}
+T&\text{degrees}\\ \hline
+5&10,10,116\\
+11&4,66,66\\
+17&1,1,2,10,10,20,92 .
+\end{array}
+\]
+Choose lifts of \(S,Q,T\) in each of these residue classes in \(\mathbb Q_{1009}\), algebraically independent over \(\mathbb Q\). The simple line solutions lift by Hensel’s lemma. They exhaust the generic sheets since their 34 distinct \(U\) are roots of \(P_{34}\) by §4. The squarefree product gives four transverse intersections on each sheet, exhausting the Bézout bound. They lift as well. Consequently all 136 zeros are distinct even after projection to \(y\). The sheet sum is Galois invariant, so normalized trace preserves it. Only one sheet has a pole at each point, and the Poisson and radial terms are regular there. The product with its conjugate is therefore the least common denominator in \(K[y]\), up to a unit, when using the basis \(1,x\) as in [the lift](K5Field.lean).
+
+For irreducibility, fix an embedding of \(\overline{\mathbb Q}\) in \(\overline{\mathbb Q}_{1009}\) for all the lifts. In the absolute Galois group of \(\mathbb Q(S,Q,T)\) consider the inverse image of the decomposition group at this prime of the constants. Each lift embeds the field of rational functions into the local field. The resulting local Galois images lie in this inverse image and map onto the same decomposition group on constants. The inverse image acts transitively on the 136 points since it contains Frobenius elements of the first two types, which have no common proper nonempty subset sum. At the third lift the entire local Galois group fixes a point. Its image together with the geometric subgroup generates the inverse image. Thus the geometric subgroup alone is transitive. This proves irreducibility over \(K\) by extension of algebraically closed constants. In particular the 34 distinct slopes form a single orbit as well.
+
+### The equation on the sextic
+
+The pole just found pulls back to a single irreducible divisor cut out by an equation of degree \(342\). To compute the degree, homogenize the base to \((S,Q,T,W)\), where \(W\) replaces \(V_0=1\). In this calculation we write
+\[
+ e=243H_{\rm cub}=A\cdot U^2V+B\cdot UV^2+C\cdot UV+D\cdot V+E\cdot U,
+\]
+with \(A=-4(S-3Q)^3,\ B=-4(T-3W)^3,\ D=-25S(5S-9Q)^2,\ E=-25T(5T-9W)^2\). Take the [directional resultant](../../docs/02-explicit-constructions.md#a-directional-resultant) \(R\) of the three positive Taylor terms of \(e\) in \(S,Q,T\). Put \(p=R/(U^2V^5)\). After substituting \(V=1+k(U-1)\), form \(J=\operatorname{Res}_U(e,p)\) in degrees \(3,24\). The primitive slope polynomial is proportional to
+\[
+ \frac{J}{k^{12}(k-1)^5(A+kB)^3\cdot W^{18}S^3(5S-9Q)^{12}(5T-9W)^6}.
+\]
+
+We give the degree and boundary checks. The resultant \(R\) has multidegree \((6,3,2)\) in the Taylor terms, hence base degree \(15\). Wherever the linear term has a unit coefficient, restrict the other terms to its kernel. If both vanish to order one the resultant vanishes to order at least five. If their reductions are powers of the same linear form, the Sylvester matrix has nullity at least two. The latter test applies at \(U=0\) and to the top total degree in \(U,V\), since the limiting cubics depend on only two linear forms. At \(V=0\) the leading cubic depends on \(T\) alone in the moving directions, so the former test applies. This gives the divisions in \(p\) and total degree at most \(33-2-7=24\). Thus \(J\) has base degree \(3\cdot15+24\cdot3=117\).
+
+The resultant \(J\) is the product of \(p\) over the three roots of \(e\) times \((k\cdot(A+kB))^{24}\). Compute orders at generic points of each boundary. We may switch from \(dW=0\) to any other direction chart with unit base coordinate when \(W\) is a unit. Indeed on \(e=0\), projection along the base point from \(dW=0\) to \(dS=0\) has determinant \(\pm W/S\). Adding multiples of the base point changes higher Taylor terms only by multiples of lower ones. The transformation law for the resultant therefore supplies a factor \((W/S)^6\) in the original chart, giving \(W^{18}\) in \(J\).
+
+- At \(A+kB=0\) one root escapes to infinity. After dividing \(e\) by \(U^3\), the limiting sum of two cubes vanishes at the base point. On its tangent plane the quadratic and cubic terms both vanish. This gains three orders beyond the two already counted at infinity.
+- At \(k=0\) one root has \(U\) of order \(-1\) and \(V\) of order \(1\). The leading cubic of \(k\cdot e\) depends only on \(S-3Q,T\) in the moving coordinates. Thus \(R\) has order at least \(-11+2\), and \(p\) at least \(-12\), giving \(12\) in \(J\). Switching to \(dQ=0\) and interchanging the roles of \(U,V\) at \(1/k=0\) gives order at least \(24-9-2+5=18\) in the reversed resultant, so \(\deg_k J\le 3\cdot24-18=54\). At \(k=1\) one root has both \(U,V\) of order one in \(k-1\). The leading cubic is a linear combination of \(D,E\). It contains a line through the base point, obtained by fixing the ratio of the two forms before squaring and imposing the remaining linear relation. Thus \(R\) has order at least \(11+1\), giving five in \(p\).
+- At \(S=0\) a root has \(\operatorname{ord}(U)=1\) and the linear equation forces \(dS=O(S)\), giving order at least \(5-2=3\) in \(p\). At \(\delta=5S-9Q=0\) a root has \(\operatorname{ord}(U)=2\). The linear term has order one and its normalized equation forces \(d\delta=O(\delta)\). The restricted higher terms have order at least two. Thus \(R\) has order at least \(6+2\cdot5=16\), leaving \(12\) in \(p\). At \(5T-9W=0\) the same calculation with \(\operatorname{ord}(V)=2\) leaves \(16-10=6\).
+
+The displayed quotient therefore has base degree \(69\) and slope degree at most \(34\). All 34 distinct slopes are roots because the line supplies a common direction and transitivity excludes the exceptional values \(0,1,-A/B\). The script checks primitivity by restriction to a projective line modulo \(1000003\). Three slope evaluations retain degree \(69\) and have gcd one. A common base factor would give a common projective zero on this line.
+
+Substitute \((e_{1,X}^2,Q_X,e_{1,Y}^2,Q_Y)\) and evaluate the binary slope form at \((-\Delta_X^2,\Delta_Y^2)\). This gives degree \(2\cdot69+6\cdot34=342\). No vertical component appears. Indeed in the symmetric coordinates set \(r=e_{3,X}+e_{1,X}^3-2e_{1,X}Q_X\) and similarly \(s\) for the other block. The fiber is \(3r^2+3s^2+H_0=0\), with \(H_0\) homogenized. The discriminants are quadratics in \(r,s\) with leading coefficients \(-27\) and linear coefficients \(10e_{1,X}(5S-9Q),10e_{1,Y}(5T-9W)\). Constancy of their ratio on a smooth conic forces both linear coefficients to vanish. On either line over \(H_0=0\) it requires \(S(5S-9Q)^2+T(5T-9W)^2=0\), coprime to \(H_0\). To see coprimality restrict to \(Q=S,\ W=0\), giving \(16S^3+25T^3\) and \(-S^3-2T^3\). Both exceptions have codimension at least two. The map to symmetric coordinates is finite, and every affine fiber in \(r,s\) has dimension one.
+
+Finally, ordering the coordinates and choosing the relative sign amounts to splitting the two cubics
+\[
+ S z^3-S z^2+Q z-(x-S+2Q),\qquad
+ T z^3-T z^2+z-(y-T+2)
+\]
+and adjoining \(\sqrt{S/T}\). The script exhibits five regular points modulo \(1009\) whose Frobenius types in \(S_3\times S_3\times C_2\) are
+\[
+ (1,1,+),\quad (2,1,+),\quad (1,2,+),\quad (3,3,+),\quad (3,2,-),
+\]
+where \(2,3\) denote cycle lengths. Use algebraically independent lifts as before. Conjugating the two separate transpositions by the pair of 3-cycles generates both symmetric groups. The last element supplies the sign. At the split point the local group fixes all the choices, so the geometric group is again the full group. This proves the assertion about the pullback.
+
+### What the lift forces
+
+The coordinate Jacobian, weight and normal derivative are units at the generic point of this divisor, so the pole persists on the sextic. Moreover, the specific ambient construction in [`SymmetricPiola.lean`](SymmetricPiola.lean) forces a second divisor. It represents the \(T\) component by \(n/d\), with \(d\) independent of \(x\), before dividing by the weight. The irreducible degree-\(136\) polynomial in \(y\) must divide \(d\). It cannot cancel completely in the ambient fraction, since cancellation there would give a regular representative on the conic at the pole.
+
+Thus the ambient field has a pole above the whole hypersurface given by this polynomial with \(x\) free. Its intersection with the conic includes the conjugate under \(x\mapsto-x\). In symmetric coordinates this replaces \(r\) by \(-r\), preserving the degree of the equation and the argument excluding vertical components. The conjugate is distinct by injectivity of the projection to \(y\) on the original 136 points. It also pulls back with multiplicity one. At the original closed point \(D_X(-x)\) is nonzero, since its norm has degree at most four in \(y\). Hence the covering and the coordinate change are étale at the generic points of both loci. Near each, pulling back the ambient fraction and applying the invertible Piola matrix preserves its pole along the ambient hypersurface. Every ambient clearing must vanish on both loci.
+
+Each locus has class \(342\) times the hyperplane class. Comparing degrees on the sextic gives a lower bound of \(684\) for any legal homogeneous clearing of this ambient field. Both vanishings survive [homogeneous extraction](../../formal/lean/HodgeComputer/Constructions/ResidueCalculus/HomogeneousCertificate.lean), since adding a multiple of \(F\), multiplying by a polar, taking homogeneous components on a cone and raising to a power all preserve them. This bound is specific to the chosen lift. Over \(K\), allowing the ambient denominator to depend on \(x\) avoids the second copy. One can lift the displayed sheet sum itself, whose common denominator on this chart is the product of the 34 linear combinations of discriminants. The remaining factors over the base and at chart boundaries still need to be determined.
 
 ## Module map and attribution
 
