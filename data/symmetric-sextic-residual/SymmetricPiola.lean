@@ -1,4 +1,4 @@
-import Proposal.Prescribed
+import Proposal.PhysicalField
 import Proposal.K5Field
 import HodgeComputer.Constructions.ResidueCalculus.Piola
 import HodgeComputer.Constructions.ResidueTransport.CoordinateIndependence
@@ -1307,38 +1307,16 @@ lemma ι_K5_toK5 (p : Poly5) :
     rw [hXi, ← map_mul]
     exact congrArg specX (Subtype.ext (by simp [map_mul]))
 
-/-- The ambient lift of a specified quotient fraction. -/
-def piolaFraction (d : Poly5) (n : Fin 4 → Poly5) : Fin 6 → AmbientField :=
-  -- Define 5-variable ambient vector v5 (with v5(x) solving the exact normal identity!)
-  let v5_tan : Fin 4 → AmbientField :=
-    fun i => eval5_amb (n i) / (eval5_amb d * W_A)
-  let v5_x : AmbientField :=
-    (eval5_amb MA_5 / W_A - ∑ i : Fin 4, v5_tan i * eval5_amb (pderiv (tanIdx i) F5)) /
-      eval5_amb (pderiv 3 F5)
-  let v5 : Fin 5 → AmbientField :=
-    ![v5_tan 0, v5_tan 1, v5_tan 2, v5_x, v5_tan 3]
-  -- Append 0 in the passive QY-slot and scale by -(1/4)*QY^2
-  let v_new : Fin 6 → AmbientField :=
-    Fin.cases 0 (fun j => -(1 / 4 : AmbientField) * QY_A ^ 2 * v5 j)
-  -- Pull back to physical (X0..Y2) coordinates via 6×6 ambient Piola!
-  fun k => M_jac.det * (N_jac.mulVec v_new) k
-
-/-- A prescribed quotient denominator may depend on the normal variable. -/
-theorem normalized_of_fraction (w : Fin 4 → K5) (heq : srcX + resDivW w = 0)
-    (d : Poly5) (hdK : toK5 d ≠ 0) (n : Fin 4 → Poly5)
-    (hn : ∀ i, toK5 (n i) = toK5 d * w i) :
-    ∃ (D : Poly6) (N : Fin 6 → Poly6) (Q : Poly6),
-      residueMap D ≠ 0 ∧ HodgeTestbed.Equations sextic source D N Q ∧
-      ∀ i, piolaFraction d n i = toAmb (N i) / toAmb D := by
-  have hd_X : specX ⟨eval5_amb d, eval5_amb_isLegal _⟩ ≠ 0 := by
-    rw [← ι_K5_toK5]
-    exact (map_ne_zero_iff ι_K5 ι_K5.injective).mpr hdK
-  have hd_A : eval5_amb d ≠ 0 := by
-    intro h0
-    apply hd_X
-    rw [show (⟨eval5_amb d, eval5_amb_isLegal _⟩ : LegalAmb) = 0 from Subtype.ext h0, map_zero]
-  have hwi_K (i : Fin 4) : w i = toK5 (n i) / toK5 d := by
-    rw [hn i, mul_div_cancel_left₀ _ hdK]
+-- Main theorem: ANY K5 residue divergence solution lifts via 6×6 ambient Piola to HasCertificate!
+theorem certificate_of_K5_pde (w : Fin 4 → K5) (heq : srcX + resDivW w = 0) :
+    HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A := by
+  obtain ⟨d, hd0, n, hn⟩ := exists_poly4_denom w
+  have hd_X : specX ⟨eval5_amb (poly4ToPoly5 d), eval5_amb_isLegal _⟩ ≠ 0 := by
+    rw [← eval4_X_eq_specX]; exact (map_ne_zero_iff eval4_X eval4_X_injective).mpr hd0
+  have hd_A : eval5_amb (poly4ToPoly5 d) ≠ 0 := by
+    intro h0; apply hd_X
+    have : (⟨eval5_amb (poly4ToPoly5 d), eval5_amb_isLegal _⟩ : LegalAmb) = 0 := Subtype.ext h0
+    rw [this, map_zero]
   have hFx_X := specX_Fx_amb_ne
   have hFx_A : eval5_amb (pderiv 3 F5) ≠ 0 := by
     intro h0; apply hFx_X
@@ -1346,7 +1324,7 @@ theorem normalized_of_fraction (w : Fin 4 → K5) (heq : srcX + resDivW w = 0)
     rw [this, map_zero]
   -- Define 5-variable ambient vector v5 (with v5(x) solving the exact normal identity!)
   let v5_tan : Fin 4 → AmbientField :=
-    fun i => eval5_amb (n i) / (eval5_amb d * W_A)
+    fun i => eval5_amb (n i) / (eval5_amb (poly4ToPoly5 d) * W_A)
   let v5_x : AmbientField :=
     (eval5_amb MA_5 / W_A - ∑ i : Fin 4, v5_tan i * eval5_amb (pderiv (tanIdx i) F5)) /
       eval5_amb (pderiv 3 F5)
@@ -1427,9 +1405,9 @@ theorem normalized_of_fraction (w : Fin 4 → K5) (heq : srcX + resDivW w = 0)
     change ResidueCalculus.fieldDivergence D_amb v_phys = _
     rw [← h1, hdiv_new]; ring
   -- 4. Legality of v5, v_new, v_phys!
-  have hdW_legal : IsLegal (eval5_amb d * W_A) :=
+  have hdW_legal : IsLegal (eval5_amb (poly4ToPoly5 d) * W_A) :=
     isLegal_mul (eval5_amb_isLegal _) W_A_isLegal
-  have hdW_ne : specX ⟨eval5_amb d * W_A, hdW_legal⟩ ≠ 0 := by
+  have hdW_ne : specX ⟨eval5_amb (poly4ToPoly5 d) * W_A, hdW_legal⟩ ≠ 0 := by
     rw [specX_mul (eval5_amb_isLegal _) W_A_isLegal]; exact mul_ne_zero hd_X specX_W_A_ne
   have hv5_tan_legal (i : Fin 4) : IsLegal (v5_tan i) :=
     isLegal_div (eval5_amb_isLegal _) hdW_legal hdW_ne
@@ -1514,10 +1492,12 @@ theorem normalized_of_fraction (w : Fin 4 → K5) (heq : srcX + resDivW w = 0)
       apply (eq_div_iff h2W).mpr
       rw [show 2 * eval5_amb W2_5 = 2 * W_A ^ 2 from congrArg (2 * ·) W_A_sq.symm]
       linear_combination W_A * h
-    let wi_amb : Fin 4 → AmbientField := fun i => eval5_amb (n i) / eval5_amb d
+    let wi_amb : Fin 4 → AmbientField := fun i => eval5_amb (n i) / eval5_amb (poly4ToPoly5 d)
     have hwi_legal (i : Fin 4) : IsLegal (wi_amb i) :=
       isLegal_div (eval5_amb_isLegal _) (eval5_amb_isLegal _) hd_X
     have hspec_wi (i : Fin 4) : specX ⟨wi_amb i, hwi_legal i⟩ = ι_K5 (w i) := by
+      have hwi_K : w i = toK5 (n i) / toK5 (poly4ToPoly5 d) := by
+        rw [toK5_poly4, hn i]; field_simp [poly4ToK5_ne_zero hd0]
       rw [hwi_K, map_div₀, ι_K5_toK5, ι_K5_toK5]
       exact specX_div (eval5_amb_isLegal _) (eval5_amb_isLegal _) hd_X
     have hspec_T_wi (i : Fin 4) :
@@ -1525,11 +1505,35 @@ theorem normalized_of_fraction (w : Fin 4 → K5) (heq : srcX + resDivW w = 0)
       have hTX : specX ⟨T_amb i (wi_amb i), T_amb_isLegal i (hwi_legal i)⟩ =
           T_X i (specX ⟨wi_amb i, hwi_legal i⟩) := (T_X_specX i ⟨wi_amb i, hwi_legal i⟩).symm
       rw [hTX, hspec_wi]
-      have hT (p : Poly5) : T_X i (ι_K5 (toK5 p)) = ι_K5 (δ i (toK5 p)) := by
+      have hwi_K : w i = toK5 (n i) / toK5 (poly4ToPoly5 d) := by
+        rw [toK5_poly4, hn i]; field_simp [poly4ToK5_ne_zero hd0]
+      have hdK : toK5 (poly4ToPoly5 d) ≠ 0 := by rw [toK5_poly4]; exact poly4ToK5_ne_zero hd0
+      have hdF : ι_K5 (toK5 (poly4ToPoly5 d)) ≠ 0 := (map_ne_zero_iff ι_K5 ι_K5.injective).mpr hdK
+      have hδ_div : δ i (toK5 (n i) / toK5 (poly4ToPoly5 d)) =
+          (toK5 (poly4ToPoly5 d) * δ i (toK5 (n i)) - toK5 (n i) * δ i (toK5 (poly4ToPoly5 d))) /
+            toK5 (poly4ToPoly5 d) ^ 2 := by
+        let : Algebra ℤ K5 := Ring.toIntAlgebra K5
+        have h := congrArg (δ i) (div_mul_cancel₀ (toK5 (n i)) hdK)
+        rw [(δ i).leibniz] at h; simp only [smul_eq_mul] at h
+        have h2 := congrArg (toK5 (poly4ToPoly5 d) * ·) h
+        rw [mul_add, ← mul_assoc, mul_div_cancel₀ _ hdK] at h2
+        rw [eq_div_iff (pow_ne_zero 2 hdK)]; linear_combination h2
+      have hT_div : T_X i (ι_K5 (toK5 (n i)) / ι_K5 (toK5 (poly4ToPoly5 d))) =
+          (ι_K5 (toK5 (poly4ToPoly5 d)) * T_X i (ι_K5 (toK5 (n i))) -
+            ι_K5 (toK5 (n i)) * T_X i (ι_K5 (toK5 (poly4ToPoly5 d)))) /
+            ι_K5 (toK5 (poly4ToPoly5 d)) ^ 2 := by
+        have h := congrArg (T_X i) (div_mul_cancel₀ (ι_K5 (toK5 (n i))) hdF)
+        rw [(T_X i).leibniz] at h; simp only [smul_eq_mul] at h
+        have h2 := congrArg (ι_K5 (toK5 (poly4ToPoly5 d)) * ·) h
+        rw [mul_add, ← mul_assoc, mul_div_cancel₀ _ hdF] at h2
+        rw [eq_div_iff (pow_ne_zero 2 hdF)]; linear_combination h2
+      rw [hwi_K, map_div₀, hT_div, hδ_div]
+      simp only [map_div₀, map_sub, map_mul, map_pow]
+      have hT_ni : T_X i (ι_K5 (toK5 (n i))) = ι_K5 (δ i (toK5 (n i))) := by
         rw [ι_K5_toK5, T_X_specX, hspec_T_eval5]
-      let : Algebra ℤ K5 := Ring.toIntAlgebra K5
-      rw [hwi_K, map_div₀, Derivation.leibniz_div, Derivation.leibniz_div, hT, hT]
-      simp only [smul_eq_mul, map_mul, map_pow, map_inv₀, map_sub]
+      have hT_d : T_X i (ι_K5 (toK5 (poly4ToPoly5 d))) = ι_K5 (δ i (toK5 (poly4ToPoly5 d))) := by
+        rw [ι_K5_toK5, T_X_specX, hspec_T_eval5]
+      rw [hT_ni, hT_d]
     -- Split ambient divergence cleanly into source term + sum of 4 tangent terms
     let src_amb : AmbientField :=
       ((eval5_amb (pderiv 3 MA_5) - eval5_amb MA_5 * eval5_amb (pderiv 3 W2_5) / (2 * eval5_amb W2_5)) *
@@ -1743,37 +1747,7 @@ theorem normalized_of_fraction (w : Fin 4 → K5) (heq : srcX + resDivW w = 0)
     rw [hspec_dn] at hphys_zero
     exact (div_eq_zero_iff.mp hphys_zero).resolve_right hD2
   obtain ⟨Q, hQ⟩ := (residueMap_eq_zero_iff _).mp hDiv_zero
-  exact ⟨D, N, Q, hD_X, ⟨hNormal, hQ⟩, hND⟩
-
-/-- Pass directly from the prescribed lift to a homogeneous projective
-representative without extracting a power of the denominator. -/
-theorem verify_of_fraction (w : Fin 4 → K5) (heq : srcX + resDivW w = 0)
-    (d : Poly5) (hdK : toK5 d ≠ 0) (n : Fin 4 → Poly5)
-    (hn : ∀ i, toK5 (n i) = toK5 d * w i)
-    {m k : ℕ} (H : Poly6) (M : Fin 6 → Poly6) (hH : residueMap H ≠ 0)
-    (hh : H.IsHomogeneous m) (hm : ∀ i, (M i).IsHomogeneous (m + 1))
-    (B C : Poly6) (hb : B.IsHomogeneous k) (hc : C.IsHomogeneous k) (hC : residueMap C ≠ 0)
-    (h : ∀ i, ∃ hlegal : IsLegal (piolaFraction d n i),
-      residueMap (M i) = residueMap H *
-        (specX ⟨piolaFraction d n i, hlegal⟩ - residueMap B / residueMap C * residueMap (X i))) :
-    ∃ R, HodgeComputer.Verify (n := 5) sextic source 6 1 H M R := by
-  obtain ⟨D, N, Q, hD, he, hv⟩ := normalized_of_fraction w heq d hdK n hn
-  refine verify_of_projective_restriction hD he H M hH hh hm B C hb hc hC ?_
-  intro i
-  obtain ⟨hl, hi⟩ := h i
-  have hv' : specX ⟨piolaFraction d n i, hl⟩ = residueMap (N i) / residueMap D :=
-    specXFun_eq _ hD (hv i)
-  rwa [hv'] at hi
-
-theorem certificate_of_K5_pde (w : Fin 4 → K5) (heq : srcX + resDivW w = 0) :
-    HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A := by
-  obtain ⟨d, hd, n, hn⟩ := exists_poly4_denom w
-  have hdK : toK5 (poly4ToPoly5 d) ≠ 0 := by
-    rw [toK5_poly4]
-    exact poly4ToK5_ne_zero hd
-  obtain ⟨D, N, Q, hD, he, _⟩ := normalized_of_fraction w heq (poly4ToPoly5 d) hdK n
-    (by simpa only [toK5_poly4] using hn)
-  exact certificate_of_normalized D N Q hD he.e1 he.e2
+  exact certificate_of_normalized D N Q hD_X hNormal hQ
 
 end AmbientCalculus
 end SymmetricSexticResidual.SymmetricPiola

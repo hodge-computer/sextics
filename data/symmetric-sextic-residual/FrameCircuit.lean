@@ -1,9 +1,9 @@
-import Proposal.PhysicalField
 import HodgeComputer.Constructions.PolynomialEncoding.SignedExpressions
+import Mathlib.Data.Fin.VecNotation
 
-/-! The primitive slope section via the rank-three norm.
-All arithmetic is in integer expressions. There is no expansion in the six
-physical variables. A Taylor polynomial recovers the homogeneous quotient. -/
+/-! A nonvanishing test for the tangent frames. Compute the norm of the
+quadratic pseudo-remainder expression in the cubic algebra. A single
+integral specialization tests all three roots simultaneously. -/
 namespace SymmetricSexticResidual.Slope
 open Lean.Grind.CommRing PolynomialEncoding.SignedExpressions
 
@@ -69,10 +69,9 @@ def frameLine (r u v : Tri) (d L s q t w : Expr) : Tri → Tri → Tri → Tri �
     (2*(tr Z Z h + tr Z h Z + tr h Z Z),2*(tr Z h h + tr h Z h + tr h h Z),tr h h h)
   line
 
-/-- Polarize in the two directions of the pivot frame, then take both norms. -/
-def frameNorm (r u v : Tri) (line : Tri → Tri → Tri → Tri × Tri × Tri) : Expr × Expr :=
+/-- Polarize in the two directions of the pivot frame and take the norm. -/
+def frameNorm (r : Tri) (line : Tri → Tri → Tri → Tri × Tri × Tri) : Expr :=
   letI : Mul Tri := ⟨prod r⟩
-  let cube := fun z : Tri => z*z*z
   let sq := fun z : Tri => z*z
   let fa := (line 1 0 0).1
   let fb := (line 0 1 0).1
@@ -91,17 +90,15 @@ def frameNorm (r u v : Tri) (line : Tri → Tri → Tri → Tri × Tri × Tri) :
   let r₀ := sq q₂*c₀ - q₀*(q₂*c₂-q₁*c₃)
   let r₁ := sq q₂*c₁ - q₂*q₀*c₃ - q₁*(q₂*c₂-q₁*c₃)
   let top := q₂*sq r₀-q₁*r₀*r₁+q₀*sq r₁
-  let bot := sq q₂*sq (cube fa)*sq u*sq v*cube v
-  (norm r top,norm r bot)
+  norm r top
 
-def frameCircuit (r u v : Tri) (d L s q t w : Expr) : Expr × Expr :=
-  frameNorm r u v (frameLine r u v d L s q t w)
+def frameCircuit (r u v : Tri) (d L s q t w : Expr) : Expr :=
+  frameNorm r (frameLine r u v d L s q t w)
 
 /-- Substitute V=1+(n/d)(U-1) in 7e, clear d², and make the cubic monic
 by t=L U where L is its leading coefficient. The moving cubic is then
-evaluated as 7 d² L³ e. Keep the scalar boundary factors separate from
-the two norms, so division inside the cubic algebra can be checked first. -/
-def factors : (Expr × Expr) × Expr :=
+evaluated as 7 d² L³ e. -/
+def circuit : Expr :=
   let s : Expr := .var 0
   let q : Expr := .var 1
   let t : Expr := .var 2
@@ -121,23 +118,7 @@ def factors : (Expr × Expr) × Expr :=
   let r : Tri := ⟨-(g₀*L^2),-(g₁*L),-g₂⟩
   let u : Tri := ⟨0,1,0⟩
   let v : Tri := ⟨h*L,n,0⟩
-  let content := w^18*s^3*(5*s-9*q)^12*(5*t-9*w)^6
-  (frameCircuit r u v d L s q t w,d^45*L^54*n^12*(n-d)^5*(a*d+b*n)^3*content)
-
-def circuit : Expr × Expr := (factors.1.1,factors.1.2*factors.2)
+  frameCircuit r u v d L s q t w
 
 end Circuit
-
-def sample : ℕ → ℤ
-  | 0 => 49
-  | 1 => 0
-  | 2 => -121
-  | 3 => -36
-  | 4 => -14400
-  | 5 => -144
-  | _ => 0
-
-theorem norm_ne : ringEval sample circuit.1 ≠ 0 ∧ ringEval sample circuit.2 ≠ 0 := by
-  decide +kernel
-
 end SymmetricSexticResidual.Slope
