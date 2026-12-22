@@ -274,7 +274,7 @@ Each locus has class \(342\) times the hyperplane class. Comparing degrees on th
 
 ## 7. A proposed degree-342 denominator
 
-The aim is to realize the divisor of §6 with no extra components. The accepted existence proof above is independent of this refinement. In Lean, [`Ordering.regular_of_moments`](Ordering.lean) and [`Slope.verify342`](Projective.lean) reduce it to polynomiality of the symmetric moments of the descended field and their common radial value at \(W=0\). The scalar boundary division, identification of the resulting section with the slope form used on the sheets, global residue comparison and extension over the base still require formalization.
+The aim is to realize the divisor of §6 with no extra components. The accepted existence proof above is independent of this refinement. In Lean, [`Ordering.regular_of_moments`](Ordering.lean) and [`Slope.verify342`](Projective.lean) reduce it to polynomiality of the symmetric moments of the descended field and their common radial value at \(W=0\). The sheet calculation below gives an unconditional multiplier on the generic conic. The remaining scalar division, the comparison with the complementary residues and the extension over the base still require formalization.
 
 ### The two polynomial conditions
 
@@ -329,7 +329,20 @@ Write \(R(A',B')\) for the binary resultant in these directions. Since \(g'\cdot
 \[
  (g')^6\cdot R(A',B')=(f')^6\cdot R(C',B').
 \]
-In the second frame every coefficient except \(q_2,c_3\) is a multiple of \(u\). The Sylvester determinant therefore contains \(u^2\). Treat \(g'\) first as an indeterminate. Comparing coefficients removes \((g')^6\) from the divisibility by \((f')^6\cdot u^2\) before specializing. Treating \(f'\) as an indeterminate in turn shows that the same quotient works for the other pivot. Restoring \(v^{11}\) gives exactly \(f^6\cdot u^2\cdot v^5\). Taking determinants of multiplication now removes degree 2976 from both raw expressions. There remains a numerator of degree 1800 and the scalar boundary product of degree 1458.
+In the second frame every coefficient except \(q_2,c_3\) is a multiple of \(u\). The Sylvester determinant therefore contains \(u^2\). Treat \(g'\) first as an indeterminate. Comparing coefficients removes \((g')^6\) from the divisibility by \((f')^6\cdot u^2\) before specializing. Treating \(f'\) as an indeterminate in turn shows that the same quotient works for the other pivot. Restoring \(v^{11}\) gives exactly \(f^6\cdot u^2\cdot v^5\). Taking determinants of multiplication now removes degree 2976 from both raw expressions. This leaves degrees \(1800\) and \(1458\).
+
+**Two double roots.** Another \(1140\) degrees come from \(L^{52}d^{34}\). Write \(I=(t,L)\) and \(J=(t-L,d)\) in the monic cubic algebra. Modulo \(L\) the cubic has a double root at zero. Modulo \(d\) it has a double root at \(L\), since the original cubic reduces to \(b_0 n^2 U(U-1)^2\). In both cases the value at the double root is divisible by the **square** of the parameter. For the second root this follows by setting \(U=V=1\) before clearing \(d^2\).
+
+One can choose a quotient inside the norm in \(I^{26}\), and likewise one in \(J^{17}\). For the first ideal give \(u,v,L\) weight one. For the second give \(v,d\) weight one, using \(v=n(t-L)+dL\). The Taylor forms before restriction have respective weights three and two under these scalings. The raw numerator inside the norm has weights \(69,46\), and the removed factor has weights \(43,29\). To justify subtraction in an algebra with zero divisors, apply the frame division in the Rees algebra of each ideal. Multiply the weight-one inputs by an indeterminate and take the component of the quotient in degree \(26\) or \(17\).
+
+Here is the norm calculation. If the generator \(z\) satisfies \(z^3=c z^2+b\cdot h z+a\cdot h^2\), use the lattice with basis \(h,z,z^2\). Multiplication by \(z\) has matrix \(M\) with determinant divisible by \(h^2\) and adjugate \(h B\). The operators \(M,B\) commute. Three vectors in \((M,h)^j\) times the lattice have determinant divisible by \(h^{2j}\). Expand each column as \(M x+h y\) and induct. The only mixed term needing a second factor of \(h\) is
+\[
+ \det(Mx,My',h y'')=h^2\det(x,y',B y'').
+\]
+Apply this to the three columns of multiplication by the quotient. The change of lattice does not change the determinant. Take \((z,h)=(t,L)\) and \((t-L,d)\). To combine the two divisions first take \(d\) indeterminate, so \(d\nmid L\), then specialize. The remaining degrees are \(660\) and \(318\). The remaining scalar is
+\[
+ d^{11} L^2 n^{12}(n-d)^5(a_0d+b_0n)^3 W^{18} S^3(5S-9Q)^{12}(5T-9W)^6.
+\]
 
 One may specify the polynomial without choosing a quotient algorithm. Write the two raw expressions as \(N,D_0\) and use the point \(z_*=(-2,3,6,2i,3i,6i)\) of the sextic. Both expressions are nonzero there. On \(\ell=-X_0/2=1\), take the Taylor terms through degree 342 of
 \[
@@ -341,9 +354,30 @@ about \(z_*\). Homogenize the degree-\(j\) term by evaluating it at \(z-\ell(z)z
 
 The only denominators in a sheet value that vary along the conic are the factors \(G\). To see this over the splitting field, differentiate the four incidence equations along the conic. The right hand side of the linear system is zero, and the fiber Jacobian is invertible. Thus \(a,b,U,V\) here, with \(a,b\) denoting the two direction parameters of §3, are constants for this derivation. The simplification in §6 shows that the sheet multiplied by \(G\) is polynomial in \(x,y\) over these constants. It suffices for the binary form to vanish at each sheet slope. Indeed on the sheet with \(k_j=(V_j-1)/(U_j-1)\), the factor theorem gives a factor \(D_X+k_j\cdot D_Y\) after evaluation at \((-D_X,D_Y)\). This is a nonzero constant times \(G_j\) over the fiber. Thus the same form clears each summand independently. This step requires neither distinct slopes nor a product comparison up to a unit. Normalized trace preserves polynomiality since it commutes with the derivation and \(x,y\) are downstairs.
 
-Here is the vanishing test in the cubic algebra. Work on the chart of §6 where the leading coefficient of the slope cubic and the removed slope factors are nonzero. The two pivot formulas above, used with \(U\) and \(k\) indeterminate, give a common polynomial representative for the regularized directional resultant of \(7e\). At a sheet at least one pivot works, since otherwise the first row of \(M_{abSQ}\) would vanish. Shear the corresponding binary frame to put its first vector along the sheet direction. The restricted quadratic and cubic now have zero constant coefficients, so their resultant vanishes. Since \(UV\ne0\), the common polynomial vanishes there too. Evaluation at this root kills its cubic norm, whether or not the other roots are distinct. Dividing by the remaining nonzero scalar factors preserves this zero.
+For the integral circuit one can work with the whole ray \(n=k_j d\) for \(d\ne0\). First exclude \(k_j=1,-A_c/B_c\). At the former value substitute \(V=U\) and cancel \(U\). At the latter use \(A_c U+B_c V=A_c+B_c\). In each resulting quadratic algebra take the norm of the binary frame resultant, scaling the root by the quadratic leading coefficient to make the equation monic. A line would force that norm to vanish. Both integral norms are nonzero already at \((S,Q,T)=(2,3,5)\). The remaining exception \(k_j=0\) would give \(V=1\).
 
-There is a useful elementary way to check that this leaves only a base denominator. Let \(\partial\) be the fiber derivative with \(\partial y=1\), and write a constant as \(a+b x\) over \(K_4=\mathbb C(S,Q,T,y)\). Put \(R=3Ty^2+H_0\). Differentiating \(b^2R=-3S(bx)^2\) and separating the coefficients of \(1,x\) gives \(\partial a=\partial(b^2 R)=0\), with the case \(b=0\) immediate. A reduced rational function killed by \(\partial\) has denominator dividing its derivative, hence independent of \(y\), and then its numerator is also independent of \(y\). For \(b=p/q\) reduced, write \(b^2R=A/d\) with \(d\) independent of \(y\). Thus \(q^2\mid dR\). Differentiating gives \(q\mid dR_y\), so \(q\mid d(R-yR_y/2)=d H_0\). This suffices for clearing even without determining the whole field of constants. The vertical summands have only base denominators to begin with.
+Specialize \(t\) to \(LU\). At least one of the two pivots works, since otherwise the first row of \(M_{abSQ}\) would vanish. Shear this frame to put its first direction along the line. Both restricted forms now have zero constant coefficient, so their resultant vanishes. The corresponding pivot equation forces the **quotient inside the cubic algebra** to vanish there. The row \((1,t,t^2)\) therefore kills its multiplication matrix. This proves the norm vanishing even if the cancelled frame determinant vanishes on another branch. Neither \(L^{52}d^{34}\) nor the remaining scalar vanishes on the ray. The quotient by the proven factors is nonzero on the conic, as one checks on the raw numerator at \((S,Q,T,x,y)=(1,0,1,-1,0)\), where \((n,d)=(100,-16)\).
+
+There is a useful elementary way to check that this leaves only a base denominator. Let \(\partial\) be the fiber derivative with \(\partial y=1\), and write a constant as \(a+b x\) over \(K_4=\mathbb C(S,Q,T,y)\). Put \(R=3Ty^2+H_0\). Differentiating \(b^2R=-3S(bx)^2\) and separating the coefficients of \(1,x\) gives \(\partial a=\partial(b^2 R)=0\), with the case \(b=0\) immediate. A reduced rational function killed by \(\partial\) has denominator dividing its derivative, hence independent of \(y\), and then its numerator is also independent of \(y\). For \(b=p/q\) reduced, write \(b^2R=A/d\) with \(d\) independent of \(y\). Thus \(q^2\mid dR\). Differentiating gives \(q\mid dR_y\), so \(q\mid d(R-yR_y/2)=d H_0\). This suffices for clearing even without determining the whole field of constants. The vertical summands have only base denominators to begin with. Thus for the actual solution \(w\) of §6 and the integral quotient \(p_{\rm red}\) after removing the frame norm and \(L^{52}d^{34}\), there are \(b\ne0\) in the base polynomial ring and polynomial representatives of all four components of \(b\cdot p_{\rm red}(-D_X,D_Y)\cdot w\). This is the conclusion of [`horizontal_solution`](Multiplier.lean). It does not imply that \(b\) can be omitted.
+
+### Why a cubic algebra occurs
+
+There is also a direct way to solve the equation of §1 using the same three roots. At a marked point of the conic, freeze \(k=-D_X/D_Y\). The roots correspond to the three singular members of the pencil through that point generated by \(F_5\) and \(D_X+kD_Y\).
+
+In the [three-conic formula of §3B.11](../../docs/03b-weighted-threefolds.md#the-three-singular-conics-of-a-pencil) use \(W=1\), divide \(F_5\) by \(3\) and multiply both discriminants by \(-1/27\). The data in the book's notation are
+\[
+ (H,A,B)_{\rm book}=(H/3,A_c/729,B_c/729),\qquad
+ (R,N)=\tfrac5{27}\cdot(5S-9Q,5T-9W),\qquad
+ (X,Y)_{\rm book}=(S-2Q,T-2W).
+\]
+The cubic surface \(H=0\) is smooth already modulo five. The coupling terms drop out there. In the first block, if \(Q\ne0\) the two partials would require \(r=S/Q\) to satisfy \(2r^2-4r+1=r^2-r-1=0\), which is impossible. If \(Q=0\) they force \(S=0\). The second block gives the same conclusion.
+
+For \(U=1+t,\ V=1+kt\) the determinant polynomial \(g\) in that formula is \(e/729\). The moving quadric is simply
+\[
+ \bigl(U\cdot(S-2Q)-(U-1)\cdot R\bigr)
+ \cdot\bigl(V\cdot(T-2W)-(V-1)\cdot N\bigr).
+\]
+Dividing the resulting field by three gives normal component \(M_A\) for \(F_5\) and leaves its weighted divergence zero. This solves the residue equation directly. It does not identify the resulting field with the one in §6. To control the denominator of the field used in the formal proof we return to the 34 sheets.
 
 ### A residue formula for the field
 
@@ -559,9 +593,9 @@ where the six coordinates are numbered consecutively. In the quotient by \((W,F)
 
 The degree-342 construction uses the following additional modules.
 
-- [`Slope.lean`](Slope.lean) and [`Section.lean`](Section.lean) construct the section. [`Primitive.lean`](Primitive.lean) proves exact division inside the norm. [`Grading.lean`](Grading.lean) reduces Taylor recovery to divisibility by the remaining degree-1458 scalar product.
-- [`SheetNorm.lean`](SheetNorm.lean) constructs the two-variable polynomial and proves norm vanishing on each nondegenerate sheet in the monic chart.
-- [`SheetValue.lean`](SheetValue.lean), [`Conic.lean`](Conic.lean), [`Descent.lean`](Descent.lean) and [`Base.lean`](Base.lean) treat the sheet values, generic conic, trace and base denominator.
+- [`Slope.lean`](Slope.lean) and [`Section.lean`](Section.lean) construct the section. [`Primitive.lean`](Primitive.lean), [`NormBound.lean`](NormBound.lean) and [`Grading.lean`](Grading.lean) give the frame division, the two double-root estimates and the reduction to a scalar of degree 318.
+- [`SheetNorm.lean`](SheetNorm.lean) treats both pivots. [`Exceptional.lean`](Exceptional.lean) excludes the exceptional slopes. [`Cancel.lean`](Cancel.lean) and [`Ray.lean`](Ray.lean) specialize the quotient at each sheet.
+- [`SheetValue.lean`](SheetValue.lean), [`Conic.lean`](Conic.lean), [`Descent.lean`](Descent.lean) and [`Base.lean`](Base.lean) treat the sheet values, generic conic, trace and base denominator. [`Horizontal.lean`](Horizontal.lean) and [`Multiplier.lean`](Multiplier.lean) apply these calculations to the integral multiplier and the descended solution.
 - [`Transfer.lean`](Transfer.lean) and [`Boundary.lean`](Boundary.lean) verify local determinants, mixed-corner identities, cubic interpolation and the polynomial boundary cancellation.
 - [`SlopeTransfer.lean`](SlopeTransfer.lean) proves the cubic evaluation, adjugate and rank-one variation formulas. [`Pivot.lean`](Pivot.lean) connects the marked contraction to the sheet field and proves the cancellation given its Taylor data.
 - [`Prescribed.lean`](Prescribed.lean), [`Radial.lean`](Radial.lean) and [`Projective.lean`](Projective.lean) give the projective restriction argument and the conditional verification for the specified section. [`Ordering.lean`](Ordering.lean) proves the passage from symmetric moments to these hypotheses, including cancellation of both Vandermondes.
