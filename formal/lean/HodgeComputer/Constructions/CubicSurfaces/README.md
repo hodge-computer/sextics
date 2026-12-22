@@ -1,6 +1,6 @@
 # Cubic-surface contact and pole reduction
 
-These coefficient-parameterized constructions are extracted from `HeadOfNaps`’s [`holdout-q2` proof](../../../../../data/holdout-q2/solution.md), with its original mathematical credit and AI-assistance disclosure. The public namespace is `HodgeComputer.CubicSurfaces`.
+These coefficient-parameterized constructions are extracted from `HeadOfNaps`’s [`holdout-q2` proof](https://github.com/hodge-computer/sextics/pull/124), with its original mathematical credit and AI-assistance disclosure. The public namespace is `HodgeComputer.CubicSurfaces`.
 
 | Module | Interface | Scope |
 | --- | --- | --- |
@@ -16,4 +16,4 @@ W_2=(N+G W_1)/2-(\operatorname{div}N)E/6.
 
 Its polynomial form uses denominator `6D` and proves both contraction and divergence identities. The grading, cubic degree and source-representation hypotheses are explicit; it is not a theorem that every quintic lies in the required Jacobian image.
 
-The application constructs the contact line over a finite algebra, proves the source-span and denominator conditions, supplies the special-fiber nonvanishing check, and transports the result to the six-variable sextic. The common norm and matrix machinery is in [FiniteAlgebra](../FiniteAlgebra/README.md).
+The application in [PR #124](https://github.com/hodge-computer/sextics/pull/124) constructs the contact line over a finite algebra, proves the source-span and denominator conditions, supplies the special-fiber nonvanishing check, and transports the result to the six-variable sextic. The common norm and matrix machinery is in [FiniteAlgebra](../FiniteAlgebra/README.md).

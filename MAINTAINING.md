@@ -139,7 +139,7 @@ An atlas highlight represents the complete reduced zero set of one specified cer
 
 A solve can prove the existential contract without the optional `witness.json` export. Such a proof still earns credit; its denominator must be extracted separately before it can be highlighted. A maintenance change may add `slices/divisors/<id>.json`, citing the relevant definitions and supplying an exact polynomial program. This presentation file does not modify the accepted proof, acceptance record, witness, or credit. It must not describe an arbitrary geometric curve as the certificate divisor.
 
-The pole-two holdout and Quadric contact · broken reflections have exact norm formulas in Git history. Neither has a current display program. Their saved slices are unrestricted.
+The pole-two holdout displays both cubic resultants. On the saved section the first gives a real equation and the second a complex equation. Quadric contact · broken reflections has an exact norm formula in Git history and no current display program. Both sections are unrestricted.
 
 For each atlas display the worker compiles the denominator into real arithmetic on the chosen phase slice. It splits products, powers and recognizable differences of squares, samples the factors on the surface mesh and subdivides triangles near sign changes or large variations. It projects samples toward `F = 0` before refining crossings along the edges. For a genuinely complex factor both parts must vanish. Isolated zeros can appear as points. The result is a set of line segments in display coordinates.
 
