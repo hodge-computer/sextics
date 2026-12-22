@@ -1,13 +1,13 @@
-/* Coloured linework on the homepage only. See scripts/home_curves.py for the
-   four layers, the high-precision tracing step and the saved slice check. */
+/* Decode offline curves in the same seven-float format as live traces.
+   The build checks the equation and saved section against the packet. */
 (() => {
   async function decode(compressed) {
     if (typeof DecompressionStream === 'undefined')
-      throw new Error('This browser cannot decompress the homepage curves.');
+      throw new Error('This browser cannot decompress the saved curves.');
     const stream = new Response(compressed).body.pipeThrough(new DecompressionStream('gzip'));
     const buffer = await new Response(stream).arrayBuffer();
     const data = new DataView(buffer);
-    const invalid = () => { throw new Error('Invalid homepage curves.'); };
+    const invalid = () => { throw new Error('Invalid saved curves.'); };
     // HCV1, number of polylines, then the source digest checked at build time.
     if (buffer.byteLength < 40 || data.getUint32(0) !== 0x48435631) invalid();
     const paths = data.getUint32(4, true);
@@ -38,11 +38,11 @@
 
   async function load(url, signal) {
     const response = await fetch(url, { signal });
-    if (!response.ok) throw new Error('Could not load the homepage curves.');
+    if (!response.ok) throw new Error('Could not load the saved curves.');
     const curves = await decode(await response.arrayBuffer());
     signal?.throwIfAborted();
     return curves;
   }
 
-  globalThis.HodgeHomeCurves = Object.freeze({ load, decode });
+  globalThis.HodgePackedCurves = Object.freeze({ load, decode });
 })();

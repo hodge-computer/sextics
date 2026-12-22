@@ -2132,7 +2132,7 @@ void main() {
           displayScale: r.displayScale,
           complexScale: r.complexScale
         }, checkpoint),
-        home ? HodgeHomeCurves.load(new URL(r.curves, assetBase), controller.signal) : null
+        home ? HodgePackedCurves.load(new URL(r.curves, assetBase), controller.signal) : null
       ]);
       await checkpoint();
       if (id !== job || !usable()) return;
@@ -2148,7 +2148,9 @@ void main() {
       if (id !== job || !usable()) return;
       let divisorSegments = 0;
       try {
-        const segments = await options.traceDivisor(selected, mesh, controller.signal);
+        const segments = r.divisorProgram?.kind === 'symmetric-pencil'
+          ? await HodgePackedCurves.load(new URL(r.divisorProgram.curves, assetBase), controller.signal)
+          : await options.traceDivisor(selected, mesh, controller.signal);
         if (id !== job || !usable()) return;
         // Only the textures change. Keep the user's live camera and controls.
         curves.upload(segments);

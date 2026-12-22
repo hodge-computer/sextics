@@ -2187,10 +2187,16 @@ body:not(.exploring) .caption-divider {
   transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
 
-.stage-btn:hover {
+.stage-btn:hover:not(:disabled) {
   color: var(--stage-ink);
   border-color: var(--stage-btn-border-hover);
   background: var(--stage-btn-hover);
+}
+
+#divisorToggle:disabled[aria-busy='false'] {
+  opacity: 0.55;
+  filter: grayscale(1);
+  cursor: help;
 }
 
 .stage-btn[aria-pressed='true'] {

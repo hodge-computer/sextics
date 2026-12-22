@@ -14,7 +14,7 @@ Meshes sample the real section obtained by intersecting the chosen four-plane wi
 
 `scripts/validate-records.py` checks consistency between the current records and saved slices. Inspect a new slice in the browser. The generator's finite grid can miss sufficiently thin features. Camera and slice choices are aesthetic decisions, independent of the mathematical target.
 
-The browser traces denominator zeros on the surface once per scene and draws the resulting segments as the camera moves. Sampling can miss tiny loops and tangencies. Compact formulas and slice-specific factorizations can be supplied through `slices/divisors/<id>.json`; see MAINTAINING.md. A factorization restricted to a saved plane must be regenerated if that plane or its coordinate phases change. Open instances have no displayed denominator.
+The browser normally traces denominator zeros on the surface once per scene and draws the resulting segments as the camera moves. Sampling can miss tiny loops and tangencies. Compact formulas and slice-specific factorizations can be supplied through `slices/divisors/<id>.json`; see MAINTAINING.md. A factorization restricted to a saved plane must be regenerated if that plane or its coordinate phases change. Open instances have no displayed denominator.
 
 Klein · rational Piola trace keeps `X0 = 0`, where `D = X1^18 * X2^12`. Sample new planes within that hyperplane to retain real divisor curves. Making `F` real-valued alone does not ensure that `D = 0` has real codimension one.
 
@@ -31,3 +31,5 @@ The central holdout, its pole-two target and its character-separating bundle sha
 The two quadric-contact targets also share a view. The display program for `quadric-contact-broken` uses a positive multiplier on the saved section. Recheck positivity and update its slice restriction if the section changes.
 
 `one-reflection` and `one-reflection-y2-sector` share an unrestricted four-plane and camera. The residual sector's degree-60 denominator gives visible curves on this section. The transverse sector displays the degree-408 norm of the bitangent product. Its program is restricted to the saved section. Changing the section also affects the homepage.
+
+`symmetric-sextic-residual` uses a saved, refined trace of the degree-342 denominator. After any change to the section or display transform, rebuild content and run `python3 scripts/symmetric_curves.py` to regenerate the curves. See [visualization maintenance](../MAINTAINING.md#visualization-maintenance).

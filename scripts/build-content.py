@@ -95,7 +95,7 @@ for rid in catalogue['instanceIds']:
             'receipt': f'data/{rid}/acceptance.json'}
         display_divisor = ROOT / 'slices/divisors' / f'{rid}.json'
         if display_divisor.is_file():
-            display = validate_program(json.loads(display_divisor.read_text()), ROOT)
+            display = validate_program(json.loads(display_divisor.read_text()), ROOT, rid)
             if 'sliceRestriction' in display:
                 require(display['sliceRestriction'] == {key: record['render'][key] for key in ('planeMatrix', 'phaseSigns')},
                         f'{rid}: display divisor belongs to a different saved section')

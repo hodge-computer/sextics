@@ -6,7 +6,7 @@ import math
 from fractions import Fraction
 from pathlib import Path
 
-from home_curves import validate_home_curves
+from curve_data import validate_curves
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -79,6 +79,10 @@ def main():
                 f"{rid}: open target has divisor rendering",
             )
         render = record["render"]
+        program = render.get("divisorProgram", {})
+        if program.get("kind") == "symmetric-pencil":
+            require(program["curves"] == f"meshes/{rid}.bin.gz", f"{rid}: wrong curve path")
+            validate_curves(ROOT / "assets" / program["curves"], record, {1})
         require(
             render.get("phaseSigns") and len(render["phaseSigns"]) == 6,
             f"{rid}: missing phase choice",
@@ -156,7 +160,7 @@ def main():
             require((ROOT / source["path"]).is_file(), f"{rid}: missing research source")
 
     home = json.loads((ROOT / "assets/home-scene.json").read_text())
-    validate_home_curves(ROOT / "assets" / home["render"]["curves"], home)
+    validate_curves(ROOT / "assets" / home["render"]["curves"], home, {1, 2, 4, 8})
 
     print(
         f"Validated {len(ids)} records: {proved} accepted Lean proofs, {len(ids)-proved} open targets."
