@@ -123,6 +123,21 @@
       }
       split(formula.output);
     }
+    // A multiple isolated root may have no sign change in either component.
+    // Detect coordinate pairs that make both vanish directly in the expression tree.
+    for (const [re, im] of factors.slice()) {
+      if (!im) continue;
+      function vanishes(i, j) {
+        const forced = [];
+        for (const [op, a, b] of nodes)
+          forced.push(op === 'c' ? a === 0 : op === 'x' ? a === i || a === j :
+            op === '+' ? forced[a] && forced[b] : forced[a] || forced[b]);
+        return forced[re] && forced[im];
+      }
+      for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++)
+        if (vanishes(i, j) && !vanishes(i, i) && !vanishes(j, j))
+          collect([axes[i], axes[j]]);
+    }
     // Store one small arithmetic program for all samples, independent of
     // the graphics driver. Each instruction gives a destination and two inputs.
     const values = new Float64Array(nodes.length), code = [];
@@ -164,6 +179,9 @@
       s[1] = y * t;
       s[2] = z * t;
       s[3] = 1 - t;
+      project(steps);
+    }
+    function project(steps) {
       for (let step = 0; step < steps; step++) {
         const f = gradient(s, g);
         // The radial derivative of a homogeneous sextic is 6F.
@@ -190,7 +208,58 @@
       sample(vertices[9 * i], vertices[9 * i + 1], vertices[9 * i + 2], 1);
       for (let j = 0; j < factors.length; j++) samples[j][i] = values[factors[j][0]];
     }
-    const segments = [];
+    const segments = [], marks = [];
+    // Use a pivoted orthogonal projection to find two axes tangent to S³ ∩ {F = 0}.
+    function tangent(previous = [0, 0, 0, 0]) {
+      let pivot = 0, length = 0;
+      for (let k = 0; k < 4; k++) {
+        const norm = 1 - s[k] ** 2 - g[k] ** 2 - previous[k] ** 2;
+        if (norm > length) {
+          pivot = k;
+          length = norm;
+        }
+      }
+      return s.map((a, k) =>
+        ((k === pivot ? 1 : 0) - a * s[pivot] - g[k] * g[pivot] - previous[k] * previous[pivot]) /
+        Math.sqrt(length));
+    }
+    // A sign change in Im D along a chord of Re D = 0 is only a seed.
+    // Solve for both parts on the surface and keep only nearby, converged roots.
+    function isolated(x, y, z, re, im) {
+      function slope(axis) {
+        const h = 1e-6;
+        evaluate(planeMatrix, s.map((v, k) => v + h * axis[k]));
+        const a = values[re], b = values[im];
+        evaluate(planeMatrix, s.map((v, k) => v - h * axis[k]));
+        return [(a - values[re]) / (2 * h), (b - values[im]) / (2 * h)];
+      }
+      sample(x, y, z, 6);
+      for (let step = 0; step < 12; step++) {
+        const f = gradient(s, g), norm = Math.hypot(...g);
+        if (!(Math.abs(f) < 1e-9 * norm)) return;
+        for (let k = 0; k < 4; k++) g[k] /= norm;
+        const u = tangent(), v = tangent(u);
+        const a = values[re], b = values[im];
+        const [c, e] = slope(u), [d, h] = slope(v);
+        const det = c * h - d * e;
+        if (!(Math.abs(det) > 1e-6 * Math.hypot(c, d) * Math.hypot(e, h))) return;
+        const du = (b * d - a * h) / det, dv = (a * e - b * c) / det;
+        const move = Math.hypot(du, dv);
+        const point = centerOriginal.map((o, k) => (s[k] / (1 - s[3]) - o) / displayScale);
+        const distance = (p) => Math.hypot(point[0] - p[0], point[1] - p[1], point[2] - p[2]);
+        if (!(distance([x, y, z]) < .01)) return;
+        if (move < 1e-8) {
+          if (marks.some(p => distance(p) < 1e-5)) return;
+          marks.push(point);
+          segments.push(...point, ...point, 1);
+          return;
+        }
+        const scale = Math.min(1, .01 / move);
+        const normal = Math.hypot(1, scale * move);
+        for (let k = 0; k < 4; k++) s[k] = (s[k] + scale * (du * u[k] + dv * v[k])) / normal;
+        project(4);
+      }
+    }
     for (let j = 0; j < factors.length; j++) {
       const [re, im] = factors[j], signs = samples[j];
       // Refine each triangle that straddles a zero or whose samples change
@@ -263,12 +332,12 @@
         if (im && (p[3] || q[3])) {
           // A genuinely complex factor needs both parts zero. Isolated
           // intersections are encoded as zero-length segments.
-          if (p[3] * q[3] > 0) return;
+          if (p[3] && q[3] && (p[3] < 0) === (q[3] < 0)) return;
           const t = p[3] / (p[3] - q[3]);
           const x = p[0] + (q[0] - p[0]) * t;
           const y = p[1] + (q[1] - p[1]) * t;
           const z = p[2] + (q[2] - p[2]) * t;
-          segments.push(x, y, z, x, y, z, 1);
+          isolated(x, y, z, re, im);
         } else segments.push(p[0], p[1], p[2], q[0], q[1], q[2], 1);
       }
       for (let i = 0; i < indices.length; i += 3) {
