@@ -1,12 +1,12 @@
 // Regenerate the checked-in social card on macOS:
-// swift scripts/render-social-preview.swift assets/social-preview.png
+// swift scripts/render-social-preview.swift assets/social-card.png
 // This is a build-time design source; the website only serves the resulting PNG.
 import AppKit
 import CoreText
 
 let width = 1200
 let height = 630
-let output = CommandLine.arguments.dropFirst().first ?? "assets/social-preview.png"
+let output = CommandLine.arguments.dropFirst().first ?? "assets/social-card.png"
 let context = CGContext(
     data: nil, width: width, height: height, bitsPerComponent: 8,
     bytesPerRow: width * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
