@@ -274,7 +274,7 @@ Each locus has class \(342\) times the hyperplane class. Comparing degrees on th
 
 ## 7. A proposed degree-342 denominator
 
-The aim is to realize the divisor of §6 with no extra components. The accepted existence proof above is independent of this refinement. In Lean, [`Ordering.regular_of_moments`](Ordering.lean) and [`Slope.verify342`](Projective.lean) reduce it to polynomiality of the symmetric moments of the descended field and their common radial value at \(W=0\). The remaining work includes connecting the primitive slope form to the norm circuit and the moving sheets, and proving the global residue comparison and the estimates over the base.
+The aim is to realize the divisor of §6 with no extra components. The accepted existence proof above is independent of this refinement. In Lean, [`Ordering.regular_of_moments`](Ordering.lean) and [`Slope.verify342`](Projective.lean) reduce it to polynomiality of the symmetric moments of the descended field and their common radial value at \(W=0\). The scalar boundary division, identification of the resulting section with the slope form used on the sheets, global residue comparison and extension over the base still require formalization.
 
 ### The two polynomial conditions
 
@@ -319,6 +319,18 @@ Then take the ratio
 \]
 Indeed the first division by \(q_2^2\) gives the binary resultant by reduction modulo the quadratic. The sixth power of the pivot converts it to the directional resultant. The doubled gradient and the two rescalings leave a scalar \(2^{14}\) per root. The cubic scaling contributes \((7d^2L^3)^{11}\), while \(u^2v^5=d^5L^7 U^2V^5\). Taking the norm and using \(L=7d^2k(A_c+kB_c)\) gives \(2^{42}7^{54}\) times the binary specialization in §6, in its resultant normalization. In particular the divisions are exact by the boundary orders there. The raw numerator and denominator upstairs have degrees 4776 and 4434.
 
+**Division inside the cubic algebra.** In fact the entire factor inside the denominator norm divides before taking norms. Here is a calculation valid even with zero divisors. The binary numerator is \(q_2^2\) times the Sylvester determinant by expansion. In the three Taylor forms before restriction, terms involving the third direction coordinate are divisible by \(u\), and the pure terms in the first two coordinates by \(v\). In particular the linear coefficients are \((v\cdot f',v\cdot g',u\cdot h')\). Scale the third direction by \(v\) and divide each form by \(v\), term by term. In the new frame the linear coefficients are \((f',g',u\cdot h')\). Returning to the original restricted forms multiplies each by \(v\) and scales the second frame vector by \(v\). The determinant gains \(v^{3+2+6}=v^{11}\).
+
+Put
+\[
+ A'=(-u\cdot h',0,f'),\quad B'=(-g',f',0),\quad C'=(0,-u\cdot h',g').
+\]
+Write \(R(A',B')\) for the binary resultant in these directions. Since \(g'\cdot A'=f'\cdot C'+u\cdot h'\cdot B'\), shear invariance gives
+\[
+ (g')^6\cdot R(A',B')=(f')^6\cdot R(C',B').
+\]
+In the second frame every coefficient except \(q_2,c_3\) is a multiple of \(u\). The Sylvester determinant therefore contains \(u^2\). Treat \(g'\) first as an indeterminate. Comparing coefficients removes \((g')^6\) from the divisibility by \((f')^6\cdot u^2\) before specializing. Treating \(f'\) as an indeterminate in turn shows that the same quotient works for the other pivot. Restoring \(v^{11}\) gives exactly \(f^6\cdot u^2\cdot v^5\). Taking determinants of multiplication now removes degree 2976 from both raw expressions. There remains a numerator of degree 1800 and the scalar boundary product of degree 1458.
+
 One may specify the polynomial without choosing a quotient algorithm. Write the two raw expressions as \(N,D_0\) and use the point \(z_*=(-2,3,6,2i,3i,6i)\) of the sextic. Both expressions are nonzero there. On \(\ell=-X_0/2=1\), take the Taylor terms through degree 342 of
 \[
  \frac{N}{D_0(z_*)}\sum_{j=0}^{342}\left(1-\frac{D_0}{D_0(z_*)}\right)^j
@@ -328,6 +340,8 @@ about \(z_*\). Homogenize the degree-\(j\) term by evaluating it at \(z-\ell(z)z
 ### What clearing on the generic conic gives
 
 The only denominators in a sheet value that vary along the conic are the factors \(G\). To see this over the splitting field, differentiate the four incidence equations along the conic. The right hand side of the linear system is zero, and the fiber Jacobian is invertible. Thus \(a,b,U,V\) here, with \(a,b\) denoting the two direction parameters of §3, are constants for this derivation. The simplification in §6 shows that the sheet multiplied by \(G\) is polynomial in \(x,y\) over these constants. It suffices for the binary form to vanish at each sheet slope. Indeed on the sheet with \(k_j=(V_j-1)/(U_j-1)\), the factor theorem gives a factor \(D_X+k_j\cdot D_Y\) after evaluation at \((-D_X,D_Y)\). This is a nonzero constant times \(G_j\) over the fiber. Thus the same form clears each summand independently. This step requires neither distinct slopes nor a product comparison up to a unit. Normalized trace preserves polynomiality since it commutes with the derivation and \(x,y\) are downstairs.
+
+Here is the vanishing test in the cubic algebra. Work on the chart of §6 where the leading coefficient of the slope cubic and the removed slope factors are nonzero. The two pivot formulas above, used with \(U\) and \(k\) indeterminate, give a common polynomial representative for the regularized directional resultant of \(7e\). At a sheet at least one pivot works, since otherwise the first row of \(M_{abSQ}\) would vanish. Shear the corresponding binary frame to put its first vector along the sheet direction. The restricted quadratic and cubic now have zero constant coefficients, so their resultant vanishes. Since \(UV\ne0\), the common polynomial vanishes there too. Evaluation at this root kills its cubic norm, whether or not the other roots are distinct. Dividing by the remaining nonzero scalar factors preserves this zero.
 
 There is a useful elementary way to check that this leaves only a base denominator. Let \(\partial\) be the fiber derivative with \(\partial y=1\), and write a constant as \(a+b x\) over \(K_4=\mathbb C(S,Q,T,y)\). Put \(R=3Ty^2+H_0\). Differentiating \(b^2R=-3S(bx)^2\) and separating the coefficients of \(1,x\) gives \(\partial a=\partial(b^2 R)=0\), with the case \(b=0\) immediate. A reduced rational function killed by \(\partial\) has denominator dividing its derivative, hence independent of \(y\), and then its numerator is also independent of \(y\). For \(b=p/q\) reduced, write \(b^2R=A/d\) with \(d\) independent of \(y\). Thus \(q^2\mid dR\). Differentiating gives \(q\mid dR_y\), so \(q\mid d(R-yR_y/2)=d H_0\). This suffices for clearing even without determining the whole field of constants. The vertical summands have only base denominators to begin with.
 
@@ -545,7 +559,8 @@ where the six coordinates are numbered consecutively. In the quotient by \((W,F)
 
 The degree-342 construction uses the following additional modules.
 
-- [`Slope.lean`](Slope.lean), [`Section.lean`](Section.lean) and [`Grading.lean`](Grading.lean) construct the section and check the two degrees of the norm circuit. Exact recovery of the quotient assumes divisibility.
+- [`Slope.lean`](Slope.lean) and [`Section.lean`](Section.lean) construct the section. [`Primitive.lean`](Primitive.lean) proves exact division inside the norm. [`Grading.lean`](Grading.lean) reduces Taylor recovery to divisibility by the remaining degree-1458 scalar product.
+- [`SheetNorm.lean`](SheetNorm.lean) constructs the two-variable polynomial and proves norm vanishing on each nondegenerate sheet in the monic chart.
 - [`SheetValue.lean`](SheetValue.lean), [`Conic.lean`](Conic.lean), [`Descent.lean`](Descent.lean) and [`Base.lean`](Base.lean) treat the sheet values, generic conic, trace and base denominator.
 - [`Transfer.lean`](Transfer.lean) and [`Boundary.lean`](Boundary.lean) verify local determinants, mixed-corner identities, cubic interpolation and the polynomial boundary cancellation.
 - [`SlopeTransfer.lean`](SlopeTransfer.lean) proves the cubic evaluation, adjugate and rank-one variation formulas. [`Pivot.lean`](Pivot.lean) connects the marked contraction to the sheet field and proves the cancellation given its Taylor data.

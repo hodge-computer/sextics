@@ -1,4 +1,5 @@
 import Proposal.Section
+import Proposal.Primitive
 
 /-! Check the grading directly on the trilinear circuit. The denominator
 contains factors from monicization, frame pivots and the content of the
@@ -102,25 +103,36 @@ private lemma grade_sound (e : Expr) : Grade.ok (ringEval args e) (grade e) := b
   | mul _ _ a b => exact ok_mul a b
   | pow _ n a => exact ok_pow a n
 
-private theorem grades : grade circuit.1 = .hom 4776 ∧ grade circuit.2 = .hom 4434 := by
+private theorem grades : grade circuit.1 = .hom 4776 ∧
+    grade factors.1.2 = .hom 2976 ∧ grade factors.2 = .hom 1458 := by
   decide +kernel
 
-theorem norm_degrees : (ringEval args circuit.1).IsHomogeneous 4776 ∧
-    (ringEval args circuit.2).IsHomogeneous 4434 := by
+/-- After cancelling the frame norm, only the scalar boundary factor
+of degree 1458 remains. Its divisibility suffices for Taylor recovery. -/
+theorem boundary_reduction :
+    ∃ n : Poly6, n.IsHomogeneous 1800 ∧
+      ringEval args circuit.1 = ringEval args factors.1.2 * n ∧
+      (ringEval args factors.2).IsHomogeneous 1458 ∧
+      (ringEval args factors.2 ∣ n → n = ringEval args factors.2 * P) := by
   have ha := grade_sound circuit.1
-  have hb := grade_sound circuit.2
+  have hb := grade_sound factors.1.2
+  have hc := grade_sound factors.2
   rw [grades.1] at ha
-  rw [grades.2] at hb
-  exact ⟨ha,hb⟩
-
-/-- Polynomiality alone suffices to identify the section, with no
-assumptions on the degree or form of the quotient. -/
-theorem exact_quotient (h : ringEval args circuit.2 ∣ ringEval args circuit.1) :
-    ringEval args circuit.1 = ringEval args circuit.2 * P := by
-  obtain ⟨q,hq⟩ := h
-  have hq' := ResidueCalculus.component_mul_homogeneous norm_degrees.2 342 q
-  rw [← hq,homogeneousComponent_eq_self norm_degrees.1] at hq'
-  rw [section_eq _ (homogeneousComponent_isHomogeneous _ _) hq']
-  exact hq'
+  rw [grades.2.1] at hb
+  rw [grades.2.2] at hc
+  simp only [Grade.ok] at ha hb hc
+  obtain ⟨m,hm⟩ := factors_exact args
+  have hn := ResidueCalculus.component_mul_homogeneous hb 1800 m
+  rw [← hm,homogeneousComponent_eq_self ha] at hn
+  refine ⟨_,homogeneousComponent_isHomogeneous _ _,hn,hc,?_⟩
+  rintro ⟨q,hq⟩
+  have ht := ResidueCalculus.component_mul_homogeneous hc 342 q
+  rw [← hq,homogeneousComponent_eq_self (homogeneousComponent_isHomogeneous _ _)] at ht
+  have he : ringEval args circuit.1 =
+      ringEval args circuit.2 * homogeneousComponent 342 q := by
+    rw [hn,ht,show ringEval args circuit.2 =
+      ringEval args factors.1.2 * ringEval args factors.2 from rfl,mul_assoc]
+  rw [section_eq _ (homogeneousComponent_isHomogeneous _ _) he]
+  exact ht
 
 end SymmetricSexticResidual.Slope

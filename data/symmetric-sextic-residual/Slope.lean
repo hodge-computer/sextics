@@ -40,32 +40,9 @@ def norm (r v : Tri) : Expr :=
 def block (s q : Expr) : Expr :=
   7*(143*s^3 - 828*s^2*q + 1404*s*q^2 - 594*q^3)
 
-/-- Substitute V=1+(n/d)(U-1) in 7e, clear d², and make the cubic monic
-by t=L U where L is its leading coefficient. The moving cubic is then
-evaluated as 7 d² L³ e. Polarization uses only integer arithmetic. -/
-def circuit : Expr × Expr :=
-  let s : Expr := .var 0
-  let q : Expr := .var 1
-  let t : Expr := .var 2
-  let w : Expr := .var 3
-  let n : Expr := .var 4
-  let d : Expr := .var 5
-  let a := -28*(s-3*q)^3
-  let b := -28*(t-3*w)^3
-  let c := block s q + block t w + 1215*q*w*(q+2*w)
-  let D := -175*s*(5*s-9*q)^2
-  let E := -175*t*(5*t-9*w)^2
-  let L := n*(d*a+n*b)
-  let h := d-n
-  let g₂ := (d*a+2*n*b)*h + c*d*n
-  let g₁ := b*h^2 + c*d*h + D*d*n + E*d^2
-  let g₀ := D*d*h
-  let r : Tri := ⟨-(g₀*L^2),-(g₁*L),-g₂⟩
-  let u : Tri := ⟨0,1,0⟩
-  let v : Tri := ⟨h*L,n,0⟩
+/-- Linear, quadratic and cubic Taylor terms with scaling 2, 2 and 1. -/
+def frameLine (r u v : Tri) (d L s q t w : Expr) : Tri → Tri → Tri → Tri × Tri × Tri :=
   letI : Mul Tri := ⟨prod r⟩
-  let cube := fun z : Tri => z*z*z
-  let sq := fun z : Tri => z*z
   -- An unsymmetrized trilinear form with diagonal 7 d² L³ e.
   let side := fun i j k l m r : Tri =>
     7*(143*i*k*m-828*i*k*r+1404*i*l*r-594*j*l*r)
@@ -90,6 +67,13 @@ def circuit : Expr × Expr :=
   let line := fun i j k : Tri =>
     let h := ![i,j,k,0]
     (2*(tr Z Z h + tr Z h Z + tr h Z Z),2*(tr Z h h + tr h Z h + tr h h Z),tr h h h)
+  line
+
+/-- Polarize in the two directions of the pivot frame, then take both norms. -/
+def frameNorm (r u v : Tri) (line : Tri → Tri → Tri → Tri × Tri × Tri) : Expr × Expr :=
+  letI : Mul Tri := ⟨prod r⟩
+  let cube := fun z : Tri => z*z*z
+  let sq := fun z : Tri => z*z
   let fa := (line 1 0 0).1
   let fb := (line 0 1 0).1
   let ft := (line 0 0 1).1
@@ -108,8 +92,39 @@ def circuit : Expr × Expr :=
   let r₁ := sq q₂*c₁ - q₂*q₀*c₃ - q₁*(q₂*c₂-q₁*c₃)
   let top := q₂*sq r₀-q₁*r₀*r₁+q₀*sq r₁
   let bot := sq q₂*sq (cube fa)*sq u*sq v*cube v
+  (norm r top,norm r bot)
+
+def frameCircuit (r u v : Tri) (d L s q t w : Expr) : Expr × Expr :=
+  frameNorm r u v (frameLine r u v d L s q t w)
+
+/-- Substitute V=1+(n/d)(U-1) in 7e, clear d², and make the cubic monic
+by t=L U where L is its leading coefficient. The moving cubic is then
+evaluated as 7 d² L³ e. Keep the scalar boundary factors separate from
+the two norms, so division inside the cubic algebra can be checked first. -/
+def factors : (Expr × Expr) × Expr :=
+  let s : Expr := .var 0
+  let q : Expr := .var 1
+  let t : Expr := .var 2
+  let w : Expr := .var 3
+  let n : Expr := .var 4
+  let d : Expr := .var 5
+  let a := -28*(s-3*q)^3
+  let b := -28*(t-3*w)^3
+  let c := block s q + block t w + 1215*q*w*(q+2*w)
+  let D := -175*s*(5*s-9*q)^2
+  let E := -175*t*(5*t-9*w)^2
+  let L := n*(d*a+n*b)
+  let h := d-n
+  let g₂ := (d*a+2*n*b)*h + c*d*n
+  let g₁ := b*h^2 + c*d*h + D*d*n + E*d^2
+  let g₀ := D*d*h
+  let r : Tri := ⟨-(g₀*L^2),-(g₁*L),-g₂⟩
+  let u : Tri := ⟨0,1,0⟩
+  let v : Tri := ⟨h*L,n,0⟩
   let content := w^18*s^3*(5*s-9*q)^12*(5*t-9*w)^6
-  (norm r top,norm r bot*d^45*L^54*n^12*(n-d)^5*(a*d+b*n)^3*content)
+  (frameCircuit r u v d L s q t w,d^45*L^54*n^12*(n-d)^5*(a*d+b*n)^3*content)
+
+def circuit : Expr × Expr := (factors.1.1,factors.1.2*factors.2)
 
 end Circuit
 
