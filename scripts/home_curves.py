@@ -8,8 +8,6 @@ generator is used in a normal build or in the browser.
 
 from collections import defaultdict
 import ctypes as ct
-import gzip
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -20,32 +18,11 @@ import time
 
 import numpy as np
 
+from curve_data import encode_curves, validate_curves
+
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = ROOT / 'assets/home-scene.json'
 OUTPUT = ROOT / 'assets/meshes/home-curves.bin.gz'
-
-
-def fingerprint(record):
-    # The camera and palette can change independently of the physical curves.
-    source = {k: record['render'][k] for k in (
-        'planeMatrix', 'phaseSigns', 'displayScale', 'centerOriginal')}
-    source['F'] = record['F']['terms']
-    return hashlib.sha256(json.dumps(source, sort_keys=True, separators=(',', ':')).encode()).digest()
-
-
-def validate_home_curves(path, record):
-    raw = gzip.decompress(path.read_bytes())
-    if len(raw) < 40 or raw[:4] != b'HCV1' or raw[8:40] != fingerprint(record):
-        raise ValueError('Stale homepage curves. Run python3 scripts/home_curves.py.')
-    count = struct.unpack_from('<I', raw, 4)[0]
-    start = 40 + 4 * count
-    if not count or start > len(raw):
-        raise ValueError('Invalid homepage curve header')
-    sizes = list(struct.iter_unpack('<HH', raw[40:start]))
-    points = sum(n for n, _ in sizes)
-    if (points > 250000 or len(raw) != start + 6 * points
-            or min(n for n, _ in sizes) < 2 or {flag for _, flag in sizes} != {1, 2, 4, 8}):
-        raise ValueError('Invalid homepage polylines')
 
 
 def build_mesh(record):
@@ -259,13 +236,7 @@ def pack(record, layers):
                 raise ValueError('Polyline outside packing range')
             sizes.append((len(line), flag))
             points.append(np.rint(line*32767).astype('<i2'))
-    # Modular first differences with the low and high bytes stored separately.
-    xyz = np.concatenate(points)
-    xyz[1:] -= xyz[:-1]
-    planes = xyz.view('u1').reshape(-1, 2).T.tobytes()
-    raw = (struct.pack('<4sI', b'HCV1', len(sizes)) + fingerprint(record)
-           + np.asarray(sizes, dtype='<u2').tobytes() + planes)
-    return gzip.compress(raw, compresslevel=9, mtime=0)
+    return encode_curves(record, sizes, points)
 
 
 if __name__ == '__main__':
@@ -277,7 +248,7 @@ if __name__ == '__main__':
         data = pack(source, tracer.layers(*build_mesh(source)))
         candidate = Path(folder) / OUTPUT.name
         candidate.write_bytes(data)
-        validate_home_curves(candidate, source)
+        validate_curves(candidate, source, {1, 2, 4, 8})
     OUTPUT.parent.mkdir(exist_ok=True)
     OUTPUT.write_bytes(data)
     print(f'Wrote {len(data):,} bytes in {time.monotonic()-start:.1f} seconds')

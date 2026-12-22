@@ -128,15 +128,12 @@ def validate_quadratic_norm(data, degrees, require):
 
 
 
-def validate_program(data, root):
+def validate_program(data, root, instance):
     def require(ok, message):
         if not ok:
             raise ValueError(f"Display divisor: {message}")
 
-    require(
-        data.get("schemaVersion") == 1 and data.get("kind") == "polynomial-program",
-        "unknown format",
-    )
+    require(data.get("schemaVersion") == 1, "unknown version")
     source = data.get("source", {})
     path = (root / source.get("path", "")).resolve()
     require(path.is_relative_to(root.resolve()) and path.is_file(), "missing local source")
@@ -144,6 +141,13 @@ def validate_program(data, root):
         isinstance(source.get("definition"), str) and source["definition"],
         "missing source definition",
     )
+    if data.get("kind") == "symmetric-pencil":
+        require(instance == "symmetric-sextic-residual" and data.get("degree") == 342
+                and data.get("curves") == f"meshes/{instance}.bin.gz"
+                and source == {"path": "scripts/symmetric_curves.py", "definition": "norm_ratio"},
+                "invalid symmetric pencil")
+        return data
+    require(data.get("kind") == "polynomial-program", "unknown format")
     nodes = data.get("nodes")
     require(isinstance(nodes, list) and 0 < len(nodes) <= 4096, "invalid program size")
     degrees = []

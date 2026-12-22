@@ -619,7 +619,8 @@
         btn.setAttribute('aria-pressed', String(btn.dataset.shader === controls.shaderMode))
       );
     $('autoRotateToggle').setAttribute('aria-pressed', String(!!controls.autoRotate));
-    $('divisorToggle').setAttribute('aria-pressed', String(!!controls.divisorEnabled));
+    const toggle = $('divisorToggle');
+    toggle.setAttribute('aria-pressed', String(!toggle.disabled && !!controls.divisorEnabled));
   }
 
   function setExploring(value, fromRenderer = false) {
@@ -676,11 +677,21 @@
 
   function updateDivisorToggle(visible, pending = false) {
     const toggle = $('divisorToggle');
-    toggle.hidden = !visible && !pending;
-    toggle.disabled = pending;
+    const home = state.sceneId === 'home';
+    toggle.hidden = home && !visible && !pending;
+    toggle.disabled = pending || !visible;
+    toggle.setAttribute('aria-pressed', String(!toggle.disabled && !!state.renderer?.getControls().divisorEnabled));
     toggle.setAttribute('aria-busy', String(pending));
-    toggle.title = pending ? 'Tracing the divisor…' :
-      state.sceneId === 'home' ? 'Toggle highlighted curves' : 'Toggle D = 0 certificate locus';
+    if (pending) toggle.title = 'Tracing the divisor…';
+    else if (home) toggle.title = 'Toggle highlighted curves';
+    else if (visible) toggle.title = 'Toggle D = 0 certificate locus';
+    else {
+      const record = state.records.find((r) => r.id === state.sceneId);
+      if (!record || state.surfaceState === 'error') toggle.title = 'Divisor display unavailable.';
+      else if (isProved(record)) toggle.title = 'Solved. No divisor is displayed on this slice.';
+      else if (isExistenceKnown(record)) toggle.title = 'Existence is known. A formal solution is still open.';
+      else toggle.title = 'Open problem. No certificate divisor is known.';
+    }
     toggle.setAttribute('aria-label', toggle.title);
   }
 
