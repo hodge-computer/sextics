@@ -817,7 +817,7 @@ Projection from a line contained in a smooth sextic fourfold gives a rank-twelve
 
 ### Lines on the sextic
 
-Every sextic fourfold contains a line. Indeed [Diamond, Theorem 1.1](https://arxiv.org/pdf/2512.07572#page=2) gives an isomorphism on \(H^0(-,\mathbb Z)\) from the Grassmannian to the scheme of lines, since the expected dimension is \(8-7=1\) and the other bound is \(5-2-1=2\). Thus the line scheme is nonempty and connected.
+The scheme of lines on every sextic fourfold in \(\mathbb P^5\) is nonempty and connected by [Debarre and Manivel, Theorem 2.1(b)–(c)](https://arxiv.org/pdf/alg-geom/9611033#page=2), since \(\delta_-=\min\{8-7,5-2-1\}=1\). When the line scheme has the expected dimension, [Borcea, Theorem 4.1](https://msp.org/pjm/1990/143-1/pjm-v143-n1-p03-p.pdf#page=10) proves connectedness using the Koszul resolution on the Grassmannian.
 
 For an even equation there is a direct construction. The line joining \([a:0]\) to \([0:b]\) lies on \(X\) precisely when the four bihomogeneous parts of \(F\) vanish at \((a,b)\). On \(\mathbb P^2\times\mathbb P^2\) with hyperplane classes \(h,k\) their intersection product is
 \[
