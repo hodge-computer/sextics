@@ -270,7 +270,227 @@ The coordinate Jacobian, weight and normal derivative are units at the generic p
 
 Thus the ambient field has a pole above the whole hypersurface given by this polynomial with \(x\) free. Its intersection with the conic includes the conjugate under \(x\mapsto-x\). In symmetric coordinates this replaces \(r\) by \(-r\), preserving the degree of the equation and the argument excluding vertical components. The conjugate is distinct by injectivity of the projection to \(y\) on the original 136 points. It also pulls back with multiplicity one. At the original closed point \(D_X(-x)\) is nonzero, since its norm has degree at most four in \(y\). Hence the covering and the coordinate change are étale at the generic points of both loci. Near each, pulling back the ambient fraction and applying the invertible Piola matrix preserves its pole along the ambient hypersurface. Every ambient clearing must vanish on both loci.
 
-Each locus has class \(342\) times the hyperplane class. Comparing degrees on the sextic gives a lower bound of \(684\) for any legal homogeneous clearing of this ambient field. Both vanishings survive [homogeneous extraction](../../formal/lean/HodgeComputer/Constructions/ResidueCalculus/HomogeneousCertificate.lean), since adding a multiple of \(F\), multiplying by a polar, taking homogeneous components on a cone and raising to a power all preserve them. This bound is specific to the chosen lift. Over \(K\), allowing the ambient denominator to depend on \(x\) avoids the second copy. One can lift the displayed sheet sum itself, whose common denominator on this chart is the product of the 34 linear combinations of discriminants. The remaining factors over the base and at chart boundaries still need to be determined.
+Each locus has class \(342\) times the hyperplane class. Comparing degrees on the sextic gives a lower bound of \(684\) for any legal homogeneous clearing of this ambient field. Both vanishings survive [homogeneous extraction](../../formal/lean/HodgeComputer/Constructions/ResidueCalculus/HomogeneousCertificate.lean), since adding a multiple of \(F\), multiplying by a polar, taking homogeneous components on a cone and raising to a power all preserve them. This bound is specific to the chosen lift. Over \(K\), allowing the ambient denominator to depend on \(x\) avoids the second copy. One can lift the displayed sheet sum itself, whose common denominator on this chart is the product of the 34 linear combinations of discriminants. The next section examines the remaining base and boundary factors for this alternative lift.
+
+## 7. A proposed degree-342 denominator
+
+The following argument aims to realize the divisor of §6 with no extra components. The Lean proof of existence above remains independent of this refinement. The proof of [`Slope.verify342`](Projective.lean) is conditional on global regularity. The identification of the compact section with the sheet product, the global second residue transfer and the extension through the ordering map still require formalization.
+
+### The two polynomial conditions
+
+Use the symmetric coordinates \(a=e_{1,X}, b=e_{1,Y}, Q=Q_X,W=Q_Y, r=e_{3,X}+a^3-2aQ, s=e_{3,Y}+b^3-2bW\). Set \(S=a^2,T=b^2,x=r/a,y=s/b\). In this section \(z=(S,Q,T,W,x,y)\) has ordinary degree one in quotient coordinates, hence weight two upstairs. Write \(Z=(S,Q,T,W)\). Then
+\[
+ F=H(Z)+3Sx^2+3Ty^2,\qquad \mathcal R=\mathbb C[a,b,Q,W,r,s]/(H+3r^2+3s^2).
+\]
+Write \(D_X,D_Y\) for the squared Vandermondes before setting \(W=1\). Let \(P\) be the primitive binary slope form of §6 at \((-D_X,D_Y)\), of degree \(2\cdot69+6\cdot34=342\) upstairs.
+
+Let \(p\) be \(W^3\) times the chart field of §6 at \(z/W\), before division by the weight, with \(p_W=0\) and with \(p_x\) supplied by the normal equation. Use the component order of \(z\). Thus \(dF(p)=W H_{\!A}\) on \(F=0\), where \(H_{\!A}=ST(x-S+2Q)(y-T+2W)\). In particular \(H_{\!A}=ab A\). The Piola normalization gives the symmetric velocity
+\[
+ V_a=\frac{p_S}{2a\,abW},\quad V_b=\frac{p_T}{2b\,abW},\quad V_Q=\frac{p_Q}{abW},\quad V_W=0,\quad
+ V_r=\frac{a p_x}{abW}+x V_a,\quad V_s=\frac{b p_y}{abW}+y V_b.
+\]
+We prove \(WPV\in\mathcal R^6\) and \(WPV\bmod W=\lambda(a,b,2Q,2W,3r,3s)\).
+
+### A compact equation
+
+The equation can be evaluated using a cubic algebra. Write the cubic in §6 as
+\[
+ e=(A_c U+B_c V+C)UV+D V+E U .
+\]
+Put \(n=-D_X,\ d=D_Y,\ k=n/d,\ a_0=7A_c,\ b_0=7B_c\) and \(L=n(a_0d+b_0n)\). Substitute \(V=1+k(U-1)\) in \(7d^2 e\). This gives a cubic \(L U^3+g_2U^2+g_1U+g_0\). Use the free cubic algebra
+\[
+ t^3=-g_2t^2-g_1Lt-g_0 L^2,\quad u=t,\quad v=nt+(d-n)L .
+\]
+Its norm is a three-by-three determinant. In the algebra take the cubic in the base variables given by \(7d^2 L^3 e\) at \(U=u/L,V=v/(dL)\), freezing the fiber parameters and scale. Use twice its gradient in \(S,Q,T\), say \((f,g,h)\), and restrict the quadratic and cubic Taylor terms to directions
+\[
+ (-h,0,f)z+(-g,f,0)z'.
+\]
+Multiply these binary forms by four and two respectively, writing their coefficients as \(q_i,c_i\) in increasing powers of \(z'\). All terms can be evaluated by trilinear polarization. Form
+\[
+ r_0=q_2^2c_0-q_0(q_2c_2-q_1c_3),\qquad
+ r_1=q_2^2c_1-q_2q_0c_3-q_1(q_2c_2-q_1c_3).
+\]
+Then take the ratio
+\[
+ \frac{\operatorname{Nm}(q_2 r_0^2-q_1r_0r_1+q_0 r_1^2)}
+ {\operatorname{Nm}(q_2^2 f^6 u^2 v^5)\,
+ d^{45}L^{54} n^{12}(n-d)^5(a_0d+b_0 n)^3
+ W^{18}S^3(5S-9Q)^{12}(5T-9W)^6}.
+\]
+Indeed the first division by \(q_2^2\) gives the binary resultant by reduction modulo the quadratic. The sixth power of the pivot converts it to the directional resultant. The doubled gradient and the two rescalings leave a scalar \(2^{14}\) per root. The cubic scaling contributes \((7d^2L^3)^{11}\), while \(u^2v^5=d^5L^7 U^2V^5\). Taking the norm and using \(L=7d^2k(A_c+kB_c)\) gives \(2^{42}7^{54}\) times the binary specialization in §6, in its resultant normalization. In particular the divisions are exact by the boundary orders there. The raw numerator and denominator upstairs have degrees 4776 and 4434.
+
+One may specify the polynomial without choosing a quotient algorithm. Write the two raw expressions as \(N,D_0\) and use the point \(z_*=(-2,3,6,2i,3i,6i)\) of the sextic. Both expressions are nonzero there. On \(\ell=-X_0/2=1\), take the Taylor terms through degree 342 of
+\[
+ \frac{N}{D_0(z_*)}\sum_{j=0}^{342}\left(1-\frac{D_0}{D_0(z_*)}\right)^j
+\]
+about \(z_*\). Homogenize the degree-\(j\) term by evaluating it at \(z-\ell(z)z_*\) and multiplying by \(\ell(z)^{342-j}\). For an exact quotient the error vanishes to order 343, so this recovers it without changing the divisor.
+
+### What clearing on the generic conic gives
+
+The only denominators in a sheet value that vary along the conic are the factors \(G\). To see this over the splitting field, differentiate the four incidence equations along the conic. The right hand side of the linear system is zero, and the fiber Jacobian is invertible. Thus \(a,b,U,V\) here, with \(a,b\) denoting the two direction parameters of §3, are constants for this derivation. The simplification in §6 shows that the sheet multiplied by \(G\) is polynomial in \(x,y\) over these constants. Multiplying by the entire product clears every summand. Normalized trace preserves this polynomiality since it commutes with the derivation and \(x,y\) are downstairs.
+
+There is a useful elementary way to check that this leaves only a base denominator. Let \(\partial\) be the fiber derivative with \(\partial y=1\), and write a constant as \(a+b x\) over \(K_4=\mathbb C(S,Q,T,y)\). Put \(R=3Ty^2+H_0\). Differentiating \(b^2R=-3S(bx)^2\) and separating the coefficients of \(1,x\) gives \(\partial a=\partial(b^2 R)=0\), with the case \(b=0\) immediate. A reduced rational function killed by \(\partial\) has denominator dividing its derivative, hence independent of \(y\), and then its numerator is also independent of \(y\). For \(b=p/q\) reduced, write \(b^2R=A/d\) with \(d\) independent of \(y\). Thus \(q^2\mid dR\). Differentiating gives \(q\mid dR_y\), so \(q\mid d(R-yR_y/2)=d H_0\). This suffices for clearing even without determining the whole field of constants. The vertical summands have only base denominators to begin with.
+
+### A residue formula for the field
+
+Keep the letters \(A_c,B_c,C,D,E\) for the five coefficients of \(e\) in §6, reserving \(A\) for the source. Thus
+\[
+ h=e/(UV)=A_c U+B_c V+C+D/U+E/V,\qquad h(1,1)=243H.
+\]
+Put \(X=S-3Q,\ Y=T-3W,\ \chi=5S-9Q,\ \psi=5T-9W,\ R=5\chi/27,\ N=5\psi/27\). Then \(A_c=-4X^3,B_c=-4Y^3,D=-25S\chi^2,E=-25T\psi^2\).
+
+Use the four quadrics \(M_U,M_V,M_Y,M_X\) given by the weights \(A_{0U},A_{0V},A_Y,A_X\) in §6, replacing each line minor `numM` by its monomial in \(Z\). For example \(M_U=\chi(-19708S/1257375+1472Q/1257375-16T/729+188W/2025)\). Define
+\[
+ \mathcal N=[V(-D+A_c U)D_Y-U(-E+B_c V)D_X]/27,\quad
+ m=(M_U/U+M_V/V)\mathcal N+H(M_Y D_Y-M_X D_X).
+\]
+Here and below, for a variation only the quadrics are evaluated in the moving argument. The scalars multiplying them are frozen at the original point. Put \(9G=(U-1)D_X+(V-1)D_Y\).
+
+For base directions \(d\) write \(l=Ux-(U-1)R,\ n=Vy-(V-1)N\), and set
+\[
+ b_x=-2STUn,\quad b_y=2STVl,\quad
+ b_c=(S\,dT-T\,dS)ln+2ST[-l(V-1)dN+n(U-1)dR].
+\]
+With \(f=d_Z F,\ c=F_x b_y-F_y b_x\), define the six linear forms
+\[
+ L=W(c\,dZ,\ F_y b_c-f b_y,\ f b_x-F_x b_c)-c z\,dW.
+\]
+They annihilate \(Z\) on the sextic by substitution. This allows any direction frame complementary to \(Z\). At \(W=1,dW=0\) they are precisely the contractions in the sheet formula, including the dependent component.
+
+Let \(\mathscr R(h)\) denote the directional resultant of the three positive Taylor terms of \(h\) at \(Z\). Write \(\partial_g\log\mathscr R(h)\) for the first variation divided by the resultant, with perturbation \(g(Z+d)=L_i(d)m(Z+d)\) when \(g=L_i m\). Frame changes multiply the resultant by a sixth power independent of the perturbation, since \(g(Z)=0\). Thus the logarithmic derivative is intrinsic. On the parameter curve \(e=0\) use
+\[
+ \Omega_i=\frac{dU}{e_V}\,\frac{1}{UVG}\,\partial_{L_i m}\log\mathscr R(h).
+\]
+The curve is generically smooth on the torus. Indeed a singularity would require \(C\pm2\sqrt{A_cD}\pm2\sqrt{B_cE}=0\), excluded already at \(S=T=0,Q=1,W=0\). Its four boundary points have the local parameters below and \(dU/e_V=-dV/e_U\) is regular there.
+
+**Sheet identity.** Twice the horizontal contribution to the final field (that is, the sheet sum before taking the half) is \(729/(16H)\) times the sum of the 34 sheet residues of \(\Omega\). To see this, first work with \(e/243\) as cubic. At a simple sheet, use \(dT=1,dW=0\), and differentiate the three positive line equations, eliminating the two free components of the direction. By Cramer's rule the residue of the logarithmic derivative is the quotient of determinants whose first columns are the two direction derivatives. The numerator's third column is the coefficient vector of \(L_i(d)m(Z+t d)\) in degrees zero through two. This determinant is \(-16 L_i(d)\operatorname{numM}(m)\) by expansion. The denominator is \(-J_{\rm fib}/(e_V/243)\) by expanding the full Jacobian along the constant equation, with \(V\) eliminated. This calculation applies to the resultant because the common direction is simple and unique. Equivalently solve two transverse equations first and use the third as the local equation of the resultant. Switching from \(e/243\) to \(h\) multiplies the variation ratio by \(UV/243\). Comparing with §6 gives \(243^2/(16\cdot81)=729/16\). Scaling to general \(W\) follows by homogeneity.
+
+To count the zeros, at each corner multiply \(h\) by a uniformizer \(t\). The resultant has degree eleven in the cubic. At low-low, mixed, mixed and high-high the orders of \(\mathscr R(th)\) are at least \(1,2,2,5\), respectively, by the common line, Sylvester nullity and vanishing of both restricted terms as in §6. Hence the total pole degree of \(\mathscr R(h)\) is at most \(10+9+9+6=34\). The 34 distinct sheets force equality throughout, simple zeros and no other zeros. In particular the common direction used above is unique and reduced. The global residue theorem now replaces the sum by **minus** the residues at the four corners and the three zeros of \(G\).
+
+### Computing the residues
+
+Write each residue in the normalization of \(\Omega\), before the minus sign. It is useful throughout that \(\partial_g\log\mathscr R(h)=t\,\partial_g\log\mathscr R(th)\).
+
+**Mixed corner.** Let \(U=1/t,\ V\sim-Et/A_c\). Then \((dU/e_V)/(UV)\sim dt/E\), \(m/G\sim -A_c M_V/(3t)\). Write \(L_-\) for the coefficient of \(U\) in \(L|_{V=0}\). The residue is
+\[
+ B_1=\frac{-A_c}{3E}\lim_{t\to0}\partial_{L_-M_V}\log\mathscr R(th).
+\]
+Here is a formula including a check of which terms survive. Use coordinates \(X,Q,T,\psi\), with \(d\psi=0\). Eliminate \(dT\) using the linear term of \(th\). Its pivot tends to \(-A_c/T\). At the limit the tangent directions are \(o=(3,1,0,0)\) and \(j=(X,0,0,0)+3T e_T'\) in the original coordinates, where \(e_T'=(0,0,1,5/9)\). Lift them for nearby \(t\) by varying only along \(e_T'\). The limiting restricted quadratic and cubic in direction \(o u+j v\) are \(q v^2,\ q v^3/3\) with \(q=-12X^3\). The first-order terms come from \(C\), since \(E\) is linear in this frame. Set
+\[
+ r_0=C_{oo}/2,\quad h_1=C_{oj},\quad v_1=C_{ooj}/2,\quad w_1=C_{ojj}/2,\quad C(o)=27 .
+\]
+Subscripts indicate constant directional derivatives at \(Z\). With \(m_0=M_V\) and \(\ell=L_-\), define
+\[
+ \alpha=\frac{-54w_1+27h_1+v_1^2-4v_1r_0/3+r_0^2/3}{729},\qquad
+ \beta=(r_0-v_1)/27.
+\]
+Then
+\[
+ E B_1=2T m_0(Z)\left(\ell(e_T')-\frac{C_{oo e_T'}}{162}\ell(o)\right)
+ -\frac{\alpha(m_0)_o\ell(o)+\beta[(m_0)_j\ell(o)+(m_0)_o\ell(j)]+3(m_0)_j\ell(j)}9 .
+\]
+Indeed the resultant is the sixth power of the linear pivot times the binary resultant. For coefficients \(q_i,c_i\) indexed by the power of \(v\), the leading term of the binary resultant is \(t^2 q^3 27^2\). Its logarithmic partials in \(q_0,q_1,q_2\) tend to \((\alpha,\beta,3)/q\). The logarithmic partial in \(c_0\) starts with \(2/(27t)\), and the others are bounded. These follow by expanding the degree-two versus degree-three Sylvester determinant. The perturbation has zero cubic part in this frame because \(M_V\) is divisible by \(\psi\). The change of the eliminated direction in \(c_0\) supplies the \(C_{oo e_T'}\) term. Thus the logarithmic variation is bounded for the leading perturbation. For a general perturbation it is \(O(1/t)\). To discard the next term of \(t^2 Lm/G\), note that its quadratic factors are again multiples of \(\psi\). Indeed
+\[
+ \mathcal N/G=-9 B_* /(U-1)-9UVH D_Y/((U-1)G),\quad B_*=U(-E+B_cV)/27.
+\]
+Consequently the constant term of \(m/G\) involves only \(M_V\) and \(M_X/U\). The term of order \(t^2\) and higher in the normalized perturbation cannot contribute.
+
+In detail, let the coefficients of the two binary forms be \((t r,t h,q)\) and \((t b,t v,t w,d)\), with entries now allowed to depend on \(t\). In the same reduction as for the compact equation put
+\[
+ A'=q^2b-tr(qw-hd),\qquad B'=q^2v-qrd-th(qw-hd).
+\]
+The resultant is \(t^2(qA'^2-thA'B'+trB'^2)/q^2\). Vary the quadratic by \((x',y',z')\) and the cubic by \((t i',0,0,0)\). Differentiating before specializing, then putting \(t=0, b=27, d=q/3\), gives
+\[
+ (\alpha x'+\beta y'+3z')/q+2i'/27
+\]
+for the logarithmic variation, with \((r,h,v,w)=(r_0,h_1,v_1,w_1)\) at the limit. This also explains why order one in the constant cubic coefficient has to be retained.
+
+For \(B_2\) swap the two base blocks and use \(M_U\), retaining the original components of \(L\) and taking the coefficient of \(V\) at \(U=0\). The minus sign of the swapped differential cancels the sign change in the scalar. The constant term now involves \(M_U\) and the coefficient of \(V\) in \(M_Y|_{U=0}\), both multiples of \(\chi\).
+
+**Low-low.** Take \(U=t,\ V\sim -Et/D\). The limiting cubic is \(D'-D E'/E\), where primes denote evaluation at a variable point. Its line through \(Z\) fixes \(S:T\) and \(\chi:\psi\), and meets the singular line at \(\chi'=\psi'=0\). The differential prefactor is \(-dt/(Et^2)\) to leading order. Set
+\[
+ m_{00}=(D M_V-E M_U)/3-9H M_Y(0,0)D_Y/(D_X+D_Y).
+\]
+This is the limit of \(m/G\). It vanishes at the indicated singular point. The limiting \(b_c\) is \(-ST RN/D\) times the linear term of the limiting cubic. Thus the limiting \(L\) is zero in the base entries and proportional to that linear term in the fiber entries. Replacing the latter linear term by the actual one for \(th\) changes the variation by \(O(t)\) times a perturbation vanishing at the singular point. Such a perturbation has zero first variation of the limiting resultant. Indeed the differential of evaluation on the line at the singular point annihilates both direction columns, so it tests the remaining equation, by the simple order one already proved. The same reasoning handles the first-order change in \(m/G\), since the limiting linear term vanishes along the line. For a perturbation equal to the actual linear term times a quadric, only the sixth power of the pivot changes. We get
+\[
+ B_{00}=\frac{6 W ST RN}{DE}m_{00}(Z)(0,0,0,0,F_y,-F_x).
+\]
+All base denominators cancel by the factors of the quadrics. Denote by \(B_{00}^0\) the part omitting the \(H\)-term. After division by \(H\) the other part has only \(D_X+D_Y\) in its denominator and its last two components are constant multiples of \(W(F_y,-F_x)D_Y/(D_X+D_Y)\).
+
+**High-high.** Put \(U=1/t,\ V\sim k/t,\ k=-A_c/B_c\). Use \(dY=0\) and eliminate \(dX\). On \(dX=dY=0\) both restricted terms of \(th\) start at order one, with coefficients from \(C\). Moving the eliminated direction has no first-order effect at the limit, since the limiting higher terms are powers of \(dX\). The leading quadric of \(M_Y/(UV)\) is
+\[
+ -\frac{123236}{24249375}\left(\frac{C_o}{189}-\frac{10}{7}X^2\right).
+\]
+This follows by expansion of the weight. Multiplication by a linear form \(\ell\) therefore changes the two leading restricted forms by an infinitesimal change of variables \(d\mapsto d+\epsilon\ell(d)o\), up to the displayed constant and the factor \(1/189\). The \(X^2\) term contributes only to the linear equation in this frame. The logarithmic variation of the binary resultant under this change is \(6\ell(o)\). Writing \(L_{11}\) for the coefficient of \(UV\), the residue is
+\[
+ B_{\infty\infty}=\frac{54\cdot123236}{189\cdot24249375}\,
+ \frac{H D_Y}{B_c D_X-A_c D_Y}\,L_{11}(o)
+\]
+where the sign uses \(dU/e_V\). More explicitly the scalar before simplifying is \(6(-123236/24249375)/189\) times \(9 H kD_Y/[A_c(D_X+kD_Y)]\), since the differential prefactor is \(t^2dt/(A_c k)\). Only regularity over the base will be needed.
+
+### Cancellation and extension over the base
+
+Let \(B_G\) be the sum at \(G=0\). On those three points
+\[
+ m=H\,\frac{D_Y}{U-1}
+ [(U-1)M_Y+(V-1)M_X-9V M_U-9U M_V].
+\]
+The apparent division by \(U-1\) matters at \(H=0\). There the slope line passes through \((1,1)\) on the curve. At the generic point of each component the intersection is simple. Indeed the slope varies along the fiber by §6, while \(A_c-D\) and \(B_c-E\) have no common divisor. No sheet passes through this point generically, since this would force the primitive slope form to vanish for every slope there. At \(H=0\) the factor \(\mathcal N/G\) becomes \(9V(-D+A_cU)/(27(V-1))\). Its product with \(dU/e_V\) has residue \(-1/3\) at \((1,1)\). There the last two components of \(L\) equal \(-2WST(x,y)dH\) on the sextic and its base components vanish. The pivot contributes the factor six as above, with \(h(1,1)=243H\). Consequently \(B_G\) specializes to
+\[
+ B_*^0=\frac{12 W ST}{729}(M_U+M_V)(Z)(0,0,0,0,x,y)
+\]
+on \(H=0\). This is a specialization of residues at a simple point. The other two give a multiple of \(H\), also when taken together at a collision by the trace argument below. The divisor \(H=0\) is reduced, since \(H_S,H_T\) are coprime, and after adjoining \(a,b\) and the fiber coordinates the generic points here are unramified over that divisor.
+
+**The polynomial computation.** Homogenize the first six \(u_i\) of §2 to degree four and write \(u_6'\) for the degree-seven homogenization of \(u_6\) divided by \(H\). The division is exact. Put \(u=(u_0,u_1,u_2),v=(u_3,u_4,u_5), f_0=(F_S,F_Q,F_T)\). The Poisson and normal terms in \(2p\) have numerator
+\[
+ J=(F_xv-F_yu,\ 0,\ -WxH_{\!A}+F_yu_6'-f_0v,\ -WyH_{\!A}-F_xu_6'+f_0u)
+\]
+over \(H\), with dot products understood. The \(x\)-entry follows from contraction with \(dF\). With \(c_0=729/16\) one has
+\[
+ J-c_0(B_1+B_2+B_{00}^0+B_*^0)=H K\pmod F,
+\]
+where the entire remaining polynomial vector is
+\[
+\begin{aligned}
+ K_S&=ST(21548 W-36750 S)/1257375,\\
+ K_Q&=-ST(147 W+1750 Q)/59875,\\
+ K_T&=ST(42 W-14 T)/479,\qquad K_W=0,\\
+ K_x&=TW(y-T+2W)/3-Tx(36750 S+10774W)/1257375,\\
+ K_y&=SW(2Q-S)/3-Sy(42T+63W)/1437.
+\end{aligned}
+\]
+The [boundary checker](../../scripts/symmetric-342/boundary.cjs) performs the calculation over \(\mathbb Q\). For each entry it divides first by \(F-H\) in \(x\), then the remainder by \(H\) in \(Q\). If the two quotients are \(q,u'\), it checks the identity with \(K=u'-q\) by multiplication. In particular
+\[
+ 2p=K-c_0\left(\frac{B_G-B_*^0}{H}+\frac{B_{00}-B_{00}^0}{H}+\frac{B_{\infty\infty}}H\right).
+\]
+The separate fractions are used only for vertical valuations. For horizontal poles we keep the original sheet formula.
+
+**Vertical valuations of the slope sum.** Work generically over any base prime. The ratio \(-D_X/D_Y\) is transcendental on each generic fiber component by the conic argument of §6. All special slopes in the boundary computations are therefore avoided. Set \(k'=-D_X/D_Y,\ f_*(U)=e(U,1+k'(U-1))\). Its leading coefficient is a unit. At a root, taking the residue of \((dU/e_V)/G\) gives \(-9/(D_Y f_*'(U))\). The sum with this derivative denominator is regular for a regular numerator in the finite cubic algebra. Indeed after reduction modulo \(f_*\) it is the quadratic coefficient divided by the leading coefficient, by interpolation. This works across collisions, including a singular fiber of the parameter curve.
+
+Off the corners \(UV=0\) the resultant in an invertible frame is a unit at all three roots. For clarity, the norm calculation of §6 gives a unit after removing the displayed factors there, by primitivity and the transcendental slope. At \(W=0\) change frames first to remove the entire \(W^{18}\). The only remaining exceptional roots have \(U\) or \(V\) small, as follows. They are simple since at \(D=0\) the coefficient of \(U\) at \(U=0\) on the slope line is \(B_c(1-k')^2+C(1-k')+E\), a unit, and similarly for \(E=0\).
+
+* At \(S=0\), \(U\) has order one in \(S\). In \(h\) the linear pivot in \(dS\) has order \(-1\) and the eliminated \(dS\) is \(O(S)\). The restricted quadratic and cubic have bounded coefficients because the singular term is \(-25S\chi^2/U\). At \(\chi=0\), \(U\) has order two in \(\chi\), the pivot in \(d\chi\) has order \(-1\) and \(d\chi=O(\chi)\). Again both restricted terms are bounded. The analogous statements hold at \(T=0,\psi=0\).
+* In all four cases the resultant of the restricted quadratic and cubic is a unit. In fact \(\mathscr R(e)=(UV)^{11}\mathscr R(h)\). Removing \(U^2V^5\) and counting the sixth power of the pivot gives orders at least \(3,12,0,6\) at \(S,\chi,T,\psi\), respectively. These exhaust exactly the base factors in §6. Any further zero here or at another root would violate primitivity.
+* At \(\chi=0\), the bracket in the formula for \(m/H\) on \(G=0\) restricts to \(O(\chi)\) along \(Z+d\) on the tangent plane, by the factors in the four weights. So does \(L\), since \(l=O(\chi)\) and \(dR=O(\chi)\). Their product gives the two orders needed to cancel \(1/U\). More explicitly the perturbation of the pivot divided by the pivot is \(O(\chi^2)\), the change of \(d\chi\) is \(O(\chi^3)\), and differentiating the restricted singular term costs at most one order. The same calculation with \(V\) applies at \(\psi=0\).
+* At \(S=a^2=0\) one has \(x=O(a^{-1})\). On the small root \(U=O(a^2)\), \(l=O(1)\), \(c=O(a^3)\), and \(dS=O(a^2)\). Thus \(L_S=O(a^5)\), while \(L_Q,L_T,L_y=O(a^3)\), using \(b_c=O(a^2)\) and \(f=O(1)\) on the tangent plane. The bracket is bounded. The same orders are retained by the logarithmic variation. Indeed a coefficient involving \(dS\) can cost two powers of \(a\), which the inverse pivot restores. The variation of the solved \(dS\) gains two powers before differentiation of the restricted terms costs them again. Even after \(1/U\) the respective orders suffice. At the other roots \(L_S=O(a^2)\) and \(L_Q,L_T,L_y=O(a)\) without restricting directions. In \(L_y\) the only potentially constant terms from \(3x^2dS\) and \(-T l n\,dS\) cancel because \(l-Ux\) is bounded. Exchange blocks at \(T=b^2=0\), using the \(x\)-entry there.
+
+The same bounds hold for \(B_*^0,B_{\infty\infty}/H,(B_{00}-B_{00}^0)/H\) from their formulas, and for \(K\) termwise. Thus \(WPV_a,WPV_b,WPV_Q,WPV_s\) are regular at \(a=0\). For \(WPV_r\) use the normal equation \(V(F)=A\) in symmetric coordinates and the unit \(6r\). The other axis is symmetric. This handles every vertical prime, since over any base point the fiber has dimension one. For horizontal primes the 136 simple poles in §6 are cleared by \(P\). The missing component at a zero of \(x\) has the displayed polynomial contraction, so division by \(F_x\) creates no extra pole. The ring \(\mathcal R\) is normal by the equation \(uv=-H/3\) after a linear change of \(r,s\), with singular locus contained in \(u=v=H=0\). Hence the first condition follows.
+
+**The Euler value.** At \(W=0\), \(K=-(14/479)ST z\). In a regular direction frame \(L=-cz\,dW\) there. All the residue operations are linear, and \(B_*^0\) and \(B_{00}\) vanish there. Thus \(p=\mu z\bmod W\) generically. Substitution in \(V\) gives the second condition with \(\lambda=P\mu/(2ab)\). The ring \(\mathcal R/(W)\) is normal by the same \(uv\) argument. The coordinate ratios defining \(\lambda\) extend because the coordinates have no common zero away from the vertex. Lift \(\lambda\) homogeneously to \(B\) of weight 344. Then \(PV-(B/W)E_{\rm wt}\) is polynomial, including its \(W\)-entry \(-2B\).
+
+### Returning to the sextic
+
+At a generic pairwise collision write the ordering map locally as \(t=\zeta^2\) times an étale map. The quotient volume has factor \(t^{-1/2}\) times a unit. Both \(W\) and \(P\) are units there by the independent second block and the irreducibility calculation of §6. Undo the scaling and Euler correction locally on the symmetric hypersurface. Extend the resulting regular components to have contraction \(A\) identically, using a unit tangential partial of \(F\), which exists by smoothness and the even normal coordinate upstairs. The lift differs from the original normalized field by \(F u\) with \(u(F)=0\). Thus its divergence vanishes modulo \(F\) as a rational function. The sole possible singular summand in the quotient divergence is \(-V_t/(2t)\), forcing tangency to \(t=0\) on the hypersurface. Restoring the scaling and Euler change preserves tangency. Hence the velocity of \(\zeta\) is regular. Normality of the smooth-off-the-vertex cone gives polynomial representatives \(M_i\) of degree 343 upstairs.
+
+Finally \(M/P\) agrees on the cone with the normalized field minus \(B/(WP)\) times Euler. A degree-zero Euler multiple changes \(-v(F)+F\operatorname{div}v\) by zero, and \(F u\) changes it by \(F^2\operatorname{div}u\). Cancelling auxiliary denominators prime to \(F\) therefore proves the ordinary certificate with denominator \(P\). No further homogeneous extraction is needed.
+
+### Lifting the Euler coefficient by elimination
+
+There is also a direct way to recover the Euler coefficient upstairs. Suppose the polynomial vector \(L=WPV\) in the six ordered coordinates has been obtained, of degree 345. It suffices to show
+\[
+ X_0 L_i-X_i L_0\in(F,W)\qquad(0\le i<6),
+\]
+where the six coordinates are numbered consecutively. In the quotient by \((W,F)\), the pair \(X_0,X_1\) is a regular sequence. Indeed after setting \(X_0=0\), or both \(X_0=X_1=0\), the specialized sextic is monic in \(X_2\), and \(W\) is independent of \(X_2\). Thus those two equations remain coprime, and specializing a relation and subtracting a multiple of the elementary syzygy proves cancellation of the coordinate. Reducing the first minor modulo \(X_0\) gives \(L_0=B X_0\) in the quotient. Cancelling \(X_0\) then gives \(L_i=B X_i\) for all entries. Taking the degree-345 parts of the six relations supplies a single degree-344 coefficient \(B\) and the required degree-343 vector \(M\). This form of the argument avoids any extension theorem for the Euler coefficient.
 
 ## Module map and attribution
 
@@ -279,5 +499,12 @@ Each locus has class \(342\) times the hyperplane class. Comparing degrees on th
 - [`SheetCalculus.lean`](SheetCalculus.lean), [`CoverAlgebra.lean`](CoverAlgebra.lean), [`CoverResidue.lean`](CoverResidue.lean): moving-line incidence calculus on \(H_{\mathrm{cub}} = 0\), quadratic elimination cover \(A_C\), splitting field \(\mathrm{CoverL}\), and the \(34\)-sheet residue sum.
 - [`LocalResidueData.lean`](LocalResidueData.lean), [`Q5WeightsData.lean`](Q5WeightsData.lean), [`LocalResidueU0.lean`](LocalResidueU0.lean), [`LocalResidueInfAlg.lean`](LocalResidueInfAlg.lean), [`LocalResidueInf.lean`](LocalResidueInf.lean), [`LocalResidueQ5Alg.lean`](LocalResidueQ5Alg.lean), [`LocalResidueQ5Poly.lean`](LocalResidueQ5Poly.lean), [`LocalResidueQ5Bridge.lean`](LocalResidueQ5Bridge.lean), [`LocalResidueQ5Trace.lean`](LocalResidueQ5Trace.lean), [`LocalResidueQ5CheckA.lean`](LocalResidueQ5CheckA.lean), [`LocalResidueQ5CheckB.lean`](LocalResidueQ5CheckB.lean), [`LocalResidueQ5.lean`](LocalResidueQ5.lean): local residue evaluations at \(U = 0\), \(U = \infty\), and \(Q_5 = 0\), plus global residue cancellation.
 - [`Certificate.lean`](Certificate.lean), [`Solution.lean`](Solution.lean): global residue assembly, normalized-trace descent, and final theorem `Submission.certificate`.
+
+The degree-342 construction uses the following additional modules.
+
+- [`Slope.lean`](Slope.lean), [`Section.lean`](Section.lean) and [`Grading.lean`](Grading.lean) construct the section and check the two degrees of the norm circuit. Exact recovery of the quotient assumes divisibility.
+- [`SheetValue.lean`](SheetValue.lean), [`Conic.lean`](Conic.lean), [`Descent.lean`](Descent.lean) and [`Base.lean`](Base.lean) treat the sheet values, generic conic, trace and base denominator.
+- [`Transfer.lean`](Transfer.lean) and [`Boundary.lean`](Boundary.lean) verify local determinants, mixed-corner identities, cubic interpolation and the polynomial boundary cancellation.
+- [`Prescribed.lean`](Prescribed.lean), [`Radial.lean`](Radial.lean) and [`Projective.lean`](Projective.lean) give the projective restriction argument and the conditional verification for the specified section.
 
 The mathematical existence background and moving-lines residue construction are developed in [Chapter 3](../../docs/03-geometric-support.md), [Chapter 3B, §3B.11](../../docs/03b-weighted-threefolds.md#3b11-moving-lines-on-a-cubic-threefold-and-global-residue-cancellation), and [Chapter 5, §5.8](../../docs/05-computation.md#58-factored-kronecker-grid-verification-and-algebraic-residue-evaluation). The formal proof builds on the shared library packages [`QuadraticCovers`](../../formal/lean/HodgeComputer/Constructions/QuadraticCovers/README.md) ([`PairAlgebra.lean`](../../formal/lean/HodgeComputer/Constructions/QuadraticCovers/PairAlgebra.lean), [`LaurentJets.lean`](../../formal/lean/HodgeComputer/Constructions/QuadraticCovers/LaurentJets.lean), [`RationalCoverResidues.lean`](../../formal/lean/HodgeComputer/Constructions/QuadraticCovers/RationalCoverResidues.lean)), [`PolynomialEncoding`](../../formal/lean/HodgeComputer/Constructions/PolynomialEncoding/README.md) ([`BivariateExpressions.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialEncoding/BivariateExpressions.lean), [`KroneckerCheck.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialEncoding/KroneckerCheck.lean), [`PolyOps.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialEncoding/PolyOps.lean)), [`Piola.lean`](../../formal/lean/HodgeComputer/Constructions/ResidueCalculus/Piola.lean), [`FiniteTrace.lean`](../../formal/lean/HodgeComputer/Constructions/ResidueCalculus/FiniteTrace.lean), and [`Residues.lean`](../../formal/lean/HodgeComputer/Constructions/EllipticCompanions/Residues.lean). Symbolic discovery, residue elimination, and Lean formalization were carried out with AI assistance under contributor supervision.
