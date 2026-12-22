@@ -3,6 +3,7 @@
   'use strict';
   const scriptURL = new URL(document.currentScript.src);
   const workerURL = new URL('surface-worker.js' + scriptURL.search, scriptURL);
+  const traceURL = new URL('trace-worker.js' + scriptURL.search, scriptURL);
   const TIMEOUT = 5000,
     BOOT_TIMEOUT = 30000;
 
@@ -11,6 +12,7 @@
     { onStatus = () => {}, onModeChange = () => {}, onControls = () => {} } = {}
   ) {
     let worker = null,
+      tracer = null,
       failed = false,
       destroyed = false,
       mode = 'stage',
@@ -131,7 +133,41 @@
       send({ type: 'size', size: next, seq });
     }
 
+    function cancelTrace() {
+      tracer?.terminate();
+      tracer = null;
+    }
+
+    // Start a sibling worker so input, animation and the graphics watchdog
+    // stay independent of the cost of tracing the current denominator.
+    function trace({ record: selected, mesh, port }) {
+      if (selected.id !== record?.id) {
+        port.close();
+        return;
+      }
+      cancelTrace();
+      function finish(result) {
+        port.postMessage(result, result.segments ? [result.segments.buffer] : []);
+        port.close();
+        cancelTrace();
+      }
+      try {
+        const current = tracer = new Worker(traceURL);
+        current.onmessage = ({ data }) => {
+          if (tracer === current) finish(data);
+        };
+        current.onerror = current.onmessageerror = (event) => {
+          event.preventDefault();
+          if (tracer === current) finish({ error: event.message || 'Tracing failed.' });
+        };
+        current.postMessage({ record: selected, mesh }, [mesh.buffer, mesh.indexBuffer]);
+      } catch (error) {
+        finish({ error: error.message });
+      }
+    }
+
     function release() {
+      cancelTrace();
       clearInterval(watchdog);
       if (resizeTimer) {
         clearTimeout(resizeTimer);
@@ -222,6 +258,7 @@
     const api = {
       async setCase(selected) {
         if (failed || destroyed) return;
+        cancelTrace();
         // Only presentation data crosses the worker boundary, not the proof/text.
         record = {
           id: selected.id,
@@ -344,6 +381,10 @@
                 if (!destroyed && resizing && sizeSeq === targetSeq) finishResizeTransition();
               });
             }
+            return;
+          }
+          if (data.type === 'trace') {
+            trace(data);
             return;
           }
           if (data.type === 'fatal') {

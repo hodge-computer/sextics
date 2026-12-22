@@ -42,6 +42,23 @@ onunhandledrejection = (event) => {
   event.preventDefault();
   fatal(event.reason?.message || 'Surface worker failed.');
 };
+// The page owns both workers. Give the tracer a private reply port so
+// its result can never be delivered to a later scene.
+function traceDivisor(record, mesh, signal) {
+  const { port1, port2 } = new MessageChannel();
+  return new Promise((resolve, reject) => {
+    const cancel = () => reject(new Error('Cancelled'));
+    signal.addEventListener('abort', cancel, { once: true });
+    port1.onmessage = ({ data }) => {
+      signal.removeEventListener('abort', cancel);
+      if (data.error) reject(new Error(data.error));
+      else resolve(data.segments);
+    };
+    port1.onmessageerror = () => reject(new Error('Invalid divisor data.'));
+    // Keep the cached mesh here for other targets on the same section.
+    postMessage({ type: 'trace', record, mesh, port: port2 }, [port2]);
+  }).finally(() => port1.close());
+}
 function handleMessage({ data }) {
   if (stopped) return;
   try {
@@ -58,6 +75,7 @@ function handleMessage({ data }) {
           onModeChange: (value) => send('mode', value),
           onControls: (value) => send('controls', value),
           onLabel: (value) => send('label', value),
+          traceDivisor,
           onFatal: fatal,
           onFrame: present
         });
@@ -120,7 +138,6 @@ onmessage = (event) => pending.push(event);
 send('booting');
 const query = location.search;
 Promise.all([
-  import('./trace-divisor.js' + query),
   import('./home-curves.js' + query),
   import('./slice-mesh.js' + query),
   import('./renderer.js' + query)

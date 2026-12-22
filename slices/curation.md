@@ -26,7 +26,7 @@ The cross-block Two ties target with the Hesse cofactor uses `Y2 = X2` to expose
 
 Off-block tie uses a section with `Y1 = X0` and matching phases `s0 = s4 = -s1`, on which its positive semidefinite denominator collapses to `2*(3*X0^2 + X1^2)^2` and cuts real curves via the exact square-root program in `slices/divisors/tie-offblock-ytype-d4-strict-rational.json`. One tie retains its own unrestricted section and camera. Coupled pair restricts to `X0 = 0`, where `D = Y0^4` via `slices/divisors/coupled-pair-rational-d4-strict.json`.
 
-The central holdout, its pole-two target and its character-separating bundle share one unrestricted four-plane and camera. On the saved section the pole-two divisor appears as isolated points. To look for real arcs, try opposite phase signs for each pair `X_i`, `Y_i`. Check both endpoint resultants on the candidate section.
+The central holdout, its pole-two target and its character-separating bundle share one unrestricted four-plane and camera. On this section `X_i` and `Y_i` have opposite phase signs for each `i`. The first pole-two resultant cuts out real curves and the second contributes isolated points. Check both endpoint resultants when changing the section.
 
 The two quadric-contact targets also share a view. The display program for `quadric-contact-broken` uses a positive multiplier on the saved section. Recheck positivity and update its slice restriction if the section changes.
 

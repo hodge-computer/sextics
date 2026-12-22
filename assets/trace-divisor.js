@@ -211,15 +211,18 @@
         } else if (op === 'pow') split(a);
         else collect(p[i]);
       }
+      const realInput = (i) => {
+        if (p[i][1] !== zero) throw new Error('Tracing input must be real on this section.');
+        return p[i][0];
+      };
       if (formula.quadraticNorm) {
-        const realInput = (i) => {
-          if (p[i][1] !== zero) throw new Error('Quadratic norm inputs must be real on this section.');
-          return p[i][0];
-        };
         args = formula.quadraticNorm.inputs.map(realInput);
         if (formula.quadraticNorm.branchProbe != null)
           branchProbe = realInput(formula.quadraticNorm.branchProbe);
-      } else split(formula.output);
+      } else {
+        split(formula.output);
+        if (formula.branchProbe != null) branchProbe = realInput(formula.branchProbe);
+      }
     }
     // A multiple isolated root may have no sign change in either component.
     // Detect coordinate pairs that make both vanish directly in the expression tree.
@@ -249,12 +252,28 @@
       if (op === 'c') values[i] = a;
       if (op === '+' || op === '*') code.push(i, op === '+', a, b);
     });
-    const ops = Int32Array.from(code);
+    const program = Int32Array.from(code);
+    // Each contour uses just one factor. Multiple factors can have
+    // almost disjoint arithmetic, so discard unrelated instructions.
+    function subprogram(indices) {
+      const needed = new Uint8Array(nodes.length);
+      for (const i of indices) needed[i] = 1;
+      for (let i = program.length - 4; i >= 0; i -= 4)
+        if (needed[program[i]]) needed[program[i + 2]] = needed[program[i + 3]] = 1;
+      return program.filter((_, i) => needed[program[i - i % 4]]);
+    }
+    const probeOps = !norm && branchProbe != null && subprogram([branchProbe]);
+    let activeOps = program;
+    function select(re, im) {
+      if (!norm && factors.length > 1)
+        activeOps = subprogram(probeOps && !im ? [re, branchProbe] : [re, im]);
+    }
     function evaluate(plane, s, mode) {
       for (let j = 0; j < 6; j++) {
         const b = plane[j];
         values[axes[j]] = b[0] * s[0] + b[1] * s[1] + b[2] * s[2] + b[3] * s[3];
       }
+      const ops = probeOps && mode === 'inputs' ? probeOps : activeOps;
       for (let i = 0; i < ops.length; i += 4) {
         const a = values[ops[i + 2]], b = values[ops[i + 3]];
         values[ops[i]] = ops[i + 1] ? a + b : a * b;
@@ -267,14 +286,14 @@
         norm.run();
       }
     }
-    return { evaluate, values, factors, originalCount, norm, branchProbe };
+    return { evaluate, select, values, factors, originalCount, norm, branchProbe };
   }
 
   async function build({ record, mesh, checkpoint = async () => {} }) {
     const { planeMatrix, phaseSigns, displayScale, centerOriginal, vertexCount } = mesh.meta;
     const { divisorProgram, divisorTerms } = record.render;
     if (!divisorProgram && !divisorTerms?.length) return new Float32Array();
-    const { evaluate, values, factors, originalCount, norm, branchProbe } = compile(divisorProgram || divisorTerms, phaseSigns);
+    const { evaluate, select, values, factors, originalCount, norm, branchProbe } = compile(divisorProgram || divisorTerms, phaseSigns);
     const { restrict, evaluator } = root.HodgeSliceMesh;
     const { gradient } = evaluator(restrict(record.F, planeMatrix, phaseSigns));
     const vertices = new Float32Array(mesh.buffer), indices = new Uint32Array(mesh.indexBuffer);
@@ -316,10 +335,12 @@
     const imaginary = norm && new Float64Array(vertexCount);
     const radicand = norm && new Float64Array(vertexCount);
     const axes = norm && norm.factors.map(() => new Float64Array(vertexCount));
+    const guide = !norm && branchProbe != null && new Float64Array(vertexCount);
     const samples = factors.map(() => new Float64Array(vertexCount));
     for (let i = 0; i < vertexCount; i++) {
       if (!(i % 64)) await checkpoint();
       sample(vertices[9 * i], vertices[9 * i + 1], vertices[9 * i + 2], 1);
+      if (guide) guide[i] = values[branchProbe];
       if (norm) {
         imaginary[i] = values[factors[0][1]];
         radicand[i] = values[norm.h];
@@ -385,7 +406,9 @@
     const secondSheet = norm && new Map();
     for (let j = 0; j < factors.length; j++) {
       const [re, im] = factors[j], signs = samples[j];
+      select(re, im);
       const sheets = norm && j < originalCount;
+      const guided = guide && !im;
       // Refine each triangle that straddles a zero or whose samples change
       // by a factor of four. In that band sample the three edge midpoints
       // on F=0, which can reveal two nearby crossings of a single edge.
@@ -405,8 +428,8 @@
           }
         }
         for (let k = sheets ? 0 : j; k < (sheets ? originalCount : j + 1); k++) {
-          if (sheets && Math.min(radicand[a], radicand[b], radicand[c]) >= 0) {
-            const s = axes[k];
+          if (guided || (sheets && Math.min(radicand[a], radicand[b], radicand[c]) >= 0)) {
+            const s = guide || axes[k];
             if ((s[a] < 0) !== (s[b] < 0) || (s[a] < 0) !== (s[c] < 0))
               active[a] = active[b] = active[c] = 1;
           }
@@ -421,7 +444,7 @@
       // append (x, y, z, factor value) in the compact extra array.
       const cache = new Map(), mids = new Map(), extra = [];
       const probes = new Map(), heights = [], extraAxis = [];
-      const axis = (i) => i < vertexCount ? axes[j][i] : extraAxis[i - vertexCount];
+      const axis = (i) => i < vertexCount ? (guide || axes[j])[i] : extraAxis[i - vertexCount];
       const height = (i) => i < vertexCount ? radicand[i] : heights[i - vertexCount];
       function pos(i, k) {
         return i < vertexCount ? vertices[9 * i + k] : extra[4 * (i - vertexCount) + k];
@@ -444,6 +467,7 @@
           extra.push(x, y, z, sign);
         } else {
           if (split) sample(x, y, z);
+          if (guided) extraAxis.push(split ? values[branchProbe] : (axis(a) + axis(b)) / 2);
           if (sheets) {
             heights.push(split ? values[norm.h] : (radicand[a] + radicand[b]) / 2);
             extraAxis.push(split ? norm.axis(j) : (axis(a) + axis(b)) / 2);
@@ -456,7 +480,7 @@
       }
       // Three midpoints per face, then at most seven extra samples in
       // each of the four child triangles (two cut edges and one real edge).
-      const stride = vertexCount + (sheets ? 11 : 1) * indices.length;
+      const stride = vertexCount + (sheets || guided ? 11 : 1) * indices.length;
       function probe(a, b, kind = 'shift') {
         const key = a < b ? a * stride + b : b * stride + a;
         if (probes.has(key)) return probes.get(key);
@@ -466,7 +490,7 @@
         // edge, u ± vR = 0 can separate two nearly coincident roots
         // of the same factor even if the endpoint signs agree.
         const boundary = kind === 'boundary';
-        const input = boundary ? norm.h : kind === 'inner' ? branchProbe : null;
+        const input = boundary ? norm.h : (guided || kind === 'inner') ? branchProbe : null;
         let negative = boundary || axis(a) < 0;
         let bracket = boundary || (axis(a) < 0) !== (axis(b) < 0);
         if (kind === 'inner') {
@@ -491,10 +515,10 @@
         }
         const px = x + dx * t, py = y + dy * t, pz = z + dz * t;
         sample(px, py, pz, 3, boundary ? 'boundary' : 'real');
-        const i = vertexCount + heights.length;
+        const i = vertexCount + extraAxis.length;
         extra.push(px, py, pz, values[re]);
-        heights.push(values[norm.h]);
-        extraAxis.push(norm.axis(j));
+        if (sheets) heights.push(values[norm.h]);
+        extraAxis.push(guided ? values[branchProbe] : norm.axis(j));
         probes.set(key, i);
         return i;
       }
@@ -553,19 +577,21 @@
           // Auxiliary coordinate pairs only contribute isolated marks.
           // Float32 rounding can collapse segments between close roots.
           // Avoid drawing these as spurious isolated points.
-          if (sheets && Math.fround(p[0]) === Math.fround(q[0]) &&
+          if ((sheets || guided) && Math.fround(p[0]) === Math.fround(q[0]) &&
               Math.fround(p[1]) === Math.fround(q[1]) && Math.fround(p[2]) === Math.fround(q[2])) return;
           segments.push(p[0], p[1], p[2], q[0], q[1], q[2], 1);
         }
       }
       function contour(a, b, c) {
-        if (!sheets) return trace(a, b, c);
-        const u = height(a) < 0, v = height(b) < 0, w = height(c) < 0;
+        if (!sheets && !guided) return trace(a, b, c);
+        const u = sheets && height(a) < 0, v = sheets && height(b) < 0, w = sheets && height(c) < 0;
         if (u === v && v === w) {
           if (u) {
             if (j === 0) trace(a, b, c, true);
             return;
           }
+          // A supplied polynomial can pass between two close roots. It
+          // chooses extra samples only. Trace still tests the divisor.
           const f = axis(a) < 0, g = axis(b) < 0, h = axis(c) < 0;
           if (f === g && g === h) return trace(a, b, c);
           if (f === g) [a, b, c] = [c, a, b];

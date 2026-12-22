@@ -2112,14 +2112,13 @@ void main() {
       const r = selected.render;
       const home = selected.id === 'home';
       const controller = loading = new AbortController();
-      let budget = 16, deadline = performance.now() + budget;
+      let deadline = performance.now() + 16;
       async function checkpoint() {
         if (id !== job) throw new Error('Cancelled');
         if (performance.now() < deadline) return;
-        if (globalThis.scheduler?.yield) await globalThis.scheduler.yield();
-        else await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise((resolve) => setTimeout(resolve, 0));
         if (id !== job || !usable()) throw new Error('Cancelled');
-        deadline = performance.now() + budget;
+        deadline = performance.now() + 16;
       }
       // Adjacent targets can share the entire surface. Always trace their own divisors.
       const key = JSON.stringify([selected.F, r.planeMatrix, r.phaseSigns, r.centerOriginal,
@@ -2147,11 +2146,9 @@ void main() {
       // switch also releases this wait, even when animation is paused.
       await new Promise((resolve) => { resumeTrace = resolve; });
       if (id !== job || !usable()) return;
-      budget = 8;
-      deadline = performance.now() + budget;
       let divisorSegments = 0;
       try {
-        const segments = await HodgeTrace.build({ record: selected, mesh, checkpoint });
+        const segments = await options.traceDivisor(selected, mesh, controller.signal);
         if (id !== job || !usable()) return;
         // Only the textures change. Keep the user's live camera and controls.
         curves.upload(segments);
@@ -2515,7 +2512,7 @@ void main() {
         if (dx || dy) rotateCamera(dx * 200 * dt, dy * 200 * dt);
         if (dz) zoomCamera(dz * 1.2 * dt);
       }
-      const rotating = autoRotate && !drag && !touchGesture && !heldKeys.size && !reduced;
+      const rotating = autoRotate && !drag && !touchGesture && !heldKeys.size;
       if (rotating && dt > 0) {
         orbitOrientation = ScreenTrackball.rotate(orbitOrientation, 0.135 * dt, 0);
       }

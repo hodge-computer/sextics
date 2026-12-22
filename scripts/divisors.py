@@ -102,10 +102,6 @@ def validate_quadratic_norm(data, degrees, require):
     )
     h, u, v, x, *rest = (degrees[i] for i in inputs)
     require(h == 2*x and u == v + x and rest[-1] == rest[-2], "invalid norm grading")
-    if "branchProbe" in norm:
-        probe = norm["branchProbe"]
-        require(type(probe) is int and 0 <= probe < len(degrees) and (degrees[probe] or 0) > 0,
-                "invalid branch sampling polynomial")
     groups = norm.get("groups", [])
     require(0 < len(groups) <= 4096, "invalid number of norm groups")
     weight = None
@@ -197,6 +193,11 @@ def validate_program(data, root):
                 else:
                     degree = None if a is None or b is None else a + b
         degrees.append(degree)
+    descriptor = data.get("quadraticNorm", data)
+    if "branchProbe" in descriptor:
+        probe = descriptor["branchProbe"]
+        require(type(probe) is int and 0 <= probe < len(degrees) and (degrees[probe] or 0) > 0,
+                "invalid branch sampling polynomial")
     if "quadraticNorm" in data:
         validate_quadratic_norm(data, degrees, require)
         return data
