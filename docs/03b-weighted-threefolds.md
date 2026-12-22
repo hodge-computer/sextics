@@ -741,6 +741,20 @@ Finally the contribution from the last coordinate is
 \]
 At fixed \(Z\), \(\varpi\) is proportional to \(1/(d_0\sqrt k)\). Since \(\partial_k d_0=x\beta=\delta D_Y/(2ST)\), the terms from \(\partial_k d_0\) and \(dD_Y/dk\) cancel. This leaves the right side of the divergence formula in (1) plus \(2\delta(B_m/d_0)\), which cancels \(T_Z\). ∎
 
+**Changing the quadric by a polar.** A summand in \(\mathcal V_m\) simplifies when \(m\) is a directional derivative of the homogeneous cubic. For a homogeneous base direction \(a\), write \(\bar L(a)=L(a_Z-a_W\cdot Z)\). At a root of \(g\),
+\[
+ L(z_{\partial_a g})=\bar L(a).
+\]
+Indeed for a component \(\ell\) of \(\bar L\) the variation of \(g\) by \(\ell\cdot\partial_a g\) comes from the linear change \(Z'\mapsto Z'+\epsilon\cdot\ell(Z')\cdot a\). It fixes the marked point. On the quotient by that point its determinant is \(1+\epsilon\cdot\ell(a)\). Changing representatives modulo the point adds only multiples of lower Taylor terms. The directional resultant thus changes by the sixth power of this determinant, and the factor \(1/6\) in §2.4B gives the identity.
+
+For \(a=a_0+t\cdot a_1\), each component of \(\bar L(a)\) has degree at most three in \(t\). Write \([t^j]\) for coefficient extraction. Taking the residues at zero and infinity of \(\bar L(a)\,dt/(t\cdot g)\) gives
+\[
+ \mathcal V_{\partial_a g}
+ =-\frac{\bar L|_{t=0}(a_0)}{g(0)}
+   +\frac{[t^3]\bar L(a)}{[t^3]g}.
+\]
+This calculation works for the sum defining \(\mathcal V\) regardless of the degree restriction on \(m\) in (1).
+
 **A strict affine lift.** In fact the ambient weighted divergence can vanish identically. Introduce a scalar \(s\), replace \(H\) by \(H-sW^3\) before setting \(W=1\), and perform the construction on \(F=s\). The generic nonvanishing assumptions persist from \(s=0\). In lifting the three base components, impose the two ambient identities for \(p_s\) above, namely \(p_s(k)=0\) and \(p_s(F)=ST\cdot(x-X)(y-Y)\) independent of \(s\). All operations are rational and regular at the generic point of the original fiber. Substitute \(s=F\). The weighted divergence with \(s\) frozen vanishes after substitution. The chain rule adds only \((\partial_s p_s)(F)=\partial_s(p_s(F))=0\), as claimed. The substitution may change the ambient denominator.
 
 ### Two permutation blocks

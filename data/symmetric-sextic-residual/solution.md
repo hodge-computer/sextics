@@ -274,7 +274,7 @@ Each locus has class \(342\) times the hyperplane class. Comparing degrees on th
 
 ## 7. A proposed degree-342 denominator
 
-The aim is to realize the divisor of §6 with no extra components. The accepted existence proof above is independent of this refinement. In Lean, [`Ordering.regular_of_moments`](Ordering.lean) and [`Slope.verify342`](Projective.lean) reduce it to polynomiality of the symmetric moments of the descended field and their common radial value at \(W=0\). The sheet calculation below gives an unconditional multiplier on the generic conic. The remaining scalar division, the comparison with the complementary residues and the extension over the base still require formalization.
+The aim is to realize the divisor of §6 with no extra components. The accepted existence proof above is independent of this refinement. In Lean, [`Ordering.regular_of_moments`](Ordering.lean) and [`Slope.verify342`](Projective.lean) reduce it to polynomiality of the symmetric moments of the descended field and their common radial value at \(W=0\). The sheet calculation below gives an unconditional multiplier on the generic conic. The remaining scalar division, the comparison of the two formulas for the field and the extension over the base still require formalization.
 
 ### The two polynomial conditions
 
@@ -377,7 +377,7 @@ For \(U=1+t,\ V=1+kt\) the determinant polynomial \(g\) in that formula is \(e/7
  \bigl(U\cdot(S-2Q)-(U-1)\cdot R\bigr)
  \cdot\bigl(V\cdot(T-2W)-(V-1)\cdot N\bigr).
 \]
-Dividing the resulting field by three gives normal component \(M_A\) for \(F_5\) and leaves its weighted divergence zero. This solves the residue equation directly. It does not identify the resulting field with the one in §6. To control the denominator of the field used in the formal proof we return to the 34 sheets.
+Dividing the resulting field by three gives normal component \(M_A\) for \(F_5\) and leaves its weighted divergence zero. This solves the residue equation directly. In fact it gives **the same field as the 34-sheet construction**. We compute the latter by residues and compare the two quadrics below.
 
 ### A residue formula for the field
 
@@ -499,7 +499,7 @@ On \(G=0\), the weight relation in §6 gives \((U-1)\cdot m=H\cdot D_Y\cdot\wide
 \]
 Equivalently \(27B_{G,i}\) is the logarithmic variation of the three-by-three multiplication determinant of \(\rho\) in the rank-one direction \(\nu_i\otimes E_1\). This need not be a coefficient variation of the primitive equation \(P\).
 
-### Cancellation and extension over the base
+### Cancellation at the marked point
 
 The apparent pole in \(B_G/H\) has a polynomial correction. Work first with \(W=1,dW=0\). At \(U=V=1\) put \(m_0=(M_U+M_V)(Z)\). Let \(\xi\) be the vector of the three variations of \(\rho\) by the direction coordinates times \(\widehat m\) at this parameter. Keep the numerator, without dividing by \(\rho(1)\). The linear Taylor form of \(e\) is \(243\cdot dH\), and \(\widehat m(Z)=-9m_0\). The [linear-form calculation of §2.4B](../../docs/02-explicit-constructions.md#a-directional-resultant) gives
 \[
@@ -549,6 +549,49 @@ To verify the congruence over \(\mathbb Q\), divide each entry on the left by \(
  2p=K-c_0\left(\frac{B_G-B_*^0}{H}+\frac{B_{00}-B_{00}^0}{H}+\frac{B_{\infty\infty}}H\right).
 \]
 The separate fractions are used only for vertical valuations. For horizontal poles we keep the original sheet formula.
+
+### Comparing the two fields
+
+Set \(W=1\), suppress the zero \(W\)-component, and write \(X'=S-2Q,\ Y'=T-2\). For any moving quadric \(q\) use the normalization
+\[
+ \mathcal V_q=\sum_{f(U)=0}\frac{L(z_q^e)}{(U-1)\cdot f'(U)},\qquad
+ m_{\rm con}=(UX'-(U-1)R)\cdot(VY'-(V-1)N),
+\]
+where \(z_q^e\) is the directional-resultant field of \(e\). Thus \(-c_0 B_G/H=54c_0\mathcal V_{\widehat m}\). With \(\delta=Sx\cdot\partial_y-Ty\cdot\partial_x\) and \(\mathcal E=x\cdot\partial_x+y\cdot\partial_y\), the three-conic formula for twice the field, in this normalization, is
+\[
+ K' -\frac{STX'Y'}{H}\cdot\mathcal E
+ +\frac{\delta}{3(1-k)}+648c_0\cdot\mathcal V_{m_{\rm con}},
+ \qquad K'=\tfrac13\bigl(T\cdot(y-Y')\cdot\partial_x-SX'\cdot\partial_y\bigr).
+\]
+Indeed replacing \(e\) by \(e/729\) contributes \(729\) both to the field and to the reciprocal root derivative, and replacing \(F_5\) by \(F_5/3\) divides \(L\) by three. The coefficient is therefore \(729^2/18=648c_0\).
+
+The key point is that the two quadrics differ, after scaling, by a polar of the cubic. Put
+\[
+ \lambda_0=-14/479,\quad a_0'=21548/1257375,\quad b_0'=-147/59875,
+ \quad v=(a_0',b_0',-3\lambda_0,-\lambda_0),\quad
+ \eta=(a_0'-3b_0')/20.
+\]
+Substitution of the four weights gives a polynomial identity before imposing any incidence conditions,
+\[
+ \widehat m-12m_{\rm con}
+ =-\tfrac2{81}\partial_v e-\frac{\eta}{c_0}\cdot(U-1)\cdot\partial_o e,
+ \qquad o=(3,1,0,0).
+\]
+Write \(L_*=L|_{U=V=1}\). Apply the [polar calculation of §3B.11](../../docs/03b-weighted-threefolds.md#the-three-singular-conics-of-a-pencil) with \(t=U-1\). We have \(f(1)=243H\), \([t^3]f=k\cdot(A_c+kB_c)\) and \([t^2]L=k\cdot L_{11}\). Thus
+\[
+ 54c_0\cdot(\mathcal V_{\widehat m}-12\mathcal V_{m_{\rm con}})
+ =\frac{L_*(v)}{4H}-54\eta\cdot\frac{L_{11}(o)}{A_c+kB_c}.
+\]
+The last term cancels \(-c_0 B_{\infty\infty}/H\) since \(\eta=30809/25147500\). Also \(M_Y(0,0)=-12RN\) gives \(-c_0\cdot(B_{00}-B_{00}^0)/H=\delta/(3(1-k))\).
+
+For the marked term use \(v'=(a_0'+\lambda_0 S,b_0'+\lambda_0 Q,\lambda_0\cdot(T-3))\), the affine representative of \(v\). Then \(dH(v')=\partial_v H+3\lambda_0 H\). The displayed formula for \(L_*\) and the polar identity at \(U=V=1\) give, respectively,
+\[
+ \frac{L_*(v)}{4H}=-(K-K')-\frac{ST\cdot\partial_v H}{2H}\cdot\mathcal E,\qquad
+ m_0+\tfrac43 X'Y'=\tfrac23\partial_v H.
+\]
+Thus \(L_*(v)/(4H)\) changes \(K+c_0 B_*^0/H\) into \(K'-STX'Y'\cdot\mathcal E/H\). This proves equality on the conic. In particular the sheetwise clearing applies to the three-conic field.
+
+### Extension over the base
 
 **Vertical valuations of the slope sum.** Work generically over a base prime. The slope \(k=-D_X/D_Y\) is transcendental on each generic fiber component by §6. The leading coefficient of \(f\) and the slope factors removed in §6 are therefore units. At \(W=0\) change direction frames to remove \(W^{18}\) from the norm. Away from \(UV=0\), clearing the norm by the adjugate suffices. Indeed up to a unit it is \(P\) after the base factors of §6 are removed. At \(H=0\) use the divided difference above. At all other primes \(H\) is a unit and the evaluation formula for \(B_G\) suffices.
 
