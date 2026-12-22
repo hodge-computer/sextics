@@ -1,6 +1,6 @@
 # Quadratic cover algebra, Laurent jets, and rational cover residues
 
-Target-independent algebraic machinery for rational 1-forms arising as traces from a quadratic extension over a rational function field, extracted from `benediamond`'s [`symmetric-sextic-residual`](../../../../../data/symmetric-sextic-residual/solution.md) construction.
+Target-independent algebraic machinery for rational 1-forms arising as traces from a quadratic extension over a rational function field, extracted from `benediamond`'s [`symmetric-sextic-residual`](https://github.com/hodge-computer/sextics/pull/275) construction.
 
 Import the individual modules; declarations lie in the namespace `QuadraticCovers`.
 

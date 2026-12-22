@@ -619,3 +619,31 @@ W_k=\sum_{r\in R_Q}\frac{r^k}{H(r)\,Q'(r)}\in K
 \]
 
 A single Bézout relation \(u(U)Q(U)+v(U)H(U)=c\in K^\times\) replaces \(1/H(r)\) by \(v(r)/c\) at every root \(r\in R_Q\), expressing each \(W_k\) through standard Lagrange–Euler traces \(\sum_{r\in R_Q} r^j/Q'(r)\) and hence satisfying the exact constant-coefficient linear recurrence of \(Q\) (and a coupled recurrence from \(H\)). Consequently, \(\sum_{r\in R_Q}\operatorname{Res}_{U=r}(\eta_{\mathrm{main}})\) evaluates in \(K\) via a finite bilinear contraction of the numerator polynomial coefficients against the precomputed weight list \((W_k)\), avoiding any root adjunction or polynomial division in \(K[U]\).
+
+### Evaluation at a marked point
+
+Let \(f\) have degree \(n\ge1\) with invertible leading coefficient \(l\) over a commutative ring \(K\). In \(A=K[U]/(f)\) write \(\bar g\) for the representative of degree less than \(n\). Use the two linear functionals
+\[
+\lambda(g)=\frac{[U^{n-1}]\bar g}{l},\qquad E_\alpha(g)=\bar g(\alpha).
+\]
+Over a field with distinct roots, interpolation gives \(\lambda(g)=\sum_{f(u)=0}\bar g(u)/f'(u)\). The coefficient formula also makes sense in a nonreduced fiber. At a marked point \(\alpha\), comparison of leading coefficients gives
+\[
+(U-\alpha)\cdot\bar g=\overline{(U-\alpha)\cdot g}+\lambda(g)\cdot f,
+\qquad E_\alpha((U-\alpha)\cdot g)=-f(\alpha)\cdot\lambda(g).
+\]
+Thus a factor \(f(\alpha)\) in a residue sum can absorb a pole at \(U=\alpha\).
+
+For example let \(\rho\) be a unit in \(A\), and \(M_\rho\) its multiplication matrix. The determinant lemma gives
+\[
+E_\alpha(\rho^{-1}\cdot\nu)
+=\left.\partial_t\log\det(M_\rho+t\cdot\nu\otimes E_\alpha)\right|_{t=0}.
+\]
+The update has rank at most one. It need not be multiplication by an element of \(A\). Perform the inversion in \(A\) before evaluating, since \(E_\alpha\) is generally not multiplicative.
+
+Suppose polynomial lifts satisfy \(\nu(\alpha)-b\cdot\rho(\alpha)=c\cdot f(\alpha)\). Then
+\[
+r=\frac{\nu-b\cdot\rho-c\cdot f}{U-\alpha}
+\quad\text{is polynomial},\qquad
+E_\alpha(\rho^{-1}\cdot\nu)-b=-f(\alpha)\cdot\lambda(\rho^{-1}\cdot r).
+\]
+This exhibits the quotient even when the marked point becomes a multiple root. For a version without inverting the norm, replace \(\rho^{-1}\) by \(\operatorname{adj}(M_\rho)\cdot1\) on both sides and \(b\) on the left by \(b\cdot\det M_\rho\). The identity then follows by the same calculation in \(A\).

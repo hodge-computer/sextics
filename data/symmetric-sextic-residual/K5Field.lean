@@ -5,7 +5,7 @@ import Mathlib.Analysis.Complex.Basic
 
 /-! Reduced 5-variable hypersurface field `K5 = Frac(ℂ[S,Q,T,y])[x] / (F5)`
 with tangent derivations `δ_S, δ_Q, δ_T, δ_y`, weighted residue divergence
-`resDivW`, and the exact radial normal-chart identity. -/
+`resDivW`, and the normal source. -/
 
 noncomputable section
 namespace SymmetricSexticResidual.K5Field
@@ -82,9 +82,6 @@ lemma poly4ToPoly5_DY2 : poly4ToPoly5 DY2_4 = DY2_5 := by
 
 def W2_5 : Poly5 := X 0 * X 2 * DX2_5 * DY2_5
 def MA_5 : Poly5 := X 0 * u3_5 * X 2 * v3_5
-
-def E_rad (p : Poly5) : Poly5 := X 3 * pderiv 3 p + X 4 * pderiv 4 p
-def NA_Q5 : Poly5 := 2 * W2_5 * E_rad MA_5 - MA_5 * E_rad W2_5
 
 lemma F5_eq_u3_v3 :
     F5 = X 0 ^ 3 - 6 * X 0 ^ 2 * X 1 + 9 * X 0 * X 1 ^ 2 - 2 * X 1 ^ 3 +
@@ -565,7 +562,7 @@ lemma δ_toK5 (i : Fin 4) (p : Poly5) :
     δ_S, δ_Q, δ_T, δ_x, δ_y]
   fin_cases i <;> simp [tanIdx] <;> ring
 
--- Weighted residue divergence and radial normal-chart identity in K5
+-- Weighted residue divergence in K5
 def resDivW (w : Fin 4 → K5) : K5 :=
   ∑ i : Fin 4, (δ i (w i) - w i * δ i Fx_K / Fx_K - w i * δ i W2_K / (2 * W2_K))
 
@@ -611,63 +608,6 @@ lemma pderiv_4_F5 : toK5 (pderiv 4 F5) = 6 * T_K * y_K := by
       pderiv_ofNat, pderiv_X, smul_eq_mul, nsmul_eq_mul]
     simp; ring
   rw [hp]; simp [toK5]
-
-theorem radial_normal_chart_identity :
-    2 * srcX - resDivW ![0, 0, 0, y_K * MA_K / H0_K] +
-      toK5 NA_Q5 / (2 * W2_K * H0_K) = 0 := by
-  have hδH0 : δ 3 H0_K = 0 := by
-    change δ 3 (poly4ToK5 H0_4) = 0
-    rw [δ_poly4]
-    have : pderiv (3 : Fin 4) H0_4 = 0 := by
-      simp [H0_4, H0_3, poly3ToPoly4, map_ofNat, pderiv_ofNat, pderiv_X]
-    rw [this, map_zero]
-  have hδFx : δ 3 Fx_K = -(6 * T_K * y_K / x_K) := by
-    rw [Fx_K_eq, Derivation.leibniz, Derivation.leibniz, δ_ofNat, δ_S, δ_x]
-    simp only [smul_eq_mul, show (3 : Fin 4) ≠ 0 by decide, ↓reduceIte, tanIdx,
-      Matrix.cons_val, pderiv_4_F5, Fx_K_eq]
-    have hS := S_K_ne_zero; have hx := x_K_ne_zero
-    field_simp [hS, hx]; ring
-  have hδy : δ 3 y_K = 1 := by simp [δ_y]
-  have hδMA : δ 3 MA_K = toK5 (pderiv 4 MA_5) - (T_K * y_K / (S_K * x_K)) * toK5 (pderiv 3 MA_5) := by
-    rw [MA_K, δ_toK5]
-    simp only [tanIdx, Matrix.cons_val, pderiv_4_F5, Fx_K_eq]
-    have hS := S_K_ne_zero; have hx := x_K_ne_zero
-    field_simp [hS, hx]
-  have hδW2 : δ 3 W2_K = toK5 (pderiv 4 W2_5) - (T_K * y_K / (S_K * x_K)) * toK5 (pderiv 3 W2_5) := by
-    rw [W2_K, δ_toK5]
-    simp only [tanIdx, Matrix.cons_val, pderiv_4_F5, Fx_K_eq]
-    have hS := S_K_ne_zero; have hx := x_K_ne_zero
-    field_simp [hS, hx]
-  have hNA : toK5 NA_Q5 =
-      2 * W2_K * (x_K * toK5 (pderiv 3 MA_5) + y_K * toK5 (pderiv 4 MA_5)) -
-        MA_K * (x_K * toK5 (pderiv 3 W2_5) + y_K * toK5 (pderiv 4 W2_5)) := by
-    simp [NA_Q5, E_rad, W2_K, MA_K, toK5]
-  have hrdiv : resDivW ![0, 0, 0, y_K * MA_K / H0_K] =
-      δ 3 (y_K * MA_K / H0_K) - (y_K * MA_K / H0_K) * δ 3 Fx_K / Fx_K -
-        (y_K * MA_K / H0_K) * δ 3 W2_K / (2 * W2_K) := by
-    simp [resDivW, Fin.sum_univ_four]
-  rw [hrdiv, Derivation.leibniz_div, Derivation.leibniz, hδH0, hδy, hδFx, hδMA, hδW2,
-    srcX, pderiv_3_3_F5, hNA, Fx_K_eq]
-  have hS := S_K_ne_zero; have hx := x_K_ne_zero
-  have hH0 := H0_K_ne_zero; have hW2 := W2_K_ne_zero
-  have hrel : H0_K = -(3 * S_K * x_K ^ 2 + 3 * T_K * y_K ^ 2) := by
-    change poly4ToK5 H0_4 = _; linear_combination x_K_sq_relation
-  have hS2 : S_K ^ 2 ≠ 0 := pow_ne_zero 2 hS
-  have hx2 : x_K ^ 2 ≠ 0 := pow_ne_zero 2 hx
-  have hH02 : H0_K ^ 2 ≠ 0 := pow_ne_zero 2 hH0
-  have hden : (36 * S_K ^ 2 * x_K ^ 2 * W2_K * H0_K ^ 2 : K5) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hS2) hx2) hW2) hH02
-  apply mul_left_cancel₀ hden
-  rw [mul_zero]
-  simp only [smul_eq_mul, mul_zero, sub_zero, mul_one]
-  calc
-    _ = (H0_K + 3 * S_K * x_K ^ 2 + 3 * T_K * y_K ^ 2) *
-          (12 * S_K * x_K * W2_K * H0_K * toK5 (pderiv 3 MA_5) -
-            6 * S_K * x_K * MA_K * H0_K * toK5 (pderiv 3 W2_5) -
-            12 * S_K * W2_K * H0_K * MA_K) := by
-        field_simp [hS, hx, hH0, hW2]
-        ring
-    _ = 0 := by rw [hrel]; ring
 
 end Derivations
 
