@@ -115,6 +115,17 @@ are relatively prime over \(\mathbb C\). On the specialization \((x,a,y,b,d)=(1,
 
 Finally, the two endpoint certificates are combined over a product denominator. Relative primality, homogeneity, and the full cleared identity are preserved. [`Solution.lean`](Solution.lean) binds the resulting theorem to the generated protected target.
 
+## An endpoint bound without quintic reduction
+
+For each \(k\) use the [directional resultant](../../docs/02-explicit-constructions.md#a-directional-resultant) \(R_k\) for the cubic in the directions \(V,S,T\), keeping \(U\) fixed. The field \(z\) for \(V^2\) has zero divergence and \(z(U)=0\). Thus \(U^3\cdot z/2\) already serves \(U^3\cdot V^2\) at pole order two with zero divergence. After the same passive multiplication and horizontal lift the endpoint denominator can be taken to be
+\[
+D_k=a^{12}\cdot R_k(G;U,V,S,T).
+\]
+
+Indeed the [coordinate weights](../../docs/02-explicit-constructions.md#keeping-one-coordinate-fixed) of \(R_k\) in \(U,V\) are \(0,6\). A coefficient of \(U^i\cdot V^j\) times a monomial in \(S,T\) has denominator dividing \(x^{2i}\cdot a^{2j}\). Substituting \(U=x^2,V=a^2\) leaves only \(a^{12}\) to clear. Multiplication by \(U^3\) supplies \(x^6\), covering \(\alpha^3\). The numerator weights in \(V\) drop by two from the target \(V^2\) and by one more in the \(V\) component, covering \(\beta^2\) and the coordinate divisions. There is no \(U\) component.
+
+For generic ratios the active map is finite and surjective, by squaring \(x,a,c+kd,c-kd\), so the denominator is legal. Its degree is \(12+2\cdot15=42\) per endpoint, giving a strict bound of 84 for the product.
+
 ## Attribution
 
 The endpoint-reflection observation and preliminary exact construction were developed with ChatGPT assistance for Jason Long. The cubic-surface and contact strategy was motivated by the hodge.computer documentation and its authors' work. The proof adapts substantial infrastructure from the accepted `quadric-contact-broken` submission: coefficient localization, finite-free specialization, matrix contact calculus, homogeneous clearing, and matrix Bezout identities. The accepted `one-reflection` example also informed the approach. The new cubic line data, arbitrary quadratic solver, explicit quintic reduction, pole-two correction, and endpoint transfer are supplied here. OpenAI Codex assisted with the formalization, exact calculations, and checking. The contract and differential framework are due to the repository contributors; the general formal algebra comes from Lean and mathlib and their contributors.
