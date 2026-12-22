@@ -86,6 +86,48 @@ def validate_slice_identity(data, denominator, surface, render, folder):
     return {**data, "nodes": compiled}
 
 
+def validate_quadratic_norm(data, degrees, require):
+    """Check a sparse polynomial evaluated at both roots of R² = h.
+
+    A group is c (u + v R)^i R^j x^(2k) times a sum of monomials
+    in four more coordinates, with binary forms as coefficients.
+    """
+    norm = data["quadraticNorm"]
+    inputs = norm.get("inputs", [])
+    require("output" not in data and "sliceIdentity" not in data, "multiple outputs")
+    require(
+        len(inputs) == 10 and all(type(i) is int and 0 <= i < len(degrees)
+                                and degrees[i] is not None for i in inputs),
+        "invalid norm inputs",
+    )
+    h, u, v, x, *rest = (degrees[i] for i in inputs)
+    require(h == 2*x and u == v + x and rest[-1] == rest[-2], "invalid norm grading")
+    groups = norm.get("groups", [])
+    require(0 < len(groups) <= 4096, "invalid number of norm groups")
+    weight = None
+    count = 0
+
+    def power(n):
+        return type(n) is int and 0 <= n <= 256
+
+    def coefficient(c):
+        return type(c) is int and abs(c) < 2**53
+
+    for i, j, k, c, rows in groups:
+        require(all(map(power, (i, j, k))) and coefficient(c) and rows, "invalid norm group")
+        if weight is None:
+            weight = i + j + 2*k
+        require(i + j + 2*k == weight > 0, "invalid norm scaling weight")
+        for s, t, p, q, terms in rows:
+            exponents = (s, t, p, q, len(terms) - 1)
+            require(all(map(power, exponents)) and all(map(coefficient, terms)), "invalid norm row")
+            count += len(terms)
+            degree = i*u + (j + 2*k)*x + sum(e*d for e, d in zip(exponents, rest))
+            require(2*degree == data["degree"], "incorrect norm degree")
+    require(count <= 100000, "norm table too large")
+
+
+
 def validate_program(data, root):
     def require(ok, message):
         if not ok:
@@ -151,6 +193,14 @@ def validate_program(data, root):
                 else:
                     degree = None if a is None or b is None else a + b
         degrees.append(degree)
+    descriptor = data.get("quadraticNorm", data)
+    if "branchProbe" in descriptor:
+        probe = descriptor["branchProbe"]
+        require(type(probe) is int and 0 <= probe < len(degrees) and (degrees[probe] or 0) > 0,
+                "invalid branch sampling polynomial")
+    if "quadraticNorm" in data:
+        validate_quadratic_norm(data, degrees, require)
+        return data
     output = data.get("output")
     require(type(output) is int and 0 <= output < len(nodes), "invalid output")
     require(
