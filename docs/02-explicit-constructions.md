@@ -192,6 +192,36 @@ Both \(D\) and \(N_i\) have active degree \(m\). This is a coefficient-functiona
 
 The four constant fields serving \(G_i\), together with selected functionals of \(J\), give a matrix of quadratic sources. An invertible ten-by-ten minor proves spanning. Localizing the passive coefficient ring at that determinant makes the construction valid throughout the corresponding open set.
 
+### The product of the projected lines
+
+Suppose the denominator is the product of the planes joining the 27 lines of a smooth cubic surface \(X=V(G)\) to a point \(O\in X\) on none of the lines. There is a formula for its restriction to \(X\) that requires no choice of individual lines.
+
+First find the lines through a variable point \(P\in X\). In the four-dimensional vector space of homogeneous coordinates put
+\[
+E_P=\ker dG_P/\langle P\rangle .
+\]
+Choose a linear lift \(Z\) of vectors in this two-dimensional space. Write
+\[
+G(P+t\cdot Z)=t^2\cdot Q_P(Z)+t^3\cdot G(Z).
+\]
+The binary quadratic and cubic on the right have a common projective zero exactly when a line on \(X\) passes through \(P\). Their resultant is independent of the lift. Indeed replacing \(Z\) by \(Z+\lambda\cdot P\) leaves \(Q_P\) unchanged and adds \(\lambda\cdot Q_P\) to the cubic.
+
+This resultant cuts out the 27 lines with multiplicity one. To see the degree, the gradient maps \(\mathcal O_X^4\) onto \(\mathcal O_X(2)\). Dividing its kernel by the tautological line \(\mathcal O_X(-1)\) gives the bundle \(E\) with \(\det E=\mathcal O_X(-1)\). The resultant has degree three in the coefficients of \(Q_P\), which are linear in \(P\), and a change of basis in \(E_P\) multiplies it by the sixth power of the determinant. It is therefore a section of
+\[
+\mathcal O_X(3)\otimes(\det E^\vee)^{\otimes 6}=\mathcal O_X(9).
+\]
+It is nonzero away from the lines, and its divisor has degree \(3\cdot9=27\). Represent the section by a homogeneous polynomial \(H\) of degree nine, unique modulo \(G\).
+
+Choose coordinates \([T:z]\) with \(O=[1:0]\), and write
+\[
+G=\ell(z)\cdot T^2+q(z)\cdot T+c(z).
+\]
+The resultant \(R(z)=\operatorname{Res}_T(G,H)\) has degree 27 in \(z\). Each projected line divides it. The projections are distinct, since a plane through \(O\) containing two lines of \(X\) would have a residual line through \(O\). The resultant is nonzero since a general fiber misses the lines. Hence \(R\) is the desired product up to a scalar. On \(X\) the two roots in \(T\) give
+\[
+R(z)=H(T,z)\cdot H\big(-\ell(z)\cdot T-q(z),\,\ell(z)\cdot z\big).
+\]
+The factor \(\ell(z)^9\) in the resultant is absorbed by homogeneity of the second factor. The equality extends across \(\ell=0\) by polynomiality. Over a field of passive parameters the scalar relating the two products may depend on those parameters. Clearing their denominators is a separate step.
+
 ## 2.4A Double planes and the 28 bitangents
 
 The anticanonical map of a degree-two del Pezzo surface is a double cover of the plane branched over a smooth quartic. Each bitangent lifts to two exceptional curves. As on a cubic surface, the curves supply the missing directions in a Jacobian quotient. Here one can sum over all the bitangents with explicit coefficients. In a family, multiplying this sum by the product of the bitangents clears the poles in the coefficients of the quartic as well.
@@ -501,13 +531,34 @@ N_i=g_0n_i\quad(i>0).
 
 Then \(N(F)=AD\) identically. The residue equation says that \(D\operatorname{div}N-N(D)\) vanishes modulo \(F\), so it is \(FQ\) for some polynomial \(Q\). The cleared pole-one defect is therefore \(F^2Q\). If \(F\) is irreducible, nonvanishing of \(g_0d\) in its function field gives denominator legality.
 
-For homogeneous sextics \(F,A\), homogeneity can also be recovered algebraically. Write \(V=N/D\). Since \((F)\) is a homogeneous ideal, remove from \(D\) every homogeneous component divisible by \(F\), obtaining \(D'=D+FU\) whose lowest nonzero component \(D'_e\) is not divisible by \(F\). Put
+**Finite homogeneous extraction.** Let \(F,A\) be sextics, with \(F\) irreducible. Write \(B_D(N)=D\cdot\operatorname{div}N-N(D)\). Suppose \(N(F)=A\cdot D\), \(F\mid B_D(N)\) and \(F\nmid D\).
 
+First make the lowest nonzero homogeneous component of the denominator legal. Discard the components of \(D\) below the first one nonzero modulo \(F\), obtaining \(D'=D+F\cdot U\). Replace the field \(V=N/D\) by
 \[
-V'=\frac{D}{D'}V+\frac{FU}{g_0D'}A\partial_0.
+V'=\frac{D}{D'}\cdot V+\frac{F\cdot U\cdot A}{g_0\cdot D'}\cdot\partial_0.
 \]
+Then \(V'(F)=A\), and \(V'-V=F\cdot W\) with \(W(F)=0\). Hence \(\operatorname{div}V'\) still vanishes modulo \(F\). The initial component of \(g_0\cdot D'\) is prime to \(F\).
 
-Then \(V'(F)=A\), and \(V'-V=FW\) with \(W(F)=0\). Hence \(\operatorname{div}V'\) still vanishes modulo \(F\). Expand \(V'(tZ)\) as a Laurent series at \(t=0\) and retain its \(t^1\) coefficient. This is a rational field with homogeneous components of degree one; its denominator is a power of \(g_0D'_e\), so is legal. The normal and divergence identities, compared coefficientwise, show that it sends \(F\) to \(A\) and has divergence divisible by \(F\). Only finitely many terms of the expansion contribute to this coefficient. Clearing its denominator gives a homogeneous pole-one certificate, and the averaging of Chapter 1B gives the required involution character.
+Write \(D,N\) for the denominator and numerator of this presentation. Let \(h\) be the initial component of \(D\), of degree \(e\). For \(p=e+2\) put
+\[
+S=\sum_{i=0}^{p-1}h^i\cdot(h-D)^{p-1-i},\qquad
+H=h^p,\qquad U=(h-D)^p.
+\]
+Then \(D\cdot S=H-U\). Put \(V=S\cdot N\). By linearity in the denominator and the product rule,
+\[
+V(F)=A\cdot(H-U),\qquad B_H(V)=S^2\cdot B_D(N)+B_U(V).
+\]
+The terms of \(U\) start in degree at least \(p(e+1)\), and those of \(V\) in degree at least \((p-1)e\). Differentiation lowers degree by at most one, so \(B_U(V)\) starts in degree at least \(2pe+p-e-1>2pe\). Taking degrees \(pe+6\) and \(2pe\) in the two identities gives, for \(M=[V]_{pe+1}\),
+\[
+M(F)=A\cdot H,\qquad F\mid B_H(M).
+\]
+Here we used homogeneity of the ideal \((F)\). This gives a homogeneous pole-one certificate. The averaging of Chapter 1B gives the involution character when required.
+
+**A smaller denominator for residue representatives.** In the residue calculation above one may truncate \(d\) before forming \(N\). This leaves the fractions \(n_i/d\) unchanged on \(F=0\). Let \(h\) be the first component of \(d\) nonzero modulo \(F\), of degree \(j\), and retain only terms of degree at least \(j\) in \(d\). Use the same geometric sum with \(d\) in place of \(D\) and \(p=j+2\). Now
+\[
+D=g_0\cdot d,\qquad H=g_0\cdot h^p,\qquad U=g_0\cdot(h-d)^p.
+\]
+Again \(D\cdot S=H-U\). With \(m=\deg H=5+pj\), the components of \(S\cdot N\) start in degree at least \(m-j\) since each \(N_i\) starts in degree at least five. Thus \(B_U(S\cdot N)\) starts in degree at least \(2m+p-j-1=2m+1\). The same extraction gives denominator \(g_0\cdot h^{j+2}\). Applying the general construction directly to \(g_0\cdot d\) with the same normal coordinate would give \((g_0^2\cdot h)^{j+12}\). Both denominators have the same reduced support.
 
 ## 2.8 A cyclic quotient and its density character
 

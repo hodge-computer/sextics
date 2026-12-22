@@ -5,9 +5,9 @@ import Mathlib.RingTheory.MvPolynomial.Homogeneous
 import Mathlib.Tactic
 
 /-!
-Finite homogeneous-component calculus, homogeneous ideal cancellation at a legal
-leading term, denominator replacement, and homogeneous projection of rational
-fields. No formal power series or Laurent series occur in this construction.
+Finite homogeneous-component calculus and homogeneous extraction of rational
+fields. A finite geometric sum changes the denominator. Its error contributes
+only in degrees above the required homogeneous component.
 Prepared with OpenAI ChatGPT assistance for a contribution through GitHub
 account `fqlx`.
 -/
@@ -49,11 +49,6 @@ theorem HasOrder.sub {n : ℕ} {p q : MvPolynomial σ R}
     (hp : HasOrder n p) (hq : HasOrder n q) : HasOrder n (p-q) := by
   intro m hm
   simp [hp m hm, hq m hm]
-
-theorem HasOrder.neg {n : ℕ} {p : MvPolynomial σ R}
-    (hp : HasOrder n p) : HasOrder n (-p) := by
-  intro m hm
-  simp [hp m hm]
 
 theorem HasOrder.sum {ι : Type*} (s : Finset ι) {n : ℕ}
     (p : ι → MvPolynomial σ R) (hp : ∀ i ∈ s, HasOrder n (p i)) :
@@ -111,33 +106,6 @@ theorem hasOrder_of_components_zero {n : ℕ} {p : MvPolynomial σ R}
   intro m hm
   have h := congrArg (·.coeff m) (hp m.degree hm)
   simpa [coeff_homogeneousComponent] using h
-
-/-- Multiplication of the first possible homogeneous components. -/
-theorem component_mul_initial {n k : ℕ} {p q : MvPolynomial σ R}
-    (hp : HasOrder n p) (hq : HasOrder k q) :
-    homogeneousComponent (n+k) (p*q) =
-      homogeneousComponent n p * homogeneousComponent k q := by
-  classical
-  ext m
-  rw [coeff_homogeneousComponent, coeff_mul, coeff_mul]
-  rw [Finset.ite_sum_zero]
-  apply Finset.sum_congr rfl
-  intro a ha
-  have he := congrArg Finsupp.degree (Finset.mem_antidiagonal.mp ha)
-  simp only [map_add] at he
-  rw [coeff_homogeneousComponent, coeff_homogeneousComponent]
-  by_cases h1 : a.1.degree < n
-  · simp [hp _ h1, ne_of_lt h1]
-  by_cases h2 : a.2.degree < k
-  · simp [hq _ h2, ne_of_lt h2]
-  by_cases h1' : a.1.degree = n
-  · by_cases h2' : a.2.degree = k
-    · have hm : m.degree = n+k := by omega
-      simp [h1', h2', hm]
-    · have hm : m.degree ≠ n+k := by omega
-      simp [h2', hm]
-  · have hm : m.degree ≠ n+k := by omega
-    simp [h1', hm]
 
 theorem pderiv_component (n : ℕ) (p : MvPolynomial σ R) (i : σ) :
     pderiv i (homogeneousComponent (n+1) p) =
@@ -227,30 +195,6 @@ theorem component_sub_truncateBelow (n : ℕ) (p : MvPolynomial σ R) :
     homogeneousComponent n (p - truncateBelow n p) = homogeneousComponent n p := by
   simp [component_truncateBelow]
 
-/-- Cancellation of a denominator's legal initial component, proved by
-induction over finitely many homogeneous components. -/
-theorem component_dvd_of_product {F C B : MvPolynomial σ R} {f c : ℕ}
-    (hF : F.IsHomogeneous f) (hprime : Prime F)
-    (hC : HasOrder c C) (hlegal : ¬ F ∣ homogeneousComponent c C)
-    (n : ℕ)
-    (hproduct : ∀ k ≤ n, F ∣ homogeneousComponent (c+k) (C*B)) :
-    F ∣ homogeneousComponent n B := by
-  classical
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    have htrunc : F ∣ truncateBelow n B := by
-      apply Finset.dvd_sum
-      intro k hk
-      have hkn : k < n := Finset.mem_range.mp hk
-      exact ih k hkn (fun j hj => hproduct j (le_trans hj (Nat.le_of_lt hkn)))
-    have hprod : F ∣ homogeneousComponent (c+n) (C*(B-truncateBelow n B)) := by
-      rw [mul_sub, map_sub]
-      exact dvd_sub (hproduct n le_rfl)
-        (component_dvd_of_dvd hF (dvd_mul_of_dvd_right htrunc C) (c+n))
-    rw [component_mul_initial hC (order_sub_truncateBelow n B),
-      component_sub_truncateBelow] at hprod
-    exact (hprime.dvd_mul.mp hprod).resolve_left hlegal
-
 /-- A polynomial nonzero modulo `F` can be replaced, modulo `F`, by one
 whose least homogeneous component is already nonzero modulo `F`. Only the
 finitely many preceding homogeneous components are discarded. -/
@@ -287,8 +231,7 @@ theorem legal_initial_mul_homogeneous {F g q : MvPolynomial σ R} {k d : ℕ}
     (hq : HasOrder d q) (hqlegal : ¬ F ∣ homogeneousComponent d q) :
     HasOrder (k+d) (g*q) ∧ ¬ F ∣ homogeneousComponent (k+d) (g*q) := by
   refine ⟨(isHomogeneous_hasOrder hg).mul hq, ?_⟩
-  rw [component_mul_initial (isHomogeneous_hasOrder hg) hq,
-    homogeneousComponent_eq_self hg]
+  rw [component_mul_homogeneous hg]
   intro h
   exact (hprime.dvd_mul.mp h).elim hglegal hqlegal
 
@@ -338,31 +281,35 @@ theorem polynomialDivergence_scale (S : MvPolynomial σ R)
   intro i _
   ring
 
-/-- The exact identity behind finite geometric-series replacement of a
-denominator. The original divergence may be a nonzero multiple of `F`. -/
+/-- The divergence numerator is linear in the denominator. Scaling the
+numerator and denominator together by `S` multiplies it by `S^2`. -/
 theorem denominator_replacement_divergence
     (D S H U : MvPolynomial σ R) (N : σ → MvPolynomial σ R)
     (hDS : D*S = H-U) :
-    D^2*polynomialDivNum H (fun i => S*N i) =
-      H*(H-U)*polynomialDivNum D N -
-        D*(H*polynomialDirectional U N - U*polynomialDirectional H N) := by
-  have hd := congrArg (fun p => polynomialDirectional p N) hDS
-  rw [polynomialDirectional_mul] at hd
-  simp only [polynomialDirectional, map_sub,
-    mul_sub, Finset.sum_sub_distrib] at hd
-  change D*polynomialDirectional S N + S*polynomialDirectional D N =
-    polynomialDirectional H N - polynomialDirectional U N at hd
-  simp only [polynomialDivNum, polynomialDivergence_scale, polynomialDirectional_scale]
-  linear_combination D*H*hd +
-    (D*polynomialDivergence N - polynomialDirectional D N)*H*hDS -
-    D*polynomialDirectional H N*hDS
+    polynomialDivNum H (fun i => S*N i) =
+      S^2*polynomialDivNum D N + polynomialDivNum U (fun i => S*N i) := by
+  have hadd : polynomialDirectional (D*S+U) N =
+      polynomialDirectional (D*S) N + polynomialDirectional U N := by
+    simp only [polynomialDirectional, map_add, mul_add, Finset.sum_add_distrib]
+  rw [show H = D*S+U from (eq_sub_iff_add_eq.mp hDS).symm]
+  simp only [polynomialDivNum, polynomialDivergence_scale,
+    polynomialDirectional_scale, hadd, polynomialDirectional_mul]
+  ring
 
-theorem order_polynomialDirectional {n : ℕ} {p : MvPolynomial σ R}
-    (hp : HasOrder n p) (N : σ → MvPolynomial σ R) :
-    HasOrder (n-1) (polynomialDirectional p N) := by
-  apply HasOrder.sum
-  intro i _
-  simpa using (hasOrder_zero_degree (N i)).mul (hp.pderiv i)
+/-- Both terms differentiate one factor, losing at most one degree. -/
+theorem order_polynomialDivNum {n k : ℕ}
+    {D : MvPolynomial σ R} {N : σ → MvPolynomial σ R}
+    (hD : HasOrder n D) (hN : ∀ i, HasOrder k (N i)) :
+    HasOrder (n+k-1) (polynomialDivNum D N) := by
+  have hdiv : HasOrder (k-1) (polynomialDivergence N) := by
+    apply HasOrder.sum
+    intro i _
+    exact (hN i).pderiv i
+  apply HasOrder.sub
+  · exact (hD.mul hdiv).mono (by omega)
+  · apply HasOrder.sum
+    intro i _
+    exact ((hN i).mul (hD.pderiv i)).mono (by omega)
 
 /-- Projection of the divergence numerator when the new denominator is
 already homogeneous. -/
@@ -446,7 +393,6 @@ theorem homogeneous_data_from_initial_denominator
     intro hv
     exact hlegal (hprime.dvd_of_dvd_pow hv)
   have hU : HasOrder (p*(d+1)) U := (order_sub_initial hD).pow p
-  have hHorder : HasOrder (p*d) H := isHomogeneous_hasOrder hH
   have hDS : D*S = H-U := finiteInverse_identity D h p
   have hnormal : polynomialDirectional F M = A*(H-U) := by
     rw [show M = (fun i => S*N i) from rfl, polynomialDirectional_scale, normal]
@@ -468,34 +414,28 @@ theorem homogeneous_data_from_initial_denominator
     rw [← hgrade, mul_sub, map_sub, homogeneousComponent_eq_self hAH, hAU, sub_zero]
       at hhcomp
     exact hhcomp
-  have herror : HasOrder (2*d+2*(p*d)+1)
-      (-D*(H*polynomialDirectional U N-U*polynomialDirectional H N)) := by
-    have hleft : HasOrder (p*d+p*(d+1)-1) (H*polynomialDirectional U N) :=
-      (hHorder.mul (order_polynomialDirectional hU N)).mono (by omega)
-    have hright : HasOrder (p*d+p*(d+1)-1) (U*polynomialDirectional H N) :=
-      (hU.mul (order_polynomialDirectional hHorder N)).mono (by omega)
-    have h := (hD.neg).mul (hleft.sub hright)
-    exact h.mono (by
-      simp only [Nat.mul_add, Nat.mul_one]
+  -- Every summand of S has p-1 factors of order at least d.
+  have hS : HasOrder ((p-1)*d) S := by
+    have hgap : HasOrder d (h-D) := (order_sub_initial hD).mono (by omega)
+    apply HasOrder.sum
+    intro i hi
+    have hi' := Finset.mem_range.mp hi
+    have he : i*d + (p-1-i)*d = (p-1)*d := by
+      rw [← Nat.add_mul, show i+(p-1-i) = p-1 by omega]
+    rw [← he]
+    exact ((isHomogeneous_hasOrder hh).pow i).mul (hgap.pow (p-1-i))
+  have hM (i : σ) : HasOrder ((p-1)*d) (M i) := by
+    simpa only [Nat.add_zero] using hS.mul (hasOrder_zero_degree (N i))
+  have herror : homogeneousComponent (2*(p*d)) (polynomialDivNum U M) = 0 :=
+    (order_polynomialDivNum hU hM).component_eq_zero (by
+      simp only [Nat.mul_add, Nat.mul_one, Nat.sub_mul, Nat.one_mul]
       omega)
-  have hdivreplace := denominator_replacement_divergence D S H U N hDS
-  rw [divergence] at hdivreplace
-  have hproduct (k : ℕ) (hk : k ≤ 2*(p*d)) :
-      F ∣ homogeneousComponent (2*d+k) (D^2*polynomialDivNum H M) := by
-    rw [show M = (fun i => S*N i) from rfl, hdivreplace, sub_eq_add_neg, map_add]
-    have hzero : homogeneousComponent (2*d+k)
-        (-(D*(H*polynomialDirectional U N-U*polynomialDirectional H N))) = 0 := by
-      apply HasOrder.component_eq_zero (by simpa only [neg_mul] using herror)
-      omega
-    rw [hzero, add_zero]
+  have hreplace : polynomialDivNum H M =
+      S^2*polynomialDivNum D N + polynomialDivNum U M :=
+    denominator_replacement_divergence D S H U N hDS
+  have hB : F ∣ homogeneousComponent (2*(p*d)) (polynomialDivNum H M) := by
+    rw [hreplace, divergence, map_add, herror, add_zero]
     exact component_dvd_of_dvd hF (dvd_mul_of_dvd_right (dvd_mul_right F Q) _) _
-  have hCorder : HasOrder (2*d) (D^2) := by
-    simpa only [pow_two, two_mul] using hD.mul hD
-  have hClegal : ¬ F ∣ homogeneousComponent (2*d) (D^2) := by
-    rw [pow_two, two_mul, component_mul_initial hD hD]
-    intro hv
-    exact (hprime.dvd_mul.mp hv).elim hlegal hlegal
-  have hB := component_dvd_of_product hF hprime hCorder hClegal (2*(p*d)) hproduct
   rw [component_polynomialDivNum hpd hH] at hB
   obtain ⟨Q', hQ'⟩ := hB
   refine ⟨H, M', Q', hH0, hH, ?_, hHlegal, hnormal', hQ'⟩

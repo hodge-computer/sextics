@@ -17,6 +17,19 @@ satisfies, by expansion,
 B(Q)=3(U-V)\cdot D,\qquad B(D)=21(U-V)\cdot D,\qquad \operatorname{div}B=21(U-V).
 \]
 
+The coefficients of \(B\) are easier to explain in coordinates adapted to \(D\). Choose a real root \(a\) of \(a^3+3a^2-4a+1=0\), set \(b=2a^2+7a-3\), and let \(\ell_0,\ell_1,\ell_2\) be the cyclic rotations of \(U-a\cdot V-b\cdot W\). Reducing modulo the cubic gives
+\[
+\det\frac{\partial(\ell_0,\ell_1,\ell_2)}{\partial(U,V,W)}=-14a\cdot b,\qquad
+\ell_0\cdot\ell_1\cdot\ell_2=-a\cdot b\cdot D.
+\]
+Since the cubic is irreducible over \(\mathbb Q\), \(a\cdot b\ne0\). Thus \(D=0\) is a triangle in the projective plane.
+
+Write \(C=7(U-V)=\sum_i c_i\cdot\ell_i\) and \(S=\sum_i\ell_i=(1-a-b)\cdot(U+V+W)\). Evaluating \(C\) on the diagonal gives \(\sum_i c_i=0\). To preserve \(S\) and each side of the triangle, take
+\[
+B(\ell_i)=\ell_i\cdot(C-c_i\cdot S).
+\]
+Indeed \(B(S)=0\), and \(\partial_{\ell_i}(C-c_i\cdot S)=0\) gives \(\operatorname{div}B=3C\). The product rule gives \(B(D)=3C\cdot D\). Differentiating \(7Q=D+(U+V+W)^3\) now gives \(B(Q)=3(U-V)\cdot D\). Changing back to \(U,V,W\) and reducing modulo the cubic recovers the rational components above.
+
 To lift \(B\), write \(E_i=X_i\cdot\partial_{X_i}\) and let \(L_U=5E_0+3E_1-E_2\), with \(L_V,L_W\) its cyclic rotations. Each \(L_T\) acts with weight \(21\) on \(T\) and weight \(7\) on the other two monomials and on \(r\). Take
 \[
 N=\frac{Y_0\cdot r^3}{42}\cdot

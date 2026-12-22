@@ -67,6 +67,8 @@ D_0\sum_i\partial_iN_{0,i}=\sum_iN_{0,i}\partial_iD_0.
 
 The denominator and all four numerators are homogeneous of degree 27. The denominator is nonzero because the pencil evaluates to the identity at \((S, T, B, C) = (1, 0, 0, 0)\).
 
+Geometrically, \(D_0\) is the [product of the projected lines](../../docs/02-explicit-constructions.md#the-product-of-the-projected-lines) on the generic cubic surface. Indeed the surface is smooth already at \(\alpha=\beta=0\). A line through the projection center \(S=B=C=0\) would lie in the tangent plane \(S=0\), forcing \(kBC=uB^3+vC^3=0\) along its direction. This is impossible for generic parameters. At \((1,2)\) the [eliminant](GenericEliminant.lean) retains degree 27 modulo 101 and has gcd one with its derivative. Hence generically the 27 roots are distinct. Each gives a different plane since \(\xi\ne0\) by the \(B^3\) equation and \(\eta/\xi=r\). The determinant is the product of their equations. This describes the active factor over the parameter field, before clearing the passive coefficients.
+
 ## Homogeneous clearing and the sextic lift
 
 Only finitely many coefficients occur. Clear their denominators simultaneously in \(O\), then homogenize their substitution \(\alpha = b/a,\; \beta = d/c\) using a common power of \(ac\). This produces polynomials \(Q, P_S, P_T, P_B, P_C\) homogeneous of a common degree \(h = 2(n + 27)\) for some natural number \(n\). In the fraction field, they are the substituted \(D_0, N_0\) multiplied by one polynomial clearing factor \(H\). On \(b = a,\; d = 2c\), this factor is \(\kappa (ac)^n\) for a rational scalar \(\kappa \ne 0\).

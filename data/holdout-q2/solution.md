@@ -67,6 +67,8 @@ For any quadratic source \(h\), the construction gives numerators \(P_i\) of deg
 \]
 The proof reuses the accepted determinant/adjugate calculus rather than expanding this degree-27 determinant.
 
+Over the generic parameter field, \(D_0\) is the [product of the projected lines](../../docs/02-explicit-constructions.md#the-product-of-the-projected-lines) of the cubic surface. Smoothness follows by specializing \(\alpha=\beta=0\). At \(S=U=V=0\) the tangent plane is \(S=0\). A line through this point would force \(\mathsf d V^2=0\) and then \(\mathsf a U^3=0\) along its direction. Thus the center lies on no line for generic parameters. At \((2,2,1,1)\) the [eliminant](NewEliminant.lean) retains degree 27 modulo 101 and has gcd one with its derivative. The 27 generic roots therefore give distinct planes, since \(e\ne0\) by the \(U^3\) equation and \(f/e=r\). Their product accounts for the determinant before the quintic reduction and the clearing of passive coefficients.
+
 ## A small exact quintic reduction
 
 The preliminary 56-by-56 Jacobian inversion is replaced by four explicit cubic polynomials in [`QuinticReduction.lean`](../../formal/lean/HodgeComputer/Constructions/CubicSurfaces/QuinticReduction.lean). Put

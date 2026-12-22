@@ -487,54 +487,77 @@ Consequently an even sextic with a binary summand admits certificates for every 
 
 ## 3B.11 Moving lines on a cubic threefold and global residue cancellation
 
-When a finite symmetry quotient leaves a residual cohomology sector beyond Fano quotients, quadratic nets, and elliptic companions, a rational certificate can still be constructed algebraically from a one-parameter family of moving lines on an auxiliary cubic threefold, closed by the global rational residue theorem on \(\mathbb P^1\).
+A sum of rational fields over a finite set of lines can be easier to compute than a single summand. The method is to express their divergences as residues of a common differential and evaluate the sum at the complementary poles.
 
-### Quotient chart and vertical Poisson elimination
+### Quotient chart and Poisson fields
 
-Suppose a finite-group quotient map (such as the \(S_3\times S_3\) invariant map on symmetric even sextics) transforms the ambient sextic into a five-coordinate hypersurface quadratic in two normal coordinates \((x,y)\) over a three-variable base \((S,Q,T)\):
-
-\[
-F_5(S,Q,T,x,y)=3Sx^2+3Ty^2+H_0(S,Q,T)=0,
-\]
-
-with \(H_0\) a ternary cubic. Passing to a radial normal chart on the quotient function field \(K_5=\operatorname{Frac}(\mathbb C[S,Q,T,x,y]/(F_5))\) reduces the six-variable ambient certificate equation to a four-variable divergence equation
+Consider a symmetry quotient with coordinates \(S,Q,T,x,y\) and equation
 
 \[
-\operatorname{resDiv}_W(w)=\frac{N_A}{2W_2H_0}
-\qquad\text{in }K_5.
+F_5=3S\cdot x^2+3T\cdot y^2+H_0(S,Q,T)=0,
 \]
 
-Because \(F_5\) is quadratic in \((x,y)\), explicit vertical Poisson brackets with denominators dividing \(H_0^2\) absorb every source component that depends on the vertical fiber, leaving a reduced horizontal residual \(P_{\mathrm{horiz}}\) that must be matched by a family of horizontal geometric correspondences.
+where \(H_0\) has degree three. Write \(K_5\) for its function field, \(W_2\) for the square of the weight in the residue volume, and \(\operatorname{resDiv}_W\) for the divergence with respect to that volume. Suppose the radial reduction of the source gives the equation
+\[
+\operatorname{resDiv}_W(w)=\frac{N_A}{2W_2\cdot H_0}.
+\]
+In a conic fibration of this form, the tangent fields
+\[
+B_{ij}=(\partial_i F_5)\cdot\partial_j-(\partial_j F_5)\cdot\partial_i
+\]
+give a first family of candidates. The field \(B_{x,y}\) is vertical over \(S,Q,T\). Pairing either \(x\) or \(y\) with a base coordinate gives six more fields. For a rational linear combination \(w_V\) of these seven fields put
+\[
+\mathcal D(w)=2W_2\cdot H_0^2\cdot\operatorname{resDiv}_W(w),\qquad
+P_{\mathrm{horiz}}=N_A\cdot H_0-\mathcal D(w_V).
+\]
+The remaining task is to realize \(P_{\mathrm{horiz}}\) as a sum of contributions from motions in the base. The choice of \(w_V\) and the matching of this remainder both depend on the source.
 
 ### Moving lines on an auxiliary cubic threefold
 
-Embed \(H_0(S,Q,T)\) as a hyperplane section of an auxiliary cubic threefold \(H_{\mathrm{cub}}(S,Q,T,1;U,V)=0\) by introducing two auxiliary coordinates \((U,V)\). A line through the moving base point \((S,Q,T,1)\) in direction \((a,b,1,0)\) at auxiliary coordinates \((U,V)\) is parametrized by \(t\mapsto(S+at,Q+bt,T+t,1;U,V)\). Requiring the line to lie on \(H_{\mathrm{cub}}=0\) imposes the four polynomial incidence equations
-
+Let \(H_{\mathrm{cub}}(S,Q,T,V_0;U,V)\) be homogeneous of degree three in \(S,Q,T,V_0\), with \(H_{\mathrm{cub}}(S,Q,T,1;1,1)=H_0(S,Q,T)\). For fixed parameters \(U,V\) the affine cubic threefold is the cone over a projective cubic surface. We use the section \(V_0=1\). Write
 \[
-E_0(U,V)=0,\qquad
-E_1(a,b,U,V)=0,\qquad
-E_2(a,b,U,V)=0,\qquad
-E_3(a,b,U,V)=0,
+H_{\mathrm{cub}}(S+a\cdot t,Q+b\cdot t,T+t,1;U,V)
+=\sum_{j=0}^3 E_j\cdot t^j.
 \]
+Then \(E_0=E_1=E_2=E_3=0\) says that the whole line lies on the surface. We seek the parameters \(U,V\) together with the direction \(a,b\).
 
-corresponding to the coefficients of \(t^0,t^1,t^2,t^3\). Because \(E_0\) is independent of \((a,b)\) and quadratic in \(W=UV\), eliminating \((a,b)\) takes place over the quadratic extension \(A_C=\operatorname{RatFunc}(K_5)[W]/(W^2+b_W(U)W+c_W(U))\). On \(A_C\), \(E_1=0\) solves linearly for \(a\) in terms of \(b\), leaving a quadratic \(q_2 b^2+q_1 b+q_0=0\) from \(E_2=0\) and a cubic \(e_3 b^3+e_2 b^2+e_1 b+e_0=0\) from \(E_3=0\). Taking the \(5\times5\) Sylvester resultant \(\operatorname{syl}_5(q,e)\in A_C\) and descending via the quadratic norm \(\operatorname{Nm}_{A_C/\operatorname{RatFunc}(K_5)}\) yields a univariate cover polynomial \(P_m(U)\in K_5[U]\) whose roots \(R_m\) in a splitting field \(L/K_5\) parametrize the \(m\) nondegenerate moving lines passing through the base point.
+Suppose that for \(U\ne0\) the equation \(E_0=0\) is quadratic in \(W=U\cdot V\). Over the resulting quadratic algebra \(A_C\) over \(K_5(U)\), use \(E_1=0\) to eliminate one direction coordinate. After clearing denominators, \(E_2,E_3\) give a quadratic and a cubic in the remaining coordinate. Taking the norm of their Sylvester resultant gives an equation for \(U\). Factors from the chosen linear pivot or from clearing fractions can occur in this norm. Isolate a squarefree factor \(P_m\) of degree \(m\) and verify that each of its roots recovers a unique nondegenerate solution on the chart.
+
+There is a useful cancellation before summing the fields. Write \(E=(E_0,E_1,E_2,E_3)\) and
+\[
+J=\frac{\partial E}{\partial(a,b,U,V)},\qquad
+M=\frac{\partial E}{\partial(a,b,S,Q)}.
+\]
+On a sheet with \(\det J\ne0\), implicit differentiation gives
+\[
+\frac{\partial(U,V)}{\partial(S,Q)}=\frac{\det M}{\det J},
+\]
+where the left side denotes the Jacobian determinant at fixed \(T\). Indeed the first two columns of \(J^{-1}\cdot M\) are the first two coordinate vectors, and the lower right block is minus the matrix of derivatives. Translation along the line fixes \(U,V\). Thus
+\[
+dU\wedge dV=\frac{\det M}{\det J}\cdot
+\big(a\cdot dQ\wedge dT+b\cdot dT\wedge dS+dS\wedge dQ\big).
+\]
+A factor \(1/\det M\) in a weight multiplying this form therefore cancels. This identity holds as a rational identity even if the chosen expression for the weight requires \(\det M\ne0\).
 
 ### Quadratic-cover trace and global residue cancellation
 
-Along each nondegenerate sheet \((a(r),b(r),r,V(r))\) above a simple root \(r\in R_m\), the moving-line incidence calculus supplies a divergence vector field whose source equals \(-P_{18}/(81\det J_{\mathrm{fib}})\), where \(J_{\mathrm{fib}}\) is the \(4\times4\) incidence Jacobian. Using the Schur complement of \(J_{\mathrm{fib}}\) and division-free quadratic remainders modulo \(q_2 b^2+q_1 b+q_0\), this sheet value equals the simple-pole residue at \(U=r\) of an explicit rational one-form \(\eta=\operatorname{Tr}_{A_C/\operatorname{RatFunc}(K_5)}(\eta_{A_C})\in\operatorname{RatFunc}(K_5)\).
-
-The global rational residue theorem on \(\mathbb P^1_U\) then equates the sum of the \(m\) inaccessible sheet residues to the negative sum of the complementary poles of \(\eta\):
-
+Let \(R_m\) be the roots of \(P_m\) in a splitting field \(L\). For each \(r\in R_m\), let \(w_r\) be a field on the corresponding sheet. The key identity to establish is
 \[
-\sum_{r\in R_m}\operatorname{Res}_{U=r}(\eta)
+\mathcal D(w_r)=\operatorname{Res}_{U=r}(\eta),\qquad
+\eta=\operatorname{Tr}_{A_C/K_5(U)}(\eta_{A_C})\cdot dU .
+\]
+One way to find the coefficient \(\eta_{A_C}\) is to reduce the numerator of the sheet contribution modulo the quadratic in the direction coordinate and use the Schur complement of \(J\) to compare its determinant with the derivative of the resultant. The pole set of the differential must be checked separately. For example, the leading coefficient of the quadratic can occur in a denominator of the reduction even when it is coprime to the norm of the resultant.
+
+Let \(R_{\mathrm{sp}}\) contain the remaining finite poles away from zero, and suppose \(P_m(0)\ne0\). Write \(\operatorname{coeff}_\infty(\eta)\) for the coefficient of \(U^{-1}\) in the expansion of \(\eta/dU\) at infinity. The global residue theorem gives
+\[
+\sum_{r\in R_m}\mathcal D(w_r)
 =\operatorname{coeff}_\infty(\eta)
 -\operatorname{Res}_{U=0}(\eta)
--\sum_{r\in R_{\mathrm{sp}}}\operatorname{Res}_{U=r}(\eta),
+-\sum_{r\in R_{\mathrm{sp}}}\operatorname{Res}_{U=r}(\eta).
 \]
+The right side can often be computed in \(K_5\) from two Laurent expansions and [power sums over the remaining poles](05-computation.md#algebraic-recurrence-power-sums-at-spurious-poles). If it equals \(P_{\mathrm{horiz}}\), the sum of \(w_V\) and the sheet fields solves the equation over \(L\). [Normalized trace](01-certificates.md#combining-certificates-and-descending-coefficients) descends that solution to \(K_5\). When the fields \(w_r\) themselves are rational in \(r\) by a common formula over \(K_5\), their sum is already the ordinary trace from \(K_5[U]/(P_m)\), with no division by \(m\).
 
-where \(R_{\mathrm{sp}}\) is the finite locus of spurious elimination poles where the leading elimination denominators vanish. The essential gain is algebraic: while \(R_m\) lives in a high-degree splitting field, the three terms on the right depend only on local Laurent expansions at \(U=0\) and \(U=\infty\) and a symmetric Euler power-sum trace over \(R_{\mathrm{sp}}\), all lying in \(K_5\). Once their sum is proved equal to \(P_{\mathrm{horiz}}\) in \(K_5\), adding the vertical Poisson field cancels \(P_{\mathrm{horiz}}\) over \(L\), finite normalized-trace descent ([Chapter 1B](01-certificates.md#combining-certificates-and-descending-coefficients)) returns a rational solution in \(K_5^4\), and the ambient Piola lift produces a certificate on the sextic fourfold. Because the moving-line coordinates \((W,a,b)\) above each simple root \(r\in R_m\) are rational in \(r\) over \(K_5\), the summed horizontal field \(w_H=\sum_{r\in R_m}w_{\mathrm{horiz}}(r)=\operatorname{Tr}_{K_5[U]/(P_m)}(w_{\mathrm{horiz}})\) is already Galois-invariant in \(K_5^4\) and constructively determines an explicit cleared witness \((N,D)\); descending the residue-divergence equation on the cover avoids multiplying out the degree-\(m\) norms of the sheet denominators across all \(m\) branches.
-
-The moving lines thus give a sum of derivatives in all the coordinates, after vertical integration has removed part of the source. The distinction is the one in the [top-degree formula](01a-generic-fiber.md#integration-in-two-steps). A residual term surviving the vertical calculation may vanish upon differentiation in the base.
+The [top-degree formula](01a-generic-fiber.md#integration-in-two-steps) explains why derivatives in the base can help. A term which survives integration along the conic may still become exact on the total space.
 
 ## 3B.12 Two-prime \(p\)-curvature simplicity and algebraic formalization
 
