@@ -17,6 +17,7 @@ structure Row where
   l : ℕ
   m : ℕ
   coeff : ℤ
+  deriving Lean.ToExpr
 
 abbrev Group := List (ℕ × List Row)
 abbrev Table := List (ℕ × Group)

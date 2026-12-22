@@ -9,8 +9,8 @@ set_option exponentiation.threshold 100000
 namespace Contact
 open PolynomialEncoding.KroneckerCheck PolynomialEncoding.SignedExpressions
 
-private theorem packed_check (d x y z : Table) (h : contraction d x y z = 0) :
-    evalOnly (defect d x y z) (.num 0) = true := by
+private theorem eval_at_v (a b : Lean.Grind.CommRing.Expr) (h : ringEval v a = ringEval v b) :
+    evalOnly a b = true := by
   let w : ℕ → ℤ := fun
     | 0 => Int.ofNat (2^168)
     | 1 => Int.ofNat (Nat.pow (2^168) 31)
@@ -27,12 +27,15 @@ private theorem packed_check (d x y z : Table) (h : contraction d x y z = 0) :
     | 1 => exact cv 31
     | 2 => exact cv 806
     | 3 => exact cv 24180
-  change decide (fastEvalZ w (defect d x y z) = fastEvalZ w (.num 0)) = true
+  change decide (fastEvalZ w a = fastEvalZ w b) = true
   apply decide_eq_true
-  rw [hv,fastEvalZ_eq,fastEvalZ_eq,← contraction_eq,h]
-  rfl
+  simpa only [hv,fastEvalZ_eq] using h
 
+-- Use the same packed evaluation for both identities. Expanding the
+-- direction check term by term would retain thousands of large powers.
 theorem direction_value : evalOnly (along First Second Third) (rhs Den) = true := by
+  apply eval_at_v
+  simp only [along, rhs, ringEval, ← packed_eq]
   decide +kernel
 
 theorem contraction_value : contraction Den First Second Third = 0 := by
@@ -49,6 +52,10 @@ def witness : Data where
   hZ := by decide +kernel
   hp := by decide +kernel
   dir := directionCheck direction_value
-  div := cancellationCheck (packed_check _ _ _ _ contraction_value)
+  div := by
+    apply cancellationCheck
+    apply eval_at_v
+    rw [← contraction_eq, contraction_value]
+    rfl
 
 end Contact

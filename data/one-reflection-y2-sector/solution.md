@@ -68,21 +68,22 @@ to the strict identity. This cancels the error exactly. In particular the diverg
 
 ## Clearing the two sheets
 
-Here is the normalization used in the [coefficient tables](PlaneData.lean). In the chart \(\xi=1\) write
+In the chart \(\xi=1\) write
 \[
 z=Z/\xi,\qquad r=y/\xi,\qquad p=r^3,\qquad u=-\ell^2/r.
 \]
-The table \(H(z,p,u,k)\) is the normalized [bitangent product](../../docs/02-explicit-constructions.md#the-product-of-the-bitangents) evaluated at \((z,1,r)\) and multiplied by \(k^9/2^{38}\), up to sign. In these coordinates
+Let \(H\) be the normalized [bitangent product](../../docs/02-explicit-constructions.md#the-product-of-the-bitangents) at \((z,1,r)\), multiplied by \(k^9/2^{38}\) and with sign fixed by the resultant convention. Write
 \[
-(b_Z,b_\xi,b_y)=-\frac{1}{12H}\cdot(r\cdot N_A,r\cdot N_B,r^2\cdot N_C).
+(b_Z,b_\xi,b_y)=-\frac{1}{12H}\cdot(r\cdot N_A,r\cdot N_B,r^2\cdot N_C),
+\qquad N_D=z\cdot N_A-k\cdot N_B.
 \]
-[Coefficient differentiation](../../docs/02-explicit-constructions.md#differentiating-the-product) gives the three numerator tables. The fourth, \(N_D=z\cdot N_A-k\cdot N_B\), supplies \(b_U\). The [integer checks](PlaneIdentities.lean) verify the contraction, divergence and fourth-table identities directly. In particular the proof needs no smoothness assumption on a specialized quartic.
+The [resultant calculation](PlaneData.lean) evaluates \(k\cdot Q\) on \((z+\alpha,1,r\cdot(1+\beta))\). The frame determinant contributes \(r^{12}=p^4\). The three [coefficient derivatives](../../docs/02-explicit-constructions.md#differentiating-the-product) are computed together with the \(4\times4\) Bézout determinant, and the contraction equation supplies the Euler correction. All five polynomials lie in \(\mathbb Z[z,p,u,k]\). The [integer checks](PlaneIdentities.lean) verify contraction, divergence and the formula for \(N_D\) directly. In particular the proof needs no smoothness assumption on a specialized quartic.
 
 Put
 \[
 L_R=2^{40}\cdot R^{34}\cdot a^4\cdot b^{58}\cdot w^{40}\cdot H(z,p,u,k).
 \]
-Give \(R\) weight three. Substitution leaves only nonnegative exponents, and \(L_R\) has weight \(204\). The [same check](TableWeights.lean) on the numerator tables shows that the \(Y,P,T\) coefficients of \(L_R\cdot v_R\) are polynomial, of weights \(205,204,204\). For the \(E\) coefficient it first gives a polynomial of weight \(210\) after multiplication by \(g\).
+Give \(R\) weight three. Substitution leaves only nonnegative exponents, and \(L_R\) has weight \(204\). The [same check](TableWeights.lean) on the numerators shows that the \(Y,P,T\) coefficients of \(L_R\cdot v_R\) are polynomial, of weights \(205,204,204\). For the \(E\) coefficient it first gives a polynomial of weight \(210\) after multiplication by \(g\).
 
 Set \(D=L_R\cdot L_{-R}\) and \(v=(v_R+v_{-R})/2\). In \(D\) and the cleared numerators only even powers of \(R\) survive. Replace \(R^2\) by \(-g\). Write \(D\cdot v\) in the frame as
 \[
@@ -94,6 +95,6 @@ E(F)=6g+3x^3\cdot m\cdot y,\qquad \gcd(g,x\cdot m\cdot y)=1.
 \]
 Thus \(g\mid M\). This [cancellation](Cancel.lean) leaves a polynomial numerator of degree \(409\) over the single denominator \(D\) of degree \(408\).
 
-Finally \((0,0,0,0,1,i)\) lies on \(F=0\). In the cleared table only the term \(-16z^{28}\cdot k^6\) survives there, giving \(L_1=L_{-1}=-2^{44}\) and \(D=2^{88}\). Irreducibility of \(F\) therefore proves legality. [The Lean proof](Solution.lean) takes the mean of the two fields and verifies the cleared identity with zero quotient.
+Finally \((0,0,0,0,1,i)\) lies on \(F=0\). In the cleared polynomial only the term \(-16z^{28}\cdot k^6\) survives there, giving \(L_1=L_{-1}=-2^{44}\) and \(D=2^{88}\). Irreducibility of \(F\) therefore proves legality. [The Lean proof](Solution.lean) takes the mean of the two fields and verifies the cleared identity with zero quotient.
 
 The computation and formalization were prepared with OpenAI ChatGPT assistance.

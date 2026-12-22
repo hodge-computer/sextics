@@ -1,7 +1,4 @@
-import Proposal.Den
-import Proposal.First
-import Proposal.Second
-import Proposal.Third
+import Proposal.Resultant
 namespace Contact
 open PolynomialEncoding.KroneckerCheck Lean.Grind.CommRing
 set_option exponentiation.threshold 100000

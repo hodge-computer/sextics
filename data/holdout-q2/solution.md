@@ -44,7 +44,7 @@ Here are the two polynomial identities we need. Write \(e=J\cdot\partial_J+3L\cd
 \]
 The first is contraction with the gradient. For the second, changing the base point from \(X=1\) to \(X=r\) is equivalent to replacing \((J,L,K)\) by \((r\cdot J,r^3\cdot L,r^2\cdot K)\) and rescaling the first direction. By the coordinate weights in the book, the resultant acquires a factor \(r^{-6}\) and its first numerator a factor \(r^{-3}\). Thus differentiation of the first component of the field contributes \((3+e)(B/H)\) to the divergence.
 
-[`Resultant.lean`](Resultant.lean) supplies all four polynomials and checks these two identities by exact integer arithmetic on \(M=1\), multiplying the second by \(N\) there to use Euler derivatives. For weights \((1,1,3,3,2)\) on \((M,N,J,L,K)\), the four polynomials have degrees \((21,18,19,19)\). [`Endpoint.lean`](Endpoint.lean) uses these weights to recover both identities on the original coordinates. The checks suffice independently of how the polynomials were found.
+[`Resultant.lean`](Resultant.lean) generates the four polynomials by adding \(\epsilon\cdot v_i\cdot(1+v_X)^2\) to the Taylor expansion in the increment \(v\) and taking the constant and linear coefficients in \(\epsilon\) of the resultant. The linear coefficients are divided by \(3!\). It checks the two identities by exact integer arithmetic on \(M=1\), multiplying the second by \(N\) there to use Euler derivatives. For weights \((1,1,3,3,2)\) on \((M,N,J,L,K)\), the four polynomials have degrees \((21,18,19,19)\). [`Endpoint.lean`](Endpoint.lean) uses these weights to recover both identities on the original coordinates. The checks suffice independently of how the polynomials were found.
 
 ## The field on the sextic
 
