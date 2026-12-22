@@ -47,6 +47,25 @@ There is also a homogeneous nilpotent branch. If \(w\) has weighted degree \(e, 
 
 These spectral hypotheses are sufficient conditions for explicit fields. They are not a characterization of certificates. For nonlinear polynomial \(\Phi \), the determinant-density targets have a broader finite weighted-Fano interpretation without a spectral condition, proved in [Chapter 3](03-geometric-support.md#34-nonlinear-polynomial-piola-maps-are-finite-fano-maps). Rational maps can introduce additional boundary terms. The scope and necessity questions belong to [Chapter 4](04-known-locus-and-frontier.md).
 
+### Cancelling a ramification factor
+
+Suppose a field on the cone \(F=0\) has been recovered by inverting a coordinate Jacobian \(J\). At a simple ramification divisor the adjugate can introduce a denominator even when the transported velocities are regular. The ordinary certificate identity often removes it.
+
+Work in characteristic zero with \(F\) irreducible. Let \(M/D\) satisfy the ordinary identity at \(q=1\), with \(F\nmid D\). Write
+\[
+M(F)=A\cdot D+F\cdot h,\qquad
+D\cdot\operatorname{div}M-M(D)-D\cdot h\equiv0\pmod F.
+\]
+These follow by clearing denominators and comparing the first two orders in \(F\). In particular \(M\) preserves the ideal \((F,D)\). This conclusion depends only on the field on the cone, since adding \(F\cdot u\) to the field changes the identity by a multiple of \(F^2\).
+
+Let \(\zeta\) generate a prime divisor on the cone and write \(D=\zeta^r\cdot g\bmod F\), with \(r>0\) and \(\zeta\nmid g\) there. Applying \(M\) to a polynomial lift of this equality modulo \((F,D)\) gives
+\[
+\zeta^r\mid r\cdot\zeta^{r-1}\cdot g\cdot M(\zeta)\pmod F.
+\]
+Hence \(M(\zeta)=0\) on this divisor. If \(J\cdot M=0\) there and the kernel of \(J\) is a line transverse to \(\zeta=0\) at its generic point, every component of \(M\) vanishes there. Thus one copy of \(\zeta\) cancels. This applies even when the prescribed denominator already contains the divisor.
+
+For example, passing from ordered roots to their elementary symmetric functions gives one factor \(\zeta=X_i-X_j\) in the Jacobian at a simple collision. The kernel is spanned by \(e_i-e_j\), on which \(d\zeta\) takes the value two. If the distinct collision equations remain pairwise nonassociate primes on the cone, their product cancels at once.
+
 ## 2.2 Euler and Nambu fields
 
 Subset Euler is the simplest spectral instance. Write \(E_I=\sum _{i\in I} Z_{i}\partial _{i}\). If \(E_I^{2}(F)=6\cdot E_I(F)\), and a target monomial satisfies \(\operatorname{deg}_I A+|I|=6\), then
@@ -331,86 +350,92 @@ w_q=\frac1q\left(b+G\cdot w_{q-1}-\frac{c\cdot\mathcal E}{4(q-1)}\right).
 \]
 As in the cubic case, the two corrections cancel on \(G\), and \(\operatorname{div}(c\cdot\mathcal E)=4q\cdot c\) makes the divergence zero. This introduces no new pole in the active variables.
 
-## 2.4B The lines on a hypersurface of index one
+## 2.4B The lines on a complete intersection of index one
 
-Let \(G\) have degree \(d\ge2\) in \(d+1\) variables over a field of characteristic zero, with \(X=V(G)\subset\mathbb P^d\) smooth. The lines on \(X\) give a denominator for **every** form \(S\) of degree \(d-1\). More precisely, there is a homogeneous polynomial \(H\) of degree
+Let forms \(G_1,\ldots,G_c\) of degrees \(d_\alpha\ge2\) cut out a smooth complete intersection \(X\subset\mathbb P^n\) in characteristic zero. Suppose
 \[
-r=d!\left(\sum_{i=1}^d\frac{d-i}{i}-1\right)
+\sum_\alpha d_\alpha=n,\qquad
+M=\prod_\alpha d_\alpha!,\qquad
+r=M\left(\sum_\alpha\sum_{i=1}^{d_\alpha}\frac{d_\alpha-i}{i}-1\right).
 \]
-whose zero set on \(X\) is the union of the lines. There is a field \(v\) with component degree zero and denominator \(H\) satisfying
+The index condition makes the number of positive Taylor terms equal to the number of direction coordinates. Their resultant gives one denominator for **all** tuples of sources \(S_\alpha\) of degrees \(d_\alpha-1\).
+
+More precisely, there is a polynomial \(H\) of degree \(r\) cutting out on \(X\) the union of its lines. There is a field \(v\) with component degree zero and denominator \(H\) satisfying
+\[
+v(G_\alpha)=S_\alpha+\sum_\beta B_{\alpha\beta}\cdot G_\beta,
+\qquad \operatorname{div}v\equiv\operatorname{tr}B\pmod{(G_1,\ldots,G_c)}
+\]
+with \(B\) regular at the generic point of \(X\). In particular, for a hypersurface this says
 \[
 v(G)-G\cdot\operatorname{div}v\equiv S\pmod{G^2}.
 \]
-For a cubic surface \(r=9\), and \(H\) cuts out the 27 lines once each. For a quartic threefold \(r=80\). The construction first gives a divergence-free field with an additional hyperplane in its denominator. Passing to the ordinary identity removes this hyperplane.
+A cubic surface gives \(r=9\), two quadrics in \(\mathbb P^4\) give \(r=4\), and a quartic threefold gives \(r=80\). In the surface cases the respective 27 and 16 lines occur once each, since their total degrees are \(9\cdot3\) and \(4\cdot4\).
 
 ### A directional resultant
 
-Fix independent vectors \(e_1,\ldots,e_d\). At a variable point \(P\) expand in the direction \(E(y)=\sum_j y_j\cdot e_j\),
+Fix independent vectors \(e_1,\ldots,e_n\). At a variable point \(P\) expand in the direction \(E(y)=\sum_j y_j\cdot e_j\),
 \[
-G(P+E(y))=\sum_{i=0}^d f_i(y),\qquad
-S(P+E(y))=\sum_{i=0}^{d-1}s_i(y),
+G_\alpha(P+E(y))=\sum_{i=0}^{d_\alpha} f_{\alpha i}(y),\qquad
+S_\alpha(P+E(y))=\sum_{i=0}^{d_\alpha-1}s_{\alpha i}(y),
 \]
-where the subscripts give the degrees in \(y\). Put
+where \(i\) is the degree in \(y\). Index the positive terms by \(I=(\alpha,i)\), and put \(s_{I-1}=s_{\alpha,i-1}\). Define
 \[
-R=\operatorname{Res}_y(f_1,\ldots,f_d),\quad
-h_i[a]=\frac{\delta_{f_i,a}R}{R},\quad
-z=\frac1{d!}\sum_{j=1}^d\sum_{i=1}^d
-h_i[y_j\cdot s_{i-1}]\cdot e_j.
+R=\operatorname{Res}_y(f_I:I=(\alpha,i),\ i\ge1),\qquad
+h_I[a]=\frac{\delta_{f_I,a}R}{R},\qquad
+z=\frac1M\sum_{j,I}h_I[y_j\cdot s_{I-1}]\cdot e_j.
 \]
-Here \(\delta_{f_i,a}\) varies just the \(i\)-th form in direction \(a\). The components of \(z\) have degree zero since \(s_{i-1}\) and \(f_i\) have the same degree in \(P\). We claim that
+Here \(\delta_{f_I,a}\) varies just \(f_I\) in direction \(a\). The components of \(z\) have degree zero since \(s_{I-1}\) and \(f_I\) have the same degree in \(P\). We claim that
 \[
-z(G)=S,\qquad \operatorname{div}z=0.
-\]
-
-For the first identity, contraction with \(dG_P\) gives \(\sum_i h_i[f_1\cdot s_{i-1}]/d!\). Adding a multiple of \(f_1\) to another form leaves the resultant unchanged, and its degree in \(f_1\) is \(d!\). Only the term \(s_0=S(P)\) remains.
-
-For divergence, write \(h_{ki}[a,b]\) for the mixed logarithmic derivative, with its two input directions held fixed. Translation of \(P\) along \(e_j\) differentiates \(f_k\) to \(\partial_{y_j}f_{k+1}\), and likewise for \(s_k\). Differentiating the inputs \(y_j\cdot s_{i-1}\) thus gives \(\sum_{k=1}^{d-1}k\cdot h_k[s_k]\) in \(d!\cdot\operatorname{div}z\). The derivatives of the functionals cancel these terms by
-\[
-\sum_j h_{ki}[\partial_{y_j} f_{k+1},y_j\cdot s_{i-1}]
-=-k\cdot\mathbf 1_{i=k+1}\cdot h_k[s_k]\qquad(1\le k<d).
+z(G_\alpha)=S_\alpha,\qquad \operatorname{div}z=0.
 \]
 
-To prove this formula, take generic forms. The common zeros \(\gamma\) of the forms other than \(f_k\) are simple and
+Indeed contraction with \(dG_\alpha\) gives \(\sum_I h_I[f_{\alpha 1}\cdot s_{I-1}]/M\). Adding a multiple of \(f_{\alpha 1}\) to another form leaves the resultant unchanged, including when the other form is linear. Its degree in \(f_{\alpha 1}\) is \(M\). This leaves exactly \(s_{\alpha 0}=S_\alpha(P)\).
+
+Write \(h_{KI}[a,b]\) for the mixed logarithmic derivative, holding both inputs fixed. For \(K=(\beta,k)\) with \(k<d_\beta\), translation along \(e_j\) differentiates \(f_K\) to \(\partial_{y_j}f_{K+1}\), and likewise for the source terms. Differentiating the inputs contributes \(\sum_K k\cdot h_K[s_K]\) to \(M\cdot\operatorname{div}z\), with \(s_{\beta,d_\beta}=0\). The derivatives of the functionals cancel this sum by
 \[
-h_k[a]=\sum_\gamma\frac{a(\gamma)}{f_k(\gamma)}.
+\sum_j h_{KI}[\partial_{y_j} f_{K+1},y_j\cdot s_{I-1}]
+=-k\cdot\mathbf 1_{I=K+1}\cdot h_K[s_K].
 \]
-Indeed as a polynomial in \(f_k\) the resultant is proportional to the product of these evaluations by its vanishing property and degree \(d!/k\). When \(i=k\), differentiating the denominators gives zero after summing over \(j\), since \(\sum_j y_j\cdot\partial_{y_j}f_{k+1}=(k+1)\cdot f_{k+1}\) vanishes at \(\gamma\). When \(i\ne k\), choose affine representatives and let \(w\) be the tangent vector in this chart with \(df_i(w)=1\) and \(df_l(w)=0\) for \(l\ne i,k\). Varying \(f_i\) by \(y_j\cdot s_{i-1}\) moves the root by \(-\gamma_j\cdot s_{i-1}(\gamma)\cdot w\). Its contribution to the sum on the left is therefore
+Here the successor \(K+1=(\beta,k+1)\) always belongs to the **same equation**.
+
+To prove the formula, take generic forms. The common roots \(\gamma\) of the forms other than \(f_K\) are simple and
 \[
--s_{i-1}(\gamma)\sum_j\gamma_j\cdot
-d\left(\frac{\partial_{y_j}f_{k+1}}{f_k}\right)_\gamma(w)
-=-k\cdot\frac{s_{i-1}(\gamma)}{f_k(\gamma)}\cdot df_{k+1}(w).
+h_K[a]=\sum_\gamma\frac{a(\gamma)}{f_K(\gamma)}.
 \]
-Here we differentiated Euler's identity and used \(f_{k+1}(\gamma)=0\). This proves the cancellation. Clearing denominators extends both field identities to every specialization with \(R\ne0\).
+Indeed as a polynomial in \(f_K\) the resultant is proportional to the product of these evaluations by its vanishing property and degree \(M/k\). When \(I=K\), differentiating the denominators gives zero after summing over \(j\), since \(\sum_j y_j\cdot\partial_{y_j}f_{K+1}=(k+1)\cdot f_{K+1}\) vanishes at \(\gamma\). Otherwise choose affine representatives and let \(w\) be the tangent vector in this chart with \(df_I(w)=1\) and \(df_J(w)=0\) for \(J\ne I,K\). Varying \(f_I\) by \(y_j\cdot s_{I-1}\) moves the root by \(-\gamma_j\cdot s_{I-1}(\gamma)\cdot w\). Its contribution is
+\[
+-s_{I-1}(\gamma)\sum_j\gamma_j\cdot
+d\left(\frac{\partial_{y_j}f_{K+1}}{f_K}\right)_\gamma(w)
+=-k\cdot\frac{s_{I-1}(\gamma)}{f_K(\gamma)}\cdot df_{K+1}(w).
+\]
+Here we differentiated Euler's identity and used \(f_{K+1}(\gamma)=0\). Clearing denominators extends the identities to every specialization with \(R\ne0\).
 
 ### Removing the hyperplane
 
-Put \(\Delta=\det(P,e_1,\ldots,e_d)\). At a point of \(X\) where \(\Delta\ne0\), the vanishing of \(R\) says exactly that a line on \(X\) passes through the point. The lines cannot cover \(X\). Otherwise generic smoothness applied to the evaluation map of a dominating family would make global sections of the normal bundle of a general line span a general fiber. Its determinant has degree \((d-1)-d=-1\) by the normal sequence, which precludes this. In particular \(G\nmid R\).
+Put \(\Delta=\det(P,e_1,\ldots,e_n)\). At a point of \(X\) where \(\Delta\ne0\), the vanishing of \(R\) says exactly that a line on \(X\) passes through the point. The lines cannot cover \(X\). Otherwise generic smoothness of the evaluation map of a dominating family would make global sections of the normal bundle of a general line span a general fiber. Its determinant has degree \((n-1)-\sum_\alpha d_\alpha=-1\) by the normal sequence, which precludes this.
 
-On \(X\), replacing \(E\) by \(E+\lambda(y)\cdot P\) adds multiples of earlier forms to each \(f_i\), since \(f_0=0\). A change of basis in \(y\) scales the resultant by the \(d!\)-th power of its determinant. Thus \(R/\Delta^{d!}\) glues over the frame charts to a section \(H\) with the asserted zero set. Multihomogeneity gives degree \(r\) in \(P\) and \(m=\sum_{i=1}^d d!/i\) in the coefficients of \(G\). This construction works on the universal incidence \(G(P)=0\). The section admits a polynomial lift of the same degrees by the hypersurface restriction sequence, since \(H^1(\mathcal O(m-1,r-d))=0\) on the product of coefficient and point spaces. Fix any such lift, so
+On \(X\), replacing \(E\) by \(E+\lambda(y)\cdot P\) adds to each \(f_{\alpha i}\) multiples of earlier forms from its equation. A change of direction basis scales the resultant by the \(M\)-th power of its determinant. Thus \(R/\Delta^M\) glues to a section of degree \(r\) on \(X\), using the degree \(M/i\) in \(f_{\alpha i}\). This holds on the universal incidence over the affine space of coefficients. The section lifts there to a polynomial \(H\) by the Koszul resolution of the defining equations. Indeed the required groups \(H^j(\mathbb P^n,\mathcal O(r-\sum_{\alpha\in J}d_\alpha))\) vanish for \(1\le j=|J|\le c<n\). We may take a lift homogeneous of degree \(\sum_{i=1}^{d_\alpha} M/i\) in each coefficient block \(G_\alpha\). The same resolution, using vanishing in degree \(j-1\) for \(2\le j\le c\), expresses the difference globally as a sum of multiples of the equations. Thus
 \[
-R=\Delta^{d!}\cdot H+G\cdot B.
+R=\Delta^M\cdot H+\sum_\alpha G_\alpha\cdot C_\alpha.
 \]
 
-For a polynomial \(D\) in the coefficients and point coordinates define
+For a polynomial \(D\) in the coefficients and point coordinates put
 \[
-b_D=\sum_i\frac{\delta_{S\cdot X_i}D}{D}\cdot\partial_i,\qquad
-\mathcal B(v)=v(G)-G\cdot\operatorname{div}v,
+b_D=\sum_{j=0}^n\frac{\delta_{(S_\alpha\cdot X_j)_\alpha}D}{D}\cdot\partial_j
 \]
-using the \(d+1\) ambient coordinates \(X_i\) and differentiating in the coefficients of \(G\). Expanding \(S\cdot X_i\) at \(P\) shows that
+using simultaneous variation of the equations. Expanding at \(P\) gives
 \[
-b_R=d!\cdot z+\left(\sum_{i=1}^d h_i[s_i]\right)\cdot\mathcal E,\qquad s_d=0.
+b_R=M\cdot z+\left(\sum_I h_I[s_I]\right)\cdot\mathcal E.
 \]
-For any scalar \(a\) of degree \(-1\), the Euler field satisfies \(\mathcal B(a\cdot\mathcal E)=0\) since there are \(d+1\) variables. Thus \(\mathcal B(b_R)=d!\cdot S\). Differentiating the relation between \(R\) and \(H\) gives
-\[
-b_R-b_H=\frac{S\cdot B}{R}\cdot\mathcal E+G\cdot V
-\]
-with \(V\) regular at the generic point of \(X\). The radial term again contributes zero, and \(\mathcal B(G\cdot V)=-G^2\cdot\operatorname{div}V\). Hence \(v=b_H/d!\) proves the claim.
+Differentiating the lift identity shows that \(b_R-b_H\) is a multiple of the Euler field modulo \((G_1,\ldots,G_c)\), since varying the explicit factors \(G_\alpha\) contributes \(\sum_\alpha S_\alpha\cdot C_\alpha/R\) times \(\mathcal E\).
 
-The construction varies polynomially after clearing denominators. By [coefficient differentiation](#26-coefficient-differentiation), at pole order \(q\) one can use \(H^q\) for every target of degree \(dq-1\). Indeed products of \(S\) with \(q-1\) forms of degree \(d\) span this space, and each derivative increases the denominator exponent by at most one. The index-one hypothesis matters here. For a degree-\(d\) form in only \(d\) variables the direction space would contain \(P\) itself, making the radial direction a common zero on the hypersurface.
+Two changes preserve the asserted equations. Adding \(a\cdot\mathcal E\) with \(a\) homogeneous of degree \(-1\) adds \(d_\alpha\cdot a\) to each diagonal entry and \(n\cdot a\) to the divergence. Adding \(\sum_\beta G_\beta\cdot V_\beta\) adds \(V_\beta(G_\alpha)\) to entry \((\alpha,\beta)\) and \(\sum_\beta V_\beta(G_\beta)\) to the divergence modulo the equations. Consequently \(v=b_H/M\) works.
+
+For a single equation of degree \(d=n\), the construction varies polynomially after clearing denominators. By [coefficient differentiation](#26-coefficient-differentiation), at pole order \(q\) one can use \(H^q\) for every target of degree \(dq-1\). Indeed products of \(S\) with \(q-1\) forms of degree \(d\) span this space, and each derivative increases the denominator exponent by at most one. The index-one hypothesis matters here. For a degree-\(d\) form in only \(d\) variables the direction space would contain \(P\) itself, making the radial direction a common zero on the hypersurface.
 
 ### Keeping one coordinate fixed
 
-The field \(z\) can be preferable in a family. Choose the directions to be all coordinate vectors except the one for \(X_0\). Since \(z(X_0)=0\), the field \(X_0^{d(q-1)}\cdot z/q\) serves \(X_0^{d(q-1)}\cdot S\) with zero divergence and the same denominator \(R\), at every pole order \(q\).
+For a hypersurface the field \(z\) can be preferable in a family. Choose the directions to be all coordinate vectors except the one for \(X_0\). Since \(z(X_0)=0\), the field \(X_0^{d(q-1)}\cdot z/q\) serves \(X_0^{d(q-1)}\cdot S\) with zero divergence and the same denominator \(R\), at every pole order \(q\).
 
 For clearing passive coefficients, assign a coefficient of \(G\) the exponent vector of its monomial and assign \(P_j\) weight \(-\mathbf e_j\). Under diagonal rescaling of variables and inverse rescaling of \(P\), the resultant transforms by the \(d!\)-th power of the product of the scales in the moving directions. Thus \(R\) has weight zero in \(X_0\) and \(d!\) in each moving coordinate. For a monomial \(S\) of exponent vector \(\nu\), the numerator \(R\cdot z_j\) has this weight minus \(\nu+\mathbf e_j\), by the coefficient derivative defining \(z_j\).
 

@@ -559,6 +559,36 @@ The right side can often be computed in \(K_5\) from two Laurent expansions and 
 
 The [top-degree formula](01a-generic-fiber.md#integration-in-two-steps) explains why derivatives in the base can help. A term which survives integration along the conic may still become exact on the total space.
 
+### Residues of a moving incidence equation
+
+There is a second use of the parameter curve. One can take residues to recover the **field itself**. This can reduce the number of terms needed to exhibit a denominator, even when a different differential proved the divergence identity.
+
+Let \(C\) be a smooth projective parameter curve over a characteristic-zero field \(K\). Suppose \(n\) homogeneous equations \(f_I\) in \(n\) direction variables vary rationally on \(C\), with resultant \(R\) generically nonzero. Give them variations \(a_I\) of the same degrees. At a parameter \(p\) suppose the equations have exactly one common projective direction over an algebraic closure \(\gamma\). In an affine direction chart \(y\) and local parameter \(t\), write
+\[
+B=\partial_y f,\qquad b=\partial_t f,\qquad a=(a_I).
+\]
+Assume the equations and variations are regular there and \(\det[B,b]\ne0\) at \((\gamma,p)\). For any differential \(\eta\) regular at \(p\),
+\[
+\operatorname{Res}_p\left(\eta\cdot\frac{\delta_a R}{R}\right)
+=\left.\frac{\eta}{dt}\cdot\frac{\det[B,a]}{\det[B,b]}\right|_{(\gamma,p)}.
+\]
+Indeed solve \(n-1\) equations with independent direction derivatives. The remaining equation defines the resultant locally up to a unit. To see the multiplicity, the same elimination in coefficient space gives a smooth equation, and the universal resultant is reduced. The logarithmic variation of the unit is regular. Eliminating the direction columns in the two derivatives of the remaining equation gives the displayed ratio. In particular, one can compare a sheet numerator directly with a variation of its incidence equations.
+
+For the [directional resultant](02-explicit-constructions.md#a-directional-resultant) take a family of complete intersections through a point \(P\). Freeze the parameters in taking variations. If \(L(P)=0\), varying each equation by \(L\cdot S_\alpha\) gives \(a_{\alpha i}=L(E(y))\cdot s_{\alpha,i-1}\), so
+\[
+\frac{\delta_{(L\cdot S_\alpha)_\alpha}R}{R}=M\cdot L(z).
+\]
+The contraction is independent of the complementary direction frame, since the change of frame contributes a factor independent of this variation. On the cubic above take \(C\) to be the smooth model of \(E_0=0\). The columns of \(B\) differentiate \(E_1,E_2,E_3\) in \(a,b\). For a quadric source the replacement column is \(L(a,b,1,0)\) times the three coefficients of the quadric on the line. Taking \(\eta=dU/\partial_V E_0\) converts the denominator to the full Jacobian with its orientation sign, by expansion along the first row. A rational weight regular at the sheets can be included in \(\eta\).
+
+Thus a sum of contractions represented this way equals minus the sum of the residues at the complementary poles. These can include boundary points, poles of the weight and zeros introduced by the direction chart. A finite set cut out by a polynomial can often be treated in [one finite algebra](05-computation.md#evaluation-at-a-marked-point).
+
+**Differentiating the sum.** Suppose \(K\) is the base function field and the field components are sums over a Galois-stable collection of geometric points of residues of \(\Omega_i\). For a base derivation \(\partial\), lift it to the function field of \(C\). Then
+\[
+\partial\sum_p\operatorname{Res}_p\Omega_i
+=\sum_p\operatorname{Res}_p\nabla_\partial\Omega_i.
+\]
+Here \(\nabla\) is [relative Lie differentiation](01a-generic-fiber.md#integration-in-two-steps). After splitting the points, use a uniformizer at a moving point and differentiate the Laurent coefficients with this uniformizer fixed. Changing the lift adds an exact relative differential, of residue zero. In particular, for a divergence with coefficients in \(K\) one can check the source by applying the corresponding operator to the differentials modulo exact relative forms. The zero divergence of the frozen field \(z\) alone says nothing about derivatives of the weights or the motion of the parameter curve.
+
 ## 3B.12 Two-prime \(p\)-curvature simplicity and algebraic formalization
 
 ### Regular frames and rational primitives
