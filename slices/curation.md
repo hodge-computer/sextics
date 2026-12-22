@@ -14,11 +14,11 @@ Meshes sample the real section obtained by intersecting the chosen four-plane wi
 
 `scripts/validate-records.py` checks consistency between the current records and saved slices. Inspect a new slice in the browser. The generator's finite grid can miss sufficiently thin features. Camera and slice choices are aesthetic decisions, independent of the mathematical target.
 
-Denominators are evaluated directly at each pixel, independently of the geometric mesh. Compact formulas and slice-specific factorizations can be supplied through `slices/divisors/<id>.json`; see MAINTAINING.md. A factorization restricted to a saved plane must be regenerated if that plane or its coordinate phases change. Open instances have no displayed denominator.
+The browser traces denominator zeros on the surface once per scene and draws the resulting segments as the camera moves. Sampling can miss tiny loops and tangencies. Compact formulas and slice-specific factorizations can be supplied through `slices/divisors/<id>.json`; see MAINTAINING.md. A factorization restricted to a saved plane must be regenerated if that plane or its coordinate phases change. Open instances have no displayed denominator.
 
 Klein · rational Piola trace keeps `X0 = 0`, where `D = X1^18 * X2^12`. Sample new planes within that hyperplane to retain real divisor curves. Making `F` real-valued alone does not ensure that `D = 0` has real codimension one.
 
-The homepage uses a separately composed crop of the compact Contact cone mesh. Its camera in `home.json` is exempt from normalization. The Contact cone atlas entry uses `contact46006.json` and follows the atlas rule.
+The homepage takes the section, orientation and camera center from the atlas entry selected in `home.json`. Its distance in that file sets an independent crop and is exempt from atlas normalization. Its four coloured curve layers illustrate the double-plane construction. A change to the section or display transform requires regenerating the homepage curves as described in MAINTAINING.md.
 
 Targets with the same sextic share the same section and camera unless a special section is needed to display a divisor. Shared views include the two Fermat targets, the coupled Fano reflection and its complementary-character target, the cyclic triple cover and its complementary-character target, and the two conjugate Klein targets. Their accepted denominators, when available, are evaluated independently. The exact `sliceIdentity` mechanism described in MAINTAINING.md checks special factorizations on a saved section.
 

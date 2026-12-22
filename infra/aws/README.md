@@ -18,7 +18,7 @@ npm ci --prefix server --ignore-scripts
 python3 infra/aws/package.py --site . --output /tmp/sextics-release
 ```
 
-The packager uses the public roots and file types in `public-files.json`; content link checks use the same boundary. Top-level and nested symlinks are refused. The public package includes only meshes selected by the atlas and saved homepage, plus their referenced buffers. Unused mesh files fail packaging and must be removed from the checkout; earlier versions remain in Git history. It never copies the whole repository, `.git`, credentials, server sources, dependencies, or local caches into the public website. The Lambda archive contains only the runtime modules, pinned dependencies, instance catalogue, discussion mapping, and the shared route parser. Its SHA-256 and the exact public file list and counts are recorded in `build.json`. Do not put credentials in either package.
+The packager uses the public roots and file types in `public-files.json`; content link checks use the same boundary. Top-level and nested symlinks are refused. The browser builds the surface meshes locally. Only the selected homepage curve file is packaged from `assets/meshes/`. Extra files there fail packaging. It never copies the whole repository, `.git`, credentials, server sources, dependencies, or local caches into the public website. The Lambda archive contains only the runtime modules, pinned dependencies, instance catalogue, discussion mapping, and the shared route parser. Its SHA-256 and the exact public file list and counts are recorded in `build.json`. Do not put credentials in either package.
 
 ## Deploy
 

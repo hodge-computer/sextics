@@ -4,8 +4,8 @@ from fractions import Fraction
 import math
 
 
-def validate_slice_identity(data, denominator, render, folder):
-    """Check a factored formula or lower-multiplicity display exactly on B's slice."""
+def validate_slice_identity(data, denominator, surface, render, folder):
+    """Prove the identity before rounding any algebraic constant for the worker."""
     import sympy as sp
 
     def require(ok, message):
@@ -13,10 +13,16 @@ def validate_slice_identity(data, denominator, render, folder):
             raise ValueError(f"{folder.name}: divisor slice identity: {message}")
 
     require(data.get("kind") == "polynomial-program", "expected a polynomial program")
-    power = data.get("sliceIdentity", {}).get("power")
+    identity = data.get("sliceIdentity", {})
+    power = identity.get("power")
+    modulo_f = identity.get("moduloF", False)
+    require(type(modulo_f) is bool, "invalid surface reduction flag")
     require(type(power) is int and 1 <= power <= 8, "invalid power")
     require(data["degree"] * power == denominator["degree"] <= 64, "unsupported degree")
     variables = sp.symbols("X0 X1 X2 Y0 Y1 Y2")
+    generator = sp.Dummy("a")
+    relation = None
+    compiled = data["nodes"].copy()
     nodes = []
     for op, *args in data["nodes"]:
         if op == "variable":
@@ -25,6 +31,15 @@ def validate_slice_identity(data, denominator, render, folder):
             value = sp.Rational(args[0])
         elif op == "sqrt":
             value = sp.sqrt(args[0])
+        elif op == "realRoot":
+            coefficients, index = args
+            require(relation is None, "use a single algebraic generator")
+            relation = sp.Poly.from_list(coefficients, generator, domain=sp.QQ)
+            require(relation.is_irreducible, "expected a minimal polynomial")
+            roots = relation.real_roots(radicals=False)
+            require(0 <= index < len(roots), "no such real root")
+            compiled[len(nodes)] = ["rational", str(roots[index].evalf(18))]
+            value = generator
         elif op == "add":
             value = nodes[args[0]] + nodes[args[1]]
         elif op == "mul":
@@ -33,10 +48,19 @@ def validate_slice_identity(data, denominator, render, folder):
             value = nodes[args[0]] ** args[1]
         nodes.append(value)
     displayed = nodes[data["output"]]
-    original = sum(
-        sp.Rational(c) * sp.prod(x**e for x, e in zip(variables, exponents))
-        for c, exponents in denominator["terms"]
-    )
+
+    def expression(poly):
+        return sum(
+            sp.Rational(c) * sp.prod(x**e for x, e in zip(variables, exponents))
+            for c, exponents in poly["terms"]
+        )
+
+    original = expression(denominator)
+    residual = sp.expand(original - displayed**power)
+    if relation is not None:
+        residual = sp.rem(residual, relation.as_expr(), generator)
+    if modulo_f:
+        residual = sp.reduced(residual, [expression(surface)], *variables)[1]
     u = sp.symbols("u0:4")
     # Interpret the stored decimal coefficients exactly; no tolerance can turn
     # a merely nearby curve into an authorized replacement for D = 0.
@@ -45,12 +69,21 @@ def validate_slice_identity(data, denominator, render, folder):
         for row, sign in zip(render["planeMatrix"], render["phaseSigns"])
     ]
     substitution = dict(zip(variables, coordinates))
-    residual = sp.expand(original - displayed**power).subs(substitution, simultaneous=True)
-    require(sp.expand(residual) == 0, "displayed polynomial does not power to D on this slice")
-    require(
-        sp.expand(displayed.subs(substitution, simultaneous=True)) != 0,
-        "denominator vanishes identically on this slice",
-    )
+    residual = residual.subs(substitution, simultaneous=True)
+    require(sp.expand(residual) == 0, "displayed polynomial does not power to D on this section")
+    # One nonzero restriction to a coordinate ray suffices. Otherwise check
+    # the whole plane, retaining the algebraic generator until the end.
+    restricted = displayed.xreplace(substitution)
+    ray = restricted.xreplace(dict(zip(u, (1, 0, 0, 0))))
+
+    def nonzero(value):
+        value = sp.expand(value)
+        if relation is not None:
+            value = sp.rem(value, relation.as_expr(), generator)
+        return value != 0
+
+    require(nonzero(ray) or nonzero(restricted), "denominator vanishes identically on this slice")
+    return {**data, "nodes": compiled}
 
 
 def validate_program(data, root):
@@ -85,6 +118,15 @@ def validate_program(data, root):
                 len(args) == 1 and type(args[0]) is int and 0 < abs(args[0]) <= 1000, "invalid radical"
             )
             degree = 0
+        elif op == "realRoot":
+            require(
+                "sliceIdentity" in data and len(args) == 2 and type(args[1]) is int
+                and isinstance(args[0], list) and 2 <= len(args[0]) <= 7
+                and all(type(c) is int and abs(c) <= 10**9 for c in args[0])
+                and args[0][0] != 0,
+                "invalid real root",
+            )
+            degree = 0
         elif op == "variable":
             require(
                 len(args) == 1 and type(args[0]) is int and 0 <= args[0] < 6, "invalid variable"
@@ -115,7 +157,7 @@ def validate_program(data, root):
         type(data.get("degree")) is int and data["degree"] == degrees[output], "incorrect degree"
     )
     if "sliceIdentity" in data:
-        require(max(d or 0 for d in degrees) <= 12, "slice identity program is too large")
+        require(max(d or 0 for d in degrees) <= 15, "slice identity program is too large")
     root = data.get("normalization", {}).get("signedRoot", 1)
     require(type(root) is int and 1 <= root <= 100, "invalid display normalization")
     gradient = data.get("normalization", {}).get("gradient", False)

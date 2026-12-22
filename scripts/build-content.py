@@ -100,7 +100,7 @@ for rid in catalogue['instanceIds']:
                 require(display['sliceRestriction'] == {key: record['render'][key] for key in ('planeMatrix', 'phaseSigns')},
                         f'{rid}: display divisor belongs to a different saved section')
             if 'D' in record:
-                validate_slice_identity(display, record['D'], record['render'], folder)
+                display = validate_slice_identity(display, record['D'], record['F'], record['render'], folder)
             else:
                 require('sliceIdentity' not in display, f'{rid}: slice identity needs an explicit denominator')
             record['render']['divisorProgram'] = display
@@ -118,7 +118,15 @@ for rid in catalogue['instanceIds']:
         summary['credit'] = record['credit']
     summaries.append(summary)
 home = json.loads((ROOT / 'slices/home.json').read_text())
-dump(ROOT / 'assets/home-scene.json', {key: home[key] for key in ['pairId', 'seed', 'mesh', 'camera']})
+# Inherit the saved section and camera, but keep the homepage overlays separate
+# from the accepted certificate data on the two atlas pages.
+source = json.loads(outputs[ATLAS / home['pairId'] / 'record.json'])
+view = json.loads((ROOT / 'slices' / (home['pairId'] + '.json')).read_text())
+view['camera']['distance'] = home['distance']
+dump(ROOT / 'assets/home-scene.json', {
+    'id': 'home', 'title': home['title'], 'F': source['F'],
+    'render': {**view, 'curves': home['curves']},
+})
 dump(ATLAS / 'index.json', {'schemaVersion': 2, 'records': summaries})
 
 doc_index = json.loads((ROOT / 'docs/index.json').read_text())
