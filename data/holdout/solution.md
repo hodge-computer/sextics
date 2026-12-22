@@ -446,16 +446,12 @@ M(F)=AH_p,\qquad B_{H_p}(M)=FQ'
 \qquad\text{(26)}
 \]
 
-for a polynomial \(Q'\). The divergence calculation uses the exact identity
-
+for a polynomial \(Q'\). Linearity in the denominator and the product rule give
 \[
-D^2B_{H_p}(S_pN)
-=H_p(H_p-U_p)B_D(N)
--D\bigl(H_pN(U_p)-U_pN(H_p)\bigr).
+B_{H_p}(S_p\cdot N)=S_p^2\cdot B_D(N)+B_{U_p}(S_p\cdot N).
 \qquad\text{(27)}
 \]
-
-All terms containing \(U_p\) begin above the component being extracted. The formal proof tracks degree lower bounds through products, derivatives, and homogeneous components. This is a finite polynomial calculation, not a convergence claim about an infinite series.
+The first term is divisible by \(F\). Every summand of \(S_p\) has \(p-1\) factors of order at least \(e\), while \(U_p\) has order at least \(p(e+1)\). Thus the second term starts in degree at least \(p(e+1)+(p-1)e-1>2pe\). Taking degree \(2pe\) in (27) gives the second identity of (26), since the ideal \((F)\) is homogeneous. See [§2.7](../../docs/02-explicit-constructions.md#clearing-a-residue-primitive) for the general calculation and a smaller denominator available when starting directly from the residue representatives.
 
 Finally, \(H_p=h^p\) is nonzero and homogeneous of degree \(pe\), each \(M_i\) is homogeneous of degree \(pe+1\), and \(F,H_p\) are relatively prime. Equation (26) implies (3). These are precisely the finite data required by the exact certificate statement. Their degree is existential; no minimal degree or optimized numerical bound is claimed.
 

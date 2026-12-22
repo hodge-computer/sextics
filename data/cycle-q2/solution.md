@@ -95,6 +95,17 @@ Lift the primitive coefficients to rational functions regular at the generic poi
 \]
 is regular there too. Write the five components as \(P_j/H\) with \(H\) coprime to \(F_{\rm aff}\), and homogenize all six polynomials to a common degree \(d\) using \(X_0\). Take \(D=H^{\rm hom}\), set the \(X_0\) numerator to zero, and take \(X_0^7P_j^{\rm hom}\) for the other five numerators. Dehomogenization gives \(D\ne0\), and \(F\) is irreducible and coprime to \(X_0\), so \(\gcd(D,F)=1\). The chain rule transfers regularity to the homogeneous quotient. Clearing \(D^2\) and using coprimality gives divisibility by \(F^3\) in the polynomial ring, hence the stated \(Q\). This is `protected_certificate_of_exact_residueSourceForm` in [`AffineChartResiduePrimitive.lean`](AffineChartResiduePrimitive.lean).
 
+**A forced denominator factor.** Every clearing of this particular field has \(g=F_{X_1}\) as a factor modulo \(F\). Indeed `actualClosureVector_zero` in [`HomogeneousResiduePrimitive.lean`](HomogeneousResiduePrimitive.lean) gives the affine normal component \(A_{\rm aff}/(2g_{\rm aff})\) modulo the equation in the local ring. The degree-seven lift therefore gives
+\[
+2g\cdot N_{X_1}=A\cdot D\pmod F.
+\]
+In the domain \(\mathbb C[X,Y]/(F)\) each coordinate is prime. The largest-coordinate estimate above still proves smoothness on every coordinate hyperplane section, hence irreducibility. No coordinate divides
+\[
+g=6X_1^5+\tfrac12\cdot X_0^3\cdot Y_0\cdot Y_1
+ +\tfrac32\cdot X_1^2\cdot X_2\cdot Y_1\cdot Y_2,
+\]
+since setting any one coordinate to zero leaves a nonzero quintic. Thus the prime factors of the monomial \(A\) must all divide \(N_{X_1}\) with their full multiplicities. Cancelling \(A\) gives \(g\mid D\) in the quotient.
+
 ## How the incidence class gives a relation
 
 Let \(\Phi\colon K^{66}\to H^3_{\rm dR}(T/K)\) send the standard basis to the global upper and lower residue classes. This is `globalFrame` in [`Solution.lean`](Solution.lean). The diagonal action fixes all 66 columns. For the lower columns this follows by checking the vertex three-forms, edge two-forms and one-forms on triple overlaps of their [Čech representatives](GeometricTriplePoleCech.lean). On a principal open where the normal derivative is a unit, the cotangent basis consists of three exact differentials. Every three-form is closed, and the coordinate differential agrees with the de Rham differential on generators \(a\,db\wedge dc\). Thus restriction of \(\Phi\) to the function field is precisely \(\rho\), as proved using `cechPatchEquiv_frame` in [`Solution.lean`](Solution.lean). [`GeometricMarkedUpperInvariance.lean`](GeometricMarkedUpperInvariance.lean) · [`GeometricNativeFrameInvariance.lean`](GeometricNativeFrameInvariance.lean)

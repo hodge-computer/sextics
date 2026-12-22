@@ -71,6 +71,12 @@ F\left(D\sum_i\partial_iN_i-\sum_iN_i\partial_iD\right)=0.
 \]
 The quotient polynomial is \(Q=0\). [`Solution.lean`](Solution.lean) identifies the protected polynomials exactly. This is an existential certificate construction; it does not export an expanded denominator or six expanded witnesses.
 
+**A forced denominator factor.** In every clearing of this field, \(D\) belongs to the ideal \((f,g)\). Indeed on \(p+\lambda^6\cdot q_0=0\) the base coefficient vanishes and the vertical coefficient in [`HigherPoleTransport.lean`](HigherPoleTransport.lean) reduces to \(-\lambda^6\cdot s/(12p)\). Multiplying by \(t^7\) gives the \(Y_2\) component. Since \(Y_2=t\cdot\lambda\), \(f=t^6\cdot p\) and \(A=t^{12}\cdot\lambda^5\cdot s\), this yields
+\[
+12f\cdot N_{Y_2}=-Y_2\cdot A\cdot D\pmod F.
+\]
+Multiplication by \(Y_2\cdot A\) is injective on \(\mathbb C[X,Y]/(f,g)\). Indeed this ring is the tensor product of the two block rings over \(\mathbb C\), and each coordinate is coprime to the sextic in its own block. Reducing the identity modulo \((f,g)\) gives the claim. Equivalently, \(f\mid D\) modulo \(F\).
+
 ## Classical motivation vs. formal algebraic construction
 
 By the [split theorem of Chapter 3A](../../docs/03a-split-and-k3.md#3a1-triple-planes-and-the-required-character), classical Hodge theory obtains divisor support for \(H^4(X)^\tau\) from Mori/Zhang uniruledness of the Fano elliptic companions \(W_f, W_g \subset \mathbb{P}(1,1,1,2,2)\), quotient transfer to \(T_f \times E\) and \(T_g \times E\), elliptic contraction along a translated diagonal \(\Delta_a \subset E \times E\) using Poincaré duality on \(H^1(E)\) and Künneth on \(T_f \times T_g\), and Griffiths's higher-pole [support-to-certificate theorem](../../docs/03-geometric-support.md#35-from-divisor-support-to-every-pole-order). The Lean proof replaces every Fano-uniruledness, cohomological, and pole-filtration step by explicit algebraic residue calculus:

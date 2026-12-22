@@ -67,6 +67,8 @@ D_0\sum_i\partial_iN_{0,i}=\sum_iN_{0,i}\partial_iD_0.
 
 The denominator and all four numerators are homogeneous of degree 27. The denominator is nonzero because the pencil evaluates to the identity at \((S, T, B, C) = (1, 0, 0, 0)\).
 
+Geometrically, \(D_0\) is the [product of the projected lines](../../docs/02-explicit-constructions.md#the-product-of-the-projected-lines) on the generic cubic surface. Indeed the surface is smooth already at \(\alpha=\beta=0\). A line through the projection center \(S=B=C=0\) would lie in the tangent plane \(S=0\), forcing \(kBC=uB^3+vC^3=0\) along its direction. This is impossible for generic parameters. At \((1,2)\) the [eliminant](GenericEliminant.lean) retains degree 27 modulo 101 and has gcd one with its derivative. Hence generically the 27 roots are distinct. Each gives a different plane since \(\xi\ne0\) by the \(B^3\) equation and \(\eta/\xi=r\). The determinant is the product of their equations. This describes the active factor over the parameter field, before clearing the passive coefficients.
+
 ## Homogeneous clearing and the sextic lift
 
 Only finitely many coefficients occur. Clear their denominators simultaneously in \(O\), then homogenize their substitution \(\alpha = b/a,\; \beta = d/c\) using a common power of \(ac\). This produces polynomials \(Q, P_S, P_T, P_B, P_C\) homogeneous of a common degree \(h = 2(n + 27)\) for some natural number \(n\). In the fraction field, they are the substituted \(D_0, N_0\) multiplied by one polynomial clearing factor \(H\). On \(b = a,\; d = 2c\), this factor is \(\kappa (ac)^n\) for a rational scalar \(\kappa \ne 0\).
@@ -100,6 +102,16 @@ Specialize \((a, c, y, b, d) = (1, 1, 0, 1, 2)\), leaving \(x\) free. The protec
 An exact polynomial Bézout identity in the specialized degree-27 quotient proves that \(M^3 + 140M + 536I\) is invertible for \(M = M_{\xi+\eta}\). A matrix polynomial Bézout identity gives relative primality of the displayed determinant and \(x^6 + 35x^2 + 67\), using \((2x^2)^3 + 140(2x^2) + 536 = 8(x^6 + 35x^2 + 67)\). The protected sextic is monic in \(x\), so the repository's specialization theorem lifts this relative primality to the full polynomial ring. In particular, the final denominator is nonzero.
 
 Finally, coefficient extension from \(\mathbb{Q}\) to \(\mathbb{C}\) preserves the polynomial identities and homogeneity. [`Solution.lean`](Solution.lean) binds the resulting sextic and numerator to the exact protected target. The final transitive axiom audit must allow only `propext`, `Classical.choice`, and `Quot.sound`; printed axiom reports from individual modules do not replace that audit.
+
+## A degree-42 denominator
+
+The [directional resultant](../../docs/02-explicit-constructions.md#a-directional-resultant) gives a strict degree bound independent of the clearing exponent. Keep \(B\) fixed and expand \(G\) in the directions \(S,T,C\). Write \(R\) for the resultant of the linear, quadratic and cubic terms. The resulting field for \(BT\) has zero divergence and zero \(B\)-component. After the same horizontal lift one can take
+\[
+D=c^{12}\cdot R(G;S,T,B,C).
+\]
+Indeed the [coordinate weights](../../docs/02-explicit-constructions.md#keeping-one-coordinate-fixed) of \(R\) in \(B,C\) are \(0,6\). A coefficient of a monomial with exponents \(i,j\) in \(B,C\) has denominator dividing \(a^{2i}\cdot c^{2j}\). Substituting \(B=a^2,C=c^2\) leaves only \(c^{12}\) to clear. The numerator in direction \(C\) has weight five in \(C\), leaving room for the division by \(c^2\) in the lift. The degree is \(12+2\cdot15=42\).
+
+For generic ratios the active map is finite and surjective, as seen by squaring \(x+y,x-y,a,c\). Thus \(R\) remains nonzero on the sextic. On the cubic surface it is \(B^6\) times the degree-nine equation of the 27 lines.
 
 ## Attribution
 

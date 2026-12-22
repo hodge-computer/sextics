@@ -139,6 +139,26 @@ There is also a normal-chart correction \(C=-p_0^3p_3^4/h\), placed in the compo
 \]
 Subtracting this vector completes the physical primitive. The full assembly is [`PhysicalPrimitive.lean`](PhysicalPrimitive.lean).
 
+**Cancellation in the two corrections.** Keeping the corrections separate simplifies the divergence calculation. In their sum the apparent denominator \(h\) cancels. Indeed \(h=2R^3\cdot x\cdot g\) and \(h_1=2R^3\cdot y\cdot U_y\). Write \(\delta\) for variation of the coefficient \(a\) at fixed \(x,y\). Then
+\[
+g\cdot\xi_y-U_y\cdot\xi_x=6\eta,\qquad
+\dot\xi=\delta\xi-x^3\cdot\xi_x/g,
+\]
+so
+\[
+U_y\cdot\dot\xi=U_y\cdot\delta\xi-x^3\cdot\xi_y+6\eta\cdot x^3/g.
+\]
+In the \(p_3\) component of \(\dot\xi\cdot W/(6\eta)\) the last term contributes
+\[
+-2\lambda\cdot R^3\cdot y\cdot p_3\cdot x^3/g=C,
+\]
+which is precisely the term subtracted above. The other nonzero components of \(W\) contain \(g\). Even the Hessian denominator in the derivatives of \(\xi\) disappears here, since
+\[
+\frac{\partial\xi}{6\eta}
+=-\frac{H\cdot\partial\Theta-2\Theta\cdot\partial H}{3J}.
+\]
+These cancellations concern the two corrections alone. The transported Jacobian primitive may have other poles.
+
 ## Clearing and homogeneity
 
 The resulting vector has residue divergence equal to \(-A_0/F_0+AF_{00}/F_0^2\). The shared residue-clearing theorem chooses a common polynomial denominator and lifts the normal and divergence identities from the quotient field. Irreducibility ensures the denominator can be chosen relatively prime to \(F\). The shared homogeneous-certificate theorem then extracts the required homogeneous data: a nonzero denominator \(D\), six numerators of degree \(\deg D+1\), and a polynomial quotient for the cleared defect. This permits a nonzero quotient, as required by the formal contract.

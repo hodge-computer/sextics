@@ -192,9 +192,39 @@ Both \(D\) and \(N_i\) have active degree \(m\). This is a coefficient-functiona
 
 The four constant fields serving \(G_i\), together with selected functionals of \(J\), give a matrix of quadratic sources. An invertible ten-by-ten minor proves spanning. Localizing the passive coefficient ring at that determinant makes the construction valid throughout the corresponding open set.
 
+### The product of the projected lines
+
+Suppose the denominator is the product of the planes joining the 27 lines of a smooth cubic surface \(X=V(G)\) to a point \(O\in X\) on none of the lines. There is a formula for its restriction to \(X\) that requires no choice of individual lines.
+
+First find the lines through a variable point \(P\in X\). In the four-dimensional vector space of homogeneous coordinates put
+\[
+E_P=\ker dG_P/\langle P\rangle .
+\]
+Choose a linear lift \(Z\) of vectors in this two-dimensional space. Write
+\[
+G(P+t\cdot Z)=t^2\cdot Q_P(Z)+t^3\cdot G(Z).
+\]
+The binary quadratic and cubic on the right have a common projective zero exactly when a line on \(X\) passes through \(P\). Their resultant is independent of the lift. Indeed replacing \(Z\) by \(Z+\lambda\cdot P\) leaves \(Q_P\) unchanged and adds \(\lambda\cdot Q_P\) to the cubic.
+
+This resultant cuts out the 27 lines with multiplicity one. To see the degree, the gradient maps \(\mathcal O_X^4\) onto \(\mathcal O_X(2)\). Dividing its kernel by the tautological line \(\mathcal O_X(-1)\) gives the bundle \(E\) with \(\det E=\mathcal O_X(-1)\). The resultant has degree three in the coefficients of \(Q_P\), which are linear in \(P\), and a change of basis in \(E_P\) multiplies it by the sixth power of the determinant. It is therefore a section of
+\[
+\mathcal O_X(3)\otimes(\det E^\vee)^{\otimes 6}=\mathcal O_X(9).
+\]
+It is nonzero away from the lines, and its divisor has degree \(3\cdot9=27\). Represent the section by a homogeneous polynomial \(H\) of degree nine, unique modulo \(G\).
+
+Choose coordinates \([T:z]\) with \(O=[1:0]\), and write
+\[
+G=\ell(z)\cdot T^2+q(z)\cdot T+c(z).
+\]
+The resultant \(R(z)=\operatorname{Res}_T(G,H)\) has degree 27 in \(z\). Each projected line divides it. The projections are distinct, since a plane through \(O\) containing two lines of \(X\) would have a residual line through \(O\). The resultant is nonzero since a general fiber misses the lines. Hence \(R\) is the desired product up to a scalar. On \(X\) the two roots in \(T\) give
+\[
+R(z)=H(T,z)\cdot H\big(-\ell(z)\cdot T-q(z),\,\ell(z)\cdot z\big).
+\]
+The factor \(\ell(z)^9\) in the resultant is absorbed by homogeneity of the second factor. The equality extends across \(\ell=0\) by polynomiality. Over a field of passive parameters the scalar relating the two products may depend on those parameters. Clearing their denominators is a separate step.
+
 ## 2.4A Double planes and the 28 bitangents
 
-The anticanonical map of a degree-two del Pezzo surface is a double cover of the plane branched over a smooth quartic. Each bitangent lifts to two exceptional curves. As on a cubic surface, the curves supply the missing directions in a Jacobian quotient. Here one can sum over all the bitangents with explicit coefficients. In a family, multiplying this sum by the product of the bitangents clears the poles in the coefficients of the quartic as well.
+The anticanonical map of a degree-two del Pezzo surface is a double cover of the plane branched over a smooth quartic. Each bitangent lifts to two exceptional curves. The product of the bitangents plays two roles. It clears the poles of the field, and differentiating it with respect to the quartic gives the field itself.
 
 **Double-plane theorem.** Let \(Q\) be a smooth ternary quartic over a field of characteristic zero. Put \(P=(X,Y,Z)\) and
 \[
@@ -212,61 +242,9 @@ v_Q(S)(Q)=S,\qquad \operatorname{div}v_Q(S)=0.
 \]
 Then \(-4v_Q(S)\) at fixed \(W\) serves \(S\) on the double plane.
 
-### The cubic Jacobian quotient
-
-Over an algebraic closure a smooth plane quartic has [28 bitangents](https://mathweb.ucsd.edu/~eizadi/207A-14/Dolgachev-topics.pdf#page=163), counting a hyperflex line once. On each line \(\ell=0\) the restriction of \(Q\) is a square. Lift its square root to a ternary quadratic \(h\) and write
-\[
-Q=h^2+\ell\cdot m,\qquad
-J_\ell=\det d(\ell,m,h),\qquad
-u_\ell=\frac{\nabla h\times\nabla\ell}{\ell}.
-\]
-Thus \(u_\ell(Q)=J_\ell\). The numerator has zero divergence and annihilates \(\ell\), so \(u_\ell\) has zero divergence too. The three constant coordinate fields serve the partials \(Q_i\), which are independent by smoothness. Replacing \(h\) by \(h+\ell\cdot L\) adds the constant field \(\nabla L\times\nabla\ell\) to \(u_\ell\), hence changes \(J_\ell\) by a linear combination of partials. We may therefore choose the lifts separately for each pairing below.
-
-Write \(\operatorname{Res}_f\) for the homogeneous complete-intersection residue, normalized to send \(\det df\) to the product of the degrees. We use the projective-space cases of [Cattani, Cox and Dickenstein, Theorems 0.1 and 0.4](https://arxiv.org/pdf/alg-geom/9506024), for the transformation law and the local residue formula. On the seven-dimensional space of cubics modulo the partials set
-\[
-R(S,T)=-2\operatorname{Res}_{\nabla Q}(S\cdot T).
-\]
-The matrix expressing \(\nabla Q\) in terms of \((\ell,m,h)\) has columns \(\nabla m,\nabla\ell,2\nabla h\) and determinant \(-2J_\ell\). The three forms have no common projective zero by smoothness. Hence
-\[
-R(S,J_\ell)=\operatorname{Res}_{\ell,m,h}(S),\qquad
-R(J_\ell,J_\ell)=6.
-\]
-
-For two distinct bitangents use coordinates \(X=\ell,\ Y=\ell'\). Their intersection lies off the quartic since a smooth point has only one tangent. Choose the two square roots to agree there. Then
-\[
-\begin{aligned}
-Q&=p(X,Z)^2+h(Y,Z)^2-k^2Z^4+XY\cdot D,\\
-p(0,Z)&=h(0,Z)=kZ^2,\qquad k\ne0,\\
-m&=(p^2-k^2Z^4)/X+Y\cdot D,\qquad
-m'=(h^2-k^2Z^4)/Y+X\cdot D.
-\end{aligned}
-\]
-At \((0,1,t)\) expansion gives
-\[
-J_{\ell'}=\det d(Y,m',p)=-2kt\cdot m+2p_X\cdot h\cdot h_Z.
-\]
-After eliminating \(X\), the residue of \(S\) is \(1/k\) times the coefficient of \(t\) in the remainder of \(S/m\) modulo \(h(1,t)\). For simple roots this is the sum of \(S/(m\cdot h_Z)\) at the roots by interpolation. The remainder formula extends to a double root since \(m\) stays invertible modulo \(h\). Thus \(R(J_\ell,J_{\ell'})=-2\) with these signs. Changing either square root's sign negates its cubic. The two Jacobian determinants in the pairing cancel the coordinate factors of the residue.
-
-The \(28\times28\) Gram matrix \(M\) has integer entries, rank at most seven, diagonal \(6\) and off-diagonal entries \(\pm2\). Viewing this symmetric matrix over the reals gives
-\[
-\operatorname{tr}M=168,\qquad
-\operatorname{tr}(M^2)=28\cdot36+28\cdot27\cdot4=168^2/7.
-\]
-Equality in Cauchy–Schwarz forces rank seven, with every nonzero eigenvalue equal to \(24\). Thus the cubics span the quotient and \(M^2=24M\). Pairing with the spanning cubics gives
-\[
-\begin{aligned}
-a_\ell&=R(S,J_\ell)/24,\\
-S&=\sum_\ell a_\ell\cdot J_\ell+\sum_i b_i\cdot Q_i,\\
-v_Q(S)&=\sum_\ell a_\ell\cdot u_\ell+\sum_i b_i\cdot\partial_i .
-\end{aligned}
-\]
-
-The unique partial correction absorbs the constant fields caused by changing lifts. Scaling \(\ell\) leaves the field unchanged, and changing the sign of \(h\) changes the signs of both \(a_\ell\) and \(u_\ell\). The sum therefore descends to the ground field. Under a coordinate change \(T\), each Jacobian acquires a factor \(\det T\), while the residue pairing acquires \((\det T)^{-2}\). The chain rule thus gives, for \(g\ne0\) and \(T\) invertible,
-\[
-v_{g\cdot Q\circ T}(S\circ T)(P)=g^{-1}\cdot T^{-1}v_Q(S)(TP).
-\]
-
 ### The product of the bitangents
+
+Over an algebraic closure a smooth plane quartic has [28 bitangents](https://mathweb.ucsd.edu/~eizadi/207A-14/Dolgachev-topics.pdf#page=163), counting a hyperflex line once. They are the lines on which the quartic restricts to a square.
 
 There is a formula for the common denominator that requires no choices of lines. Complete \(P\) to a basis \(P,E_1,E_2\), put \(E=\alpha E_1+\beta E_2\) and expand
 \[
@@ -283,36 +261,67 @@ H(Q,P)&=\frac{\operatorname{Res}_{\alpha,\beta}(A,B)}
 \]
 The numerator uses the binary resultant. Adding \(\lambda P\) to \(E\), with \(\lambda\) linear in the direction parameters, fixes \(A\) and replaces \(B\) by \(B+3\lambda A\). Changing the pair of directions modulo \(P\) scales the resultant by the twelfth power of the change-of-basis determinant. Thus the quotient is independent of directions. In particular the three coordinate charts remove the apparent pole from the frame determinant.
 
-To check divisibility by \(u^5\), treat the coefficients in a fixed frame as indeterminates. Use \(j\) as an affine coordinate on the direction pencil. At generic \(u=0\) the equation \(A=0\) has two roots of order \(1/2\) in \(u\) and one of order one, by the terms \(j^3,-4u\cdot j\cdot m(0),8u^2\cdot n(0)\). On these roots
+For divisibility by \(u^5\), work at the generic point of \(u=0\) with binary coordinates \(j,\beta\). The seven columns in the Sylvester determinant are \(A\) times the four cubic monomials and \(B\) times \(\beta^2,j\cdot\beta,j^2\). Use
 \[
-B=16u^2\cdot(p-u\cdot n^2/j^2).
+\begin{aligned}
+j\cdot B-m\cdot A&=2u\cdot(j^2\cdot n-4u\cdot m\cdot n+8u\cdot j\cdot p),\\
+j^2\cdot B-(j\cdot m+2u\cdot n)\cdot A&=16u^2\cdot(j^2\cdot p-u\cdot n^2).
+\end{aligned}
 \]
-The leading coefficient of \(A\) is a unit, so the resultant has order at least \(2+2+1=5\). This proves the divisibility in the universal polynomial ring.
+These column operations extract \(u\) and \(u^2\) from the last two columns. Modulo \(u\), all seven remaining sextics are divisible by \(j^2\). The rows for \(\beta^6\) and \(j\cdot\beta^5\) therefore supply two more factors of \(u\).
 
 Consequently \(H\) has degree \(21-5=16\) in the quartic coefficients and \(4\cdot9+3\cdot8-20-12=28\) in \(P\). It vanishes at a general point of each bitangent by taking the direction along the line, and is nonzero at a general point of the plane. Hence each line occurs exactly once. The formula also gives
 \[
 H(g\cdot Q\circ T,T^{-1}P)=g^{16}\cdot\det(T)^{12}\cdot H(Q,P).
 \]
 
-### Regularity in the quartic coefficients
+The coefficients of \(H\) as a form in \(P\) have no common nonconstant factor. Such a factor could vanish only on the discriminant, which is irreducible by the incidence of quartics with a marked singular point. But the singular quartic \(X^4+X^2\cdot Z^2+X\cdot Y\cdot Z^2+Y^4\) has \(H\ne0\) at \(P=(1,0,0)\). In the coordinate directions the two binary forms are \(8Y\cdot Z^2\) and \(16Y^4-4Z^4\).
 
-We show that \(N_Q(S)=H\cdot v_Q(S)\) is polynomial even in the coefficients of \(Q\). Work with the universal quartic and check each height-one valuation of its coefficient ring, normalized to have value group \(\mathbb Z\). Extend the valuation to a splitting field without renormalizing. Choose each line equation integral with a unit coefficient. Eliminating the corresponding coordinate, the square root on the line is integral by Gauss's lemma, so \(h,m\) and \(H/\ell\) can all be taken integral. At a smooth reduction the Jacobian quotient in degree six is free of rank one with basis the Hessian determinant. Its residue is \(27\), so the residue is regular, and a unit minor of the three partials gives an integral correction.
+### Differentiating the product
 
-The discriminant is irreducible by the incidence of quartics with a marked singular point. At its generic point one can take \(Z=1\) with nine simple affine solutions of \(Q_X=Q_Y=0\), just one on the curve. These are open conditions on the incidence and hold for a sum of two univariate quartics with simple critical points and distinct critical-value sums, shifted to make one sum zero. For any sextic \(D\) the local residue formula gives
+For a quartic \(T\), denote by \(\delta_T\) differentiation in the coefficients of \(Q\) in direction \(T\), holding \(P\) fixed. Write \(X_i\) for the three coordinate functions and \(\mathcal E\) for the plane Euler field. Put
 \[
-\operatorname{Res}_{\nabla Q}(D)=
-\sum_{Q_X=Q_Y=0}
-\frac{D(X,Y,1)}{Q_Z(X,Y,1)\cdot\det\operatorname{Hess}_{X,Y}Q(X,Y,1)}.
+U_i=\delta_{S\cdot X_i}H,\qquad
+b=\sum_i\frac{U_i}{H}\cdot\partial_i,\qquad
+v_Q(S)=\frac1{12}\left(b-\frac{\operatorname{div}b}{2}\cdot\mathcal E\right).
 \]
-Only the critical point specializing to the node can contribute a pole. Its critical value \(Q_Z/4=Q\) vanishes simply, as variation of the coefficient of \(Z^4\) shows.
-
-At the node \(J_\ell\) vanishes for every limiting decomposition. Indeed,
+The divergence here is in the three point coordinates. Since the components of \(b\) have degree zero, \(\operatorname{div}b\) has degree \(-1\), so the Euler correction makes \(v_Q(S)\) divergence-free. We prove
 \[
-0=m\cdot\nabla\ell+\ell\cdot\nabla m+2h\cdot\nabla h
+b(Q)-2Q\cdot\operatorname{div}b=12S.
 \]
-gives a dependence unless \(\ell=m=h=0\), when the Euler vector lies in the kernel of \(d(\ell,m,h)\). Each \(a_\ell\) consequently has valuation strictly greater than \(-1\). The partial correction has the same bound since a quartic with just one ordinary node is not a cone. The coefficients of \(N_Q(S)\) descend, so their valuations are integers and hence nonnegative. Factoriality proves polynomiality. Scaling \(Q\) shows that the coefficient degree of \(N_Q(S)\) is \(15\).
+This gives \(v_Q(S)(Q)=S\) by Euler's identity.
 
-In particular the two cleared field identities are polynomial identities under specialization. Thus a pole of an individual residue along the discriminant does not force a pole of the field there. After substitution one must still verify that the resulting denominator is nonzero and legal.
+Work first with the generic quartic. Its bitangents have two distinct contacts each, since contact of order four imposes four independent conditions on a point–line flag of dimension three. Over a splitting field, logarithmic differentiation of the product gives a constant field from the scalar factor and one field \(r/\ell\) per line, where \(r_i=\delta_{S\cdot X_i}\ell\). The coefficient derivations extend uniquely in characteristic zero.
+
+Fix one line and choose coordinates in which \(\ell=X\) and the contacts are the \(Y\) and \(Z\) coordinate points. This coordinate change is held fixed during differentiation. Indeed for every fixed linear form \(L\) the components satisfy \(L(r)=\delta_{S\cdot L}\ell\). Write \(Q=h^2+\ell\cdot m\), lifting the square root on the line. At either contact \(p\), differentiation gives
+\[
+m(p)\cdot r_i(p)=S(p)\cdot X_i(p).
+\]
+Here \(m(p)\ne0\) by smoothness. Thus \(r\equiv(0,\lambda\cdot Y,\mu\cdot Z)\) modulo \(X\) for two scalars \(\lambda,\mu\). The omitted terms give a constant field after division by \(X\). The contribution to \(\operatorname{div}b\) is therefore \((\lambda+\mu)/X\), and
+\[
+Y\cdot Q_Y=Z\cdot Q_Z=2Q\pmod X
+\]
+since the restriction is a multiple of \(Y^2\cdot Z^2\). The pole in \(b(Q)-2Q\cdot\operatorname{div}b\) cancels.
+
+It follows that \(H\cdot\operatorname{div}b\) and \(b(Q)-2Q\cdot\operatorname{div}b\) are polynomials in \(P\) over the coefficient field. Their only possible denominators in the universal ring are powers of \(H\). Primitivity of \(H\) and Gauss's lemma thus give polynomiality also in the coefficients of \(Q\). The second expression has degree zero in these coefficients, so it is independent of \(Q\) for fixed \(S\).
+
+To evaluate it, take \(S=Q_j\). The covariance of \(H\) under the infinitesimal substitution \(X_j\mapsto X_j+\epsilon\cdot X_i\) gives
+\[
+b=12\partial_j+\frac{\partial_j H}{H}\cdot\mathcal E,\qquad
+\operatorname{div}b=2\cdot\frac{\partial_j H}{H}.
+\]
+This gives \(12Q_j\) as required. The map \(Q\mapsto Q_j\) is onto the cubics, proving the identity for every \(S\).
+
+In particular \(N_Q(S)=H\cdot v_Q(S)\) is polynomial of degree 15 in the quartic coefficients. To compute it using only first derivatives, perform the exact division
+\[
+C=\frac{\sum_i U_i\cdot Q_i-12H\cdot S}{2Q}
+  =H\cdot\operatorname{div}b,\qquad
+N_Q(S)_i=\frac{2U_i-X_i\cdot C}{24}.
+\]
+Both cleared field identities specialize wherever the denominator survives. In a family this introduces no separate discriminant factor. Under \(Q\mapsto g\cdot Q\circ T\) and \(S\mapsto S\circ T\) the chain rule gives
+\[
+v_{g\cdot Q\circ T}(S\circ T)(P)=g^{-1}\cdot T^{-1}v_Q(S)(TP).
+\]
 
 ### Higher poles on the double plane
 
@@ -321,6 +330,89 @@ The weighted Jacobian quotient of \(G\) is the ternary quotient by the three par
 w_q=\frac1q\left(b+G\cdot w_{q-1}-\frac{c\cdot\mathcal E}{4(q-1)}\right).
 \]
 As in the cubic case, the two corrections cancel on \(G\), and \(\operatorname{div}(c\cdot\mathcal E)=4q\cdot c\) makes the divergence zero. This introduces no new pole in the active variables.
+
+## 2.4B The lines on a hypersurface of index one
+
+Let \(G\) have degree \(d\ge2\) in \(d+1\) variables over a field of characteristic zero, with \(X=V(G)\subset\mathbb P^d\) smooth. The lines on \(X\) give a denominator for **every** form \(S\) of degree \(d-1\). More precisely, there is a homogeneous polynomial \(H\) of degree
+\[
+r=d!\left(\sum_{i=1}^d\frac{d-i}{i}-1\right)
+\]
+whose zero set on \(X\) is the union of the lines. There is a field \(v\) with component degree zero and denominator \(H\) satisfying
+\[
+v(G)-G\cdot\operatorname{div}v\equiv S\pmod{G^2}.
+\]
+For a cubic surface \(r=9\), and \(H\) cuts out the 27 lines once each. For a quartic threefold \(r=80\). The construction first gives a divergence-free field with an additional hyperplane in its denominator. Passing to the ordinary identity removes this hyperplane.
+
+### A directional resultant
+
+Fix independent vectors \(e_1,\ldots,e_d\). At a variable point \(P\) expand in the direction \(E(y)=\sum_j y_j\cdot e_j\),
+\[
+G(P+E(y))=\sum_{i=0}^d f_i(y),\qquad
+S(P+E(y))=\sum_{i=0}^{d-1}s_i(y),
+\]
+where the subscripts give the degrees in \(y\). Put
+\[
+R=\operatorname{Res}_y(f_1,\ldots,f_d),\quad
+h_i[a]=\frac{\delta_{f_i,a}R}{R},\quad
+z=\frac1{d!}\sum_{j=1}^d\sum_{i=1}^d
+h_i[y_j\cdot s_{i-1}]\cdot e_j.
+\]
+Here \(\delta_{f_i,a}\) varies just the \(i\)-th form in direction \(a\). The components of \(z\) have degree zero since \(s_{i-1}\) and \(f_i\) have the same degree in \(P\). We claim that
+\[
+z(G)=S,\qquad \operatorname{div}z=0.
+\]
+
+For the first identity, contraction with \(dG_P\) gives \(\sum_i h_i[f_1\cdot s_{i-1}]/d!\). Adding a multiple of \(f_1\) to another form leaves the resultant unchanged, and its degree in \(f_1\) is \(d!\). Only the term \(s_0=S(P)\) remains.
+
+For divergence, write \(h_{ki}[a,b]\) for the mixed logarithmic derivative, with its two input directions held fixed. Translation of \(P\) along \(e_j\) differentiates \(f_k\) to \(\partial_{y_j}f_{k+1}\), and likewise for \(s_k\). Differentiating the inputs \(y_j\cdot s_{i-1}\) thus gives \(\sum_{k=1}^{d-1}k\cdot h_k[s_k]\) in \(d!\cdot\operatorname{div}z\). The derivatives of the functionals cancel these terms by
+\[
+\sum_j h_{ki}[\partial_{y_j} f_{k+1},y_j\cdot s_{i-1}]
+=-k\cdot\mathbf 1_{i=k+1}\cdot h_k[s_k]\qquad(1\le k<d).
+\]
+
+To prove this formula, take generic forms. The common zeros \(\gamma\) of the forms other than \(f_k\) are simple and
+\[
+h_k[a]=\sum_\gamma\frac{a(\gamma)}{f_k(\gamma)}.
+\]
+Indeed as a polynomial in \(f_k\) the resultant is proportional to the product of these evaluations by its vanishing property and degree \(d!/k\). When \(i=k\), differentiating the denominators gives zero after summing over \(j\), since \(\sum_j y_j\cdot\partial_{y_j}f_{k+1}=(k+1)\cdot f_{k+1}\) vanishes at \(\gamma\). When \(i\ne k\), choose affine representatives and let \(w\) be the tangent vector in this chart with \(df_i(w)=1\) and \(df_l(w)=0\) for \(l\ne i,k\). Varying \(f_i\) by \(y_j\cdot s_{i-1}\) moves the root by \(-\gamma_j\cdot s_{i-1}(\gamma)\cdot w\). Its contribution to the sum on the left is therefore
+\[
+-s_{i-1}(\gamma)\sum_j\gamma_j\cdot
+d\left(\frac{\partial_{y_j}f_{k+1}}{f_k}\right)_\gamma(w)
+=-k\cdot\frac{s_{i-1}(\gamma)}{f_k(\gamma)}\cdot df_{k+1}(w).
+\]
+Here we differentiated Euler's identity and used \(f_{k+1}(\gamma)=0\). This proves the cancellation. Clearing denominators extends both field identities to every specialization with \(R\ne0\).
+
+### Removing the hyperplane
+
+Put \(\Delta=\det(P,e_1,\ldots,e_d)\). At a point of \(X\) where \(\Delta\ne0\), the vanishing of \(R\) says exactly that a line on \(X\) passes through the point. The lines cannot cover \(X\). Otherwise generic smoothness applied to the evaluation map of a dominating family would make global sections of the normal bundle of a general line span a general fiber. Its determinant has degree \((d-1)-d=-1\) by the normal sequence, which precludes this. In particular \(G\nmid R\).
+
+On \(X\), replacing \(E\) by \(E+\lambda(y)\cdot P\) adds multiples of earlier forms to each \(f_i\), since \(f_0=0\). A change of basis in \(y\) scales the resultant by the \(d!\)-th power of its determinant. Thus \(R/\Delta^{d!}\) glues over the frame charts to a section \(H\) with the asserted zero set. Multihomogeneity gives degree \(r\) in \(P\) and \(m=\sum_{i=1}^d d!/i\) in the coefficients of \(G\). This construction works on the universal incidence \(G(P)=0\). The section admits a polynomial lift of the same degrees by the hypersurface restriction sequence, since \(H^1(\mathcal O(m-1,r-d))=0\) on the product of coefficient and point spaces. Fix any such lift, so
+\[
+R=\Delta^{d!}\cdot H+G\cdot B.
+\]
+
+For a polynomial \(D\) in the coefficients and point coordinates define
+\[
+b_D=\sum_i\frac{\delta_{S\cdot X_i}D}{D}\cdot\partial_i,\qquad
+\mathcal B(v)=v(G)-G\cdot\operatorname{div}v,
+\]
+using the \(d+1\) ambient coordinates \(X_i\) and differentiating in the coefficients of \(G\). Expanding \(S\cdot X_i\) at \(P\) shows that
+\[
+b_R=d!\cdot z+\left(\sum_{i=1}^d h_i[s_i]\right)\cdot\mathcal E,\qquad s_d=0.
+\]
+For any scalar \(a\) of degree \(-1\), the Euler field satisfies \(\mathcal B(a\cdot\mathcal E)=0\) since there are \(d+1\) variables. Thus \(\mathcal B(b_R)=d!\cdot S\). Differentiating the relation between \(R\) and \(H\) gives
+\[
+b_R-b_H=\frac{S\cdot B}{R}\cdot\mathcal E+G\cdot V
+\]
+with \(V\) regular at the generic point of \(X\). The radial term again contributes zero, and \(\mathcal B(G\cdot V)=-G^2\cdot\operatorname{div}V\). Hence \(v=b_H/d!\) proves the claim.
+
+The construction varies polynomially after clearing denominators. By [coefficient differentiation](#26-coefficient-differentiation), at pole order \(q\) one can use \(H^q\) for every target of degree \(dq-1\). Indeed products of \(S\) with \(q-1\) forms of degree \(d\) span this space, and each derivative increases the denominator exponent by at most one. The index-one hypothesis matters here. For a degree-\(d\) form in only \(d\) variables the direction space would contain \(P\) itself, making the radial direction a common zero on the hypersurface.
+
+### Keeping one coordinate fixed
+
+The field \(z\) can be preferable in a family. Choose the directions to be all coordinate vectors except the one for \(X_0\). Since \(z(X_0)=0\), the field \(X_0^{d(q-1)}\cdot z/q\) serves \(X_0^{d(q-1)}\cdot S\) with zero divergence and the same denominator \(R\), at every pole order \(q\).
+
+For clearing passive coefficients, assign a coefficient of \(G\) the exponent vector of its monomial and assign \(P_j\) weight \(-\mathbf e_j\). Under diagonal rescaling of variables and inverse rescaling of \(P\), the resultant transforms by the \(d!\)-th power of the product of the scales in the moving directions. Thus \(R\) has weight zero in \(X_0\) and \(d!\) in each moving coordinate. For a monomial \(S\) of exponent vector \(\nu\), the numerator \(R\cdot z_j\) has this weight minus \(\nu+\mathbf e_j\), by the coefficient derivative defining \(z_j\).
 
 ## 2.5 The image of a transport map
 
@@ -501,13 +593,34 @@ N_i=g_0n_i\quad(i>0).
 
 Then \(N(F)=AD\) identically. The residue equation says that \(D\operatorname{div}N-N(D)\) vanishes modulo \(F\), so it is \(FQ\) for some polynomial \(Q\). The cleared pole-one defect is therefore \(F^2Q\). If \(F\) is irreducible, nonvanishing of \(g_0d\) in its function field gives denominator legality.
 
-For homogeneous sextics \(F,A\), homogeneity can also be recovered algebraically. Write \(V=N/D\). Since \((F)\) is a homogeneous ideal, remove from \(D\) every homogeneous component divisible by \(F\), obtaining \(D'=D+FU\) whose lowest nonzero component \(D'_e\) is not divisible by \(F\). Put
+**Finite homogeneous extraction.** Let \(F,A\) be sextics, with \(F\) irreducible. Write \(B_D(N)=D\cdot\operatorname{div}N-N(D)\). Suppose \(N(F)=A\cdot D\), \(F\mid B_D(N)\) and \(F\nmid D\).
 
+First make the lowest nonzero homogeneous component of the denominator legal. Discard the components of \(D\) below the first one nonzero modulo \(F\), obtaining \(D'=D+F\cdot U\). Replace the field \(V=N/D\) by
 \[
-V'=\frac{D}{D'}V+\frac{FU}{g_0D'}A\partial_0.
+V'=\frac{D}{D'}\cdot V+\frac{F\cdot U\cdot A}{g_0\cdot D'}\cdot\partial_0.
 \]
+Then \(V'(F)=A\), and \(V'-V=F\cdot W\) with \(W(F)=0\). Hence \(\operatorname{div}V'\) still vanishes modulo \(F\). The initial component of \(g_0\cdot D'\) is prime to \(F\).
 
-Then \(V'(F)=A\), and \(V'-V=FW\) with \(W(F)=0\). Hence \(\operatorname{div}V'\) still vanishes modulo \(F\). Expand \(V'(tZ)\) as a Laurent series at \(t=0\) and retain its \(t^1\) coefficient. This is a rational field with homogeneous components of degree one; its denominator is a power of \(g_0D'_e\), so is legal. The normal and divergence identities, compared coefficientwise, show that it sends \(F\) to \(A\) and has divergence divisible by \(F\). Only finitely many terms of the expansion contribute to this coefficient. Clearing its denominator gives a homogeneous pole-one certificate, and the averaging of Chapter 1B gives the required involution character.
+Write \(D,N\) for the denominator and numerator of this presentation. Let \(h\) be the initial component of \(D\), of degree \(e\). For \(p=e+2\) put
+\[
+S=\sum_{i=0}^{p-1}h^i\cdot(h-D)^{p-1-i},\qquad
+H=h^p,\qquad U=(h-D)^p.
+\]
+Then \(D\cdot S=H-U\). Put \(V=S\cdot N\). By linearity in the denominator and the product rule,
+\[
+V(F)=A\cdot(H-U),\qquad B_H(V)=S^2\cdot B_D(N)+B_U(V).
+\]
+The terms of \(U\) start in degree at least \(p(e+1)\), and those of \(V\) in degree at least \((p-1)e\). Differentiation lowers degree by at most one, so \(B_U(V)\) starts in degree at least \(2pe+p-e-1>2pe\). Taking degrees \(pe+6\) and \(2pe\) in the two identities gives, for \(M=[V]_{pe+1}\),
+\[
+M(F)=A\cdot H,\qquad F\mid B_H(M).
+\]
+Here we used homogeneity of the ideal \((F)\). This gives a homogeneous pole-one certificate. The averaging of Chapter 1B gives the involution character when required.
+
+**A smaller denominator for residue representatives.** In the residue calculation above one may truncate \(d\) before forming \(N\). This leaves the fractions \(n_i/d\) unchanged on \(F=0\). Let \(h\) be the first component of \(d\) nonzero modulo \(F\), of degree \(j\), and retain only terms of degree at least \(j\) in \(d\). Use the same geometric sum with \(d\) in place of \(D\) and \(p=j+2\). Now
+\[
+D=g_0\cdot d,\qquad H=g_0\cdot h^p,\qquad U=g_0\cdot(h-d)^p.
+\]
+Again \(D\cdot S=H-U\). With \(m=\deg H=5+pj\), the components of \(S\cdot N\) start in degree at least \(m-j\) since each \(N_i\) starts in degree at least five. Thus \(B_U(S\cdot N)\) starts in degree at least \(2m+p-j-1=2m+1\). The same extraction gives denominator \(g_0\cdot h^{j+2}\). Applying the general construction directly to \(g_0\cdot d\) with the same normal coordinate would give \((g_0^2\cdot h)^{j+12}\). Both denominators have the same reduced support.
 
 ## 2.8 A cyclic quotient and its density character
 
