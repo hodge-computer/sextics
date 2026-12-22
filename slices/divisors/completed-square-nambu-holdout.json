@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "kind": "polynomial-program",
+  "source": {
+    "path": "data/completed-square-nambu-holdout/witness.json",
+    "definition": "D = (U + i*T)*(U - i*T) in the notation of solution.md."
+  },
+  "degree": 6,
+  "normalization": {
+    "gradient": true
+  },
+  "sliceIdentity": {
+    "power": 1
+  },
+  "nodes": [
+    [
+      "variable",
+      1
+    ],
+    [
+      "pow",
+      0,
+      3
+    ],
+    [
+      "sqrt",
+      -1
+    ],
+    [
+      "variable",
+      4
+    ],
+    [
+      "pow",
+      3,
+      3
+    ],
+    [
+      "variable",
+      5
+    ],
+    [
+      "pow",
+      5,
+      3
+    ],
+    [
+      "add",
+      4,
+      6
+    ],
+    [
+      "rational",
+      "1/2"
+    ],
+    [
+      "mul",
+      8,
+      5
+    ],
+    [
+      "variable",
+      2
+    ],
+    [
+      "pow",
+      10,
+      2
+    ],
+    [
+      "mul",
+      9,
+      11
+    ],
+    [
+      "add",
+      7,
+      12
+    ],
+    [
+      "mul",
+      2,
+      13
+    ],
+    [
+      "add",
+      1,
+      14
+    ],
+    [
+      "rational",
+      "-1"
+    ],
+    [
+      "mul",
+      16,
+      2
+    ],
+    [
+      "mul",
+      17,
+      13
+    ],
+    [
+      "add",
+      1,
+      18
+    ],
+    [
+      "mul",
+      15,
+      19
+    ]
+  ],
+  "output": 20
+}

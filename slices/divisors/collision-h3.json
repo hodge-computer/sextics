@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "kind": "polynomial-program",
+  "source": {
+    "path": "data/collision-h3/witness.json",
+    "definition": "D on the saved plane X0 = 0."
+  },
+  "degree": 2,
+  "normalization": {
+    "gradient": true
+  },
+  "sliceIdentity": {
+    "power": 1
+  },
+  "nodes": [
+    [
+      "variable",
+      1
+    ],
+    [
+      "pow",
+      0,
+      2
+    ],
+    [
+      "rational",
+      "-2"
+    ],
+    [
+      "variable",
+      3
+    ],
+    [
+      "pow",
+      3,
+      2
+    ],
+    [
+      "mul",
+      2,
+      4
+    ],
+    [
+      "add",
+      1,
+      5
+    ]
+  ],
+  "output": 6
+}

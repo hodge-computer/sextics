@@ -135,6 +135,8 @@ The worker can reuse a mesh across targets on the same section. It prepares the 
 
 Check finite values, normals, index bounds, projected extent, edge lengths, and polynomial residuals. Reject non-real phase restrictions rather than silently taking a real part. Compare refinements around narrow joins: a finite grid can miss small features. Use exact or direct polynomial evaluation to cross-check compact denominator evaluators.
 
+An atlas highlight represents the complete reduced zero set of one specified certificate denominator on the selected real section of `F = 0`. Include every factor, even those contributing only isolated real points. Omit repeated multiplicities. Trace all factors together with the same renderer. Alternative charts or different choices of certificate are separate constructions. Leave the highlight unavailable when only partial support is known.
+
 A solve can prove the existential contract without the optional `witness.json` export. Such a proof still earns credit; its denominator must be extracted separately before it can be highlighted. A maintenance change may add `slices/divisors/<id>.json`, citing the relevant definitions and supplying an exact polynomial program. This presentation file does not modify the accepted proof, acceptance record, witness, or credit. It must not describe an arbitrary geometric curve as the certificate divisor.
 
 The pole-two holdout and Quadric contact · broken reflections have exact norm formulas in Git history. Neither has a current display program. Their saved slices are unrestricted.
@@ -146,3 +148,7 @@ The worker indexes nearby segments in a 64³ grid. The fragment shader measures 
 A divisor need not intersect a chosen real slice in a curve. Finite sampling can also miss small loops or tangencies, and nearby sheets can pick up one another’s highlights. Inspect the trace under rotation and compare a finer sampling around narrow features.
 
 When a literal denominator becomes an exact power on a special slice, a display program may declare `sliceIdentity: {"power": n}`. The content builder checks the polynomial identity `D(Bu) = g(Bu)^n` exactly, with the saved coordinate phases, before displaying `g = 0`. It rejects an incorrect identity or a denominator that vanishes on the entire slice. This removes interpolation artifacts from repeated factors without changing the divisor's support or the accepted witness. Hesse · radial quartic uses `X2 = X0`, where `D = (X0^2 + Y2^2/3)^2`; its displayed square root is only valid on this section.
+
+A factored program can set `moduloF: true` inside `sliceIdentity` to check equality on the surface. The builder divides the difference by the exact ambient equation, then checks that the remainder vanishes on the saved plane. For example, in `family-shear` the two factors in `-X0*T` represent the full sextic denominator since `D = F - X0*T`.
+
+An identity may use one `["realRoot", coefficients, index]` node for a real algebraic coefficient. Supply the integer coefficients of its minimal polynomial in descending order and use a zero-based index among increasing real roots. The builder checks equality modulo the minimal polynomial. Only the worker input uses a decimal approximation. In `klein-hesse` this lets the tracer follow the three sides of the triangle separately.

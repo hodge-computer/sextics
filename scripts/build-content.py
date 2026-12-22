@@ -100,7 +100,7 @@ for rid in catalogue['instanceIds']:
                 require(display['sliceRestriction'] == {key: record['render'][key] for key in ('planeMatrix', 'phaseSigns')},
                         f'{rid}: display divisor belongs to a different saved section')
             if 'D' in record:
-                validate_slice_identity(display, record['D'], record['render'], folder)
+                display = validate_slice_identity(display, record['D'], record['F'], record['render'], folder)
             else:
                 require('sliceIdentity' not in display, f'{rid}: slice identity needs an explicit denominator')
             record['render']['divisorProgram'] = display
