@@ -198,6 +198,72 @@ H^1_{\mathrm{dR}}(E/k)\otimes_k H^1_{\mathrm{dR}}(C_0/k).
 \]
 Indeed the corresponding divisor on \(C_0\times C_0\) is the diagonal minus \(C_0\times\{o\}\). Its fiber degree is zero. Its middle Künneth component acts by the identity on \(H^1(C_0)\) and survives restriction in the first factor by (4). Yet its class dies on restriction to the function field of the product. Consequently testing exactness using only derivatives of classes on the complete fiber would miss even the diagonal.
 
+### Constant elliptic curves
+
+On a constant elliptic curve, pairing (5) with a basis of the first cohomology gives two equations on the base. Take \(k=\mathbb C\) and \(C=(C_0)_E\) for an elliptic curve \(C_0\) with origin \(O\). Write
+\[
+ C_0:\ y^2=x^3+ax+c,\qquad
+ \omega=\frac{dx}{2y},\qquad \theta=(x+s)\omega,\qquad s\in\mathbb C .
+\]
+The classes of \(\omega,\theta\) form a basis of \(H^1_{\mathrm{dR}}(C_0)\). Indeed \(\theta\) has just a double pole at \(O\), hence zero residue, so it represents a class by (4). A primitive of a nonzero linear combination would have at most a simple pole there and no other poles, so would be constant.
+
+**Proposition (elliptic product).** Let \(\eta\in\Omega^b_{E/\mathbb C}\). The form \(\omega\wedge\eta\) is exact in \(E(C_0)\) if and only if over some finite extension \(E'/E\) one has
+\[
+ \eta=d\beta+\sum_i P_i^*\theta\wedge\kappa_i,\qquad
+ \sum_i P_i^*\omega\wedge\kappa_i=d\gamma .
+ \qquad\text{(6)}
+\]
+Here the \(P_i\in C_0(E')\) are finitely many nonconstant points and \(\beta,\gamma,\kappa_i\) are rational \((b-1)\)-forms over \(E'\) with \(d\kappa_i=0\). The sums may be empty.
+
+*Proof.* On the complete curve over \(E'\), cup first with \([\lambda]\in H^1_{\mathrm{dR}}(C_0)\) and integrate along the fiber. For a section \(P\) the projection formula gives
+\[
+ \pi_*\bigl([\lambda]\cup P_*[\kappa]\bigr)=P^*[\lambda]\cup[\kappa],
+ \qquad \pi:(C_0)_{E'}\to\operatorname{Spec} E'.
+\]
+These operations can be computed over a smooth open of a model of \(E'\) and then restricted to its generic point. For nonconstant \(P\) the right side is \([P^*\lambda\wedge\kappa]\). Constant sections give zero since the pullback of the class factors through a point.
+
+If the form is exact at the generic point, (5) and the [Gysin description](#identification-with-gysin-maps) express \([\omega\wedge\eta]\) as a sum of such section classes after splitting the points. Indeed the product class is already in the last column of (2). Taking \(\lambda=\theta,\omega\) gives respectively \(\bigl(\int_{C_0}[\theta]\cup[\omega]\bigr)[\eta]\) and zero. Divide the coefficients by the nonzero pairing to obtain (6).
+
+For the converse write \(P=(X,Y)\), \(\sigma_P=P^*\omega\), and set
+\[
+ K_P=\frac{y+Y}{x-X},\qquad T_P=K_P(\sigma_P-\omega).
+\]
+On the two copies of \(C_0\) let \(D,D_P\) be the vector fields dual to \(\omega\) on the respective factors. Then
+\[
+ (D+D_P)K_P
+ =\frac{(3x^2+3X^2+2a)(x-X)+2(Y^2-y^2)}{(x-X)^2}=x-X .
+\]
+Pulling back in the second factor along \(P\) gives
+\[
+ dT_P=(x-X)\omega\wedge\sigma_P
+     =\theta\wedge P^*\omega-\omega\wedge P^*\theta .
+\]
+Consequently \(-\omega\wedge\beta-\theta\wedge\gamma-\sum_i T_{P_i}\wedge\kappa_i\) is a primitive. Normalized trace descends it to \(E(C_0)\). ∎
+
+### Elliptic curves with complex multiplication
+
+The second equation in (6) can be eliminated when an endomorphism separates the two cohomology classes. For \(y^2=x^3+1\) this gives the criterion and explicit primitive in [*A Moving-Point Criterion for Rational Exactness on a Skew Sextic*, Theorem 5](https://github.com/hodge-computer/sextics/discussions/127#discussioncomment-20635659), communicated by Alexander Burns.
+
+**Corollary (complex multiplication).** Suppose \(C_0\) has complex multiplication. Choose \(\theta\) so that its class spans the eigenline complementary to \([\omega]\). Then
+\[
+ \omega\wedge\eta\text{ is exact in }E(C_0)
+ \quad\Longleftrightarrow\quad
+ \eta=d\beta+\sum_i P_i^*\theta\wedge\kappa_i,\qquad d\kappa_i=0
+ \qquad\text{(7)}
+\]
+with the same conventions on fields and forms as in (6).
+
+*Proof.* Choose an endomorphism \(u\) acting on \(\omega\) by a nonreal scalar \(\lambda\). It acts on \(H^{0,1}\) by \(\mu=\overline\lambda\). For a unique \(s\), the class \([\theta]=[(x+s)\omega]\) lies in this eigenline, so \(u^*[\theta]=\mu[\theta]\). Restricting this equality of classes to the function field gives \(u^*\theta=\mu\theta+dh\) for some rational function \(h\) on \(C_0\). By the formula for \(dT_P\),
+\[
+ d\left(\frac{T_{uP}-\lambda T_P-h(P)\omega}{\lambda-\mu}\right)
+ =\omega\wedge P^*\theta .
+\]
+Wedge these primitives with the closed \(\kappa_i\), add \(-\omega\wedge\beta\) and descend by normalized trace. Necessity follows from (6). ∎
+
+For \(y^2=x^3+1\) take \(u(x,y)=(\rho x,y)\) with \(\rho\) a primitive cube root of unity. Here \(\lambda=\rho\), \(\mu=\rho^2\), \(s=h=0\), so the point differential in (7) is \(X\,dX/(2Y)\). Over the base \(E=\mathbb C(C_0)\) take \(P\) to be the generic point. Then \(P^*\theta\) remains nonexact after every finite extension by trace, yet \(\omega\wedge P^*\theta\) has a primitive with just one point term in (7).
+
+For [curve fibrations of fourfolds](03-geometric-support.md#elliptic-quotients-of-the-generic-curve), the geometry of a supporting divisor can further constrain the coefficients \(\kappa_i\).
+
 ### Integration on the projective line
 
 For \(C=\mathbb P^1_E\), (4) identifies relative cohomology with residue data since \(H^1_{\mathrm{dR}}(C/E)=0\). There is also an explicit way to lift primitives of the residues. Take an affine coordinate \(y\), a finite closed point \(p\), and put \(E_p=E(\theta)\), where \(\theta=y(p)\). Write logarithmic differentials last. The map
