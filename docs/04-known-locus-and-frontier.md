@@ -2,7 +2,7 @@
 
 [Previous: Hodge loci of surface sections](03d-hodge-loci.md) · [Contents](README.md) · [Next: computation](05-computation.md)
 
-A support theorem can cover a large family of equations yet apply to only one representation in cohomology. We compare the dimensions of the families and their supported sectors, and show how a single supported class can propagate under variation of the coefficients. After examining the limitations of the quotient and extension methods we give a criterion for an individual class on an arbitrary smooth sextic by projection from a line.
+A support theorem can cover a large family of equations yet apply to only one representation in cohomology. We compare the dimensions of the families and their supported sectors, and show how a single supported class can propagate under variation of the coefficients. After examining the limitations of the quotient and extension methods we test individual classes by projection from a line on an arbitrary smooth sextic and by a genus-four fibration for even equations.
 
 ## 4.1 Coefficient spaces, Hodge structures and orbit dimensions
 
@@ -922,3 +922,99 @@ Suppose a family of divisor supports as in [§4.4](#44-a-generic-support-criteri
 Indeed, after shrinking the parameter space, project the Gysin maps of the resolved components to the invariant primitive part. At least one of these maps has nonzero \((3,1)\) image. Its image is a polarizable subvariation, hence the whole invariant primitive variation by §4.4.
 
 To restrict to the generic curve, take a common resolution of this component and its strict transform. The two Gysin classes on \(\widehat X\), obtained by pullback and by pushforward from the strict transform, agree off \(B\). The difference comes from \(H^2(B)\) and vanishes on the generic curve. The ambient correction vanishes there since a hyperplane square is vertically supported. If the strict transform is vertical, the restriction is zero. Otherwise the strict transform cuts out one closed point on \(C\), and averaging its Gysin image uses only the orbit of this point. This orbit descends to one point on \(C_0\). The trace of the coefficient vanishes in field cohomology by the fiber trace, so one can subtract its exact mean to obtain a trace-zero representative.
+
+## 4.8 A genus-four projection
+
+For an even equation we can use the involution on each plane section. Project the first block from a fixed point and the second block to its direction. In adapted coordinates put
+\[
+ X=(x,r\cdot x,z),\qquad Y=s\cdot(1,u,v),\qquad t=s^2,\qquad E=\mathbb C(r,u,v).
+\]
+For an odd sextic \(A\) write
+\[
+ G=F(X,Y),\qquad N=x\cdot s\cdot A(X,Y),\qquad C=(G=0)\subset\mathbb P_E(1,1,2).
+\]
+The weights of \(G,N\) in \(x,z,t\) are six and eight.
+
+**Theorem.** For every smooth even sextic the curve \(C\) is smooth of genus four. Put \(V=H^1_{\mathrm{dR}}(C/E)\). The residue of \(A\cdot\Omega/F^2\) is supported on a divisor if and only if
+\[
+ dr\wedge du\wedge dv\ \otimes\ \operatorname{Res}_C\frac{N\cdot\Omega_w}{G^2}
+ \quad\text{in } H^3_\nabla(E,V)
+\]
+is a [moving-point boundary](01a-generic-fiber.md#1a3-moving-points-on-a-curve), where \(\Omega_w\) is the weighted projective volume form.
+
+For a Zariski-general even equation, with the center fixed, the following also hold.
+
+1. For every \(A\) the relative residue is congruent to a holomorphic differential modulo \(\nabla_{\partial_r}V\).
+2. The complex local system of rank eight remains irreducible after every generically finite base change.
+3. Each of the 120 isolated tritangent planes of the canonical curve has three distinct contacts. Subtract one contact from the other two in each triple. The 240 differences are jointly independent modulo torsion in the geometric generic Jacobian. Over a finite extension \(K/E\) ordering the contacts their boundaries are linearly independent over \(\mathbb C\) in \(H^1_\nabla(K,V_K)\).
+
+### The plane section and its quotient
+
+Fix a general direction \(W=(1,u,v)\). The surface \(F(X,s\cdot W)=0\) in ordinary projective three-space is smooth away from \(s=0\) by generic smoothness of projection to \([Y]\). Along \(s=0\), parity and smoothness of the fourfold imply smoothness of the plane curve \(F(X,0)=0\). The same argument with blocks exchanged gives \(F(0,W)\ne0\) for general \(W\). Hence the axis \(X_0=X_1=0\) of the pencil meets the surface in only finitely many points. At each of them at most one member is the tangent plane. Bertini gives smoothness elsewhere.
+
+The resulting plane sextic has genus ten. Its involution fixes the six transverse intersections with \(s=0\) and the other fixed point of the plane lies off the curve. Riemann–Hurwitz gives genus four for the smooth quotient \(C\). The substitution before quotienting is birational on projective charts and contributes a factor \(x\cdot s^2\) to the volume up to sign. The pullback of \(\Omega_w\) is \(2s\) times the ordinary plane volume, giving the displayed numerator up to a common nonzero constant. Residue commutes with the pullback along the smooth generic section. Finite trace detects exactness on the quotient, so the assertion follows from [§1A.2](01a-generic-fiber.md#1a2-the-middle-degree-theorem) and [§1A.3](01a-generic-fiber.md#1a3-moving-points-on-a-curve).
+
+### Reduction by one derivative
+
+Let \(S=E[x,z,t]\) with the indicated weights, and \(R=S/(G_x,G_z,G_t)\). We claim that for a general equation
+\[
+ S_3\oplus S_3\oplus S_4\oplus S_2\longrightarrow S_8,\qquad
+ (a,b,c,Q)\longmapsto a\cdot G_x+b\cdot G_z+c\cdot G_t+Q\cdot G_r
+\]
+is an isomorphism. Both dimensions are 25. The three partials form a regular sequence with no syzygy in weight eight. Thus the claim amounts to invertibility of multiplication by \(G_r\) from \(R_2\) to \(R_8\).
+
+At \(r=u=v=0\) one can prescribe \(G\) and \(G_r\in x\cdot S_5\) independently over \(\mathbb C\), using the terms independent of and linear in \(X_1\). For general \(G\) monic in \(t\), the space \(x\cdot S_5\) surjects onto \(R_6\). Indeed, modulo \(x\) set \(z=1\), identifying weight six with polynomials of degree at most three in \(t\). Write \(\gamma=G(0,1,t)\). Modulo \(\gamma'\) we have two dimensions left. The image of \(z\cdot G_z\) is \(6\gamma\) by Euler's formula and is nonzero for general \(\gamma\). The image of \(z\cdot G_x\) comes from an independently arbitrary quadratic, proving surjectivity.
+
+The socle degree is ten, so \(G_r\) can induce any functional on \(R_4=S_4/\langle G_t\rangle\) by the perfect pairing. Choose four points of \(G_t=0\) with affine lifts whose evaluations form a basis of \(S_2^*\). Such points exist since the general quartic \(G_t\) is reduced and no nonzero form of weight two vanishes on it. The sum of the four evaluations in weight four descends to \(R_4\). On products of elements of \(R_2=S_2\) it gives the ordinary dot product in these evaluation coordinates. This proves the claim by openness, since the open rank condition meets the dense open of smooth fourfolds.
+
+Take the inverse image of \(N\). Pole reduction gives the simple-pole numerator
+\[
+ a_x+b_z+c_t+Q_r,
+\]
+up to the derivative of the simple-pole class with numerator \(-Q\). Indeed, on the ordinary plane cover use the three components \(s\cdot a,s\cdot b,c/2\), and use \(Q\cdot G_r/G^2=Q_r/G-\partial_r(Q/G)\). Weight two gives a holomorphic differential by adjunction.
+
+### Monodromy with the fourfold fixed
+
+Let \(\mathcal W\simeq\mathbb A^{15}\) parametrize monic equations
+\[
+ t^3+B_2\cdot t^2+B_4\cdot t+B_6
+\]
+with binary coefficients of the indicated degrees. We first show that for any fixed nonempty \(\mathrm{GL}_2\)-stable open \(U\subset\mathcal W\), the part in \(U\) of a general pencil \(G=J(x,r\cdot x,z,t)\) surjects on \(\pi_1(U)\). Here \(J\) varies among monic weighted sextics in three ordinary variables and \(t\). Every such \(J\) occurs by fixing \(u=v=0\) and scaling the equation.
+
+Indeed, \((J,r)\mapsto(G,r)\) is an affine bundle, by surjectivity of restriction with a section independent of \(X_1\). Each divisorial component of the complement of \(U\) is stable under the connected group \(\mathrm{GL}_2\). Its inverse image in the space of pairs \((J,r)\) is irreducible and dominates the space of \(J\)'s. To see dominance, at a smooth point of the component choose binary coordinates in which some element of \(x\cdot S_5\) is transverse. This is possible since \(x\cdot S_5+z\cdot S_5\) is the whole tangent space to \(\mathcal W\). Realize this direction as \(G_r\) at \(r=0\) as above. The projection to \(J\) is then submersive there.
+
+After shrinking the space of \(J\)'s, the excluded slopes form a finite étale cover meeting every divisorial component transversely and avoiding all loci of codimension at least two in the resulting stratification. Thus the good slopes form a topological bundle of punctured affine lines. The total space still surjects on \(\pi_1(U)\), since restricting a smooth complex variety to a nonempty Zariski open surjects on fundamental groups. The image of a fiber is therefore normal in \(\pi_1(U)\) and contains a meridian of each excluded divisor. These meridians normally generate, by filling loops with discs in affine space transverse to the divisors. This proves the assertion.
+
+Apply this first to the smooth locus. The discriminant is irreducible with general member having just one ordinary node. Indeed, marking a singular point off the vertex imposes three independent affine conditions. In local coordinates on a ruling chart one can prescribe the quadratic terms as well, and Bertini gives smoothness away from the marked point. The vertex never lies on a monic curve. The resulting Picard–Lefschetz transvections are conjugate and generate the monodromy. There is no common fixed vector. For a squarefree binary sextic \(f\), the loop \(t^3+e^{i\theta}\cdot f\), \(0\le\theta\le2\pi\), acts by a generator of the cyclic cover with quotient \(\mathbb P^1\).
+
+The vanishing cycles therefore span, since their orthogonal complement is fixed. A nonzero invariant subspace pairs nontrivially with some vanishing cycle, hence contains that cycle and all its conjugates. This proves irreducibility already on the pencil. A finite-index subgroup contains a positive power of each transvection, and stability under such a power implies stability under the transvection itself. This gives the base change assertion.
+
+### Separating the contacts
+
+The canonical coordinates \(x^2,x\cdot z,z^2,t\) embed the curve on a quadric cone. Its [120 odd theta characteristics](https://arxiv.org/abs/1712.06274) each have one section up to scale by Clifford's theorem. A plane through the vertex cuts two rulings, so can cut twice a divisor only for a double ruling, giving the even pencil. Conversely, any moving half-canonical divisor spans a line by Riemann–Roch, necessarily a ruling since it meets the quadric in length three. Thus the isolated tritangents are exactly the graphs \(t=Q(x,z)\) with
+\[
+ G=(t-Q)\cdot H+L^2,
+\]
+where \(Q,L\) are binary forms of degrees two and three and \(H\) is monic of weight four. They form a finite étale cover of the smooth locus by the theta characteristics. In these coordinates the only ambiguity for a marked graph is the sign of \(L\). Indeed \(G_t(Q)\) and \(L\) are coprime by smoothness, so the linearization \(G_t(Q)\cdot\delta Q=2L\cdot\delta L\) at fixed \(G\) has trivial kernel.
+
+Restrict to the open where every \(L\) has distinct roots. Marking a graph and ordering its three contacts gives an irreducible space, by the parametrization above with the three linear factors of \(L\) ordered. Thus monodromy is transitive on graphs and the stabilizer of a graph induces \(S_3\) on its contacts.
+
+The locus of a repeated root on a marked graph has dimension \(3+3+8=14\). Its general member has a double and a simple root and is smooth by Bertini off the graph and nonvanishing of \(H\) at the contacts. Two different graphs with repeated roots occur in dimension at most thirteen. Indeed \(Q_1-Q_2\) divides \(L_1^2-L_2^2\). If the latter is nonzero, choosing \(L_1,L_2,Q_1\) leaves only a scale and finitely many choices for the difference. Two monic equations realizing these restrictions differ by \((t-Q_1)\cdot(t-Q_2)\) times a binary quadratic. The bound is \(3+3+3+1+3=13\). For equal squares the bound is \(3+3+3+3=12\), allowing both quadratics freely.
+
+Apply the pencil argument to this smaller open. A general pencil meets the simple collision divisor transversely. A small loop transposes just the two colliding roots, since \(L\) varies freely in the marked space. Conjugation now gives independent copies of \(S_3\) on all 120 triples, with the fourfold fixed.
+
+The difference of the colliding points specializes to zero on the local ordered cover. It cannot be torsion, since the \(n\)-torsion of the smooth Jacobian is finite étale and distinct points of a positive-genus curve are never linearly equivalent. By conjugation this holds for every pair within a triple. Any rational relation modulo torsion belongs to the direct sum of the sum-zero planes on the triples. Subtracting a translate by a permutation of one triple that moves its coefficient would give a nonzero relation in just that plane. By irreducibility of the standard \(S_3\)-representation this would kill the whole plane, a contradiction.
+
+### From point differences to boundaries
+
+If a constant residue vector in these planes has zero boundary over \(K\), it lifts horizontally to the first cohomology of the punctured curve by [§1A.3](01a-generic-fiber.md#1a3-moving-points-on-a-curve). Spread the lift over a smooth open of the ordering cover. By comparison it gives a monodromy-invariant Betti lift up to the common Tate factor. The image of invariant Betti cohomology under residues is rational. Its intersection with the sum of the planes, if nonzero, therefore contains a nonzero integral vector.
+
+After a further finite extension and shrinking, choose an auxiliary section missing the punctures. It makes pullback of base cohomology injective in degree two, so the Leray differential from invariant fiber cohomology in degree one vanishes. The invariant lift comes from the punctured total space. By Gysin the corresponding sum of sections has zero rational Chern class on the unpunctured family.
+
+On a smooth projective compactification, localization expresses the class of its closure as a rational combination of boundary divisors. Subtract these and clear denominators and torsion to obtain a line bundle in \(\operatorname{Pic}^0\). This group restricts trivially to the fibers, since first cohomology of the compactification restricts into the invariant part, zero even after the extension. Boundary divisors miss the generic fiber. This would give a torsion relation among the differences, proving the asserted independence.
+
+For an explicit lift use \(z=1\) with all three contacts finite. The differentials
+\[
+ \frac{L(x)\cdot(a\cdot x+b)}{t-Q(x)}\cdot\frac{dx}{G_t}
+\]
+have residues \(-(a\cdot \rho+b)/L'(\rho)\) at the roots \(\rho\) of \(L\), since \((t-Q)\cdot H=-L^2\) on the curve. There are no other poles by adjunction. They realize the whole sum-zero plane. To use these degree-one boundaries for the fourfold one still has to express the given degree-three class by products with closed two-forms and trace to \(E\). The moving-point test also allows points outside the contact triples.
