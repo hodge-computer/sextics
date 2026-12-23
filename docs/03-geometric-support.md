@@ -172,6 +172,34 @@ For a class with arbitrary trace, choose an ample class \(h\) of fiber degree \(
 \]
 has type \((3,1)\), has zero fiber trace and is supported on the union of two sections. It is not vertically supported. Indeed, the connection is constant and the middle Künneth component of the diagonal acts as the identity on \(H^1(C_0)\). Pairing the fiber factor of \(\xi_f(\alpha)\) by cup product with a nonzero holomorphic one-form \(\nu\) on \(C_0\) gives, up to sign, the restriction of \(\nu\boxtimes\omega\) to the generic point of \(B\). This holomorphic three-form survives by §3.1. Thus the [diagonal example](01a-generic-fiber.md#which-motions-contribute) gives a nonzero boundary in exactly the Hodge type occurring at pole order two on a sextic.
 
+### Elliptic quotients of the generic curve
+
+Suppose a finite extension \(E'/E\) admits a nonconstant map \(g:C_{E'}\to (C_0)_{E'}\) to a constant elliptic curve. Use \(\omega,\theta\) as in [§1A.3](01a-generic-fiber.md#constant-elliptic-curves). Let \(\alpha\) have type \((3,1)\) and suppose
+\[
+ g_*(\alpha|_{C_{E'}})=[\omega\wedge\eta]
+ \quad\text{in } H^4_{\mathrm{dR}}((C_0)_{E'}/\mathbb C),
+ \qquad \eta\in\Omega^3_{E'/\mathbb C}.
+\]
+The comparison is on the complete generic curve, where point classes are still visible.
+
+**Proposition (holomorphic coefficients).** If \(\alpha\) is supported on a divisor \(Z\), both equations of (6) in §1A.3 hold after a further finite extension, with the \(\kappa_i\) holomorphic on smooth projective models. The points can be chosen among the images under \(g\) of the points cut out by the horizontal components of \(Z\) whose resolutions carry nonzero holomorphic two-forms.
+
+*Proof.* Apply [§3.1](#31-divisor-support-and-its-source) to \(Z\) before extending the base. As in the proof for [curve fibrations](#curve-fibrations-of-fourfolds), only horizontal components contribute on \(C\). Split their points and push their Gysin classes along \(g\). The resulting section classes have the same coefficients pulled back to the splitting field. These remain holomorphic by resolution of indeterminacies. The two pairings in the proof of (6) now give the assertion. ∎
+
+In the first equation one may equivalently work over \(E'\) with traces from the individual point fields \(E_i=E'(P_i)\),
+\[
+ \eta=d\beta_0+\sum_i\operatorname{Tr}_{E_i/E'}(P_i^*\theta\wedge\kappa_i^0).
+\]
+Indeed take normalized trace from the splitting field and use transitivity. Each \(\kappa_i^0\) is the normalized trace to \(E_i\) divided by \([E_i:E']\). Trace preserves holomorphic forms, as one sees by resolving the corresponding generically finite map and pushing forward in type \((2,0)\).
+
+If \(\eta\) is nonexact, some smooth projective model \(Y_i\) of \(E_i\) therefore admits a morphism \(P_i:Y_i\to C_0\) with
+\[
+ 0\ne P_i^*\omega\wedge\kappa_i^0\in H^0(Y_i,\Omega^3_{Y_i}).
+\]
+Indeed \(\theta\) is a rational multiple of \(\omega\), so vanishing of all these wedges would make every trace term zero. Thus some \(\kappa_i^0\) restricts nontrivially to a general fiber of \(P_i\).
+
+Given the trace identity with holomorphic coefficients, suppose \(C_0\) has [complex multiplication](01a-generic-fiber.md#elliptic-curves-with-complex-multiplication) and \([\theta]\) spans the eigenline complementary to \([\omega]\). Splitting the traces and applying (7) proves exactness on the elliptic product. This implies support on \(W\) whenever pulling back along \(g\) and tracing to \(C\) recovers a nonzero multiple of the original class at the generic point.
+
 ### Surface fibers with algebraic second cohomology
 
 **Corollary (surface fibrations).** Return to a fibration of an \(n\)-fold \(W\) with projector \(e\) as at the start of §3.2. Suppose the fibers have dimension two. If on a smooth projective model \(T_t\) of a very general fiber one has
