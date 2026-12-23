@@ -516,7 +516,7 @@ These tests bound the size of a support if one exists. Even when the iterates ex
 
 ## 3.8 Galois spans and individual supports
 
-Fix the equation and allow **any complex class** in the pole-two space. The finitely generated field \(k\subset\mathbb C\) need only contain the data defining the fourfold and the sector under consideration. The class and the supporting divisor can both vary. The question is whether a single divisor can carry a proper nonzero part of that space.
+Fix the equation. When does a divisor supporting one nonzero complex class in a sector carry the entire sector? We first control the \((3,1)\) part by Galois conjugation, then test for a complement of type \((2,2)\). The finitely generated field \(k\subset\mathbb C\) need only contain the data defining the fourfold and the sector. Both the class and the divisor can vary.
 
 Let \(H\subset V\) be the image of a rational algebraic projector defined over \(k\), possibly \(V\) itself. Intersect \(H\) with images of rational algebraic correspondences from smooth projective varieties over \(\bar k\), allowing Tate twists. Call the resulting subspaces and those obtained by the following operations *geometric*. Take sums, intersections and orthogonal complements for the primitive polarization. Allow kernels and images of rational sums and composites of algebraic endomorphisms of \(H\) and orthogonal projectors onto subspaces already obtained. As in §3.7 these operations give compatible subspaces in the three realizations, with finite Galois orbits. In particular we can intersect \(H\) with the cohomology supported on an arbitrary complex divisor by spreading its Gysin maps.
 
@@ -595,6 +595,73 @@ On the other hand, restriction to the \(L_i\) identifies \(A\) with the direct s
 
 If \(T(S)=T(H)\), the proposition applies to every geometric subspace of \(H\) by intersection with \(S\). The stabilizer is trivial for the trivial grading or when the top has just two characters of unequal dimensions, since fixing one faithful character fixes the power. When \(T(S)=T(H)\), \(K\) is trivial and \(m=1\), a divisor supporting **any nonzero class** of \(T(H)_{\mathbb C}\) supports the whole space. Apply the result to the intersection with the supported cohomology. If the fixed projector onto \(H\) is nonzero on the Gysin image of \(H^{2,0}\) of a single resolved component, the projected map likewise surjects onto the top, hence \(h^{2,0}\ge\dim T(H)\) on its resolution. For a projector given by a group average or a linear combination of translates this gives support on the union of the translates. Only the intersection argument gives support on the original divisor.
 
-For the full invariant primitive space with trivial grading, a finite set of successful tests applies to every integral even equation with the same reductions at the chosen primes. Indeed changing \(f\) by \(p\cdot g\) changes the coefficient extraction after division only by a multiple of the corresponding coefficient of \(f(Z^p)\cdot f^{p-3}\cdot g\) modulo \(p\). This vanishes by the parity argument of §3.7. The Chinese remainder theorem therefore gives a Zariski-dense set of rational equations as soon as one set of reductions works.
+### The middle piece
 
-These fixed-member tests concern the top piece and its complex conjugate. The [generic support criterion](04-known-locus-and-frontier.md#44-a-generic-support-criterion) uses variation to reach the middle piece as well.
+Let \(P\) be the sum of all geometric subspaces of \(H\) of type \((2,2)\). It is itself geometric, since a finite sum suffices. It is Galois stable since conjugation preserves the dimensions of the filtered pieces. The top test and a bound on this single subspace control the whole sector.
+
+**Theorem.** Suppose \(T(W)\) is zero or \(T(H)\) for every geometric subspace \(W\subset H\). Then
+\[
+ W\subset P\qquad\text{or}\qquad P^\perp\subset W,
+\]
+with orthogonal complement taken in \(H\). In particular if \(P=0\), a divisor supporting **any nonzero complex class of \(H_{\mathbb C}\)** supports all of \(H\) on that same divisor.
+
+*Proof.* A subspace with zero top is of type \((2,2)\) by Hodge symmetry. If its top is full, apply this observation to its orthogonal complement. For the last assertion take
+\[
+ W=H\cap\ker\bigl(H^4(X,\mathbb Q)\longrightarrow H^4(X\setminus D,\mathbb Q)\bigr).
+\]
+Here the Gysin description of [§3.1](#31-divisor-support-and-its-source) uses all components of the resolved inverse image, including those over higher codimension. ∎
+
+**A bound for \(P\).** Use an embedding and a smooth lift \(f\) as in §3.7. Write \(\mathcal V\) for the lattice there. Assume the projector defining \(H\) splits this lattice integrally with its filtration and commutes with Frobenius. Write
+\[
+ G_f=\frac{f(Z^p)-f(Z)^p}{p},\qquad
+ E=\left((\mathbb F_p[Z]/J(f))_{12}^-\right)^\vee .
+\]
+Thus \(E\) is the annihilator of the odd degree-twelve Jacobian relations. In the dual monomial coordinates let
+\[
+ M_{ab}=[Z^{p\cdot(b+\mathbf1)-(a+\mathbf1)}]\,
+ G_f^2\cdot f^{p-3}\pmod p
+ \qquad (|a|=|b|=12,\quad |a_Y|,|b_Y|\text{ odd}).
+\]
+A negative exponent gives zero. Identify \(E\) with the reduction of \(\operatorname{gr}^2\mathcal V\) as below and take \(E_0\) to be its summand for \(H\). For character calculations the coordinates are dual to the numerator monomials. Form
+\[
+ E_{r+1}=E_0\cap M^{-1}E_r.
+\]
+Then \(\dim P\le\dim E_r\) for every \(r\). On stabilization one can use the stable rank of \(M\) on the final space.
+
+*Proof.* By §3.7 the crystalline realization of \(P\) has a saturated lattice \(L=\mathcal V\cap P_{\rm cris}\) contained in \(\mathrm{Fil}^2\mathcal V\). The map \(\Phi/p^2\) is an automorphism of \(L\) by filtered divisibility and the determinant formula there. Reduction of \(L\) injects into \(E_0\). Indeed if \(x\in L\) lies in \(\mathrm{Fil}^3\mathcal V+p\cdot\mathrm{Fil}^2\mathcal V\), then \(\Phi(x)/p^2\in p\mathcal V\cap L=pL\), whence \(x\in pL\).
+
+The same divisibility gives a map
+\[
+ \operatorname{gr}^2\mathcal V\bmod p
+ \xrightarrow{\ \Phi/p^2\ }\mathcal V/p\mathcal V
+\]
+by lifting to filtration two. We compute the middle coordinates of the image whenever it returns to filtration two.
+
+Project the divided-power complex of §3.7 to its function term modulo \(p\) and \(I^{[3]}\), giving \(\mathcal O_{3X}\) on the reduction. Filtration three maps to zero. The connecting map for \(f^3\) identifies \(H^4(\mathcal O_{3X})\) with \(H^5(\mathbb P^5,\mathcal O(-18))\). On grade two the first term of the exterior conormal resolution gives
+\[
+ H^2(\Omega_X^2)\longrightarrow H^4(\mathcal O_X(-12))
+ \xrightarrow{\ f^2\ }H^4(\mathcal O_{3X}).
+\]
+The first map has kernel the ambient line and image the kernel of the next conormal arrow on \(H^4\). Indeed the first two terms of the resolution have cohomology only in degree four, and the last has the ambient line in degree two and zero in degree three, by the Euler and restriction sequences. The second map is injective since \(H^3(\mathcal O_{2X})=0\). Dually, the Euler sequence gives all degree-seven multiples of the partials, with multiples of \(f\) redundant by Euler's identity. Thus the primitive invariant grade embeds with image \(E\) in the Laurent basis \(Z^{-b-\mathbf1}\).
+
+Write the function term as \(f^2\cdot h\) modulo \(I^{[3]}\), with \(h\) a lifted Čech 4-cochain of degree \(-12\) and \(\delta h=f\cdot e\). Its connecting class is represented by \(e\). Applying \(\Phi/p^2\) and projecting gives \(G_f^2\cdot h(Z^p)\), since \(f^p/p=(p-1)!\cdot f^{[p]}\) disappears and filtration three contributes zero. The coboundary is \(G_f^2\cdot f^p\cdot e(Z^p)\) modulo \(p\). Dividing by \(f^3\) gives exactly \(M\). Hence the image of \(L/pL\) in \(E_0\) is carried invertibly onto itself by \(M\), proving both bounds. ∎
+
+**Computing the return condition.** For \(u\in E_0\) it suffices to test \(Mu\) against \(f\) times the odd sextics. Indeed restriction from \(3X\) to \(2X\) is multiplication by \(f\) in the connecting coordinates. By the grade-one injection of §3.7 its vanishing is exactly return to filtration two. The image then belongs to \(E_0\) by compatibility of the projector. Thus the first step costs at most \(\dim T(H)\) dimensions, the rank of the bottom piece. Each further step pulls back the same equations by one more iterate.
+
+For a column \(u\) lifted to annihilate the Jacobian relations modulo \(p^3\), one may compute
+\[
+ (Mu)_a=\frac{1}{p^2}\sum_b
+ \left([Z^{p\cdot(b+\mathbf1)-(a+\mathbf1)}]\, f^{3p-3}\right)\cdot u_b
+ \pmod p .
+\]
+Indeed after expansion of \(p^2\cdot G_f^2\) any term containing \(f(Z^p)\) contracts \(u\) against multiples of \(f\), by shifting \(b\) by the exponents of \(f\). Divide **after** summing. The original formula shows that the middle test depends only on the lift modulo \(p^2\).
+
+**Algebraic classes.** If \(P=0\), every algebraic surface class projects to zero in \(H\), since its projection spans a geometric subspace of type \((2,2)\). By the [degree-four corollary](#degree-four-hodge-classes), if \(H\) is divisor-supported it then contains no nonzero rational Hodge class.
+
+In particular, when \(H=V\) and \(P=0\), every surface \(S\subset X\) of degree \(d\) satisfies
+\[
+ [S]+\tau^*[S]=\frac d3\cdot h^2 .
+\]
+The square \(2d^2/3\) is integral, so \(3\mid d\). For an invariant surface the square of \([S]=(d/6)\cdot h^2\) gives \(6\mid d\). These degree restrictions require no support assumption.
+
+**Congruences.** For the full invariant primitive space the top tests depend only on the reductions of an integral even equation at the chosen primes. Indeed replacing \(f\) by \(f+p\cdot g\) changes the divided coefficient in §3.7 modulo \(p\) by a multiple of the corresponding coefficient of \(f(Z^p)\cdot f^{p-3}\cdot g\), zero by parity. Prescribing also the equation modulo \(p^2\) at the primes used for the middle piece therefore preserves both tests. Any successful collection of congruences gives a Zariski-dense set of integral equations. The [generic support criterion](04-known-locus-and-frontier.md#44-a-generic-support-criterion) uses the infinitesimal variation of the Jacobian ring.

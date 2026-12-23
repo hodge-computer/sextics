@@ -21,7 +21,7 @@ Both have dimension two and a common linear factor, a property preserved by bloc
 
 Exact curation checks find no coordinate reflection, no linear direct-sum decomposition, no subset Euler construction, and no serving junior element among the eighteen projective diagonal symmetries \(G_{18}\cong C_6\times C_3\). Under \(G_{18}\), the target residue lies in a complex eigenspace of Hodge numbers \((0,41,119,26,0)\) (rational conjugate pair \((0,67,238,67,0)\)) and is fixed by an order-six subgroup whose nontrivial fixed strata all have age at least one.
 
-On this fixed fourfold **a divisor supporting any nonzero complex class of type \((3,1)\) in the pair supports all \(67\) directions in it**. The class may mix the two characters. In particular a single component with nonzero projected Gysin map in this bidegree must supply at least \(67\) holomorphic two-forms on its resolution.
+**A divisor supporting any nonzero complex class in this pair supports the entire \(372\)-dimensional sector.** The class can have any Hodge type or mix the two characters. A single component whose Gysin image projects nontrivially to the pair must supply at least \(67\) holomorphic two-forms on its resolution.
 
 Use [divided Frobenius](../../docs/03-geometric-support.md#37-divided-frobenius-and-support-on-a-fixed-fourfold) with \(f=7F\). For an odd sextic monomial of exponent \(m\), put \(e=m+\mathbf1\), indexed from zero in the order \(X_0,X_1,X_2,Y_0,Y_1,Y_2\). The two residue characters are distinguished by
 \[
@@ -37,4 +37,10 @@ These weight spaces are separately defined over \(\mathbb Q\). The first has \(4
 \]
 At \(11\) the two maps between the spaces both have rank \(26\). For smoothness at all three primes write \(F=z^6+B\cdot z^3+R\), with \(z=X_2\). The \(z\)-partial reduces the check to \(R\) and \(R-B^2/4\). For each of these five-variable forms the ideal of the five partials has colength \(5^5\) by homogeneous reduction.
 
-By the [Galois span theorem](../../docs/03-geometric-support.md#38-galois-spans-and-individual-supports) the first dimension of a span is \(0\) or \(41\), the only common subset sums. Injectivity in one direction and surjectivity in the other at \(11\) force the second to be \(0\) or \(26\), respectively. The two positive dimensions are coprime and unequal, giving the assertion for the original divisor. The construction of such a divisor remains open.
+By the [Galois span theorem](../../docs/03-geometric-support.md#38-galois-spans-and-individual-supports) the first top dimension of a span is \(0\) or \(41\), the only common subset sums. Injectivity in one direction and surjectivity in the other at \(11\) force the second to be \(0\) or \(26\), respectively. The two positive dimensions are coprime and unequal, so any geometric subspace has zero or full \((3,1)\) part.
+
+For [the middle piece](../../docs/03-geometric-support.md#the-middle-piece) use \(p=11\) and the same two weight tests on odd monomials of degree twelve. The lists have lengths \(484\) and \(355\) before imposing the Jacobian relations. In the dual coordinates indexed by these two lists, Frobenius interchanges the characters. The successive dimensions in the two lists are
+\[
+ (119,119)\longrightarrow(93,78)\longrightarrow(52,52)\longrightarrow(26,11)\longrightarrow(0,0).
+\]
+This excludes a nonzero geometric subspace of type \((2,2)\), proving the assertion. The target is nonzero since modulo five its numerator survives the Jacobian ideal of coordinate fifth powers. The construction of a supporting divisor remains open.

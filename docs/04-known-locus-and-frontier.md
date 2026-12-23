@@ -434,59 +434,76 @@ The rational projector \(\frac12(1+\tau^*)(1-e_0)\) preserves divisor support, u
 
 ## 4.4 A generic support criterion
 
-Here “generic” refers to the geometric generic point of the full even-sextic parameter space. A support defined there spreads to a finite-type family dominating that space; the dominance hypothesis is essential to the deformation argument.
+We take Betti cohomology at a geometric generic point by embedding the algebraic closure of the coefficient function field over \(\mathbb Q\) into \(\mathbb C\).
 
-**Theorem.** A polarizable subvariation of the invariant primitive fourth cohomology, over a dominant finite-type base change of the smooth even-sextic family, is the whole variation if its \((3,1)\) part is nonzero. Consequently, if a dominating family of reduced divisor supports carries one nonzero invariant primitive \((3,1)\) class at the geometric generic point, its Gysin image carries the entire invariant primitive \(H^4\) there. In particular, a generic \(q=1\) certificate for any nonzero invariant primitive target implies divisor support for that whole Hodge structure. If \(E_i\) are the resolved support components, necessarily \(\sum _i h^{2,0}(E_i)\ge208\).
-
-We use two standard inputs from variation of Hodge structure. First, the infinitesimal residue variation for a hypersurface is multiplication by the deformation polynomial in its Jacobian ring. Second, images of morphisms of polarizable variations are polarizable subvariations, their polarization-orthogonal complements are again subvariations, and such morphisms are strict for the Hodge filtration. The first identification follows by differentiating \(A\cdot \Omega /F^{2}\): its next leading numerator is \(-2\cdot gA\), a harmless nonzero scalar times multiplication. For the second input, a morphism preserves the Hodge decomposition, so its image and kernel are Hodge substructures and the map is strict. Positivity of the associated Hodge metric makes the polarization nondegenerate on a substructure; its orthogonal complement is flat and is again a Hodge substructure, giving the required splitting. These arguments apply fibrewise and in families of constant rank. Resolve the support family and shrink its base before applying them.
-
-**Proof of the linear-algebra step.** At Fermat,
-
+**Theorem.** On the geometric generic even sextic let
 \[
-\begin{gathered}
-R=\mathbb C[Z_{0},\ldots ,Z_{5}]/(Z_{0}^{5},\ldots ,Z_{5}^{5}),\\
-V=R_{6}^{-},     G=R_{6}^{+},     W=R_{12}^{-},\\
-(\operatorname{dim} G,\operatorname{dim} V,\operatorname{dim} W)=(218,208,866).
-\end{gathered}
+ V=H^4(X,\mathbb Q)_{\rm prim}^{\tau=1}.
 \]
+A divisor supporting any nonzero class of \(V_{\mathbb C}\) supports all of \(V\) on that same divisor. Over every smooth connected dominant base change of the smooth even-sextic family, every flat Hodge endomorphism of \(V\) is scalar, even with real coefficients.
 
-For \(g\in G\) the Higgs map is \(M_g:V\to W, u\mapsto gu\). The diagonal Fermat automorphisms act by distinct characters on the monomial basis in each fixed degree, so its Hodge metric is diagonal. For a monomial \(g=Z^{a}\), the positive operator \(M_g^{\dagger} M_g\) is consequently diagonal, and its entry on \(Z^{u}\) is nonzero exactly when \(u+a\le (4,\ldots ,4)\) coordinatewise.
+The infinitesimal statement behind the theorem holds at **every smooth even sextic**, using the full space of even deformations. A divisor on a single fiber need not deform in these directions. For a test on a fixed fiber see [Chapter 3, §3.8](03-geometric-support.md#38-galois-spans-and-individual-supports).
 
-The following finite calculation proves three combinatorial facts: these support signatures distinguish all 208 monomials \(u\); every \(u\) has a common nonzero product with the anchor \(b=(1,1,1,1,1,1)\); and \(G\cdot V=W\). It is included in full, uses only integer comparisons and sets, and also checks the one-reflection variant used below.
+### Multiplication at a smooth member
 
-```python
-from itertools import product
+Partition the six variables into blocks, two of which, \(P,Q\), have at least two variables each. Let \(F\) be even in each block and \(X\) smooth. Use \(0\) for even parity in every block and \(\rho\) for odd parity in \(P,Q\) and even parity elsewhere. Write \(R=S/J(F)\). The numerator spaces
+\[
+ R_6^\rho,\qquad R_{12}^\rho,\qquad R_{18}^\rho
+\]
+are the three Hodge pieces of a rational sector, by the residue character formula of [§3.3](03-geometric-support.md#finite-quotients-beyond-reflections). For the two blocks of three this is \(V\). The Higgs maps are multiplication by \(t\in S_6^0\), up to a nonzero scalar at each step, by differentiation of the residue in direction \(t\).
 
-def check(extra, anchor, expected):
-    def parity(u): return sum(u[3:]) % 2
-    box = list(product(range(5), repeat=6))
-    G = [u for u in box if sum(u)==6 and parity(u)==0 and extra(u)]
-    V = [u for u in box if sum(u)==6 and parity(u)==1 and extra(u)]
-    W = {u for u in box if sum(u)==12 and parity(u)==1 and extra(u)}
-    signatures, images = [], []
-    for u in V:
-        image = {tuple(x+y for x,y in zip(u,a)) for a in G
-                 if all(x+y<=4 for x,y in zip(u,a))}
-        images.append(image)
-        signatures.append(tuple(all(x+y<=4 for x,y in zip(u,a)) for a in G))
-    assert (len(G),len(V),len(W)) == expected
-    assert len(set(signatures)) == len(V)
-    anchor_image = images[V.index(anchor)]
-    assert all(image & anchor_image for image in images)
-    assert set().union(*images) == W
-    return expected
+**Lemma.** Suppose endomorphisms \(A\) of \(R_6^\rho\) and \(B\) of \(R_{12}^\rho\) satisfy
+\[
+ B(t\cdot u)=t\cdot A(u)\qquad(t\in S_6^0,\ u\in R_6^\rho).
+\]
+Then both are the same scalar. In particular every graded endomorphism commuting with the Higgs maps on all three pieces is scalar.
 
-assert check(lambda u: True, (1,1,1,1,1,1), (218,208,866)) == (218,208,866)
-assert check(lambda u: u[5]%2==0, (1,1,1,1,2,0), (144,126,492)) == (144,126,492)
-```
+*Proof.* We recover \(A\) from a functional on the one-dimensional socle \(R_{24}\). The complete intersection pairing is perfect and the socle has parity \(0\), as is seen from the Hessian determinant.
 
-Distinct support signatures give distinct joint eigenvalue tuples, regardless of the actual positive metric coefficients. Polynomial interpolation in the commuting diagonal operators therefore supplies every monomial projector \(P_u\). Given a common product exponent \(w\ge u,b\), write \(a=w-u\) and \(c=w-b\). Both are allowed even sextic exponents, so \(P_b M_{Z^{c}}^{\dagger} M_{Z^{a}}P_u\) is a nonzero matrix unit from the \(u\)-line to the \(b\)-line. Taking adjoints and composing supplies every matrix unit. Thus the \(M_h^{\dagger} M_g\) generate \(\operatorname{End}(V)\).
+Let \(L=(P)\cap(Q)\) be the monomial ideal of terms involving both distinguished blocks. We need
+\[
+ L_{17}\twoheadrightarrow R_{17},\qquad
+ (L/J(F)L)_{24}\ \xrightarrow{\ \sim\ }\ R_{24}.
+\]
+To see this, restrict the Koszul complex \(K\) of the six partials to a coordinate subspace obtained by omitting whole blocks. The omitted partials vanish there by parity. The remaining partials have no common projective zero by smoothness, so form a regular sequence. With \(m\) variables left, the homology in position \(j\) is a sum of copies of their Jacobian ring shifted by \(5j\), hence vanishes in degrees above \(4m+5j\). This includes the origin with ring \(\mathbb C\). Tensor \(K\) termwise with
+\[
+ 0\longrightarrow S/L\longrightarrow S/(P)\oplus S/(Q)
+ \longrightarrow S/(P,Q)\longrightarrow0 .
+\]
+The middle rings have at most four variables and the last at most two. The long exact sequence gives \(H_j(K\otimes S/L)_d=0\) for \(d>16+5j\), since \(8+5(j+1)\le16+5j\). Now use \(0\to L\to S\to S/L\to0\) in positions zero and one to obtain the two assertions.
 
-**Proof of the geometric step.** Let \(U\) be a polarizable subvariation of the invariant primitive variation, over a dominant base change. Orthogonal splitting shows that every \(M_h^{\dagger} M_g\) preserves \(U^{3,1}\). The full endomorphism algebra forces that piece to be zero or all of \(V\). To justify using Fermat even when the support family is defined only over a different open set, choose finitely many matrix-unit words witnessing generation. Their nonzero determinant persists in a real-analytic neighbourhood of Fermat. The smooth locus of a dominant finite-type map meets that neighbourhood with surjective tangent map; it therefore supplies all allowed Higgs directions there. Hodge numbers of the subvariation are locally constant, so the zero-or-full alternative holds generically.
+Write a bar for reduction modulo \(J(F)\) and choose a socle functional \(\ell:R_{24}\xrightarrow{\sim}\mathbb C\). On a monomial of \(L_{24}\) choose a degree-six divisor \(u\) of parity \(\rho\) and set
+\[
+ \lambda(u\cdot v)=\ell\bigl(A(\bar u)\cdot\bar v\bigr).
+\]
+Such a divisor consists of one variable from each of \(P,Q\) and two pairs of variables, each pair in a single block. There are at most four blocks. After reserving the two variables, at most one variable per block need go unpaired. The same count gives such a divisor in degree nineteen and a degree-twelve divisor of parity \(\rho\) in degrees sixteen and seventeen.
 
-If \(U^{3,1}=V\), stability under the Higgs field and the verified equality \(G\cdot V=W\) force \(U^{2,2}=W\). Complex conjugation gives its whole (1,3) part as well. Apply this to the image of the component Gysin maps, intersected with the invariant primitive sector. The assumed nonzero class rules out the zero alternative. Strictness gives a surjection \(\bigoplus _i H^{2,0}(E_i)\to H^{3,1}(X)^\tau \), proving the lower bound 208. Exceptional components whose image has codimension at least two contribute no (3,1) part, so they do not weaken that bound. ∎
+The choices of \(u\) are connected by exchanging one variable within a block or one pair for a pair in another block. Indeed transfer pairs to match the block degrees, then exchange individual variables. For one exchange write the common monomial as
+\[
+ u\cdot a\cdot r=u'\cdot a'\cdot r,\qquad \deg a=\deg a'\in\{1,2\}.
+\]
+Only total parity \(0\) matters, since otherwise both values vanish. For a pair exchange \(r\) already has parity \(\rho\) and degree sixteen. For a single exchange \(r\) has degree seventeen and in \(R\) we may represent it by terms of \(L_{17}\) of the same parity. Thus in either case \(\bar r\) is a sum of products \(\bar p\cdot\bar q\) with \(q\) of degree twelve and parity \(\rho\). Both \(p\cdot a\) and \(p\cdot a'\) are even sextics in every block. Applying \(B\) to their common product with \(u,u'\), respectively, gives
+\[
+ \bar p\cdot\bar a\cdot A(\bar u)=
+ \bar p\cdot\bar a'\cdot A(\bar u').
+\]
+Multiply by \(\bar q\) and sum to prove independence.
 
-A certificate over the algebraic closure of the universal coefficient field uses finitely many algebraic coefficients. They lie in a finite extension; the denominator and its support spread over a nonempty open of a finite-type base change. Thus the theorem applies. Chapter 1B then converts the resulting support back to certificates for every \(q=1\) and \(q=2\) target. In particular, an odd sextic monomial with every exponent at most four is nonzero in the Fermat Jacobian ring, hence represents a nonzero generic class to which the criterion applies.
+The resulting functional kills \(J(F)_5\cdot L_{19}\), by choosing \(u\) from the degree-nineteen factor. Thus it descends to \(R_{24}\) and is a scalar multiple of \(\ell\). Pairing against all of \(R_{18}^\rho\) gives the same scalar for \(A\). In degrees twelve and eighteen a monomial of parity \(\rho\) can shed three same-block pairs, so multiplication from the preceding piece spans each piece. This propagates the scalar to both. ∎
+
+### From variation to support
+
+A flat Hodge endomorphism commutes on the graded pieces with every Higgs map. At a submersive point of a dominant base change the lemma applies in all directions. Scalarity there gives scalarity everywhere by flatness. A real subvariation has a flat orthogonal projector of Hodge type \((0,0)\) by polarization, so it is zero or the whole sector.
+
+A divisor at the geometric generic point spreads over a dominant finite-type base change. The same argument works for any complex divisor after the chosen embedding. Include the finitely many extra coefficients in the field to be spread out. Resolve the pair and shrink the base so the resolved components form smooth projective families. By [§3.1](03-geometric-support.md#31-divisor-support-and-its-source) the supported space is the sum of the component Gysin images. Intersect it with the sector. Images and intersections are rational subvariations, so one nonzero class in the intersection forces the whole sector. This proves the theorem and the same assertion for the block families of the lemma. No stability of the divisor under the group is required.
+
+A nonzero **projection** of a Gysin image to a sector also surjects. For projected classes one may need to adjoin translates and a hyperplane to the support. In particular, if the supported space contains the sector, some single component projects onto it. Strictness then gives
+\[
+ h^{2,0}(\widetilde D_i)\ge \dim V^{3,1}=208
+\]
+in the full even case. Components contracted into codimension at least two have zero \((3,1)\) image.
+
+A generic certificate uses only finitely many algebraic coefficients and its support spreads in this way. By [Chapter 1B](01-certificates.md#the-hypersurface-and-its-targets), a certificate for any nonzero invariant primitive residue on the geometric generic even sextic therefore implies certificates for every odd numerator at both pole orders. For example, an odd sextic monomial with exponents at most four survives in the Fermat Jacobian ring and hence generically.
 
 ### Curve families and the parity of deformations
 
@@ -541,17 +558,15 @@ The relative kernel supplies actual curve motions through the chart. A tangent-r
 
 ### The one-reflection criterion
 
-Retain the \(Y_{2}\) reflection \(r\) as well as \(\tau\). The residual sector has \(\tau\)-character \(+1\) and \(r\)-character \(-1\); its residue numerators are \(Y\)-odd and \(Y_{2}\)-even. The second calculation above proves dimensions \((126,492,126)\), all monomial projectors, anchor connectivity and middle-piece multiplication surjectivity for the allowed 144-dimensional infinitesimal deformation space.
+Retain the \(Y_2\) reflection \(r\) as well as \(\tau\). Take \(P=(X_0,X_1,X_2)\), \(Q=(Y_0,Y_1)\) and the singleton block \(Y_2\). The numerators of parity \(\rho\) correspond to the residual sector of characters \(\tau=1,\ r=-1\). Counting reduced monomials gives Hodge numbers \((126,492,126)\).
 
-**Corollary.** A finite-type family of divisor supports dominating the one-reflection coefficient space and carrying a nonzero residual \((3,1)\) class generically supports the entire residual sector. Consequently it supports \(H^4(X)^\tau\), and its residual support components satisfy \(\sum_i h^{2,0}(E_i)\ge126\).
-
-**Proof.** Apply the preceding argument with the second set of monomial calculations. The \(r\)-invariant complement has the Fano support of Chapter 3. ∎
+**Corollary.** A divisor supporting one nonzero residual class at the geometric generic point of the one-reflection family supports all \(744\) residual directions. At least one of its components has \(h^{2,0}\ge126\) on a resolution. Adjoining the Fano support for the \(r\)-invariants from [Chapter 3](03-geometric-support.md) gives support for \(H^4(X)^\tau\).
 
 The coefficient dimension of this family is 158, by counting even-\(Y\), even-\(Y_{2}\) sextics. The preserving subgroup \(GL_{3}(X)\times GL_{2}(Y_{0},Y_{1})\times G_{m}(Y_{2})\) has dimension fourteen. Four outside Fermat orbit monomials, \(Y_{2}^{5}\cdot Y_{0},Y_{2}^{5}\cdot Y_{1},Y_{1}^{5}\cdot Y_{2},Y_{0}^{5}\cdot Y_{2}\), attain the upper bound \(158+18-14=162\). Its projective normal-form, saturated and quotient dimensions are therefore \((157,161,144)\). The two-reflection theorem of Chapter 3B imposes an additional \(X\) reflection. The [common quadratic theorem](03b-weighted-threefolds.md#3b16-two-moving-parameters-and-a-common-quadratic-form) reaches all \(744\) residual directions by a moving determinant without imposing that additional reflection. Its projective locus has dimension \(74\). None of this family, the two-reflection family or the \(127\)-dimensional quadratic-net family dominates the \(161\)-dimensional one-reflection locus.
 
 ### Strict growth and sectors
 
-The zero-or-full alternative of the theorem has a second form. Hodge symmetry replaces the Hodge metric, the hypothesis is a matching condition on monomials, and the conclusion concerns the real sub-variations of one sector at a time. It applies to weighted threefolds as well as to fourfolds.
+For other symmetry groups one can test the Higgs maps at a single member. The following criterion applies to weighted threefolds as well as fourfolds.
 
 Use the [strict-growth lemma](03b-weighted-threefolds.md#strict-growth) with equal dimensions. In ordered bases indexed by \(I,J\), each multiplication below takes surviving indices to distinct indices in increasing order. In the graph of all these multiplications it suffices to cover the output indices and to have
 \[
@@ -559,7 +574,7 @@ Use the [strict-growth lemma](03b-weighted-threefolds.md#strict-growth) with equ
 \]
 Then the images of every nonzero proper subspace span a space of strictly larger dimension.
 
-One matching verifies the hypothesis. Suppose the graph has a perfect matching \(\mu:I\to J\), and draw an arrow \(i\to i'\) on \(I\) whenever \(i\) is joined to \(\mu(i')\). If this directed graph is strongly connected, the hypothesis holds: \(\mu(S)\) consists of \(|S|\) neighbours of \(S\), and if \(S\) had no other neighbour, no arrow would leave \(S\). When \(I=J\) and the relation is symmetric, a closed path of odd length through every vertex exactly once is such a certificate. Take \(\mu\) to be its successor map. The arrows then include the two-step translation along the path, which is transitive because the length is odd.
+One matching verifies the hypothesis. Suppose the graph has a perfect matching \(\mu:I\to J\), and draw an arrow \(i\to i'\) on \(I\) whenever \(i\) is joined to \(\mu(i')\). If this directed graph is strongly connected, the hypothesis holds. Indeed \(\mu(S)\) consists of \(|S|\) neighbors of \(S\), and if \(S\) had no other neighbor, no arrow would leave \(S\). When \(I=J\) and the relation is symmetric, a closed path of odd length through every vertex exactly once is such a certificate. Take \(\mu\) to be its successor map. The arrows then include the two-step translation along the path, which is transitive because the length is odd.
 
 **Sectors at the Fermat member.** Let \(P\) be \(\mathbb P^5\) or \(\mathbb P(1,1,1,1,2)\), with coordinates \(z_i\) of weights \(w_i\), and let \(F_0=\sum_iz_i^{6/w_i}\). Call a monomial *reduced* if no exponent exceeds four and the exponent of a variable of weight two is at most one. The reduced monomials are a basis of the Jacobian ring of \(F_0\), and in the lexicographic order of exponents multiplication by a monomial is strictly increasing.
 
@@ -567,11 +582,11 @@ Let \(G\) be a finite group of diagonal matrices fixing \(F_0\), let \(\mathcal 
 
 At \(F_0\) the Hodge pieces of \(V_\chi\) have the bases \(\mathcal U_0,\mathcal U_6,\mathcal U_{12},\ldots\), in order of decreasing first Hodge index. The two extreme pieces are nonzero only when \(\chi=\delta\): one is spanned by the constant monomial, the other by the socle monomial, whose character is \(\delta^{-2}\), and \(\chi\) is its own inverse. For a threefold, \(\chi\ne\delta\) gives \(H^{3,0}[\chi]=0\). The [threefold criterion](03-geometric-support.md#threefold-fibers) still requires geometric support. The remaining pieces have types \((2,1),(1,2)\) for a threefold and \((3,1),(2,2),(1,3)\) for a fourfold. Call the first of them the upper piece and the last the lower piece. Their bases are \(\mathcal U_6\) and, respectively, \(\mathcal U_{12}\) or \(\mathcal U_{18}\), and division into the socle monomial is a bijection between the two. The Higgs maps of \(\mathcal B_G\) at \(F_0\) are spanned by the multiplications by the monomials of \(\mathcal T\), up to nonzero scalars, a product that is not reduced being zero.
 
-**Sector alternative.** Suppose \(\chi\ne\delta\). For a threefold, join \(u\in\mathcal U_6\) to \(u\cdot t\in\mathcal U_{12}\) for each \(t\in\mathcal T\). For a fourfold, join \(u\in\mathcal U_6\) to \(u\cdot t\cdot t'\in\mathcal U_{18}\) for all \(t,t'\in\mathcal T\), and suppose in addition that every monomial of \(\mathcal U_{12}\) is a product \(u\cdot t\) with \(u\in\mathcal U_6\) and \(t\in\mathcal T\), and has a reduced product with some element of \(\mathcal T\). If the graph satisfies the hypothesis of the strict-growth lemma, then over every smooth connected variety with a dominant morphism to \(\mathcal B_G\), the pullback of \(V_\chi\) has no real sub-variation other than zero and itself.
+**Sector alternative.** Suppose \(\chi\ne\delta\). Join an upper monomial to every lower monomial obtained by multiplying it by one element of \(\mathcal T\) for a threefold or two for a fourfold. For a fourfold suppose also that every middle monomial is a product \(u\cdot t\) with \(u\in\mathcal U_6\) and \(t\in\mathcal T\). If the graph satisfies the strict-growth condition, the only graded endomorphisms commuting with the Higgs maps at \(F_0\) are scalars. After any smooth connected dominant base change of \(\mathcal B_G\) every flat Hodge endomorphism of \(V_\chi\) is scalar and every real subvariation is zero or the whole sector.
 
-**Proof.** The Hodge pieces of \(V_\chi\) are the parts of character \(\chi\delta^{-1}\) of graded pieces of the Jacobian rings. They form algebraic vector bundles over \(\mathcal B_G\), and the Higgs maps are the multiplication maps. Let \(n=|\mathcal U_6|\), the rank of the upper and of the lower piece. For \(0<r<n\), consider the members at which some \(r\)-dimensional subspaces \(W\) of the upper piece and \(W'\) of the lower piece satisfy \(M(W)\subset W'\) for every Higgs map \(M\), in the case of a threefold, or for every composite \(M\) of two Higgs maps, in the case of a fourfold. They form a closed subset, the image of a closed subset of a product of two Grassmannian bundles. By the lemma it does not contain \(F_0\). For a fourfold, the members at which the Higgs maps fail to carry the \((3,1)\) piece onto the \((2,2)\) piece, or have a common kernel in the \((2,2)\) piece, form two further closed subsets. Neither contains \(F_0\). The first assumption on \(\mathcal U_{12}\) is the surjectivity. For the second, the reduced products of distinct monomials with a given \(t\) are distinct, so a vector killed by every \(t\) involves only monomials without a reduced product. All these conditions therefore hold on a nonempty Zariski-open subset \(\mathcal O\subset\mathcal B_G\).
+*Proof.* The zero sector is immediate. Otherwise subtract an eigenvalue on the upper piece from a commuting endomorphism. If the resulting upper map is nonzero, its kernel and image are both nonzero proper subspaces. The upper-to-lower products carry them into the kernel and the image of the lower map, respectively. By strict growth both dimensions would increase, contrary to rank-nullity since the end pieces have equal dimension. Hence the upper map vanishes. Generation gives vanishing on the remaining pieces.
 
-Let \(U\) be a real sub-variation of the pullback along \(\phi:B'\to\mathcal B_G\). Since \(\phi\) is dominant, there is a point \(b'\) at which it is submersive, with \(\phi(b')\in\mathcal O\). The Higgs maps of the pullback at \(b'\) are those of \(\mathcal B_G\) at \(\phi(b')\), in all directions, and they preserve \(U\). Complex conjugation exchanges the upper and the lower piece of \(U\), so they have the same dimension, and they form a pair \(W,W'\) as above. Hence both are zero or both are everything. For a threefold this proves that \(U\) is zero or everything at \(b'\). For a fourfold, if both are everything, the \((2,2)\) piece of \(U\) contains the images of the \((3,1)\) piece and is everything. If both are zero, every Higgs map vanishes on the \((2,2)\) piece of \(U\), which is therefore zero. The ranks of the Hodge pieces of \(U\) are constant on \(B'\). ∎
+Strict growth persists on a Zariski-open neighborhood of \(F_0\). Indeed failure in rank \(r\), for \(0<r<n=|\mathcal U_6|\), means that all products send some \(r\)-plane into an \(r\)-plane. This is a closed incidence in the product of two relative Grassmannians of the graded Jacobian bundles, proper over the base. Failure to span a piece is also closed. At a submersive point over this open set the scalar argument applies. Alternatively, a real subvariation has equal upper and lower ranks by Hodge symmetry, hence both are zero or both are full by strict growth. In the fourfold case generation of the middle and its dual, injectivity into the collection of lower pieces under all Higgs maps, give the same alternative there. ∎
 
 The following sectors satisfy the hypotheses. Here \(\tau\) is the global involution, \(r\) the reflection of \(Y_2\), and \(s_i\) the paired sign of \((X_i,Y_i)\).
 
@@ -585,9 +600,9 @@ The following sectors satisfy the hypotheses. Here \(\tau\) is the global involu
 | \(\mathbb P^5\) | \(\tau,\ s_2\) | \(1,\ -1\) | \((100,424,100)\) | 118 |
 | \(\mathbb P^5\) | \(\tau,\ s_2\) | \(1,\ 1\) | \((108,442,108)\) | 118 |
 
-The first two rows are the sectors of the weighted threefold theorem of [Chapter 3B](03b-weighted-threefolds.md#3b1-the-weighted-threefold-theorem) and of the order-three theorem of [Chapter 3D, §3D.4](03d-hodge-loci.md#3d4-order-three-weighted-sextics). For the second, the alternative gives the conclusion of the [Higgs lemma of §3D.3](03d-hodge-loci.md#3d3-one-moving-class-and-the-higgs-field). The third and fourth rows are the sectors of the theorem and of the one-reflection corollary above. The fifth is the part of the \(Y\)-even cohomology that the paired-sign corollary of [§3B.9](03b-weighted-threefolds.md#3b9-paired-signs) leaves. The last two rows together make up \(H^4(X)^\tau\) for an even sextic that is also even in the pair \((X_2,Y_2)\).
+The first two rows are the sectors of the weighted threefold theorem of [Chapter 3B](03b-weighted-threefolds.md#3b1-the-weighted-threefold-theorem) and of the order-three theorem of [Chapter 3D, §3D.4](03d-hodge-loci.md#3d4-order-three-weighted-sextics). For the second, the alternative gives the conclusion of the [Higgs lemma of §3D.3](03d-hodge-loci.md#3d3-one-moving-class-and-the-higgs-field). The third and fourth rows are the sectors of the theorem and of the one-reflection corollary above. The fifth is the part of the \(Y\)-even cohomology that the paired-sign corollary of [§3B.9](03b-weighted-threefolds.md#3b9-paired-signs) leaves. The last two rows together make up \(H^4(X)_{\rm prim}^\tau\) for an even sextic that is also even in the pair \((X_2,Y_2)\).
 
-The script below checks the matching, the strong connectivity, the two further conditions for fourfolds, and the counts in the table. The arguments of `sector` are the weights, the largest reduced exponents, the conditions defining \(\mathcal U_k\) and \(\mathcal T\), and the number of Higgs maps composed.
+The script below checks the matching, the strong connectivity, generation of the middle piece for fourfolds, and the counts in the table. The arguments of `sector` are the weights, the largest reduced exponents, the conditions defining \(\mathcal U_k\) and \(\mathcal T\), and the number of Higgs maps composed.
 
 ```python
 from itertools import product
@@ -597,7 +612,6 @@ def sector(weights, caps, kappa, invariant, steps):
         return [e for e in product(*(range(c + 1) for c in caps))
                 if sum(w * x for w, x in zip(weights, e)) == k and test(e)]
     mul = lambda a, b: tuple(x + y for x, y in zip(a, b))
-    reduced = lambda e: all(x <= c for x, c in zip(e, caps))
     T = monomials(6, invariant)
     U = {k: monomials(k, kappa) for k in (6, 12, 18)}
     maps = set(T) if steps == 1 else {mul(s, t) for s in T for t in T}
@@ -624,7 +638,6 @@ def sector(weights, caps, kappa, invariant, steps):
         assert len(seen) == n
     if steps == 2:
         assert set(U[12]) <= {mul(u, t) for u in U[6] for t in T}
-        assert all(any(reduced(mul(u, t)) for t in T) for u in U[12])
     return n, len(U[12]), len(T)
 
 odd = lambda *index: lambda e: sum(e[i] for i in index) % 2 == 1
@@ -645,11 +658,23 @@ assert sector(*fourfold, both(odd(*Y), odd(2, 5)), both(even(*Y), even(2, 5)), 2
 assert sector(*fourfold, both(odd(*Y), even(2, 5)), both(even(*Y), even(2, 5)), 2) == (108, 442, 118)
 ```
 
-**Corollary.** Let \(G\) and \(\chi\) be as in a row of the table for \(\mathbb P^5\). A finite-type family of divisor supports dominating \(\mathcal B_G\) and stable under \(G\), whose Gysin image contains a nonzero class of \(V_\chi\) at the geometric generic point, supports all of \(V_\chi\) there.
+For every fourfold row, a divisor supporting one nonzero class in the complexification of \(V_\chi\) at the geometric generic point supports the whole sector by the intersection argument above. The [rational realization argument](03b-weighted-threefolds.md#regular-frames-and-rational-primitives) uses a differential module in place of the variation.
 
-**Proof.** As in the geometric step of the theorem, resolve the support family and shrink its base. The image of the component Gysin maps is a rational sub-variation over a dominant base change, and it is stable under \(G\). The averaging projector of \(\chi\) carries it onto its intersection with \(V_\chi\), a rational sub-variation of the pullback of \(V_\chi\), which is nonzero by assumption. The sector alternative makes it everything. ∎
+### Varying the diagonal coefficients
 
-A family of supports becomes \(G\)-stable on adjoining its translates. The full subspace of supported classes in a sector is the kernel of its restriction to the generic point. A single family of divisors need only give a nonzero subspace of that kernel. The [rational realization argument](03b-weighted-threefolds.md#regular-frames-and-rational-primitives) has the same form when a differential module replaces the variation. In both arguments nonvanishing must be tested before passing to rational forms modulo exact forms. As after the theorem, a certificate over the generic member of \(\mathcal B_G\), for one target whose residue has a nonzero component in \(V_\chi\), supplies such a family.
+The same conclusion holds for some families of much smaller dimension. Let \(D\) be a fixed \(G\)-invariant sextic of the appropriate weights. Consider the smooth members of
+\[
+ \sum_i a_i\cdot z_i^{6/w_i}+c\cdot D(z).
+\]
+Suppose that at Fermat the multiplications by the reduced monomials occurring in \(D\) have only scalar commuting graded endomorphisms on the sector. Then every flat Hodge endomorphism on a smooth connected dominant base change is scalar. In particular it suffices for \(D\) to contain every element of \(\mathcal T\) in a row of the table.
+
+*Proof.* A local analytic section at a submersive point gives a flat Hodge endomorphism on an open ball in the coefficient family. Continue along a path in its smooth locus to a neighborhood of \(a_i=1,\ c=0\). Preservation of the Hodge filtration continues by the holomorphic identity theorem, and likewise for the conjugate filtration.
+
+Along \(c=0\), choose roots locally and put \(z_i=a_i^{-w_i/6}\cdot x_i\). This identifies the family with the constant Fermat family, so the endomorphism is constant. The \(c\)-directions become \(D((a_i^{-w_i/6}\cdot x_i)_i)\). Their span contains each monomial of \(D\), since distinct monomials give distinct characters of the scaling torus. The constant endomorphism thus commutes with every indicated multiplication, proving scalarity. ∎
+
+**The two blocks of three.** In the full even sector it suffices to have the \(38\) reduced pure-block sextics and **one** reduced mixed even monomial. Here is a direct verification. Let \(u,v\) be distinct reduced odd sextics. Choose \(i\) with \(u_i>v_i\). In the block containing \(i\) take a pure sextic \(t\) with \(t_i=4-v_i\) and all \(t_j\le4-v_j\). There is room since that block of \(v\) has degree at most five. Then \(t\cdot u=0\) and \(t\cdot v\ne0\). Surviving products under \(t\) are distinct. Preservation of all these kernels forces the upper endomorphism to be diagonal.
+
+Within a fixed bidegree the monomials are connected by moving one factor within a block. Two such neighbors have a common reduced multiple obtained from each by a pure sextic in that block. Indeed their maximum in the block has degree \(d+1\) and can be filled to \(d+6\le11\) under the three caps of four. Their diagonal entries therefore agree. Write the mixed monomial in bidegree \((2,4)\), interchanging blocks if necessary. For each \(d=1,3\) it has a surviving product with some upper monomial of bidegree \((d,6-d)\), since the remaining capacities are ten and eight. The same product is obtainable from an upper monomial of first degree \(d+2\) by a pure sextic in the second block. This identifies the scalars for \(1,3,5\). Pure sextics alone generate the next two pieces from their predecessors, since one block of every such monomial has degree at least seven.
 
 ## 4.5 Coefficient variation and pole order
 
@@ -663,7 +688,7 @@ Every odd monomial of degree \(6\cdot q\) is a product of an odd sextic and \(q-
 
 An auxiliary quotient must both have divisor-supported cohomology and reach the required representation of the covering variety. The averaging ideal of §3.1 separates these two conditions: a new correspondence can enlarge the supported image, whereas changing a residue representative within an existing quotient does not enlarge its averaging ideal.
 
-Deformation imposes a further condition. The generic criterion of §4.4 requires a family dominating the relevant coefficient space. The following calculations determine the dimensions and cohomological images of the paired-sign and natural cubic-cover constructions, then compare the source and target dimensions of a direct Fano-extension density test.
+To apply §4.4 to a given coefficient space, the support construction must dominate that space. The following calculations determine the dimensions and cohomological images of the paired-sign and natural cubic-cover constructions, then compare the source and target dimensions of a direct Fano-extension density test.
 
 ### The transcendental part of the surface fibers
 
@@ -917,7 +942,7 @@ The connection still has rank twelve. Extension from \(K\) to \(E\) identifies i
 
 ### A single point in a dominating family
 
-Suppose a family of divisor supports as in [§4.4](#44-a-generic-support-criterion) carries a nonzero invariant primitive \((3,1)\) class at the geometric generic point. After a generically finite extension to choose a join and separate components, either all invariant primitive classes have \(\xi_\ell=0\), or **one closed point of \(C_0\)** suffices for their boundaries, with varying two-form coefficients.
+Suppose a family of divisor supports as in [§4.4](#44-a-generic-support-criterion) carries a nonzero invariant primitive class at the geometric generic point. After a generically finite extension to choose a join and separate components, either all invariant primitive classes have \(\xi_\ell=0\), or **one closed point of \(C_0\)** suffices for their boundaries, with varying two-form coefficients.
 
 Indeed, after shrinking the parameter space, project the Gysin maps of the resolved components to the invariant primitive part. At least one of these maps has nonzero \((3,1)\) image. Its image is a polarizable subvariation, hence the whole invariant primitive variation by §4.4.
 
