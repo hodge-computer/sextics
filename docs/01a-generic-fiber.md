@@ -242,7 +242,7 @@ Consequently \(-\omega\wedge\beta-\theta\wedge\gamma-\sum_i T_{P_i}\wedge\kappa_
 
 ### Elliptic curves with complex multiplication
 
-The second equation in (6) can be eliminated when an endomorphism separates the two cohomology classes. For \(y^2=x^3+1\) this gives the criterion and explicit primitive of [Burns, Theorem 5](https://github.com/user-attachments/files/36729058/elliptic-points.pdf#page=8).
+The second equation in (6) can be eliminated when an endomorphism separates the two cohomology classes. For \(y^2=x^3+1\) this gives the criterion and explicit primitive in [*A Moving-Point Criterion for Rational Exactness on a Skew Sextic*, Theorem 5](https://github.com/hodge-computer/sextics/discussions/127#discussioncomment-20635659), communicated by Alexander Burns.
 
 **Corollary (complex multiplication).** Suppose \(C_0\) has complex multiplication. Choose \(\theta\) so that its class spans the eigenline complementary to \([\omega]\). Then
 \[
