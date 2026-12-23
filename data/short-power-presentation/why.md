@@ -14,16 +14,23 @@ Dropping \(5Y_2\) from \(M\) gives [the section with one free coordinate](../sho
 
 The six-parameter family obtained by varying the coefficients of the six coordinate powers and of \((L+M)^6+(L-M)^6\) up to common scale has scalar weight-four Higgs commutant on \(H^{3,1}(X)^\tau\). Thus the invariant primitive variation splits as \(V_{\mathrm{tr}}\oplus V_{(2,2)}^{\mathrm{flat}}\), with a single irreducible transcendental variation of Hodge numbers \((208,866-d_{\mathrm{flat}},208)\), where \(0\le d_{\mathrm{flat}}\le 290\) is the rank of the flat summand.
 
-On this fixed fourfold, any divisor supporting the residue of \(A=X_0^3\cdot Y_0^3\) supports all \(208\) invariant \((3,1)\) directions and their conjugates. In particular, resolutions of its components satisfy \(\sum_i h^{2,0}(\widetilde D_i)\ge208\), even if the support exists only on this fiber.
+On this fixed fourfold **a divisor supporting any nonzero complex invariant \((3,1)\) class supports all \(208\) directions** and their conjugates. In particular any one component with nonzero projection of its Gysin image to this space must have \(h^{2,0}\ge208\) on its resolution.
 
-Apply [§3.7](../../docs/03-geometric-support.md#37-divided-frobenius-and-support-on-a-fixed-fourfold) at \(23\). To check smooth reduction, note that \(5/7^7\equiv1\). At a singular point write \(r=X_0\), \(s=Y_0\). The gradient equations force \(X_i^5=\ell_i\cdot r^5\) and \(Y_i^5=m_i\cdot s^5\), where \(\ell,m\) are the coefficient vectors of \(L,M\). Thus \((r,s)\ne(0,0)\) and \(L=t\cdot r\), \(M=u\cdot s\) for
+Apply [divided Frobenius](../../docs/03-geometric-support.md#37-divided-frobenius-and-support-on-a-fixed-fourfold) at \(29,43\). Write \(c=5/7^7\). At a singular point put \(r=X_0\), \(s=Y_0\). The gradient equations force \(X_i^5=\ell_i\cdot r^5\) and \(Y_i^5=m_i\cdot s^5\), where \(\ell,m\) are the coefficient vectors of \(L,M\). Thus \((r,s)\ne(0,0)\) and \(L=t\cdot r\), \(M=u\cdot s\) for
 \[
- t\in1+12\mu_5+8\mu_5,\qquad u\in1+8\mu_5+9\mu_5.
+ t=1+\alpha+\beta,\qquad u=1+\beta'+\gamma,\qquad
+ \alpha^5=2^6,\quad \beta^5=(\beta')^5=3^6,\quad\gamma^5=5^6.
 \]
-Put \(B_\pm=(t\cdot r\pm u\cdot s)^5\). The first gradient equation in each block would give a common projective zero of \(r^5+B_++B_-\) and \(s^5+B_+-B_-\). Multiplying their homogeneous resultants over the \(25^2\) choices of \((t,u)\) gives \(2\) modulo \(23\). One can use the Sylvester determinants in \(\mathbb F_{23}[w]/(1+w+w^2+w^3+w^4)\), taking the five powers of \(w\) for \(\mu_5\).
+Put \(B_\pm=(t\cdot r\pm u\cdot s)^5\). The first gradient equation in each block would give a common projective zero of \(r^5+c\cdot(B_++B_-)\) and \(s^5+c\cdot(B_+-B_-)\). The product of their homogeneous resultants over the \(25^2\) choices of \((t,u)\) with multiplicities is \(2,3\) modulo \(29,43\), respectively. Both reductions are smooth.
 
-To compute \(C_{23}\), extract the coefficients of \(F^{44}\) modulo \(529\) before division. Expand in \(\sum X_i^6\), \(\sum Y_i^6\) and the pair of powers. For a required exponent tuple \(E=(E_X,E_Y)\), choosing powers \(i,j\) of the two sums forces exponents \(|E_X|-6i,|E_Y|-6j\) of \(L,M\) in the third factor. This leaves two separate ternary coefficient extractions. Of the \(226\) odd sextic monomials, eliminate the eighteen containing fifth powers using the partials multiplied by coordinates from the opposite block. In increasing lexicographic order of the remaining exponent tuples, with the \(X\) variables first, one obtains
+Extract the coefficients of \(F^{2p-2}\) modulo \(p^2\) before division. Expand in \(\sum X_i^6\), \(\sum Y_i^6\) and the pair of powers. For a required exponent tuple \(E=(E_X,E_Y)\), choosing powers \(i,j\) of the two sums forces exponents \(|E_X|-6i,|E_Y|-6j\) of \(L,M\) in the third factor. This leaves two separate ternary coefficient extractions. Eliminate the eighteen odd sextic monomials containing fifth powers using the partials multiplied by opposite-block coordinates. The characteristic polynomials of \(C_p\) have irreducible factor degrees
 \[
- \det C_{23}\equiv11,\qquad \det[\bar A,C_{23}\bar A,\ldots,C_{23}^{207}\bar A]\equiv15\pmod{23}.
+ \begin{array}{c|l}
+ p&\text{degrees}\\ \hline
+ 29&1,53,73,81\\
+ 43&20,188 .
+ \end{array}
 \]
-Thus the single target already forces the full invariant pole-two space on the same divisor. The calculation leaves open how to construct such a divisor and what further support it supplies in type \((2,2)\).
+The only common subset sums are \(0,208\). Thus every [Galois span](../../docs/03-geometric-support.md#38-galois-spans-and-individual-supports) with positive top has full top.
+
+For the large factor test use \(n=208+866+208=1282\). The part of \(43^{188}-1\) supported on primes at most \(822404\) is \(b=8870872363306800\). Modulo the degree-\(188\) factor, put \(w=t^b\). The constant terms of the reduced representatives of \(w,w^{43^{94}},w^{43^4}\) are \(21,34,2\), respectively. Thus \(w\) lies in neither maximal proper subfield. The degree \(188>104\) forces multiplicity one, giving the claim on the original divisor. The existence of such a divisor and the extent of its support in type \((2,2)\) remain open.

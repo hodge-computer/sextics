@@ -21,8 +21,20 @@ Both have dimension two and a common linear factor, a property preserved by bloc
 
 Exact curation checks find no coordinate reflection, no linear direct-sum decomposition, no subset Euler construction, and no serving junior element among the eighteen projective diagonal symmetries \(G_{18}\cong C_6\times C_3\). Under \(G_{18}\), the target residue lies in a complex eigenspace of Hodge numbers \((0,41,119,26,0)\) (rational conjugate pair \((0,67,238,67,0)\)) and is fixed by an order-six subgroup whose nontrivial fixed strata all have age at least one.
 
-On this fixed fourfold a divisor supporting the target must already carry **all \(67\) top directions of the pair**. To see this, use [§3.7](../../docs/03-geometric-support.md#37-divided-frobenius-and-support-on-a-fixed-fourfold) with \(f=7F\). For an odd sextic monomial of exponent \(m\), put \(e=m+\mathbf1\), indexed from zero in the order \(X_0,X_1,X_2,Y_0,Y_1,Y_2\). The two residue characters are distinguished by
+On this fixed fourfold **a divisor supporting any nonzero complex class of type \((3,1)\) in the pair supports all \(67\) directions in it**. The class may mix the two characters. In particular a single component with nonzero projected Gysin map in this bidegree must supply at least \(67\) holomorphic two-forms on its resolution.
+
+Use [divided Frobenius](../../docs/03-geometric-support.md#37-divided-frobenius-and-support-on-a-fixed-fourfold) with \(f=7F\). For an odd sextic monomial of exponent \(m\), put \(e=m+\mathbf1\), indexed from zero in the order \(X_0,X_1,X_2,Y_0,Y_1,Y_2\). The two residue characters are distinguished by
 \[
  (e_2,e_1+e_3+e_4+2e_5)\equiv(1,2),\ (2,1)\pmod3 .
 \]
-In the first space \(45\) monomials lose four Jacobian pivots and in the second \(28\) lose two. Eliminate the fifth powers using the partials times opposite-block coordinates, with pivot \(42\), and order the rest by increasing exponent tuple. At \(31\) the first \(41\) columns starting with \(A\) and iterating \(C_{31}\) have determinant \(7\) in the first space. At \(11\) the odd iterates \(C_{11}A,\ldots,C_{11}^{51}A\) have determinant \(1\) in the second. Both reductions are smooth by reducing the partials on the six charts with last nonzero coordinate one. The deck group preserves the target line, so these are complementary bounds on the same supported subspace. The calculation leaves the construction of that support open.
+These weight spaces are separately defined over \(\mathbb Q\). The first has \(45\) monomials and the second \(28\). Eliminate the four and two fifth powers respectively using the partials times opposite-block coordinates, with pivot \(42\). The irreducible factor degrees of the characteristic polynomial on the first space are
+\[
+\begin{array}{c|l}
+ p&\text{degrees}\\ \hline
+ 31&1,3,3,14,20\\
+ 67&2,39 .
+\end{array}
+\]
+At \(11\) the two maps between the spaces both have rank \(26\). For smoothness at all three primes write \(F=z^6+B\cdot z^3+R\), with \(z=X_2\). The \(z\)-partial reduces the check to \(R\) and \(R-B^2/4\). For each of these five-variable forms the ideal of the five partials has colength \(5^5\) by homogeneous reduction.
+
+By the [Galois span theorem](../../docs/03-geometric-support.md#38-galois-spans-and-individual-supports) the first dimension of a span is \(0\) or \(41\), the only common subset sums. Injectivity in one direction and surjectivity in the other at \(11\) force the second to be \(0\) or \(26\), respectively. The two positive dimensions are coprime and unequal, giving the assertion for the original divisor. The construction of such a divisor remains open.

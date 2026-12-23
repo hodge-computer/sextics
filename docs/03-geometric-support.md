@@ -513,3 +513,88 @@ For a finite group preserving the target line one may intersect with all transla
 For all pole-two targets on a fixed \(X\), it suffices by linearity to support a monomial basis and take the union of its supports. For a single target the field of definition gives a further conclusion. With \(K\) the algebraic closure of \(\mathbb Q(F)\) in \(\mathbb C\), write \(A=\sum_j c_j\cdot A_j\) with \(A_j\) over \(K\) and \(c_j\) linearly independent over \(K\). The original Gysin image is defined over \(K\) by the same spreading argument. Passing to its quotient shows that \(D\) supports the residue of each \(A_j\).
 
 These tests bound the size of a support if one exists. Even when the iterates exhaust \(V^{3,1}\), the orthogonal complement of the resulting Hodge substructure can still have type \((2,2)\).
+
+## 3.8 Galois spans and individual supports
+
+Fix the equation and allow **any complex class** in the pole-two space. The finitely generated field \(k\subset\mathbb C\) need only contain the data defining the fourfold and the sector under consideration. The class and the supporting divisor can both vary. The question is whether a single divisor can carry a proper nonzero part of that space.
+
+Let \(H\subset V\) be the image of a rational algebraic projector defined over \(k\), possibly \(V\) itself. Intersect \(H\) with images of rational algebraic correspondences from smooth projective varieties over \(\bar k\), allowing Tate twists. Call the resulting subspaces and those obtained by the following operations *geometric*. Take sums, intersections and orthogonal complements for the primitive polarization. Allow kernels and images of rational sums and composites of algebraic endomorphisms of \(H\) and orthogonal projectors onto subspaces already obtained. As in §3.7 these operations give compatible subspaces in the three realizations, with finite Galois orbits. In particular we can intersect \(H\) with the cohomology supported on an arbitrary complex divisor by spreading its Gysin maps.
+
+Call \(T(W)=\mathrm{Fil}^3 W\) the top piece, so \(T(W)_{\mathbb C}=W^{3,1}\). We may keep a grading by characters of a finite abelian group \(G\) of automorphisms of \(X_{\bar k}\) preserving \(H\) and its polarization. Require that Galois normalize the group. Assume the de Rham character spaces \(H_i\) are individually defined over \(k\). This happens for diagonal actions given by monomial weights, even when the eigenvalues are permuted. For group-stable \(W\) put
+\[
+ d(W)=\bigl(\dim T(W)_i\bigr)_i .
+\]
+The entries keep their order under conjugation. With the trivial group there is just one integer.
+
+### Divisibility
+
+**Galois span theorem.** Let \(W\) be a group-stable geometric subspace with \(T(W)\ne0\). Among such subspaces contained in \(W\) choose \(U\) of least total dimension. Let \(S\) be the sum of its conjugates over \(k\). Then
+\[
+ d(S)=m\cdot d(U)
+\]
+for a positive integer \(m\). Every group-stable geometric subspace of \(S\) has dimension vector a multiple of \(d(U)\). In particular, writing \(g\) for the gcd of the entries of \(d(S)\), one has \(\dim T(W)\ge\dim T(S)/g\).
+
+*Proof.* A proper group-stable geometric subspace of \(U\) has zero top by minimality. If nonzero, its orthogonal complement in \(U\) would be smaller with the same top as \(U\), by the Hodge–Riemann relations. Thus \(U\) is simple among these subspaces. The same holds for every conjugate, and all have the same ordered dimensions. Starting with zero, add conjugates until they span \(S\). Each either lies in the preceding sum or adds a direct summand. Strictness gives the formula. Starting instead with any group-stable geometric subspace of \(S\) proves the second assertion. The bound follows from \(m\mid g\) and \(U\subset W\). ∎
+
+If the only possible top pieces of \(G\)- and Galois-stable geometric subspaces are zero and \(T(H)\), then \(d(S)=d(H)\). Intersecting with \(S\) preserves every top piece by strictness. Thus all the vectors are multiples of \(d(H)/m\), with \(m\) dividing every entry of \(d(H)\). Coprime entries force the zero-or-full alternative even before taking conjugates.
+
+### Local factors
+
+The primes of §3.7 test both the span and its multiplicity. Write \(C\) for the linear operator \(p^3\cdot\Phi^{-1}\) in crystalline cohomology over \(\mathbb Q_p\). Use primes where the grading splits the induced lattice on \(H\) and \(C\) permutes the character spaces. For diagonal symmetries of order prime to \(p\) extending to the model, the character idempotents split integrally after adjoining the roots of unity, and the weight spaces descend by the grading. The permutation on weights is multiplication by \(p^{-1}\). With trivial grading there is no extra condition.
+
+The saturated top of \(S\) reduces to a graded \(C_p\)-stable subspace of the reduced top of \(H\), of dimensions \(d(S)\). Thus on a preserved character its dimension is a subset sum of the irreducible factor degrees of the characteristic polynomial over \(\mathbb F_p\), counted with multiplicities. Between two characters an injective map gives a dimension inequality. A surjective map forces a full source to have full target. One can impose all these conditions simultaneously for different embeddings.
+
+**Local refinement.** For each embedding there is a graded \(C_p\)-stable flag on the reduced top of \(S\) whose successive quotients have dimensions
+\[
+ a_1\cdot d(U),\ldots,a_s\cdot d(U),\qquad
+ a_j>0,\qquad \sum_j a_j=m .
+\]
+On a quotient of multiplicity \(a=a_j\) the following hold.
+
+1. On each character, the stable rank of any positive power of \(C_p\) returning to that character is divisible by \(a\). Stable rank is the eventual rank of the iterates, equivalently the number of nonzero roots of the characteristic polynomial with multiplicity.
+2. Put \(n=\dim H\), \(B=n(n+1)/2\) and \(E=\operatorname{lcm}\{e:\varphi(e)\le B\}\), with \(\varphi\) Euler’s totient. The characteristic polynomial of \(C_p^E\) on the whole quotient is an \(a\)-th power. The same holds on a character preserved by \(C\).
+
+*Proof.* Extend the embedding to \(\bar k\) and choose a finite Galois extension \(K/\mathbb Q_p\) over which all the conjugate data are defined. Adjoin the conjugates of \(U\) one local Galois orbit at a time, discarding redundant steps. The successive sums are locally Galois stable. The proof of §3.7 applies to each of them. Their saturated top lattices give the flag, since nested intersections with a fixed lattice have torsion-free successive quotients. By simplicity each successive quotient in characteristic zero is a direct sum of the images of \(a\) members of that orbit.
+
+Write \(K_0\) for the maximal unramified subfield and \(\sigma\) for its arithmetic Frobenius. On restriction to \(K\) the ambient crystalline space extends by scalars to \(K_0\), with descent action on the coefficients. Indeed this follows by taking Galois invariants in the crystalline comparison isomorphism. The subspaces over \(K\) are crystalline by closure under subobjects, and comparison respects sums, intersections and the descent action. Each is stable under \(C\otimes\sigma^{-1}\). Consequently the linear operator \(C\otimes1\) sends each subspace to its \(\sigma\)-conjugate. Inertia acts trivially on the arrangement. Thus each local orbit is cyclic.
+
+Let \(h\) be the length of this orbit. Then \(h\mid E\). Indeed take the orthogonal projectors onto its members. Their rational span has dimension at most \(B\) in Betti cohomology, since the projectors are self-adjoint. Their rational linear relations are identical in de Rham cohomology by comparison. Thus the cyclic permutation acts on this rational span with order \(h\). An eigenvalue of order \(e\) requires \(\varphi(e)\) dimensions over \(\mathbb Q\). Taking the least common multiple of their orders gives the claim.
+
+On the characteristic-zero quotient \(C^E\) preserves every chosen summand. The restrictions are conjugate by powers of \(C\), so the characteristic polynomial is an \(a\)-th power, also on any preserved character. For a character returning after \(r\) steps use \(C^{rE}\). Its restrictions there are conjugate by coefficient automorphisms, since the grading is defined over \(\mathbb Q_p\). Hence they have equal numbers of unit roots, and taking the \(E\)-th power does not change that count.
+
+To pass to the flag, on each locally stable sum the reduction of \(C\) maps the entire saturated lattice into its top by §3.7. Thus for a positive power the characteristic polynomial on the full space reduces to the top polynomial times a power of the variable. The same formula holds on each returning character and passes to successive quotients by division. In particular the nonzero roots on the flag are precisely the reduced unit roots with multiplicity. This proves the stable rank assertion. For \(C^E\) on the whole quotient or on a preserved character all nonzero multiplicities are divisible by \(a\). So is the multiplicity at zero since the total degree is divisible by \(a\). This proves the second assertion. ∎
+
+In particular the characteristic polynomial of \(C_p^E\) on the reduced top of \(S\) factors over \(\mathbb F_p\) into \(m\) monic polynomials of degree \(\dim T(U)\). Indeed each successive quotient supplies \(a_j\) equal factors. This conclusion requires no independence of the individual conjugates after reduction.
+
+### Two useful tests
+
+Suppose \(T(S)=T(H)\). On a preserved character where zero is a simple root, the flag quotient containing it must have \(a=1\), since its dimension and stable rank differ by one. Thus the characteristic polynomial must have a factor of degree \(d(U)_i\) containing that root. This works also for a returning power on a character.
+
+Even an invertible matrix can force \(m=1\). Suppose the characteristic polynomial on the whole top has an irreducible factor of multiplicity one, nonzero constant term and degree \(d>\dim T(H)/2\). In its residue field let \(z\) be the class of the variable. Let \(b\) be the largest divisor of \(p^d-1\) with all prime factors at most \(B+1\). If \(z^b\) still has degree \(d\), the quotient containing this factor must have \(a=1\). Indeed every prime dividing \(E\) is at most \(B+1\), so \(\gcd(E,p^d-1)\mid b\). Thus \(z^b\) is a power of \(z^E\), which must also have degree \(d\). The \(d\) roots stay distinct after raising to \(E\) and no smaller factor can contribute to that orbit. Thus \(\dim T(U)\ge d\), forcing \(m=1\).
+
+### Returning to the given divisor
+
+The supporting divisor need not be group-stable. A second divisibility statement bounds the loss when we forget the group action. By simplicity, \(U\) involves just one rational orbit of characters, since the orbit projectors are rational. The characters in this orbit have the same kernel, so the image of \(G\) on \(U\) is cyclic, of order \(e\) say. Let \(K\subset(\mathbb Z/e)^\times\) be the stabilizer of the ordered multiplicities \(d(U)_\chi\) under \(\chi\mapsto\chi^a\), including zero entries.
+
+**Proposition.** For some \(s\mid |K|\), every geometric subspace of \(S\), without any stability assumption, has top dimension divisible by
+\[
+ \frac{\dim T(S)}{m\cdot s}.
+\]
+
+*Proof.* Choose a minimal nonzero geometric subspace \(L\subset U\), now forgetting \(G\). Its translates span \(U\) by group-stable simplicity, and a selection \(L_1,\ldots,L_s\) gives a direct sum by minimality. Thus \(\dim T(U)=s\cdot\dim T(L)\). The Galois conjugates of the \(L_i\) are again minimal and span \(S\). Adjoining them successively as before proves divisibility. It remains to bound \(s\).
+
+Let \(A\) be the rational endomorphism algebra of \(U\) generated by the cyclic image and the orthogonal projectors onto its geometric subspaces. Its elements extend by zero on the orthogonal complement of \(U\) in \(H\) using the projector onto \(U\). For a generator \(g\) of the image put
+\[
+ A_a=\{R\in A:Rg=g^aR\},\qquad a\in(\mathbb Z/e)^\times .
+\]
+Then \(A=\bigoplus_a A_a\). Indeed every occurring character is faithful on the cyclic image, so each matrix block between characters belongs to exactly one such part. Projection onto that part is the rational average of \(R\mapsto g^{-aj}Rg^j\) over \(j\bmod e\).
+
+Every nonzero element of \(A_a\) is invertible, since its kernel and image are group-stable geometric subspaces of \(U\). Its inverse lies in \(A\) by Cayley–Hamilton. Thus \(A_1\) is a division algebra, each nonzero \(A_a\) has left dimension one over it, and the indices of the nonzero parts form a subgroup under multiplication. This subgroup lies in \(K\), since an invertible map of this kind identifies the top character spaces in the indicated permutation.
+
+On the other hand, restriction to the \(L_i\) identifies \(A\) with the direct sum of the spaces of restrictions \(A|_{L_i}\). To see surjectivity let \(P_i\) be the orthogonal projectors onto the \(L_i\). Their sum is invertible since a vector in its kernel lies in every \(\ker P_i\) by independence, hence is orthogonal to \(U\). The coordinate projections \(P_i\cdot(\sum_j P_j)^{-1}\) therefore belong to \(A\). The restriction spaces have equal left dimension over \(A_1\) by translation. Thus \(s\mid\dim_{A_1} A\mid |K|\). ∎
+
+If \(T(S)=T(H)\), the proposition applies to every geometric subspace of \(H\) by intersection with \(S\). The stabilizer is trivial for the trivial grading or when the top has just two characters of unequal dimensions, since fixing one faithful character fixes the power. When \(T(S)=T(H)\), \(K\) is trivial and \(m=1\), a divisor supporting **any nonzero class** of \(T(H)_{\mathbb C}\) supports the whole space. Apply the result to the intersection with the supported cohomology. If the fixed projector onto \(H\) is nonzero on the Gysin image of \(H^{2,0}\) of a single resolved component, the projected map likewise surjects onto the top, hence \(h^{2,0}\ge\dim T(H)\) on its resolution. For a projector given by a group average or a linear combination of translates this gives support on the union of the translates. Only the intersection argument gives support on the original divisor.
+
+For the full invariant primitive space with trivial grading, a finite set of successful tests applies to every integral even equation with the same reductions at the chosen primes. Indeed changing \(f\) by \(p\cdot g\) changes the coefficient extraction after division only by a multiple of the corresponding coefficient of \(f(Z^p)\cdot f^{p-3}\cdot g\) modulo \(p\). This vanishes by the parity argument of §3.7. The Chinese remainder theorem therefore gives a Zariski-dense set of rational equations as soon as one set of reductions works.
+
+These fixed-member tests concern the top piece and its complex conjugate. The [generic support criterion](04-known-locus-and-frontier.md#44-a-generic-support-criterion) uses variation to reach the middle piece as well.
