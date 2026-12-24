@@ -136,6 +136,8 @@ import json
 import time
 import numpy as np
 
+from verify_pfaffian import check as check_pfaffian
+
 P = 109
 R_CUBE_ROOT_OF_TWO = 57
 I_SQUARE_ROOT_OF_MINUS_ONE = 33
@@ -1157,6 +1159,10 @@ def main():
           f"{pe_family['saturatedDimension']}; the contractions of bidegrees (4, 2) and (2, 4) of "
           f"the displayed member have ranks {pe_family['contractionRanks'][0]} and "
           f"{pe_family['contractionRanks'][1]}.", flush=True)
+    pfaffian = check_pfaffian()
+    print(f"Paired-exchange Pfaffian presentation modulo {pfaffian['prime']} has rank "
+          f"{pfaffian['rank']} and marked trace coefficient {pfaffian['coefficient']}.",
+          flush=True)
     print(f'All Hodge-locus checks passed in {time.time() - start:.0f}s.')
     if args.output:
         with open(args.output, 'w') as handle:
@@ -1164,7 +1170,7 @@ def main():
                        'seedFourfold': fourfold, 'sectorSeed': sector,
                        'sectorHiggsField': sector_field, 'pairedExchangeHiggs': pe_higgs,
                        'pairedExchangeSeed': pe_seed,
-                       'pairedExchangeFamily': pe_family}, handle, indent=2)
+                       'pairedExchangeFamily': pe_family, 'pfaffian': pfaffian}, handle, indent=2)
             handle.write('\n')
 
 

@@ -1059,7 +1059,7 @@ a symmetric correspondence that kills \(H^0\), \(H^4\) and \(\ell\), and fixes t
 
 This holds for every member in \(\mathcal U\). Since \(e_\chi\) is a relative algebraic correspondence over the connected family \(\mathcal B_H\), the [supported-projector specialization of §3.6](03-geometric-support.md#36-supported-projectors-in-families) extends the supported representative to every smooth member. ∎
 
-Although the rational Hodge class \(\gamma\) is produced directly at \(F_0\) without a density argument, moving it along \(N_\gamma\) still uses the Hodge conjecture on the nearby smooth fourfolds \(X'\) and Baire's theorem on relative Hilbert schemes. The moving cycles are not constructed, and neither is the divisor \(D\).
+Although the rational Hodge class \(\gamma\) is produced directly at \(F_0\) without a density argument, moving it along \(N_\gamma\) still uses the Hodge conjecture on the nearby smooth fourfolds \(X'\) and Baire's theorem on relative Hilbert schemes. The Pfaffian construction below supplies explicit moving curves and a support on the general member.
 
 **Remark: an explicit cycle at the Fermat member.** Let \(r=2^{1/3}\) and let \(w=e^{\pi i/6}\) be a primitive twelfth root of unity (so \(w^6=-1\), \(w^3=i\), and \(w^4-w^2+1=0\)). On \(X_0=V(F_0)\), consider the Aoki–Shioda surface ([Braun–Fortin–Lopez Garcia–Villaflor Loyola, §2.2](https://arxiv.org/abs/2401.00470)) and two Fermat planes
 
@@ -1082,6 +1082,54 @@ each cut out as a complete intersection \(f_1=f_2=f_3=0\) in a decomposition \(F
 \]
 
 Since \((2w^2-1)^2=-3\), the map \(\mu_\gamma\) has rank three and kernel \(\langle(X_0^2+Y_0^2,0),(0,1)\rangle\) for any nonzero \(c_{\mathrm{AS}},c_{\Pi_1},c_{\Pi_2}\). Taking \(\kappa=X_0^2+Y_0^2\), only \(\Pi_1\) contributes to the pairing on \(A'=(X_0^2+Y_0^2)X_1Y_1X_2^2\), giving \(\operatorname{soc}_{R(F_0)}(\lambda_\gamma A'\kappa\,\delta_0\delta_1)=-216\,c_{\Pi_1}w^2\ne0\) (and \(-216\,c_{\Pi_1}\ne0\) on \(X_1Y_1X_2^4\)), independently of the relative proportionality constants. This realizes the seed class \(\gamma\) explicitly by algebraic cycles at \(F_0\); the Hodge conjecture is still needed to lift its flat transport to algebraic cycles across \(N_\gamma\).
+
+### The divisor swept out by Pfaffian curves
+
+For a general member of the paired-exchange family one can specify a support for the projector by equations. We give a second construction of the correspondence, using the [Pfaffian criterion of §3B.14](03b-weighted-threefolds.md#a-pfaffian-family-of-curves). The parameter surface now consists of presentations of the **same** fourfold.
+
+Put \(z=(X_0^2+Y_0^2,X_1^2+Y_1^2,X_2^2,Y_2^2)\), \(p_i=X_i\cdot Y_i\) and \(p=(p_0,p_1,p_2)^{\mathsf T}\). The invariant sextics are cubics in \(z\) plus linear forms in \(z\) times the products \(p_i\cdot p_j\), omitting \(p_2^2=z_2\cdot z_3\). These give \(20+20\) independent coefficients. Let \(N\) be a three by three matrix of linear forms in \(z\) and \(R\) another linear form. With \(c,s\in\mathbb G_m\), write
+\[
+ F=c\cdot\det N+p^{\mathsf T}\cdot N\cdot p+q_s\cdot q_{-s}\cdot R .
+\]
+Let \(J(p)\) be the alternating matrix with upper entries \(p_2,-p_1,p_0\) in lexicographic order. Start with
+\[
+ \begin{pmatrix}
+ c\cdot J(p)&c\cdot N\\
+ -c\cdot N^{\mathsf T}&-J(p)
+ \end{pmatrix}
+\]
+and scale the final row and column by \(-1/c^2\) to obtain \(M\). Pfaffian expansion gives \(F=\operatorname{Pf}M+q_s\cdot Q\) with \(Q=q_{-s}\cdot R\).
+
+**Two motions.** The following calculation in characteristic seven checks dominance and the trace with one sample. Use \(c=s=1\), \(R=4z_0+5z_1+z_2+z_3\) and take the coefficient vectors of the entries of \(N\) to be
+\[
+ \begin{pmatrix}
+ (6,6,4,4)&(3,3,3,2)&(2,5,2,2)\\
+ (4,4,4,5)&(5,2,3,3)&(6,1,1,0)\\
+ (5,2,5,5)&(1,6,6,0)&(5,5,1,2)
+ \end{pmatrix}.
+\]
+The resulting sextic is diagonal with coefficients \((1,2,2,1,2,2)\) in the order \(X_0,X_1,X_2,Y_0,Y_1,Y_2\). The differential in the forty parameters other than the coefficient of \(z_3\) in \(R\) and the scalar \(s\) is invertible. Use these last two parameters, in that order, as coordinates along the fiber. In the ordinary trace coefficient \(U\) of §3B.14 one finds
+\[
+ [x^{(4,1,4,4,1,4)}]U=1\pmod 7 .
+\]
+Here \(x=(X_0,X_1,X_2,Y_0,Y_1,Y_2)\). The monomial is fixed by both exchanges, even in each pair and odd under \(\tau\), hence the numerator projection to \(\chi\det\) leaves its coefficient unchanged. All exponents are at most four, so the gradient ideal cannot affect it. The [finite calculation](../scripts/verify_pfaffian.py) solves the two linear systems for the motions and extracts the coefficient by summing against the inverse character on \(\{1\}\times(\mathbb F_7^\times)^5\). Homogeneity forces the first exponent modulo six as well, and the six least residues already sum to eighteen. The calculation uses \(\Theta\) itself, before multiplication by the supertrace factor \(112\).
+
+Both tests lift to the generic point in characteristic zero. For the second, the degree-eighteen gradient space has constant dimension at smooth sextics by the Koszul resolution. Thus the rank increase on adjoining the projected coefficient is witnessed by a nonzero minor, with the motion denominators units at the sample.
+
+**The curves.** In each presentation impose \(q_s=0\) and rank at most two on the leading five by five block of \(M\). These equations imply \(F=0\). In the product of the presentation space with \(\mathbb P^5\) they have just one component of codimension four, which is rational, and no component of smaller codimension. Indeed work first where \(p_2\cdot\delta_1\ne0\). Using the first two indices as a pivot, the vanishing of the remaining alternating Schur complement gives
+\[
+ p^{\mathsf T}\cdot N_{\bullet 0}=p^{\mathsf T}\cdot N_{\bullet 1}=0,\qquad
+ c\cdot(N_{00}\cdot N_{11}-N_{01}\cdot N_{10})+p_2^2=0 .
+\]
+Together with the quadric these solve successively for \(s\), the coefficients of \(z_2\) in \(N_{20},N_{21}\), and \(c\).
+
+Here are the boundary checks. The locus \(z=0\) already has codimension four and \(q_s\) cuts it properly. At \(p=0,\ z\ne0\) the quadric cuts each coordinate plane properly and the first two columns of \(N(z)\) must be dependent. Where \(p,z\) are both nonzero, use any nonzero pivot of \(c\cdot J(p)\). The first two columns of \(N(z)\) vary freely. The rank condition puts both in the image of \(J(p)\), then imposes one determinant equation on their four free coordinates. This gives codimension three over every such point. The excluded locus \(p_2\cdot\delta_1=0\) cuts the irreducible quadric family \(q_s=0\) properly.
+
+Take a general \(F\) and a smooth open surface \(B\) in a component of its space of presentations where the trace test holds. After shrinking, the incidence has codimension at least three in \(X\times B\) by the dimension bound. The Pfaffian criterion supplies a contributing component even after shrinking, so one obtains a family of curves. Close the component over a smooth projective completion \(\bar B\). For an appropriate choice of the component its projection to \(X\), together with its \(H\)-translates, supports the whole \(\chi\)-sector.
+
+Indeed one can spread the completions and component cycles over a generically finite dominant base change of the coefficient space and shrink to a smooth family. The components at the geometric generic point and a resolution of the completion are defined over a finite extension. At least one projected correspondence has nonzero image on the primitive second cohomology of the surface. As in the sector and projector steps above, the weight-four Higgs lemma makes its image the whole sector, and composition with the transpose gives the supported projector.
+
+Consequently the rational chart above maps dominantly to an irreducible divisor in the universal fourfold over the forty coefficients. Its image has dimension at most \(43\), and a general fiber of the image over the coefficients has dimension at least three since a subset of codimension two in \(X\) cannot support a nonzero \((3,1)\) class. The image closure is \(H\)-stable. An exchange replaces \(s\) by \(-s\), while negating all \(Y_i\) negates \(p\) and preserves the three displayed equations. The [specialization argument of §3.6](03-geometric-support.md#36-supported-projectors-in-families) again gives the theorem for every smooth member. At a special member one specializes the correspondence. The equations for a general fiber need not retain the same dimensions there.
 
 **Example: a quadric-contact sextic.** Consider
 

@@ -1269,6 +1269,69 @@ Thus the coefficient with every exponent \(p^j-1\) in \(\alpha\) is nonzero for 
 
 For weights \(w_i\) and complementary weighted degrees summing to \(D\), take \(d_i=D/w_i\), \(0\le m_i\le d_i-2\) and \(\sum_i w_i\cdot(m_i+1)=kD\). At \(p\equiv1\pmod D\) use \(G_i=c_i\cdot X_i^{d_i}\) and \(h_i=(p-1)/d_i\). The truncation selects exponents \(h_i\cdot A_i\), still summing to \(k(p-1)\). All other steps are unchanged.
 
+### A Pfaffian family of curves
+
+The trace of a moving matrix factorization can also detect a specific family of curves. The construction will be used for the [paired exchanges in §3D.8](03d-hodge-loci.md#the-divisor-swept-out-by-pfaffian-curves). Let \(X=(F=0)\subset\mathbb P^5\) be a smooth complex sextic. Over the function field of a smooth projective surface \(\bar B\) suppose that
+\[
+ F=f+q\cdot Q,\qquad f=\operatorname{Pf}M,
+\]
+where \(M\) is an alternating six by six matrix of quadrics, \(q\) a quadric and \(Q\) a quartic. On a smooth affine open \(B\subset\bar B\) where the coefficients are regular, expand \(f=b^{\mathsf T}\cdot u\) in the last column \(u\) above the diagonal. The five entries of \(b\) are the signed maximal Pfaffians of the complementary block. Consider
+\[
+ Z=V(b_1,\ldots,b_5,q)\subset X\times B.
+\]
+
+Let \(P\) be the polynomial Pfaffian adjugate, so \(M\cdot P=P\cdot M=f\cdot\mathrm{id}\). Use all six affine coordinates \(x_i\) and two local parameters \(t_1,t_2\) on \(B\) in the differential
+\[
+ \Theta=\operatorname{Tr}\bigl((dM\wedge dP)^3\bigr)\wedge dq\wedge dQ
+ =U\cdot dx_1\wedge\cdots\wedge dx_6\wedge dt_1\wedge dt_2 .
+\]
+The coefficient \(U\) has spatial degree eighteen. Write \(J_F\) for the gradient ideal of \(F\).
+
+**Pfaffian criterion.** Suppose \(U\) survives modulo the gradient ideal of \(F\) and \(Z\) has codimension at least three in \(X\times B\). Then the closure of some codimension-three component of \(Z\) gives a correspondence from \(\bar B\) to \(X\) with nonzero map
+\[
+ H^{2,0}(\bar B)\longrightarrow H^{3,1}(X).
+\]
+One can test after applying a rational character projector for a finite group of linear symmetries of \(F\), including the volume character in the action on residues. The conclusion then holds after the same projection on the correspondence.
+
+*Proof.* **The trace.** The identities
+\[
+ d\Theta=0,\qquad dF\wedge\Theta=0
+\]
+hold already in the independent entries of \(M,q,Q\). The first follows from the formula. For the second put \(A=dM\cdot M^{-1}\) where \(f\ne0\). Then \(dM\wedge dP=A\wedge df-f\cdot A^2\), with exterior products understood. The term without \(df\) in the trace vanishes by graded cyclicity, since \(\operatorname{Tr}(A^6)=0\). The identity extends polynomially.
+
+With \(E\) the spatial Euler field, \(\iota_E(\Theta/F^4)\) is horizontal and closed by the two identities and Cartan’s formula, since the weight of \(\Theta\) is \(24\). It defines a seven-form on \((\mathbb P^5\setminus X)\times B\). Take its cohomological residue in \(H^6(X\times B)\). In the Künneth summand \(H^4(X)_{\rm prim}\otimes H^2(B)\) its projection to type \((1,3)\) on \(X\) is represented, under the Griffiths identification, by
+\[
+ (U\bmod J_F)\cdot dt_1\wedge dt_2 .
+\]
+Indeed one expands \(U\) in spatial monomials and takes residue in the first factor. The degree-eighteen quotient records precisely the pole-four graded piece.
+
+This two-form extends regularly to \(\bar B\). To see this, take the odd matrices
+\[
+ D_1=\begin{pmatrix}0&M\\P&0\end{pmatrix},\qquad
+ D_2=\begin{pmatrix}0&q\\Q&0\end{pmatrix},\qquad
+ D=D_1\otimes 1+\epsilon_1\otimes D_2
+\]
+where \(\epsilon_1\) is the first grading involution. Then \(D^2=F\cdot\mathrm{id}\) and \(\operatorname{str}((dD)^8)=112\cdot\Theta\). The two differentiated summands commute by the grading and exterior signs. Only two factors from the second summand contribute, giving \(\binom82\) choices and a factor of two from each supertrace. The [regularity theorem](#moving-matrix-factorizations) applies to each ordering of the spatial factors interleaved with the two alternating parameter derivatives. Its cyclicity proof works in any order, and a free summand still has zero parameter derivative. A nonzero regular two-form survives on \(B\), since the kernel of restriction in degree two is spanned by boundary divisor classes of type \((1,1)\).
+
+**The support.** On \(Y=(\mathbb P^5\times B)\setminus Z\) pass to the affine bundle of solutions
+\[
+ b^{\mathsf T}\cdot g+q\cdot h=1,\qquad
+ (g,h)\in\mathcal O(-4)^{\oplus5}\oplus\mathcal O(-2).
+\]
+Its pullback induces a cohomology isomorphism, also over \(X\). Move \(u,Q\) linearly to \(F\cdot g,F\cdot h\), keeping the complementary block and \(q\) fixed. This preserves \(F\). Use the total differential, including the path parameter, and extend \(E\) by the displayed weights. The same closed horizontal form exists throughout the path off \(F=0\), so the two endpoints give the same class there.
+
+At the second endpoint first substitute \(u=t\cdot g,\ Q=t\cdot h\) with \(t\) an independent coordinate of weight six on the cone. The potential becomes \(t\). Under constant rescaling of the last row and column and of \(Q\) by a common scalar, \(\Theta\) scales by its fourth power. Indeed for the diagonal matrix \(L\) scaling the last coordinate, the adjugate transforms as \(\det(L)\cdot L^{-1}\cdot P\cdot L^{-1}\). Hence
+\[
+ \Theta=t^4\cdot C+t^3\cdot dt\wedge\beta
+\]
+with \(C,\beta\) independent of \(t,dt\). The two identities give \(C=0\) and \(d\beta=0\). Now substitute \(t=F\). The contracted form becomes
+\[
+ 6\beta-\frac{dF}{F}\wedge\iota_E\beta .
+\]
+In a local trivialization its residue is \(-\iota_E\beta\). This is a closed horizontal form of weight zero on the whole affine bundle over \(Y\). Thus on \((X\times B)\setminus Z\) the original residue is the restriction of a class in \(H^6(Y)\).
+
+Since \(Z\) has ambient codimension at least four, this class extends to \(\mathbb P^5\times B\). Subtract its restriction to \(X\times B\), which has zero primitive component in degree four on \(X\). What remains comes from \(H^6_Z(X\times B)\), spanned by the codimension-three component classes by duality with top Borel–Moore homology. Close the components in \(X\times\bar B\). At least one class has nonzero \((1,3)\otimes(2,0)\) component, also after the specified projection if used. Complex conjugation and Poincaré duality give the asserted map. ∎
+
 ## 3B.15 A degree-twelve pencil for three cubic decks
 
 Let \((x,y,p)\) and \((a,b,c)\) be the two parity blocks. Write \(D=\mu_3^3\) for the independent rotations of \((p,b,c)\) and \(D_0\) for the kernel of their product character. A \(D_0\)-invariant monomial has its three deck exponents **equal modulo three**. They need not vanish modulo three.
