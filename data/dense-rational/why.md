@@ -23,10 +23,16 @@ The first two rows allow dimensions \(0,15,193,208\) for a [Galois span](../../d
 
 For the large factor test at \(13\), the ambient dimension is \(1282\) and the part of \(13^{193}-1\) supported on primes at most \(822404\) is \(12\). To check this, divide out \(12\) and test the primes congruent to \(1\) modulo \(193\) up to the bound, by the order of \(13\). A root of degree \(193\) still has degree \(193\) after taking its twelfth power. Otherwise that power would lie in the prime field, since \(193\) is prime, giving an equation of degree twelve for the root. Thus the multiplicity is one, giving the zero-or-full alternative on top.
 
-For [the middle piece](../../docs/03-geometric-support.md#the-middle-piece) use \(p=13\). Starting with \(P=1\) modulo \(p^3\), apply \(P\mapsto (P\cdot f^p-P\cdot f(Z^p))/p\) twice, losing one digit of precision each time. Multiply by \(f^{10}\) to obtain \(G_f^2\cdot f^{10}\) modulo \(13\). The \(3080\) odd monomials of degree twelve index the matrix. Starting with the annihilator of the degree-seven multiples of the partials, the successive dimensions are
+For [the middle piece](../../docs/03-geometric-support.md#the-middle-piece) use \(p=13\). Starting with \(P=1\) modulo \(p^3\), apply \(P\mapsto P\cdot(f^p-f(Z^p))/p\) twice, losing one digit of precision each time. Multiply by \(f^{10}\) to obtain \(G_f^2\cdot f^{10}\) modulo \(13\). The \(3080\) odd and \(3108\) even monomials of degree twelve index the invariant and anti-invariant blocks respectively, by the volume sign. Take \(E_0\) in each block to be the annihilator of the degree-seven multiples of the partials. The successive dimensions are
 \[
- 866\longrightarrow658\longrightarrow450\longrightarrow242\longrightarrow34\longrightarrow0 .
+ \begin{array}{c|rrrrrr}
+  \dim E_r & r=0 & 1 & 2 & 3 & 4 & 5\\ \hline
+  \tau=+1 &866&658&450&242&34&0\\
+  \tau=-1 &885&666&447&228&9&0
+ \end{array}
 \]
-This excludes a nonzero geometric subspace of type \((2,2)\), proving the assertion. In particular every surface on this fourfold has degree divisible by three, and every \(\tau\)-invariant surface has degree divisible by six.
+The first row excludes any nonzero geometric subspace of pure type \((2,2)\) in the invariant primitive sector. Together with the top test this proves the support assertion, which holds for every integral even equation congruent coefficientwise to \(9973F\) modulo \(13^2\cdot19\cdot23=73853\).
 
-The same tests apply to every integral even equation congruent coefficientwise to \(9973F\) modulo \(13^2\cdot19\cdot23=73853\). The top calculations use only the reductions modulo \(13,19,23\), and the middle calculation uses the lift modulo \(13^2\). At \(13\), adjoining \(X_0^3\cdot Y_0^3\) to the degree-six relations increases their rank from \(18\) to \(19\). The target is therefore nonzero. A certificate for it would imply [certificates for every odd numerator at both pole orders](../../docs/01-certificates.md#the-hypersurface-and-its-targets). The existence of such a certificate remains open.
+The two rows together show that **every algebraic surface class is ambient**. A surface of degree \(d\) has class \((d/6)\cdot h^2\) in rational cohomology, where \(h\) is the hyperplane class. Its self-intersection \(d^2/6\) is integral, so \(6\mid d\). Thus the group of numerical classes is \(N^2(X)=\mathbb Z\cdot h^2\). This uses only the middle test. Every sextic over \(\mathbb Q\) congruent coefficientwise to \(9973F\) modulo \(13^2\) has the same smooth reduction and the same full middle matrix, even without the involution.
+
+At \(13\), adjoining \(X_0^3\cdot Y_0^3\) to the degree-six relations increases their rank from \(18\) to \(19\). The target is therefore nonzero. A certificate for it would imply [certificates for every odd numerator at both pole orders](../../docs/01-certificates.md#the-hypersurface-and-its-targets). The existence of such a certificate remains open.

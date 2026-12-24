@@ -611,24 +611,26 @@ with orthogonal complement taken in \(H\). In particular if \(P=0\), a divisor s
 \]
 Here the Gysin description of [§3.1](#31-divisor-support-and-its-source) uses all components of the resolved inverse image, including those over higher codimension. ∎
 
-**A bound for \(P\).** Use an embedding and a smooth lift \(f\) as in §3.7. Write \(\mathcal V\) for the lattice there. Assume the projector defining \(H\) splits this lattice integrally with its filtration and commutes with Frobenius. Write
+**A bound for \(P\).** The middle calculation works on **any smooth sextic fourfold**, including one without an involution. For this bound allow \(H\) to be the whole primitive fourth cohomology or the image of a rational algebraic projector on it defined over \(k\). Define geometric subspaces and \(P\) as above. The preceding zero-or-full argument uses the absence of types \((4,0)\) and \((0,4)\) in \(H\). For the bound it suffices that \(P\) itself has type \((2,2)\).
+
+Use an embedding and a smooth lift \(f\) as in §3.7. Let \(\mathcal V\) be the full primitive crystalline lattice. Assume the projector defining \(H\) splits this lattice integrally with its filtration and commutes with Frobenius. Put
 \[
  G_f=\frac{f(Z^p)-f(Z)^p}{p},\qquad
- E=\left((\mathbb F_p[Z]/J(f))_{12}^-\right)^\vee .
+ E=\left((\mathbb F_p[Z]/J(f))_{12}\right)^\vee .
 \]
-Thus \(E\) is the annihilator of the odd degree-twelve Jacobian relations. In the dual monomial coordinates let
+Thus \(E\) annihilates all degree-seven multiples of the six partials. In the dual monomial coordinates let
 \[
  M_{ab}=[Z^{p\cdot(b+\mathbf1)-(a+\mathbf1)}]\,
  G_f^2\cdot f^{p-3}\pmod p
- \qquad (|a|=|b|=12,\quad |a_Y|,|b_Y|\text{ odd}).
+ \qquad (|a|=|b|=12).
 \]
-A negative exponent gives zero. Identify \(E\) with the reduction of \(\operatorname{gr}^2\mathcal V\) as below and take \(E_0\) to be its summand for \(H\). For character calculations the coordinates are dual to the numerator monomials. Form
+A negative exponent gives zero. Identify \(E\) with the reduction of \(\operatorname{gr}^2\mathcal V\) as below and take \(E_0\) to be its summand for \(H\). For an even equation the matrix splits by parity of the \(Y\)-degree. The volume form changes sign, so odd numerator exponents give the invariant piece and even ones the anti-invariant piece. Form
 \[
  E_{r+1}=E_0\cap M^{-1}E_r.
 \]
 Then \(\dim P\le\dim E_r\) for every \(r\). On stabilization one can use the stable rank of \(M\) on the final space.
 
-*Proof.* By §3.7 the crystalline realization of \(P\) has a saturated lattice \(L=\mathcal V\cap P_{\rm cris}\) contained in \(\mathrm{Fil}^2\mathcal V\). The map \(\Phi/p^2\) is an automorphism of \(L\) by filtered divisibility and the determinant formula there. Reduction of \(L\) injects into \(E_0\). Indeed if \(x\in L\) lies in \(\mathrm{Fil}^3\mathcal V+p\cdot\mathrm{Fil}^2\mathcal V\), then \(\Phi(x)/p^2\in p\mathcal V\cap L=pL\), whence \(x\in pL\).
+*Proof.* As in §3.7, Galois stability gives a crystalline realization of \(P\) with saturated lattice \(L=\mathcal V\cap P_{\rm cris}\) contained in \(\mathrm{Fil}^2\mathcal V\). The divided-power argument there gives \(\Phi(\mathrm{Fil}^i\mathcal V)\subset p^i\mathcal V\) for \(i=2,3\) before taking any eigenspaces. Thus \(\Phi/p^2\) preserves \(L\). It is an automorphism since \(\Phi\) scales the nondegenerate pairing on \(P\) by \(p^4\). Reduction of \(L\) injects into \(E_0\). Indeed if \(x\in L\) lies in \(\mathrm{Fil}^3\mathcal V+p\cdot\mathrm{Fil}^2\mathcal V\), then \(\Phi(x)/p^2\in p\mathcal V\cap L=pL\), whence \(x\in pL\).
 
 The same divisibility gives a map
 \[
@@ -642,11 +644,11 @@ Project the divided-power complex of §3.7 to its function term modulo \(p\) and
  H^2(\Omega_X^2)\longrightarrow H^4(\mathcal O_X(-12))
  \xrightarrow{\ f^2\ }H^4(\mathcal O_{3X}).
 \]
-The first map has kernel the ambient line and image the kernel of the next conormal arrow on \(H^4\). Indeed the first two terms of the resolution have cohomology only in degree four, and the last has the ambient line in degree two and zero in degree three, by the Euler and restriction sequences. The second map is injective since \(H^3(\mathcal O_{2X})=0\). Dually, the Euler sequence gives all degree-seven multiples of the partials, with multiples of \(f\) redundant by Euler's identity. Thus the primitive invariant grade embeds with image \(E\) in the Laurent basis \(Z^{-b-\mathbf1}\).
+The first map has kernel the ambient line and image the kernel of the next conormal arrow on \(H^4\). Indeed the first two terms of the resolution have cohomology only in degree four, and the last has the ambient line in degree two and zero in degree three, by the Euler and restriction sequences. The second map is injective since \(H^3(\mathcal O_{2X})=0\). Dually, the Euler sequence gives all degree-seven multiples of the partials, with multiples of \(f\) redundant by Euler's identity. Thus the primitive grade embeds with image \(E\) in the Laurent basis \(Z^{-b-\mathbf1}\).
 
 Write the function term as \(f^2\cdot h\) modulo \(I^{[3]}\), with \(h\) a lifted Čech 4-cochain of degree \(-12\) and \(\delta h=f\cdot e\). Its connecting class is represented by \(e\). Applying \(\Phi/p^2\) and projecting gives \(G_f^2\cdot h(Z^p)\), since \(f^p/p=(p-1)!\cdot f^{[p]}\) disappears and filtration three contributes zero. The coboundary is \(G_f^2\cdot f^p\cdot e(Z^p)\) modulo \(p\). Dividing by \(f^3\) gives exactly \(M\). Hence the image of \(L/pL\) in \(E_0\) is carried invertibly onto itself by \(M\), proving both bounds. ∎
 
-**Computing the return condition.** For \(u\in E_0\) it suffices to test \(Mu\) against \(f\) times the odd sextics. Indeed restriction from \(3X\) to \(2X\) is multiplication by \(f\) in the connecting coordinates. By the grade-one injection of §3.7 its vanishing is exactly return to filtration two. The image then belongs to \(E_0\) by compatibility of the projector. Thus the first step costs at most \(\dim T(H)\) dimensions, the rank of the bottom piece. Each further step pulls back the same equations by one more iterate.
+**Computing the return condition.** For \(u\in E_0\) it suffices to test \(Mu\) against \(f\) times the sextics. Indeed restriction from \(3X\) to \(2X\) is multiplication by \(f\) in the connecting coordinates. Projection to \(H^4(\mathcal O_{2X})\) detects the quotient by filtration two. Restricting further to \(X\) gives the identity on grade zero. On grade one use the conormal injection of §3.7 into \(H^4(\mathcal O_X(-6))\), which injects into \(H^4(\mathcal O_{2X})\) since \(H^3(\mathcal O_X)=0\). Thus vanishing is exactly return to filtration two. The image then belongs to \(E_0\) by compatibility of the projector. Each step imposes at most \(h^{0,4}(H)+h^{1,3}(H)\) conditions, by pulling back the same equations by one more iterate. On the invariant piece one needs only odd sextics.
 
 For a column \(u\) lifted to annihilate the Jacobian relations modulo \(p^3\), one may compute
 \[
@@ -656,13 +658,25 @@ For a column \(u\) lifted to annihilate the Jacobian relations modulo \(p^3\), o
 \]
 Indeed after expansion of \(p^2\cdot G_f^2\) any term containing \(f(Z^p)\) contracts \(u\) against multiples of \(f\), by shifting \(b\) by the exponents of \(f\). Divide **after** summing. The original formula shows that the middle test depends only on the lift modulo \(p^2\).
 
-**Algebraic classes.** If \(P=0\), every algebraic surface class projects to zero in \(H\), since its projection spans a geometric subspace of type \((2,2)\). By the [degree-four corollary](#degree-four-hodge-classes), if \(H\) is divisor-supported it then contains no nonzero rational Hodge class.
+**Algebraic classes.** If \(P=0\), every algebraic surface class projects to zero in \(H\). Indeed spread the surface on the fixed fourfold and specialize to a \(\bar k\)-point as in §3.7. Its class is unchanged, so its projection spans a geometric subspace of type \((2,2)\). By the [degree-four corollary](#degree-four-hodge-classes), if \(H\) is divisor-supported it then contains no nonzero rational Hodge class.
 
-In particular, when \(H=V\) and \(P=0\), every surface \(S\subset X\) of degree \(d\) satisfies
+This also constrains the source of support. Under the hypotheses of the theorem with \(P=0\), suppose a single resolved component \(Y\) has nonzero Gysin image after projection to \(H\). The projected image is geometric and hence equals \(H\). If \(H\) has Hodge numbers \((a,b,a)\), then
+\[
+ h^{2,0}(Y)\ge a,\qquad h^{1,1}(Y)-\rho(Y)\ge b .
+\]
+Indeed the projected Gysin map surjects on each Hodge piece, and the Néron–Severi group of \(Y\) maps to algebraic surface classes, which project to zero.
+
+For the full primitive cohomology, \(P=0\) implies that every algebraic surface \(S\subset X\) of degree \(d\) satisfies
+\[
+ [S]=\frac d6\cdot h^2\quad\text{in }H^4(X,\mathbb Q),\qquad 6\mid d .
+\]
+Indeed intersect with the hyperplane square \(h^2\), then use integrality of \([S]^2=d^2/6\) and squarefreeness of six. Thus the group of integral codimension-two cycles modulo numerical equivalence is \(N^2(X)=\mathbb Z\cdot h^2\). This conclusion requires no divisor support hypothesis. Since the whole test depends only on \(f\bmod p^2\), it persists under arbitrary integral changes of the equation by multiples of \(p^2\), even changes breaking a symmetry used to compute the matrix.
+
+For an even equation, vanishing of \(P\) in the invariant primitive piece \(V\) alone gives
 \[
  [S]+\tau^*[S]=\frac d3\cdot h^2 .
 \]
-The square \(2d^2/3\) is integral, so \(3\mid d\). For an invariant surface the square of \([S]=(d/6)\cdot h^2\) gives \(6\mid d\). These degree restrictions require no support assumption.
+The square \(2d^2/3\) is integral, so \(3\mid d\). For an invariant class the preceding argument gives \(6\mid d\).
 
 **Congruences.** For the full invariant primitive space the top tests depend only on the reductions of an integral even equation at the chosen primes. Indeed replacing \(f\) by \(f+p\cdot g\) changes the divided coefficient in §3.7 modulo \(p\) by a multiple of the corresponding coefficient of \(f(Z^p)\cdot f^{p-3}\cdot g\), zero by parity. Prescribing also the equation modulo \(p^2\) at the primes used for the middle piece therefore preserves both tests. Any successful collection of congruences gives a Zariski-dense set of integral equations.
 
