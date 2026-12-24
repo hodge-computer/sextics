@@ -147,6 +147,13 @@ def validate_program(data, root, instance):
         isinstance(source.get("definition"), str) and source["definition"],
         "missing source definition",
     )
+    if data.get("kind") == "pfaffian-incidence":
+        require(instance == "quadric-contact-residual" and data.get("sample") is True
+                and "degree" not in data and data.get("curves") == f"meshes/{instance}.bin.gz"
+                and source == {"path": "scripts/qcr_curves.py", "definition": "Tracer.residual"},
+                "invalid Pfaffian sample")
+        return data
+    require("sample" not in data, "unknown sampling method")
     traces = {
         "symmetric-pencil": ("symmetric-sextic-residual", 342,
                              "scripts/symmetric_curves.py", "norm_ratio"),

@@ -1,1 +1,0 @@
-The Pfaffian curves detect one nonzero relation among residues. Arithmetic simplicity then gives exactness for the whole sector, including this target. The Pfaffian equations describe the curves used in that argument. To draw a divisor we need a denominator for a primitive of this particular residue after specialization.
