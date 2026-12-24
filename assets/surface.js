@@ -322,6 +322,10 @@
     function input(target, name, event) {
       const properties = {};
       for (const key of keys) if (event[key] !== undefined) properties[key] = event[key];
+      if (name === 'pointerdown') {
+        properties.offsetX = event.offsetX;
+        properties.offsetY = event.offsetY;
+      }
       if (name === 'keydown') {
         if (
           event.metaKey ||

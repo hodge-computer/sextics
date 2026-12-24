@@ -478,6 +478,7 @@
       '<div class="mathematical-prose">' + traceGuide(record) +
       (path ? '<div id="viewNotes"><p role="status">Loading the explanation…</p></div>' : '') +
       sliceGuide(record) + '<details><summary>Camera controls</summary>' +
+      '<p>Press and hold a detail for a 12× close-up. Drag while holding to inspect the surrounding area. Release to return to the same view.</p>' +
       '<p>Drag or use the arrow keys to rotate. Scroll or pinch to zoom. Shift-drag or drag with two fingers to pan. Double-click or press R to restore the saved camera.</p></details></div>';
     typeset($('dialogContent'));
     syncDialogBounds();

@@ -695,6 +695,7 @@ uniform vec3 uCamRight;
 uniform vec3 uCamUp;
 uniform vec3 uCamBack;
 uniform float uTanHalfFov;
+uniform vec2 uLensOffset;
 uniform float uAspect;
 uniform float uThemeDark;
 out vec4 outColor;
@@ -953,7 +954,7 @@ float computeGlassAO(ivec2 pixel, vec3 P0, vec3 Ngeom, float jitterAng) {
     vec4 ng = texelFetch(uFrontGeom, sp, 0);
     if (ng.w > 0.0) {
       vec2 suv = (vec2(sp) + 0.5) / uResolution;
-      vec2 sndc = suv * 2.0 - 1.0;
+      vec2 sndc = suv * 2.0 - 1.0 + uLensOffset;
       vec3 sRay = normalize(sndc.x * uAspect * uTanHalfFov * uCamRight + sndc.y * uTanHalfFov * uCamUp - uCamBack);
       vec3 Ps = uCamera + sRay * ng.w;
       vec3 diff = Ps - P0;
@@ -997,7 +998,7 @@ void main() {
   float divHalo0 = meta.z;
 
   vec2 uv = gl_FragCoord.xy / uResolution;
-  vec2 ndc = uv * 2.0 - 1.0;
+  vec2 ndc = uv * 2.0 - 1.0 + uLensOffset;
   vec3 rayDir = normalize(
     ndc.x * uAspect * uTanHalfFov * uCamRight +
     ndc.y * uTanHalfFov * uCamUp -
@@ -1179,6 +1180,7 @@ void main() {
       camUp: gl.getUniformLocation(glassResolveProgram, 'uCamUp'),
       camBack: gl.getUniformLocation(glassResolveProgram, 'uCamBack'),
       tanHalfFov: gl.getUniformLocation(glassResolveProgram, 'uTanHalfFov'),
+      lensOffset: gl.getUniformLocation(glassResolveProgram, 'uLensOffset'),
       aspect: gl.getUniformLocation(glassResolveProgram, 'uAspect'),
       themeDark: gl.getUniformLocation(glassResolveProgram, 'uThemeDark')
     };
@@ -1495,6 +1497,7 @@ void main() {
       gl.uniform3fv(glassLoc.camUp, cfg.up);
       gl.uniform3fv(glassLoc.camBack, cfg.back);
       gl.uniform1f(glassLoc.tanHalfFov, cfg.tanHalfFov);
+      gl.uniform2f(glassLoc.lensOffset, cfg.projection[8], cfg.projection[9]);
       gl.uniform1f(glassLoc.aspect, width / Math.max(1, height));
       gl.uniform1f(glassLoc.themeDark, cfg.themeDark);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -2300,6 +2303,16 @@ void main() {
         distance: orbitDistance
       };
     }
+    // Hold still to inspect a detail without moving the eye through a sheet.
+    // The lens lives only for this press. A normal drag cancels it.
+    const magnification = 12;
+    function beginOrbit(e) {
+      const gesture = beginDrag(e.pointerId, 'orbit', e.clientX, e.clientY);
+      gesture.inspectAt = performance.now() + 500;
+      gesture.focusX = 2 * e.offsetX / canvas.clientWidth - 1;
+      gesture.focusY = 1 - 2 * e.offsetY / canvas.clientHeight;
+      return gesture;
+    }
     function effectiveFov() {
       return verticalFov(canvas.width / Math.max(1, canvas.height));
     }
@@ -2327,6 +2340,7 @@ void main() {
       window,
       'blur',
       () => {
+        if (drag?.action === 'inspect') needsDraw = true;
         heldKeys.clear();
         drag = null;
         touches.clear();
@@ -2352,7 +2366,7 @@ void main() {
       (e) => {
         e.preventDefault();
         pauseAutoRotate();
-        zoomCamera(e.deltaY * 0.00135);
+        if (drag?.action !== 'inspect') zoomCamera(e.deltaY * 0.00135);
       },
       { passive: false }
     );
@@ -2361,11 +2375,12 @@ void main() {
       'pointerdown',
       (e) => {
         e.preventDefault();
+        if (drag?.action === 'inspect') needsDraw = true;
         canvas.setPointerCapture?.(e.pointerId);
         if (e.pointerType === 'touch') {
           touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
           if (touches.size === 1) {
-            drag = beginDrag(e.pointerId, 'orbit', e.clientX, e.clientY);
+            drag = beginOrbit(e);
             touchGesture = null;
           } else if (touches.size === 2) {
             pauseAutoRotate();
@@ -2383,14 +2398,9 @@ void main() {
           }
           return;
         }
-        drag = beginDrag(
-          e.pointerId,
-          e.button === 2 || e.button === 1 || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey
-            ? 'pan'
-            : 'orbit',
-          e.clientX,
-          e.clientY
-        );
+        drag = e.button === 0 && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey
+          ? beginOrbit(e)
+          : beginDrag(e.pointerId, 'pan', e.clientX, e.clientY);
       },
       { passive: false }
     );
@@ -2427,9 +2437,17 @@ void main() {
         const dx = e.clientX - drag.x,
           dy = e.clientY - drag.y;
         if (drag.action === 'orbit') {
+          if (drag.inspectAt && Math.hypot(dx, dy) < 4) return;
+          drag.inspectAt = 0;
           rotateCamera(dx, dy);
           drag.x = e.clientX;
           drag.y = e.clientY;
+        } else if (drag.action === 'inspect') {
+          drag.focusX -= 2 * dx / (canvas.clientWidth * magnification);
+          drag.focusY += 2 * dy / (canvas.clientHeight * magnification);
+          drag.x = e.clientX;
+          drag.y = e.clientY;
+          needsDraw = true;
         } else {
           orbitCenter = pannedCenter(drag.center, dx, dy, drag.orientation, drag.distance);
           needsDraw = true;
@@ -2438,6 +2456,7 @@ void main() {
       { passive: false }
     );
     function endPointer(e) {
+      if (drag?.action === 'inspect') needsDraw = true;
       if (e.pointerType === 'touch') {
         touches.delete(e.pointerId);
         if (touches.size === 1) {
@@ -2524,7 +2543,12 @@ void main() {
         }
         return;
       }
-      if (heldKeys.size) {
+      if (drag?.inspectAt && now >= drag.inspectAt) {
+        drag.action = 'inspect';
+        drag.inspectAt = 0;
+        needsDraw = true;
+      }
+      if (heldKeys.size && drag?.action !== 'inspect') {
         const has = (key, alias) => heldKeys.has(key) || heldKeys.has(alias);
         const dx = has('arrowright', 'd') - has('arrowleft', 'a'),
           dy = has('arrowdown', 's') - has('arrowup', 'w'),
@@ -2570,6 +2594,13 @@ void main() {
         Math.max(0.0005, Math.min(0.035, cameraDistance * 0.025)),
         40
       );
+      if (drag?.action === 'inspect') {
+        // Shift the projection so the held detail is at the center of the canvas.
+        projMat[0] *= magnification;
+        projMat[5] *= magnification;
+        projMat[8] = magnification * drag.focusX;
+        projMat[9] = magnification * drag.focusY;
+      }
       gl.uniformMatrix4fv(U.View, false, viewMat);
       gl.uniformMatrix4fv(U.Projection, false, projMat);
       gl.uniform1f(U.FocalPixels, 0.5 * canvas.height * projMat[5]);
@@ -2612,7 +2643,8 @@ void main() {
               right: new Float32Array(basis.right),
               up: new Float32Array(basis.up),
               back: new Float32Array(basis.back),
-              tanHalfFov: Math.tan(effectiveFov() * 0.5),
+              projection: projMat,
+              tanHalfFov: 1 / projMat[5],
               themeDark
             });
           } else {
