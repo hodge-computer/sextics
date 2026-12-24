@@ -1100,23 +1100,56 @@ Let \(J(p)\) be the alternating matrix with upper entries \(p_2,-p_1,p_0\) in le
 \]
 and scale the final row and column by \(-1/c^2\) to obtain \(M\). Pfaffian expansion gives \(F=\operatorname{Pf}M+q_s\cdot Q\) with \(Q=q_{-s}\cdot R\).
 
-**Two motions.** The following calculation in characteristic seven checks dominance and the trace with one sample. Use \(c=s=1\), \(R=4z_0+5z_1+z_2+z_3\) and take the coefficient vectors of the entries of \(N\) to be
+**A fixed-fiber statement.** For fixed \(F\) take the open set of presentations where the differential to the forty coefficients is onto and the locus
+\[
+ Z_b=\{q_s=0,\ \operatorname{rank}M_{\{1,\ldots,5\}}\le 2\}\subset X
+\]
+has dimension at most one. Here \(b\) denotes the presentation and the submatrix is the leading principal block. This open set is a smooth surface when nonempty. Denote by \(D_F\) the union of the divisorial components of the closure of the swept locus and their \(H\)-translates.
+
+There is a Zariski open neighborhood of the smooth diagonal members in this family on which
+\[
+ H^{3,1}(X)[\chi]\ \text{is supported on}\ D_F .
+\]
+The same conclusion holds for **every** member over a number field reducing to a smooth diagonal member at a place above five. In particular one can form the supporting locus directly over the given fourfold, without taking limits of divisors on other fourfolds.
+
+We prove this by spanning the conjugate \(33\)-space using the values and one vertical derivative of the trace in §3B.14. Each component of the surface contributes by the span assertion there. A component of the incidence projecting to codimension at least two in \(X\) contributes zero in these types by coniveau. Thus the indicated divisorial components suffice.
+
+**The divided trace.** Use \(\Theta/5\), which has integral coefficients in the universal variables. Indeed, writing \(C=dM\cdot P\), the expansion in §3B.14 gives
+\[
+ f^3\cdot\operatorname{Tr}\big((dM\wedge dP)^3\big)
+ =3\operatorname{Tr}(C^5)\wedge df .
+\]
+In the trace on the right, cyclic rotation groups the terms in fives with positive sign. Constant index tuples give zero. Reduction modulo five and cancellation of the nonzero polynomial \(f^3\) prove divisibility. Dividing before reduction retains information in characteristic five.
+
+Take \(c=4,\ s=2,\ R=2z_0+2z_1+3z_2+4z_3\) and the following coefficient vectors for \(N\) over \(\mathbb F_5\).
 \[
  \begin{pmatrix}
- (6,6,4,4)&(3,3,3,2)&(2,5,2,2)\\
- (4,4,4,5)&(5,2,3,3)&(6,1,1,0)\\
- (5,2,5,5)&(1,6,6,0)&(5,5,1,2)
+ (0,3,2,1)&(4,1,2,4)&(2,0,3,1)\\
+ (1,4,3,1)&(3,0,2,1)&(0,2,2,4)\\
+ (3,0,2,4)&(0,3,3,1)&(4,4,1,3)
  \end{pmatrix}.
 \]
-The resulting sextic is diagonal with coefficients \((1,2,2,1,2,2)\) in the order \(X_0,X_1,X_2,Y_0,Y_1,Y_2\). The differential in the forty parameters other than the coefficient of \(z_3\) in \(R\) and the scalar \(s\) is invertible. Use these last two parameters, in that order, as coordinates along the fiber. In the ordinary trace coefficient \(U\) of §3B.14 one finds
+The [finite calculation](../scripts/verify_pfaffian.py) gives the diagonal coefficients \((1,1,1,1,1,2)\) in the order \(X_0,X_1,X_2,Y_0,Y_1,Y_2\). The forty columns of the differential complementary to \(R_1,s\), where \(R_1=[z_1]R\), are independent. On the three-space
 \[
- [x^{(4,1,4,4,1,4)}]U=1\pmod 7 .
+ Y_1=X_0+3X_1+4X_2+3Y_0,\qquad Y_2=4X_0+4X_2
 \]
-Here \(x=(X_0,X_1,X_2,Y_0,Y_1,Y_2)\). The monomial is fixed by both exchanges, even in each pair and odd under \(\tau\), hence the numerator projection to \(\chi\det\) leaves its coefficient unchanged. All exponents are at most four, so the gradient ideal cannot affect it. The [finite calculation](../scripts/verify_pfaffian.py) solves the two linear systems for the motions and extracts the coefficient by summing against the inverse character on \(\{1\}\times(\mathbb F_7^\times)^5\). Homogeneity forces the first exponent modulo six as well, and the six least residues already sum to eighteen. The calculation uses \(\Theta\) itself, before multiplication by the supertrace factor \(112\).
+the multiples of the quadric and the five quartic Pfaffians in degree nine have rank \(220=\binom{12}{3}\). Thus \(Z_b\) misses this three-space and has dimension at most one.
 
-Both tests lift to the generic point in characteristic zero. For the second, the degree-eighteen gradient space has constant dimension at smooth sextics by the Koszul resolution. Thus the rank increase on adjoining the projected coefficient is witnessed by a nonzero minor, with the motion denominators units at the sample.
+**The two rows.** Use \(R_1,s\) in that order as local coordinates on the presentation surface. Form the coefficient of the divided trace and its derivative in \(s\) at fixed \(F,R_1\), projecting both numerators to \(\chi\cdot\det\). In the diagonal Jacobian ring retain exponents \(0\le e_i\le4\). Take one representative per exchange orbit, even in each pair and odd in the \(Y\)-block. Group the resulting \(33\) columns by
+\[
+ (e_0+e_3,\ e_1+e_4,\ e_2,\ e_5\bmod 6),\qquad (e_3,e_4\bmod 2),
+\]
+with each modulus applying throughout its tuple. There are \(25\) singleton columns, all nonzero, and four pairs, all independent.
 
-**The curves.** In each presentation impose \(q_s=0\) and rank at most two on the leading five by five block of \(M\). These equations imply \(F=0\). In the product of the presentation space with \(\mathbb P^5\) they have just one component of codimension four, which is rational, and no component of smaller codimension. Indeed work first where \(p_2\cdot\delta_1\ne0\). Using the first two indices as a pivot, the vanishing of the remaining alternating Schur complement gives
+For the computation one solves the two linear systems for the normalized tangent vectors. A step of five times the second vector keeps the output fixed modulo \(25\). Recompute both vectors there. Evaluate the ordinary trace modulo \(125\) at the two points, divide by five, then divide the difference by five to recover the derivative modulo five. This works for any lifts since the divided trace and normalized vectors are regular at the sample. To extract \(x^e\) from either degree-eighteen row, sum its values against \(x^{4\mathbf1-e}\) on \(\mathbb F_5^6\). The total degree is \(24\), so all six exponents must equal four for the sum to survive.
+
+These weights describe the action of independent sixth roots on the first two pairs and the last two individual coordinates, with independent signs on \(Y_0,Y_1\), up to the common volume character. The action preserves the diagonal equation and commutes with the numerator projection. Indeed conjugating either exchange by a sign only adds a paired sign. Character orthogonality now shows that the translates of the two rows span all \(33\) dimensions.
+
+To see these translates inside the same construction, let a diagonal substitution scale \(p\) by a diagonal matrix \(L\) and send \(z\) to \(z'\). Put \(\Delta=\det L\). Replace \(N\) by \(L\cdot N(z')\cdot L\) and \(c\) by \(c/\Delta^2\). The substituted \(q_{\pm s}\) are a common scalar times \(q_{\pm s'}\), so absorb the square of this scalar into \(R(z')\). This gives an invertible transformation of presentations. The normalized alternating matrix differs from the substituted one by a constant diagonal congruence of determinant one. Indeed \(L\cdot J(Lp)\cdot L=\Delta\cdot J(p)\), so before last-coordinate normalization the congruence has blocks \(\Delta^{-3/2}L,\Delta^{-1/2}L\), and normalization multiplies its last entry by \(\Delta^4\). Hence the leading rank condition is preserved and the trace transforms by pullback. The coordinate change on the two motions is a constant rescaling.
+
+Finally the same substitutions over the algebraic closure take the sample equation to any smooth invariant diagonal sextic. The incidence of finitely many presentations over a common sextic is smooth over the coefficient space at this tuple by the forty-column test. The dimension bound on the curves is open by properness. The rank condition on the two rows at all these points together is open as well. The degree-eighteen Jacobian quotient has constant rank by the Koszul resolution, and the character projection is defined over \(\mathbb Z_{(5)}\). The image of the resulting smooth open is open, contains the diagonal locus in characteristic five and contains its characteristic-zero diagonal lifts. Equivalently, at any given lift one may lift the presentations simultaneously by the invertible minors. Nonemptiness of this open fiber persists over \(\mathbb C\). This proves the fixed-fiber statement.
+
+**The universal divisor.** In each presentation impose \(q_s=0\) and rank at most two on the leading five by five block of \(M\). These equations imply \(F=0\). In the product of the presentation space with \(\mathbb P^5\) they have just one component of codimension four, which is rational, and no component of smaller codimension. Indeed work first where \(p_2\cdot\delta_1\ne0\). Using the first two indices as a pivot, the vanishing of the remaining alternating Schur complement gives
 \[
  p^{\mathsf T}\cdot N_{\bullet 0}=p^{\mathsf T}\cdot N_{\bullet 1}=0,\qquad
  c\cdot(N_{00}\cdot N_{11}-N_{01}\cdot N_{10})+p_2^2=0 .
@@ -1139,7 +1172,7 @@ F=\sum_{i=0}^2\bigl(X_i^6+Y_i^6\bigr)
 +\tfrac57 X_0X_1Y_0Y_1\bigl(X_2^2+2Y_2^2\bigr).
 \]
 
-Every term is invariant under \(H\), and modulo \(5\) the equation reduces to the smooth Fermat sextic \(F_0\). Hence \(X=V(F)\) is smooth and \(H^4(X,\mathbb Q)^\tau\subseteq N^1H^4(X,\mathbb Q)\). By [Chapter 1B](01-certificates.md) and the [pole-order reduction of §3.5](03-geometric-support.md#35-from-divisor-support-to-every-pole-order), every \(Y\)-odd numerator admits a rational certificate at every positive pole order. In particular, at \(q=1\) the numerator \(A=X_0^3Y_0^3\) is invariant under both exchanges and even in each pair \((X_i,Y_i)\), so its residue lies in \(H^{3,1}(X)[\chi]\). The theorem gives the existence of a certificate. It gives no denominator.
+Every term is invariant under \(H\), and modulo \(5\) the equation reduces to the smooth Fermat sextic \(F_0\). Hence \(X=V(F)\) is smooth and \(H^4(X,\mathbb Q)^\tau\subseteq N^1H^4(X,\mathbb Q)\). By [Chapter 1B](01-certificates.md) and the [pole-order reduction of §3.5](03-geometric-support.md#35-from-divisor-support-to-every-pole-order), every \(Y\)-odd numerator admits a rational certificate at every positive pole order. In particular, at \(q=1\) the numerator \(A=X_0^3Y_0^3\) is invariant under both exchanges and even in each pair \((X_i,Y_i)\), so its residue lies in \(H^{3,1}(X)[\chi]\). The fixed-fiber statement supports this residue on \(D_F\). Thus a reduced equation cutting out that divisor on \(X\) suffices as denominator by the [prescribed-support theorem](01-certificates.md#prescribed-support-and-pole-multiplicity). Such an equation exists by the Lefschetz theorem on the Picard group and projective normality. The construction specifies the locus by incidence, leaving the elimination to obtain an equation.
 
 ## 3D.9 Weierstrass pencils, moving curves, and singular-pencil specialization
 

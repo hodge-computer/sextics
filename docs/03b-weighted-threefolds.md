@@ -1293,6 +1293,8 @@ The coefficient \(U\) has spatial degree eighteen. Write \(J_F\) for the gradien
 \]
 One can test after applying a rational character projector for a finite group of linear symmetries of \(F\), including the volume character in the action on residues. The conclusion then holds after the same projection on the correspondence.
 
+More precisely, let \(W\subset H^4(X)\) be the sum of the images of \(H^2(\bar B)\) under the closures of all codimension-three components, with the chosen projection. Then \(W^{1,3}\) contains every value of the projected \(U\bmod J_F\) in the Griffiths identification, and all its derivatives in local coordinates on \(B\).
+
 *Proof.* **The trace.** The identities
 \[
  d\Theta=0,\qquad dF\wedge\Theta=0
@@ -1330,7 +1332,13 @@ with \(C,\beta\) independent of \(t,dt\). The two identities give \(C=0\) and \(
 \]
 In a local trivialization its residue is \(-\iota_E\beta\). This is a closed horizontal form of weight zero on the whole affine bundle over \(Y\). Thus on \((X\times B)\setminus Z\) the original residue is the restriction of a class in \(H^6(Y)\).
 
-Since \(Z\) has ambient codimension at least four, this class extends to \(\mathbb P^5\times B\). Subtract its restriction to \(X\times B\), which has zero primitive component in degree four on \(X\). What remains comes from \(H^6_Z(X\times B)\), spanned by the codimension-three component classes by duality with top Borel–Moore homology. Close the components in \(X\times\bar B\). At least one class has nonzero \((1,3)\otimes(2,0)\) component, also after the specified projection if used. Complex conjugation and Poincaré duality give the asserted map. ∎
+Since \(Z\) has ambient codimension at least four, this class extends to \(\mathbb P^5\times B\). Subtract its restriction to \(X\times B\), which has zero primitive component in degree four on \(X\). What remains comes from \(H^6_Z(X\times B)\), spanned by the codimension-three component classes by duality with top Borel–Moore homology. Close the components in \(X\times\bar B\). By Poincaré duality on \(\bar B\), their projected degree-\((4,2)\) Künneth tensors lie in \(W\otimes H^2(\bar B)\). Projecting the first factor further to type \((1,3)\) leaves type \((2,0)\) in the second. Restriction is injective on this second factor, so the regular two-form already lies in
+\[
+ W^{1,3}\otimes H^0(\bar B,\Omega_{\bar B}^2).
+\]
+Its local coefficients and their derivatives therefore take values in the fixed space \(W^{1,3}\). Complex conjugation gives the asserted map. ∎
+
+**Choice of block.** If the leading hyperplane is free to vary, the codimension hypothesis is automatic after a general constant determinant-one change of basis and shrinking \(B\). Indeed \(q\) is nonzero over the generic point by the trace test. On \(X\cap V(q)\) the matrix has rank at most four. The locus of rank at most two is finite, since there \(dF=Q\cdot dq\) in the spatial directions, and a positive-dimensional projective locus would meet \(Q=0\). At rank four, restriction to a hyperplane has rank at most two exactly when the hyperplane contains the two-dimensional kernel. This puts two conditions on the hyperplane, giving at most a curve on the threefold for a general choice. The trace is unchanged by the congruence.
 
 ## 3B.15 A degree-twelve pencil for three cubic decks
 

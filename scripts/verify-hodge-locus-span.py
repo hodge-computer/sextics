@@ -1161,7 +1161,8 @@ def main():
           f"{pe_family['contractionRanks'][1]}.", flush=True)
     pfaffian = check_pfaffian()
     print(f"Paired-exchange Pfaffian presentation modulo {pfaffian['prime']} has rank "
-          f"{pfaffian['rank']} and marked trace coefficient {pfaffian['coefficient']}.",
+          f"{pfaffian['rank']} and projected trace span {pfaffian['span']}, "
+          f"curve test rank {pfaffian['macaulay']}.",
           flush=True)
     print(f'All Hodge-locus checks passed in {time.time() - start:.0f}s.')
     if args.output:
