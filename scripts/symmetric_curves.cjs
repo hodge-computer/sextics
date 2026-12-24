@@ -2,7 +2,7 @@
 //   node scripts/symmetric_curves.cjs <output.f32>
 //   node scripts/symmetric_curves.cjs check
 // The second command prints rounded samples and their signs for exact comparison.
-// See https://github.com/hodge-computer/sextics/discussions/117#discussioncomment-20637922
+// See slices/notes/symmetric-sextic-residual.md
 // for the degree-342 polynomial and its relation to the three-conic field.
 'use strict';
 const fs = require('node:fs');

@@ -1,0 +1,1 @@
+Each ternary block gives a primitive on an auxiliary elliptic companion. The proof combines the two by taking residues in the elliptic variables, including boundary terms. A display needs the denominators surviving this contraction and the trace back to the sextic.

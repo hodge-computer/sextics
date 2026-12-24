@@ -1,0 +1,1 @@
+The moving branch preserves the paired signs, so the proof passes to a cubic in squared coordinates. It builds a primitive on the cubic’s Jacobian over a finite extension of the endpoint field. To plot the trace on this slice we need the denominators after descent and the change back to sextic coordinates.

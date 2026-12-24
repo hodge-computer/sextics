@@ -134,6 +134,12 @@ def validate_program(data, root, instance):
             raise ValueError(f"Display divisor: {message}")
 
     require(data.get("schemaVersion") == 1, "unknown version")
+    # A positive weight on the slice can raise the degree of the evaluator.
+    if "denominatorDegree" in data:
+        d = data["denominatorDegree"]
+        require(type(d) is int and type(data.get("degree")) is int
+                and 0 < d < data["degree"] and "sliceIdentity" not in data,
+                "invalid denominator degree")
     source = data.get("source", {})
     path = (root / source.get("path", "")).resolve()
     require(path.is_relative_to(root.resolve()) and path.is_file(), "missing local source")

@@ -1,0 +1,1 @@
+The branch octic records where the double cover in the dihedral coordinates ramifies. The proof also uses a rational primitive from a moving matrix factorization. To draw the divisor we need a common denominator after bringing that primitive back through the inverse Jacobian of the chart.

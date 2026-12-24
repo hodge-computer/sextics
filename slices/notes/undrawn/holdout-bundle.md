@@ -1,0 +1,1 @@
+The two summands of the target use different quotient maps. The deck symmetry that isolates the first summand misses the second, which needs its own moving conic. A single display would have to clear the sum of the two fields after both traces have been brought back to the same coordinates.

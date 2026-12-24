@@ -1,0 +1,1 @@
+A moving quadratic presentation gives a relation on a family of Weierstrass pencils. To reach this sextic the proof specializes a rational primitive, allowing a pole in the parameter. A denominator in the family can then specialize to zero. The field after the pole is removed is the one to clear and draw.

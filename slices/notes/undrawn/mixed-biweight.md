@@ -1,0 +1,1 @@
+The powers of the Hessian \(H\) in the coordinates of the Jacobian suggest drawing \(H=0\). Those powers only clear the coordinate map. The primitive on the Jacobian comes from a finite trace, and its pullback involves the variation of the cubic. We still need a common denominator for the resulting field.

@@ -1,0 +1,1 @@
+The deformed ternary block requires a new conic. An invertible \(13\times13\) matrix at the seed lets the proof vary its coefficients with the endpoint. The divisor depends on this whole family through integration and trace on the Fermat cover. We still need to evaluate the result downstairs.

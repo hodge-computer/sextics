@@ -1,0 +1,1 @@
+A free line on the weighted quotient deforms through a general point. The proof integrates along these moving lines and takes a finite trace before pulling back by the cubic map. Drawing the seed line would miss the dependence on the point. The missing calculation is a denominator for the traced field on this sextic.

@@ -1,0 +1,1 @@
+The proof replaces a plane cubic by its Weierstrass Jacobian and integrates along polynomial curves there. The map to the Jacobian has visible denominators of its own. A plot would also have to account for the trace over the curve parameters and the correction from varying the map.

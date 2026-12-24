@@ -1,0 +1,1 @@
+The moving conic lives on a quotient of a Fermat cover. Its coefficients are algebraic functions of the point through which it passes. To draw a divisor downstairs we need to evaluate the trace of the integrated field and clear its denominators after descent through the cover.
