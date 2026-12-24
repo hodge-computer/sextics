@@ -94,6 +94,7 @@ html[data-theme='light'] {
   --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, monospace;
 
   --sidebar-w: 296px;
+  --control-height: 38px;
   --topbar-h: 52px;
   --radius: 2px;
 }
@@ -1803,34 +1804,13 @@ body:not(.exploring) .caption-divider {
 .stage-header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
-.stage-header-actions button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  height: 36px;
-  padding: 0 12px;
-  color: var(--stage-ink);
-  background: var(--stage-surface);
-  border: 1px solid var(--stage-toggle-border);
-  border-radius: var(--radius);
-  transition: background-color .14s, color .14s, border-color .14s;
-}
-
 .stage-header-actions .view-info {
-  width: 36px;
-  padding: 0;
-}
-
-.explore-toggle svg {
-  width: 16px;
-  height: 16px;
+  width: var(--control-height);
+  padding-inline: 0;
 }
 
 /* Canvas Viewport Wrapper */
@@ -1954,7 +1934,7 @@ body:not(.exploring) .caption-divider {
   justify-content: center;
   align-items: center;
   gap: 7px;
-  height: 38px;
+  height: var(--control-height);
   padding-inline: 12px;
   border: 1px solid var(--stage-toggle-border);
   border-radius: var(--radius);
@@ -1965,19 +1945,19 @@ body:not(.exploring) .caption-divider {
   transition: background-color .14s, color .14s, border-color .14s;
 }
 
-.stage-btn > svg, .view-info svg {
+.stage-btn > svg {
   width: 20px;
   height: 20px;
   stroke-width: 1.6;
 }
 
-.stage-btn[aria-pressed='true'], .explore-toggle[aria-pressed='true'] {
+.stage-btn[aria-pressed='true'] {
   background: var(--stage-active-bg);
   border-color: var(--stage-accent);
   color: var(--stage-highlight);
 }
 
-.stage-btn:hover:enabled, .stage-header-actions button:hover:enabled,
+.stage-btn:hover:enabled,
 #shaderModes[aria-expanded='true'] {
   background: var(--stage-btn-hover);
   border-color: var(--stage-highlight);
@@ -2107,9 +2087,10 @@ body.exploring .stage-header { padding: 16px 22px 8px }
 
 @container (max-width: 510px) {
   .stage-btn { padding-inline: 10px }
+  #autoRotateToggle, #resetCameraBtn { width: var(--control-height); padding-inline: 0 }
   #autoRotateToggle span, #resetCameraBtn span,
   .stage-slice, .caption-divider, .stage-hint span:last-child { display: none }
-  .stage-actions { gap: 4px }
+  .stage-actions, .stage-header-actions { gap: 4px }
   .stage-toolbar { padding-bottom: max(10px, env(safe-area-inset-bottom)) }
   .stage-header, body.exploring .stage-header { padding: 9px 12px 4px }
   .stage-title, body.exploring .stage-title {
@@ -2120,18 +2101,18 @@ body.exploring .stage-header { padding: 16px 22px 8px }
     font-size: 17px;
   }
   .stage-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px }
-  .stage-header-actions { gap: 5px }
 }
 
 @container (max-width: 392px) {
   .stage-btn { padding-inline: 8px; font-size: 12px; gap: 5px }
   #shaderModes { width: 142px }
   #materialOptions [role='option'] { font-size: 12px; padding-inline: 8px }
-  #divisorToggle > svg { width: 18px }
+  #divisorToggle > svg { width: 20px; height: 20px }
 }
 
 @container (max-width: 350px) {
   #divisorToggle > svg, #toggleLabel { display: none }
+  #exploreToggle { width: var(--control-height); padding-inline: 0 }
   .stage-btn { padding-inline: 6px }
 }
 
@@ -2189,7 +2170,7 @@ body.exploring .stage-header { padding: 16px 22px 8px }
   align-items: center;
   gap: 10px;
   padding: 7px 13px;
-  min-height: 38px;
+  min-height: var(--control-height);
   border: 1px solid var(--rule);
   border-radius: var(--radius);
   text-decoration: none;
