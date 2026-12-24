@@ -9,6 +9,7 @@
       return null;
     }
     if (!path || path === 'home') return { page: 'home' };
+    if (path === 'home/visualization') return { page: 'home', visualization: true };
     if (path === 'leaderboard?mode=comments')
       return { page: 'leaderboard', mode: 'comments', login: null };
     const parts = path.split('/');
@@ -28,7 +29,8 @@
       parts[0] === 'case' &&
       /^[A-Za-z0-9-]+$/.test(parts[1] || '') &&
       parts.length <= 4 &&
-      (parts.length < 3 || ['discussion', 'solution'].includes(parts[2])) &&
+      (parts.length < 3 || (parts.length === 3 && parts[2] === 'visualization') ||
+        ['discussion', 'solution'].includes(parts[2])) &&
       (parts.length < 4 ||
         (parts[2] === 'discussion' ? /^\d+$/ : /^[\p{L}\p{N}_-]+$/u).test(parts[3]))
     ) {
@@ -37,6 +39,7 @@
         caseId: parts[1],
         discussion: parts[2] === 'discussion',
         solution: parts[2] === 'solution',
+        visualization: parts[2] === 'visualization',
         comment: parts[2] === 'discussion' ? parts[3] || null : null,
         anchor: parts[2] === 'solution' ? parts[3] || null : null
       };
@@ -76,9 +79,11 @@
   function startLinks(records, chapters, discussions) {
     const sources = new Map(),
       threads = new Map();
+    sources.set('slices/notes/home.md', '#home/visualization');
     for (const record of records) {
       const route = '#case/' + record.id;
       sources.set('data/' + record.id, route);
+      sources.set('slices/notes/' + record.id + '.md', route + '/visualization');
       sources.set('data/' + record.id + '/why.md', route);
       if (record.formalStatus === 'proved')
         sources.set('data/' + record.id + '/solution.md', route + '/solution');

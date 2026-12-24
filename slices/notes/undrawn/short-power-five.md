@@ -1,0 +1,1 @@
+A determinant from a two-parameter contact supplies one exact numerator. The calculation modulo seven detects a surviving coefficient, which lets the proof propagate exactness to the target. The determinant describes the starting numerator. A display requires the denominator of the field obtained after propagation and specialization.

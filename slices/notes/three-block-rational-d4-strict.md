@@ -1,0 +1,1 @@
+The field fixing \(X_0\) in the [solution](../../data/three-block-rational-d4-strict/solution.md) uses \(D=s^2+s\cdot L+L^2\), where \(s=X_2^2\) and \(L=X_1^2-2Y_1^2\). On this slice \(X_2=0\), so \(D=L^2\). Its two linear sections are \(X_1=\pm\sqrt{2}\cdot Y_1\).

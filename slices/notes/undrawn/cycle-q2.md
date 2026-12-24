@@ -1,0 +1,1 @@
+One nonzero pairing with the incidence correspondence gives a relation among 66 residue classes. Arithmetic simplicity extends exactness to all 66. To draw the divisor we need a primitive for the particular combination used here, carried through specialization to this sextic. The pairing alone gives no equation for that trace.

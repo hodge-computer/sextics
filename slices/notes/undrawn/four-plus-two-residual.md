@@ -1,0 +1,1 @@
+The norm-contact construction produces a relation on a family of four-variable forms. Arithmetic simplicity gives the desired source on the generic member. To evaluate a divisor here we still need to follow a primitive through specialization and the step that restores the two remaining variables.

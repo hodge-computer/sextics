@@ -1,0 +1,1 @@
+The two Fermat targets share a view. Here \(X_1=X_0=x\) and \(X_2=i\cdot z\), with \(x,z\) real. The Euler denominator becomes \(6(x^6-z^6)\), so the trace follows both \(z=x\) and \(z=-x\). The [first Fermat target](../../data/fermat-pair-rational-d4-strict/solution.md) cuts the same surface along \(x=0\).

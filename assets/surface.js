@@ -327,7 +327,7 @@
           event.metaKey ||
           event.ctrlKey ||
           event.altKey ||
-          event.target?.closest?.('input,textarea,select,[contenteditable="true"]')
+          event.target?.closest?.('dialog,input,textarea,select,[contenteditable="true"]')
         )
           return;
         const canvasFocused = document.activeElement === canvas;

@@ -1,0 +1,1 @@
+A shear turns the balanced product \(xyz\) into a variation of the cubic’s coefficients. The field brought back from the Jacobian includes corrections for the moving coordinates. A display needs to clear those terms together with the primitive obtained by tracing over the auxiliary curves.

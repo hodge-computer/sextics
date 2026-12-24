@@ -1,0 +1,1 @@
+The plane sets \(Y_1=X_0\), turning the quartic into \(2(3X_0^2+X_1^2)^2\). The phases matter here. Writing \(X_0=i\cdot x\) and \(X_1=z\) with \(x,z\) real makes the inner quadratic \(z^2-3x^2\), so the two sections \(z=\pm\sqrt{3}\cdot x\) are real.

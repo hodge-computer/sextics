@@ -1,0 +1,1 @@
+The deformation adds \(101000303D\cdot Y_1^4\) to the [coupled sextic](../../data/polarized-contact-coupled-d2/solution.md). It leaves the sections \(X_2=\pm Y_2\) unchanged because \(D=X_2^2-Y_2^2\) vanishes on each. Thus the two sextics have exactly the same intersection with the divisor before taking their respective real slices.

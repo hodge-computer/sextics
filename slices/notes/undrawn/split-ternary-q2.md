@@ -1,0 +1,1 @@
+Write \(f,g\) for the two ternary blocks. Every clearing of the field in the proof has \(D\in(f,g)\), so the divisor must contain \(f=g=0\). This gives a piece we can locate. It leaves open what else appears when we clear the higher residue terms from the two companions.
