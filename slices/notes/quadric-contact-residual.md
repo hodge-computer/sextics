@@ -1,6 +1,6 @@
-The bright paths follow a **moving** Pfaffian presentation. The matrix changes as you travel along a curve. The tracer follows branches from the quadric and linear conditions and draws both antipodal lifts. It also traces the zero set of the normal derivative used to lower poles.
+The [solution](../../data/quadric-contact-residual/solution.md) uses a moving Pfaffian presentation. One possible denominator is the product of a normal derivative and a polynomial obtained by eliminating the presentation parameters and then specializing. We can evaluate the derivative, but we have no formula for evaluating the other factor directly on this slice.
 
-All three contributions belong to one denominator allowed by the [solution](../../data/quadric-contact-residual/solution.md). Other branches and isolated real points may be missing. In particular, the search in real presentation parameters can miss points with only complex lifts.
+Following real presentations can locate individual branches. It can miss limit components and real points with only complex lifts. These branches alone do not establish the full zero set.
 
 ## Two ways to meet the sextic
 
@@ -25,7 +25,7 @@ Expanding the full Pfaffian along that column gives \(c\cdot\det N+p^{\mathsf T}
 \[
  \delta_0^2=t\cdot\delta_1^2\qquad\text{or}\qquad R(z)=0 .
 \]
-The first condition allows either sign of \(s\). On the second branch we also follow negative real \(t\), for which \(s\) is imaginary.
+The first condition allows either sign of \(s\). The second branch also allows negative real \(t\), for which \(s\) is imaginary.
 
 ## One equation before specialization
 
@@ -61,15 +61,15 @@ Write \(F_0\) for the given sextic. Vary its forty coefficients along a line wit
  \Phi_u=F_u\cdot B_u+u^m\cdot H_u,\qquad
  H_0\ne0,\qquad \deg_{X_0}H_u<6 .
 \]
-Let \(H\) be the first nonzero coefficient of \(H_0\) in lexicographically increasing powers of \(\xi\). Order the directions by the twenty cubic monomials in \(z\), then the twenty \(z_i\cdot p_j\cdot p_k\) with \(j\le k\) and \((j,k)\ne(2,2)\), using increasing index tuples within each list. The support sampled here is specified by
+Let \(H\) be the first nonzero coefficient of \(H_0\) in lexicographically increasing powers of \(\xi\). Order the directions by the twenty cubic monomials in \(z\), then the twenty \(z_i\cdot p_j\cdot p_k\) with \(j\le k\) and \((j,k)\ne(2,2)\), using increasing index tuples within each list. A denominator up to powers is
 \[
                  D=H\cdot\frac{\partial F_0}{\partial X_0}.
 \]
 Neither factor is divisible by \(F_0\). On the saved section, complex conjugation acts by the simultaneous sign change on the \(Y\)'s followed by the paired sign change at index two. This preserves the cofactor locus and commutes with taking the remainder in \(X_0\). Thus \(H\) restricts to a real polynomial up to a constant phase.
 
-At pole one replace \(\Phi_u\) in denominators by \(u^m\cdot H_u\). The difference is regular along \(F_u\), so the divergence error is regular there as well. Its only possible spatial poles are now in \(H_u\cdot g_u\). Take the constant Laurent coefficient first in \(u\), then in each direction variable in order. Each extraction commutes with spatial derivatives. Inverting a polynomial in the extraction variable requires only its lowest nonzero coefficient as a new denominator. Thus the primitive has poles only in \(F_0\cdot D\), and the error only in \(D\). Lower the pole in \(F_0\) once more and take the homogeneous part of degree \(-5\). Write that part as \(-V/F_0\). Clearing \(V\) by a positive power of \(D\) now gives the certificate identity. The final normalization may use further powers of the normal derivative. Repeated factors have no effect on the display.
+At pole one replace \(\Phi_u\) in denominators by \(u^m\cdot H_u\). The difference is regular along \(F_u\), so the divergence error is regular there as well. Its only possible spatial poles are now in \(H_u\cdot g_u\). Take the constant Laurent coefficient first in \(u\), then in each direction variable in order. Each extraction commutes with spatial derivatives. Inverting a polynomial in the extraction variable requires only its lowest nonzero coefficient as a new denominator. Thus the primitive has poles only in \(F_0\cdot D\), and the error only in \(D\). Lower the pole in \(F_0\) once more and take the homogeneous part of degree \(-5\). Write that part as \(-V/F_0\). Clearing \(V\) by a positive power of \(D\) now gives the certificate identity. The final normalization may use further powers of the normal derivative. Repeated factors leave the support unchanged.
 
-## How the paths are checked
+## What a regular point of the incidence tells us
 
 For this sextic the symmetric part of \(N\) is
 \[
@@ -81,6 +81,4 @@ For this sextic the symmetric part of \(N\) is
 \]
 and its alternating part has upper entries \((h_2,-h_1,h_0)\). All five of \(h_0,h_1,h_2,\ell,R\) are linear forms in \(z\). Together with \(t,1/c\) these give twenty-two parameters. Matching the remaining cubic in \(z\) gives twenty scalar conditions. The three rank conditions, one branch condition and the unit sphere equation on the four section coordinates give twenty-five equations in twenty-six unknowns.
 
-Fixing one section coordinate gives a square system. An integer arithmetic check proves contraction in a rational box around a corrected center, giving a real zero with invertible Jacobian. The eliminated entries of the symmetric part are recovered by matching the coefficients of the \(z_i\cdot p_j\cdot p_k\) terms. Therefore the implicit function theorem lifts the incidence along every coefficient direction. On such a lift both \(\Phi_u\) and \(F_u\) vanish, hence so does \(H_u\). At \(u=0\) all the direction coefficients vanish at the starting point, including \(H\). This argument holds in a neighborhood as well. Restoring the two spatial directions outside the section gives a three-dimensional germ. Its projection is immersive since a tangent vector with zero spatial part would lie in the kernel of the invertible square Jacobian.
-
-Numerical continuation follows the curves in the joint space of presentations and points. It tests the ranks, the incidence residuals and the original sextic, then draws both lifts before stereographic projection. At each Pfaffian vertex before simplification, the box test locates a regular zero within \(10^{-9}\) in each section coordinate. The edges between them and the closing of each path are numerical. The ordinary slice tracer handles the derivative factor separately. These procedures test the paths found without enumerating the full real zero set.
+Fixing one section coordinate gives a square system. Suppose this system has a real zero with invertible Jacobian. The eliminated entries of the symmetric part are recovered by matching the coefficients of the \(z_i\cdot p_j\cdot p_k\) terms. Therefore the implicit function theorem lifts the incidence along every coefficient direction. On such a lift both \(\Phi_u\) and \(F_u\) vanish, hence so does \(H_u\). At \(u=0\) all the direction coefficients vanish at the starting point, including \(H\). This argument holds in a neighborhood as well. Restoring the two spatial directions outside the section gives a three-dimensional germ. Its projection is immersive since a tangent vector with zero spatial part would lie in the kernel of the invertible square Jacobian.

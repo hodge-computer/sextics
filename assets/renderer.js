@@ -2158,8 +2158,7 @@ void main() {
       await checkpoint();
       if (id !== job || !usable()) return;
       generated = { key, mesh };
-      const trace = !home && selected.formalStatus === 'proved' &&
-        !!(r.divisorProgram || r.divisorTerms?.length);
+      const trace = !!r.divisorProgram;
       upload(mesh, selected, packed || new Float32Array(), trace);
       if (!trace || id !== job || !usable()) return;
 
@@ -2169,9 +2168,7 @@ void main() {
       if (id !== job || !usable()) return;
       let divisorSegments = 0;
       try {
-        const segments = r.divisorProgram?.curves
-          ? await HodgePackedCurves.load(new URL(r.divisorProgram.curves, assetBase), controller.signal)
-          : await options.traceDivisor(selected, mesh, controller.signal);
+        const segments = await options.traceDivisor(selected, mesh, controller.signal);
         if (id !== job || !usable()) return;
         // Only the textures change. Keep the user's live camera and controls.
         curves.upload(segments);

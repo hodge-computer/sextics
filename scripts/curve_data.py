@@ -1,9 +1,8 @@
-"""Packed polylines for expensive offline traces. See assets/packed-curves.js."""
+"""Packed polylines for the homepage illustration. See assets/packed-curves.js."""
 
 import gzip
 import hashlib
 import json
-from pathlib import Path
 import struct
 
 import numpy as np
@@ -14,19 +13,6 @@ def fingerprint(record):
     source = {k: record['render'][k] for k in (
         'planeMatrix', 'phaseSigns', 'displayScale', 'centerOriginal')}
     source['F'] = record['F']['terms']
-    program = record['render'].get('divisorProgram')
-    if program:
-        source['program'] = program
-        tracer = {
-            'symmetric-pencil': 'symmetric_curves.cjs',
-            'weighted-sections': 'fano_curves.py',
-            'pfaffian-incidence': 'qcr_curves.py',
-        }[program['kind']]
-        if program['kind'] == 'pfaffian-incidence':
-            source['seeds'] = hashlib.sha256(
-                Path(__file__).with_name('qcr_seeds.json').read_bytes()).hexdigest()
-        source['tracer'] = hashlib.sha256(
-            Path(__file__).with_name(tracer).read_bytes()).hexdigest()
     return hashlib.sha256(json.dumps(source, sort_keys=True, separators=(',', ':')).encode()).digest()
 
 

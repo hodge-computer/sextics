@@ -42,20 +42,10 @@ def checked_file(root, name):
 
 
 def selected_meshes(site):
-    """Ship only the selected traces. The browser generates every surface."""
-    def curve_path(relative):
-        name = PurePosixPath("assets") / relative
-        if name.parent != PurePosixPath("assets/meshes") or not is_public(str(name)):
-            raise ValueError(f"Unsafe curve path: {name}")
-        checked_file(site, name)
-        return name.as_posix()
-
+    """The homepage illustration is the sole packaged curve asset."""
     home = json.loads(checked_file(site, "assets/home-scene.json").read_text())
-    selected = {curve_path(home["render"]["curves"])}
-    index = json.loads(checked_file(site, "assets/atlas/index.json").read_text())
-    for item in index["records"]:
-        record = json.loads(checked_file(site, item["path"]).read_text())
-        program = record["render"].get("divisorProgram", {})
-        if "curves" in program:
-            selected.add(curve_path(program["curves"]))
-    return selected
+    name = PurePosixPath("assets") / home["render"]["curves"]
+    if name.parent != PurePosixPath("assets/meshes") or not is_public(str(name)):
+        raise ValueError(f"Unsafe curve path: {name}")
+    checked_file(site, name)
+    return {name.as_posix()}

@@ -1,43 +1,34 @@
-The two reflections in the [solution](../../data/holdout-q2/solution.md), due to Jason Long (`HeadOfNaps`), give two degree-\(42\) denominators \(D_1,D_\omega\). The proof uses their product. On this slice the first factor is real and the second is complex. The renderer follows the real factor through sign changes and looks for simultaneous zeros of both parts of the complex factor.
+The two reflections in the [solution](../../data/holdout-q2/solution.md), due to Jason Long (`HeadOfNaps`), give two degree-\(42\) denominators. On this section both have real equations, including the one obtained with a primitive cube root of unity \(\omega\). Both vanish along \(a=0\).
 
-## One quadratic for both reflections
+## Why both equations are real
 
-Write the coordinates in order as \((x,a,c,y,b,d)\). For \(k=1,\omega\), with \(\omega^2+\omega+1=0\), put
+Take \((X_0,X_1,X_2,Y_0,Y_1,Y_2)=(ix,a,c,iy,a,c)\). Put \(u=a^2,\ h=c^2,\ r=x^3\cdot y\). Then
 \[
-\begin{aligned}
-M&=c^2+k^2\cdot d^2,& N&=k\cdot c\cdot d,\\
-J&=x^3\cdot y\cdot a\cdot b,& K&=k^2\cdot a^3\cdot b,\\
-L&=a^6+b^6,& v&=x^6+y^6.
-\end{aligned}
+ F=-x^6-y^6+2u^3+2h^3+u\cdot r+u^2\cdot h.
 \]
-Then \(R=M^3-3M\cdot N^2=c^6+d^6\) and \(F=v+R+J+L+K\cdot N\).
-
-The Taylor resultant \(H=D_k/4\) has weight \(21\) in \((M,N,J,L,K)\) with weights \((1,1,3,3,2)\). Scaling by \(k^2\) preserves \(H\) and replaces \((M,N,K)\) by
+For \(k=1,\omega\), the Taylor resultant \(H\) in the solution uses
 \[
-(k^2\cdot c^2+k\cdot d^2,\ c\cdot d,\ a^3\cdot b).
+ (M,N,J,L,K)=((1+k^2)\cdot h,k\cdot h,u\cdot r,2u^3,k^2\cdot u^2).
 \]
-Only the first entry depends on \(k\). Reducing powers of that entry by \(M^3=R+3M\cdot N^2\) leaves one quadratic. The two evaluations, each multiplied by four, recover the two denominators.
-
-## Keeping small values accurate
-
-Before this reduction we rearrange the resultant on \(F=0\). In the Taylor forms of the cubic \(g\) at \((1,M,N)\), each coefficient of \(u^r\), with \(u\) the first increment, has degree at least \(2r\) in \(a,b\). Scaling \(u\) gives the resultant weight \(1\cdot2\cdot3=6\). Thus every term has degree at least \(12\) in that pair.
-
-To get the same bound in \(x,y\), shear the cubic by
-\((Y,Z)\mapsto(Y+M\cdot X,Z+N\cdot X)\).
-The coefficient of \(X^3\) becomes \(L+K\cdot N+R=-v-J\). Let \(\ell,q,c_3\) be the terms of degrees \(1,2,3\) in the remaining increments at \(X=1\). The sheared Taylor forms \(f_i\) give
+It has weight \(21\) for weights \((1,1,3,3,2)\). Scaling by \(k^2\) preserves \(H\) and replaces this tuple by
 \[
-\begin{aligned}
-f_1&=\ell-(3v+2J)\cdot u,\\
-f_2-2u\cdot f_1&=q+(3v+J)\cdot u^2,\\
-f_3-u\cdot f_2+u^2\cdot f_1&=c_3-v\cdot u^3.
-\end{aligned}
+ (s\cdot h,h,u\cdot r,2u^3,u^2),
+ \qquad s=k^2+k\in\{2,-1\}.
 \]
-These operations preserve the resultant. The same weight argument now applies in \(x,y\).
+Even though \(c=d\) in the notation of the solution, we retain both endpoint denominators from its common clearing.
 
-To keep both bounds, remove the parts of degrees \(0,2,\ldots,10\) in \(a,b\) successively. Each current part is \((v+R)\cdot Q\), since the difference from the original resultant is a multiple of \(F\) and the lower parts have vanished. Replace it by
+## One cubic evaluated twice
+
+Set
 \[
--(J+L+K\cdot N)\cdot Q.
+ G(U,V,W)=2U^3+U^2\cdot W+V^3-3V\cdot W^2+r\cdot U.
 \]
-This raises the degree in \(a,b\). The lowest part of \(v+R\) in \(x,y\) is \(R\), so every term of \(Q\) already has degree at least \(12\) in \(x,y\).
+Let \(P_s\) be the resultant of its linear, quadratic and cubic Taylor terms at \((u,s\cdot h,h)\). After the scaling above, the cubic of the solution is \(G(u\cdot X,Y,Z)\), expanded at \((1,s\cdot h,h)\). Scaling the first increment by \(u\) multiplies the resultant by \(u^{1\cdot 2\cdot 3}\). This polynomial identity holds even at \(u=0\). Thus
+\[
+ D_k=4a^{12}\cdot P_s,\qquad D=16a^{24}\cdot P_2\cdot P_{-1}.
+\]
+The viewer follows the common factor once and evaluates each degree-\(30\) resultant separately. At \(a=1,\ c=y=0,\ x^6=2\), the sextic vanishes and both resultants equal \(-216\).
 
-Finally, where \(v\cdot L\) changes sign on a mesh edge, the renderer samples the real factor again. This can separate two nearby crossings with equal signs at both ends. The probe contributes no curve of its own.
+## Smoothness of the section
+
+At a singular point, \(a=0\) forces all four coordinates to vanish. Otherwise normalize \(a=1\). The other partial derivatives give \(c=0\) or \(c^4=-1/6\), and either \(x=y=0\) or \(x^3=y/2,\ y^4=1/12\). Hence \(|r|+2|h|<6\), contradicting \(6+r+2h=0\) from the derivative in \(a\).

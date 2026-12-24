@@ -4,6 +4,34 @@ from fractions import Fraction
 import math
 
 
+def witness_program(denominator):
+    """Compile sparse witness terms into the same program used by factored displays."""
+    terms = denominator["terms"]
+    nodes = [["variable", j] for j in range(6)]
+
+    def emit(*instruction):
+        nodes.append(list(instruction))
+        return len(nodes) - 1
+
+    def times_monomial(value, powers):
+        for j, power in enumerate(powers):
+            if power:
+                factor = j if power == 1 else emit("pow", j, power)
+                value = emit("mul", value, factor)
+        return value
+
+    # Keep coordinate factors visible to the tracer, including those of even multiplicity.
+    common = [min(e[j] for _, e in terms) for j in range(6)]
+    total = None
+    for coefficient, exponents in terms:
+        term = times_monomial(emit("rational", coefficient),
+                              [e - c for e, c in zip(exponents, common)])
+        total = term if total is None else emit("add", total, term)
+    output = times_monomial(total, common)
+    return {"kind": "polynomial-program", "degree": denominator["degree"],
+            "nodes": nodes, "output": output}
+
+
 def validate_slice_identity(data, denominator, surface, render, folder):
     """Prove the identity before rounding any algebraic constant for the worker."""
     import sympy as sp
@@ -86,49 +114,7 @@ def validate_slice_identity(data, denominator, surface, render, folder):
     return {**data, "nodes": compiled}
 
 
-def validate_quadratic_norm(data, degrees, require):
-    """Check a sparse polynomial evaluated at both roots of R² = h.
-
-    A group is c (u + v R)^i R^j x^(2k) times a sum of monomials
-    in four more coordinates, with binary forms as coefficients.
-    """
-    norm = data["quadraticNorm"]
-    inputs = norm.get("inputs", [])
-    require("output" not in data and "sliceIdentity" not in data, "multiple outputs")
-    require(
-        len(inputs) == 10 and all(type(i) is int and 0 <= i < len(degrees)
-                                and degrees[i] is not None for i in inputs),
-        "invalid norm inputs",
-    )
-    h, u, v, x, *rest = (degrees[i] for i in inputs)
-    require(h == 2*x and u == v + x and rest[-1] == rest[-2], "invalid norm grading")
-    groups = norm.get("groups", [])
-    require(0 < len(groups) <= 4096, "invalid number of norm groups")
-    weight = None
-    count = 0
-
-    def power(n):
-        return type(n) is int and 0 <= n <= 256
-
-    def coefficient(c):
-        return type(c) is int and abs(c) < 2**53
-
-    for i, j, k, c, rows in groups:
-        require(all(map(power, (i, j, k))) and coefficient(c) and rows, "invalid norm group")
-        if weight is None:
-            weight = i + j + 2*k
-        require(i + j + 2*k == weight > 0, "invalid norm scaling weight")
-        for s, t, p, q, terms in rows:
-            exponents = (s, t, p, q, len(terms) - 1)
-            require(all(map(power, exponents)) and all(map(coefficient, terms)), "invalid norm row")
-            count += len(terms)
-            degree = i*u + (j + 2*k)*x + sum(e*d for e, d in zip(exponents, rest))
-            require(2*degree == data["degree"], "incorrect norm degree")
-    require(count <= 100000, "norm table too large")
-
-
-
-def validate_program(data, root, instance):
+def validate_program(data, root):
     def require(ok, message):
         if not ok:
             raise ValueError(f"Display divisor: {message}")
@@ -147,26 +133,6 @@ def validate_program(data, root, instance):
         isinstance(source.get("definition"), str) and source["definition"],
         "missing source definition",
     )
-    if data.get("kind") == "pfaffian-incidence":
-        require(instance == "quadric-contact-residual" and data.get("sample") is True
-                and "degree" not in data and data.get("curves") == f"meshes/{instance}.bin.gz"
-                and source == {"path": "scripts/qcr_curves.py", "definition": "Tracer.residual"},
-                "invalid Pfaffian sample")
-        return data
-    require("sample" not in data, "unknown sampling method")
-    traces = {
-        "symmetric-pencil": ("symmetric-sextic-residual", 342,
-                             "scripts/symmetric_curves.py", "norm_ratio"),
-        "weighted-sections": ("cyclic-triple-fano", 492,
-                              "scripts/fano_curves.py", "direction_equations"),
-    }
-    if data.get("kind") in traces:
-        target, degree, script, definition = traces[data["kind"]]
-        require(instance == target and data.get("degree") == degree
-                and data.get("curves") == f"meshes/{instance}.bin.gz"
-                and source == {"path": script, "definition": definition},
-                "invalid saved trace")
-        return data
     require(data.get("kind") == "polynomial-program" and "curves" not in data, "unknown format")
     nodes = data.get("nodes")
     require(isinstance(nodes, list) and 0 < len(nodes) <= 4096, "invalid program size")
@@ -217,14 +183,6 @@ def validate_program(data, root, instance):
                 else:
                     degree = None if a is None or b is None else a + b
         degrees.append(degree)
-    descriptor = data.get("quadraticNorm", data)
-    if "branchProbe" in descriptor:
-        probe = descriptor["branchProbe"]
-        require(type(probe) is int and 0 <= probe < len(degrees) and (degrees[probe] or 0) > 0,
-                "invalid branch sampling polynomial")
-    if "quadraticNorm" in data:
-        validate_quadratic_norm(data, degrees, require)
-        return data
     output = data.get("output")
     require(type(output) is int and 0 <= output < len(nodes), "invalid output")
     require(

@@ -424,7 +424,7 @@
     const phase = phased.length
       ? ' The coordinates ' + math(phased.join(', ')) + ' are purely imaginary. The others are real.'
       : ' All six coordinates are real.';
-    const divisor = record.D || (record.render.divisorProgram && !record.render.divisorProgram.sample)
+    const divisor = record.render.divisorProgram
       ? '<p>The bright trace marks the zeros of the denominator on the slice. Repeated factors have the same highlight as simple ones.</p>'
       : '';
     return '<details><summary>How the slice is drawn</summary>' +
@@ -442,12 +442,7 @@
       return '<ul class="curve-key"><li>Bitangents</li><li>Branch locus</li><li>' +
         math('X_2=0') + '</li><li>Other coordinate sections</li></ul>';
     const program = record.render.divisorProgram;
-    const stat = (label, value) =>
-      '<span>' + label + '<span class="degree-separator">·</span>' + value + '</span>';
-    if (program?.sample)
-      return '<div class="trace-degrees">' + stat(math('D = 0'), 'Sample') + '</div>';
-    const degree = record.D?.degree ?? program?.denominatorDegree ?? program?.degree;
-    if (degree === undefined) {
+    if (!program) {
       const link = '#case/' + encodeURIComponent(record.id);
       if (isProved(record)) return '<p><a href="' + link + '/solution">Solved</a> · No divisor display yet.</p>';
       if (isExistenceKnown(record)) return '<p>Existence is known. The formal proof is still open. ' +
@@ -456,8 +451,11 @@
         ' here. The ' + math('D=0') + ' switch will become available when a solution has a divisor to draw.</p>' +
         '<p><a href="' + link + '/discussion">Follow the discussion</a></p>';
     }
+    const degree = record.D?.degree ?? program.denominatorDegree ?? program.degree;
+    const stat = (label, value) =>
+      '<span>' + label + '<span class="degree-separator">·</span>' + value + '</span>';
     let guide = '<div class="trace-degrees">' + stat(math('D = 0'), 'Degree ' + degree);
-    if (program && program.degree !== degree)
+    if (program.degree !== degree)
       guide += stat('Tracing polynomial', 'degree ' + program.degree);
     guide += '</div>';
     if (!record.content.visualization) {
@@ -803,8 +801,7 @@
     const toggle = $('divisorToggle');
     const shown = toggle.getAttribute('aria-pressed') === 'true' ||
       toggle.getAttribute('aria-busy') === 'true';
-    const label = !shown ? 'Sextic only' :
-      state.scene.render?.divisorProgram?.sample ? 'Sampled divisor' : 'Sextic with divisor';
+    const label = shown ? 'Sextic with divisor' : 'Sextic only';
     if ($('sliceTitle').textContent !== label) $('sliceTitle').textContent = label;
   }
 
@@ -859,10 +856,6 @@
     $('surface').setAttribute('aria-busy', String(loading));
   }
 
-  function traceStatus() {
-    return state.scene?.render?.divisorProgram?.sample ? 'Loading the sample…' : 'Tracing the divisor…';
-  }
-
   function updateDivisorToggle(visible, pending = false) {
     const toggle = $('divisorToggle');
     const home = state.scene?.id === 'home';
@@ -871,10 +864,7 @@
     toggle.setAttribute('aria-pressed', String(!toggle.disabled && !!state.renderer?.getControls().divisorEnabled));
     toggle.setAttribute('aria-busy', String(pending));
     syncSliceTitle();
-    if (pending) toggle.title = traceStatus();
-    else if (state.scene?.render?.divisorProgram?.sample)
-      toggle.title = visible ? 'Toggle sampled branches of the divisor. Other components may be missing.' :
-        'Sample unavailable.';
+    if (pending) toggle.title = 'Tracing the divisor…';
     else if (home) toggle.title = 'Toggle highlighted curves';
     else if (visible) toggle.title = 'Toggle D = 0 certificate locus';
     else {
@@ -893,7 +883,7 @@
       updateSurfaceLoading();
     }
     const pending = !!status.meta?.divisorPending;
-    $('surfaceStatus').textContent = pending ? traceStatus() :
+    $('surfaceStatus').textContent = pending ? 'Tracing the divisor…' :
       status.state === 'ready' ? '' : status.message || '';
     if (status.state === 'error') updateDivisorToggle(false);
     if (status.state === 'ready' && state.renderer) {
@@ -915,13 +905,10 @@
     const status = record.id === 'home' ? 'solved' : group(record),
       title = record.title;
     const home = record.id === 'home';
-    const hasDivisor = home || (record.formalStatus === 'proved' &&
-      !!(record.render?.divisorTerms?.length || record.render?.divisorProgram));
+    const hasDivisor = home || !!record.render.divisorProgram;
     updateDivisorToggle(hasDivisor, hasDivisor && !home);
     $('homeCurveLabel').hidden = !home;
-    const sample = !!record.render?.divisorProgram?.sample;
-    $('sampleCurveLabel').hidden = !sample;
-    $('atlasCurveLabel').hidden = home || sample;
+    $('atlasCurveLabel').hidden = home;
     $('sceneSwatch').className = `scene-swatch ${status}`;
     $('exploreInfo').innerHTML =
       `<span class="explore-status-dot ${status}" aria-hidden="true"></span><span class="explore-instance-name">${escape(title)}</span>`;

@@ -37,10 +37,9 @@ def polynomial(poly, degree, parity=None):
         seen.add(tuple(powers))
 
 
-def check_visualization(record, displayed):
+def check_visualization(record):
     rid = record["id"]
-    directory = ROOT / "slices/notes"
-    source = (directory if displayed else directory / "undrawn") / f"{rid}.md"
+    source = ROOT / "slices/notes" / f"{rid}.md"
     note = record["content"].get("visualization")
     expected = f"assets/atlas/{rid}/visualization.html"
     if source.is_file():
@@ -83,19 +82,11 @@ def main():
         else:
             require("D" not in record, f"{rid}: open target has a displayed denominator")
             require(
-                not record["render"].get("divisorTerms"),
-                f"{rid}: open target has divisor rendering",
-            )
-            require(
                 not record["render"].get("divisorProgram"),
                 f"{rid}: open target has divisor rendering",
             )
         render = record["render"]
-        check_visualization(record, "D" in record or "divisorProgram" in render)
-        program = render.get("divisorProgram", {})
-        if "curves" in program:
-            require(program["curves"] == f"meshes/{rid}.bin.gz", f"{rid}: wrong curve path")
-            validate_curves(ROOT / "assets" / program["curves"], record, {1})
+        check_visualization(record)
         require(
             render.get("phaseSigns") and len(render["phaseSigns"]) == 6,
             f"{rid}: missing phase choice",
@@ -173,7 +164,7 @@ def main():
             require((ROOT / source["path"]).is_file(), f"{rid}: missing research source")
 
     home = json.loads((ROOT / "assets/home-scene.json").read_text())
-    check_visualization(home, True)
+    check_visualization(home)
     validate_curves(ROOT / "assets" / home["render"]["curves"], home, {1, 2, 4, 8})
 
     print(

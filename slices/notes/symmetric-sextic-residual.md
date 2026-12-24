@@ -1,12 +1,20 @@
-The [solution](../../data/symmetric-sextic-residual/solution.md) sums three fields, one for each singular conic in a pencil. Each summand uses a resultant that tests whether a line on a cubic surface passes through the marked point. Eliminating the pencil parameter and removing factors introduced by the coordinates gives the degree-342 polynomial \(P\) traced here.
+The two triples each sum to zero. This makes the slice a torus and splits the cubic that selects the singular conics in the [solution](../../data/symmetric-sextic-residual/solution.md) into three linear factors. One family of bright curves marks equal absolute Vandermondes in the two triples. The full pattern comes from the degree-342 polynomial \(P\) below.
 
-The display uses **another clearing of the same projective field**. On the sextic cone the field in the proof and a field with denominator \(P\) differ by a multiple of the Euler vector. The argument below establishes that comparison separately from the Lean proof. Different ways of clearing fractions can give different zero sets.
+The display uses **another clearing of the same projective field**. We clear the field before imposing the two zero-sum conditions, since the coordinates of the pencil involve division by those sums. On the sextic cone the field in the proof and a field with denominator \(P\) differ by a multiple of the Euler vector. The argument below establishes that comparison separately from the Lean proof.
 
-## Reading the trace
+## Why a torus appears
 
-On the saved slice the \(X_i\) are real and the \(Y_i\) purely imaginary. The parameter cubic has real coefficients. Away from zeros a conjugate pair contributes a positive product, so the tracer in [`symmetric_curves.cjs`](../../scripts/symmetric_curves.cjs) can compute the sign from the real roots and the signs of the factors removed in the division.
-
-The tracer refines each mesh triangle five times, projects the new vertices back toward the sextic, then bisects sign changes eight times. The tracer checks that the contours close before simplifying them. A small loop can shrink to a point mark at display precision, and a zero without a sign change can escape detection.
+On the [saved plane](../symmetric-sextic-residual.json) the \(X_i\) are real and the \(Y_i\) purely imaginary. Neither triple vanishes on the section, since the other would then have a vanishing sum of sixth powers. Write
+\[
+ X=\sqrt u\cdot\xi,\qquad Y=i\sqrt v\cdot\eta,
+ \qquad \|\xi\|^2=\|\eta\|^2=2 .
+\]
+Each of \(\xi,\eta\) ranges over a circle in the real zero-sum plane. The second elementary symmetric functions are \(Q=-u\) and \(W=v\). At fixed directions the equation for \(r=u/v\) is
+\[
+ \left(\sum_i\xi_i^6\right)\cdot r^3+\tfrac57 r^2
+ -\tfrac{10}7r-\sum_i\eta_i^6=0.
+\]
+There is exactly one positive root, simple by the rule of signs. On the unit sphere \(2(u+v)=1\), so the two circles parametrize the section smoothly. The permutations in either triple act on its circle by rotations and reflections.
 
 ## The pencil and the field to be cleared
 
@@ -123,7 +131,7 @@ Removing the base degree \(3\cdot3+18+3+12+6=48\) leaves \(117-48=69\). The slop
 
 ## Exact evaluation by a cubic norm
 
-The function `norm_ratio` in [`symmetric_curves.py`](../../scripts/symmetric_curves.py) computes a ratio of three-by-three determinants. Clearing \(7d^2\) in \(e\) gives leading coefficient \(\ell=7n\cdot(d\cdot A_c+n\cdot B_c)\). In the monic cubic algebra of \(u=\ell\cdot U\), put
+The following ratio of three-by-three determinants evaluates \(P\) up to a fixed scalar. Clearing \(7d^2\) in \(e\) gives leading coefficient \(\ell=7n\cdot(d\cdot A_c+n\cdot B_c)\). In the monic cubic algebra of \(u=\ell\cdot U\), put
 \[
  v_*=d\cdot\ell\cdot V=n\cdot u+(d-n)\cdot\ell .
 \]
@@ -152,13 +160,43 @@ The proof uses the norm of this last expression for nonvanishing in [`FrameCircu
 \]
 Indeed the two rescalings and doubled gradient contribute \(2^{14}\) per root. The cubic scaling contributes \((7d^2\cdot\ell^3)^{11}\), and \(u^2\cdot v_*^5=d^5\cdot\ell^7\cdot U^2\cdot V^5\). Substitution recovers the previous formula up to a constant. Polynomial continuation specifies the quotient at cancelled factors. Tracing the uncancelled numerator would add spurious components.
 
-**Two checks.** At \((S,Q,T,W,x,y)=(1,0,1,1,-1,0)\) we have \((n,d)=(100,-16)\). The two integer outputs are \(16,4\) modulo \(19\). These coordinates lift to ordered triples by taking the roots of their monic cubics, so \(P\) is nonzero on the cone.
+**Two checks.** At \((S,Q,T,W,x,y)=(1,0,1,1,-1,0)\) we have \((n,d)=(100,-16)\). The integer numerator and denominator in the last formula are \(16,4\) modulo \(19\). These coordinates lift to ordered triples by taking the roots of their monic cubics, so \(P\) is nonzero on the cone.
 
 The normal derivative used to clear fractions in the solution can vanish even where \(P\ne0\). At \((0,1,2,0,z,-2/z)\), \(Q=-W=2\) gives \(F_{X_0}=0\). The sextic equation becomes
 \[
  7z^{12}+495z^6+448=0.
 \]
-This polynomial is squarefree in characteristic zero. At \(z=3\) modulo \(19\) it vanishes, yet the inputs \((S,Q,T,W,n,d)=(9,2,16,-2,-4,1)\) give outputs \(17,11\). If the numerator vanished at every complex root, its Laurent polynomial after multiplication by a power of \(z\) would be divisible over the integers by the primitive polynomial above. Reduction modulo \(19\) excludes this.
+This polynomial is squarefree in characteristic zero. At \(z=3\) modulo \(19\) it vanishes, yet the inputs \((S,Q,T,W,n,d)=(9,2,16,-2,-4,1)\) give numerator and denominator \(17,11\). If the numerator vanished at every complex root, its Laurent polynomial after multiplication by a power of \(z\) would be divisible over the integers by the primitive polynomial above. Reduction modulo \(19\) excludes this.
+
+## Restricting the polynomial to the torus
+
+On the saved plane we have \(S=T=0\), so
+\[
+ e=U\cdot V\cdot(A_c\cdot U+B_c\cdot V+C).
+\]
+The first two roots are precisely where the expressions for the directional resultant have removable factors. One must take the polynomial quotient **before** restricting to this plane.
+
+The [tracing polynomial](../divisors/symmetric-sextic-residual.json) is proportional to \(W^{24}\cdot P|_{S=T=0}\), of degree \(390\). Here \(W>0\) everywhere. Write bidegrees with respect to \((Q,W)\) and \((n,d)\). Factoring the restriction gives
+\[
+ W^{24}\cdot P|_{S=T=0}\ \propto\ (n-d)^4\cdot R_1\cdot R_2\cdot R_3.
+\]
+The first two \(R_i\) have bidegree \((3,6)\) and the third has bidegree \((87,18)\). The factor \(n-d\) cuts out the equal absolute Vandermondes, since \(n=-\Delta_X^2\) and \(d=\Delta_Y^2=-\Delta_{Y/i}^2\). For numerical stability the last factor is written in two pairs of variables
+\[
+\begin{aligned}
+ &(10Q+11W,W),\\
+ &(Q^3\cdot d+W^3\cdot n,\ (5Q\cdot W\cdot(Q+2W)-14(Q^3+W^3))\cdot d)
+\end{aligned}
+\]
+with respective degrees \(33,18\). Where \(d\ne0\), the second pair vanishes precisely when the third factor of \(e\) vanishes identically in \(U\).
+
+**Exact verification.** Denote by \(B\) the polynomial returned by the tracing program and by \(M\) the precise ratio of integer norms above, including the division by \(B_0\cdot B_2\). Both \(B\) and \(W^{24}\cdot M|_{S=T=0}\) have bidegree \((93,34)\). Thus the following calculation verifies the identity by interpolation. Set \(W=d=1\), with \(Q=1,\ldots,94\) and \(n=2,\ldots,36\). For each pair compute
+\[
+\begin{aligned}
+ &\sum_{j=1}^{70}(-1)^{j-1}\binom{70}{j}\cdot M(-j,Q,-j,1,n,1)\\
+ &\qquad=2^{24}\cdot3^{155}\cdot7^{25}\cdot B(Q,1,n,1),
+\end{aligned}
+\]
+where the arguments of \(M\) are \((S,Q,T,W,n,d)\). All denominators here are nonzero. The left side is the value at zero because the degree in \(j\) is at most \(69\). This verifies the restriction even at coincident pencil roots and vanishing Vandermondes.
 
 ## Clearing the field on the generic conic
 

@@ -1,11 +1,96 @@
 {
   "schemaVersion": 1,
-  "kind": "weighted-sections",
+  "kind": "polynomial-program",
   "degree": 492,
   "source": {
-    "path": "scripts/fano_curves.py",
-    "definition": "direction_equations"
+    "path": "data/cyclic-triple-fano/DelPezzo.lean",
+    "definition": "CyclicTriple.Directions.path"
   },
-  "description": "The weighted resultant of the six positive Taylor coefficients in the moving variables X0, S and X2 cubed. The trace includes X1 = 0 and the real points of all 240 exceptional sections.",
-  "curves": "meshes/cyclic-triple-fano.bin.gz"
+  "description": "On X₀ = Y₁ = F = 0, the weighted resultant of the six leading jet forms factors in X₁ and X₂ alone. The slice guide derives the factorization up to a nonzero scalar.",
+  "output": 34,
+  "nodes": [
+    ["variable",1],
+    ["variable",2],
+    ["pow",0,6],
+    ["pow",1,6],
+    ["pow",0,72],
+    ["pow",1,24],
+    ["add",3,2],
+    ["pow",6,33],
+    ["rational","9"],
+    ["mul",8,2],
+    ["add",3,9],
+    ["pow",10,6],
+    ["rational","-3"],
+    ["mul",12,2],
+    ["add",3,13],
+    ["pow",14,9],
+    ["pow",3,3],
+    ["rational","-225"],
+    ["pow",3,2],
+    ["mul",17,18],
+    ["rational","-405"],
+    ["mul",20,3],
+    ["rational","-243"],
+    ["mul",22,2],
+    ["add",21,23],
+    ["mul",2,24],
+    ["add",19,25],
+    ["mul",2,26],
+    ["add",16,27],
+    ["pow",28,6],
+    ["mul",4,5],
+    ["mul",30,7],
+    ["mul",31,11],
+    ["mul",32,15],
+    ["mul",33,29]
+  ],
+  "sliceRestriction": {
+    "phaseSigns": [
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1
+    ],
+    "planeMatrix": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0.06907760853681695,
+        -0.2585250666021489,
+        0,
+        -0.9635315635396635
+      ],
+      [
+        0.009708224763009294,
+        0.965967142272895,
+        0,
+        -0.25848255341722254
+      ],
+      [
+        -0.7053843046066396,
+        -0.006011238952615975,
+        0.7071067811865476,
+        -0.04895761249143966
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0.7053843046066397,
+        0.006011238952615976,
+        0.7071067811865475,
+        0.048957612491439664
+      ]
+    ]
+  }
 }
