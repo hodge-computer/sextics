@@ -95,6 +95,8 @@ html[data-theme='light'] {
 
   --sidebar-w: 296px;
   --control-height: 38px;
+  --pane-inset-y: 32px;
+  --pane-inset-x: 36px;
   --topbar-h: 52px;
   --radius: 2px;
 }
@@ -1239,7 +1241,7 @@ body.reading-page .workbench-body {
 #main {
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 32px 36px 64px;
+  padding: var(--pane-inset-y) var(--pane-inset-x) 64px;
   min-width: 0;
   background: var(--bg);
 }
@@ -2085,6 +2087,11 @@ body.exploring .stage-hint { display: block }
 body.exploring .stage-title { font-size: clamp(20px, 2vw, 32px) }
 body.exploring .stage-header { padding: 16px 22px 8px }
 
+@container (max-width: 840px) {
+  body.exploring .stage-slice, body.exploring .caption-divider { display: none }
+  .stage-title, body.exploring .stage-title { white-space: normal }
+}
+
 @container (max-width: 510px) {
   .stage-btn { padding-inline: 10px }
   #autoRotateToggle, #resetCameraBtn { width: var(--control-height); padding-inline: 0 }
@@ -2093,13 +2100,7 @@ body.exploring .stage-header { padding: 16px 22px 8px }
   .stage-actions, .stage-header-actions { gap: 4px }
   .stage-toolbar { padding-bottom: max(10px, env(safe-area-inset-bottom)) }
   .stage-header, body.exploring .stage-header { padding: 9px 12px 4px }
-  .stage-title, body.exploring .stage-title {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    white-space: normal;
-    font-size: 17px;
-  }
+  .stage-title, body.exploring .stage-title { font-size: 17px }
   .stage-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px }
 }
 
@@ -2153,7 +2154,7 @@ body.exploring .stage-header { padding: 16px 22px 8px }
   border-bottom: 2px solid var(--rule-strong);
 }
 
-.case-title {
+.case-title, .slice-title {
   margin: 0;
   font-family: var(--display);
   font-size: clamp(24px, 2.4vw, 32px);
@@ -2163,6 +2164,47 @@ body.exploring .stage-header { padding: 16px 22px 8px }
   text-box: trim-both cap alphabetic;
   font-optical-sizing: auto;
   color: var(--ink);
+}
+
+/* Show the instance name in Explore and on the homepage, where there
+   is no adjacent instance title. Keep the loading status accessible. */
+#sliceBreadcrumb, .slice-title { display: none }
+body.case-page:not(.exploring) .stage-caption { display: contents }
+body.case-page:not(.exploring) .stage-caption > :not(.stage-status) { display: none }
+body.case-page:not(.exploring) .stage-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+body.case-page:not(.exploring) .slice-title {
+  display: block;
+  color: var(--stage-ink);
+}
+
+@media (min-width: 1121px) {
+  body.case-page:not(.exploring) .stage-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 16px;
+    margin: var(--pane-inset-y) min(var(--pane-inset-x), 6cqi) 0;
+    padding: 0 0 14px;
+    border-bottom: 2px solid var(--stage-hud-border);
+  }
+
+  body.case-page:not(.exploring) #sliceBreadcrumb {
+    display: block;
+    grid-column: 1 / -1;
+    color: var(--stage-muted);
+  }
+
+  body.case-page:not(.exploring) .stack-heading .stage-header-actions,
+  body.case-page:not(.exploring) .stack-heading .slice-title { grid-column: 1 / -1 }
+
+  body.case-page:not(.exploring) .stack-heading .slice-title {
+    min-height: var(--case-title-height);
+    margin-bottom: 12px;
+  }
 }
 
 .status-certificate {

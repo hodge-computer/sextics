@@ -797,12 +797,23 @@
     });
   }
 
+  function syncSliceTitle() {
+    if (!state.scene || state.scene.id === 'home') return;
+    const toggle = $('divisorToggle');
+    const shown = toggle.getAttribute('aria-pressed') === 'true' ||
+      toggle.getAttribute('aria-busy') === 'true';
+    const label = !shown ? 'Sextic only' :
+      state.scene.render?.divisorProgram?.sample ? 'Sampled divisor' : 'Sextic with divisor';
+    if ($('sliceTitle').textContent !== label) $('sliceTitle').textContent = label;
+  }
+
   function syncStageControls(controls) {
     if (!controls) return;
     syncMaterial(controls.shaderMode);
     $('autoRotateToggle').setAttribute('aria-pressed', String(!!controls.autoRotate));
     const toggle = $('divisorToggle');
     toggle.setAttribute('aria-pressed', String(!toggle.disabled && !!controls.divisorEnabled));
+    syncSliceTitle();
   }
 
   function setExploring(value, fromRenderer = false) {
@@ -858,6 +869,7 @@
     toggle.disabled = pending || !visible;
     toggle.setAttribute('aria-pressed', String(!toggle.disabled && !!state.renderer?.getControls().divisorEnabled));
     toggle.setAttribute('aria-busy', String(pending));
+    syncSliceTitle();
     if (pending) toggle.title = traceStatus();
     else if (state.scene?.render?.divisorProgram?.sample)
       toggle.title = visible ? 'Toggle sampled branches of the divisor. Other components may be missing.' :
@@ -1044,6 +1056,17 @@
     return `<nav class="case-pagination" aria-label="Browse instances">${link(ordered[index - 1], 'prev', 'Previous', '←')}${link(ordered[index + 1], 'next', 'Next', '→')}</nav>`;
   }
 
+  // The two panes scroll independently. Mirror a wrapped proof badge on
+  // a second row, leaving the visualization fixed when the reader scrolls.
+  const headingObserver = typeof ResizeObserver === 'function' && new ResizeObserver(([entry]) => {
+    const heading = entry.target;
+    if (!heading.isConnected || !heading.offsetWidth) return;
+    const title = heading.querySelector('.case-title').getBoundingClientRect();
+    const badge = heading.querySelector('.status-certificate').getBoundingClientRect();
+    $('stagePane').classList.toggle('stack-heading', badge.top >= title.bottom);
+    $('stagePane').style.setProperty('--case-title-height', title.height + 'px');
+  });
+
   async function renderCase(record, loadId) {
     const why = await loadContent(record.content.why);
     if (loadId !== state.loadId) return;
@@ -1060,7 +1083,9 @@
         ? '<span class="badge badge-existence-known" title="Certificate existence is established by a general theorem; an explicit certificate or formal proof remains open.">Existence known</span>'
         : '<span class="badge badge-existence-unknown" title="Neither certificate existence nor an explicit construction is established yet.">Existence unknown</span>';
 
-    $('caseView').innerHTML = `<div class="case-breadcrumb">THE ATLAS <span>/</span> ${proved ? 'SOLVED' : 'OPEN TARGET'} <span>/</span> #${escape(number)}</div>
+    const trail = `<span>/</span> ${proved ? 'SOLVED' : 'OPEN TARGET'} <span>/</span> #${escape(number)}`;
+    $('sliceBreadcrumb').innerHTML = 'REAL SLICE ' + trail;
+    $('caseView').innerHTML = `<div class="case-breadcrumb">THE ATLAS ${trail}</div>
       <div class="case-heading"><h1 class="case-title">${escape(record.title)}</h1>${statusCard(record)}</div>
       <div class="case-meta">
         <span class="badge badge-q">${math(`q = ${record.q}`)}</span>
@@ -1086,6 +1111,10 @@
       ${HodgeDiscussion.markup(record)}
       ${caseNavigation(record)}`;
     typeset($('caseView'));
+    if (headingObserver) {
+      headingObserver.disconnect();
+      headingObserver.observe($('caseView').querySelector('.case-heading'));
+    }
 
     $('caseView')
       .querySelector('.case-pagination')
