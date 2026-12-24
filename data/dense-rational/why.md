@@ -33,6 +33,8 @@ For [the middle piece](../../docs/03-geometric-support.md#the-middle-piece) use 
 \]
 The first row excludes any nonzero geometric subspace of pure type \((2,2)\) in the invariant primitive sector. Together with the top test this proves the support assertion, which holds for every integral even equation congruent coefficientwise to \(9973F\) modulo \(13^2\cdot19\cdot23=73853\).
 
-The two rows together show that **every algebraic surface class is ambient**. A surface of degree \(d\) has class \((d/6)\cdot h^2\) in rational cohomology, where \(h\) is the hyperplane class. Its self-intersection \(d^2/6\) is integral, so \(6\mid d\). Thus the group of numerical classes is \(N^2(X)=\mathbb Z\cdot h^2\). This uses only the middle test. Every sextic over \(\mathbb Q\) congruent coefficientwise to \(9973F\) modulo \(13^2\) has the same smooth reduction and the same full middle matrix, even without the involution.
+The two rows together show that **every algebraic surface class is a rational multiple of the hyperplane square**. In \(H^4(X,\mathbb Q)\) a surface of degree \(d\) has class \((d/6)\cdot h^2\), where \(h\) is the hyperplane class. Its self-intersection \(d^2/6\) is integral, so \(6\mid d\).
+
+Every sextic over \(\mathbb Q\) congruent coefficientwise to \(9973F\) modulo \(13^2\) has the same smooth reduction and the same full middle matrix, even without the involution.
 
 At \(13\), adjoining \(X_0^3\cdot Y_0^3\) to the degree-six relations increases their rank from \(18\) to \(19\). The target is therefore nonzero. A certificate for it would imply [certificates for every odd numerator at both pole orders](../../docs/01-certificates.md#the-hypersurface-and-its-targets). The existence of such a certificate remains open.

@@ -666,11 +666,11 @@ This also constrains the source of support. Under the hypotheses of the theorem 
 \]
 Indeed the projected Gysin map surjects on each Hodge piece, and the Néron–Severi group of \(Y\) maps to algebraic surface classes, which project to zero.
 
-For the full primitive cohomology, \(P=0\) implies that every algebraic surface \(S\subset X\) of degree \(d\) satisfies
+For the full primitive cohomology, \(P=0\) implies that **every algebraic surface class is a rational multiple of the hyperplane square**. For a surface \(S\subset X\) of degree \(d\), intersecting with \(h^2\) gives
 \[
- [S]=\frac d6\cdot h^2\quad\text{in }H^4(X,\mathbb Q),\qquad 6\mid d .
+ [S]=\frac d6\cdot h^2\quad\text{in }H^4(X,\mathbb Q).
 \]
-Indeed intersect with the hyperplane square \(h^2\), then use integrality of \([S]^2=d^2/6\) and squarefreeness of six. Thus the group of integral codimension-two cycles modulo numerical equivalence is \(N^2(X)=\mathbb Z\cdot h^2\). This conclusion requires no divisor support hypothesis. Since the whole test depends only on \(f\bmod p^2\), it persists under arbitrary integral changes of the equation by multiples of \(p^2\), even changes breaking a symmetry used to compute the matrix.
+The self-intersection \(d^2/6\) is integral, so \(6\mid d\) since six is squarefree. This conclusion requires no divisor support hypothesis. Since the whole test depends only on \(f\bmod p^2\), it persists under arbitrary integral changes of the equation by multiples of \(p^2\), even changes breaking a symmetry used to compute the matrix.
 
 For an even equation, vanishing of \(P\) in the invariant primitive piece \(V\) alone gives
 \[
