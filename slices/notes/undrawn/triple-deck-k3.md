@@ -1,0 +1,1 @@
+The three cubic rotations lead to a pencil of degree twelve. A moving presentation gives a divergence on the auxiliary family. To draw a divisor we need to follow the field for the specified numerator through specialization, pullback from the pencil and reduction of the pole order.

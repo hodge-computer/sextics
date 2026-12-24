@@ -1,0 +1,1 @@
+The complementary pencil gives a branch octic, but the numerator also varies in the direction normal to the sextic. Its first derivative contributes to the field. A display needs a common denominator for the corrected components and the divergence term after the change of coordinates.

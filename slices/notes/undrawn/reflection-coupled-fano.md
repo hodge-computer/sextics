@@ -1,0 +1,1 @@
+The conic exhibited modulo \(11\) certifies that conics move through a general point on the reflection quotient. The construction integrates over a family lifted to characteristic zero. To draw its divisor we need to compute the trace over the conics through a point and pull the resulting field back through the reflection.

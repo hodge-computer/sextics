@@ -39,10 +39,11 @@ def polynomial(poly, degree, parity=None):
 
 def check_visualization(record, displayed):
     rid = record["id"]
-    source = ROOT / "slices/notes" / f"{rid}.md"
+    directory = ROOT / "slices/notes"
+    source = (directory if displayed else directory / "undrawn") / f"{rid}.md"
     note = record["content"].get("visualization")
     expected = f"assets/atlas/{rid}/visualization.html"
-    if displayed and source.is_file():
+    if source.is_file():
         require(note == expected and (ROOT / expected).is_file(), f"{rid}: missing visualization note")
     else:
         require(note is None, f"{rid}: unexpected visualization note")

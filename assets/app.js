@@ -445,9 +445,13 @@
     const program = record.render.divisorProgram;
     const degree = record.D?.degree ?? program?.denominatorDegree ?? program?.degree;
     if (degree === undefined) {
-      if (isProved(record)) return '<p>This instance is solved. No certificate divisor has been drawn on this slice.</p>';
-      if (isExistenceKnown(record)) return '<p>Existence is known. A formal solution is still open, so no divisor is shown.</p>';
-      return '<p>This problem is open. No certificate divisor is known for this target.</p>';
+      const link = '#case/' + encodeURIComponent(record.id);
+      if (isProved(record)) return '<p><a href="' + link + '/solution">Solved</a> · No divisor display yet.</p>';
+      if (isExistenceKnown(record)) return '<p>Existence is known. The formal proof is still open. ' +
+        'This view shows the sextic alone.</p>';
+      return '<p>This target is still open. You can explore the sextic ' + math('F=0') +
+        ' here. The ' + math('D=0') + ' switch will become available when a solution has a divisor to draw.</p>' +
+        '<p><a href="' + link + '/discussion">Follow the discussion</a></p>';
     }
     const stats = [math('D = 0') + ' · Degree ' + degree];
     if (program && program.degree !== degree)

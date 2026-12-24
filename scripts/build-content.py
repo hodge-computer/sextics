@@ -46,8 +46,9 @@ def dump(path, value):
     emit(path, json.dumps(value, ensure_ascii=False, indent=2) + '\n')
 
 
-def visualization(rid):
-    source = ROOT / 'slices/notes' / f'{rid}.md'
+def visualization(rid, displayed=True):
+    directory = ROOT / 'slices/notes'
+    source = (directory if displayed else directory / 'undrawn') / f'{rid}.md'
     out = ATLAS / rid / 'visualization.html'
     emit(out, render(prose(source), root=ROOT, source_path=source))
     return str(out.relative_to(ROOT))
@@ -67,7 +68,8 @@ catalogue = json.loads((ROOT / 'data/catalogue.json').read_text())
 presentation = json.loads((ROOT / 'assets/atlas-presentation.json').read_text())
 summaries = []
 notes = {p.stem for p in (ROOT / 'slices/notes').glob('*.md')}
-unknown = notes.difference(catalogue['instanceIds'], {'home'})
+undrawn = {p.stem for p in (ROOT / 'slices/notes/undrawn').glob('*.md')}
+unknown = (notes - {'home'} | undrawn).difference(catalogue['instanceIds'])
 require(not unknown, f'Unknown visualization notes: {sorted(unknown)}')
 require(catalogue['schemaVersion'] == 2, 'Unsupported catalogue schema')
 require(len(catalogue['instanceIds']) == len(set(catalogue['instanceIds'])), 'Duplicate instance ID')
@@ -119,11 +121,11 @@ for rid in catalogue['instanceIds']:
         emit(ATLAS / rid / 'solution.html', render(prose(folder / 'solution.md'), root=ROOT, source_path=folder / 'solution.md'))
     if record['formalStatus'] == 'unproved':
         require(not (ROOT / 'slices/divisors' / f'{rid}.json').exists(), f'{rid}: display divisor requires an accepted proof')
-    if rid in notes:
+    if rid in notes or rid in undrawn:
         require(record['formalStatus'] == 'proved', f'{rid}: divisor notes require an accepted proof')
-        # Publish the comparison only alongside the divisor it explains.
-        if 'D' in record or 'divisorProgram' in record['render']:
-            record['content']['visualization'] = visualization(rid)
+        displayed = 'D' in record or 'divisorProgram' in record['render']
+        if rid in (notes if displayed else undrawn):
+            record['content']['visualization'] = visualization(rid, displayed)
     dump(ATLAS / rid / 'record.json', record)
     summary = {k: record[k] for k in ['id', 'title', 'formalStatus', 'evidenceKind', 'category', 'q']}
     summary['path'] = f'assets/atlas/{rid}/record.json'
