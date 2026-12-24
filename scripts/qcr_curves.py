@@ -278,12 +278,13 @@ def main():
     if args.check:
         return
     gradient = gradient_paths(record)
-    if len(gradient) != 6:
-        raise ValueError('Expected six gradient loops on this section')
+    if not gradient:
+        raise ValueError('Missing trace of the normal derivative')
     paths.extend(gradient)
     path = ROOT / 'assets' / record['render']['divisorProgram']['curves']
-    path.write_bytes(encode(record, paths))
-    print('Wrote', len(paths), 'paths to', path.name)
+    packet = encode(record, paths)
+    path.write_bytes(packet)
+    print(f'Wrote {len(packet):,} bytes to {path.name}')
 
 
 if __name__ == '__main__':

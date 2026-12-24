@@ -1,6 +1,6 @@
-The highlight comes from the hyperplane \(X_1=0\) and the \(240\) exceptional curves on a moving degree-one del Pezzo surface. Eight of those curves are real. A nonreal curve can still contribute a real point where it meets its conjugate.
+The highlight comes from the hyperplane \(X_1=0\) and the \(240\) exceptional curves on a moving degree-one del Pezzo surface. A real exceptional curve can cut out a visible arc. A nonreal one can contribute isolated real points where it meets its conjugate.
 
-On the sphere covering the saved slice, the numerical trace gives **18 closed loops**, including the hyperplane cut, and **152 isolated point marks**. These counts describe the sampling. Small features can escape it.
+The tracer looks for both kinds of intersection. Numerical sampling can miss small features.
 
 ## From paths to exceptional curves
 
@@ -86,6 +86,6 @@ For a real base point normalize \(a^6+b^6=1\). The cubic in \(S\) has quadratic 
 \]
 Hence every real base point has smooth elliptic fiber. Replacing \(h\) by \(h+P^2\) preserves the bound, so each real \(P\) determines a unique real \(S\).
 
-The tracer follows all \(240\) graphs from \(k=0\). They continue uniquely since their normal bundles are \(\mathcal O(-1)\) and the count is constant. It follows the eight real graphs separately and tests each nonreal graph for real intersections with its conjugate.
+The tracer follows all \(240\) graphs from \(k=0\). They continue uniquely since their normal bundles are \(\mathcal O(-1)\) and the count is constant. It follows the real graphs separately and tests each nonreal graph for real intersections with its conjugate.
 
 The cyclic quotient is due to `rbajaj5`. The calculation uses the normalized trace construction of `fqlx`.

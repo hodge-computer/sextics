@@ -6,7 +6,7 @@ The display uses **another clearing of the same projective field**. On the sexti
 
 On the saved slice the \(X_i\) are real and the \(Y_i\) purely imaginary. The parameter cubic has real coefficients. Away from zeros a conjugate pair contributes a positive product, so the tracer in [`symmetric_curves.cjs`](../../scripts/symmetric_curves.cjs) can compute the sign from the real roots and the signs of the factors removed in the division.
 
-The tracer refines each mesh triangle five times, projects the new vertices back toward the sextic, then bisects sign changes eight times. The saved trace on the sphere cover contains 9,973 closed contours before simplification. Of these, 2,131 shrink to point marks at display precision. These are numerical counts. A zero without a sign change can escape detection, and a point mark can represent a small loop.
+The tracer refines each mesh triangle five times, projects the new vertices back toward the sextic, then bisects sign changes eight times. The tracer checks that the contours close before simplifying them. A small loop can shrink to a point mark at display precision, and a zero without a sign change can escape detection.
 
 ## The pencil and the field to be cleared
 

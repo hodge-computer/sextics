@@ -2801,6 +2801,7 @@ body.case-page:not(.exploring) .slice-title {
 }
 
 .mathematical-prose .table-scroll {
+  position: relative;
   margin: 16px 0;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
