@@ -141,13 +141,20 @@ def validate_program(data, root, instance):
         isinstance(source.get("definition"), str) and source["definition"],
         "missing source definition",
     )
-    if data.get("kind") == "symmetric-pencil":
-        require(instance == "symmetric-sextic-residual" and data.get("degree") == 342
+    traces = {
+        "symmetric-pencil": ("symmetric-sextic-residual", 342,
+                             "scripts/symmetric_curves.py", "norm_ratio"),
+        "weighted-sections": ("cyclic-triple-fano", 492,
+                              "scripts/fano_curves.py", "direction_equations"),
+    }
+    if data.get("kind") in traces:
+        target, degree, script, definition = traces[data["kind"]]
+        require(instance == target and data.get("degree") == degree
                 and data.get("curves") == f"meshes/{instance}.bin.gz"
-                and source == {"path": "scripts/symmetric_curves.py", "definition": "norm_ratio"},
-                "invalid symmetric pencil")
+                and source == {"path": script, "definition": definition},
+                "invalid saved trace")
         return data
-    require(data.get("kind") == "polynomial-program", "unknown format")
+    require(data.get("kind") == "polynomial-program" and "curves" not in data, "unknown format")
     nodes = data.get("nodes")
     require(isinstance(nodes, list) and 0 < len(nodes) <= 4096, "invalid program size")
     degrees = []

@@ -490,6 +490,38 @@ For a degree-\(d\) hypersurface in \(\mathbb P^d\) the field \(z\) can be prefer
 
 For clearing passive coefficients, assign a coefficient of \(G\) the exponent vector of its monomial and assign \(P_j\) weight \(-\mathbf e_j\). Under diagonal rescaling of variables and inverse rescaling of \(P\), the resultant transforms by the \(d!\)-th power of the product of the scales in the moving directions. Thus \(R\) has weight zero in \(X_0\) and \(d!\) in each moving coordinate. For a monomial \(S\) of exponent vector \(\nu\), the numerator \(R\cdot z_j\) has this weight minus \(\nu+\mathbf e_j\), by the coefficient derivative defining \(z_j\).
 
+### Weighted Taylor directions
+
+The mean-direction calculation extends to **polynomial paths whose orders are the weights of the moving coordinates**. Let \(P=(P_1,\ldots,P_s)\) have positive integral weights \(w_j\). Work over a field of characteristic zero, treating any further coordinates as constants. Suppose \(G_\alpha,S_\alpha\) have weighted degrees at most \(d_\alpha,d_\alpha-1\), respectively, and
+\[
+\sum_j w_j=\sum_\alpha d_\alpha .
+\]
+Use the path \(P_j(t)=P_j+\sum_{m=1}^{w_j}q_{jm}\cdot t^m\). Prescribe the positive coefficients of
+\[
+G_\alpha(P(t))+t\cdot S_\alpha(P(t))+\sum_{i=2}^{d_\alpha} c_{\alpha i}\cdot t^i
+\]
+to be zero. The \(c_{\alpha i}\) are constants for differentiation in \(P\). There is one equation \(T_{\alpha i}=0\) for each positive order \(i\le d_\alpha\), so the Jacobian \(J\) in the jets \(q_{jm}\) is square.
+
+**Simple branch criterion.** If the equations have a simple solution at one choice of the point and parameters, then over the function field of the point and parameters there is a rational field \(z\) with
+\[
+z(G_\alpha)=S_\alpha,\qquad \operatorname{div}_P z=0.
+\]
+Indeed the locus with \(J\) invertible is étale over the base, hence its nonempty image contains an open set. Take a solution over a finite separable extension of the generic field. On that branch use \(z_j=-q_{j1}\). The first equations give the claimed action. Let \(N\) drop the first row of each equation block, appending a zero. Holding the jets fixed gives
+\[
+\partial_{P_j}T=N\cdot J_{\bullet,(j,1)},\qquad
+N\cdot J_{\bullet,(j,m)}=J_{\bullet,(j,m-1)}\quad(m>1).
+\]
+Both identities follow by shifting the powers of \(t\) multiplying the same partial derivative. The degree bounds ensure that the last row in each shift is zero. Thus \(\partial_{P_j}z_j\) is the \((j,1)\) diagonal entry of \(J^{-1}\cdot N\cdot J\), while every higher-jet diagonal entry is zero. The divergence is the full trace and vanishes. Normalized field trace commutes with differentiation and gives the rational field. Any free constants can then be specialized where a common denominator stays nonzero as a polynomial in \(P\).
+
+There is a common denominator when the leading equations have no nonzero common jet. Put \(f_{\alpha i}=[t^i]G_\alpha(P(t))\) and \(s_{\alpha,i-1}=[t^{i-1}]S_\alpha(P(t))\). Give \(q_{jm}\) weight \(m\). Write \(\mathcal R\) for the ordinary resultant of the \(f_{\alpha i}\) after substituting \(q_{jm}=y_{jm}^m\). Assume \(\mathcal R\ne0\). Then the negative mean over **all** solutions has components
+\[
+z_j=\frac{1}{M\cdot\mathcal R}
+\left.\frac{d}{d\lambda}\mathcal R
+\bigl(f_{\alpha i}+\lambda\cdot q_{j1}\cdot s_{\alpha,i-1}\bigr)\right|_{\lambda=0},
+\qquad M=\prod_\alpha d_\alpha!.
+\]
+Indeed the power substitution is finite free of rank \(B=\prod_j w_j!\). Homogenize the equations with one extra weight-one variable \(h\), multiplying the source terms by \(h\) and the constants by \(h^i\). No point lies at infinity. Bézout gives \(M/B\) affine solutions counted with multiplicity. With the constants independent they are simple. The first equations cut out an affine linear space, since their homogeneous parts belong to the regular sequence of leading forms. On that space the remaining coefficient map is dominant and generically finite by the count, hence generically étale. The product formula above with \(h=\lambda\cdot q_{j1}\) counts each solution \(B\) times and gives the formula by differentiation. It is independent of the constants. When the resultant of the weighted forms after power substitution is itself a polynomial power, one may divide both its logarithmic derivative and the normalizing factor by the same exponent.
+
 ## 2.5 The image of a transport map
 
 A complete target map downstairs need not reach every target upstairs. Suppose a linear transformation \(\rho\) fixes a rational map \(\Phi\). Differentiating \(\Phi\rho=\Phi\) gives

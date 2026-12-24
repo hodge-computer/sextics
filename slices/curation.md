@@ -33,3 +33,5 @@ The two quadric-contact targets also share a view. The display program for `quad
 `one-reflection` and `one-reflection-y2-sector` share an unrestricted four-plane and camera. The residual sector's degree-60 denominator gives visible curves on this section. The transverse sector displays the degree-408 norm of the bitangent product. Its program is restricted to the saved section. Changing the section also affects the homepage.
 
 `symmetric-sextic-residual` uses a saved, refined trace of the degree-342 denominator. After any change to the section or display transform, rebuild content and run `python3 scripts/symmetric_curves.py` to regenerate the curves. See [visualization maintenance](../MAINTAINING.md#visualization-maintenance).
+
+`cyclic-triple-fano` uses a saved trace of the degree-492 weighted resultant. Keep its section and camera in sync with `cyclic-triple-residual`, which has no such overlay. After a change to the section or display transform, rebuild content and run `OPENBLAS_NUM_THREADS=1 python3 scripts/fano_curves.py`. Check both the closed curves and the isolated points from conjugate sections.

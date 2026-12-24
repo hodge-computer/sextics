@@ -1,15 +1,23 @@
 import HodgeComputer.Sextic
+import HodgeComputer.CoordinateChanges
 import HodgeTarget
 import Proposal.Certificate
 
 /-!
-Cyclic triple-cover certificate. The free line is due to rbajaj5; the
-incidence, integration, trace and clearing constructions build on fqlx,
-HeadOfNaps, Benjamin E. Diamond, and the Lean/mathlib contributors.
+Cyclic triple-cover certificate via weighted Taylor directions. The cyclic
+quotient is due to rbajaj5. The incidence, trace and normalization arguments
+build on contributions of fqlx, HeadOfNaps, Benjamin E. Diamond and the
+Lean/mathlib contributors.
 Prepared with OpenAI Codex assistance for benediamond.
 -/
 noncomputable section
 namespace CyclicTriple
+
+def coordinateOrder : Fin 6 ≃ Fin 6 where
+  toFun := ![3,4,0,1,5,2]
+  invFun := ![2,3,5,0,1,4]
+  left_inv := by intro i; fin_cases i <;> rfl
+  right_inv := by intro i; fin_cases i <;> rfl
 
 @[simp] theorem coordinate_zero : coordinateOrder 0 = 3 := rfl
 @[simp] theorem coordinate_one : coordinateOrder 1 = 4 := rfl

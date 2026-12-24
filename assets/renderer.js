@@ -2148,7 +2148,7 @@ void main() {
       if (id !== job || !usable()) return;
       let divisorSegments = 0;
       try {
-        const segments = r.divisorProgram?.kind === 'symmetric-pencil'
+        const segments = r.divisorProgram?.curves
           ? await HodgePackedCurves.load(new URL(r.divisorProgram.curves, assetBase), controller.signal)
           : await options.traceDivisor(selected, mesh, controller.signal);
         if (id !== job || !usable()) return;

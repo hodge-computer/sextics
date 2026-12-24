@@ -56,6 +56,6 @@ def selected_meshes(site):
     for item in index["records"]:
         record = json.loads(checked_file(site, item["path"]).read_text())
         program = record["render"].get("divisorProgram", {})
-        if program.get("kind") == "symmetric-pencil":
+        if "curves" in program:
             selected.add(curve_path(program["curves"]))
     return selected

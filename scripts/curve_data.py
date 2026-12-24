@@ -17,8 +17,10 @@ def fingerprint(record):
     program = record['render'].get('divisorProgram')
     if program:
         source['program'] = program
+        tracer = ('fano_curves.py' if program['kind'] == 'weighted-sections'
+                  else 'symmetric_curves.cjs')
         source['tracer'] = hashlib.sha256(
-            Path(__file__).with_name('symmetric_curves.cjs').read_bytes()).hexdigest()
+            Path(__file__).with_name(tracer).read_bytes()).hexdigest()
     return hashlib.sha256(json.dumps(source, sort_keys=True, separators=(',', ':')).encode()).digest()
 
 

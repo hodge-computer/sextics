@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "kind": "weighted-sections",
+  "degree": 492,
+  "source": {
+    "path": "scripts/fano_curves.py",
+    "definition": "direction_equations"
+  },
+  "description": "The weighted resultant of the six positive Taylor coefficients in the moving variables X0, S and X2 cubed. The trace includes X1 = 0 and the real points of all 240 exceptional sections.",
+  "curves": "meshes/cyclic-triple-fano.bin.gz"
+}

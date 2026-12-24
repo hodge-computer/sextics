@@ -80,7 +80,7 @@ def main():
             )
         render = record["render"]
         program = render.get("divisorProgram", {})
-        if program.get("kind") == "symmetric-pencil":
+        if "curves" in program:
             require(program["curves"] == f"meshes/{rid}.bin.gz", f"{rid}: wrong curve path")
             validate_curves(ROOT / "assets" / program["curves"], record, {1})
         require(

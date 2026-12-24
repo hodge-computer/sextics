@@ -63,7 +63,7 @@ theorem hypersurface_univariate (k : R) (n m : ℕ) :
         C (MvPolynomial.X 2), C (MvPolynomial.X 3), C (MvPolynomial.X 4)] := by
     funext i
     fin_cases i <;> rfl
-  simp [hypersurface, polynomial, MvPolynomial.finSuccEquiv_apply, he, Polynomial.C_ofNat]
+  simp [hypersurface, polynomial, MvPolynomial.finSuccEquiv_apply, he]
   ring
 
 theorem hypersurface_irreducible [IsDomain R] [CharZero R]
@@ -73,76 +73,9 @@ theorem hypersurface_irreducible [IsDomain R] [CharZero R]
   rw [hypersurface_univariate]
   exact polynomial_irreducible k eta n m heta
 
-theorem weighted_quotient_irreducible (k : ℂ) :
-    Irreducible (hypersurface k 2 1) :=
-  hypersurface_irreducible k Complex.I 2 1 Complex.I_sq
-
 theorem physical_irreducible (k : ℂ) : Irreducible (hypersurface k 6 3) := by
   apply hypersurface_irreducible k Complex.I 6 3
   rw [show (6 : ℕ) = 2*3 by decide, pow_mul, Complex.I_sq]
   norm_num
 
-theorem polynomial_map {S : Type*} [CommRing S] (phi : R →+* S)
-    (k : R) (n m : ℕ) :
-    (polynomial k n m).map (MvPolynomial.map phi) = polynomial (phi k) n m := by
-  simp [polynomial]
-
-theorem weighted_polynomial_adjoinRoot_isDomain (k : ℂ) :
-    IsDomain (AdjoinRoot (polynomial k 2 1)) :=
-  AdjoinRoot.isDomain_of_prime
-    (polynomial_irreducible k Complex.I 2 1 Complex.I_sq).prime
-
-abbrev QuotientRing (k : ℂ) :=
-  MvPolynomial (Fin 6) ℂ ⧸ Ideal.span {hypersurface k 2 1}
-
-def quotientMap (k : ℂ) : MvPolynomial (Fin 6) ℂ →+* QuotientRing k :=
-  Ideal.Quotient.mk _
-
-theorem quotientMap_surjective (k : ℂ) : Function.Surjective (quotientMap k) :=
-  Ideal.Quotient.mk_surjective
-
-theorem quotientMap_kernel (k : ℂ) (p : MvPolynomial (Fin 6) ℂ) :
-    quotientMap k p = 0 ↔ hypersurface k 2 1 ∣ p := by
-  exact Ideal.Quotient.eq_zero_iff_mem.trans Ideal.mem_span_singleton
-
-theorem quotientRing_isDomain (k : ℂ) :
-    IsDomain (QuotientRing k) := by
-  let hdomain : IsDomain ((MvPolynomial (Fin 5) ℂ)[X] ⧸
-      Ideal.span {polynomial k 2 1}) := weighted_polynomial_adjoinRoot_isDomain k
-  let e := Ideal.quotientEquiv (Ideal.span {hypersurface k 2 1})
-    (Ideal.span {polynomial k 2 1})
-    (MvPolynomial.finSuccEquiv ℂ 5).toRingEquiv (by
-      rw [Ideal.map_span, Set.image_singleton]
-      change Ideal.span {polynomial k 2 1} =
-        Ideal.span {MvPolynomial.finSuccEquiv ℂ 5 (hypersurface k 2 1)}
-      rw [hypersurface_univariate])
-  exact e.injective.isDomain e.toRingHom
-
-def axis : MvPolynomial (Fin 6) R →+* R[X] :=
-  MvPolynomial.eval₂Hom C ![X, 0, 0, 0, 0, 0]
-
-theorem axis_equation (k : R) (n m : ℕ) (hn : 0 < n) :
-    axis (hypersurface k n m) = X^6 := by
-  simp [axis, hypersurface, Nat.ne_of_gt hn]
-
-theorem axis_gradient (k : R) (n m : ℕ) :
-    axis (MvPolynomial.pderiv 0 (hypersurface k n m)) = 6*X^5 := by
-  norm_num [Derivation.map_natCast, axis, hypersurface, MvPolynomial.pderiv_pow,
-    MvPolynomial.pderiv_mul, Polynomial.C_ofNat, Pi.single_apply,
-    show (1 : Fin 6) ≠ 0 by decide, show (2 : Fin 6) ≠ 0 by decide,
-    show (3 : Fin 6) ≠ 0 by decide, show (4 : Fin 6) ≠ 0 by decide,
-    show (5 : Fin 6) ≠ 0 by decide]
-
-theorem hypersurface_not_dvd_pderiv_zero [CharZero R]
-    (k : R) (n m : ℕ) (hn : 0 < n) :
-    ¬ hypersurface k n m ∣ MvPolynomial.pderiv 0 (hypersurface k n m) := by
-  intro hd
-  have hm := map_dvd (axis (R := R)) hd
-  rw [axis_equation k n m hn, axis_gradient] at hm
-  have hc := (Polynomial.X_pow_dvd_iff.mp hm) 5 (by decide)
-  norm_num at hc
-
 end CyclicTriple
-
-#print axioms CyclicTriple.weighted_quotient_irreducible
-#print axioms CyclicTriple.physical_irreducible
