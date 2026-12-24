@@ -59,10 +59,10 @@ void main() {
 
   const curveColors = `
 vec3 curveColor(int layer) {
-  if (layer == 1) return vec3(1., .03, .245); // Bitangents
-  if (layer == 2) return vec3(.005, .86, 1.); // Branch
-  if (layer == 4) return vec3(1., .295, .006); // X2
-  return vec3(.40, 1., .05); // Chart
+  if (layer == 1) return vec3(1., .03, .245); // Pink
+  if (layer == 2) return vec3(.005, .86, 1.); // Cyan
+  if (layer == 3) return vec3(1., .295, .006); // Gold
+  return vec3(.40, 1., .05); // Green
 }`;
 
   const FS = `#version 300 es
@@ -83,7 +83,6 @@ uniform float uFocalPixels;
 uniform float uThemeDark;
 uniform float uProjectionBox;
 uniform int uShaderMode; // 0: observable, 1: copperplate, 2: ceramic, 3: cage, 4: crystal
-uniform bool uHomeScene;
 uniform bool uDepthOnly;
 uniform int uRenderPass; // 0: opaque, 2: depth peel / glass interior, 3: glass front G-buffer
 uniform bool uHasPreviousDepth;
@@ -113,7 +112,7 @@ float curveDistance(vec3 v, vec3 dx, vec3 dy, out int layer) {
   float depth = dot(eye, uCamBack);
   vec3 tx = uCamRight - (dot(eye, uCamRight)/depth)*uCamBack;
   vec3 ty = uCamUp - (dot(eye, uCamUp)/depth)*uCamBack;
-  float best = 100., colorBest = 100.;
+  float best = 100.;
   for (int k = int(info.x); k < int(info.x + 2u * info.y); k += 2) {
     vec4 start = texelFetch(uSegments, ivec2(k & 2047, k >> 11), 0);
     vec3 a = start.xyz - v, b = texelFetch(uSegments, ivec2((k+1) & 2047, (k+1) >> 11), 0).xyz;
@@ -136,12 +135,9 @@ float curveDistance(vec3 v, vec3 dx, vec3 dy, out int layer) {
     // diameter even with a finer stroke on the one-dimensional traces.
     float scale = all(equal(b, vec3(0.))) ? .70 : 1.;
     float d = max(dot(delta,delta)*scale*scale, 25.*smoothstep(.014, .020, length(offset)));
-    best = min(best, d);
-    // Let the branch remain visible where a bitangent follows it within a pixel.
-    float score = d + (start.w == 1. ? .18 : 0.);
-    if (score < colorBest) {
+    if (d < best) {
+      best = d;
       layer = int(start.w);
-      colorBest = score;
     }
   }
   return sqrt(best);
@@ -395,7 +391,6 @@ void main() {
   int layer = 0;
   float divisorDist = 100.;
   if (uDivisorStrength > 0.) divisorDist = curveDistance(vPosition, dPx, dPy, layer);
-  if (!uHomeScene) layer = 0;
   float rim = safePow(oneMinusNdotV, 2.4);
   // Keep a full pixel of antialiasing, but leave room between close branches.
   float divisorCore = (1.0 - smoothstep(0.15, 1.25, divisorDist)) * uDivisorStrength;
@@ -1740,7 +1735,6 @@ void main() {
     // worker-owned OffscreenCanvas. The host forwards sizes and input and
     // presents finished frames; no graphics API is called by the page's UI thread.
     const { view: window, page: document, reducedMotion: reduced } = options.host;
-    const assetBase = new URL('.', location.href);
     const onStatus = typeof options.onStatus === 'function' ? options.onStatus : () => {};
     const onModeChange =
       typeof options.onModeChange === 'function' ? options.onModeChange : () => {};
@@ -1775,7 +1769,7 @@ void main() {
     for (const name of [
       'Model', 'View', 'Projection', 'Camera', 'CamRight', 'CamUp', 'CamBack',
       'OriginalCenter', 'DisplayScale', 'DivisorStrength', 'FocalPixels', 'ThemeDark', 'ProjectionBox',
-      'ShaderMode', 'HomeScene', 'RenderPass', 'DepthOnly', 'Grid', 'Segments'
+      'ShaderMode', 'RenderPass', 'DepthOnly', 'Grid', 'Segments'
     ]) U[name] = gl.getUniformLocation(p, 'u' + name);
     gl.useProgram(p);
     gl.uniformMatrix4fv(U.Model, false, mat4Identity());
@@ -2059,7 +2053,7 @@ void main() {
         V[9 * i + 8] = curH[i];
       }
     }
-    function upload(mesh, selected, segments, divisorPending) {
+    function upload(mesh, selected, divisorPending) {
       if (!usable()) return;
       const { meta, buffer, indexBuffer } = mesh;
       const V = new Float32Array(buffer.slice(0));
@@ -2094,15 +2088,14 @@ void main() {
       activeVao = vao;
       activeBuffers = [vbo, ebo];
       activeCount = meta.triangleCount * 3;
-      const hasD = segments.length > 0;
       gl.useProgram(p);
-      curves.upload(segments);
+      curves.upload(new Float32Array());
       activeMeta = {
         ...meta,
         sceneId,
         divisorPending,
-        divisorVisible: hasD,
-        divisorSegments: segments.length / 7,
+        divisorVisible: false,
+        divisorSegments: 0,
         xray: { enabled: true, reach: 2.0, layers: 6 },
         cameraDefault: {
           orientation: homeOrientation.slice(),
@@ -2114,9 +2107,8 @@ void main() {
       gl.uniform3fv(U.OriginalCenter, new Float32Array(meta.centerOriginal));
       gl.uniform1f(U.DisplayScale, meta.displayScale);
       gl.uniform1f(U.ProjectionBox, meta.projectionBox);
-      gl.uniform1f(U.DivisorStrength, hasD && divisorEnabled ? 1 : 0);
+      gl.uniform1f(U.DivisorStrength, 0);
       gl.uniform1i(U.ShaderMode, shaderMode);
-      gl.uniform1i(U.HomeScene, selected.id === 'home' ? 1 : 0);
       label(selected);
       needsDraw = true;
       awaitingFirstFrame = true;
@@ -2131,7 +2123,6 @@ void main() {
     let generated = null, loading = null;
     async function generate(selected, id) {
       const r = selected.render;
-      const home = selected.id === 'home';
       const controller = loading = new AbortController();
       let deadline = performance.now() + 16;
       async function checkpoint() {
@@ -2144,22 +2135,19 @@ void main() {
       // Adjacent targets can share the entire surface. Always trace their own divisors.
       const key = JSON.stringify([selected.F, r.planeMatrix, r.phaseSigns, r.centerOriginal,
                                   r.displayScale, r.complexScale]);
-      const [mesh, packed] = await Promise.all([
-        generated?.key === key ? generated.mesh : HodgeSliceMesh.build({
-          terms: selected.F,
-          planeMatrix: r.planeMatrix,
-          phaseSigns: r.phaseSigns,
-          centerOriginal: r.centerOriginal,
-          displayScale: r.displayScale,
-          complexScale: r.complexScale
-        }, checkpoint),
-        home ? HodgePackedCurves.load(new URL(r.curves, assetBase), controller.signal) : null
-      ]);
+      const mesh = generated?.key === key ? generated.mesh : await HodgeSliceMesh.build({
+        terms: selected.F,
+        planeMatrix: r.planeMatrix,
+        phaseSigns: r.phaseSigns,
+        centerOriginal: r.centerOriginal,
+        displayScale: r.displayScale,
+        complexScale: r.complexScale
+      }, checkpoint);
       await checkpoint();
       if (id !== job || !usable()) return;
       generated = { key, mesh };
       const trace = !!r.divisorProgram;
-      upload(mesh, selected, packed || new Float32Array(), trace);
+      upload(mesh, selected, trace);
       if (!trace || id !== job || !usable()) return;
 
       // Let the first surface frame reach the page before any tracing. A scene
@@ -2440,8 +2428,9 @@ void main() {
           drag.x = e.clientX;
           drag.y = e.clientY;
         } else if (drag.action === 'inspect') {
-          drag.focusX -= 2 * dx / (canvas.clientWidth * magnification);
-          drag.focusY += 2 * dy / (canvas.clientHeight * magnification);
+          // Move the lens with the pointer. Screen y increases downwards.
+          drag.focusX += 2 * dx / (canvas.clientWidth * magnification);
+          drag.focusY -= 2 * dy / (canvas.clientHeight * magnification);
           drag.x = e.clientX;
           drag.y = e.clientY;
           needsDraw = true;

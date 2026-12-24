@@ -4,7 +4,7 @@ import argparse, hashlib, json, shutil, zipfile, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from public_files import POLICY, is_public, checked_file, selected_meshes
+from public_files import POLICY, is_public, checked_file
 
 
 def package(source, site, output, static_only=False):
@@ -13,7 +13,6 @@ def package(source, site, output, static_only=False):
     if public.exists():
         shutil.rmtree(public)
     public.mkdir()
-    meshes = selected_meshes(site)
     keys = []
     for top in POLICY["files"] + POLICY["roots"]:
         item = site / top
@@ -29,8 +28,6 @@ def package(source, site, output, static_only=False):
             relative = file.relative_to(site).as_posix()
             if not is_public(relative):
                 continue
-            if relative.startswith("assets/meshes/") and relative not in meshes:
-                raise ValueError(f"Unused mesh file: {relative}")
             checked_file(site, relative)
             dest = public / relative
             dest.parent.mkdir(parents=True, exist_ok=True)

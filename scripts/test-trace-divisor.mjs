@@ -17,8 +17,8 @@ const displayScale = 1.32;
 const mesh = await HodgeSliceMesh.build({
   terms: F, phaseSigns, planeMatrix, displayScale, centerOriginal: [0, 0, 0], complexScale: 1
 });
-function trace(nodes) {
-  const divisorProgram = { nodes, output: nodes.length - 1 };
+function trace(nodes, layers) {
+  const divisorProgram = { nodes, output: nodes.length - 1, layers };
   return HodgeTrace.build({ record: { F, render: { divisorProgram } }, mesh });
 }
 function lift(segments, i) {
@@ -67,3 +67,18 @@ for (let i = 0; i < points.length; i += 7) {
   signs.add(Math.sign(z) + 2 * Math.sign(w));
 }
 assert.equal(signs.size, 4);
+
+// Each coordinate cut retains its layer through crossings and powers.
+const tagged = await trace([
+  ['variable', 0], ['variable', 2], ['pow', 0, 2], ['mul', 1, 2]
+], { 3: 1, 2: 2 });
+const seen = new Set();
+for (let i = 0; i < tagged.length; i += 7) {
+  const layer = tagged[i + 6];
+  seen.add(layer);
+  for (const j of [i, i + 3]) {
+    const [x, , z] = lift(tagged, j);
+    assert(Math.abs(layer === 1 ? z : x) < 1e-6);
+  }
+}
+assert.deepEqual(seen, new Set([1, 2]));

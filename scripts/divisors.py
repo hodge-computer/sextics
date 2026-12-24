@@ -32,6 +32,31 @@ def witness_program(denominator):
             "nodes": nodes, "output": output}
 
 
+def colored_product(programs, palettes):
+    """Concatenate the programs, rebasing only references to previous nodes."""
+    colors = ['pink', 'cyan', 'gold', 'green']
+    nodes, layers = [], {}
+    output = None
+    for program, palette in zip(programs, palettes, strict=True):
+        offset = len(nodes)
+        for op, *args in program['nodes']:
+            if op in ('add', 'mul', 'pow'):
+                args[0] += offset
+            if op in ('add', 'mul'):
+                args[1] += offset
+            nodes.append([op, *args])
+        root = program['output'] + offset
+        layers[root] = 1 + colors.index(palette['color'])
+        for index, color in palette.get('factors', {}).items():
+            layers[int(index) + offset] = 1 + colors.index(color)
+        if output is not None:
+            nodes.append(['mul', output, root])
+            root = len(nodes) - 1
+        output = root
+    return {'kind': 'polynomial-program', 'degree': sum(p['degree'] for p in programs),
+            'nodes': nodes, 'output': output, 'layers': layers}
+
+
 def validate_slice_identity(data, denominator, surface, render, folder):
     """Prove the identity before rounding any algebraic constant for the worker."""
     import sympy as sp

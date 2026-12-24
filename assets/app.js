@@ -425,7 +425,7 @@
       ? ' The coordinates ' + math(phased.join(', ')) + ' are purely imaginary. The others are real.'
       : ' All six coordinates are real.';
     const divisor = record.render.divisorProgram
-      ? '<p>The bright trace marks the zeros of the denominator on the slice. Repeated factors have the same highlight as simple ones.</p>'
+      ? '<p>The bright curves mark the zeros of the displayed factors on the slice. Repeated factors have the same highlight as simple ones.</p>'
       : '';
     return '<details><summary>How the slice is drawn</summary>' +
       '<p>Take the unit sphere ' + math('S^3') + ' in a fixed real four-plane in ' +
@@ -439,8 +439,8 @@
 
   function traceGuide(record) {
     if (record.id === 'home')
-      return '<ul class="curve-key"><li>Bitangents</li><li>Branch locus</li><li>' +
-        math('X_2=0') + '</li><li>Other coordinate sections</li></ul>';
+      return '<ul class="curve-key"><li>Bitangent factors</li><li>' + math('X_0=0') +
+        '</li><li>' + math('D_+=0') + '</li><li>' + math('D_-=0') + '</li></ul>';
     const program = record.render.divisorProgram;
     if (!program) {
       const link = '#case/' + encodeURIComponent(record.id);
@@ -476,7 +476,7 @@
       '<div class="mathematical-prose">' + traceGuide(record) +
       (path ? '<div id="viewNotes"><p role="status">Loading the explanation…</p></div>' : '') +
       sliceGuide(record) + '<details><summary>Camera controls</summary>' +
-      '<p>Press and hold a detail for a 12× close-up. Drag while holding to inspect the surrounding area. Release to return to the same view.</p>' +
+      '<p>Press and hold a detail for a 12× close-up. The lens follows your pointer as you drag. Release to return to the same view.</p>' +
       '<p>Drag or use the arrow keys to rotate. Scroll or pinch to zoom. Shift-drag or drag with two fingers to pan. Double-click or press R to restore the saved camera.</p></details></div>';
     typeset($('dialogContent'));
     syncDialogBounds();
@@ -905,8 +905,8 @@
     const status = record.id === 'home' ? 'solved' : group(record),
       title = record.title;
     const home = record.id === 'home';
-    const hasDivisor = home || !!record.render.divisorProgram;
-    updateDivisorToggle(hasDivisor, hasDivisor && !home);
+    const hasDivisor = !!record.render.divisorProgram;
+    updateDivisorToggle(hasDivisor, hasDivisor);
     $('homeCurveLabel').hidden = !home;
     $('atlasCurveLabel').hidden = home;
     $('sceneSwatch').className = `scene-swatch ${status}`;

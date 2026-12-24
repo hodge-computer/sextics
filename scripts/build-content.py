@@ -6,7 +6,7 @@ from pathlib import Path
 import sympy as sp
 
 from content import render
-from divisors import validate_program, validate_slice_identity, witness_program
+from divisors import colored_product, validate_program, validate_slice_identity, witness_program
 import yaml
 from polynomials import exact_polynomial
 
@@ -130,13 +130,19 @@ for rid in catalogue['instanceIds']:
     if 'credit' in record:
         summary['credit'] = record['credit']
     summaries.append(summary)
+
+# The homepage combines complete atlas denominators. Only the crop and
+# the colours of their factors are specific to the illustration.
 home = json.loads((ROOT / 'slices/home.json').read_text())
-# The illustration and its coloured curves share a single saved projection.
-source = json.loads(outputs[ATLAS / home['pairId'] / 'record.json'])
+records = [json.loads(outputs[ATLAS / rid / 'record.json']) for rid in home['divisors']]
+view = records[0]['render'].copy()
+programs = [record['render']['divisorProgram'] for record in records]
+view['divisorProgram'] = colored_product(programs, home['divisors'].values())
+view['camera']['distance'] = home['distance']
 dump(ROOT / 'assets/home-scene.json', {
-    'id': 'home', 'title': home['title'], 'F': source['F'],
+    'id': 'home', 'title': home['title'], 'F': records[0]['F'],
     'content': {'visualization': visualization('home')},
-    'render': {**home['view'], 'curves': home['curves']},
+    'render': view,
 })
 dump(ATLAS / 'index.json', {'schemaVersion': 2, 'records': summaries})
 

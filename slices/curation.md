@@ -18,7 +18,7 @@ The browser traces denominator zeros on the surface once per scene and draws the
 
 Klein · rational Piola trace keeps `X0 = 0`, where `D = X1^18 * X2^12`. Sample new planes within that hyperplane to retain real divisor curves. Making `F` real-valued alone does not ensure that `D = 0` has real codimension one.
 
-The homepage illustration has its own saved projection and camera in `home.json`. Its four coloured curve layers illustrate the double-plane construction on an unrestricted section. Changing this section or its display transform requires regenerating the homepage curves as described in MAINTAINING.md.
+The homepage shares the section, orientation and camera center of the two One reflection targets. Its independent crop distance in [home.json](home.json) is exempt from atlas normalization. The four colours distinguish factors of the two certificate denominators on the same surface. See the [homepage guide](notes/home.md).
 
 Keep the same real section and camera across targets with the same sextic. Choose the view for the entire group and evaluate each target’s denominator independently. The `sliceIdentity` mechanism described in MAINTAINING.md checks special factorizations on a saved section.
 

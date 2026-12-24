@@ -39,13 +39,3 @@ def checked_file(root, name):
     if not path.resolve().is_relative_to(root.resolve()) or not path.is_file():
         raise ValueError(f"Missing or unsafe public file: {name}")
     return path
-
-
-def selected_meshes(site):
-    """The homepage illustration is the sole packaged curve asset."""
-    home = json.loads(checked_file(site, "assets/home-scene.json").read_text())
-    name = PurePosixPath("assets") / home["render"]["curves"]
-    if name.parent != PurePosixPath("assets/meshes") or not is_public(str(name)):
-        raise ValueError(f"Unsafe curve path: {name}")
-    checked_file(site, name)
-    return {name.as_posix()}

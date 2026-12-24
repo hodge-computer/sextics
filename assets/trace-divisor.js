@@ -97,23 +97,29 @@
     }
     // Products and powers have the union of their factors' supports.
     // Split before tracing to retain even multiplicities and complex factors.
-    const visited = new Set();
-    function split(i) {
+    const visited = new Set(), layers = [];
+    // A product or power can assign a colour to the factors below it.
+    // Unlabelled curves keep the material's usual highlight (layer zero).
+    function split(i, inherited = 0) {
+      const layer = formula.layers?.[i] ?? inherited;
       if (visited.has(i)) return;
       visited.add(i);
       const [op, a, b] = formula.nodes[i];
       if (op === 'mul') {
-        split(a);
-        split(b);
-      } else if (op === 'pow') split(a);
-      else collect(p[i]);
+        split(a, layer);
+        split(b, layer);
+      } else if (op === 'pow') split(a, layer);
+      else {
+        collect(p[i]);
+        while (layers.length < factors.length) layers.push(layer);
+      }
     }
     split(formula.output);
     // A multiple isolated root may have no sign change in either component.
     // Detect coordinate pairs that make both vanish directly in the expression tree.
     const values = new Float64Array(nodes.length);
     const originalCount = factors.length;
-    for (const [re, im] of factors.slice()) {
+    for (const [index, [re, im]] of factors.slice().entries()) {
       if (!im) continue;
       function vanishes(i, j) {
         const forced = [];
@@ -125,6 +131,7 @@
       for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++)
         if (vanishes(i, j) && !vanishes(i, i) && !vanishes(j, j))
           collect([axes[i], axes[j]]);
+      while (layers.length < factors.length) layers.push(layers[index]);
     }
     // Like the surface evaluator, compile straight-line arithmetic. The
     // initial mesh pass needs every factor. During continuation, compile
@@ -157,7 +164,7 @@
       }
       run(values);
     }
-    return { evaluate, select, values, factors, originalCount };
+    return { evaluate, select, values, factors, layers, originalCount };
   }
 
   // A collapsed chord would be drawn as an isolated point.
@@ -169,7 +176,7 @@
   // Track a real contour from each uncovered mesh crossing. A face can
   // contain several strands, even when only two of its edges change sign.
   // The direction of the zero set determines how to follow each strand.
-  function contours(segments, correct, checkpoint) {
+  function contours(emit, correct, checkpoint) {
     const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
     const advance = (p, t, h) => [p[0] + h*t[0], p[1] + h*t[1], p[2] + h*t[2]];
     const distance = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
@@ -208,7 +215,7 @@
             if (!grid.has(id)) grid.set(id, []);
             grid.get(id).push(line);
           }
-      segments.push(...p, ...q, 1);
+      emit(p, q);
     }
 
     // Predict along the tangent and correct onto F = D = 0. Limit both
@@ -262,7 +269,7 @@
     const { planeMatrix, phaseSigns, displayScale, centerOriginal, vertexCount } = mesh.meta;
     const { divisorProgram } = record.render;
     if (!divisorProgram) return new Float32Array();
-    const { evaluate, select, values, factors, originalCount } = compile(divisorProgram, phaseSigns);
+    const { evaluate, select, values, factors, layers, originalCount } = compile(divisorProgram, phaseSigns);
     const { restrict, evaluator } = root.HodgeSliceMesh;
     const { gradient } = evaluator(restrict(record.F, planeMatrix, phaseSigns));
     const vertices = new Float32Array(mesh.buffer), indices = new Uint32Array(mesh.indexBuffer);
@@ -308,6 +315,10 @@
       for (let j = 0; j < factors.length; j++) samples[j][i] = values[factors[j][0]];
     }
     const segments = [], marks = [];
+    let layer;
+    function emit(p, q, color = layer) {
+      segments.push(p[0], p[1], p[2], q[0], q[1], q[2], color);
+    }
     // Use a pivoted orthogonal projection to find two axes tangent to S³ ∩ {F = 0}.
     function tangent(previous = [0, 0, 0, 0]) {
       let pivot = 0, length = 0;
@@ -382,7 +393,7 @@
         if (move < 1e-8) {
           if (marks.some(p => distance(p) < 1e-5)) return;
           marks.push(point);
-          segments.push(...point, ...point, 1);
+          emit(point, point);
           return;
         }
         const scale = Math.min(1, .01 / move);
@@ -391,11 +402,12 @@
         project(4);
       }
     }
-    const curves = contours(segments, correct, checkpoint);
+    const curves = contours(emit, correct, checkpoint);
     const chords = [];
     for (let j = 0; j < factors.length; j++) {
       const [re, im] = factors[j], signs = samples[j];
       select(re, im);
+      layer = layers[j];
       // Refine each triangle that straddles a zero or whose samples change
       // by a factor of four. In that band sample the three edge midpoints
       // on F=0, which can reveal two nearby crossings of a single edge.
@@ -476,7 +488,7 @@
           const z = p[2] + (q[2] - p[2]) * t;
           isolated(x, y, z, re, im);
         } else if (j < originalCount) {
-          chords.push([p, q]);
+          chords.push([p, q, layer]);
         }
       }
       for (let i = 0; i < indices.length; i += 3) {
@@ -504,12 +516,12 @@
       return Math.abs(f) < 1e-8 * Math.hypot(...g);
     }
     let count = 0;
-    for (const [p, q] of chords) {
+    for (const [p, q, color] of chords) {
       if (++count % 1024 === 0) await checkpoint();
       if (curves.reached(p) && curves.reached(q)) continue;
       if (!onSurface(p) || !onSurface(q)) continue;
       if (collapsed(p, q)) continue;
-      segments.push(p[0], p[1], p[2], q[0], q[1], q[2], 1);
+      emit(p, q, color);
     }
     return Float32Array.from(segments);
   }

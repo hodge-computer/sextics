@@ -138,7 +138,6 @@ onmessage = (event) => pending.push(event);
 send('booting');
 const query = location.search;
 Promise.all([
-  import('./packed-curves.js' + query),
   import('./slice-mesh.js' + query),
   import('./renderer.js' + query)
 ])

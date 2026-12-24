@@ -6,8 +6,6 @@ import math
 from fractions import Fraction
 from pathlib import Path
 
-from curve_data import validate_curves
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -165,7 +163,6 @@ def main():
 
     home = json.loads((ROOT / "assets/home-scene.json").read_text())
     check_visualization(home)
-    validate_curves(ROOT / "assets" / home["render"]["curves"], home, {1, 2, 4, 8})
 
     print(
         f"Validated {len(ids)} records: {proved} accepted Lean proofs, {len(ids)-proved} open targets."

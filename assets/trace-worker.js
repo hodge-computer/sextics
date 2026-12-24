@@ -1,4 +1,4 @@
-/* One atlas denominator per worker. Changing scenes terminates the job. */
+/* One divisor program per worker. Changing scenes terminates the job. */
 'use strict';
 
 onmessage = async ({ data }) => {
