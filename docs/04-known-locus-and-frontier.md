@@ -442,7 +442,7 @@ We take Betti cohomology at a geometric generic point by embedding the algebraic
 \]
 A divisor supporting any nonzero class of \(V_{\mathbb C}\) supports all of \(V\) on that same divisor. Over every smooth connected dominant base change of the smooth even-sextic family, every flat Hodge endomorphism of \(V\) is scalar, even with real coefficients.
 
-The infinitesimal statement behind the theorem holds at **every smooth even sextic**, using the full space of even deformations. A divisor on a single fiber need not deform in these directions. For a test on a fixed fiber see [Chapter 3, §3.8](03-geometric-support.md#38-galois-spans-and-individual-supports).
+The infinitesimal statement behind the theorem holds at **every smooth even sextic**, using the full space of even deformations. The subspace supported on a divisor of a single fiber need not extend to a subvariation, even when the divisor deforms. For a test on a fixed fiber see [Chapter 3, §3.8](03-geometric-support.md#38-galois-spans-and-individual-supports).
 
 ### Multiplication at a smooth member
 
@@ -504,6 +504,44 @@ A nonzero **projection** of a Gysin image to a sector also surjects. For project
 in the full even case. Components contracted into codimension at least two have zero \((3,1)\) image.
 
 A generic certificate uses only finitely many algebraic coefficients and its support spreads in this way. By [Chapter 1B](01-certificates.md#the-hypersurface-and-its-targets), a certificate for any nonzero invariant primitive residue on the geometric generic even sextic therefore implies certificates for every odd numerator at both pole orders. For example, an odd sextic monomial with exponents at most four survives in the Fermat Jacobian ring and hence generically.
+
+### A fixed divisor on the Fermat member
+
+The infinitesimal lemma holds at Fermat, yet the following divisor supports exactly **ten of the 208 invariant \((3,1)\) directions**. Take
+\[
+ X=\left\{\sum_{i=0}^2(X_i^6+Y_i^6)=0\right\},\qquad
+ D_\pm=X\cap\{X_0=\pm\lambda\cdot Y_0\},\qquad \lambda^6=-1.
+\]
+The components of \(D=D_+\cup D_-\) are cones over their common smooth sextic surface \(S=X\cap\{X_0=Y_0=0\}\). We claim that
+\[
+ V\cap\ker\bigl(H^4(X)\longrightarrow H^4(X\setminus D)\bigr)
+ \simeq H^2(S)_{\rm prim}(-1).
+\]
+
+*Proof.* Blow up the two vertices by \(\pi:\widetilde X\to X\), with exceptional divisors \(E_\pm\). Each strict transform \(j_\pm:T_\pm\hookrightarrow\widetilde X\) is a projective line bundle \(p_\pm:T_\pm\to S\). The two transforms meet transversely along the section \(S\). Each also meets its own exceptional divisor transversely along a second section. Write \(h,h_S\) for the hyperplane classes. The cone has multiplicity six at its vertex, so
+\[
+ [T_\pm]=\pi^*h-6[E_\pm].
+\]
+In particular its normal bundle has degree \(-5\) on each ruling.
+
+Put \(A_\pm=(j_\pm)_*\circ p_\pm^*\). On two copies of \(H^2(S)\) the matrix of compositions is
+\[
+ \bigl((p_i)_*\circ j_i^*\circ A_j\bigr)_{i,j=\pm}
+ =\begin{pmatrix}-5&1\\1&-5\end{pmatrix}\otimes\operatorname{id}.
+\]
+The diagonal entries follow by self-intersection and the other two by the common section. Thus the two maps together inject the direct sum into \(H^4(\widetilde X)\).
+
+For \(\alpha\in H^2(S)_{\rm prim}\), restriction of \(A_\pm(\alpha)\) to \(E_\pm\simeq\mathbb P^3\) is the pushforward of \(\alpha\) along \(S\hookrightarrow\mathbb P^3\), zero by pairing with the hyperplane. Restriction to the other exceptional divisor is zero as well. By the blowup formula these classes therefore survive injectively under \(\pi_*\). They are primitive on \(X\), since \((p_\pm)_*j_\pm^*\pi^*(h^2)=h_S\) by the section cut out by a hyperplane through \(S\) avoiding the vertex.
+
+This accounts for the entire supported primitive space by [§3.1](03-geometric-support.md#31-divisor-support-and-its-source). Indeed \(p_\pm^*h_S=j_\pm^*(\pi^*h-[E_\pm])\) by projection from the vertex. The projective bundle formula thus leaves only the pullback of the hyperplane and the exceptional section besides the primitive classes. Their images on \(X\) are \(h^2\) and zero, respectively. The exceptional divisors also contribute zero on \(X\). Finally \(\tau\) exchanges the two primitive summands, so the invariant subspace projects isomorphically onto one copy. ∎
+
+Adjunction gives \(p_g(S)=10\) and \(e(S)=108\), so the supported invariant primitive space has Hodge numbers \((10,85,10)\). For a visible class in its middle piece take a plane \(\Pi\) given by \(X_i=\lambda_i\cdot Y_i\), with \(\lambda_0=\lambda\) and \(\lambda_i^6=-1\). The two planes \(\Pi,\tau\Pi\) lie in \(D\), which also supports \(h^2\) since \([D]=2h\). Thus
+\[
+ [\Pi]+[\tau\Pi]-\tfrac13 h^2
+\]
+is primitive and supported on \(D\). It is nonzero since \(\tfrac13 h^2\) pairs with \(\Pi\) to give \(1/3\), whereas the sum of the two plane classes is integral.
+
+The same two hyperplanes cut out a divisor throughout the even family. On a general member both sections are smooth by Bertini, since the even sextics restrict to basepoint-free systems on the hyperplanes. Their union then supports no nonzero primitive class by [§3.1](03-geometric-support.md#31-divisor-support-and-its-source). Thus the divisor deforms while its primitive Gysin image disappears.
 
 ### Curve families and the parity of deformations
 
