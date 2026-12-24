@@ -126,40 +126,136 @@
         if (vanishes(i, j) && !vanishes(i, i) && !vanishes(j, j))
           collect([axes[i], axes[j]]);
     }
-    // Store one small arithmetic program for all samples, independent of
-    // the graphics driver. Each instruction gives a destination and two inputs.
-    const code = [];
-    nodes.forEach(([op, a, b], i) => {
-      if (op === 'c') values[i] = a;
-      if (op === '+' || op === '*') code.push(i, op === '+', a, b);
-    });
-    const program = Int32Array.from(code);
-    // Each contour uses just one factor. Multiple factors can have
-    // almost disjoint arithmetic, so discard unrelated instructions.
-    function subprogram(indices) {
+    // Like the surface evaluator, compile straight-line arithmetic. The
+    // initial mesh pass needs every factor. During continuation, compile
+    // just the operations that reach the current factor. All indices and
+    // operators are internal, and constants are already JS numbers.
+    function kernel(outputs) {
       const needed = new Uint8Array(nodes.length);
-      for (const i of indices) needed[i] = 1;
-      for (let i = program.length - 4; i >= 0; i -= 4)
-        if (needed[program[i]]) needed[program[i + 2]] = needed[program[i + 3]] = 1;
-      return program.filter((_, i) => needed[program[i - i % 4]]);
+      for (const i of outputs) needed[i] = 1;
+      const code = [];
+      for (let i = nodes.length - 1; i >= 0; i--) {
+        if (!needed[i]) continue;
+        const [op, a, b] = nodes[i];
+        if (op === 'c') code.push(`const t${i}=${a};`);
+        else if (op === 'x') code.push(`const t${i}=v[${i}];`);
+        else {
+          needed[a] = needed[b] = 1;
+          code.push(`const t${i}=t${a}${op}t${b};`);
+        }
+      }
+      return new Function('v', code.reverse().concat(outputs.map(i => `v[${i}]=t${i};`)).join('\n'));
     }
-    let activeOps = program;
+    let run = kernel(factors.flat());
     function select(re, im) {
-      if (factors.length > 1)
-        activeOps = subprogram([re, im]);
+      if (factors.length > 1) run = kernel([re, im]);
     }
     function evaluate(plane, s) {
       for (let j = 0; j < 6; j++) {
         const b = plane[j];
         values[axes[j]] = b[0] * s[0] + b[1] * s[1] + b[2] * s[2] + b[3] * s[3];
       }
-      const ops = activeOps;
-      for (let i = 0; i < ops.length; i += 4) {
-        const a = values[ops[i + 2]], b = values[ops[i + 3]];
-        values[ops[i]] = ops[i + 1] ? a + b : a * b;
-      }
+      run(values);
     }
     return { evaluate, select, values, factors, originalCount };
+  }
+
+  // A collapsed chord would be drawn as an isolated point.
+  function collapsed(p, q) {
+    return Math.fround(p[0]) === Math.fround(q[0]) &&
+      Math.fround(p[1]) === Math.fround(q[1]) && Math.fround(p[2]) === Math.fround(q[2]);
+  }
+
+  // Track a real contour from each uncovered mesh crossing. A face can
+  // contain several strands, even when only two of its edges change sign.
+  // The direction of the zero set determines how to follow each strand.
+  function contours(segments, correct, checkpoint) {
+    const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+    const advance = (p, t, h) => [p[0] + h*t[0], p[1] + h*t[1], p[2] + h*t[2]];
+    const distance = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+
+    // Index accepted segments in display space. A crossing may be anywhere
+    // along an earlier segment. While following a branch, also require
+    // tangent agreement so that a transverse intersection doesn't end it.
+    const grid = new Map();
+    // The mesh samples the display cube [-1, 1]³.
+    const cell = x => Math.floor(100 * x);
+    const key = (x, y, z) => (x * 512 + y) * 512 + z;
+    // Allow extra room for the initial crossing, whose edge has only
+    // been bisected seven times. Corrected points use the tighter bound.
+    const tolerance = 3e-5, bracket = 1e-4;
+    function covered(p, tangent, radius = tolerance) {
+      const bin = grid.get(key(cell(p[0]), cell(p[1]), cell(p[2])));
+      if (!bin) return false;
+      for (const { origin, delta, norm2 } of bin) {
+        if (tangent && dot(delta, tangent) ** 2 < .96 * norm2) continue;
+        const t = dot(advance(p, origin, -1), delta) / norm2;
+        const nearest = advance(origin, delta, Math.max(0, Math.min(1, t)));
+        if (distance(p, nearest) < radius) return true;
+      }
+      return false;
+    }
+    function append(p, q) {
+      const delta = advance(q, p, -1), norm2 = dot(delta, delta);
+      if (collapsed(p, q)) return;
+      const line = { origin: p, delta, norm2 };
+      const lo = p.map((x, k) => cell(Math.min(x, q[k]) - bracket));
+      const hi = p.map((x, k) => cell(Math.max(x, q[k]) + bracket));
+      for (let x = lo[0]; x <= hi[0]; x++)
+        for (let y = lo[1]; y <= hi[1]; y++)
+          for (let z = lo[2]; z <= hi[2]; z++) {
+            const id = key(x, y, z);
+            if (!grid.has(id)) grid.set(id, []);
+            grid.get(id).push(line);
+          }
+      segments.push(...p, ...q, 1);
+    }
+
+    // Predict along the tangent and correct onto F = D = 0. Limit both
+    // turning and departure from the tangent. Halving the step resolves
+    // tight bends without oversampling long, nearly straight stretches.
+    async function walk(start, sign, re) {
+      let { point, direction } = start, h = .005;
+      // Limit work from one seed. Unvisited crossings can restart the walk.
+      for (let step = 0; step < 16384; step++) {
+        if (step % 64 === 63) await checkpoint();
+        const guess = advance(point, direction, sign * h);
+        const next = correct(guess, re, .14 * h);
+        const alignment = next && dot(direction, next.direction);
+        const error = next && distance(guess, next.point);
+        if (!next || Math.abs(alignment) < .985 || error > 2 * tolerance) {
+          h *= .5;
+          if (h < 5e-5) return false;
+          continue;
+        }
+        const done = covered(next.point, next.direction);
+        if (done && step > 3 && Math.abs(dot(direction, start.direction)) > .985 &&
+            distance(point, start.point) < 1.05 * h &&
+            sign * dot(advance(start.point, point, -1), direction) > 0) {
+          append(point, start.point);
+          return true;
+        }
+        append(point, next.point);
+        if (done) return false;
+        if (alignment < 0) sign = -sign;
+        point = next.point;
+        direction = next.direction;
+        if (error < 2.2e-5) h = Math.min(.006, 1.4 * h);
+      }
+      return false;
+    }
+    async function follow(seeds, re) {
+      let count = 0;
+      for (const p of seeds) {
+        if (++count % 128 === 0) await checkpoint();
+        if (covered(p)) continue;
+        const start = correct(p, re, bracket);
+        if (!start || covered(start.point, start.direction)) continue;
+        const closed = await walk(start, 1, re);
+        if (!closed) await walk(start, -1, re);
+      }
+    }
+    return { follow, reached: p => covered(p, null, bracket) };
   }
 
   async function build({ record, mesh, checkpoint = async () => {} }) {
@@ -226,24 +322,56 @@
         ((k === pivot ? 1 : 0) - a * s[pivot] - g[k] * g[pivot] - previous[k] * previous[pivot]) /
         Math.sqrt(length));
     }
+    function frame() {
+      const f = gradient(s, g), norm = Math.hypot(...g);
+      if (!(Math.abs(f) < 1e-9 * norm)) return;
+      for (let k = 0; k < 4; k++) g[k] /= norm;
+      const u = tangent();
+      return [u, tangent(u)];
+    }
+    function slope(axis, re, im, h) {
+      evaluate(planeMatrix, s.map((v, k) => v + h * axis[k]));
+      const a = values[re], b = values[im];
+      evaluate(planeMatrix, s.map((v, k) => v - h * axis[k]));
+      return [(a - values[re]) / (2 * h), (b - values[im]) / (2 * h)];
+    }
+    // A Newton step normal to the contour inside the tangent plane of
+    // S³ ∩ {F = 0}. Stereographic projection is conformal, so the same
+    // differential transports the normal and its quarter-turn to the view.
+    function correct(guess, re, limit) {
+      let point = guess;
+      for (let step = 0; step < 8; step++) {
+        sample(point[0], point[1], point[2], 5);
+        const basis = frame();
+        if (!basis) return;
+        const [u, v] = basis;
+        const d = values[re];
+        const [a] = slope(u, re, 0, 1e-7), [b] = slope(v, re, 0, 1e-7);
+        const scale = 1 / Math.hypot(a, b), l = 1 / (1 - s[3]);
+        const move = -d * scale * l / displayScale;
+        point = centerOriginal.map((c, k) => (l * s[k] - c) / displayScale);
+        if (!(Math.abs(move) < limit) ||
+            !point.every((x, k) => Math.abs(x) <= 1 && Math.abs(x - guess[k]) < limit)) return;
+        function direction(x, y) {
+          return point.map((_, k) => scale *
+            (x * (u[k] + l * s[k] * u[3]) + y * (v[k] + l * s[k] * v[3])));
+        }
+        if (Math.abs(move) < 1e-8) return { point, direction: direction(b, -a) };
+        const normal = direction(a, b);
+        point = point.map((x, k) => x + move * normal[k]);
+      }
+    }
+
     // A sign change in Im D along a chord of Re D = 0 is only a seed.
     // Solve for both parts on the surface and keep only nearby, converged roots.
     function isolated(x, y, z, re, im) {
-      function slope(axis) {
-        const h = 1e-6;
-        evaluate(planeMatrix, s.map((v, k) => v + h * axis[k]));
-        const a = values[re], b = values[im];
-        evaluate(planeMatrix, s.map((v, k) => v - h * axis[k]));
-        return [(a - values[re]) / (2 * h), (b - values[im]) / (2 * h)];
-      }
       sample(x, y, z, 6);
       for (let step = 0; step < 12; step++) {
-        const f = gradient(s, g), norm = Math.hypot(...g);
-        if (!(Math.abs(f) < 1e-9 * norm)) return;
-        for (let k = 0; k < 4; k++) g[k] /= norm;
-        const u = tangent(), v = tangent(u);
+        const basis = frame();
+        if (!basis) return;
+        const [u, v] = basis;
         const a = values[re], b = values[im];
-        const [c, e] = slope(u), [d, h] = slope(v);
+        const [c, e] = slope(u, re, im, 1e-6), [d, h] = slope(v, re, im, 1e-6);
         const det = c * h - d * e;
         if (!(Math.abs(det) > 1e-6 * Math.hypot(c, d) * Math.hypot(e, h))) return;
         const du = (b * d - a * h) / det, dv = (a * e - b * c) / det;
@@ -263,6 +391,8 @@
         project(4);
       }
     }
+    const curves = contours(segments, correct, checkpoint);
+    const chords = [];
     for (let j = 0; j < factors.length; j++) {
       const [re, im] = factors[j], signs = samples[j];
       select(re, im);
@@ -346,12 +476,7 @@
           const z = p[2] + (q[2] - p[2]) * t;
           isolated(x, y, z, re, im);
         } else if (j < originalCount) {
-          // Auxiliary coordinate pairs only contribute isolated marks.
-          // Float32 rounding can collapse segments between close roots.
-          // Avoid drawing these as spurious isolated points.
-          if (Math.fround(p[0]) === Math.fround(q[0]) &&
-              Math.fround(p[1]) === Math.fround(q[1]) && Math.fround(p[2]) === Math.fround(q[2])) return;
-          segments.push(p[0], p[1], p[2], q[0], q[1], q[2], 1);
+          chords.push([p, q]);
         }
       }
       for (let i = 0; i < indices.length; i += 3) {
@@ -366,6 +491,25 @@
         trace(z, y, c);
         trace(x, y, z);
       }
+      // Continue only real factors. Two zeros of the imaginary part do
+      // not justify following the real part alone beyond this triangle.
+      if (!im) await curves.follow(cache.values(), re);
+    }
+    // At a multiple zero the tangent can be undefined. Keep the local
+    // sign-bracketed chord only where continuation left a crossing
+    // uncovered and both endpoint projections converged.
+    function onSurface(p) {
+      sample(p[0], p[1], p[2], 0);
+      const f = gradient(s, g);
+      return Math.abs(f) < 1e-8 * Math.hypot(...g);
+    }
+    let count = 0;
+    for (const [p, q] of chords) {
+      if (++count % 1024 === 0) await checkpoint();
+      if (curves.reached(p) && curves.reached(q)) continue;
+      if (!onSurface(p) || !onSurface(q)) continue;
+      if (collapsed(p, q)) continue;
+      segments.push(p[0], p[1], p[2], q[0], q[1], q[2], 1);
     }
     return Float32Array.from(segments);
   }
