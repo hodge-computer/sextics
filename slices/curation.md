@@ -18,20 +18,20 @@ The browser traces denominator zeros on the surface once per scene and draws the
 
 Klein · rational Piola trace keeps `X0 = 0`, where `D = X1^18 * X2^12`. Sample new planes within that hyperplane to retain real divisor curves. Making `F` real-valued alone does not ensure that `D = 0` has real codimension one.
 
-The homepage takes the section, orientation and camera center from the atlas entry selected in `home.json`. Its distance in that file sets an independent crop and is exempt from atlas normalization. Its four coloured curve layers illustrate the double-plane construction. A change to the section or display transform requires regenerating the homepage curves as described in MAINTAINING.md.
+The homepage illustration has its own saved projection and camera in `home.json`. Its four coloured curve layers illustrate the double-plane construction on an unrestricted section. Changing this section or its display transform requires regenerating the homepage curves as described in MAINTAINING.md.
 
-Targets with the same sextic share the same section and camera unless a special section is needed to display a divisor. Shared views include the two Fermat targets, the coupled Fano reflection and its complementary-character target, and the two conjugate Klein targets. Their accepted denominators, when available, are evaluated independently. The exact `sliceIdentity` mechanism described in MAINTAINING.md checks special factorizations on a saved section.
+Keep the same real section and camera across targets with the same sextic. Choose the view for the entire group and evaluate each target’s denominator independently. The `sliceIdentity` mechanism described in MAINTAINING.md checks special factorizations on a saved section.
 
 The cross-block Two ties target with the Hesse cofactor uses `Y2 = X2` to expose the factorization `(X2^2 + Y1^2/3)^2`. Its companion retains its own section.
 
 Off-block tie uses a section with `Y1 = X0` and matching phases `s0 = s4 = -s1`, on which its positive semidefinite denominator collapses to `2*(3*X0^2 + X1^2)^2` and cuts real curves via the exact square-root program in `slices/divisors/tie-offblock-ytype-d4-strict-rational.json`. One tie retains its own unrestricted section and camera. Coupled pair restricts to `X0 = 0`, where `D = Y0^4` via `slices/divisors/coupled-pair-rational-d4-strict.json`.
 
-The central holdout and its character-separating bundle share a four-plane and camera. The pole-two target uses its own section with `X₁ = Y₁` and `X₂ = Y₂`. Both endpoint resultants then have real equations, with a common coordinate factor.
+The three holdout targets share the section `X1 = 2Y1`, `X2 = Y2`. Both [pole-two endpoint resultants](notes/holdout-q2.md) then have real equations with a common coordinate factor.
 
 The two quadric-contact targets also share a view. The display program for `quadric-contact-broken` uses a positive multiplier on the saved section. Recheck positivity and update its slice restriction if the section changes.
 
-The homepage inherits the unrestricted section and camera orientation from `one-reflection`. The transverse sector `one-reflection-y2-sector` takes `X2 = 0` and `X0 = Y2` with imaginary phase. This splits the square root into two polynomials and gives a [factorization of the degree-408 denominator](notes/one-reflection-y2-sector.md).
+Both One reflection targets use `X2 = 0` and `Y2 = 2i X0`. The two [residual factors](notes/one-reflection.md) are real. The square root for the [transverse degree-408 denominator](notes/one-reflection-y2-sector.md) splits into two real cubics.
 
 The two zero-sum conditions on `symmetric-sextic-residual` split the parameter cubic. The [degree-390 tracing polynomial](notes/symmetric-sextic-residual.md) is the degree-342 denominator times a factor that never vanishes on this real section.
 
-The section `X0 = Y1 = 0` on `cyclic-triple-fano` gives a [factorization of the degree-492 weighted resultant](notes/cyclic-triple-fano.md) in `X1` and `X2`. Its companion `cyclic-triple-residual` retains its unrestricted view.
+The section `X0 = Y1 = 0` on `cyclic-triple-fano` gives a [factorization of the degree-492 weighted resultant](notes/cyclic-triple-fano.md) in `X1` and `X2`. Its companion `cyclic-triple-residual` uses the same section and camera.

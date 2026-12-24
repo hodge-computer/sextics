@@ -131,15 +131,12 @@ for rid in catalogue['instanceIds']:
         summary['credit'] = record['credit']
     summaries.append(summary)
 home = json.loads((ROOT / 'slices/home.json').read_text())
-# Inherit the saved section and camera, but keep the homepage overlays separate
-# from the accepted certificate data on the two atlas pages.
+# The illustration and its coloured curves share a single saved projection.
 source = json.loads(outputs[ATLAS / home['pairId'] / 'record.json'])
-view = json.loads((ROOT / 'slices' / (home['pairId'] + '.json')).read_text())
-view['camera']['distance'] = home['distance']
 dump(ROOT / 'assets/home-scene.json', {
     'id': 'home', 'title': home['title'], 'F': source['F'],
     'content': {'visualization': visualization('home')},
-    'render': {**view, 'curves': home['curves']},
+    'render': {**home['view'], 'curves': home['curves']},
 })
 dump(ATLAS / 'index.json', {'schemaVersion': 2, 'records': summaries})
 

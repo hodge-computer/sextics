@@ -8,7 +8,7 @@ The pink curves follow the bitangents for both real choices of \(R\). Gold marks
 
 For each choice of \(R\), the [construction](../../data/one-reflection-y2-sector/solution.md#the-double-plane) introduces a double cover of the plane branched along a quartic. This second cover has its own branch curve. A smooth plane quartic has 28 bitangents over the complex numbers. Along a bitangent the quartic restricts to a square, so the line lifts to a pair of exceptional curves. The [double-plane formula](../../docs/02-explicit-constructions.md#24a-double-planes-and-the-28-bitangents) uses the product of the line equations downstairs to clear denominators.
 
-The homepage groups the bitangents with the branch and coordinate sections for orientation. To see a certificate divisor by itself, open the [transverse sector](../../data/one-reflection-y2-sector/why.md) on a section where the square root splits, or the [residual sector](../../data/one-reflection/why.md).
+The homepage groups the bitangents with the branch and coordinate sections for orientation. To see a certificate divisor by itself, open the [transverse sector](../../data/one-reflection-y2-sector/why.md) or the [residual sector](../../data/one-reflection/why.md). Both atlas views use the same section on which the square root splits.
 
 ## Where pink branches approach the cyan curve
 
