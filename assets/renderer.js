@@ -79,6 +79,7 @@ uniform vec3 uCamBack;
 uniform vec3 uOriginalCenter;
 uniform float uDisplayScale;
 uniform float uDivisorStrength;
+uniform float uFocalPixels;
 uniform float uThemeDark;
 uniform float uProjectionBox;
 uniform int uShaderMode; // 0: observable, 1: copperplate, 2: ceramic, 3: cage, 4: crystal
@@ -98,7 +99,8 @@ uniform highp sampler2D uSegments;
 ${curveColors}
 
 // The grid is in display space, so rotating or zooming does not rebuild it.
-// Project onto the local screen basis to measure the ribbon width in pixels.
+// Project the segments themselves. Using each triangle's tangent plane to
+// measure pixel distances makes the line jump at grazing angles.
 float curveDistance(vec3 v, vec3 dx, vec3 dy, out int layer) {
   layer = 0;
   ivec3 cell = clamp(ivec3((v + 1.) * 32.), ivec3(0), ivec3(63));
@@ -107,18 +109,33 @@ float curveDistance(vec3 v, vec3 dx, vec3 dy, out int layer) {
   if (info.y == 0u) return 100.;
   vec3 n = cross(dx, dy);
   float den = max(dot(n,n), 1e-25);
-  vec3 tx = cross(dy,n)/den, ty = cross(n,dx)/den;
+  vec3 eye = uCamera - v;
+  float depth = dot(eye, uCamBack);
+  vec3 tx = uCamRight - (dot(eye, uCamRight)/depth)*uCamBack;
+  vec3 ty = uCamUp - (dot(eye, uCamUp)/depth)*uCamBack;
   float best = 100., colorBest = 100.;
   for (int k = int(info.x); k < int(info.x + 2u * info.y); k += 2) {
     vec4 start = texelFetch(uSegments, ivec2(k & 2047, k >> 11), 0);
     vec3 a = start.xyz - v, b = texelFetch(uSegments, ivec2((k+1) & 2047, (k+1) >> 11), 0).xyz;
     vec2 p = vec2(dot(a,tx), dot(a,ty)), q = vec2(dot(b,tx), dot(b,ty));
-    float t = clamp(-dot(p,q)/max(dot(q,q),1e-12), 0., 1.);
+    // Projected displacement is proportional to (p+t*q)/(z+t*dz).
+    // Its derivative has constant direction. At the closest point the
+    // displacement is perpendicular to that direction. If the derivative
+    // of squared distance cannot change from minus to plus, take the deeper end.
+    float z = depth - dot(a, uCamBack), dz = -dot(b, uCamBack);
+    vec2 dir = z*q - dz*p;
+    float slope = dot(q,dir);
+    float t = slope > 0. ? clamp(-dot(p,dir)/slope, 0., 1.) : step(0.,dz);
+    float segmentDepth = z + t*dz;
+    if (segmentDepth <= 0.) continue;
     vec3 offset = a + t*b;
     // Avoid painting a nearby fold of the same surface.
     if (abs(dot(n,offset)) > .004 * sqrt(den)) continue;
-    vec2 delta = p + t*q;
-    float d = max(dot(delta,delta), 25.*smoothstep(.014, .020, length(offset)));
+    vec2 delta = (p + t*q) * (uFocalPixels/segmentDepth);
+    // Isolated zeros are encoded as point segments. Keep their two-pixel
+    // diameter even with a finer stroke on the one-dimensional traces.
+    float scale = all(equal(b, vec3(0.))) ? .70 : 1.;
+    float d = max(dot(delta,delta)*scale*scale, 25.*smoothstep(.014, .020, length(offset)));
     best = min(best, d);
     // Let the branch remain visible where a bitangent follows it within a pixel.
     float score = d + (start.w == 1. ? .18 : 0.);
@@ -380,9 +397,10 @@ void main() {
   if (uDivisorStrength > 0.) divisorDist = curveDistance(vPosition, dPx, dPy, layer);
   if (!uHomeScene) layer = 0;
   float rim = safePow(oneMinusNdotV, 2.4);
-  float divisorCore = (1.0 - smoothstep(0.55, 1.45, divisorDist)) * uDivisorStrength;
-  float divisorCasing = (1.0 - smoothstep(1.30, 2.45, divisorDist)) * (1.0 - divisorCore) * uDivisorStrength;
-  float divisorHalo = (1.0 - smoothstep(1.15, 4.6, divisorDist)) * (1.0 - divisorCore) * uDivisorStrength * mix(0.55, 1.0, uThemeDark);
+  // Keep a full pixel of antialiasing, but leave room between close branches.
+  float divisorCore = (1.0 - smoothstep(0.15, 1.25, divisorDist)) * uDivisorStrength;
+  float divisorCasing = (1.0 - smoothstep(0.85, 1.85, divisorDist)) * (1.0 - divisorCore) * uDivisorStrength;
+  float divisorHalo = (1.0 - smoothstep(0.95, 3.1, divisorDist)) * (1.0 - divisorCore) * uDivisorStrength * mix(0.45, 0.7, uThemeDark);
 
   outAux = vec4(0.0);
 
@@ -1753,7 +1771,7 @@ void main() {
     const U = {};
     for (const name of [
       'Model', 'View', 'Projection', 'Camera', 'CamRight', 'CamUp', 'CamBack',
-      'OriginalCenter', 'DisplayScale', 'DivisorStrength', 'ThemeDark', 'ProjectionBox',
+      'OriginalCenter', 'DisplayScale', 'DivisorStrength', 'FocalPixels', 'ThemeDark', 'ProjectionBox',
       'ShaderMode', 'HomeScene', 'RenderPass', 'DepthOnly', 'Grid', 'Segments'
     ]) U[name] = gl.getUniformLocation(p, 'u' + name);
     gl.useProgram(p);
@@ -2554,6 +2572,7 @@ void main() {
       );
       gl.uniformMatrix4fv(U.View, false, viewMat);
       gl.uniformMatrix4fv(U.Projection, false, projMat);
+      gl.uniform1f(U.FocalPixels, 0.5 * canvas.height * projMat[5]);
       gl.uniform3fv(U.Camera, new Float32Array(eye));
       gl.uniform3fv(U.CamRight, new Float32Array(basis.right));
       gl.uniform3fv(U.CamUp, new Float32Array(basis.up));
