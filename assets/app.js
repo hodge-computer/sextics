@@ -395,14 +395,13 @@
   }
 
   /* ---- Dialogs ---- */
-  function syncMainPaneBounds() {
-    const main = $('main');
-    if (!main) return;
-    const rect = main.getBoundingClientRect();
+  function syncDialogBounds() {
+    const dialog = $('infoDialog');
+    const pane = dialog.classList.contains('visualization-dialog') ? $('stagePane') : $('main');
+    const rect = pane.getBoundingClientRect();
     if (!rect.width) return;
-    const root = document.documentElement;
-    root.style.setProperty('--main-pane-width', `${rect.width}px`);
-    root.style.setProperty('--main-pane-center-x', `${rect.left + rect.width / 2}px`);
+    dialog.style.setProperty('--dialog-pane-width', `${rect.width}px`);
+    dialog.style.setProperty('--dialog-pane-center-x', `${rect.left + rect.width / 2}px`);
   }
 
   // Keep the introduction in view. Longer derivations are ordinary Markdown
@@ -453,10 +452,12 @@
         ' here. The ' + math('D=0') + ' switch will become available when a solution has a divisor to draw.</p>' +
         '<p><a href="' + link + '/discussion">Follow the discussion</a></p>';
     }
-    const stats = [math('D = 0') + ' · Degree ' + degree];
+    const stat = (label, value) =>
+      '<span>' + label + '<span class="degree-separator">·</span>' + value + '</span>';
+    let guide = '<div class="trace-degrees">' + stat(math('D = 0'), 'Degree ' + degree);
     if (program && program.degree !== degree)
-      stats.push('Tracing polynomial · degree ' + program.degree);
-    let guide = '<div class="trace-degrees">' + stats.map(s => '<span>' + s + '</span>').join('') + '</div>';
+      guide += stat('Tracing polynomial', 'degree ' + program.degree);
+    guide += '</div>';
     if (!record.content.visualization) {
       guide += '<p>The bright trace marks where the certificate denominator vanishes on this real slice.</p>';
       if (record.D && record.D.termCount <= 12)
@@ -477,6 +478,7 @@
       sliceGuide(record) + '<details><summary>Camera controls</summary>' +
       '<p>Drag or use the arrow keys to rotate. Scroll or pinch to zoom. Shift-drag or drag with two fingers to pan. Double-click or press R to restore the saved camera.</p></details></div>';
     typeset($('dialogContent'));
+    syncDialogBounds();
     dialog.showModal();
     dialog.scrollTop = 0;
     if (!path) return;
@@ -515,7 +517,7 @@
     };
     $('dialogContent').innerHTML =
       renderHeader() + '<p role="status">Loading the mathematical explanation…</p>';
-    syncMainPaneBounds();
+    syncDialogBounds();
     dialog.showModal();
     dialog.scrollTop = 0;
     try {
@@ -535,7 +537,7 @@
           <a href="data/${encodeURIComponent(record.id)}/provenance.json" download>Context &amp; related targets ↓</a>
         </footer>`;
       typeset($('dialogContent'));
-      syncMainPaneBounds();
+      syncDialogBounds();
       if (anchor) {
         const target = [...$('dialogContent').querySelectorAll('[id]')].find(
           (node) => node.id === anchor
@@ -593,7 +595,7 @@
       copyText(formatInstanceText(record))
     );
     typeset($('dialogContent'));
-    syncMainPaneBounds();
+    syncDialogBounds();
     dialog.showModal();
     dialog.scrollTop = 0;
   }
@@ -609,7 +611,7 @@
     dialog.className = '';
     dialog.removeAttribute('aria-labelledby');
     $('dialogContent').innerHTML = modals[name];
-    syncMainPaneBounds();
+    syncDialogBounds();
     dialog.showModal();
     dialog.scrollTop = 0;
   }
@@ -697,10 +699,105 @@
     if (!shouldPause) requestAnimationFrame(() => state.renderer?.refreshSize());
   }
 
+  // Keep DOM focus on the combobox, including while the free camera is active.
+  function syncMaterial(mode) {
+    const button = $('shaderModes');
+    for (const option of $('materialOptions').children) {
+      const selected = option.dataset.material === mode;
+      option.setAttribute('aria-selected', String(selected));
+      if (selected) {
+        button.dataset.material = mode;
+        $('materialName').textContent = option.textContent;
+      }
+    }
+  }
+
+  function closeMaterials() {
+    $('materialOptions').hidden = true;
+    $('shaderModes').setAttribute('aria-expanded', 'false');
+    $('shaderModes').removeAttribute('aria-activedescendant');
+  }
+
+  function initMaterials() {
+    const button = $('shaderModes'), list = $('materialOptions');
+    const options = Array.from(list.children);
+    for (const option of options) option.id = 'material-' + option.dataset.material;
+
+    let active;
+    function highlight(option, scroll = true) {
+      active?.classList.remove('active');
+      active = option;
+      active.classList.add('active');
+      button.setAttribute('aria-activedescendant', active.id);
+      if (scroll && list.scrollHeight > list.clientHeight) active.scrollIntoView({ block: 'nearest' });
+    }
+
+    function open() {
+      const rect = button.getBoundingClientRect();
+      const above = rect.top - (state.exploring ? 0 : $('topbar').getBoundingClientRect().bottom);
+      const below = innerHeight - rect.bottom;
+      list.hidden = false;
+      const down = above < list.scrollHeight + 14 && below > above;
+      list.classList.toggle('below', down);
+      list.style.maxHeight = Math.max(0, (down ? below : above) - 12) + 'px';
+      button.focus({ preventScroll: true });
+      button.setAttribute('aria-expanded', 'true');
+      highlight(options.find(option => option.dataset.material === button.dataset.material));
+    }
+
+    function select(option) {
+      closeMaterials();
+      button.focus({ preventScroll: true });
+      state.renderer?.setShaderMode(option.dataset.material);
+    }
+
+    button.addEventListener('click', () => list.hidden ? open() : closeMaterials());
+    list.addEventListener('mousedown', event => event.preventDefault());
+    list.addEventListener('pointermove', event => {
+      const option = event.target.closest('[role="option"]');
+      if (option && option !== active && event.pointerType !== 'touch') highlight(option, false);
+    });
+    list.addEventListener('click', event => {
+      const option = event.target.closest('[role="option"]');
+      if (option) select(option);
+    });
+    button.addEventListener('blur', closeMaterials);
+    document.addEventListener('pointerdown', event => {
+      if (!list.hidden && !button.parentElement.contains(event.target)) closeMaterials();
+    });
+    button.addEventListener('keydown', event => {
+      const { key } = event;
+      if (event.ctrlKey || event.metaKey || key === 'Tab') return;
+      if (key === 'Escape' && list.hidden) return;
+      event.stopPropagation();
+      if (key === 'Escape') return closeMaterials();
+      if (key === 'Enter' || key === ' ') {
+        if (list.hidden) return; // The native button click opens the list.
+        event.preventDefault();
+        select(active);
+        return;
+      }
+      const arrow = key === 'ArrowDown' || key === 'ArrowUp';
+      const letter = key.length === 1 && /[a-z]/i.test(key);
+      if (!arrow && !letter && key !== 'Home' && key !== 'End') return;
+      event.preventDefault();
+      if (list.hidden) {
+        open();
+        if (arrow) return;
+      }
+      const i = options.indexOf(active);
+      if (arrow) highlight(options[i + (key === 'ArrowDown' ? 1 : -1)] || active);
+      else if (letter) {
+        const fromNext = [...options.slice(i + 1), ...options.slice(0, i + 1)];
+        const match = fromNext.find(option => option.dataset.material.startsWith(key.toLowerCase()));
+        if (match) highlight(match);
+      } else highlight(key === 'Home' ? options[0] : options.at(-1));
+    });
+  }
+
   function syncStageControls(controls) {
     if (!controls) return;
-    $('shaderModes').value = controls.shaderMode;
-    $('shaderModes').parentElement.dataset.material = controls.shaderMode;
+    syncMaterial(controls.shaderMode);
     $('autoRotateToggle').setAttribute('aria-pressed', String(!!controls.autoRotate));
     const toggle = $('divisorToggle');
     toggle.setAttribute('aria-pressed', String(!toggle.disabled && !!controls.divisorEnabled));
@@ -1089,6 +1186,7 @@
 
   /* ---- Router ---- */
   async function route() {
+    closeMaterials();
     const id = ++state.loadId;
     const destination = HodgeRoutes.parse(location.hash) || { page: 'home' };
     const { page, caseId = null, chapterId = null } = destination;
@@ -1130,7 +1228,7 @@
     document.body.classList.toggle('home-page', page === 'home');
     document.body.classList.toggle('case-page', page === 'case');
     updateStageVisibility();
-    syncMainPaneBounds();
+    syncDialogBounds();
     buildChapterIndex(chapterId);
 
     for (const [key, linkId] of [
@@ -1324,9 +1422,7 @@
         history.replaceState(null, '', base + '/visualization');
       showVisualization(state.scene);
     });
-    $('shaderModes').addEventListener('change', (event) =>
-      state.renderer?.setShaderMode(event.target.value)
-    );
+    initMaterials();
     $('divisorToggle').addEventListener('click', () => {
       const next = $('divisorToggle').getAttribute('aria-pressed') !== 'true';
       state.renderer?.setDivisorVisible(next);
@@ -1360,10 +1456,11 @@
     });
     bindAtlasKeyboardNav();
 
-    syncMainPaneBounds();
-    if (typeof ResizeObserver === 'function' && $('main')) {
-      const mainPaneObserver = new ResizeObserver(syncMainPaneBounds);
-      mainPaneObserver.observe($('main'));
+    syncDialogBounds();
+    if (typeof ResizeObserver === 'function') {
+      const paneObserver = new ResizeObserver(syncDialogBounds);
+      paneObserver.observe($('main'));
+      paneObserver.observe($('stagePane'));
     }
 
     addEventListener(
@@ -1371,7 +1468,7 @@
       () => {
         if (innerWidth > 960 && document.body.classList.contains('drawer-open')) openDrawer(false);
         updateStageVisibility();
-        syncMainPaneBounds();
+        syncDialogBounds();
       },
       { passive: true }
     );

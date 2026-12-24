@@ -308,17 +308,20 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16C13 -7 24 10 12 16S0 14 8 12s9 5 14 -5"/></svg>
                 <span id="homeCurveLabel">Curves</span><span id="atlasCurveLabel" hidden><span data-math>D = 0</span></span>
               </button>
-              <label class="stage-material" title="Surface material">
-                <span class="material-sample" aria-hidden="true"></span>
-                <select id="shaderModes" aria-label="Surface material">
-                  <option value="observable">Observable</option>
-                  <option value="copperplate">Copperplate</option>
-                  <option value="ceramic">Ceramic</option>
-                  <option value="cage">Cage</option>
-                  <option value="crystal">Crystal</option>
-                </select>
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
-              </label>
+              <div class="stage-material">
+                <button id="shaderModes" class="stage-btn" type="button" role="combobox" aria-label="Surface material" title="Surface material" aria-expanded="false" aria-controls="materialOptions" aria-haspopup="listbox" data-material="observable">
+                  <span class="material-sample" aria-hidden="true"></span>
+                  <span id="materialName">Observable</span>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+                </button>
+                <div id="materialOptions" role="listbox" aria-label="Surface material" hidden>
+                  <div role="option" data-material="observable" aria-selected="true">Observable</div>
+                  <div role="option" data-material="copperplate">Copperplate</div>
+                  <div role="option" data-material="ceramic">Ceramic</div>
+                  <div role="option" data-material="cage">Cage</div>
+                  <div role="option" data-material="crystal">Crystal</div>
+                </div>
+              </div>
               <button id="autoRotateToggle" class="stage-btn" type="button" aria-pressed="true" aria-label="Orbit" title="Toggle continuous orbit">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9.5" ry="4.5" transform="rotate(-25 12 12)"/><path d="M12 3v5m0 8v5m-3-3 3 3 3-3"/></svg>
                 <span>Orbit</span>

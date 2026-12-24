@@ -81,6 +81,7 @@ html[data-theme='light'] {
   --stage-hud-bg: rgba(10, 9, 11, 0.90);
   --stage-hud-border: #302B34;
   --stage-hud-body: #D6D0C5;
+  --stage-btn-bg: #16151A;
   --stage-btn-hover: #312c30;
   --stage-toggle-border: #3A3642;
   --stage-active-bg: #fac88f21;
@@ -177,6 +178,7 @@ html[data-theme='dark'] {
   --stage-hud-bg: rgba(4, 6, 10, 0.90);
   --stage-hud-border: rgba(110, 225, 255, 0.20);
   --stage-hud-body: #C2D2EA;
+  --stage-btn-bg: #0B101C;
   --stage-btn-hover: #131D30;
   --stage-toggle-border: rgba(110, 225, 255, 0.22);
   --stage-active-bg: rgba(34, 230, 255, 0.16);
@@ -1817,8 +1819,8 @@ body:not(.exploring) .caption-divider {
   color: var(--stage-ink);
   background: var(--stage-surface);
   border: 1px solid var(--stage-toggle-border);
-  border-radius: 99px;
-  transition: background-color .14s;
+  border-radius: var(--radius);
+  transition: background-color .14s, color .14s, border-color .14s;
 }
 
 .stage-header-actions .view-info {
@@ -1829,10 +1831,6 @@ body:not(.exploring) .caption-divider {
 .explore-toggle svg {
   width: 16px;
   height: 16px;
-}
-
-.explore-toggle[aria-pressed='true'] {
-  color: var(--stage-highlight);
 }
 
 /* Canvas Viewport Wrapper */
@@ -1947,27 +1945,24 @@ body:not(.exploring) .caption-divider {
 .stage-actions {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 5px;
-  border-radius: 99px;
-  background: var(--stage-surface);
-  border: 1px solid var(--stage-toggle-border);
-  box-shadow: 0 6px 26px #0004;
+  gap: 6px;
   white-space: nowrap;
 }
 
-.stage-btn, .stage-material {
+.stage-btn {
   display: inline-flex;
   justify-content: center;
   align-items: center;
   gap: 7px;
-  height: 39px;
+  height: 38px;
   padding-inline: 12px;
-  border-radius: 99px;
+  border: 1px solid var(--stage-toggle-border);
+  border-radius: var(--radius);
+  background: var(--stage-btn-bg);
   color: var(--stage-ink);
   font-size: 13px;
   font-weight: 500;
-  transition: background-color .15s, color .15s;
+  transition: background-color .14s, color .14s, border-color .14s;
 }
 
 .stage-btn > svg, .view-info svg {
@@ -1976,28 +1971,27 @@ body:not(.exploring) .caption-divider {
   stroke-width: 1.6;
 }
 
-.stage-btn:hover:enabled, .stage-material:hover, .stage-header-actions button:hover:enabled {
-  background: var(--stage-btn-hover);
-}
-
-.stage-btn[aria-pressed='true'], .stage-btn[aria-pressed='true']:hover {
+.stage-btn[aria-pressed='true'], .explore-toggle[aria-pressed='true'] {
   background: var(--stage-active-bg);
+  border-color: var(--stage-accent);
   color: var(--stage-highlight);
 }
 
-#divisorToggle {
-  padding-inline: 14px;
-  box-shadow: inset 0 0 0 1px var(--stage-toggle-border);
+.stage-btn:hover:enabled, .stage-header-actions button:hover:enabled,
+#shaderModes[aria-expanded='true'] {
+  background: var(--stage-btn-hover);
+  border-color: var(--stage-highlight);
+  color: var(--stage-highlight);
+}
+
+.stage-btn[aria-pressed='true']:hover:enabled,
+.stage-header-actions button:hover:enabled {
+  background: var(--stage-highlight);
+  color: var(--stage-bg);
 }
 
 #divisorToggle > svg { width: 22px; height: 22px }
-#atlasCurveLabel { font-size: 17px; line-height: 1 }
-
-#divisorToggle[aria-pressed='true'] {
-  background: var(--stage-highlight);
-  color: var(--stage-bg);
-  box-shadow: none;
-}
+#atlasCurveLabel { line-height: 1 }
 
 #divisorToggle:disabled[aria-busy='false'] {
   opacity: .55;
@@ -2007,61 +2001,93 @@ body:not(.exploring) .caption-divider {
 
 .stage-material {
   position: relative;
-  padding: 0;
-  margin-right: 8px;
-  color-scheme: dark;
-}
-
-.stage-material::after {
-  position: absolute;
-  right: -6px;
-  content: '';
-  width: 1px;
-  height: 20px;
-  background: var(--stage-toggle-border);
 }
 
 #shaderModes {
-  appearance: none;
-  font: inherit;
-  color: inherit;
-  background: transparent;
-  border: none;
-  border-radius: inherit;
-  padding: 0 30px 0 35px;
-  height: 100%;
-  cursor: pointer;
+  width: 154px;
+  justify-content: flex-start;
+  vertical-align: top;
 }
 
-#shaderModes option {
-  color: var(--stage-ink);
-  background: var(--stage-surface);
+#shaderModes svg {
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  transition: transform .14s;
 }
 
-.stage-material svg, .material-sample {
+#shaderModes[aria-expanded='true'] svg { transform: rotate(180deg) }
+
+#materialOptions {
   position: absolute;
-  pointer-events: none;
+  z-index: 5;
+  bottom: calc(100% + 6px);
+  left: 0;
+  min-width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--stage-toggle-border);
+  border-radius: var(--radius);
+  background: var(--stage-surface);
+  box-shadow: 0 8px 24px #0005;
 }
 
-.stage-material svg { right: 10px; width: 14px; height: 14px }
+#materialOptions.below {
+  top: calc(100% + 6px);
+  bottom: auto;
+}
 
-.material-sample {
-  left: 10px;
+#materialOptions [role='option'] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  min-height: 38px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color .12s;
+}
+
+#materialOptions [aria-selected='true'] {
+  background: var(--stage-active-bg);
+  color: var(--stage-highlight);
+}
+
+#materialOptions [aria-selected='true']::after {
+  content: '';
+  width: 5px;
+  height: 10px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  margin: 0 2px 3px auto;
+}
+
+#materialOptions .active {
+  background: var(--stage-btn-hover);
+  box-shadow: inset 3px 0 var(--stage-highlight);
+}
+
+.material-sample, #materialOptions [role='option']::before {
+  content: '';
+  flex: none;
   height: 17px;
   width: 17px;
   border-radius: 50%;
-  background: radial-gradient(circle at 65% 20%, #ffe6cd, #ea9355 25%, #814244 47%, #126d73 75%, #14232b);
+  background: radial-gradient(circle at 30% 20%, white, var(--sample) 35%, #26212a);
   box-shadow: inset 0 0 0 1px #fff3;
+}
+
+[data-material='observable'] .material-sample,
+#materialOptions [data-material='observable']::before {
+  background: radial-gradient(circle at 65% 20%, #ffe6cd, #ea9355 25%, #814244 47%, #126d73 75%, #14232b);
 }
 
 [data-material='copperplate'] { --sample: #d1845b }
 [data-material='ceramic'] { --sample: #ece2d1 }
 [data-material='cage'] { --sample: #9b9596 }
 [data-material='crystal'] { --sample: #9dd4ec }
-
-[data-material]:not([data-material='observable']) .material-sample {
-  background: radial-gradient(circle at 30% 20%, white, var(--sample) 35%, #26212a);
-}
 
 .stage-hint {
   display: none;
@@ -2083,7 +2109,7 @@ body.exploring .stage-header { padding: 16px 22px 8px }
   .stage-btn { padding-inline: 10px }
   #autoRotateToggle span, #resetCameraBtn span,
   .stage-slice, .caption-divider, .stage-hint span:last-child { display: none }
-  .stage-actions { gap: 1px }
+  .stage-actions { gap: 4px }
   .stage-toolbar { padding-bottom: max(10px, env(safe-area-inset-bottom)) }
   .stage-header, body.exploring .stage-header { padding: 9px 12px 4px }
   .stage-title, body.exploring .stage-title {
@@ -2098,20 +2124,15 @@ body.exploring .stage-header { padding: 16px 22px 8px }
 }
 
 @container (max-width: 392px) {
-  .stage-actions { padding: 4px }
-  .stage-btn, .stage-material { font-size: 12px }
-  #shaderModes { padding-inline: 30px 23px }
-  .material-sample { left: 7px }
-  .stage-material svg { right: 5px }
-  #divisorToggle { padding-inline: 10px }
+  .stage-btn { padding-inline: 8px; font-size: 12px; gap: 5px }
+  #shaderModes { width: 142px }
+  #materialOptions [role='option'] { font-size: 12px; padding-inline: 8px }
   #divisorToggle > svg { width: 18px }
-  #atlasCurveLabel { font-size: 15px }
 }
 
 @container (max-width: 350px) {
-  .material-sample, #divisorToggle > svg, #toggleLabel { display: none }
-  #shaderModes { padding-left: 7px }
-  .stage-btn { padding-inline: 8px }
+  #divisorToggle > svg, #toggleLabel { display: none }
+  .stage-btn { padding-inline: 6px }
 }
 
 @media (max-height: 500px) {
@@ -2271,7 +2292,9 @@ body.exploring .stage-header { padding: 16px 22px 8px }
   border-radius: var(--radius);
 }
 
-.badge .katex {
+.badge .katex,
+.trace-degrees .katex,
+.stage-btn .katex {
   font-size: 1.12em;
 }
 
@@ -3832,12 +3855,12 @@ body.exploring .stage-header { padding: 16px 22px 8px }
 /* ---- Dialogs (About, Participate, Construction/Solution) ---- */
 dialog#infoDialog {
   position: fixed;
-  left: var(--main-pane-center-x, 50vw);
+  left: var(--dialog-pane-center-x, 50vw);
   right: auto;
   top: 0;
   bottom: 0;
   transform: translateX(-50%);
-  width: min(calc(var(--main-pane-width, 92vw) - 48px), 600px);
+  width: min(calc(var(--dialog-pane-width, 92vw) - 48px), 600px);
   max-width: none;
   max-height: 88dvh;
   margin-inline: 0;
@@ -3851,49 +3874,9 @@ dialog#infoDialog {
   overflow-y: auto;
 }
 
-/* Visualization notes share the surface palette, including in the light theme. */
-dialog#infoDialog.visualization-dialog {
-  --ink: var(--stage-ink);
-  --ink-secondary: var(--stage-hud-body);
-  --accent: var(--stage-highlight);
-  --rule: var(--stage-toggle-border);
-  --rule-subtle: var(--stage-rule);
-  --well: var(--stage-bg);
-  --surface-muted: var(--stage-surface);
-  --inline-code-ink: var(--stage-ink);
-  --inline-code-bg: #ffffff0d;
-  left: 50%;
-  width: min(660px, 100vw - 28px);
-  max-height: 86dvh;
-  color-scheme: dark;
-  background: var(--stage-surface);
-  color: var(--stage-ink);
-  border: 1px solid var(--stage-toggle-border);
-  border-radius: 19px;
-  box-shadow: 0 24px 72px #0006;
-  overscroll-behavior: contain;
-}
-
-.visualization-dialog .dialog-close { border-radius: 50% }
-#infoDialog.visualization-dialog .dialog-close:hover {
-  background: var(--stage-btn-hover);
-  color: var(--stage-highlight);
-  border-color: var(--stage-highlight);
-}
+/* Use the same dialog chrome and typography on either side of the workbench. */
 .visualization-dialog header { padding-right: 32px; margin-bottom: 15px }
-.visualization-dialog .dialog-eyebrow { color: var(--stage-highlight) }
-
-#visualizationTitle {
-  margin: 6px 0 0;
-  font: 500 clamp(23px, 4vw, 30px)/1.12 var(--display);
-  letter-spacing: -.025em;
-}
-
-.visualization-dialog .mathematical-prose {
-  font-size: 17px;
-  line-height: 1.53;
-  overflow-wrap: anywhere;
-}
+.visualization-dialog .mathematical-prose { overflow-wrap: anywhere }
 
 .visualization-dialog .inline-math {
   display: inline-block;
@@ -3902,10 +3885,8 @@ dialog#infoDialog.visualization-dialog {
   vertical-align: middle;
 }
 
-.visualization-dialog .page-equation { border-radius: 9px }
-.visualization-dialog .mathematical-prose a { text-decoration-color: currentColor }
-.visualization-dialog strong { color: var(--stage-ink) }
-.visualization-dialog details { border-top: 1px solid var(--stage-toggle-border) }
+.visualization-dialog strong { color: var(--ink) }
+.visualization-dialog details { border-top: 1px solid var(--rule) }
 .visualization-dialog details[open], #viewNotes > p:last-child { padding-bottom: 15px }
 
 .visualization-dialog summary {
@@ -3916,7 +3897,7 @@ dialog#infoDialog.visualization-dialog {
   padding: 14px 0;
   font: 600 14px/1.4 var(--sans);
   cursor: pointer;
-  color: var(--stage-ink);
+  color: var(--ink);
 }
 
 .visualization-dialog summary::-webkit-details-marker { display: none }
@@ -3927,7 +3908,7 @@ dialog#infoDialog.visualization-dialog {
   margin: 0 5px 4px;
   width: 8px;
   height: 8px;
-  border: solid var(--stage-highlight);
+  border: solid var(--accent);
   border-width: 0 1.5px 1.5px 0;
   transform: rotate(45deg);
 }
@@ -3937,7 +3918,7 @@ dialog#infoDialog.visualization-dialog {
   margin-block: 4px 0;
 }
 
-.visualization-dialog summary:hover { color: var(--stage-highlight) }
+.visualization-dialog summary:hover { color: var(--accent) }
 
 .trace-degrees, .visualization-dialog .curve-key {
   padding: 0;
@@ -3945,16 +3926,20 @@ dialog#infoDialog.visualization-dialog {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 20px;
-  color: var(--stage-highlight);
+  color: var(--accent);
   font: 500 13px/1.5 var(--sans);
 }
+
+.trace-degrees > span { white-space: nowrap }
+.degree-separator { margin-inline: .55em }
+#infoDialog .trace-degrees .katex { color: inherit }
 
 .visualization-dialog .curve-key li {
   display: flex;
   align-items: center;
   gap: 7px;
   margin: 0;
-  color: var(--stage-ink);
+  color: var(--ink);
 }
 
 .curve-key li::before {
@@ -3969,10 +3954,11 @@ dialog#infoDialog.visualization-dialog {
 .curve-key li:nth-child(3)::before { background: #ffcb54 }
 .curve-key li:nth-child(4)::before { background: #6ae593 }
 
+dialog#infoDialog.visualization-dialog,
 dialog#infoDialog.solution-dialog,
 dialog#infoDialog.participate-dialog,
 dialog#infoDialog.instance-participation {
-  width: min(calc(var(--main-pane-width, 92vw) - 48px), 740px);
+  width: min(calc(var(--dialog-pane-width, 92vw) - 48px), 740px);
 }
 
 dialog#infoDialog::backdrop {
@@ -4207,7 +4193,8 @@ dialog#infoDialog::backdrop {
   margin-bottom: 20px;
 }
 
-.solution-header h2 {
+.solution-header h2,
+#visualizationTitle {
   margin: 0 0 14px;
   font-family: var(--display);
   font-size: 26px;
@@ -4493,13 +4480,14 @@ dialog#infoDialog::backdrop {
   }
 
   dialog#infoDialog {
-    width: min(calc(var(--main-pane-width, 94vw) - 24px), 600px);
+    width: min(calc(var(--dialog-pane-width, 94vw) - 24px), 600px);
   }
 
+  dialog#infoDialog.visualization-dialog,
   dialog#infoDialog.solution-dialog,
   dialog#infoDialog.participate-dialog,
   dialog#infoDialog.instance-participation {
-    width: min(calc(var(--main-pane-width, 94vw) - 24px), 640px);
+    width: min(calc(var(--dialog-pane-width, 94vw) - 24px), 640px);
   }
 
   #chapterDirectory {
