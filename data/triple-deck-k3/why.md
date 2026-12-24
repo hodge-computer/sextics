@@ -26,11 +26,25 @@ The remaining rotation \(z\mapsto\omega\cdot z\) acts on its holomorphic two-for
 
 Counting exponents from zero to four in degrees \(6,12,18\), with odd total \(Y\)-degree and all three deck exponents divisible by three, gives Hodge dimensions \((26,50,6)\) for the selected character in the sign-invariant part. Modulo five the partials are the six fifth powers, so the numerator survives and the counts lift by complete intersection base change.
 
-Any divisor supporting this residue must support **all \(26+6=32\) directions of type \((3,1)\)** in the pair. Together with the junior quotients this would give support for every odd sextic numerator on this fourfold.
+Together with the conjugate character the Hodge dimensions are \((32,100,32)\). **A divisor supporting any nonzero complex class in this pair supports the whole \(164\)-dimensional sector.**
 
-For the calculation in [§3.7](../../docs/03-geometric-support.md#37-divided-frobenius-and-support-on-a-fixed-fourfold) take \(f=7F\) and intersect with deck translates. Both \(13\) and \(17\) are good primes. Indeed put \(c=s\cdot(x\cdot a^2,y^2\cdot a,x^2\cdot a)\). At a common zero of the partials each deck cube is zero or \(-c_j/2\). Substitution leaves the partials of \(4R-\sum_{j\in I}c_j^2\) up to scale, where \(I\) indexes the second choices. For all eight subsets the degree-eight monomial multiples of these three partials have rank \(105\), the full dimension in degree thirteen, at both primes.
+For [divided Frobenius](../../docs/03-geometric-support.md#37-divided-frobenius-and-support-on-a-fixed-fourfold) take \(f=7F\) and \(p=13,17,43\). To check smoothness put \(c=s\cdot(x\cdot a^2,y^2\cdot a,x^2\cdot a)\). At a common zero of the partials each deck cube is zero or \(-c_j/2\). Substitution leaves the partials of \(4R-\sum_{j\in I}c_j^2\) up to scale, where \(I\) indexes the second choices. For all eight subsets the degree-eight monomial multiples of these three partials span the \(105\)-dimensional space of forms of degree thirteen at each prime.
 
-Use variable order \(x,y,a,X_2,Y_1,Y_2\). In the first character order the odd sextics by increasing maximum exponent and then lexicographically, eliminating the four with an exponent five by \(a\cdot f_x,a\cdot f_y,x\cdot f_a,y\cdot f_a\). In the conjugate character the deck exponents are one modulo three and the six monomials in lexicographic order need no reduction. The columns \(C_{13}^j(A)\) for \(0\le j<26\) have determinant \(10\) in the first space. The columns \(C_{17}^{2j+1}(A)\) for \(0\le j<6\) have determinant \(5\) in the second. The two ranks thus bound distinct summands of the same supported space.
+The two de Rham spaces are defined over \(\mathbb Q\) by their exponents on \(X_2,Y_1,Y_2\), respectively all zero or all one modulo three. In the first space eliminate the four monomials containing fifth powers by \(a\cdot f_x,a\cdot f_y,x\cdot f_a,y\cdot f_a\). The second needs no reduction. At \(17\) both maps between the spaces have rank six. On the first space the irreducible factor degrees of the characteristic polynomial are
+\[
+ \begin{array}{c|l}
+ p&\text{degrees}\\ \hline
+ 13&1,1,5,19\\
+ 43&12,14 .
+ \end{array}
+\]
+The only common subset sums are \(0,26\), so the maps at \(17\) force every nonzero [Galois span on top](../../docs/03-geometric-support.md#38-galois-spans-and-individual-supports) to have dimensions \((26,6)\). The only possible multiplicity greater than one is two, with top dimensions \((13,3)\). But \(\det(tI-C_{13})\) on the first space is \(-2t\bmod t^2\). The simple zero test would require a degree-thirteen factor, impossible from the first row. The unequal dimensions give the zero-or-full alternative in type \((3,1)\) without imposing deck stability.
+
+For [the middle piece](../../docs/03-geometric-support.md#the-middle-piece) use \(p=17\) and the same exponent tests in degree twelve. The two lists of odd monomials have lengths \(265\) and \(103\). In the dual coordinates indexed by these lists the successive dimensions are
+\[
+ (50,50)\longrightarrow(44,24)\longrightarrow(18,18)\longrightarrow(12,0)\longrightarrow(0,0).
+\]
+This excludes a nonzero geometric subspace of type \((2,2)\).
 
 The full projective linear group preserving the equation is \(D\times\langle\tau\rangle\). Indeed, the fifteen nonzero unordered second partials are independent, each having a monomial unique to it. Thus the rank of \(b\mapsto\partial_b\partial_c F\) counts the variables in the support of \(c\) together with all variables sharing a term with them. Rank three singles out exactly the three deck axes. Their permutation preserves the complementary coordinate plane as well, since adding core forms to deck coordinates would create fifth-power cross terms. The cubic coefficients \(x\cdot a^2,y^2\cdot a,x^2\cdot a\) recover the three core coordinates by repeated factors. The arrows from repeated to simple factors, \(a\to x,y\to a,x\to a\), have no permutation symmetry. Comparing coefficients now gives the stated diagonal group. Its only involution is \(\tau\), and an element whose cube is \(\tau\) and which fixes one block pointwise has eigenvalue \(-1\) somewhere on the opposite block. This excludes the [cyclic-six family](../../docs/04-known-locus-and-frontier.md#a-cyclic-six-family-and-complementary-quotients). The character kernel has order eighteen, and every nonidentity element has age at least one on every fixed stratum. The same independence and the connected variable graph force every Hessian symmetrizer to be scalar, excluding a linear direct sum.
 

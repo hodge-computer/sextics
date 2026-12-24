@@ -12,18 +12,45 @@ The ambient geometry does not itself supply the required support. By the Lefsche
 
 Dropping \(5Y_2\) from \(M\) gives [the section with one free coordinate](../short-power-five/solution.md). In that case [§3B.16](../../docs/03b-weighted-threefolds.md#3b16-two-moving-parameters-and-a-common-quadratic-form) applies with \(T=L^2\), since the mixed powers use only the two remaining \(Y\)-variables. The proof allows the free coordinate to enter a much larger family of couplings, while retaining its reflection. Here the recovered symmetry group excludes that reflection in either block.
 
-The six-parameter family obtained by varying the coefficients of the six coordinate powers and of \((L+M)^6+(L-M)^6\) up to common scale has scalar weight-four Higgs commutant on \(H^{3,1}(X)^\tau\). Thus the invariant primitive variation splits as \(V_{\mathrm{tr}}\oplus V_{(2,2)}^{\mathrm{flat}}\), with a single irreducible transcendental variation of Hodge numbers \((208,866-d_{\mathrm{flat}},208)\), where \(0\le d_{\mathrm{flat}}\le 290\) is the rank of the flat summand.
+The six-parameter family obtained by varying the coefficients of the six coordinate powers and of \((L+M)^6+(L-M)^6\) up to common scale has **irreducible invariant primitive variation**, even over a dominant base change. Indeed the last summand contains every even monomial of degree six, so [varying the diagonal coefficients](../../docs/04-known-locus-and-frontier.md#varying-the-diagonal-coefficients) supplies every reduced even deformation at Fermat.
 
-On this fixed fourfold, any divisor supporting the residue of \(A=X_0^3\cdot Y_0^3\) supports all \(208\) invariant \((3,1)\) directions and their conjugates. In particular, resolutions of its components satisfy \(\sum_i h^{2,0}(\widetilde D_i)\ge208\), even if the support exists only on this fiber.
+On the fixed fourfold, **a divisor supporting any nonzero complex invariant primitive class supports all of \(H^4(X,\mathbb Q)_{\mathrm{prim}}^\tau\)**. This sector has dimension \(1282\) and Hodge numbers \((208,866,208)\). A single component whose Gysin image projects nontrivially to this sector must have \(h^{2,0}\ge208\) on its resolution.
 
-Apply [§3.7](../../docs/03-geometric-support.md#37-divided-frobenius-and-support-on-a-fixed-fourfold) at \(23\). To check smooth reduction, note that \(5/7^7\equiv1\). At a singular point write \(r=X_0\), \(s=Y_0\). The gradient equations force \(X_i^5=\ell_i\cdot r^5\) and \(Y_i^5=m_i\cdot s^5\), where \(\ell,m\) are the coefficient vectors of \(L,M\). Thus \((r,s)\ne(0,0)\) and \(L=t\cdot r\), \(M=u\cdot s\) for
+Apply [divided Frobenius](../../docs/03-geometric-support.md#37-divided-frobenius-and-support-on-a-fixed-fourfold) with \(f=F\) at \(11,29,43\). Write \(c=5/7^7\). At a singular point put \(r=X_0\), \(s=Y_0\). The gradient equations force \(X_i^5=\ell_i\cdot r^5\) and \(Y_i^5=m_i\cdot s^5\), where \(\ell,m\) are the coefficient vectors of \(L,M\). Thus \((r,s)\ne(0,0)\) and \(L=t\cdot r\), \(M=u\cdot s\) for
 \[
- t\in1+12\mu_5+8\mu_5,\qquad u\in1+8\mu_5+9\mu_5.
+ t=1+\alpha+\beta,\qquad u=1+\beta'+\gamma,\qquad
+ \alpha^5=2^6,\quad \beta^5=(\beta')^5=3^6,\quad\gamma^5=5^6.
 \]
-Put \(B_\pm=(t\cdot r\pm u\cdot s)^5\). The first gradient equation in each block would give a common projective zero of \(r^5+B_++B_-\) and \(s^5+B_+-B_-\). Multiplying their homogeneous resultants over the \(25^2\) choices of \((t,u)\) gives \(2\) modulo \(23\). One can use the Sylvester determinants in \(\mathbb F_{23}[w]/(1+w+w^2+w^3+w^4)\), taking the five powers of \(w\) for \(\mu_5\).
+Put \(B_\pm=(t\cdot r\pm u\cdot s)^5\). The first gradient equation in each block would give a common projective zero of \(r^5+c\cdot(B_++B_-)\) and \(s^5+c\cdot(B_+-B_-)\). The product of their homogeneous resultants over the \(25^2\) choices of \((t,u)\) with multiplicities is \(10,2,3\) modulo \(11,29,43\), respectively. All three reductions are smooth.
 
-To compute \(C_{23}\), extract the coefficients of \(F^{44}\) modulo \(529\) before division. Expand in \(\sum X_i^6\), \(\sum Y_i^6\) and the pair of powers. For a required exponent tuple \(E=(E_X,E_Y)\), choosing powers \(i,j\) of the two sums forces exponents \(|E_X|-6i,|E_Y|-6j\) of \(L,M\) in the third factor. This leaves two separate ternary coefficient extractions. Of the \(226\) odd sextic monomials, eliminate the eighteen containing fifth powers using the partials multiplied by coordinates from the opposite block. In increasing lexicographic order of the remaining exponent tuples, with the \(X\) variables first, one obtains
+At \(29,43\) extract the coefficients of \(F^{2p-2}\) modulo \(p^2\) before division. Expand in \(\sum X_i^6\), \(\sum Y_i^6\) and the pair of powers. For a required exponent tuple \(E=(E_X,E_Y)\), choosing powers \(i,j\) of the two sums forces exponents \(|E_X|-6i,|E_Y|-6j\) of \(L,M\) in the third factor. This leaves two separate ternary coefficient extractions. Eliminate the eighteen odd sextic monomials containing fifth powers using the partials multiplied by opposite-block coordinates. The characteristic polynomials of \(C_p\) have irreducible factor degrees
 \[
- \det C_{23}\equiv11,\qquad \det[\bar A,C_{23}\bar A,\ldots,C_{23}^{207}\bar A]\equiv15\pmod{23}.
+ \begin{array}{c|l}
+ p&\text{degrees}\\ \hline
+ 29&1,53,73,81\\
+ 43&20,188 .
+ \end{array}
 \]
-Thus the single target already forces the full invariant pole-two space on the same divisor. The calculation leaves open how to construct such a divisor and what further support it supplies in type \((2,2)\).
+The only common subset sums are \(0,208\). Thus every [Galois span](../../docs/03-geometric-support.md#38-galois-spans-and-individual-supports) with positive top has full top.
+
+For the large factor test use \(n=208+866+208=1282\). The part of \(43^{188}-1\) supported on primes at most \(822404\) is \(b=8870872363306800\). Modulo the degree-\(188\) factor, put \(w=t^b\). The constant terms of the reduced representatives of \(w,w^{43^{94}},w^{43^4}\) are \(21,34,2\), respectively. Thus \(w\) lies in neither maximal proper subfield. The degree \(188>104\) forces multiplicity one, giving the zero-or-full alternative on top.
+
+For [the middle piece](../../docs/03-geometric-support.md#the-middle-piece) use \(p=11\). Apply the same two-block expansion modulo \(p^3\) to
+\[
+ F^{3p-3}-2F(Z^p)\cdot F^{2p-3}+F(Z^p)^2\cdot F^{p-3}
+\]
+and divide the required coefficients by \(p^2\). The last term contributes only for even columns. Indeed a contributing exponent of \(F^2\) must be bounded componentwise by the column exponent and hence equal it, since both have degree twelve. By the volume sign the \(3080\) odd monomials of degree twelve give the invariant block and the \(3108\) even ones the anti-invariant block. Starting with the annihilator of the degree-seven multiples of the partials in each block gives
+\[
+ \begin{array}{c|rrrrrr}
+  \dim E_r & r=0 & 1 & 2 & 3 & 4 & 5\\ \hline
+  \tau=+1 &866&658&450&242&34&0\\
+  \tau=-1 &885&666&447&228&9&0
+ \end{array}
+\]
+The first row excludes any nonzero geometric subspace of pure type \((2,2)\) in the invariant primitive sector. Together with the top test this proves the support assertion.
+
+The vanishing in both rows shows that **every algebraic surface class is a rational multiple of the hyperplane square**. In \(H^4(X,\mathbb Q)\) a surface of degree \(d\) has class \((d/6)\cdot h^2\), where \(h\) is the hyperplane class. Its self-intersection \(d^2/6\) is integral, so \(6\mid d\).
+
+Every sextic over \(\mathbb Q\) congruent coefficientwise to \(F\) modulo \(11^2\) has the same smooth reduction and the same full middle matrix. The conclusion about surfaces therefore applies even to such sextics without the involution.
+
+Modulo five the Jacobian ideal is generated by the coordinate fifth powers, so the residue with numerator \(X_0^3\cdot Y_0^3\) is nonzero. A certificate for it would therefore imply [certificates for every odd numerator at both pole orders](../../docs/01-certificates.md#the-hypersurface-and-its-targets). The existence of such a certificate remains open.
