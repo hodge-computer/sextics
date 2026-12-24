@@ -46,6 +46,13 @@ def dump(path, value):
     emit(path, json.dumps(value, ensure_ascii=False, indent=2) + '\n')
 
 
+def visualization(rid):
+    source = ROOT / 'slices/notes' / f'{rid}.md'
+    out = ATLAS / rid / 'visualization.html'
+    emit(out, render(prose(source), root=ROOT, source_path=source))
+    return str(out.relative_to(ROOT))
+
+
 def polynomial(expression, degree=None):
     variables = sp.symbols('X0 X1 X2 Y0 Y1 Y2')
     value = sp.Poly(exact_polynomial(expression, variables), *variables)
@@ -59,6 +66,9 @@ def polynomial(expression, degree=None):
 catalogue = json.loads((ROOT / 'data/catalogue.json').read_text())
 presentation = json.loads((ROOT / 'assets/atlas-presentation.json').read_text())
 summaries = []
+notes = {p.stem for p in (ROOT / 'slices/notes').glob('*.md')}
+unknown = notes.difference(catalogue['instanceIds'], {'home'})
+require(not unknown, f'Unknown visualization notes: {sorted(unknown)}')
 require(catalogue['schemaVersion'] == 2, 'Unsupported catalogue schema')
 require(len(catalogue['instanceIds']) == len(set(catalogue['instanceIds'])), 'Duplicate instance ID')
 for rid in catalogue['instanceIds']:
@@ -109,6 +119,11 @@ for rid in catalogue['instanceIds']:
         emit(ATLAS / rid / 'solution.html', render(prose(folder / 'solution.md'), root=ROOT, source_path=folder / 'solution.md'))
     if record['formalStatus'] == 'unproved':
         require(not (ROOT / 'slices/divisors' / f'{rid}.json').exists(), f'{rid}: display divisor requires an accepted proof')
+    if rid in notes:
+        require(record['formalStatus'] == 'proved', f'{rid}: divisor notes require an accepted proof')
+        # Publish the comparison only alongside the divisor it explains.
+        if 'D' in record or 'divisorProgram' in record['render']:
+            record['content']['visualization'] = visualization(rid)
     dump(ATLAS / rid / 'record.json', record)
     summary = {k: record[k] for k in ['id', 'title', 'formalStatus', 'evidenceKind', 'category', 'q']}
     summary['path'] = f'assets/atlas/{rid}/record.json'
@@ -125,6 +140,7 @@ view = json.loads((ROOT / 'slices' / (home['pairId'] + '.json')).read_text())
 view['camera']['distance'] = home['distance']
 dump(ROOT / 'assets/home-scene.json', {
     'id': 'home', 'title': home['title'], 'F': source['F'],
+    'content': {'visualization': visualization('home')},
     'render': {**view, 'curves': home['curves']},
 })
 dump(ATLAS / 'index.json', {'schemaVersion': 2, 'records': summaries})
@@ -142,7 +158,7 @@ if doc_index.get('overview'):
 
 # Delete only known generated exports, after every source has passed the build.
 # Removing a solution must also retire its old downloadable explanation.
-generated = [*ATLAS.glob('*/record.json'), *ATLAS.glob('*/why.html'), *ATLAS.glob('*/solution.html'), *ROOT.glob('docs/*.html')]
+generated = [*ATLAS.glob('*/record.json'), *ATLAS.glob('*/why.html'), *ATLAS.glob('*/solution.html'), *ATLAS.glob('*/visualization.html'), *ROOT.glob('docs/*.html')]
 for path in generated:
     if path not in outputs:
         path.unlink()

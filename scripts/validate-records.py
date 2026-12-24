@@ -37,6 +37,17 @@ def polynomial(poly, degree, parity=None):
         seen.add(tuple(powers))
 
 
+def check_visualization(record, displayed):
+    rid = record["id"]
+    source = ROOT / "slices/notes" / f"{rid}.md"
+    note = record["content"].get("visualization")
+    expected = f"assets/atlas/{rid}/visualization.html"
+    if displayed and source.is_file():
+        require(note == expected and (ROOT / expected).is_file(), f"{rid}: missing visualization note")
+    else:
+        require(note is None, f"{rid}: unexpected visualization note")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.parse_args()
@@ -79,6 +90,7 @@ def main():
                 f"{rid}: open target has divisor rendering",
             )
         render = record["render"]
+        check_visualization(record, "D" in record or "divisorProgram" in render)
         program = render.get("divisorProgram", {})
         if program.get("kind") == "symmetric-pencil":
             require(program["curves"] == f"meshes/{rid}.bin.gz", f"{rid}: wrong curve path")
@@ -160,6 +172,7 @@ def main():
             require((ROOT / source["path"]).is_file(), f"{rid}: missing research source")
 
     home = json.loads((ROOT / "assets/home-scene.json").read_text())
+    check_visualization(home, True)
     validate_curves(ROOT / "assets" / home["render"]["curves"], home, {1, 2, 4, 8})
 
     print(

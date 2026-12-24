@@ -1,0 +1,1 @@
+The rotation in the [proof](../../data/two-reflection-cubic-surface-d2/solution.md) preserves \(X_0^2+Y_0^2\). With \(X_0=x\) and \(Y_0=i\cdot y\), the denominator \(4(X_0^2+Y_0^2)\) becomes \(4(x-y)\cdot(x+y)\). In these coordinates multiplying the rotation generator by \(i\) gives \(y\cdot\partial_x+x\cdot\partial_y\), whose two invariant lines \(x=\pm y\) give the trace.

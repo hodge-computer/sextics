@@ -1,0 +1,1 @@
+The plane sets \(X_0=0\) and the phases give \(X_1=i\cdot x\), \(Y_0=i\cdot y\). The contact quadric \(X_0^2+X_1^2-2Y_0^2\) thus splits on this slice into the two real planes \(x=\pm\sqrt{2}\cdot y\).

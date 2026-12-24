@@ -6,6 +6,6 @@
     "path": "scripts/symmetric_curves.py",
     "definition": "norm_ratio"
   },
-  "description": "The degree-342 denominator P of the three-conic field, evaluated by its reduced directional resultant over the pencil. See https://github.com/hodge-computer/sextics/discussions/117#discussioncomment-20637922.",
+  "description": "The degree-342 denominator P of the three-conic field, evaluated by its reduced directional resultant over the pencil. See slices/notes/symmetric-sextic-residual.md.",
   "curves": "meshes/symmetric-sextic-residual.bin.gz"
 }

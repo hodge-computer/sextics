@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "kind": "polynomial-program",
   "degree": 60,
+  "denominatorDegree": 42,
   "source": {
     "path": "data/quadric-contact-broken/Assembly.lean",
     "definition": "Contact.D"

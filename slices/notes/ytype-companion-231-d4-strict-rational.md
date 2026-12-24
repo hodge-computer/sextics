@@ -1,0 +1,1 @@
+Setting \(Y_1=0\) gives \(D=(X_0^2+Y_0^2)^2\). Here \(X_0=x\) and \(Y_0=i\cdot y\) for real \(x,y\), so the quadratic inside the square becomes \(x^2-y^2\). Both \(x=y\) and \(x=-y\) contribute to the trace.

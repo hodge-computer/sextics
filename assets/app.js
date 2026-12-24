@@ -25,7 +25,7 @@
     contentCache: new Map(),
     modalId: 0,
     solutionId: null,
-    sceneId: null,
+    scene: null,
     overview: null,
     homeScene: null
   };
@@ -405,12 +405,95 @@
     root.style.setProperty('--main-pane-center-x', `${rect.left + rect.width / 2}px`);
   }
 
+  // Keep the introduction in view. Longer derivations are ordinary Markdown
+  // sections in the source, opened independently in the viewer.
+  function foldSections(body) {
+    for (const heading of body.querySelectorAll(':scope > h2')) {
+      const section = document.createElement('details'), title = document.createElement('summary');
+      section.id = heading.id;
+      title.append(...heading.childNodes);
+      section.append(title);
+      while (heading.nextSibling && heading.nextSibling.nodeName !== 'H2')
+        section.append(heading.nextSibling);
+      heading.replaceWith(section);
+    }
+  }
+
+  function sliceGuide(record) {
+    const variables = ['X_0', 'X_1', 'X_2', 'Y_0', 'Y_1', 'Y_2'];
+    const phased = variables.filter((_, j) => record.render.phaseSigns[j] < 0);
+    const phase = phased.length
+      ? ' The coordinates ' + math(phased.join(', ')) + ' are purely imaginary. The others are real.'
+      : ' All six coordinates are real.';
+    const divisor = record.D || record.render.divisorProgram
+      ? '<p>The bright trace marks the zeros of the denominator on the slice. Repeated factors have the same highlight as simple ones.</p>'
+      : '';
+    return '<details><summary>How the slice is drawn</summary>' +
+      '<p>Take the unit sphere ' + math('S^3') + ' in a fixed real four-plane in ' +
+      math('\\mathbb C^6') + '.' + phase + ' Cutting the sphere by ' + math('F=0') +
+      ' gives the surface shown here. Stereographic projection puts it in three dimensions. ' +
+      'Antipodal points represent the same projective point.</p>' + divisor +
+      '<p>In Observable mode the colors come from ' + math('(a+i\\cdot b)^2+c^2/2') +
+      ', where ' + math('a,b,c') + ' are the first three sphere coordinates. ' +
+      'The mesh is sampled numerically and can miss small features.</p></details>';
+  }
+
+  function traceGuide(record) {
+    if (record.id === 'home')
+      return '<ul class="curve-key"><li>Bitangents</li><li>Branch locus</li><li>' +
+        math('X_2=0') + '</li><li>Other coordinate sections</li></ul>';
+    const program = record.render.divisorProgram;
+    const degree = record.D?.degree ?? program?.denominatorDegree ?? program?.degree;
+    if (degree === undefined) {
+      if (isProved(record)) return '<p>This instance is solved. No certificate divisor has been drawn on this slice.</p>';
+      if (isExistenceKnown(record)) return '<p>Existence is known. A formal solution is still open, so no divisor is shown.</p>';
+      return '<p>This problem is open. No certificate divisor is known for this target.</p>';
+    }
+    const stats = [math('D = 0') + ' · Degree ' + degree];
+    if (program && program.degree !== degree)
+      stats.push('Tracing polynomial · degree ' + program.degree);
+    let guide = '<div class="trace-degrees">' + stats.map(s => '<span>' + s + '</span>').join('') + '</div>';
+    if (!record.content.visualization) {
+      guide += '<p>The bright trace marks where the certificate denominator vanishes on this real slice.</p>';
+      if (record.D && record.D.termCount <= 12)
+        guide += '<div class="page-equation">' + math('D=' + polynomialTex(record.D.latex), true) + '</div>';
+    }
+    return guide;
+  }
+
+  async function showVisualization(record) {
+    const dialog = $('infoDialog'), token = ++state.modalId;
+    const path = record.content.visualization;
+    dialog.className = 'visualization-dialog';
+    dialog.setAttribute('aria-labelledby', 'visualizationTitle');
+    $('dialogContent').innerHTML = '<header><p class="dialog-eyebrow">ABOUT THIS VIEW</p>' +
+      '<h2 id="visualizationTitle">' + escape(record.title) + '</h2></header>' +
+      '<div class="mathematical-prose">' + traceGuide(record) +
+      (path ? '<div id="viewNotes"><p role="status">Loading the explanation…</p></div>' : '') +
+      sliceGuide(record) + '<details><summary>Camera controls</summary>' +
+      '<p>Drag or use the arrow keys to rotate. Scroll or pinch to zoom. Shift-drag or drag with two fingers to pan. Double-click or press R to restore the saved camera.</p></details></div>';
+    typeset($('dialogContent'));
+    dialog.showModal();
+    dialog.scrollTop = 0;
+    if (!path) return;
+    try {
+      const html = await loadContent(path);
+      if (token !== state.modalId || !dialog.open) return;
+      $('viewNotes').innerHTML = html;
+      foldSections($('viewNotes'));
+      typeset($('dialogContent'));
+    } catch (error) {
+      if (token !== state.modalId || !dialog.open) return;
+      $('viewNotes').textContent = 'The explanation could not be loaded. Close this window and try again.';
+      console.error(error);
+    }
+  }
+
   async function showSolution(record, anchor) {
     state.solutionId = record.id;
     const token = ++state.modalId,
       dialog = $('infoDialog');
-    dialog.classList.remove('participate-dialog', 'instance-participation');
-    dialog.classList.add('solution-dialog');
+    dialog.className = 'solution-dialog';
     dialog.setAttribute('aria-labelledby', 'solutionTitle');
     const renderHeader = () => {
       const account = accountFor(record.credit.githubLogin);
@@ -486,8 +569,7 @@
     const repo = 'https://github.com/hodge-computer/sextics';
     state.modalId++;
     state.solutionId = null;
-    dialog.classList.remove('solution-dialog');
-    dialog.classList.add('participate-dialog');
+    dialog.className = 'participate-dialog';
     dialog.classList.toggle('instance-participation', !!record);
     dialog.setAttribute('aria-labelledby', 'participateTitle');
     $('dialogContent').innerHTML = `<header class="participate-heading">
@@ -520,7 +602,7 @@
     if (!modals[name]) return;
     state.modalId++;
     const dialog = $('infoDialog');
-    dialog.classList.remove('solution-dialog', 'participate-dialog', 'instance-participation');
+    dialog.className = '';
     dialog.removeAttribute('aria-labelledby');
     $('dialogContent').innerHTML = modals[name];
     syncMainPaneBounds();
@@ -613,11 +695,8 @@
 
   function syncStageControls(controls) {
     if (!controls) return;
-    $('shaderModes')
-      .querySelectorAll('[data-shader]')
-      .forEach((btn) =>
-        btn.setAttribute('aria-pressed', String(btn.dataset.shader === controls.shaderMode))
-      );
+    $('shaderModes').value = controls.shaderMode;
+    $('shaderModes').parentElement.dataset.material = controls.shaderMode;
     $('autoRotateToggle').setAttribute('aria-pressed', String(!!controls.autoRotate));
     const toggle = $('divisorToggle');
     toggle.setAttribute('aria-pressed', String(!toggle.disabled && !!controls.divisorEnabled));
@@ -629,10 +708,8 @@
     state.exploring = next;
     if (changing) state.renderer?.beginResizeTransition?.();
     $('exploreInfo').hidden = !next;
-    $('exploreGuide').hidden = !next;
     updateSurfaceLoading();
     if (next) {
-      $('exploreGuide').open = true;
       state.lastFocus = document.activeElement;
       openDrawer(false);
       if ($('infoDialog').open) $('infoDialog').close();
@@ -667,17 +744,9 @@
     $('surface').setAttribute('aria-busy', String(loading));
   }
 
-  function setStageMeta(hasDivisor) {
-    const label = state.sceneId === 'home' ? 'CURVES' : math('D = 0') + ' LOCUS';
-    const html = hasDivisor
-      ? `${math('S^3')} SLICE · ${label}`
-      : `STEREOGRAPHIC ${math('S^3')} SLICE`;
-    $('stageMeta').innerHTML = `<span class="stage-meta-text">${html}</span>`;
-  }
-
   function updateDivisorToggle(visible, pending = false) {
     const toggle = $('divisorToggle');
-    const home = state.sceneId === 'home';
+    const home = state.scene?.id === 'home';
     toggle.hidden = home && !visible && !pending;
     toggle.disabled = pending || !visible;
     toggle.setAttribute('aria-pressed', String(!toggle.disabled && !!state.renderer?.getControls().divisorEnabled));
@@ -686,7 +755,7 @@
     else if (home) toggle.title = 'Toggle highlighted curves';
     else if (visible) toggle.title = 'Toggle D = 0 certificate locus';
     else {
-      const record = state.records.find((r) => r.id === state.sceneId);
+      const record = state.scene;
       if (!record || state.surfaceState === 'error') toggle.title = 'Divisor display unavailable.';
       else if (isProved(record)) toggle.title = 'Solved. No divisor is displayed on this slice.';
       else if (isExistenceKnown(record)) toggle.title = 'Existence is known. A formal solution is still open.';
@@ -712,21 +781,19 @@
           ? 'real slice in complex coordinates'
           : 'real slice of X = {F = 0}';
         updateDivisorToggle(meta.divisorVisible, pending);
-        setStageMeta(meta.divisorVisible || pending);
       }
     }
   }
 
   function setScene(record) {
-    if (state.sceneId === record.id && state.surfaceState !== 'error') return;
-    state.sceneId = record.id;
+    if (state.scene?.id === record.id && state.surfaceState !== 'error') return;
+    state.scene = record;
+    $('visualizationInfo').disabled = false;
     const status = record.id === 'home' ? 'solved' : group(record),
       title = record.title;
     const home = record.id === 'home';
     const hasDivisor = home || (record.formalStatus === 'proved' &&
       !!(record.render?.divisorTerms?.length || record.render?.divisorProgram));
-    $('homeCurveGuide').hidden = !home;
-    $('atlasCurveGuide').hidden = home;
     updateDivisorToggle(hasDivisor, hasDivisor && !home);
     $('homeCurveLabel').hidden = !home;
     $('atlasCurveLabel').hidden = home;
@@ -739,7 +806,6 @@
     $('sliceLabel').textContent = record.render?.phaseSigns?.some((s) => s < 0)
       ? 'real slice in complex coordinates'
       : 'real slice of X = {F = 0}';
-    setStageMeta(hasDivisor);
     state.renderer?.setCase(record).catch((error) => {
       console.error(error);
       $('surfaceStatus').textContent = 'Surface unavailable';
@@ -1036,11 +1102,12 @@
       state.current === caseId &&
       $('instanceDiscussion')?.dataset.instance === caseId
     ) {
-      if (!destination.discussion && !destination.solution)
+      if (!destination.discussion && !destination.solution && !destination.visualization)
         getMainScroller()?.scrollTo({
           top: 0,
           behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
         });
+      if (destination.visualization) return showVisualization(state.scene);
       if (destination.discussion) revealDiscussion(destination.comment);
       if (destination.solution) {
         const record = await getRecord(caseId);
@@ -1092,6 +1159,7 @@
           ? 'hodge.computer'
           : `${page === 'leaderboard' ? 'Leaderboard' : 'Technical information'} — hodge.computer`;
       setScene(state.homeScene);
+      if (destination.visualization) return showVisualization(state.homeScene);
       if (page === 'technical-information') {
         setChaptersExpanded(true);
         if (chapterId) await renderChapter(chapterId, destination.anchor, id);
@@ -1121,6 +1189,7 @@
       setScene(record);
       await renderCase(record, id);
       if (id !== state.loadId) return;
+      if (destination.visualization) await showVisualization(record);
       if (destination.solution && isProved(record)) await showSolution(record, destination.anchor);
     } catch (error) {
       if (id !== state.loadId) return;
@@ -1244,10 +1313,16 @@
     $('exploreToggle').addEventListener('click', () => setExploring(!state.exploring));
     $('topbarExplore').addEventListener('click', () => setExploring(true));
 
-    $('shaderModes').addEventListener('click', (event) => {
-      const btn = event.target.closest('[data-shader]');
-      if (btn) state.renderer?.setShaderMode(btn.dataset.shader);
+    $('visualizationInfo').addEventListener('click', () => {
+      // Preserve discussion deep links and the free camera when opening in place.
+      const base = state.scene.id === 'home' ? '#home' : '#case/' + state.scene.id;
+      if (location.hash === base || !location.hash)
+        history.replaceState(null, '', base + '/visualization');
+      showVisualization(state.scene);
     });
+    $('shaderModes').addEventListener('change', (event) =>
+      state.renderer?.setShaderMode(event.target.value)
+    );
     $('divisorToggle').addEventListener('click', () => {
       const next = $('divisorToggle').getAttribute('aria-pressed') !== 'true';
       state.renderer?.setDivisorVisible(next);
@@ -1305,6 +1380,8 @@
     $('infoDialog').addEventListener('close', () => {
       if ($('infoDialog').open) return;
       const destination = HodgeRoutes.parse(location.hash);
+      if (destination?.visualization && $('infoDialog').classList.contains('visualization-dialog'))
+        history.replaceState(null, '', location.hash.replace(/\/visualization$/, ''));
       if (destination?.solution && destination.caseId === state.solutionId)
         history.replaceState(null, '', '#case/' + encodeURIComponent(state.solutionId));
       state.modalId++;
@@ -1372,8 +1449,11 @@
 
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
-        if ($('infoDialog').open) $('infoDialog').close();
-        else if (state.exploring) setExploring(false);
+        if ($('infoDialog').open) {
+          // Do not let the same key reach the free camera behind the dialog.
+          event.stopPropagation();
+          $('infoDialog').close();
+        } else if (state.exploring) setExploring(false);
         else openDrawer(false);
         return;
       }

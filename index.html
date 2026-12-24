@@ -143,7 +143,7 @@
         </div>
         <div class="topbar-actions">
           <button id="topbarExplore" class="text-button topbar-explore-button" type="button" aria-label="Open 3D Stage" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
             <span>3D<span class="topbar-label-full"> Stage</span></span>
           </button>
           <div id="themeSwitch" class="theme-switch" role="group" aria-label="Color theme">
@@ -283,9 +283,11 @@
               <span id="surfaceStatus" class="stage-status" role="status" aria-live="polite"></span>
             </div>
             <div class="stage-header-actions">
-              <span id="stageMeta" class="stage-meta"><span class="stage-meta-text">STEREOGRAPHIC <span data-math>S^3</span> SLICE</span></span>
+              <button id="visualizationInfo" class="view-info" type="button" aria-label="About this visualization" aria-haspopup="dialog" title="About this visualization" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5m-1 0h2M12 7.5v.2"/></svg>
+              </button>
               <button id="exploreToggle" class="explore-toggle" type="button" aria-pressed="false" aria-label="explore the surface with a free camera">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
                 <span id="toggleLabel">Explore</span>
               </button>
             </div>
@@ -293,47 +295,40 @@
 
           <div id="stageCanvasWrap" class="stage-canvas-wrap">
             <canvas id="surface" tabindex="0" aria-label="A stereographic rendering of a real three-dimensional linear slice of the sextic fourfold"></canvas>
-            <div class="stage-reticle" aria-hidden="true"></div>
             <aside id="exploreInfo" class="explore-info" aria-label="Instance shown" hidden></aside>
             <div id="surfaceLoading" class="surface-loading" role="status" aria-live="polite" hidden>
               <span class="surface-spinner" aria-hidden="true"></span>
               <span id="surfaceLoadingLabel">Loading surface…</span>
             </div>
-            <details id="exploreGuide" class="explore-guide" open hidden>
-              <summary aria-label="Visualization information">
-                <span class="explore-guide-rule" aria-hidden="true"></span>
-                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 12 5-5 5 5"/></svg>
-              </summary>
-              <div class="explore-guide-content">
-                <div>
-                  <h2>A real slice of a complex fourfold</h2>
-                  <p>We intersect a fixed real four-plane in the complex coordinates with the unit sphere, cut it by <span data-math>F=0</span>, and stereographically project the resulting two-dimensional surface into three dimensions. Color follows a complex-valued observable. <span id="atlasCurveGuide" hidden>Bright curves, when present, trace the certificate denominator <span data-math>D=0</span>.</span><span id="homeCurveGuide">Pink traces the bitangents, cyan the branch locus, gold <span data-math>X_2=0</span> and green the other coordinate sections. These curves illustrate an alternative double-plane construction.</span></p>
-                </div>
-                <p class="explore-guide-controls">
-                  <span>Drag or arrow keys to rotate</span>
-                  <span>Scroll or pinch to zoom</span>
-                  <span>Shift-drag or two-finger drag to pan</span>
-                  <span>Double-click or R to reset</span>
-                </p>
-              </div>
-            </details>
           </div>
 
-          <footer class="stage-toolbar" aria-label="3D viewport controls">
-            <div id="shaderModes" class="stage-segmented" role="group" aria-label="Surface shading mode">
-              <button type="button" data-shader="observable" aria-pressed="true">Observable</button>
-              <button type="button" data-shader="copperplate" aria-pressed="false">Copperplate</button>
-              <button type="button" data-shader="ceramic" aria-pressed="false">Ceramic</button>
-              <button type="button" data-shader="cage" aria-pressed="false">Cage</button>
-              <button type="button" data-shader="crystal" aria-pressed="false">Crystal</button>
-            </div>
-            <div class="stage-actions">
+          <footer class="stage-toolbar">
+            <div class="stage-actions" role="group" aria-label="3D viewport controls">
               <button id="divisorToggle" class="stage-btn" type="button" aria-pressed="true" hidden title="Toggle highlighted curves">
-                <span class="locus-dot" aria-hidden="true"></span><span id="homeCurveLabel">Curves</span><span id="atlasCurveLabel" hidden><span data-math>D = 0</span></span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16C13 -7 24 10 12 16S0 14 8 12s9 5 14 -5"/></svg>
+                <span id="homeCurveLabel">Curves</span><span id="atlasCurveLabel" hidden><span data-math>D = 0</span></span>
               </button>
-              <button id="autoRotateToggle" class="stage-btn" type="button" aria-pressed="true" aria-label="Toggle continuous turntable orbit" title="Toggle continuous turntable orbit">Orbit</button>
-              <button id="resetCameraBtn" class="stage-btn" type="button" title="Reset camera view (R)">Reset</button>
+              <label class="stage-material" title="Surface material">
+                <span class="material-sample" aria-hidden="true"></span>
+                <select id="shaderModes" aria-label="Surface material">
+                  <option value="observable">Observable</option>
+                  <option value="copperplate">Copperplate</option>
+                  <option value="ceramic">Ceramic</option>
+                  <option value="cage">Cage</option>
+                  <option value="crystal">Crystal</option>
+                </select>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+              </label>
+              <button id="autoRotateToggle" class="stage-btn" type="button" aria-pressed="true" aria-label="Orbit" title="Toggle continuous orbit">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9.5" ry="4.5" transform="rotate(-25 12 12)"/><path d="M12 3v5m0 8v5m-3-3 3 3 3-3"/></svg>
+                <span>Orbit</span>
+              </button>
+              <button id="resetCameraBtn" class="stage-btn" type="button" aria-label="Reset camera" title="Reset camera view (R)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.4 7M4 4v6h6"/></svg>
+                <span>Reset</span>
+              </button>
             </div>
+            <p class="stage-hint"><span>Drag to rotate</span><span>Scroll or pinch to zoom</span><span>Shift-drag to pan</span></p>
           </footer>
         </section>
       </div>
