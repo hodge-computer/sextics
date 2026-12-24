@@ -1,31 +1,25 @@
 import HodgeTarget
-import Proposal.QcrGysinBTSourceCoherentSeal
-import Proposal.QcrGysinBTSourceCompA
-import Proposal.QcrGysinBTSourceCompB
-import Proposal.QcrGysinBTSourceCompCN
-import Proposal.QcrGysinBTSourceCompCD
+import Proposal.PfRelation
+import Proposal.PfFrame
+import Proposal.QcrPillar1
 
 /-!
-# Hodge Certificate for the Quadric-Contact Residual Sextic
+# Hodge certificate for the quadric-contact residual sextic
 
-Combines the coherent Bott–Tu Gysin reduction (`Proposal.QcrGysinBTSourceCoherentSeal`)
-with the three sealed Mayer–Vietoris / support-transport comparisons
-(`Proposal.QcrGysinBTSourceCompA`, `Proposal.QcrGysinBTSourceCompB`,
-`Proposal.QcrGysinBTSourceCompCN`, and `Proposal.QcrGysinBTSourceCompCD`) to establish the
-existence of a Hodge certificate for `quadric-contact-residual` (`q = 1`).
+The Schur calculation detects a nonzero exact fourth-pole numerator.
+Transport it to the orbit-coordinate generic sextic and reduce in the
+tagged frame. Its nonzero leading Jacobian class gives a nonzero vector
+in the arithmetic frame kernel. Arithmetic simplicity and specialization
+then apply to the protected target.
+
+Prepared with OpenAI Codex assistance.
 -/
 
 set_option autoImplicit false
 
-/-- Existence of a Hodge certificate for the `quadric-contact-residual` sextic (`q = 1`). -/
+open PfaffianCurrent PfaffianCurrent.Separation.Presentation
+
 theorem Submission.certificate :
-    HodgeComputer.HasCertificate
-      HodgeSubmission.F
-      HodgeSubmission.q
-      HodgeSubmission.A :=
-  QcrGysinBTSourceCoherentSeal.hasCertificate_of_ABC
-    QcrGysinBTSourceCompA.sourceMVComparison_sealed
-    QcrGysinBTSourceCompB.unionTransportComparison_sealed
-    (QcrGysinBTSourceCompC.overlapTransportComparison_of
-      QcrGysinBTSourceCompCN.normalClassStatement_sealed
-      QcrGysinBTSourceCompCD.supportTransportStatement_sealed)
+    HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A :=
+  QcrPillar1.hasCertificate_of_genericFrameKernel_ne_bot
+    (Frame.kernel_ne_bot (generic_relation found))

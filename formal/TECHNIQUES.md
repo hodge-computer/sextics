@@ -45,7 +45,7 @@ General-purpose residue calculus, polynomial normals (`PolynomialNormal`), finit
 
 ## Cartier–Trace and supported Gysin classes
 
-The [`CechDeRham`](lean/HodgeComputer/Constructions/CechDeRham/README.md) extensions used by [`quadric-contact-residual`](../data/quadric-contact-residual/solution.md) supply ten shared modules independently replayed with `leanchecker`:
+The [`CechDeRham`](lean/HodgeComputer/Constructions/CechDeRham/README.md) extensions supply the following ten modules for tracing classes with support.
 
 | Construction | Import and entry point | Obligations retained |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ The [`CechDeRham`](lean/HodgeComputer/Constructions/CechDeRham/README.md) extens
 | Glued codimension-\(c\) fundamental class | `RegularImmersionClass` (`RegularImmersionTransitionData`, `gluedFundamentalClass_of_transitionMatrices`) | Characteristic zero, local regular generators, invertible transition matrices, excision and support purity. The local logarithmic class is invariant under \(\mathrm{GL}_c\) and glues in supported degree \(2c\). |
 | Künneth trace–residue binding \((\mathrm{BT})\) and supported eigenvectors | `ResidueTraceBinding` (`TraceResidueCompatibility`, `exists_nonzero_supported_eigenvector_of_traceResidueCompatibility`) | The actual immersion and residue comparison, compatible top trace, nonzero trace pairing, and a character idempotent preserving support and the pairing. |
 
-The shared results perform Cartier descent, trace comparison, Gysin gluing, and tensor extraction. The application supplies its Pfaffian incidence family, arithmetic seed, support divisor, and hypersurface Poincaré residue bridge; these inputs are not consequences of an abstract invertible matrix alone.
+The shared results perform Cartier descent, trace comparison, Gysin gluing, and tensor extraction. An application supplies its incidence family, arithmetic seed, support divisor, and hypersurface Poincaré residue bridge; these inputs are not consequences of an abstract invertible matrix alone.
 
 ### Supported classes and regularity of the curve trace
 
@@ -135,9 +135,9 @@ The following index covers every accepted solve. The construction column describ
 | [`polarized-contact-coupled-d2`](../data/polarized-contact-coupled-d2/solution.md) | A contact field with two first integrals | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
 | [`polarized-contact-deformation-d2`](../data/polarized-contact-deformation-d2/solution.md) | Deform by a multiple of the preserved divisor | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |
 | [`quadric-contact-broken`](../data/quadric-contact-broken/solution.md) | A cubic resultant in three moving coordinates | [KroneckerCheck](lean/HodgeComputer/Constructions/PolynomialEncoding/KroneckerCheck.lean) |
-| [`quadric-contact-residual`](../data/quadric-contact-residual/solution.md) | Three-layer \(p\)-curvature simplicity, Pfaffian curve Cartier–Trace non-exactness, and algebraic Bott–Tu Gysin trace–residue binding | [CechDeRham and ResidueCalculus](lean/HodgeComputer/Constructions/CechDeRham/README.md) |
+| [`quadric-contact-residual`](../data/quadric-contact-residual/solution.md) | Three-layer \(p\)-curvature simplicity, Pfaffian homotopy, Schur complement and two-parameter Cartier detection | [DoubleOctic](lean/HodgeComputer/Constructions/DoubleOctic/README.md), [Cartier](lean/HodgeComputer/Constructions/Cartier/README.md), [ResidueCalculus](lean/HodgeComputer/Constructions/ResidueCalculus/README.md) |
 | [`reflection-coupled-fano`](../data/reflection-coupled-fano/solution.md) | A modular conic, finite trace, and the reflection certificate | [PolynomialCurves](lean/HodgeComputer/Constructions/PolynomialCurves/README.md) |
-| [`short-power-five`](../data/short-power-five/solution.md) | Two-parameter determinant, Cartier separation, three pole levels and specialization | [DoubleOctic](lean/HodgeComputer/Constructions/DoubleOctic/README.md), [TwistedDeRham](lean/HodgeComputer/Constructions/TwistedDeRham/README.md) |
+| [`short-power-five`](../data/short-power-five/solution.md) | Two-parameter determinant, Cartier separation, three pole levels and specialization | [Cartier](lean/HodgeComputer/Constructions/Cartier/README.md), [DoubleOctic](lean/HodgeComputer/Constructions/DoubleOctic/README.md), [TwistedDeRham](lean/HodgeComputer/Constructions/TwistedDeRham/README.md) |
 | [`split-ternary-q2`](../data/split-ternary-q2/solution.md) | Polynomial companions and higher residues for split ternaries | [HigherResidues and EllipticCompanions](lean/HodgeComputer/Constructions/HigherResidues/README.md) |
 | [`symmetric-sextic-residual`](../data/symmetric-sextic-residual/solution.md) | Three singular conics, directional resultants and the weighted Piola pullback | [ResidueCalculus](lean/HodgeComputer/Constructions/ResidueCalculus/README.md) and [PolynomialEncoding](lean/HodgeComputer/Constructions/PolynomialEncoding/README.md) |
 | [`ternary-collision-cb-d2`](../data/ternary-collision-cb-d2/solution.md) | The first collision character | [Explicit witness](lean/HodgeComputer/Constructions/Explicit/Sextic.lean) |

@@ -1,4 +1,4 @@
-import Proposal.PowerCoordinates
+import HodgeComputer.Constructions.Cartier.PowerCoordinates
 import Proposal.PowerContactCalculus
 import HodgeComputer.Constructions.DoubleOctic.Seed
 
