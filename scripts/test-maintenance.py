@@ -303,10 +303,11 @@ class MaintenanceChecks(unittest.TestCase):
         barrier = threading.Barrier(2, timeout=2.0)
 
         def record_start(node):
-            if node in ("L0", "S1"):
-                barrier.wait()
             with lock:
                 started.append(node)
+            # Record both starts before either worker can pick up another task.
+            if node in ("L0", "S1"):
+                barrier.wait()
 
         sandbox._run_dag(order, deps, 2, record_start)
         self.assertEqual(set(started[:2]), {"L0", "S1"})
