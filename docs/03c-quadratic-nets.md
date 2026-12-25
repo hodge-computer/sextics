@@ -16,7 +16,7 @@ F(X,Y)=G\bigl(X,Q_0(Y),Q_1(Y),Q_2(Y)\bigr)
 \]
 defines a smooth sextic fourfold \(V\subset\mathbb P^5\), with \(G\) of weighted degree six. For \(\tau(X,Y)=(X,-Y)\),
 \[
-H^4(V,\mathbb Q)^\tau\subseteq N^1H^4(V,\mathbb Q).
+H^4(V,\mathbb Q)^\tau\subseteq N^1_{\text{a}}H^4(V,\mathbb Q).
 \]
 One divisor therefore supports the entire invariant fourth cohomology. The conclusion holds for every smooth factorization of this form, including nets with singular or reducible discriminant. No additional linear symmetry is assumed.
 

@@ -20,7 +20,7 @@ T\subset\mathbb P(1,1,1,1,2),\qquad
 **Weighted threefold theorem.** Suppose \(T\) is a quasismooth degree-six hypersurface with \(\sigma\)-invariant equation. Then
 
 \[
-H^3(T,\mathbb Q)^-\subset N^1H^3(T,\mathbb Q).
+H^3(T,\mathbb Q)^-\subset N^1_{\text{a}}H^3(T,\mathbb Q).
 \]
 
 More precisely, the algebraic anti-projector
@@ -419,7 +419,7 @@ The group fixes the pencil parameter. The hypothesis therefore kills \(ep_\beta 
 r_s:s\mapsto-s,\qquad r_t:t\mapsto-t.
 \]
 
-Then \(H^4(X,\mathbb Q)^\tau\subset N^1H^4(X,\mathbb Q)\).
+Then \(H^4(X,\mathbb Q)^\tau\subset N^1_{\text{a}}H^4(X,\mathbb Q)\).
 
 *Proof.* The [reflection theorem](03-geometric-support.md#33-reflection-quotients) supports the parts fixed by \(r_s\) or \(r_t\). On the remaining sector
 \[
@@ -454,7 +454,7 @@ The argument for \(V_{--}\) requires only the two paired signs \(\beta\) and \(\
 **Corollary (paired signs).** Let \(X=(F=0)\subset\mathbb P^5\) be a smooth sextic and \(\mathbb C^6=P_0\oplus P_1\oplus P_2\) a decomposition into coordinate planes. Suppose \(F\) is invariant under the three involutions \(s_i\) acting by \(-1\) on \(P_i\) and by \(+1\) on the other two planes. Let \(\pi_P\) be the averaging projector of the group \(P=\{1,s_0,s_1,s_2\}\subset PGL_6\). Then
 
 \[
-(1-\pi_P)\,H^4(X,\mathbb Q)\subset N^1H^4(X,\mathbb Q).
+(1-\pi_P)\,H^4(X,\mathbb Q)\subset N^1_{\text{a}}H^4(X,\mathbb Q).
 \]
 
 *Proof.* A nontrivial character of \(P\) is positive on exactly one \(s_i\). Use that pair for the [pencil](03b-weighted-threefolds.md#the-paired-sign-pencil), with \(\beta=s_i\) and \(\sigma=s_j\) for \(j\ne i\). The weighted threefold theorem kills \(eH^3_\eta(T_\lambda)\) for \(e=(1-\sigma)/2\). The pencil corollary therefore supports this character. Summing over the three choices proves the assertion. ∎
@@ -467,7 +467,7 @@ No further involution is assumed, and \(H^{4,0}(X)\) is \(P\)-invariant. When th
 \[
 F=H(x_0,x_1,x_2,x_3)+B(s,t).
 \]
-For the binary sign \(\beta(x,s,t)=(x,-s,-t)\), one has \(H^4(X)^{\beta=-1}\subset N^1H^4(X)\). If the equation is invariant under an involution \(\tau\) of signature \((3,3)\), then \(H^4(X)^\tau\subset N^1H^4(X)\).
+For the binary sign \(\beta(x,s,t)=(x,-s,-t)\), one has \(H^4(X)^{\beta=-1}\subset N^1_{\text{a}}H^4(X)\). If the equation is invariant under an involution \(\tau\) of signature \((3,3)\), then \(H^4(X)^\tau\subset N^1_{\text{a}}H^4(X)\).
 
 **Proof.** Let \(g\) multiply \((s,t)\) by \(\zeta=\exp(2\pi i/6)\). On the \(\beta\)-negative part its eigenvalues are \(\zeta,\zeta^3,\zeta^5\). The \(\zeta^3\)-eigenspace is fixed by \(g^2\). Along the surface \(s=t=H(x)=0\), the tangent eigenvalues of \(g^2\) are \(1,1,\zeta^2,\zeta^2\). Its age is \(2/3\), so the [quotient criterion of §3.3](03-geometric-support.md#finite-quotients-beyond-reflections) gives divisor support for this eigenspace.
 
@@ -795,7 +795,7 @@ Let \(K=k(t_e:e\in E)\) be a coefficient field with constants \(k\) of character
 W_{\mathrm{rat}}=\ker\left(V\xrightarrow{\rho_{\alpha,s}}
 K(z)/\operatorname{im}\mathcal D_{H_t,\alpha}\right).
 \]
-This kernel is the space of linear combinations admitting rational primitives. It is stable under all coefficient derivatives. Consequently, if \(V\) is simple as a differential module, one nonzero vector in \(W_{\mathrm{rat}}\) suffices. The nonvanishing must be checked in \(V\), before rational realization. For a geometric frame the corresponding map is restriction of projective cohomology to the generic point, with kernel \(N^1\). For a formal frame the argument only requires the displayed map.
+This kernel is the space of linear combinations admitting rational primitives. It is stable under all coefficient derivatives. Consequently, if \(V\) is simple as a differential module, one nonzero vector in \(W_{\mathrm{rat}}\) suffices. The nonvanishing must be checked in \(V\), before rational realization. For a geometric frame the corresponding map is restriction of projective cohomology to the generic point, with kernel \(N^1_{\text{a}}\). For a formal frame the argument only requires the displayed map.
 
 Two different graph conditions arise. Strict growth is useful in the Hodge-theoretic arguments, where one compares dimensions. With opposite prime shifts one can instead follow individual leading coordinates, even when the pole levels have different sizes.
 
@@ -892,7 +892,7 @@ Then \(jgj=g^{-1}\), and \(r=g^2\) has order four.
 
 **Dihedral sector theorem.** Let \(X=(F=0)\) be a smooth sextic fourfold with \(F\) invariant under \(g,j,\tau\). Then
 \[
- H^4(X,\mathbb Q)^\tau\subseteq N^1H^4(X,\mathbb Q).
+ H^4(X,\mathbb Q)^\tau\subseteq N^1_{\text{a}}H^4(X,\mathbb Q).
 \]
 The linear system has 21 coefficients. In primitive cohomology the two sectors with signs \((-1,1,1)\) and \((1,1,1)\) on \((g,j,\tau)\) have Hodge numbers \((0,18,60,18,0)\) and \((0,13,60,13,0)\), respectively.
 

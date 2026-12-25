@@ -151,7 +151,7 @@ Then for \(T\) in a nonempty Zariski-open subset of \(\mathcal B\) there are a s
 \Gamma_*H^1(\Lambda,\mathbb Q)\supset H^3(T,\mathbb Q)^G .
 \]
 
-In particular \(H^3(T,\mathbb Q)^G\subset N^1H^3(T,\mathbb Q)\).
+In particular \(H^3(T,\mathbb Q)^G\subset N^1_{\text{a}}H^3(T,\mathbb Q)\).
 
 In Jacobian rings the forms of the second hypothesis are \(H_A(B,B')=\operatorname{soc}(ABB')\) on \(R(F)_d^{[\delta^{-1}]}\), for the \(A\in R(F)_d^G\) tangent to \(\mathcal B\).
 
@@ -170,7 +170,7 @@ act on \(\mathbb P(1,1,1,1,2)\) with coordinates \((x_0,x_1,x_2,x_3;w)\).
 **Order-three weighted threefold theorem.** Let \(T\subset\mathbb P(1,1,1,1,2)\) be a quasismooth sextic with \(g\)-invariant equation. Then
 
 \[
-H^3(T,\mathbb Q)^g\subset N^1H^3(T,\mathbb Q).
+H^3(T,\mathbb Q)^g\subset N^1_{\text{a}}H^3(T,\mathbb Q).
 \]
 
 More precisely, the projector of \(H^*(T,\mathbb Q)\) onto \(H^3(T,\mathbb Q)^g\), zero in the other degrees and on the other eigenspaces, is cohomologous to a rational algebraic cycle supported on \(Z\times Z\) for some divisor \(Z\subset T\).
@@ -304,7 +304,7 @@ The [paired-sign pencil](03b-weighted-threefolds.md#the-paired-sign-pencil) take
 Then
 
 \[
-H^4(X,\mathbb Q)^{\langle\beta,\gamma\rangle}\subset N^1H^4(X,\mathbb Q).
+H^4(X,\mathbb Q)^{\langle\beta,\gamma\rangle}\subset N^1_{\text{a}}H^4(X,\mathbb Q).
 \]
 
 The determinant of \(\gamma\) is \(\omega^2\), so \(H^{4,0}(X)\) is not invariant. The invariant sextics form an 85-coefficient linear system.
@@ -428,7 +428,7 @@ act on \(\mathbb P(1,1,1,1,2)\), and let \(\Psi\) consist of the two nontrivial 
 **Order-three sector theorem.** Let \(T\subset\mathbb P(1,1,1,1,2)\) be a quasismooth sextic with \(g\)-invariant equation. Then
 
 \[
-(1-\pi_g)\,H^3(T,\mathbb Q)\subset N^1H^3(T,\mathbb Q).
+(1-\pi_g)\,H^3(T,\mathbb Q)\subset N^1_{\text{a}}H^3(T,\mathbb Q).
 \]
 
 More precisely, the correspondence \(1-\pi_g\), which acts on \(H^*(T,\mathbb Q)\) as the projector onto \((1-\pi_g)H^3(T,\mathbb Q)\), is cohomologous to a rational algebraic cycle supported on \(Z\times Z\) for some divisor \(Z\subset T\).
@@ -524,7 +524,7 @@ For the last line, \(P\) acts on the span of the 63 standard monomials of degree
 and put \(\pi_\gamma=(1+\gamma+\gamma^2)/3\). Then
 
 \[
-(1-\pi_\gamma)\,H^4(X,\mathbb Q)^{\beta}\subset N^1H^4(X,\mathbb Q).
+(1-\pi_\gamma)\,H^4(X,\mathbb Q)^{\beta}\subset N^1_{\text{a}}H^4(X,\mathbb Q).
 \]
 
 The determinant of \(\gamma\) is one, so \(H^{4,0}(X)\) is \(\gamma\)-invariant. The invariant sextics form an 84-coefficient linear system, and the supported part of the primitive cohomology has type \((156,612,156)\).
@@ -691,7 +691,7 @@ be its projector.
 **Paired-exchange support theorem.** Let \(X=(F=0)\subset\mathbb P^5\) be a smooth \(H\)-invariant sextic fourfold. Then
 
 \[
-H^4(X,\mathbb Q)^\tau\subseteq N^1H^4(X,\mathbb Q).
+H^4(X,\mathbb Q)^\tau\subseteq N^1_{\text{a}}H^4(X,\mathbb Q).
 \]
 
 More precisely, \(e_\chi\) acts on \(H^*(X,\mathbb Q)\) as the projector onto \(H^4(X,\mathbb Q)[\chi]\), zero in the other degrees and on the complementary sectors, and its class is that of a rational algebraic cycle supported on \(D\times D\) for some \(H\)-stable divisor \(D\subset X\).
@@ -1172,7 +1172,7 @@ F=\sum_{i=0}^2\bigl(X_i^6+Y_i^6\bigr)
 +\tfrac57 X_0X_1Y_0Y_1\bigl(X_2^2+2Y_2^2\bigr).
 \]
 
-Every term is invariant under \(H\), and modulo \(5\) the equation reduces to the smooth Fermat sextic \(F_0\). Hence \(X=V(F)\) is smooth and \(H^4(X,\mathbb Q)^\tau\subseteq N^1H^4(X,\mathbb Q)\). By [Chapter 1B](01-certificates.md) and the [pole-order reduction of §3.5](03-geometric-support.md#35-from-divisor-support-to-every-pole-order), every \(Y\)-odd numerator admits a rational certificate at every positive pole order. In particular, at \(q=1\) the numerator \(A=X_0^3Y_0^3\) is invariant under both exchanges and even in each pair \((X_i,Y_i)\), so its residue lies in \(H^{3,1}(X)[\chi]\). The fixed-fiber statement supports this residue on \(D_F\). Thus a reduced equation cutting out that divisor on \(X\) suffices as denominator by the [prescribed-support theorem](01-certificates.md#prescribed-support-and-pole-multiplicity). Such an equation exists by the Lefschetz theorem on the Picard group and projective normality. The construction specifies the locus by incidence, leaving the elimination to obtain an equation.
+Every term is invariant under \(H\), and modulo \(5\) the equation reduces to the smooth Fermat sextic \(F_0\). Hence \(X=V(F)\) is smooth and \(H^4(X,\mathbb Q)^\tau\subseteq N^1_{\text{a}}H^4(X,\mathbb Q)\). By [Chapter 1B](01-certificates.md) and the [pole-order reduction of §3.5](03-geometric-support.md#35-from-divisor-support-to-every-pole-order), every \(Y\)-odd numerator admits a rational certificate at every positive pole order. In particular, at \(q=1\) the numerator \(A=X_0^3Y_0^3\) is invariant under both exchanges and even in each pair \((X_i,Y_i)\), so its residue lies in \(H^{3,1}(X)[\chi]\). The fixed-fiber statement supports this residue on \(D_F\). Thus a reduced equation cutting out that divisor on \(X\) suffices as denominator by the [prescribed-support theorem](01-certificates.md#prescribed-support-and-pole-multiplicity). Such an equation exists by the Lefschetz theorem on the Picard group and projective normality. The construction specifies the locus by incidence, leaving the elimination to obtain an equation.
 
 ## 3D.9 Weierstrass pencils, moving curves, and singular-pencil specialization
 
@@ -1198,7 +1198,7 @@ If the given pencil lies entirely in the discriminant, the support calculation f
 
 **Weierstrass singular-pencil support theorem.** Let \(\mathcal W_0\to\mathbb P^1_\lambda\) be a pencil of \(\beta\)-even Weierstrass threefolds over \(\mathbb P^1_a\times\mathbb P^1_s\) whose total space \(\mathcal W_0\) is reduced and irreducible with a nonempty smooth locus \(U_0=\mathcal W_0^{\mathrm{sm}}\), even if every individual fiber \(W_\lambda\) is singular. Let \(\widetilde W_0\) be a \(\langle\beta,\iota\rangle\)-equivariant smooth projective resolution of \(\mathcal W_0\) isomorphic to \(\mathcal W_0\) over \(U_0\). Then
 \[
-H^4(\widetilde W_0,\mathbb Q)^{\beta=+1,\,\iota=-1}\subseteq N^1H^4(\widetilde W_0,\mathbb Q).
+H^4(\widetilde W_0,\mathbb Q)^{\beta=+1,\,\iota=-1}\subseteq N^1_{\text{a}}H^4(\widetilde W_0,\mathbb Q).
 \]
 
 **Proof.** The argument proceeds in four steps.
@@ -1218,7 +1218,7 @@ H^4(\widetilde W_0,\mathbb Q)^{\beta=+1,\,\iota=-1}\subseteq N^1H^4(\widetilde W
    [\Delta_{U_0^\circ}]^{\mathrm{signed}}=i^*[\Delta_{\mathcal M/\Delta}]^{\mathrm{signed}}=i^*i_*\eta=c_1(N_{M_0/\mathcal M})\smile\eta=0
    \qquad\text{in }H^8\bigl((U_0^\circ\setminus\mathcal D_0)\times U_0^\circ,\mathbb Q\bigr).
    \]
-   To pass to the smooth projective resolution \(\widetilde W_0\), choose a \(\langle\beta,\iota\rangle\)-invariant ample hyperplane section \(H_{\mathrm{amp}}\subset\widetilde W_0\) and set \(U_0''=(U_0^\circ\setminus\mathcal D_0)\setminus H_{\mathrm{amp}}\subset U_0^\circ\subset\widetilde W_0\). Let \(K_1''=\ker(H^4(\widetilde W_0,\mathbb Q)^{\mathrm{signed}}\to H^4(U_0'',\mathbb Q)^{\mathrm{signed}})\) and \(K_2=\ker(H^4(\widetilde W_0,\mathbb Q)^{\mathrm{signed}}\to H^4(U_0^\circ,\mathbb Q)^{\mathrm{signed}})\). Because \(U_0''\) misses \(H_{\mathrm{amp}}\), \(K_1''\) contains \(L\cdot H^2(\widetilde W_0,\mathbb Q)^{\mathrm{signed}}\), so its orthogonal complement \((K_1'')^\perp=\operatorname{im}(H^4_c(U_0'',\mathbb Q)\to H^4(\widetilde W_0,\mathbb Q))^{\mathrm{signed}}\) is a rational sub-Hodge structure of the primitive cohomology \(H^4_{\mathrm{prim}}(\widetilde W_0,\mathbb Q)^{\mathrm{signed}}\). Pairing \(H^4_c(U_0'')^{\mathrm{signed}}\otimes H^4_c(U_0^\circ)^{\mathrm{signed}}\) against \([\Delta_{U_0^\circ}]^{\mathrm{signed}}=0\) on \(U_0''\times U_0^\circ\) forces \((K_1'')^\perp\perp K_2^\perp\supseteq(K_1'')^\perp\). By the Hodge–Riemann bilinear relations on \(H^4_{\mathrm{prim}}(\widetilde W_0,\mathbb Q)\)—which are strictly definite on each individual \((p,q)\) component—no nonzero rational sub-Hodge structure of \(H^4_{\mathrm{prim}}(\widetilde W_0,\mathbb Q)\) can be isotropic. Hence \((K_1'')^\perp=0\), so \(K_1''=H^4(\widetilde W_0,\mathbb Q)^{\mathrm{signed}}\subseteq N^1H^4(\widetilde W_0,\mathbb Q)\). ∎
+   To pass to the smooth projective resolution \(\widetilde W_0\), choose a \(\langle\beta,\iota\rangle\)-invariant ample hyperplane section \(H_{\mathrm{amp}}\subset\widetilde W_0\) and set \(U_0''=(U_0^\circ\setminus\mathcal D_0)\setminus H_{\mathrm{amp}}\subset U_0^\circ\subset\widetilde W_0\). Let \(K_1''=\ker(H^4(\widetilde W_0,\mathbb Q)^{\mathrm{signed}}\to H^4(U_0'',\mathbb Q)^{\mathrm{signed}})\) and \(K_2=\ker(H^4(\widetilde W_0,\mathbb Q)^{\mathrm{signed}}\to H^4(U_0^\circ,\mathbb Q)^{\mathrm{signed}})\). Because \(U_0''\) misses \(H_{\mathrm{amp}}\), \(K_1''\) contains \(L\cdot H^2(\widetilde W_0,\mathbb Q)^{\mathrm{signed}}\), so its orthogonal complement \((K_1'')^\perp=\operatorname{im}(H^4_c(U_0'',\mathbb Q)\to H^4(\widetilde W_0,\mathbb Q))^{\mathrm{signed}}\) is a rational sub-Hodge structure of the primitive cohomology \(H^4_{\mathrm{prim}}(\widetilde W_0,\mathbb Q)^{\mathrm{signed}}\). Pairing \(H^4_c(U_0'')^{\mathrm{signed}}\otimes H^4_c(U_0^\circ)^{\mathrm{signed}}\) against \([\Delta_{U_0^\circ}]^{\mathrm{signed}}=0\) on \(U_0''\times U_0^\circ\) forces \((K_1'')^\perp\perp K_2^\perp\supseteq(K_1'')^\perp\). By the Hodge–Riemann bilinear relations on \(H^4_{\mathrm{prim}}(\widetilde W_0,\mathbb Q)\)—which are strictly definite on each individual \((p,q)\) component—no nonzero rational sub-Hodge structure of \(H^4_{\mathrm{prim}}(\widetilde W_0,\mathbb Q)\) can be isotropic. Hence \((K_1'')^\perp=0\), so \(K_1''=H^4(\widetilde W_0,\mathbb Q)^{\mathrm{signed}}\subseteq N^1_{\text{a}}H^4(\widetilde W_0,\mathbb Q)\). ∎
 
 **Algebraic twisted-divergence exactness.** Over a field \(k\) of characteristic zero, give \(x_0,x_1,s_1,X,s_0\) the respective bidegrees \((1,0),(1,0),(0,1),(4,4),(0,1)\). Parity refers to simultaneous negation of \(x_1,s_1\). Let \(\mathcal H\) be a nonzero even form of bidegree \((12,12)\). Write \(h,g_*\) for the restrictions of \(\mathcal H,\mathcal G\) at \(s_0=1\) in the variables \(z=(x_0,x_1,s_1,X)\).
 
@@ -1281,8 +1281,8 @@ d=1+a^6+\tfrac12 a^3p+\tfrac13 a^2pQ+(q+q^{-1})Q^3.
 \]
 The [pair correspondence of §3C.2](03c-quadratic-nets.md#3c2-transfer-through-unordered-pairs) applies to this quartic over a rational base. Unordered root pairs \(\{R_1,R_2\}\) with product \(R_1R_2=p^3t\) satisfy \((R^2+u_1R+p^3t)(R^2+u_2R+p^3t^{-1})=0\); putting \(k=t+t^{-1}\) and \(J=k^2-4\) yields the plane cubic \(d-kp^3+Q^2/(4J)=0\) in \((p,Q)\) together with the two-sheeted cover \(w^2=J\) (\(w=t-t^{-1}\)) swapped by pair complementation \(\tau_{\mathrm{pair}}:t\mapsto t^{-1}\). Sending \(P\mapsto[3P-D_\infty]\) on the Jacobian of the cubic, twisting by \(J\) so that \(\tau_{\mathrm{pair}}\) induces fiber inversion \(\iota\), substituting \(q=i(s+1)/(s-1)\) and \(k=(\lambda s^2+2-\lambda)/s\), and rescaling \((X,Y)\) by \((s^2,s^3)\) cancels all poles and yields a \(\beta\)-even Weierstrass pencil \(\mathcal W_0\to\mathbb P^1_\lambda\) of exact coefficient bidegrees \((8,8)\) and \((12,12)\) on \(\mathbb P^1_a\times\mathbb P^1_s\). Every member \(W_\lambda\) is singular at \(a=0\), \(\lambda s^2+2-\lambda=0\), \(X=Y=0\) (where \(P_\lambda=\partial_a Q_\lambda=0\) and \((\lambda s^2+2-\lambda)^2\mid Q_\lambda\)), while generic slices of the discriminant are squarefree, so \(\mathcal W_0\) is reduced and irreducible with a dense smooth open.
 
-On \(H^4(X,\mathbb Q)^{G_{36}}_{\mathrm{prim}}\), the map \(g\circ\sigma_2\) acts by \(-1\) and induces \(\beta\circ\iota\) on \(\mathcal W_0\), while \(\tau_{\mathrm{pair}}\) acts by \(-1\) modulo base support and induces \(\iota\); hence the target sector maps into \(H^4(\widetilde W_0,\mathbb Q)^{\beta=+1,\,\iota=-1}\). Combining the degree-\(18\) quotient, root-pair incidence (factor \(2\)), two sheets of \(w^2=J\) (factor \(2\)), and multiplication by three (factor \(9\)) yields a dominant generically finite fourfold correspondence \(\Gamma\subset X\times\widetilde W_0\) with \({}^t\Gamma\circ\Gamma=648\) on \(H^4(X,\mathbb Q)^{G_{36}}_{\mathrm{prim}}\) modulo \(N^1H^4(X,\mathbb Q)\). Applying the theorem above and pulling back along \(\Gamma\) proves
+On \(H^4(X,\mathbb Q)^{G_{36}}_{\mathrm{prim}}\), the map \(g\circ\sigma_2\) acts by \(-1\) and induces \(\beta\circ\iota\) on \(\mathcal W_0\), while \(\tau_{\mathrm{pair}}\) acts by \(-1\) modulo base support and induces \(\iota\); hence the target sector maps into \(H^4(\widetilde W_0,\mathbb Q)^{\beta=+1,\,\iota=-1}\). Combining the degree-\(18\) quotient, root-pair incidence (factor \(2\)), two sheets of \(w^2=J\) (factor \(2\)), and multiplication by three (factor \(9\)) yields a dominant generically finite fourfold correspondence \(\Gamma\subset X\times\widetilde W_0\) with \({}^t\Gamma\circ\Gamma=648\) on \(H^4(X,\mathbb Q)^{G_{36}}_{\mathrm{prim}}\) modulo \(N^1_{\text{a}}H^4(X,\mathbb Q)\). Applying the theorem above and pulling back along \(\Gamma\) proves
 \[
-H^4(X,\mathbb Q)^{G_{36}}\subseteq N^1H^4(X,\mathbb Q),
+H^4(X,\mathbb Q)^{G_{36}}\subseteq N^1_{\text{a}}H^4(X,\mathbb Q),
 \]
 supporting all \(94\) primitive invariant dimensions—and in particular every \(G_{36}\)-invariant \(Y\)-odd numerator at every pole order \(q\ge1\)—by [Chapter 1B](01-certificates.md#prescribed-support-and-pole-multiplicity). The cohomological argument gives no bound on the denominator. The algebraic argument applies directly to the singular pencil.

@@ -678,6 +678,16 @@ The last congruence follows by iterating the two-term rule. Reduce the expressio
 
 *Proof.* The generic certificate spreads out over a dense open, by clearing denominators and openness of coprimality. Over an algebraic closure choose a component through \(b\) and an integral curve through \(b\) meeting that open, unless \(b\) is already in it. Apply the theorem on the normalization and descend coefficients. For the last assertion, evaluation embeds \(k(B)\) in \(\mathbb C\), so coefficient descent applies to the given point. ∎
 
+### Specialization of invariant support
+
+Let \(B\) be geometrically integral over \(k\subset\mathbb C\). Suppose a finite group \(G\subset\mathrm{GL}_6(k)\) fixes a family of sextic equations \(F_b\) with coefficients regular on \(B\), and each \(X_b=V(F_b)\) is smooth. If \(H^4(X_b,\mathbb Q)^G\) is divisor-supported at a complex point \(b\) generic over \(k\), it is divisor-supported at every complex member.
+
+*Proof.* In the [reduction to pole order three](#the-hypersurface-and-its-targets), replace the odd monomials by the averages
+\[
+ A_G(Z)=\frac{1}{|G|}\sum_{g\in G}\det(g)\cdot A(gZ)
+\]
+of all degree-twelve monomials \(A\). Indeed \(g^*\Omega=\det(g)\cdot\Omega\), so these residues span the invariant primitive part of \(F^2\), and the same conjugation argument applies. Each \(A_G\) is defined over \(k\) independently of the member. The certificate at \(b\) for each target [descends](#combining-certificates-and-descending-coefficients) to \(k(B)\). Extend to \(\mathbb C(B)\) and apply the [specialization corollary](#specialization) to each target. ∎
+
 ### Twisted divergence and singular specialization
 
 A rational top form on a cyclic cover can be integrated one character at a time. Let \(M\) be a finite extension of \(K(z_1,\ldots,z_r)\), with the extended coordinate derivations, and choose \(H\in M^\times\) and \(\alpha=a/m\in\mathbb Q\) with \(m>0\). In the finite étale \(M\)-algebra \(u^m=H\), the summand \(u^{-a}M\) is preserved by differentiation. Indeed
