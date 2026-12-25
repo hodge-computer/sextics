@@ -12,7 +12,16 @@ Let \(T\) be smooth, integral and projective over a field \(k\) of characteristi
 \[
 H^i_\eta(T/k)=\operatorname{im}\bigl(H^i_{\mathrm{dR}}(T/k)\longrightarrow H^i_{\mathrm{dR}}(L/k)\bigr).
 \]
-For a complex variety let \(N^1H^i\) consist of the classes that vanish off a divisor. Taking unions of divisors shows that this is a subspace. We also write \(H^i_\eta(T,\mathbb Q)=H^i(T,\mathbb Q)/N^1H^i(T,\mathbb Q)\). Its complexification is \(H^i_\eta(T/\mathbb C)\). Indeed the complex of field differentials is the filtered direct limit of the complexes of regular forms on nonempty affine opens. Taking cohomology commutes with this limit. By [de Rham comparison](https://www.numdam.org/item/PMIHES_1966__29__95_0/), on each such open the kernel of restriction is the complexification of the rational kernel. A finite set of classes vanishing on possibly different opens vanishes on their intersection. We often omit the ground field.
+Over \(\mathbb C\) we use the two coniveau filtrations of Lewis, *A Survey of the Hodge Conjecture*, Lecture 7.
+
+- The **arithmetic** (or **geometric**) filtration \(N^p_{\text{a}}H^i(T,\mathbb Q)\) consists of classes vanishing off a closed subset of codimension at least \(p\).
+- The **Hodge coniveau** filtration \(N^p_{\text{h}}H^i(T,\mathbb Q)\) is the largest rational Hodge substructure whose complexification lies in \(F^pH^i(T,\mathbb C)\).
+
+In particular \(N^1_{\text{a}}H^i(T,\mathbb Q)\) consists of classes supported on a divisor. A finite collection of such classes is supported on the union of their divisors. Put
+\[
+ H^i_\eta(T,\mathbb Q)=H^i(T,\mathbb Q)/N^1_{\text{a}}H^i(T,\mathbb Q).
+\]
+Its complexification is \(H^i_\eta(T/\mathbb C)\). Indeed the complex of field differentials is the filtered direct limit of the complexes of regular forms on nonempty affine opens. Taking cohomology commutes with this limit. By [de Rham comparison](https://www.numdam.org/item/PMIHES_1966__29__95_0/), on each such open the kernel of restriction is the complexification of the rational kernel. A finite set of classes vanishing on possibly different opens vanishes on their intersection. We often omit the ground field.
 
 The distinction between the image and the whole field cohomology matters even for a line. One has \(H^1_\eta(\mathbb P^1)=0\), whereas \(dt/t\) has nonzero class in the function field, as its residue at zero is one.
 
