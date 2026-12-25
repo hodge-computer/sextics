@@ -7,7 +7,7 @@ The involution negates the holomorphic four-form. The fixed subspace \(H=H^4(X,\
 H\subseteq\ker\bigl(H^4(X,\mathbb Q)\longrightarrow H^4(X\setminus Z,\mathbb Q)\bigr).
 \]
 
-For a [very general even sextic](04-known-locus-and-frontier.md#the-generalized-hodge-conjecture-at-a-very-general-member), \(H\) is the largest rational Hodge substructure of Hodge coniveau at least one in degree four. Supporting even one nonzero primitive invariant class is then equivalent to the full generalized Hodge conjecture on \(X\).
+For a [very general even sextic](04-known-locus-and-frontier.md#the-generalized-hodge-conjecture-at-a-very-general-member), \(H\) is the largest rational Hodge substructure of Hodge coniveau at least one in degree four. Supporting even one nonzero primitive invariant class is then equivalent to the full rational generalized Hodge conjecture on \(X\). By specialization this would give support of the invariant part on **every smooth even sextic**.
 
 As [Voisin](https://www.ms.u-tokyo.ac.jp/journal/abstract_e/jms220116_e.html) observes, establishing this divisor support for general smooth even \(F\) would imply [Voisin’s conjecture](https://www.cmls.polytechnique.fr/perso/voisin/Articlesweb/symmetriccycles1.pdf) for K3 surfaces obtained as double covers of \(\mathbb{P}^2\) ramified along a smooth sextic curve.
 

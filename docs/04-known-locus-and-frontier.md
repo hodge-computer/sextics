@@ -524,8 +524,10 @@ The following are equivalent.
 1. The rational generalized Hodge conjecture holds on \(X\).
 2. The invariant fourth cohomology is supported on a divisor.
 3. Some divisor supports a nonzero class in \(V_{+,\mathbb C}\).
+4. The pole-two target \(A=X_0^3\cdot Y_0^3\) has a certificate on \(X\).
+5. On **every smooth even sextic** the invariant fourth cohomology is supported on a divisor.
 
-The ordinary rational Hodge conjecture holds on \(X\times X\) independently of these conditions.
+In the first four conditions \(X\) is the given very general member. The divisor in the last condition may depend on the member.
 
 *Proof.* First consider the anti-invariant part. Since the residue volume changes sign, its Hodge pieces in decreasing first index are
 \[
@@ -548,9 +550,11 @@ Both structures are simple by polarization and they are nonisomorphic since only
 
 By the [degree-four criterion](03-geometric-support.md#degree-four-hodge-classes), this equality gives the equivalence of 1 and 2. For 3, intersect the rational kernel of restriction off the divisor with \(V_+\). Its complexification contains the given class, so simplicity forces it to equal \(V_+\) over \(\mathbb Q\). The same divisor supports \(h^2\), since its class is a nonzero multiple of \(h\). This proves 2, and the converse is immediate.
 
-Finally neither simple primitive summand has a rational Hodge class. By weak Lefschetz, duality and Künneth, the only Hodge classes on the square left to account for beyond products of hyperplane powers are in the tensor square of primitive fourth cohomology. They correspond to Hodge endomorphisms by the primitive pairing. These act by independent scalars on \(V_+\) and \(V_-\), so are spanned by the identity and \(\tau^*\). The diagonal and the graph of \(\tau\) realize these actions. Their other Künneth terms are products of hyperplane powers. ∎
+The chosen monomial survives in the Fermat Jacobian ring, hence on a nonempty open set by constancy of the graded dimensions. Its residue therefore gives a nonzero invariant primitive class on \(X\). The [generic residue criterion](01-certificates.md#the-hypersurface-and-its-targets) now gives 4 from 2 and 3 from 4.
 
-Thus a single certificate with nonzero primitive residue suffices on a very general member. At a specified equation the Hodge endomorphisms need not extend locally. The [criterion on the square](03-geometric-support.md#when-the-hodge-conjecture-on-the-square-suffices) gives a different way to control the anti-invariant part there.
+For the step from 2 to 5, let \(B\) be the smooth locus in the affine space of even equations over \(\mathbb Q\). Enlarge the exceptional set by the countably many proper closed subsets of \(B\) defined over \(\mathbb Q\). Evaluation at the chosen equation embeds \(\mathbb Q(B)\) in \(\mathbb C\). By [reduction to pole order three](01-certificates.md#the-hypersurface-and-its-targets), every odd degree-twelve monomial has a certificate on \(X\). Apply [coefficient descent](01-certificates.md#combining-certificates-and-descending-coefficients) to each of these fixed targets over \(\mathbb Q(B)\). After extension to \(\mathbb C(B)\), the [specialization corollary](01-certificates.md#specialization) gives certificates at every smooth complex member. The same pole-order reduction gives 5, which implies 2 immediately. ∎
+
+What specializes is support of the invariant part. The identification of that part with the entire substructure of Hodge coniveau one can fail on special fibers. The [criterion on the square](03-geometric-support.md#when-the-hodge-conjecture-on-the-square-suffices) gives a different way to control the anti-invariant part there.
 
 ### A fixed divisor on the Fermat member
 
@@ -582,7 +586,7 @@ For \(\alpha\in H^2(S)_{\rm prim}\), restriction of \(A_\pm(\alpha)\) to \(E_\pm
 
 This accounts for the entire supported primitive space by [§3.1](03-geometric-support.md#31-divisor-support-and-its-source). Indeed \(p_\pm^*h_S=j_\pm^*(\pi^*h-[E_\pm])\) by projection from the vertex. The projective bundle formula thus leaves only the pullback of the hyperplane and the exceptional section besides the primitive classes. Their images on \(X\) are \(h^2\) and zero, respectively. The exceptional divisors also contribute zero on \(X\). Finally \(\tau\) exchanges the two primitive summands, so the invariant subspace projects isomorphically onto one copy. ∎
 
-Adjunction gives \(p_g(S)=10\) and \(e(S)=108\), so the supported invariant primitive space has Hodge numbers \((10,85,10)\). For a visible class in its middle piece take a plane \(\Pi\) given by \(X_i=\lambda_i\cdot Y_i\), with \(\lambda_0=\lambda\) and \(\lambda_i^6=-1\). The two planes \(\Pi,\tau\Pi\) lie in \(D\), which also supports \(h^2\) since \([D]=2h\). Thus
+Adjunction gives \(p_g(S)=10\) and \(e(S)=108\), so the supported invariant primitive space has Hodge numbers \((10,85,10)\). The anti-invariant part of the supported space has the same Hodge numbers, since it too projects isomorphically onto one copy. Thus at Fermat even geometric coniveau one extends beyond the invariant part. For a visible class in the invariant middle piece take a plane \(\Pi\) given by \(X_i=\lambda_i\cdot Y_i\), with \(\lambda_0=\lambda\) and \(\lambda_i^6=-1\). The two planes \(\Pi,\tau\Pi\) lie in \(D\), which also supports \(h^2\) since \([D]=2h\). Thus
 \[
  [\Pi]+[\tau\Pi]-\tfrac13 h^2
 \]
