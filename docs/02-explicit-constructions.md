@@ -1005,80 +1005,48 @@ When \(\delta c=0\), replacing \(h\) by \(h-cg\) preserves the complete normal e
 
 ## 2.10 Integration on variable levels
 
-A polynomial denominator suggests a choice of curves for [§2.7](#polynomial-integration-on-a-finite-parameterization). Keep the denominator constant along each curve and vary that constant as one of the parameters. This integrates all pole orders at once.
+The [polynomial integration principle](#polynomial-integration-on-a-finite-parameterization) suggests looking for curves along which all denominators are constant. A degree count gives such curves through the generic point, with room to prescribe several levels at once.
 
-**Weighted integration theorem.** Let \(k\) be a field of characteristic zero. Give the coordinates \(z_1,\ldots,z_n\) positive integral weights \(w_1,\ldots,w_n\), at least one of them equal to one. Suppose \(W\in k[z]\) has weighted degree strictly less than \(\sum_i w_i\). For every polynomial \(A\in k[z]\) there is a rational vector field \(V\) over \(k\) with
+**Weighted integration theorem.** Let \(k\) have characteristic zero. Give \(z_1,\ldots,z_n\) arbitrary positive integral weights \(w_i\). Let \(W_1,\ldots,W_r\in k[z]\) have weighted degrees bounded respectively by nonnegative integers \(d_1,\ldots,d_r\). Suppose
 \[
-V(W)=0,\qquad \operatorname{div}V=A.
+ \sum_{\nu=1}^r d_\nu < \sum_{i=1}^n w_i .
 \]
-In particular, writing \(\Omega=dz_1\wedge\cdots\wedge dz_n\), we have
+For every polynomial \(A\in k[z]\) there is a rational vector field \(V\) over \(k\) such that
 \[
-d\bigl(R(W)\cdot\iota_V\Omega\bigr)=R(W)\cdot A\cdot\Omega
+ V(W_\nu)=0\quad(1\le\nu\le r),\qquad \operatorname{div}V=A .
 \]
-for every rational function \(R\) defined at \(W\). For \(W\ne0\) this includes every \(A/W^j\). The same field works on a cyclic cover \(u^m=W\), since the extended derivation kills \(u\). Equivalently \(V\) has [twisted divergence](01-certificates.md#twisted-divergence-and-singular-specialization) \(A\) for every twist along \(W\).
-
-The numerator \(A\) can have arbitrary degree. The theorem allows inhomogeneous polynomials and singular levels. Exactness is in the rational function field. The primitive may have additional poles.
-
-The strict inequality is sharp. At equality take \(W=z_1\cdots z_n\). The form \(\Omega/W\) has iterated residue one at the coordinate flag, whereas every rational exact form has iterated residue zero.
-
-### A family of polynomial curves
-
-*Proof.* For constant \(W\), integrate \(A\) in one variable. In two variables of weights \(1,a\), we have \(W=f(z_1)+c z_2\) with \(c\in k\). If \(c=0\), integrate in \(z_2\). Otherwise use the coordinates \(z_1,W\) of constant Jacobian and integrate in \(z_1\) at fixed \(W\).
-
-For \(n\ge3\) order the variables and weights as
+With \(\Omega=dz_1\wedge\cdots\wedge dz_n\), the same field gives
 \[
-(p,q,x_1,\ldots,x_r),\qquad (1,a,b_1,\ldots,b_r),\qquad a\le b_i.
+ d\bigl(R\cdot\iota_V\Omega\bigr)=R\cdot A\cdot\Omega
 \]
-Put \(e_i=a+\sum_{h<i}b_h\) and \(D=a+\sum_i b_i\). The largest allowed degree is \(D\). Since \(2a\le D\), the polynomial
-\[
-W_* = p-q^2+\sum_{i=1}^r p^{e_i} x_i
-\]
-also satisfies the bound. It vanishes on \(C_*(s)=(s^2,s,0,\ldots,0)\). Consider \(W_t=(1-t)W+tW_*\). We seek a polynomial curve \(C(s)\) with each coordinate of degree at most **twice** its weight, satisfying
-\[
-W_t(C(s))=\lambda,\qquad x_i(0)=u_i,\qquad
-q_0=0,\quad q_1=1,\quad q_{2a}=0,
-\]
-where \(q_j=[s^j]q(s)\) and similarly for the other coordinates. The parameters \(t,\lambda,u_1,\ldots,u_r\) vary independently.
+for every \(R\in k(W_1,\ldots,W_r)\), even for \(R\) algebraic over this field on a finite cover. Indeed the extended derivation kills \(R\) by separability. In particular this integrates arbitrary products of powers of the levels, including fractional powers of nonzero levels.
 
-The level equation gives \(2D+1\) coefficient equations. At \(t=1,\lambda=0,u=0\) the curve \(C_*\) solves them. The columns of the Jacobian in the remaining coefficients, read as polynomials in \(s\), are
-\[
-\begin{array}{c|c}
-\text{coefficient varied}&\text{column}\\ \hline
-p_j\quad(0\le j\le 2)&s^j\\
-q_j\quad(2\le j<2a)&-2s^{j+1}\\
-x_{i,j}\quad(1\le j\le 2b_i)&s^{2e_i+j}.
-\end{array}
-\]
-The first two rows cover degrees \(0\) through \(2a\), even when \(a=1\). The successive \(x_i\) blocks cover each remaining degree through \(2D\) exactly once. The Jacobian is therefore square and invertible.
+The polynomials may be inhomogeneous and the levels singular. There is no bound on the degree of \(A\). Exactness is in the rational function field, so the primitive may have additional poles.
 
-The solution scheme is étale over the parameter space near this point. Its image contains a nonempty open set, giving a solution over a finite separable extension \(L/k(t,\lambda,u_1,\ldots,u_r)\). Work over \(k(t)\) and put
-\[
-J(s)=\det\frac{\partial C}{\partial(\lambda,u_1,\ldots,u_r,s)}\in L[s].
-\]
-At zero, \(q'(0)=1\), and differentiation of the endpoint equation gives
-\[
-(\partial_p W_t)(C(0))\cdot \partial_\lambda p(0)=1.
-\]
-Thus \(J(0)=\pm\partial_\lambda p(0)\ne0\). The independent differentials show that the coordinates of \(C\) are algebraically independent over \(k(t)\). The extension \(L(s)/k(t)(C)\) is finite separable since both fields are finitely generated of transcendence degree \(n\) over \(k(t)\).
+### Curves through the generic point
 
-### A primitive tangent to the levels
-
-Under \(z=C(s)\) the volume form becomes \(J(s)\,d\lambda\wedge du_1\wedge\cdots\wedge du_r\wedge ds\). Put
+*Proof.* At the generic point \(x=(x_1,\ldots,x_n)\) of affine space seek
 \[
-I(s)=\int_0^s A(C(v))\cdot J(v)\,dv\in L[s].
+ C_i(t)=x_i+\sum_{h=1}^{w_i} b_{ih}\cdot t^h,\qquad
+ W_\nu(C(t))=W_\nu(x).
 \]
-In these coordinates the field \(I(s)J(s)^{-1}\partial_s\) kills \(\lambda\) and has divergence \(I'(s)/J(s)=A(C(s))\) for this volume. Its components in the \(z\) coordinates are \(I(s)J(s)^{-1}C'(s)\). Normalized trace commutes with the spatial derivatives and descends these components to a field \(V_t\) over \(k(t)(z)\) with
-\[
-V_t(W_t)=0,\qquad \operatorname{div}V_t=A.
-\]
+The equation in order \(j>0\) is homogeneous of weight \(j\) in the \(b_{ih}\) of weights \(h\). There are at most \(\sum_\nu d_\nu\) equations in \(\sum_i w_i\) unknowns. Substituting \(b_{ih}=c_{ih}^h\) gives ordinary homogeneous equations. By projective dimension they have a common nonzero solution over an algebraic closure of \(k(x)\). Take a finite extension \(L/k(x)\) containing its coefficients.
 
-The [specialization lemma](01-certificates.md#specialization) already gives a primitive at \(t=0\) for each \(R(W)\cdot A\cdot\Omega\) separately. To preserve tangency we first hold the level fixed during specialization. Choose \(i\) with \(\partial_iW\ne0\). There is a formal substitution \(\phi_t(z)=z+O(t)\) in \(k(z)[[t]]\), changing only \(z_i\), with \(W_t(\phi_t(z))=W(z)\). Indeed at each positive order the new coefficient is determined by a linear equation with multiplier \(\partial_iW\).
-
-Set \(\beta_t=\phi_t^*(\iota_{V_t}\Omega)\), taking differentials only in \(z\). This pullback is defined over \(k(z)((t))\) since the substitution reduces to the identity. We have
+Extend the coordinate derivations to \(L\). The columns \(\partial_{x_i}C\) form the identity matrix at \(t=0\), so are a basis over \(L(t)\). Since \(C'(t)\ne0\), we can replace one column by \(C'(t)\) and retain a basis. Reorder so the omitted coordinate is \(u=x_n\). Working over \(k(u)\), we have
 \[
-dW\wedge\beta_t=0,\qquad d\beta_t=\phi_t^*(A\cdot\Omega).
+ J(t)=\det\frac{\partial C}{\partial(x_1,\ldots,x_{n-1},t)}
+ \in L[t]\setminus\{0\}.
 \]
-The right side is regular in \(t\) with constant term \(A\cdot\Omega\). Hence \(\iota_V\Omega=[t^0]\beta_t\) gives both identities, even if \(\beta_t\) has a pole. ∎
+Thus \(z=C(t)\) has independent coordinates over \(k(u)\), and \(L(t)/k(u)(z)\) is finite separable by transcendence degree.
+
+For the pulled-back volume \(J(t)\,dx_1\wedge\cdots\wedge dx_{n-1}\wedge dt\) the field
+\[
+ \frac{I(t)}{J(t)}\partial_t,\qquad
+ I(t)=\int_0^t A(C(v))\cdot J(v)\,dv\in L[t]
+\]
+has divergence \(A(C(t))\) and kills all levels. Its \(z\)-components are \(I(t)\cdot C'(t)/J(t)\). Normalized trace commutes with differentiation and descends the two identities to \(k(u)(z)\). Now \(u\) is an independent parameter. Specialize it to any element of the infinite field \(k\) avoiding the finitely many values that make a denominator identically zero in \(z\). ∎
+
+The dimension argument itself works at every geometric point. In particular, through a general point of each irreducible component of a joint level there passes a nonconstant polynomial curve in that component. Choose the point off the other components.
 
 ### Moving Weierstrass equations
 
@@ -1094,3 +1062,127 @@ Suppose a change of variables over a finite extension takes \(A\cdot\Omega/(U+hB
 \frac{(-B)^j A}{U^{j+1}}\,\Omega.
 \]
 The coordinate change may itself depend on \(h\). In this order the Laurent coefficient includes its variation automatically.
+
+## 2.11 Contact lines at the critical degree
+
+### Letting one level vary
+
+The strict bound in [§2.10](#210-integration-on-variable-levels) is sharp. For \(W=z_1\cdots z_n\) with unit weights, \(\Omega/W\) has iterated residue one at the coordinate flag, whereas every rational exact form has iterated residue zero.
+
+Suppose now that \(\sum_\nu d_\nu=\sum_i w_i\) and \(W_1\) is nonconstant. Omit just the linear coefficient equation for \(W_1\). Projective dimension still gives a nonconstant curve, with every other level constant and \(W_1(C(t))\) affine in \(t\). If this last level is constant the preceding proof works unchanged. Otherwise use \(s=W_1(C(t))\) as coordinate in place of \(t\), incorporating the constant factor \(dt/ds\) into the Jacobian. Write
+\[
+ A(C)\cdot J=\sum_j a_j s^j .
+\]
+For a twist \(W_1^{-\alpha}\) the one-variable calculation is
+\[
+ \left(\partial_s-\frac{\alpha}{s}\right)
+ \frac{s^{j+1}}{j+1-\alpha}=s^j\qquad(j+1\ne\alpha).
+\]
+Thus for every \(\alpha\in\mathbb Q\setminus\mathbb Z_{>0}\) we still get a rational field \(V\) killing the other levels with
+\[
+ \operatorname{div}V-\frac{\alpha}{W_1}\cdot V(W_1)=A .
+\]
+Indeed divide the resulting polynomial primitive by \(J\) as before, then trace and specialize the [twisted divergence](01-certificates.md#twisted-divergence-and-singular-specialization) identity. For \(\alpha=q+1\) a positive integer, the only term left by integration in \(s\) is \(a_q\,ds/s\), with the parameter volume understood.
+
+### The directions and the residue
+
+Let \(F\) be a homogeneous polynomial of degree \(n\) in \(n\ge3\) variables over a field \(k\) of characteristic zero, with smooth projective zero set \(X\). Put
+\[
+ F_j(x,b)=[t^j]F(x+t b).
+\]
+
+**Contact theorem.** At the generic affine point \(x\), the equations
+\[
+ F_2(x,b)=\cdots=F_n(x,b)=0,\qquad [b]\in\mathbb P^{n-1}
+\]
+give exactly \(n!\) distinct geometric directions. In each one we can normalize \(F_1(x,b)=1\). With \(s=F(x)\) and \(z=x-s b\) we have
+\[
+ F(z+t b)=t,\qquad k(x,b)=L(s),\qquad L=k(z,b),
+\]
+where \(s\) is transcendental over \(L\). The projective line cuts \(X\) simply at \([z]\) and with multiplicity \(n-1\) at \([b]\).
+
+Let \(\eta\) be the pullback to \(L\) of the residue of \(d^n x/F\) on the affine cone. For any polynomial \(A\) and \(q\ge0\), exactness of \(A\,d^n x/F^{q+1}\) over \(k(x)\) is equivalent to exactness over \(L\) of
+\[
+ \boxed{\ \bigl([t^q]A(z+t b)\bigr)\cdot\eta\ } .
+\]
+One may use **any one** of the directions. For homogeneous \(A\) of degree \(nq\) and \(q\ge1\) this is also equivalent to the existence of a certificate. In particular at a double pole the coefficient is just \(dA_z(b)\).
+
+*Proof.* Projective dimension gives a direction. Take a representative algebraic over \(k(x)\) and extend the coordinate derivations. Write
+\[
+ C=x+t b,\qquad g(t)=dF_C,\qquad R_v(t)=v+t\cdot D_v b ,
+\]
+where \(D_v\) differentiates in \(x\) along \(v\), keeping \(t\) fixed. The covector \(g(t)\) has degree \(n-1\) since its leading term is \(dF_b\ne0\).
+
+First suppose \(F_1=0\). Then \(F(C)=F(x)\ne0\), so the entries of \(g\) have no common root by Euler's identity. Both \(b\) and the \(R_v\) for \(v\in\ker dF_x\) lie in \(\ker g(t)\). Complete \(b\) to a basis of \(\ker dF_x\) by \(n-2\) vectors \(v\). The wedge of \(b\) and these \(R_v\), identified with a covector by the volume form, is nonzero at zero and has degree at most \(n-2\). Yet it is a polynomial multiple of \(g\), since the entries of \(g\) are relatively prime. This is impossible.
+
+Normalize \(F_1=1\). Now \(F(C)=F(x)+t\), so \(g(t)b=1\). For a basis \(v_1,\ldots,v_{n-1}\) of \(\ker dF_x\) the wedge of the \(R_{v_i}\) is again a polynomial multiple of \(g\). Its degree is at most \(n-1\), so the multiplier is constant and nonzero. In particular the leading columns \(D_{v_i}b\) are independent. If a constant vector \(w\) in the coefficient field satisfies \(g(t)w=0\) identically, replace any one column of the wedge by \(w\). Its degree drops below \(n-1\), forcing the new wedge to vanish. Evaluating at zero for each replacement gives \(w=0\).
+
+An infinitesimal change \(w\) of the normalized direction at fixed \(x\) satisfies \(t\cdot g(t)w=0\). Thus every geometric point is isolated and reduced. Bézout gives \(2\cdot3\cdots n=n!\). The identity \(F(z+t b)=t\) gives the two intersection multiplicities by homogenization.
+
+Apply \(D_b\) to \(F(x+t b)=F(x)+t\). Since \(g(t)b=1\), it follows that \(g(t)D_b b=0\), whence \(D_b b=0\). Consequently \(D_b z=0\) and \(D_b s=1\). This proves the assertion about \(L(s)\).
+
+Choose separating coordinates \(a_1,\ldots,a_{n-1}\) for \(L/k\). The columns \(\partial_{a_i}(z+s b)\) lie in the kernel of \(dF_{z+s b}\). Their wedge is a nonzero constant multiple of this covector by the same degree argument, since adjoining \(b\) gives a basis and \(dF_{z+s b}(b)=1\). Thus the volume Jacobian in \((a,s)\) is independent of \(s\). At \(s=0\) the columns show that \(z\) is generic on the cone. Their leading terms show that \(b\) too is generic on the cone. Taking the normal differential last as in [Chapter 1B](01-certificates.md#restriction-to-the-generic-point), we obtain
+\[
+ \eta=(-1)^{n-1}\left.\iota_b(d^n x)\right|_{s=0},
+ \qquad d^n x=\eta\wedge ds .
+\]
+Integrate all Laurent monomials in \(s\) except the term in \(ds/s\). That term is exact precisely when its residue is exact over \(L\), by taking residues in one direction and wedging a primitive with \(ds/s\) in the other. Normalized trace descends exactness to \(k(x)\). Finally [pole reduction](01-certificates.md#from-a-rational-divergence-to-a-certificate) gives a certificate, and conversely the [generic residue criterion](01-certificates.md#restriction-to-the-generic-point) gives a strict one, whose field \(v\) satisfies \(\operatorname{div}(-v/F^q)=A/F^{q+1}\). ∎
+
+### Nonvanishing for a general even equation
+
+For a smooth sextic fourfold the count is \(720\). In the general even family a further statement holds uniformly in the numerator.
+
+**Theorem.** Let \(n\ge6\) be even. Split the \(n\) coordinates into two blocks of size at least two and let \(\tau\) negate the second block. There is a nonempty Zariski open set of \(\tau\)-invariant forms \(F\) of degree \(n\) such that for each \(F\) in it, for every \(1\le q\le n-2\) and every nonzero homogeneous \(A\) of degree \(nq\),
+\[
+ [t^q]A(z+t b)\ne0
+\]
+on every contact direction through the generic point. The numerator may depend on \(F\) and need not have a prescribed parity. The open set of points \(x\) may depend on \(A\).
+
+Thus on a general even sextic the obstruction holds from pole order two through pole order five. It rules out integration in the line coordinate alone. The theorem concerns the **value** of the residue form. Its **class modulo exact forms** can vanish. For example, for \(i,j\) in opposite blocks the odd numerator \(A=x_i\cdot\partial_j F\) has the strict certificate \(x_i\partial_j\) at \(q=1\).
+
+*Proof.* Work first over the algebraic closure of the function field of the space of even equations. We need two properties of the pairs \((z,b)\) with \(F(z+t b)=t\). They lie in one irreducible family, and over a general \(z\) their directions impose sufficiently many conditions on polynomials of low degree.
+
+**Irreducibility.** Vary \(F\) and the ordered pair \((z,b)\) together. The vectors are independent. At least one block projection of their span has rank two. Otherwise their line joins a point of each coordinate block. The involution on the line must fix the two zeros individually, since they have different multiplicities. But the restriction is even in both block coordinates and can only have even multiplicities at those fixed points.
+
+On the open set of pairs of this rank, restriction of even forms gives every binary form of degree \(n\), using just the block of rank two. Thus prescribing \(F(u z+v b)=u^{n-1}v\) makes the universal incidence an affine bundle over an irreducible open set of pairs. It dominates the space of equations by the contact theorem. The geometric generic fiber has dimension \(2n-(n+1)=n-1\), and Galois permutes its components transitively. Each component sweeps out the ambient space by its lines, since at least one does. On each component a general line is disjoint from its translate by \(\tau\), since both block projections have rank two on a dense open of the universal incidence.
+
+For any two components, possibly equal, independently general lines from them are disjoint. Indeed the first family contains two skew lines. Otherwise its lines are coplanar or concurrent, as is seen by fixing two intersecting lines. Coplanarity contradicts dominance. Concurrence at \([p]\) would imply \(dF_b(p)=0\) at a general point of the cone by the contact theorem. This would force the degree-\((n-1)\) polar \(\partial_p F\) to vanish identically, contradicting smoothness. If every line of the second family met both skew lines it would lie in their projective three-space, again contradicting dominance. The argument also applies after translating either family by \(\tau\).
+
+Consider now the fiber square of the universal incidence over the equations, on the open where the two lines and their translates are pairwise disjoint. Restrictions of even forms to the two lines are jointly surjective. Indeed on any one of the four lines, products of three linear forms, one vanishing on each of the other lines, times forms of degree \(n-3\) span all restrictions of degree \(n\). Each linear factor restricts arbitrarily by disjointness. Prescribe compatible values on the four lines and average under \(\tau\). This open of the square is therefore again an irreducible affine bundle. It meets the product of every two geometric generic components. If there were several components, products of equal components and products of distinct components would be two nonempty Galois-stable collections of components of the square, contrary to irreducibility over the function field. This proves the first property.
+
+**Interpolation at the simple endpoint.** At a general \(z\) on the cone we claim that any homogeneous form of degree \(q\le n-2\) in \(b\) vanishing on all the contact directions there belongs to
+\[
+ \bigl(F_2(z,b),\ldots,F_{n-1}(z,b)\bigr).
+\]
+In particular it vanishes at \(b=z\). We prove the claim by deforming a diagonal equation.
+
+Put \(m=n-1\), take \(F=\sum_{i=1}^m x_i^n-m x_n^n\) and \(z=(1,\ldots,1)\). Write
+\[
+ b=(y_1,\ldots,y_m,w),\qquad p_j=\sum_i y_i^j,\qquad d=p_1-mw .
+\]
+Here the contacts have \(p_j=mw^j\) for \(2\le j\le n\) and \(d\ne0\). The corresponding projective directions form the complete intersection
+\[
+ p_j-mw^j=0\quad(2\le j\le m),\qquad
+ K=\frac1d[T^n]\bigl((1-wT)^m\exp(-dT)\bigr)=0 .
+\]
+Indeed \(K\) is a polynomial of degree \(m\). The first equations give
+\[
+ \prod_{i=1}^m(1-y_i T)\equiv(1-wT)^m\exp(-dT)\pmod{T^n}
+\]
+by taking logarithms. The next coefficient gives the last moment equation when \(d\ne0\). If \(d=0\) the congruence forces all \(y_i=w\), while \(K=-(-w)^m\) there, impossible projectively.
+
+Scale to \(d=1\). The last equation has degree \(m\) in \(w\), and for each root the congruence determines the unordered \(y_i\). Thus the intersection is finite and nonempty. The \(n\) numbers \(y_1,\ldots,y_m,w\) are all distinct and nonzero. Otherwise there are at most \(n-1\) distinct nonzero values. Group the weights \(1,\ldots,1,-m\) at those values. The vanishing moments of orders \(2,\ldots,n\) force each grouped weight to vanish by Vandermonde, contradicting \(d=1\). The Jacobian of the moment equations of orders \(1,\ldots,n\) is then invertible, again by Vandermonde. These are simple solutions, including for the original contact equations with the normalization \(F_1=n\).
+
+The homogeneous ideal displayed above is saturated, being a projective complete intersection of dimension zero, and the points are reduced. Its last generator has degree \(n-1\), proving the claim through degree \(n-2\) on this fiber. The simple directions persist étale-locally as \((F,z)\) varies with \(F(z)=0\). The rank of evaluation in each of these degrees can only increase at the generic pair. Meanwhile the first \(n-2\) equations \(F_2,\ldots,F_{n-1}\) remain a regular sequence, so the dimensions of their graded ideal pieces are unchanged. These pieces always vanish on the contact directions. This proves equality with the evaluation kernel at the generic pair. Here the base of pairs \((F,z)\) with \(z\ne0\) is irreducible, since \(F(z)=0\) imposes one independent linear condition on the even forms.
+
+**Removing a factor.** A direction at generic \(x\) gives a generic pair \((z,b)\), since \(k(z,b)\) has transcendence degree \(n-1\) over the coefficient field and the family is irreducible of that dimension. Thus if the coefficient in the theorem vanished on one such direction, it would vanish on the entire family. At general \(z\) apply interpolation to the degree-\(q\) form \([t^q]A(z+t b)\) and put \(b=z\). We obtain
+\[
+ \binom{nq}{q} A(z)=0 .
+\]
+Thus \(A=F\cdot B\). On normalized lines \([t^q]A(z+t b)=[t^{q-1}]B(z+t b)\). Iteration forces the final constant to be zero.
+
+Finally the uniform assertion is open in the equation. Put \(c=F_1(x,b)\) and take the resultant in \(b\) of \(F_2(x,b),\ldots,F_n(x,b)\) and
+\[
+ [t^q]A\bigl(c x-F(x)b+t b\bigr).
+\]
+These are homogeneous in \(b\). At generic \(x\) every direction has \(c\ne0\), so identical vanishing of this resultant in \(x\) detects exactly a direction with zero residue. This is a closed condition on \((F,[A])\) over the smooth locus. Projecting out the projective numerator space gives a closed set of equations. It misses the geometric generic point by the proof above. Take the intersection of the resulting open sets for the finitely many \(q\). ∎
