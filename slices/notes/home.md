@@ -1,4 +1,8 @@
-The two spheres are antipodal copies of the same projective surface. Each sphere shows both One reflection denominators. Pink and cyan belong to the [transverse sector](../../data/one-reflection-y2-sector/solution.md). Gold and green belong to the [residual sector](../../data/one-reflection/solution.md).
+The **pink** curves begin with straight lines. A general plane curve of degree four over the complex numbers has exactly [28 bitangents](../../docs/02-explicit-constructions.md#24a-double-planes-and-the-28-bitangents), lines tangent to the curve at two distinct points.
+
+The proof lets this quartic move. Multiplying the 28 line equations gives a common denominator for a vector field. Differentiating that same product as the quartic varies lets us construct the field itself.
+
+The two spheres are antipodal copies of the same projective surface. On each, pink and cyan trace the denominator of the [transverse solution](../../data/one-reflection-y2-sector/solution.md). Gold and green trace that of the [residual solution](../../data/one-reflection/solution.md).
 
 ## Pink and cyan · the two sheets
 
@@ -10,7 +14,7 @@ The auxiliary square root satisfies
 \[
  R^2=63x^6,\qquad R=\pm 3\sqrt{7}\cdot x^3.
 \]
-The two formulas agree along \(x=0\). This curve is **cyan**. The sheets meet there and separate on normalization. Each cleared bitangent product has a factor \(x^{102}\). After removing the common coordinate powers the remaining factors give the **pink** curves.
+For each sign of \(R\), we clear the denominators in the bitangent product before taking this section. Both products acquire a factor \(x^{102}\). Its zero set is the **cyan** curve where the two sheets meet before normalization. The remaining factors trace the **pink** curves.
 
 ## Gold and green · the two residual factors
 
