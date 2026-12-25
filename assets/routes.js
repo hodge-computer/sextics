@@ -128,12 +128,18 @@
         ...(root.matches?.('a[href]') ? [root] : []),
         ...root.querySelectorAll('a[href]')
       ]) {
-        if (link.matches('.discussion-github,[data-github-original]')) continue;
-        const route = resolve(link.href);
-        if (!route) continue;
-        link.href = route;
-        link.removeAttribute('target');
-        link.removeAttribute('rel');
+        const route = link.matches('.discussion-github,[data-github-original]')
+          ? null
+          : resolve(link.href);
+        if (route) link.href = route;
+        const url = new URL(link.href, location.href);
+        if (['https:', 'http:'].includes(url.protocol) && url.origin !== location.origin) {
+          link.target = '_blank';
+          link.relList.add('noopener', 'noreferrer');
+        } else {
+          link.removeAttribute('target');
+          link.relList.remove('noopener', 'noreferrer');
+        }
       }
     }
     localize(document);

@@ -82,7 +82,7 @@ is strict, provided its denominator is legal. Its value on \(F\) is \(A\), while
 \operatorname{div}(A\cdot E_I/E_I(F)) = A[\operatorname{deg}_I A+|I|-E_I^{2}(F)/E_I(F)]/E_I(F)=0.
 \]
 
-The same calculation proves that \(A\cdot E_I/[qE_I(F)]\) works at any \(q\) under the stated subset condition. Finite sums serve the linear span of these targets; a sum need not itself be a single spectral atom.
+The same calculation proves that \(A\cdot E_I/[q\cdot E_I(F)]\) works at any \(q\) under the stated subset condition. Finite sums serve the linear span of these targets; a sum need not itself be a single spectral atom.
 
 Nambu fields provide the contact version. Choose homogeneous \(P,h_{1},\ldots ,h_{4}\) with \(\sum (\operatorname{deg} h_{i}-1)=2\), and define \(W\) by
 
@@ -146,7 +146,7 @@ This model explains why line constructions and normalized nodal contacts can enc
 
 ## 2.4 A complete target map on cubic surfaces
 
-**Cubic-surface theorem.** Let \(G\) be a homogeneous cubic in four variables over a characteristic-zero field \(K\), with smooth projective zero set. For every \(q\ge 1\) and homogeneous \(B\) of degree \(3\cdot q-1\), there is a rational field \(w_q\), with components of degree \(3\cdot q-3\), satisfying \(q w_q(G)=B\) and \(\operatorname{div} w_q=0\). Its denominator is coprime to \(G\).
+**Cubic-surface theorem.** Let \(G\) be a homogeneous cubic in four variables over a characteristic-zero field \(K\), with smooth projective zero set. For every \(q\ge 1\) and homogeneous \(B\) of degree \(3\cdot q-1\), there is a rational field \(w_q\), with components of degree \(3\cdot q-3\), satisfying \(q\cdot w_q(G)=B\) and \(\operatorname{div} w_q=0\). Its denominator is coprime to \(G\).
 
 We use the following classical geometric input. Over an algebraic closure, a smooth cubic surface is the blowup of \(\mathbb P^{2}\) at six points in general position; in particular it has six mutually skew lines, Picard rank seven, and 27 lines in total. These statements include special smooth cubics; see [Huybrechts, Chapter 4, §3](https://www.math.uni-bonn.de/people/huybrech/Notes.pdf). The residue realization needed below is the specialization of [Villaflor Loyola, Theorem 1.1](https://arxiv.org/pdf/1812.03964): if \(G=\ell _{1}Q_{1}+\ell _{2}Q_{2}\) and \(L=V(\ell _{1},\ell _{2})\), then \(\operatorname{Res}(\operatorname{det} d(\ell _{1},Q_{1},\ell _{2},Q_{2})\Omega /G^{2})\) is a fixed nonzero scalar times \(H_S-3[L]\), the scalar depending only on the residue normalization. Together with Griffiths' residue description \(R(G)_{2}\cong H^{2}(S)_{\mathrm{prim}}\), this identifies explicit determinant polynomials with primitive line classes. The remainder of the theorem follows from the calculations below.
 
@@ -532,10 +532,10 @@ A complete target map downstairs need not reach every target upstairs. Suppose a
 
 Thus every target \(\det(d\Phi)B(\Phi)\) has this same character. For a reflection it is odd. This restriction follows from the differential-form density, even when the auxiliary equation has no restriction on its targets. The averaging criterion in [Chapter 3](03-geometric-support.md) describes how the images of several such maps combine.
 
-First integrals provide another general operation. If \(qv(F)=A\), \(\operatorname{div}v=0\), and \(v(r_j)=0\), then for any rational function \(h(r)\),
+First integrals provide another general operation. If \(q\cdot v(F)=A\), \(\operatorname{div}v=0\), and \(v(r_j)=0\), then for any rational function \(h(r)\),
 
 \[
-q(hv)(F)=hA,\qquad
+q\cdot(hv)(F)=hA,\qquad
 \operatorname{div}(hv)=h\operatorname{div}v+v(h)=0.
 \]
 
@@ -561,7 +561,7 @@ F_b=G_\alpha/a,\qquad F_a=2aG_{a^2}-\alpha G_\alpha/a;
 \]
 when \(a=0\), also \(b=0\), and joint evenness makes both derivatives vanish. The other pair is identical, while \(F_x=2xG_{x^2}\) and \(F_y=2yG_{y^2}\). This would give a singular point of \(F=0\), a contradiction.
 
-Apply §2.4 to \(G,B\), append zero components in the passive directions, and pull the field back by \(\operatorname{adj}(d\Psi)\). Then \(qv(F)=A\) and \(\operatorname{div}v=0\); homogeneity gives component degree \(6q-5\). On the ratio chart, the square map restricts to a dominant finite map from \(F=0\) to \(G=0\), so a denominator coprime to \(G\) remains legal. Passive coefficient poles and the two chart boundaries also cannot contain \(F=0\). Clearing these poles and averaging for parity therefore gives a strict certificate at every positive \(q\).
+Apply §2.4 to \(G,B\), append zero components in the passive directions, and pull the field back by \(\operatorname{adj}(d\Psi)\). Then \(q\cdot v(F)=A\) and \(\operatorname{div}v=0\); homogeneity gives component degree \(6q-5\). On the ratio chart, the square map restricts to a dominant finite map from \(F=0\) to \(G=0\), so a denominator coprime to \(G\) remains legal. Passive coefficient poles and the two chart boundaries also cannot contain \(F=0\). Clearing these poles and averaging for parity therefore gives a strict certificate at every positive \(q\).
 
 The torsion-contact construction of [Chapter 2A](02a-binary-blocks.md) uses this cubic-surface sector together with other contact densities to cover a whole binary-block family.
 
@@ -570,14 +570,14 @@ The torsion-contact construction of [Chapter 2A](02a-binary-blocks.md) uses this
 A family of certificates can be differentiated to raise the pole order. Write
 
 \[
-K_q(F,A;v)=A-qv(F)+F\operatorname{div}v,
+K_q(F,A;v)=A-q\cdot v(F)+F\operatorname{div}v,
 \qquad F_t=F+tT,
 \]
 
 and suppose \(A\) is independent of \(t\). Assume that \(v_q(t)\) is defined in a coefficient family regular at \(t=0\); a dot denotes its coefficient derivative there. Put
 
 \[
-W=\frac{qTv_q-F\dot v_q}{q+1}.
+W=\frac{q\cdot T\cdot v_q-F\dot v_q}{q+1}.
 \]
 
 The product rules give the exact identity
@@ -598,13 +598,13 @@ K_{q+1}(F,AT;W)=-\frac{F^{q+2}\dot R}{q+1}.
 
 The component degree increases from \(6q-5\) to \(6(q+1)-5\), and the required character is preserved when \(T\) is even. If \(v_q(t)=N(t)/D(t)\), with polynomial \(N,D\) coefficientwise regular at zero and \(D(0)\) coprime to \(F\), then \(W\) has a legal denominator dividing \(D(0)^2\). This uses a denominator for the whole family; cancellation in \(v_q(0)\) need not persist in its derivative. The operation requires a coefficient family or a derivation on its coefficient field; an isolated certificate does not supply its derivative.
 
-For the normalized input \(qv_q(t)(F_t)=A\), \(\operatorname{div}v_q(t)=0\), the Euler correction
+For the normalized input \(q\cdot v_q(t)(F_t)=A\), \(\operatorname{div}v_q(t)=0\), the Euler correction
 
 \[
 v_{q+1}=W-\frac{v_q(T)}{6(q+1)}E_6
 \]
 
-retains both separate identities. Indeed, \(W(F)=(AT+Fv_q(T))/(q+1)\) and \(\operatorname{div}W=v_q(T)\). Since \(v_q(T)\) has degree \(6q\), the Euler correction has value \(Fv_q(T)/(q+1)\) on \(F\) and divergence \(v_q(T)\). Thus \((q+1)v_{q+1}(F)=AT\) and \(\operatorname{div}v_{q+1}=0\).
+retains both separate identities. Indeed, \(W(F)=(AT+Fv_q(T))/(q+1)\) and \(\operatorname{div}W=v_q(T)\). Since \(v_q(T)\) has degree \(6q\), the Euler correction has value \(Fv_q(T)/(q+1)\) on \(F\) and divergence \(v_q(T)\). Thus \((q+1)\cdot v_{q+1}(F)=AT\) and \(\operatorname{div}v_{q+1}=0\).
 
 ## 2.7 Creating a reflection on a finite cover
 
@@ -943,7 +943,7 @@ The identity with density \(h\) is the Piola identity of §2.1; multiplying the 
 For a balanced numerator there is a direct normal-chart identity. Let \(p,q\) be two coordinates, put \(f=F_p\), \(g=F_q\), and take \(A=Bpq\) with \(B\) independent of \(p,q\). Define
 
 \[
-G=pf+qg,\qquad H=p^2F_{pp}+2pqF_{pq}+q^2F_{qq},\qquad
+G=pf+q\cdot g,\qquad H=p^2F_{pp}+2p\cdot q\cdot F_{pq}+q^2\cdot F_{qq},\qquad
 D=\partial_q-\frac gf\partial_p.
 \]
 

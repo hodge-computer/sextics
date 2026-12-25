@@ -18,7 +18,7 @@ Put \(P=\mathbb P^n_k\), \(Z=(Z_0,\ldots,Z_n)\), \(\epsilon=\sum_i Z_i\partial_i
 \]
 A negative polynomial degree means that the polynomial is zero.
 
-**Definition (Diamond certificate).** A certificate for \((F,q,A)\) is a rational field \(v=(v_0,\ldots,v_n)\) with components homogeneous of degree \(dq-n\), denominators coprime to \(F\), and
+**Definition (Diamond certificate).** A certificate for \((F,q,A)\) is a rational field \(v=(v_0,\ldots,v_n)\) with components homogeneous of degree \(d\cdot q-n\), denominators coprime to \(F\), and
 \[
 \boxed{F^{q+1}\;\bigm|\; A-q\cdot\mathrm dF(v)+F\cdot\operatorname{div}(v)}
 \]
@@ -27,12 +27,12 @@ Here \(\mathrm dF(v)=v(F)=\sum_i v_i\partial_i F\) and \(\operatorname{div}(v)=\
 The corresponding projective \((n-1)\)-form is
 \[
 \beta=-\frac{\iota_v\Omega}{F^q},\qquad
-\omega_A-d\beta=\bigl(A-q\,v(F)+F\operatorname{div}(v)\bigr)\frac{\Omega}{F^{q+1}}.
+\omega_A-d\beta=\bigl(A-q\cdot v(F)+F\operatorname{div}(v)\bigr)\frac{\Omega}{F^{q+1}}.
 \qquad\text{(1)}
 \]
 Indeed \(\beta\) has weight zero and \(\iota_\epsilon\beta=0\). On the cone write \(\mathrm{vol}=dZ_0\wedge\cdots\wedge dZ_n\). Cartan's formula gives
 \[
-\mathrm d\iota_v\Omega=(\operatorname{div}v)\Omega-dq\,\iota_v\mathrm{vol},\qquad
+\mathrm d\iota_v\Omega=(\operatorname{div}v)\Omega-d\cdot q\cdot\iota_v\mathrm{vol},\qquad
 \mathrm dF\wedge\iota_v\Omega=v(F)\Omega-d\cdot F\iota_v\mathrm{vol}.
 \]
 The last terms cancel in the quotient rule. Thus a certificate integrates the principal part of \(\omega_A\) along \(X=V(F)\). The modulus \(F^{q+1}\) discards exactly the forms regular there.
@@ -67,7 +67,7 @@ Over \(\mathbb C\), for \(1\le q\le n-1\), they are equivalent to divisor suppor
        \bigl(\sigma\wedge d\log(y-\theta)\bigr),\qquad
 d\beta=\omega_A .
 \]
-The higher fractions contribute \(\gamma\) of pole order at most \(q\) along \(X\). The trace term has at most a simple pole there. Define \(w\) by \(\iota_w(\eta\wedge dy)=-F^q\beta\). Its components are regular at the generic point of \(X\). Take \(v_0=0\) and homogenize the components of \(w\) to degree \(dq-n\) using \(Z_0\). Equation (1) gives a strict certificate.
+The higher fractions contribute \(\gamma\) of pole order at most \(q\) along \(X\). The trace term has at most a simple pole there. Define \(w\) by \(\iota_w(\eta\wedge dy)=-F^q\beta\). Its components are regular at the generic point of \(X\). Take \(v_0=0\) and homogenize the components of \(w\) to degree \(d\cdot q-n\) using \(Z_0\). Equation (1) gives a strict certificate.
 
 Conversely, given any certificate, take the Laurent residue of (1) at \(y=\theta\). The right side has no pole there. Since residue commutes with differentiation, \(\rho_A=d\operatorname{res}_{y=\theta}\beta\).
 
@@ -283,12 +283,12 @@ Affineness makes every term of \(\mathcal B_q^\bullet\) acyclic on \(U\) and mak
        \ \xrightarrow[\ \operatorname{Res}\ ]{\sim}\ H^{n-1}_{\mathrm{dR}}(X^\circ).}
 \qquad\text{(4)}
 \]
-By [de Rham comparison](https://www.numdam.org/item/PMIHES_1966__29__95_0/) the right side is singular cohomology. Vanishing on the left means precisely that \(\omega_A-d\beta\) is regular on \(U\) for some \(\beta\in\Gamma(U,\Omega_U^{n-1}(qX^\circ))\).
+By [de Rham comparison](https://www.numdam.org/item/PMIHES_1966__29__95_0/) the right side is singular cohomology. Vanishing on the left means precisely that \(\omega_A-d\beta\) is regular on \(U\) for some \(\beta\in\Gamma(U,\Omega_U^{n-1}(q\cdot X^\circ))\).
 
 To see the primitive explicitly, the pole-order lemma on \(U\) gives
 \[
 \omega_A=d\psi+\omega_1,\qquad
-\psi\in\Gamma(U,\Omega_U^{n-1}(qX^\circ)),\qquad
+\psi\in\Gamma(U,\Omega_U^{n-1}(q\cdot X^\circ)),\qquad
 \omega_1\in\Gamma(U,\Omega_U^n(X^\circ)).
 \]
 Put \(\rho=\operatorname{res}\omega_1\). By compatibility with restriction,
@@ -309,7 +309,7 @@ Finally, \(\beta\) extends to \(P\) with denominator \(B=D^m\) for some \(m\). F
 \[
 0\longrightarrow\mathcal O_P(\ell-1)
 \longrightarrow\mathcal O_P(\ell)^{n+1}
-\longrightarrow\Omega_P^{n-1}(qX+V(B))
+\longrightarrow\Omega_P^{n-1}(q\cdot X+V(B))
 \longrightarrow0
 \]
 is exact on global sections since \(n\ge2\). Here \(V(B)\) includes multiplicities. Thus \(\beta=-\iota_N\Omega/(F^qB)\) for a polynomial tuple \(N\) of degree \(\ell\). By (1) regularity of the error is exactly the certificate condition on \(v=N/B\). ∎
@@ -356,7 +356,7 @@ The two proofs use the same local calculation. The successive quotients in the p
 
 ## Jacobian reduction and exact verification
 
-By Griffiths's graded isomorphism [Voisin, II, Theorem 6.10 and Corollary 6.12](https://doi.org/10.1017/CBO9780511615177), the primitive quotient \(F^{n-1-q}/F^{n-q}\) is the degree \(d(q+1)-(n+1)\) piece of \(\mathbb C[Z]/J(F)\), where \(J(F)=(\partial_i F)_i\). For \(q\ge1\) the reduction is explicit. If \(A=G(F)\) for a homogeneous polynomial field \(G\) of degree \(dq-n\), (1) with \(v=G/q\) leaves
+By Griffiths's graded isomorphism [Voisin, II, Theorem 6.10 and Corollary 6.12](https://doi.org/10.1017/CBO9780511615177), the primitive quotient \(F^{n-1-q}/F^{n-q}\) is the degree \(d(q+1)-(n+1)\) piece of \(\mathbb C[Z]/J(F)\), where \(J(F)=(\partial_i F)_i\). For \(q\ge1\) the reduction is explicit. If \(A=G(F)\) for a homogeneous polynomial field \(G\) of degree \(d\cdot q-n\), (1) with \(v=G/q\) leaves
 \[
 \omega_A-d\beta=\frac{\operatorname{div}G}{q}\frac{\Omega}{F^q}.
 \]
@@ -375,21 +375,21 @@ At \(q=0\) the key equation forces \(F\mid A\), hence \(A=0\) by degree. Geometr
 
 Return to \(P=\mathbb P^n\) and abbreviate the numerator in (1) by
 \[
-K_q(F,A;v)=A-q\,v(F)+F\operatorname{div}(v).
+K_q(F,A;v)=A-q\cdot v(F)+F\operatorname{div}(v).
 \]
-Write \(v=N/D\) with \(D\) homogeneous, coprime to \(F\), and \(\deg N_i=\deg D+dq-n\). For \(q\ge1\) a certificate over \(D\) exists exactly when one can solve
+Write \(v=N/D\) with \(D\) homogeneous, coprime to \(F\), and \(\deg N_i=\deg D+d\cdot q-n\). For \(q\ge1\) a certificate over \(D\) exists exactly when one can solve
 \[
 \begin{aligned}
-E_1&:\quad qN(F)=AD,\\
+E_1&:\quad q\cdot N(F)=AD,\\
 E_2&:\quad B_D(N):=D\operatorname{div}N-N(D)\in(F^q).
 \end{aligned}
 \]
 Indeed
 \[
-D^2K_q(F,A;N/D)=D\bigl(AD-qN(F)\bigr)+FB_D(N).
+D^2K_q(F,A;N/D)=D\bigl(AD-q\cdot N(F)\bigr)+FB_D(N).
 \qquad\text{(5)}
 \]
-Divisibility by \(F\) first gives \(AD-qN(F)=FH\). Replacing \(N\) by \(N+H\epsilon/(dq)\) enforces \(E_1\) and leaves \(K_q\) unchanged since \(\iota_\epsilon\Omega=0\). Equation (5) now gives \(E_2\). Conversely the two equations imply the key equation, with strictness exactly when \(B_D(N)=0\). For a fixed denominator the quotient \(B_D(N)/F^q\) must be allowed to vary. See [§5.1](05-computation.md#51-fixing-a-denominator-makes-the-problem-linear).
+Divisibility by \(F\) first gives \(AD-q\cdot N(F)=FH\). Replacing \(N\) by \(N+H\epsilon/(d\cdot q)\) enforces \(E_1\) and leaves \(K_q\) unchanged since \(\iota_\epsilon\Omega=0\). Equation (5) now gives \(E_2\). Conversely the two equations imply the key equation, with strictness exactly when \(B_D(N)=0\). For a fixed denominator the quotient \(B_D(N)/F^q\) must be allowed to vary. See [§5.1](05-computation.md#51-fixing-a-denominator-makes-the-problem-linear).
 
 ### From a rational divergence to a certificate
 
@@ -410,7 +410,7 @@ To recover homogeneity, write \(b=N/D\) and delete from \(D\) the homogeneous su
 \[
  \frac1{D'}\sum_{j=0}^q\left(\frac{D'-D}{D'}\right)^j.
 \]
-This changes \(b\) by an element of \(F^{q+1}\mathcal O_{(F)}^{n+1}\) and hence preserves the key equation modulo \(F^{q+1}\). The lowest nonzero homogeneous part of \(D'\) is a unit at \((F)\). Thus Laurent expansion under \(Z\mapsto t\cdot Z\) has regular coefficients there, also for the error divided by \(F^{q+1}\) since its polynomial numerator is divisible by that power. Taking the component of \(b\) of degree \(dq-n\) gives the required certificate. The Euler correction above then gives the normalized equations. ∎
+This changes \(b\) by an element of \(F^{q+1}\mathcal O_{(F)}^{n+1}\) and hence preserves the key equation modulo \(F^{q+1}\). The lowest nonzero homogeneous part of \(D'\) is a unit at \((F)\). Thus Laurent expansion under \(Z\mapsto t\cdot Z\) has regular coefficients there, also for the error divided by \(F^{q+1}\) since its polynomial numerator is divisible by that power. Taking the component of \(b\) of degree \(d\cdot q-n\) gives the required certificate. The Euler correction above then gives the normalized equations. ∎
 
 For \(q=1\) one can normalize before homogenizing. Once \(F\cdot W\) is regular, set \(e=\operatorname{div}(F\cdot W)\) and \(b=F\cdot(e\cdot u-W)\). Then \(b(F)=A\) and \(\operatorname{div}b=F\cdot\operatorname{div}(e\cdot u)\). For a sextic fourfold [§2.7](02-explicit-constructions.md#clearing-a-residue-primitive) preserves both conditions under homogenization.
 
@@ -495,7 +495,7 @@ in the subcomplex just displayed. By hypothesis and the pole-bound lemma this im
 
 Both twists in the definition of \(\mathcal K^j\) are positive, so Bott vanishing makes every term acyclic and the quotient surjective on global sections. Thus the vanishing class gives a global primitive in \(\mathcal K^{n-1}\), which lifts to
 \[
-\beta\in H^0(P,\Omega_P^{n-1}(qX+qR)).
+\beta\in H^0(P,\Omega_P^{n-1}(q\cdot X+q\cdot R)).
 \]
 This section is algebraic by projectivity. We have \(\omega_A-d\beta\) regular off \(R\), so the Euler sequence in the fixed-open criterion gives the desired field over \(D_{\mathrm{red}}^q\). The exponent \(q\) is exactly \(a_{n-1}\), the twist in the degree of the primitive.
 
@@ -564,7 +564,7 @@ K_q(F,A;v)=s^{-1}K_q(F_\lambda,s A_\lambda;w)
 \]
 after substitution.
 
-*Proof.* The field \(V=sv\) annihilates \(t/s\). Hence \(V(F)=w(F_\lambda)\) and \(\operatorname{div}V=\operatorname{div}w+w_{n-1}/s\) by the chain rule. Dividing by \(s\) cancels the extra divergence term and lowers the component degree from \(dq-n+1\) to \(dq-n\).
+*Proof.* The field \(V=sv\) annihilates \(t/s\). Hence \(V(F)=w(F_\lambda)\) and \(\operatorname{div}V=\operatorname{div}w+w_{n-1}/s\) by the chain rule. Dividing by \(s\) cancels the extra divergence term and lowers the component degree from \(d\cdot q-n+1\) to \(d\cdot q-n\).
 
 For coprimality, identify
 \[
