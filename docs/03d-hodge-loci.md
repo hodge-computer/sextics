@@ -318,7 +318,7 @@ In the coordinates of this book, take \((u,v)=(X_2,Y_2)\) and \((x_0,x_1,x_2,x_3
 \quad\text{on}\quad(X_0,X_1,X_2,Y_0,Y_1,Y_2).
 \]
 
-Of the 85 invariant monomials, 45 are \(Y\)-even. A \(Y\)-odd numerator \(A\) is served when its residue is invariant, that is, when \(A\) is even in \((X_2,Y_2)\) and \(\gamma^*A=\omega A\). The support-to-certificate equivalence of [Chapter 1B](01-certificates.md) then gives a certificate for pole orders \(1\le q\le4\). The reduction of [Chapter 3, §3.5](03-geometric-support.md) extends this to larger pole orders once its auxiliary field is averaged over \(\langle\beta,\gamma\rangle\), which keeps the reduced target in the invariant sector.
+Of the 85 invariant monomials, 45 are \(Y\)-even. A \(Y\)-odd numerator \(A\) is served when its residue is invariant, that is, when \(A\) is even in \((X_2,Y_2)\) and \(\gamma^*A=\omega A\). The support-to-certificate equivalence of [Chapter 1B](01-certificates.md) then gives a certificate for \(1\le q\le4\). The reduction of [Chapter 3, §3.5](03-geometric-support.md) extends this to larger pole orders once its auxiliary field is averaged over \(\langle\beta,\gamma\rangle\), which keeps the reduced target in the invariant sector.
 
 **Example (three cyclic links).** Let \(\rho\) carry the coordinate plane of \((X_i,Y_i)\) to the next one cyclically, and take \(\omega=e^{2\pi i/3}\). The conjugates \(\gamma_i=\rho^i\gamma\rho^{-i}\) and the paired signs \(s_i\) generate, with \(\tau\), a diagonal group of projective order 72. Let \(P=\langle s_0,s_1,s_2\rangle\) and let \(h\) be the order-six element of [§4.2](04-known-locus-and-frontier.md#paired-signs-and-a-surface-quotient). Direct comparison of the diagonal entries gives, projectively,
 \[
@@ -362,7 +362,7 @@ has modulus \(6M^5\) on the left and at most \(2M^5\) on the right. If \(Y_i\) a
 
 has modulus \(6M^5\) on the left and at most \(M^5\) on the right. Both are impossible.
 
-This member illustrates the last row: at pole order two, the numerator \(A=X_0^2X_1^2X_2^3Y_0^2Y_1^2Y_2\) has its residue there, invariant under \(s_2\) and \(\gamma\).
+For this member take \(q=2\) and \(A=X_0^2X_1^2X_2^3Y_0^2Y_1^2Y_2\). The residue of \(A\Omega/F^3\) belongs to the last row. It is invariant under \(s_2\) and \(\gamma\).
 
 ## 3D.6 Other sectors and a symmetry that fixes the three-form
 
@@ -546,7 +546,7 @@ Of the 84 invariant monomials, 44 are \(Y\)-even. On a smooth \(Y\)-even member,
 | \(s_2\)-invariant and \(\gamma\)-invariant | \((34,144,34)\) | Outside this corollary |
 | \(s_2\)-anti-invariant | \((100,424,100)\) | Outside this corollary |
 
-A \(Y\)-odd numerator \(A\) has its residue in the first part when it is even in \((X_2,Y_2)\) and none of its monomials has degree divisible by three in \((X_1,Y_0,Y_1)\). The support-to-certificate equivalence of [Chapter 1B](01-certificates.md) then gives a certificate for pole orders \(1\le q\le4\).
+A \(Y\)-odd numerator \(A\) has its residue in the first part when it is even in \((X_2,Y_2)\) and none of its monomials has degree divisible by three in \((X_1,Y_0,Y_1)\). The support-to-certificate equivalence of [Chapter 1B](01-certificates.md) then gives a certificate for \(1\le q\le4\).
 
 ## 3D.7 The criterion from weight one
 
