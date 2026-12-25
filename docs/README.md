@@ -1,6 +1,6 @@
 # Sextic fourfolds with an involution
 
-Let \(X\) be a smooth sextic fourfold invariant under the involution \(\tau\) changing the signs of three coordinates. Is \(H^4(X,\mathbb Q)^\tau\) supported on a divisor? The generalized Hodge conjecture predicts an affirmative answer. The general case is open.
+Let \(X\) be a smooth sextic fourfold invariant under the involution \(\tau\) changing the signs of three coordinates. Is \(H^4(X,\mathbb Q)^\tau\) supported on a divisor? The generalized Hodge conjecture predicts an affirmative answer. For a [very general member](04-known-locus-and-frontier.md#the-generalized-hodge-conjecture-at-a-very-general-member) this question is equivalent to the full rational generalized Hodge conjecture on \(X\). It remains open.
 
 ## Reading order
 
@@ -23,14 +23,14 @@ A different use of differentiation is to vary the equation. One supported class 
 | --- | --- |
 | [1A. Divisor support and the generic fiber](01a-generic-fiber.md) | The two generic images, the middle degree theorem, relative support and moving points |
 | [1B. From invariant cohomology to rational certificates](01-certificates.md) | Diamond certificates, the generic residue criterion, normalization, prescribed support, coefficient descent, pencils and specialization |
-| [2. Algebraic constructions and residue transport](02-explicit-constructions.md) | Cofactor transport, cubic surfaces, double planes and bitangents, lines on index-one complete intersections, cyclic suspension, closed currents, variation of rational primitives and [integration on variable levels](02-explicit-constructions.md#210-integration-on-variable-levels) |
+| [2. Algebraic constructions and residue transport](02-explicit-constructions.md) | Cofactor transport, cubic surfaces, double planes and bitangents, lines on index-one complete intersections, cyclic suspension, closed currents, variation of rational primitives, [integration on variable levels](02-explicit-constructions.md#210-integration-on-variable-levels) and [contact lines at the critical degree](02-explicit-constructions.md#211-contact-lines-at-the-critical-degree) |
 | [2A. Binary sextics and torsion contacts](02a-binary-blocks.md) | Genus-two three-torsion, Wronskian spanning theorems and a binary-block construction |
 | [3. Geometric support, finite groups and surface fibrations](03-geometric-support.md) | Gysin maps, finite correspondences, vertical support, surface and threefold fibers, normal pairings, supported projectors and divided Frobenius |
 | [3A. Split sextics, elliptic contraction and the K3 remainder](03a-split-and-k3.md) | Elliptic companions, polarized splitting and the algebraic Kuga–Satake criterion |
 | [3B. Weighted threefolds and two-reflection sextics](03b-weighted-threefolds.md) | Norm-contact curves, Abel–Jacobi residues, finite-jet spanning, two-reflection support, binary summands, moving lines on cubic threefolds, two-prime propagation, moving presentations, complementary dihedral pencils, three cubic decks and a common quadratic form |
 | [3C. Quadratic nets and pair correspondences](03c-quadratic-nets.md) | Finite-cover incidence, discriminant conics, Fano threefolds and support without extra reflections |
 | [3D. Hodge loci of surface sections](03d-hodge-loci.md) | Invariant sections, trace formulas for moving curves, a Higgs-field criterion, order-three weighted sextics, split quadric sections on a paired-exchange family, and Weierstrass pencils with singular-pencil specialization |
-| [4. Families, representations and deformation](04-known-locus-and-frontier.md) | Invariant sectors, coefficient families, generic propagation, curve incidence, projection from a line and a genus-four fibration |
+| [4. Families, representations and deformation](04-known-locus-and-frontier.md) | Invariant sectors, generic propagation, Hodge structures at a very general member, curve incidence, projection from a line and a genus-four fibration |
 | [5. Computing and checking certificates](05-computation.md) | Strictification, Hessian lower-bound tests, exact coefficient systems, rational integration, cubic currents, factored Kronecker-grid checks, and algebraic residue evaluation |
 
 For theorems on complete families, start with the [comparison of coefficient spaces](04-known-locus-and-frontier.md). The proof for additive \(4+2\) splittings, for instance, combines the Wronskians of Chapter 2A with finite Fano pullbacks, an order-three quotient and the reflection theorems. For the construction or verification of a rational field, Chapters 2 and 5 can be read directly after Chapter 1B.

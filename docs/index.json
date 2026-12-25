@@ -37,7 +37,7 @@
       "number": "2",
       "title": "2. Algebraic constructions and residue transport",
       "shortTitle": "Algebraic constructions",
-      "description": "Cofactor transport, cubic surfaces, bitangents, lines on complete intersections, cyclic suspension, variation and integration on variable levels.",
+      "description": "Cofactor transport, cubic surfaces, bitangents, lines on complete intersections, cyclic suspension, variation, weighted integration and contact lines at the critical degree.",
       "source": "docs/02-explicit-constructions.md",
       "content": "docs/explicit-constructions.html"
     },
@@ -55,7 +55,7 @@
       "number": "3",
       "title": "3. Geometric support, finite groups and surface fibrations",
       "shortTitle": "Geometric support",
-      "description": "Gysin maps, finite correspondences, trace pairings, fiberwise support and specialization of projectors.",
+      "description": "Gysin maps, finite correspondences, fiberwise support, specialization of projectors and arithmetic tests for divisor support.",
       "source": "docs/03-geometric-support.md",
       "content": "docs/geometric-support.html"
     },
@@ -100,7 +100,7 @@
       "number": "4",
       "title": "4. Families, representations and deformation",
       "shortTitle": "Families and deformation",
-      "description": "Coefficient spaces, invariant sectors, generic propagation and a plane-section criterion for individual classes.",
+      "description": "Coefficient spaces, invariant sectors, the generalized Hodge conjecture at a very general member and a plane-section criterion for individual classes.",
       "source": "docs/04-known-locus-and-frontier.md",
       "content": "docs/known-locus.html"
     },
