@@ -2,7 +2,7 @@
 
 Target-independent algebraic machinery establishing twisted-divergence exactness for every nonzero even octic in four variables over a characteristic-zero field, together with squared-Jacobian Piola pullback and regular rational-function-field embeddings along a prime hypersurface. Its \(\alpha=1/2\) twisted connection and singular specialization use [`TwistedDeRham`](../TwistedDeRham/README.md) directly, while the moving Clifford-matrix non-exactness machinery implements the four-derivation ordinary trace case of the non-exactness corollary on curves ([Chapter 3B, §3B.13](../../../../../docs/03b-weighted-threefolds.md#moving-matrix-factorizations)). None of these modules fix a particular sextic hypersurface, cubic field, or target monomial.
 
-The original modules were extracted from `fqlx`'s [`klein-conjugate-invariant`](../../../../../data/klein-conjugate-invariant/solution.md) proof (prepared with OpenAI Codex assistance and Lean Beam for prototyping). The two-prime-class arithmetic propagation strategy builds on [`cycle-q2`](../../../../../data/cycle-q2/solution.md) by `fqlx` and [`four-plus-two-residual`](../../../../../data/four-plus-two-residual/solution.md) by `benediamond`.
+The original modules were extracted from `fqlx`'s [`klein-conjugate-invariant`](../../../../../data/klein-conjugate-invariant/solution.md) proof (prepared with OpenAI Codex assistance and Lean Beam for prototyping). The two-prime-class arithmetic propagation strategy builds on `fqlx`’s original proof for `cycle-q2` and [`four-plus-two-residual`](../../../../../data/four-plus-two-residual/solution.md) by `benediamond`.
 
 Import individual modules under `HodgeComputer.Constructions.DoubleOctic`. Each module places its declarations in `DoubleOctic.<Module>`.
 

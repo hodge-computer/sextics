@@ -2,19 +2,19 @@
 
 This guide collects practical lessons from large Lean 4 formalizations on this repository. It complements [`CONTRIBUTING.md`](../CONTRIBUTING.md) and [`formal/README.md`](README.md) with concrete practices for shared-library reuse, mathematical module organization, `.olean` hygiene, computational reflection, and CI budget management.
 
-All solve PRs are checked against the limits in `.github/solve-policy.json` (currently up to **996 files** and a **5.5-hour / 19,800 s** combined serial compile + `leanchecker` replay budget; memory limits are configured generously so module layout does not need to be contorted around RAM ceilings).
+The [solve policy](../.github/solve-policy.json) sets the file count, timeout and resource limits. The [sandbox verifier](../scripts/proposals/sandbox.py) adjusts parallelism to the available CPU and memory.
 
 ## 1. Shared-Library First (`/formal` Reuse and Improvement)
 
 Before writing local helper modules under `data/<instance-id>/`:
 
-1. **Audit [`formal/TECHNIQUES.md`](TECHNIQUES.md) and `formal/lean/HodgeComputer/Constructions/`.** Import existing shared machinery (`HodgeComputer.Constructions.*`) whenever its hypotheses apply instead of duplicating general algebra, polynomial encoding, residue calculus, or Čech–de Rham infrastructure inside an instance directory.
+1. **Audit [`formal/TECHNIQUES.md`](TECHNIQUES.md) and `formal/lean/HodgeComputer/Constructions/`.** Import existing shared machinery (`HodgeComputer.Constructions.*`) whenever its hypotheses apply instead of duplicating general algebra, polynomial encoding, residue calculus, or finite trace inside an instance directory.
 2. **Propose improvements to `/formal` rather than working around limitations.** Contributors and agents are not constrained by existing shared-library architecture if it can be improved cleanly:
    - If a shared module already proves a useful theorem as `private`, expose a clean public API (or refactor it) instead of duplicating hundreds of lines downstream.
    - Extract domain-independent theorems (pure algebra, derivations, combinatorics, scheme cohomology) into `formal/lean/HodgeComputer/Constructions/` with clear docstrings and zero instance-specific jargon.
    - Companion additions or edits under `formal/lean/HodgeComputer/Constructions/`, `formal/TECHNIQUES.md`, `formal/README.md`, and `docs/` are permitted directly inside a solve PR (no deletions, zero warnings) or in a separate maintenance PR.
 
-> **From practice:** During a large scheme-level formalization, encountering a `private` alternating-to-ordered Čech comparison lemma inside `formal/lean/HodgeComputer/Constructions/CechDeRham/` forced a downstream module to reproduce roughly 1,000 lines of local machinery (`1,551 LOC`, `8.1 MB` `.olean`, `115 s` compile) just to bridge two already-proved theorems. Removing `private` so the lemma is public directly in `/formal` avoids that duplication for every subsequent instance.
+In one formalization a private comparison lemma forced an application to duplicate an entire argument to connect two public theorems. Exposing the lemma eliminated over a thousand lines of code.
 
 ## 2. Mathematical Module Organization
 
@@ -38,7 +38,7 @@ Track `[compile_s | olean_MB | replay_s]` per module during development and post
 ### Common causes and concrete fixes
 
 - **Giant proof terms from `simp`/`ring`/`norm_num`/`omega` on large polynomials or matrices:** Factor computations into small intermediate lemmas, avoid `simp [*]` or broad `simp` calls over huge algebraic expressions, and prefer targeted `rw` / `simp only [...]` / structured algebraic lemmas.
-- **Unfolded data terms and typeclass diamonds leaking into kernel defeq:** Keep large reflection tables, polynomial coefficient lists, and intermediate helpers `private` or cleanly encapsulated behind opaque theorems. Use `attribute [local irreducible]` on heavy concrete definitions (`H_dR`, `H_dR_support`, concrete coefficient fields, pullback maps) and prove abstract homological/linear-algebra lemmas before specializing—preventing the kernel from unfolding concrete `FractionRing` / `CommRing` instances during `rfl` or `congrArg`.
+- **Unfolded data terms and typeclass diamonds leaking into kernel defeq:** Keep large reflection tables, polynomial coefficient lists, and intermediate helpers `private` or cleanly encapsulated behind opaque theorems. Use `attribute [local irreducible]` on heavy concrete definitions (concrete coefficient fields, pullback maps) and prove abstract homological/linear-algebra lemmas before specializing—preventing the kernel from unfolding concrete `FractionRing` / `CommRing` instances during `rfl` or `congrArg`.
 - **Heavy `def` vs `theorem` misuse:** Never declare a proof as a `def` when `theorem` suffices; `def` bodies are unfolded by the elaborator and kernel across importers, whereas `theorem` proofs are opaque to downstream typechecking.
 - **Slow `congr` and redundant warnings:** Strip Lean deprecation warnings, unused `simp` arguments, dead imports, and slow generic `congr` calls (prefer explicit `congrArg`).
 - **Duplicate local reproductions of shared machinery:** If a module grows large because it reproduces `private` lemmas from `HodgeComputer.Constructions.*`, remove `private` directly in `/formal` and delete the local duplication (no thin public wrappers).
@@ -69,7 +69,7 @@ For computational checks, understand the difference between `:= rfl`, plain `by 
 
 > **From practice:** Refactoring a single mid-stack Cartier module mid-proof immediately invalidated 15 downstream `.olean` files. Freezing upstream modules during active proving—then running a single post-seal cleanup, consolidation, and proof-golfing pass once `Submission.certificate` is green—kept iteration fast and eliminated wasted rebuild cascades.
 
-- **Monitor the serial CI budget sum:** Because the protected sandbox verifier (`scripts/proposals/sandbox.py`) compiles and kernel-replays every module serially inside the 5.5-hour (19,800 s) budget, track the serial total (`Σ compile_i + Σ replay_i < 19,800 s`) across all companion `/formal` modules and submitted `Proposal` modules.
+- **Check the CI budget.** Measure compilation and kernel replay for the companion library modules and the full proposal. Include the time spent waiting for dependencies, especially on hosts that run only one worker.
 - **Fast local iteration with zero-barrier parallel builds:** On multi-core machines, avoid alphabetical batch-barrier build scripts that stall on stragglers. Run a single zero-barrier parallel build (capped to safe worker concurrency for your machine), run `lake env leanchecker --verbose` across every changed library module and every submitted module, and verify:
   1. Zero compiler warnings and zero banned tokens/options (`scripts/check-lean-style.py`, `scripts/proposals/check.py`).
   2. `#print axioms Submission.certificate` is a subset of `[propext, Classical.choice, Quot.sound]`.

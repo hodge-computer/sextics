@@ -9,5 +9,5 @@
   "compileWorkers": 4,
   "checkerWorkers": 12,
   "largeRunner": "aws-r7i-4xlarge",
-  "largeRunnerInstances": ["cycle-q2"]
+  "largeRunnerInstances": []
 }
