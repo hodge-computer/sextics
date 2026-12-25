@@ -434,7 +434,7 @@ The rational projector \(\frac12(1+\tau^*)(1-e_0)\) preserves divisor support, u
 
 ## 4.4 A generic support criterion
 
-We take Betti cohomology at a geometric generic point by embedding the algebraic closure of the coefficient function field over \(\mathbb Q\) into \(\mathbb C\).
+We take Betti cohomology at a geometric generic point by embedding the algebraic closure of the coefficient function field over \(\mathbb Q\) into \(\mathbb C\). We also consider a **very general** complex member, meaning outside a countable union of proper closed algebraic subsets of the smooth parameter space. For the latter we can control all rational Hodge substructures by excluding [exceptional Hodge loci](#the-generalized-hodge-conjecture-at-a-very-general-member).
 
 **Theorem.** On the geometric generic even sextic let
 \[
@@ -504,6 +504,53 @@ A nonzero **projection** of a Gysin image to a sector also surjects. For project
 in the full even case. Components contracted into codimension at least two have zero \((3,1)\) image.
 
 A generic certificate uses only finitely many algebraic coefficients and its support spreads in this way. By [Chapter 1B](01-certificates.md#the-hypersurface-and-its-targets), a certificate for any nonzero invariant primitive residue on the geometric generic even sextic therefore implies certificates for every odd numerator at both pole orders. For example, an odd sextic monomial with exponents at most four survives in the Fermat Jacobian ring and hence generically.
+
+### The generalized Hodge conjecture at a very general member
+
+For the two blocks of three coordinates write
+\[
+ H^4(X,\mathbb Q)=\mathbb Q h^2\oplus V_+\oplus V_-,
+ \qquad V_\pm=H^4(X,\mathbb Q)_{\rm prim}^{\tau=\pm1}.
+\]
+Here \(h\) is the hyperplane class and \(V_+=V\) above.
+
+**Theorem.** On a very general smooth even sextic fourfold,
+\[
+ N^1_{\rm Hdg}H^4(X,\mathbb Q)=H^4(X,\mathbb Q)^\tau
+ =\mathbb Q h^2\oplus V_+ .
+\]
+The following are equivalent.
+
+1. The rational generalized Hodge conjecture holds on \(X\).
+2. The invariant fourth cohomology is supported on a divisor.
+3. Some divisor supports a nonzero class in \(V_{+,\mathbb C}\).
+
+The ordinary rational Hodge conjecture holds on \(X\times X\) independently of these conditions.
+
+*Proof.* First consider the anti-invariant part. Since the residue volume changes sign, its Hodge pieces in decreasing first index are
+\[
+ R_0^+,\quad R_6^+,\quad R_{12}^+,\quad R_{18}^+,\quad R_{24}^+ ,
+\]
+where \(+\) on the Jacobian ring denotes **even numerator parity**. The holomorphic four-form corresponds to \(1\in R_0^+\). Iterated Higgs maps in the even directions generate all five pieces from this one vector. Indeed the products
+\[
+ \operatorname{Sym}^j R_6^+\longrightarrow R_{6j}^+
+\]
+are surjective already at the level of polynomials. Each block contributes an even number of variables to the monomial, counted with multiplicity. Pair them within their blocks, then group the pairs in threes. Thus any graded endomorphism commuting with the Higgs maps is determined by its scalar on \(R_0^+\). For \(V_+\) the [multiplication lemma](#multiplication-at-a-smooth-member) gives the same scalarity conclusion.
+
+To pass from flat endomorphisms to those of a single fiber, apply [Cattani–Deligne–Kaplan, Theorem 1.1](https://arxiv.org/pdf/alg-geom/9402009#page=2) to the two polarized variations of weight zero \(\operatorname{End}(V_\pm)\), using the lattices from integral cohomology. For each integer bound on the polarization norm, the space of integral \((0,0)\) classes of bounded norm is algebraic and finite over the base. Discard the images of nondominant components and the exceptional loci where the reduced dominant components fail to be étale. Over the remaining open every such class extends locally as a flat Hodge endomorphism. Taking all bounds and clearing denominators gives this conclusion for every rational Hodge endomorphism at a very general point.
+
+A local flat Hodge endomorphism commutes on the graded pieces with every Higgs map. Since it preserves the Hodge decomposition, scalarity there gives
+\[
+ \operatorname{End}_{\rm Hdg}(V_+)=\mathbb Q,\qquad
+ \operatorname{End}_{\rm Hdg}(V_-)=\mathbb Q .
+\]
+Both structures are simple by polarization and they are nonisomorphic since only \(V_-\) contains the holomorphic four-form. Hence every Hodge substructure of coniveau at least one projects to zero in \(V_-\). The entire invariant part has Hodge coniveau at least one, proving the displayed equality.
+
+By the [degree-four criterion](03-geometric-support.md#degree-four-hodge-classes), this equality gives the equivalence of 1 and 2. For 3, intersect the rational kernel of restriction off the divisor with \(V_+\). Its complexification contains the given class, so simplicity forces it to equal \(V_+\) over \(\mathbb Q\). The same divisor supports \(h^2\), since its class is a nonzero multiple of \(h\). This proves 2, and the converse is immediate.
+
+Finally neither simple primitive summand has a rational Hodge class. By weak Lefschetz, duality and Künneth, the only Hodge classes on the square left to account for beyond products of hyperplane powers are in the tensor square of primitive fourth cohomology. They correspond to Hodge endomorphisms by the primitive pairing. These act by independent scalars on \(V_+\) and \(V_-\), so are spanned by the identity and \(\tau^*\). The diagonal and the graph of \(\tau\) realize these actions. Their other Künneth terms are products of hyperplane powers. ∎
+
+Thus a single certificate with nonzero primitive residue suffices on a very general member. At a specified equation the Hodge endomorphisms need not extend locally. The [criterion on the square](03-geometric-support.md#when-the-hodge-conjecture-on-the-square-suffices) gives a different way to control the anti-invariant part there.
 
 ### A fixed divisor on the Fermat member
 

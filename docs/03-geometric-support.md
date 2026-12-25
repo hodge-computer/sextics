@@ -137,6 +137,14 @@ from finitely many smooth divisors on birational models. The polarization-orthog
 
 This also recovers the degree-four statement of the Conte–Murre theorem for uniruled fourfolds, recalled in [Murre, §§2.3–2.5](https://seminariomatematico.polito.it/rendiconti/71-34/473.pdf).
 
+**The generalized Hodge conjecture for a hypersurface fourfold.** Write \(N^1_{\rm geom}=N^1\) for geometric coniveau as in [§3.1](#31-divisor-support-and-its-source). Write \(N^1_{\rm Hdg}H^4\) for the largest rational Hodge substructure whose complexification lies in \(F^1H^4_{\mathbb C}\). Its allowed types are \((3,1),(2,2),(1,3)\). The Gysin description gives \(N^1_{\rm geom}\subseteq N^1_{\rm Hdg}\) in degree four.
+
+For a smooth hypersurface \(X\subset\mathbb P^5\), the full rational generalized Hodge conjecture on \(X\) is equivalent to \(\mathrm{GHC}(1,4,X)\), the single equality
+\[
+ N^1_{\rm geom}H^4(X,\mathbb Q)=N^1_{\rm Hdg}H^4(X,\mathbb Q).
+\]
+Outside degree four, weak Lefschetz and duality show that the powers of the hyperplane class generate cohomology. In degree four, coniveau two asks for algebraicity of rational \((2,2)\) classes. Under the displayed equality they are divisor-supported, hence algebraic by the corollary. Higher coniveau in degree four is zero.
+
 ### Curve fibrations of fourfolds
 
 Let \(f:W\to B\) be a surjective morphism from a smooth projective fourfold to a smooth projective threefold, with geometrically integral generic fiber \(C\). Write \(E=\mathbb C(B)\) and \(V=H^1_{\mathrm{dR}}(C/E)\). Call a class **vertically supported** for \(f\) if it vanishes on \(f^{-1}(U)\) for some nonempty open \(U\subset B\).
@@ -681,3 +689,48 @@ The square \(2d^2/3\) is integral, so \(3\mid d\). For an invariant class the pr
 **Congruences.** For the full invariant primitive space the top tests depend only on the reductions of an integral even equation at the chosen primes. Indeed replacing \(f\) by \(f+p\cdot g\) changes the divided coefficient in §3.7 modulo \(p\) by a multiple of the corresponding coefficient of \(f(Z^p)\cdot f^{p-3}\cdot g\), zero by parity. Prescribing also the equation modulo \(p^2\) at the primes used for the middle piece therefore preserves both tests. Any successful collection of congruences gives a Zariski-dense set of integral equations.
 
 The same congruences also test the geometric generic member. For each prime separately, embed the rational function field of the universal coefficients into \(\mathbb Q_p\) by choosing algebraically independent coefficients in the prescribed open balls, as in [§3.7](#fields-of-definition). The [variation argument of §4.4](04-known-locus-and-frontier.md#44-a-generic-support-criterion) gives the generic support conclusion independently of any congruence calculation and also controls arbitrary real subvariations.
+
+### A return test in filtration one
+
+The middle test controls geometric subspaces of type \((2,2)\). On a summand containing the holomorphic four-form, one can first ask how large a geometric subspace can be without containing that form.
+
+Keep the hypotheses and notation of the [bound for the middle piece](#the-middle-piece), allowing \(H\) to be the full primitive cohomology or a projector summand. Let \(S\) be the sum of its geometric subspaces with zero \((4,0)\) part. This is a finite sum and is Galois stable by compatibility with the filtration. By Hodge symmetry \(S\) also misses \((0,4)\).
+
+**Proposition.** In the dual monomial coordinates of degree six put
+\[
+ E=\bigl((\mathbb F_p[Z]/J(f))_6\bigr)^\vee,\qquad
+ M_{ab}=[Z^{p\cdot(b+\mathbf1)-(a+\mathbf1)}]\,
+ G_f\cdot f^{p-2}\pmod p\qquad (|a|=|b|=6).
+\]
+Here \(G_f=(f(Z^p)-f(Z)^p)/p\). Take \(E_0\subset E\) corresponding to \(\operatorname{gr}^1 H\) modulo \(p\) and set \(E_{r+1}=E_0\cap M^{-1}E_r\). Then
+\[
+ h^{1,3}(S)\le\dim E_r\qquad(r\ge0).
+\]
+If some \(E_r=0\), then \(S=P\), the geometric subspace of pure type \((2,2)\) bounded above. The two tests may use different good primes.
+
+*Proof.* The saturated lattice \(L=\mathcal V\cap S_{\rm cris}\) lies in \(\mathrm{Fil}^1\mathcal V\). In a basis \(v_j\) adapted to its induced filtration the degrees \(i_j\) lie between one and three. As in [§3.7](#the-integral-lattice), the columns \(p^{-i_j}\Phi v_j\) form a basis of \(L\). Divisibility and saturation put them in \(L\), and the polarization gives
+\[
+ v_p(\det(\Phi|_{S_{\rm cris}}))=2\dim S=\sum_j i_j .
+\]
+In particular \(\Phi/p\) preserves \(L\). Moreover \(\operatorname{gr}^1 L\) still injects into \(\operatorname{gr}^1\mathcal V\) after reduction. Indeed if a combination \(v\) of the degree-one basis vectors lies in \(\mathrm{Fil}^2\mathcal V+p\cdot\mathrm{Fil}^1\mathcal V\), then \(\Phi(v)/p\in p\mathcal V\cap L=pL\). The divided basis forces all its coefficients to vanish modulo \(p\).
+
+The projection to \(H^4(\mathcal O_{2X})\) in [§3.7](#computing-the-adjoint) embeds the first grade in the dual sextic space with image \(E\). The calculation there gives \(M\) for the composite of \(\Phi/p\bmod p\) with this projection. The term involving \(f(Z^p)\) can no longer be dropped by parity. In general \(M\) need not preserve \(E\), since the image may have a grade-zero component. For classes from \(L\) the image returns to filtration one and represents another class from \(L\). Thus the reduction of \(\operatorname{gr}^1 L\) lies in every \(E_r\). If it vanishes, Hodge symmetry leaves only type \((2,2)\). ∎
+
+### When the Hodge conjecture on the square suffices
+
+For a fixed smooth even sextic take \(H=V_-=H^4(X,\mathbb Q)^{\tau=-1}\), using monomials of even total \(Y\)-degree in both tests. Put \(I=H^4(X,\mathbb Q)^\tau\). If \(S=0\), then
+\[
+ N^1_{\rm geom}H^4(X,\mathbb Q)\ \subseteq\ I\ \subseteq\ N^1_{\rm Hdg}H^4(X,\mathbb Q).
+\]
+Indeed the anti-invariant projection of every Gysin image is geometric and misses \((4,0)\), while the holomorphic four-form is anti-invariant. Equality on the left means that \(I\) is divisor-supported. Equality on the right means that \(V_-\) is simple as a rational Hodge structure. In fact \(h^{4,0}(V_-)=1\), so in any nontrivial orthogonal decomposition one summand misses \((4,0)\). Conversely any extra Hodge coniveau on the right projects to a nonzero proper Hodge substructure of \(V_-\).
+
+**Corollary.** Suppose \(I\) is divisor-supported and \(S=P\). Then the ordinary rational Hodge conjecture in codimension four on \(X\times X\) implies the generalized Hodge conjecture on \(X\). If \(S=0\), algebraicity of a single projector suffices.
+
+*Proof.* Write
+\[
+ N^1_{\rm Hdg}H^4(X,\mathbb Q)=I\oplus U,\qquad
+ U=N^1_{\rm Hdg}H^4(X,\mathbb Q)\cap V_- .
+\]
+The orthogonal projector onto \(U\) in \(V_-\), extended by zero on \(I\), gives a rational \((4,4)\) class on \(X\times X\) by Poincaré duality and Künneth. If this class is algebraic, \(U\) is geometric. Indeed a correspondence on the fixed square can be spread and specialized over \(\bar k\) without changing its cohomological action, as in [§3.7](#a-subspace-of-the-given-support). Thus \(U\subseteq S\). If \(S=0\) we are done by the [degree-four criterion](#degree-four-hodge-classes).
+
+If \(S=P\), this puts \(U\) in type \((2,2)\). For each rational \(\alpha\in U\) the conjecture on the square makes \(\alpha\times h^2\) algebraic, where \(h\) is the hyperplane class. Intersecting with \(h^2\) on the second factor, pushing to the first and dividing by six shows that \(\alpha\) is algebraic. Hence \(U\) too is divisor-supported, and the same criterion applies. ∎
