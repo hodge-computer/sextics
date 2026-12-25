@@ -30,6 +30,29 @@ Each \(E_j\) in the embedded resolution above maps into some \(D\). When \(D\) i
 
 For the second assertion, the sequence \(0\to\mathcal O_X(-D)\to\mathcal O_X\to\mathcal O_D\to0\), the vanishing \(H^2(X,\mathcal O_X)=0\), and Kodaira vanishing with Serre duality give \(H^2(D,\mathcal O_D)=0\). If \(D\) is normal with rational singularities, a resolution \(\widetilde D\to D\) has the same coherent cohomology, hence \(H^{2,0}(\widetilde D)=0\). Such components contribute nothing in type \((3,1)\). ∎
 
+### Lines with full contact
+
+Let \(X\subset\mathbb P^5\) be a smooth sextic fourfold. Write \(B\) for the union of lines contained in \(X\) and \(D\) for the locus of points admitting a line of contact at least six, including contained lines. Both loci are closed by properness of the flag variety, and \(D\ne X\) by the [endpoint theorem](02-explicit-constructions.md#projection-to-the-point-of-high-contact).
+
+**Proposition.** A class in \(H^{3,1}(X)\) is supported on \(D\) if and only if it is supported on \(B\). In particular, if \(\dim B\le2\), no nonzero class of this type is supported on \(D\).
+
+*Proof.* Since \(B\subseteq D\), it suffices to treat a divisor component \(Z\) of \(D\) not contained in \(B\). Choose a smooth projective threefold \(T\) of marked lines mapping generically finitely onto \(Z\) by the marked point \(f:T\to X\). Take a resolution \(\widetilde Z\to Z\), pull back the flag incidence to \(\widetilde Z\), cut a dominating component down to dimension three by general hyperplanes and resolve. Pullback to \(T\) followed by pushforward to \(\widetilde Z\) multiplies by the degree. Thus \(f_*H^{2,0}(T)\) contains the image from \(\widetilde Z\).
+
+Let \(\pi:P\to T\) be the universal line with evaluation \(e:P\to\mathbb P^5\), and \(i:X\hookrightarrow\mathbb P^5\) the inclusion. For \(\gamma\in H^{2,0}(T)\) we have
+\[
+ e_*\pi^*\gamma\in H^{3,1}(\mathbb P^5)=0.
+\]
+The Cartier divisor \(e^*X\) is six times the marked section plus components over parameters of contained lines. Indeed the generic line meets \(X\) only at the marked point, and each vertical component contains the entire fiber over a general point of its image. Intersecting the graph of \(e\) with \(P\times X\) thus gives
+\[
+ 0=i^*e_*\pi^*\gamma=6\cdot f_*\gamma
+ \qquad\text{on }X\setminus B .
+\]
+Hence \(f_*\gamma\) is supported on \(B\). The Gysin description above gives both assertions. ∎
+
+**Corollary (poles on the contact cover).** Suppose \(\dim B\le2\) and the residue of \(A\Omega/F^2\) has nonzero \((3,1)\) component. On the resolved incidence of [§2.11](02-explicit-constructions.md#projection-to-the-point-of-high-contact), every rational primitive of \(R\cdot p^*\omega\) has a pole where the contact order is exactly five.
+
+*Proof.* Let \(U\) be the open set of contact order exactly five. A primitive regular on \(U\) would make the pullback of the residue vanish there by §2.11. Over \(X\setminus D\) the proper generically finite map \(p\) has its entire inverse image in \(U\). Pushforward after pullback multiplies by its degree, so the residue would be supported on \(D\). Its \((3,1)\) component would be supported there as well, since the kernel of restriction is a Hodge substructure. ∎
+
 ### Finite covers and quotients
 
 A dominant generically finite rational map \(p:M\dashrightarrow N\) of smooth projective varieties induces

@@ -1128,9 +1128,71 @@ Choose separating coordinates \(a_1,\ldots,a_{n-1}\) for \(L/k\). The columns \(
 \]
 Integrate all Laurent monomials in \(s\) except the term in \(ds/s\). That term is exact precisely when its residue is exact over \(L\), by taking residues in one direction and wedging a primitive with \(ds/s\) in the other. Normalized trace descends exactness to \(k(x)\). Finally [pole reduction](01-certificates.md#from-a-rational-divergence-to-a-certificate) gives a certificate, and conversely the [generic residue criterion](01-certificates.md#restriction-to-the-generic-point) gives a strict one, whose field \(v\) satisfies \(\operatorname{div}(-v/F^q)=A/F^{q+1}\). ∎
 
+### Projection to the point of high contact
+
+The contact theorem counts lines through a general point of the ambient space. The same family has a smaller degree over \(X\). Write \(m=n-1\) and mark the point \([b]\) of contact of order at least \(m\). For a direction represented by \(v\) put
+\[
+ c_j=[u^j]F(b+uv).
+\]
+Changing the lift of \(v\bmod b\) adds combinations of earlier coefficients to each \(c_j\). Thus the successive vanishing conditions make sense on directions.
+
+**Endpoint theorem.** Over a general \([b]\in X\) the equations
+\[
+ c_j=0\quad(2\le j<m)
+ \qquad\text{in }\mathbb P(\ker dF_b/\langle b\rangle)
+\]
+give exactly \((n-2)!\) reduced geometric points, all with \(c=c_m\ne0\). In particular a sextic fourfold gives \(24\) directions, cut out by a quadric, a cubic and a quartic in \(\mathbb P^3\).
+
+On any component of this incidence dominating \(X\), let \(p,r\) denote the marked and simple endpoints respectively. Put
+\[
+ z=v-\frac{c_n}{c}\cdot b,\qquad
+ R=\frac{[t^q]A(z+tb)}{c^q},\qquad \deg A=nq
+\]
+with \(A\) homogeneous and \(q\ge1\). Write \(\epsilon\) for the Euler field, \(\Omega=\iota_\epsilon(d^nx)\) and \(\omega=\operatorname{Res}_X(\Omega/F)\). Then
+\[
+ \boxed{\quad r^*\omega=-m\cdot p^*\omega,\qquad
+ [R\cdot p^*\omega]=p^*[\rho_A].\quad}
+\]
+The second equality holds modulo exact forms over the function field of the component, with \(\rho_A\) the [generic residue](01-certificates.md#restriction-to-the-generic-point) of \(\omega_A=A\Omega/F^{q+1}\). Thus a certificate exists precisely when \(R\cdot p^*\omega\) is exact on any one such component. Subtracting the pullback of its normalized trace always leaves an exact form.
+
+*Proof.* Work over the generic point \(b\) of the cone. As in the contact theorem, extend a basis of tangent derivations \(D_i\) to the algebraic closure of its function field. For \(C=b+uv\) the covector \(g=dF_C\) has degree \(m\) and relatively prime entries by smoothness, since \(b,v\) are independent. If the line is contained in \(X\), wedge \(v\) with \(m-1\) columns \(D_i C\) completing it to a tangent basis at zero. This gives a nonzero multiple of \(g\) of degree less than \(m\), a contradiction.
+
+If \(c=0\) on a line not contained in \(X\), scale \(v\) so that \(F(C)=u^n\). The wedge of the \(m\) columns \(D_i C\) is now a nonzero constant multiple of \(g\). The column replacement argument above rules out any nonzero vector independent of \(u\) in its kernel. Yet \(g b=nF(C)-u\cdot\partial_u F(C)=0\).
+
+For \(c\ne0\) homogenization gives
+\[
+ F(b+uz)=cu^m,\qquad F(z+tb)=ct.
+\]
+Over the algebraic closure put \(w=c^{-1/m}z\). The same wedge and column replacement arguments apply to \(C=b+uw\), since \(F(C)=u^m\). An infinitesimal variation \(h\) of \(w\) at fixed \(b\) satisfies \(u\cdot dF_C(h)=0\), hence vanishes. The translation to the simple endpoint is unique and the scale is an étale choice, so the directions are reduced and isolated. Projective dimension and Bézout give the count.
+
+The constant and leading coefficients of the wedge of the \(D_i(b+uw)\) give the same multiplier of \(dF_b\) and \(dF_w\), respectively. Thus the cone residues agree, \(\eta_b=\eta_w\), with the normal differential last. Under \(b\mapsto\lambda b\), \(v\mapsto\mu v+\nu b\) we have
+\[
+ z\mapsto\mu z,\qquad c\mapsto\lambda\mu^m c.
+\]
+Consequently \(R=[t^q]A(w+tb)\) is independent of the choices. Its formula in \(z,b,c\) uses no roots. The weight of \(w\) in \(b\) is \(-1/m\), so contraction of the cone identity with the Euler field of \(b\) gives the first boxed equality.
+
+Append \(w\) to the wedge. Since \(dF_C(w)=m u^{m-1}\), the volume pulls back to \(m u^{m-1}\eta_b\wedge du\). The Euler field of \(C\) lifts to \(\epsilon_b+(n/m)u\partial_u\). Contracting and taking a projective chart for \(b\), then rescaling the line coordinate to use \(b+uz\), gives
+\[
+ \omega_A\longmapsto
+ \frac{m}{c^q}\cdot A(b+uz)\,p^*\omega\wedge\frac{du}{u^{mq+1}} .
+\]
+A base differential from the rescaling wedges to zero. Since \([u^{mq}]A(b+uz)=[t^q]A(z+tb)\), the residue at zero is \(mR\cdot p^*\omega\). On the other hand, reduce \(\omega_A\) to a simple pole modulo exact forms at the generic point of \(X\) as in Chapter 1B. A local equation of \(X\) pulls back to a unit times \(u^m\), so its logarithmic differential has residue \(m\). Exact forms have exact residues. Dividing by \(m\) gives the second equality. The assertions about exactness follow by normalized trace and the generic residue criterion. ∎
+
+**Regularity away from higher contact.** Over \(\mathbb C\) take a smooth projective resolution of the component of marked lines and let \(U\) be the inverse image of \(c\ne0\). On this whole open set, including ramification points of \(p\),
+\[
+ [R\cdot p^*\omega]=p^*\alpha=-\frac{1}{m}\cdot r^*\alpha,
+ \qquad \alpha=\operatorname{Res}_X(\omega_A)
+ \quad\text{in }H^{n-2}_{\mathrm{dR}}(U).
+\]
+Indeed, on the universal line over \(U\) the inverse image of \(X\) consists of two disjoint sections, the marked section with multiplicity \(m\) and the simple section. By the same local equation calculation, pullback on [logarithmic residues](01-certificates.md#residues-of-forms-with-higher-poles) at the marked section gives \(m\) times pullback by \(p\).
+
+In the displayed pullback of \(\omega_A\) the two sections fix zero and infinity, so changes of \(u\) are scalings by base units. The primitives of all terms other than the one in \(du/u\) therefore glue. Explicitly, for a base top form \(\beta\) and \(j\ne0\), the primitive of \(\beta\wedge u^{j-1}du\) is \((-1)^{n-2}u^j\beta/j\), invariant under the compensating changes of coefficient and coordinate. The remaining logarithmic term has opposite residues at zero and infinity. At infinity the evaluation meets \(X\) simply, so the residue there is \(r^*\alpha\). This proves both equalities.
+
+The [support of the higher contact locus](03-geometric-support.md#lines-with-full-contact) constrains the poles of a primitive on this cover.
+
 ### Nonvanishing for a general even equation
 
-For a smooth sextic fourfold the count is \(720\). In the general even family a further statement holds uniformly in the numerator.
+For a smooth sextic fourfold, \(720\) contact lines pass through a general ambient point and \(24\) have contact of order five at a general point of the fourfold. In the general even family a further statement holds uniformly in the numerator.
 
 **Theorem.** Let \(n\ge6\) be even. Split the \(n\) coordinates into two blocks of size at least two and let \(\tau\) negate the second block. There is a nonempty Zariski open set of \(\tau\)-invariant forms \(F\) of degree \(n\) such that for each \(F\) in it, for every \(1\le q\le n-2\) and every nonzero homogeneous \(A\) of degree \(nq\),
 \[
