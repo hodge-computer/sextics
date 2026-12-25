@@ -895,7 +895,7 @@ where \(\beta\in H^1(\widetilde Y,\Omega^2)\) is the component of the residue of
 the cup product on \(H^3(\widetilde Y,\mathbb C)\): the first class lies in \(F^1\) and the second in \(F^2\), so their product is that of the two components. By (1),
 
 \[
-\xi(F')=q\,\nu,\qquad \nu=\kappa\,q^-G\in S_{16}.
+\xi(F')=q\cdot\nu,\qquad \nu=\kappa\cdot q^-\cdot G\in S_{16}.
 \qquad(4)
 \]
 
@@ -908,7 +908,7 @@ Consider the forms
 \[
 \eta=\frac{\xi\mathbin{\lrcorner}\Omega}{(F')^3},
 \qquad
-\vartheta=\frac{A\,\delta_1\,\Omega}{q\,(F')^2}
+\vartheta=\frac{A\,\delta_1\,\Omega}{q\cdot(F')^2}
 \]
 
 on \(\widehat P\). The first is regular outside \(\widetilde X'\). The second has a pole of order two along \(\widetilde X'\) and a simple pole along \(\widehat Q=\widehat Q_s\). It is regular along \(E\), where \(\rho^*\Omega\) vanishes to order three and \(\rho^*q\) to order two. Their restriction and residue on \(\widehat Q\) are the two forms of (3). Residues along \(\widehat Q\) and \(\widetilde X'\) anticommute, so the second class in (3) is, up to sign, the residue along \(\widetilde Y\) of the class \(\operatorname{Res}_{\widetilde X'}\vartheta\) on \(\widetilde X'\setminus\widetilde Y\). By this transposition, (3) becomes
@@ -925,7 +925,7 @@ The divisors \(\widetilde X'\) and \(\widehat Q\) are transverse. The proof of t
 \[
 \partial\operatorname{Res}_{\widetilde Y}(\eta|_{\widehat Q})=\pm\operatorname{Res}_{\widetilde X'}(d\eta),
 \qquad
-d\eta=\frac{\operatorname{div}\xi\;\Omega}{(F')^3}-\frac{3\,q\,\nu\,\Omega}{(F')^4}.
+d\eta=\frac{\operatorname{div}\xi\;\Omega}{(F')^3}-\frac{3\,q\cdot\nu\,\Omega}{(F')^4}.
 \]
 
 The residue of the first term lies in the image of \(\mathbb H^4(\sigma_{\ge2}\Omega^\bullet_{(\widetilde X',\widetilde Y)})\), and that of \(\vartheta\) in the image of \(\mathbb H^4(\sigma_{\ge3}\Omega^\bullet_{\widetilde X'}(\log\widetilde Y))\). Their product lies in the image of \(\mathbb H^8(\widetilde X',\sigma_{\ge5}\Omega^\bullet)=0\). For the second term the product factors through the leading components
@@ -936,11 +936,11 @@ x\in H^3\bigl(\widetilde X',\Omega^1_{\widetilde X'}(\log\widetilde Y)(-\widetil
 y\in H^1\bigl(\widetilde X',\Omega^3_{\widetilde X'}(\log\widetilde Y)\bigr)
 \]
 
-of the residues of \(q\,\nu\,\Omega/(F')^4\) and of \(\vartheta\), and (5) is \(\pm3\langle x,y\rangle\) for the Serre pairing.
+of the residues of \(q\cdot\nu\,\Omega/(F')^4\) and of \(\vartheta\), and (5) is \(\pm3\langle x,y\rangle\) for the Serre pairing.
 
 *The Jacobian ring.* In the proof of the pole-order lemma the graded quotients have \(\mathcal O\)-linear differentials, and the leading component of a residue is the image of the polar part of the form under their iterated connecting maps, as recalled in Chapter 1B after [Diamond, Lemma 2.2](https://arxiv.org/html/2603.29157#S2.SS1). These components are therefore compatible with multiplication by sections of line bundles. Both \(q\) and \(\delta_1\) vanish to order two along \(L\). Let \(\widehat q\) and \(\widehat\delta_1\) be the sections of \(\mathcal O_{\widehat P}(\widehat Q)\) they define, so that \(\widehat\delta_1/\widehat q=\delta_1/q\).
 
-The form \(q\,\nu\,\Omega/(F')^4\) is \(\widehat q\) times a form with values in \(\mathcal O(-\widehat Q)\), and multiplication by \(\widehat q\) carries \(\Omega^\bullet_{\widehat P}\otimes\mathcal O(-\widehat Q)\) into \(\Omega^\bullet_{(\widehat P,\widehat Q)}\). So \(x\) is the image of the leading component \(x_0\in H^3(\widetilde X',\Omega^1_{\widetilde X'}(-\widetilde Y))\) of that form. A logarithmic form has at most a simple pole, and \(\vartheta=(\widehat\delta_1/\widehat q)\cdot A\,\Omega/(F')^2\). So the image of \(y\) in \(H^1(\widetilde X',\Omega^3_{\widetilde X'}(\widetilde Y))\) is \(\widehat\delta_1\,\alpha'\), where \(\alpha'\in H^1(\widetilde X',\Omega^3_{\widetilde X'})\) is the pullback of the \((3,1)\)-component of the residue of \(A\,\Omega/(F')^2\) on \(X'\). Hence
+The form \(q\cdot\nu\,\Omega/(F')^4\) is \(\widehat q\) times a form with values in \(\mathcal O(-\widehat Q)\), and multiplication by \(\widehat q\) carries \(\Omega^\bullet_{\widehat P}\otimes\mathcal O(-\widehat Q)\) into \(\Omega^\bullet_{(\widehat P,\widehat Q)}\). So \(x\) is the image of the leading component \(x_0\in H^3(\widetilde X',\Omega^1_{\widetilde X'}(-\widetilde Y))\) of that form. A logarithmic form has at most a simple pole, and \(\vartheta=(\widehat\delta_1/\widehat q)\cdot A\,\Omega/(F')^2\). So the image of \(y\) in \(H^1(\widetilde X',\Omega^3_{\widetilde X'}(\widetilde Y))\) is \(\widehat\delta_1\,\alpha'\), where \(\alpha'\in H^1(\widetilde X',\Omega^3_{\widetilde X'})\) is the pullback of the \((3,1)\)-component of the residue of \(A\,\Omega/(F')^2\) on \(X'\). Hence
 
 \[
 \langle x,y\rangle=\langle x_0,\widehat\delta_1\,\alpha'\rangle=\langle\widehat\delta_1\,x_0,\alpha'\rangle,
@@ -952,7 +952,7 @@ For the second, \(\delta_1q^-=\delta_0\delta_1-s\,\delta_1^2\). If \(\lambda\in 
 
 **Remark: three checks.** The right side of the formula has the properties that the left side requires.
 
-1. For a linear vector field \(\ell\), the residue of \(\ell(F)\,\Omega/F^2\) has no \((3,1)\)-component, so the right side must vanish for \(A=\ell(F)\). By (1), the polynomials \(\kappa\,q\,q^-G\) and \(\kappa R\,\delta_1^2G\) lie in \(J(F')\), and hence so does \(\kappa R\,\delta_0^2G\). Modulo \(J(F')\), the polynomial \(\ell(F)\) is \(\ell(R)\,q\,q^-+R\,\ell(q)\,q^-+R\,q\,\ell(q^-)\). After multiplication by \(G\kappa\,\delta_1q^-\), the first and third terms contain \(\kappa\,q\,q^-G\), and the second is \(\kappa R\,G\,\ell(q)\,\delta_1(q^-)^2\), each monomial of which in \(\delta_0,\delta_1\) contains \(\delta_0^2\) or \(\delta_1^2\).
+1. For a linear vector field \(\ell\), the residue of \(\ell(F)\,\Omega/F^2\) has no \((3,1)\)-component, so the right side must vanish for \(A=\ell(F)\). By (1), the polynomials \(\kappa\cdot q\cdot q^-\cdot G\) and \(\kappa R\,\delta_1^2G\) lie in \(J(F')\), and hence so does \(\kappa R\,\delta_0^2G\). Modulo \(J(F')\), the polynomial \(\ell(F)\) is \(\ell(R)\,q\,q^-+R\,\ell(q)\,q^-+R\,q\,\ell(q^-)\). After multiplication by \(G\kappa\,\delta_1q^-\), the first and third terms contain \(\kappa\cdot q\cdot q^-\cdot G\), and the second is \(\kappa R\,G\,\ell(q)\,\delta_1(q^-)^2\), each monomial of which in \(\delta_0,\delta_1\) contains \(\delta_0^2\) or \(\delta_1^2\).
 2. The same fourfolds and threefolds are described by \((\delta_1,\delta_0,-s^2R,s^{-1})\) in place of \((\delta_0,\delta_1,R,s)\). This leaves \(\kappa\) unchanged and replaces \(\delta_1q^-\) by \(-s^{-1}\delta_0q^-\). The right side is unchanged, because \(\kappa\,G\,q^-(\delta_0+s\,\delta_1)\) lies in \(J(F')\).
 3. The exchange \(\sigma_0\) carries \(Y_s\) to \(Y_{-s}\) and fixes an invariant class on \(X'\), and it multiplies \(\alpha\in H^{3,1}(X)[\chi]\) by \(-1\). Correspondingly, replacing \(s\) by \(-s\) changes the sign of \(\kappa\) and of the second formula.
 

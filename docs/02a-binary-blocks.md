@@ -14,7 +14,7 @@ where \(P_0,P_1\) are binary sextics and \(P_2\) is a binary cubic over a charac
 
 **Binary-block construction theorem.** For \(q=1,2\) and every \(Y\)-odd \(A\) of degree \(6q\), there is a rational field satisfying
 \[
-qv(F)=A,\qquad \operatorname{div}v=0,
+q\cdot v(F)=A,\qquad \operatorname{div}v=0,
 \]
 with the homogeneity and legal poles of Chapter 1B. It is obtained from cubic-square contacts, cubic-surface lines, linear combinations and coefficient differentiation. Normalized finite trace gives a field over the original coefficient field.
 

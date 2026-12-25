@@ -1233,11 +1233,6 @@ dialog#infoDialog,
   overflow: clip;
 }
 
-body.case-page .workbench-body,
-body.reading-page .workbench-body {
-  grid-template-columns: minmax(480px, min(54%, 792px)) minmax(0, 1fr);
-}
-
 #main {
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -4379,9 +4374,7 @@ dialog#infoDialog::backdrop {
 
 /* ---- Responsive Breakpoints ---- */
 @media (max-width: 1120px) {
-  .workbench-body,
-  body.case-page .workbench-body,
-  body.reading-page .workbench-body {
+  .workbench-body {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
     grid-auto-rows: max-content;
