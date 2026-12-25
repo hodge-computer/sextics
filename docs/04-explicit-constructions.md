@@ -1,12 +1,12 @@
-# 2. Algebraic constructions and residue transport
+# 4. Algebraic constructions and residue transport
 
-[Previous: rational certificates](01-certificates.md) · [Contents](README.md) · [Next: binary sextics and torsion contacts](02a-binary-blocks.md)
+[Previous: fibrations](03-fibrations.md) · [Contents](README.md) · [Next: variation of support](05-variation.md)
 
 A transport identity relates rational primitives on different equations. A change of variables converts \(F\) into an equation with accessible geometry; a rational field on that equation is pulled back by cofactors. Its Jacobian determines the target. Algebraic cycle classes can then prove that the resulting targets span the required space.
 
-We first work at \(q=1\). An Euler-normalized strict certificate satisfies \(v(F)=A\) and \(\operatorname{div} v=0\). After writing \(v=N/D\), these are \(N(F)=A\cdot D\) and \(D\cdot \operatorname{div} N-N(D)=0\). The residue constructions in §§2.7–2.9 also permit a nonzero quotient in the cleared certificate equation. Every construction requires the homogeneity, involution parity, and denominator legality of [Chapter 1B](01-certificates.md). Finite sums and normalized field traces preserve the identities.
+We first work at \(q=1\). An Euler-normalized strict certificate satisfies \(v(F)=A\) and \(\operatorname{div} v=0\). After writing \(v=N/D\), these are \(N(F)=A\cdot D\) and \(D\cdot \operatorname{div} N-N(D)=0\). The residue constructions in §§4.9–4.11 also permit a nonzero quotient in the cleared certificate equation. Every construction requires the homogeneity, involution parity, and denominator legality of [Chapter 1](01-support-and-certificates.md). Finite sums and normalized field traces preserve the identities.
 
-## 2.1 Cofactor transport
+## 4.1 Cofactor transport
 
 Let \(\Phi \) be a polynomial or rational map between affine spaces of the same dimension. Put \(J=d\Phi \) and \(\Delta =\operatorname{det} J\). For a target-space rational field \(w\) and a target function \(G\), define
 
@@ -45,7 +45,7 @@ Indeed, cofactor transport gives \(N(F)=\Delta\cdot b(\Phi )\cdot w(G)(\Phi )=A\
 
 There is also a homogeneous nilpotent branch. If \(w\) has weighted degree \(e, w^{2}(G)=0\) and \(\operatorname{div}(b\cdot w)=0\), the same calculation gives \(N(F)=A\cdot D\) and \(\operatorname{div} N=N(D)=0\). Its denominator has degree \(6+e\) and numerator degree \(7+e\). When \(e\ne 0\), a constant-spectrum quadratic equation for \(w\) on \(G\) can have only the nilpotent form: its three terms have distinct weights unless their nonhomogeneous coefficients vanish.
 
-These spectral hypotheses are sufficient conditions for explicit fields. They are not a characterization of certificates. For nonlinear polynomial \(\Phi \), the determinant-density targets have a broader finite weighted-Fano interpretation without a spectral condition, proved in [Chapter 3](03-geometric-support.md#34-nonlinear-polynomial-piola-maps-are-finite-fano-maps). Rational maps can introduce additional boundary terms. The scope and necessity questions belong to [Chapter 4](04-known-locus-and-frontier.md).
+These spectral hypotheses are sufficient conditions for explicit fields. They are not a characterization of certificates. For nonlinear polynomial \(\Phi \), the determinant-density targets have a broader finite weighted-Fano interpretation without a spectral condition, proved in [Chapter 2](02-geometric-support.md#24-nonlinear-polynomial-piola-maps-are-finite-fano-maps). Rational maps can introduce additional boundary terms. The scope and necessity questions belong to [Chapter 14](14-coefficient-families.md).
 
 ### Cancelling a ramification factor
 
@@ -66,7 +66,7 @@ Hence \(M(\zeta)=0\) on this divisor. If \(J\cdot M=0\) there and the kernel of 
 
 For example, passing from ordered roots to their elementary symmetric functions gives one factor \(\zeta=X_i-X_j\) in the Jacobian at a simple collision. The kernel is spanned by \(e_i-e_j\), on which \(d\zeta\) takes the value two. If the distinct collision equations remain pairwise nonassociate primes on the cone, their product cancels at once.
 
-## 2.2 Euler and Nambu fields
+## 4.2 Euler and Nambu fields
 
 Subset Euler is the simplest spectral instance. Write \(E_I=\sum _{i\in I} Z_{i}\partial _{i}\). If \(E_I^{2}(F)=6\cdot E_I(F)\), and a target monomial satisfies \(\operatorname{deg}_I A+|I|=6\), then
 
@@ -106,7 +106,7 @@ The determinant target has an adjunction interpretation. Suppose \(\operatorname
 
 The four positive degrees \(\operatorname{deg} h_{i}\) sum to six, so \(\Gamma \) has no linear term in the \(h_{i}\). Thus \(dF=K dP\) on \(E\) and smoothness forces \(K\) to be a unit there. Choose an affine chart containing \(E\). Euler column reduction in \(\operatorname{det} d(K,P,h_{1},\ldots ,h_{4})\) gives \((A/K)|_E=(\operatorname{deg} K)J_E\), where \(J_E\) is the affine complete-intersection Jacobian. The residue functional representing the Koszul cokernel has \(\operatorname{Res}(J_E)=\operatorname{length}(E)\): at a reduced point its local value is one, and the same identity follows at a multiple point from the local algebra trace. It annihilates polynomial restrictions of degree \(\deg(P)\) by the preceding Koszul calculation. Therefore \(A/K\) has nonzero residue and spans the missing adjoint direction. This proves that the contact selects a specific target through a residue pairing; it does not serve an arbitrary prescribed \(A\).
 
-## 2.3 Perfect-power contact and its source surface
+## 4.3 Perfect-power contact and its source surface
 
 For a split ternary equation \(F=P(U)+Q(V)\), first suppose \(D,H,K\) are homogeneous polynomials with
 
@@ -144,7 +144,7 @@ The relevant geometric distinction is between a contact relation and the class o
 
 This model explains why line constructions and normalized nodal contacts can encode the same Picard geometry. A rational Nambu field may need a second divergence-free field to cancel its poles away from the intended denominator. Such cancellation is an additional rational-function identity, not a consequence of the perfect-power relation.
 
-## 2.4 A complete target map on cubic surfaces
+## 4.4 A complete target map on cubic surfaces
 
 **Cubic-surface theorem.** Let \(G\) be a homogeneous cubic in four variables over a characteristic-zero field \(K\), with smooth projective zero set. For every \(q\ge 1\) and homogeneous \(B\) of degree \(3\cdot q-1\), there is a rational field \(w_q\), with components of degree \(3\cdot q-3\), satisfying \(q\cdot w_q(G)=B\) and \(\operatorname{div} w_q=0\). Its denominator is coprime to \(G\).
 
@@ -241,7 +241,7 @@ R(z)=H(T,z)\cdot H\big(-\ell(z)\cdot T-q(z),\,\ell(z)\cdot z\big).
 \]
 The factor \(\ell(z)^9\) in the resultant is absorbed by homogeneity of the second factor. The equality extends across \(\ell=0\) by polynomiality. Over a field of passive parameters the scalar relating the two products may depend on those parameters. Clearing their denominators is a separate step.
 
-## 2.4A Double planes and the 28 bitangents
+## 4.5 Double planes and the 28 bitangents
 
 The anticanonical map of a degree-two del Pezzo surface is a double cover of the plane branched over a smooth quartic. Each bitangent lifts to two exceptional curves. The product of the bitangents plays two roles. It clears the poles of the field, and differentiating it with respect to the quartic gives the field itself.
 
@@ -350,7 +350,7 @@ w_q=\frac1q\left(b+G\cdot w_{q-1}-\frac{c\cdot\mathcal E}{4(q-1)}\right).
 \]
 As in the cubic case, the two corrections cancel on \(G\), and \(\operatorname{div}(c\cdot\mathcal E)=4q\cdot c\) makes the divergence zero. This introduces no new pole in the active variables.
 
-## 2.4B The lines on a complete intersection of index one
+## 4.6 The lines on a complete intersection of index one
 
 Let forms \(G_1,\ldots,G_c\) of degrees \(d_\alpha\ge2\) cut out a smooth complete intersection \(X\subset\mathbb P^n\) in characteristic zero. Suppose
 \[
@@ -458,9 +458,9 @@ For one equation \(G\) of degree \(n\), write \(H_G\) for the universal lift abo
 \[
 v_j=\frac{\delta_{S\cdot Z_j}H_G}{n!\cdot H_G}.
 \]
-By [coefficient differentiation](#26-coefficient-differentiation), at pole order \(q+1\) one can use denominator \(H_G^q\) for every target of degree \(nq-1\), \(q\ge1\). Products of \(S\) with \(q-1\) forms of degree \(n\) span this space, and each derivative increases the exponent by at most one. For \(n\ge3\), taking \(q=n-1\) gives the support assertion by the [fixed-open criterion](01-certificates.md#principal-parts-on-an-affine-open) and [Griffiths' theorem](01-certificates.md#projective-residues-and-the-hodge-filtration). A smooth conic has zero middle cohomology.
+By [coefficient differentiation](#48-coefficient-differentiation), at pole order \(q+1\) one can use denominator \(H_G^q\) for every target of degree \(nq-1\), \(q\ge1\). Products of \(S\) with \(q-1\) forms of degree \(n\) span this space, and each derivative increases the exponent by at most one. For \(n\ge3\), taking \(q=n-1\) gives the support assertion by the [fixed-open criterion](01-support-and-certificates.md#principal-parts-on-an-affine-open) and [Griffiths' theorem](01-support-and-certificates.md#projective-residues-and-the-hodge-filtration). A smooth conic has zero middle cohomology.
 
-**Example (quintic fourfold).** Here \(r=650\), so \(H_G^2\) suffices for all degree-nine numerators at pole order three. These residues fill \(F^2H^4_{\rm prim}\). By the [degree-four criterion](03-geometric-support.md#degree-four-hodge-classes), every rational primitive Hodge class is therefore represented by a rational combination of surfaces in \(D\).
+**Example (quintic fourfold).** Here \(r=650\), so \(H_G^2\) suffices for all degree-nine numerators at pole order three. These residues fill \(F^2H^4_{\rm prim}\). By the [degree-four criterion](02-geometric-support.md#degree-four-hodge-classes), every rational primitive Hodge class is therefore represented by a rational combination of surfaces in \(D\).
 
 **Several equations.** For \(c\ge2\), cover \(\mathbb P^n\setminus X\) by the affine opens \(G_\alpha\ne0\). By localization and purity the image of \(H^{n+c-1}(\mathbb P^n\setminus X)\) under residue is the kernel of Gysin on \(H^{n-c}(X)\), the primitive part. In this top Čech–de Rham degree the only terms are \(n\)-forms on the full intersection, of the form
 \[
@@ -522,7 +522,7 @@ z_j=\frac{1}{M\cdot\mathcal R}
 \]
 Indeed the power substitution is finite free of rank \(B=\prod_j w_j!\). Homogenize the equations with one extra weight-one variable \(h\), multiplying the source terms by \(h\) and the constants by \(h^i\). No point lies at infinity. Bézout gives \(M/B\) affine solutions counted with multiplicity. With the constants independent they are simple. The first equations cut out an affine linear space, since their homogeneous parts belong to the regular sequence of leading forms. On that space the remaining coefficient map is dominant and generically finite by the count, hence generically étale. The product formula above with \(h=\lambda\cdot q_{j1}\) counts each solution \(B\) times and gives the formula by differentiation. It is independent of the constants. When the resultant of the weighted forms after power substitution is itself a polynomial power, one may divide both its logarithmic derivative and the normalizing factor by the same exponent.
 
-## 2.5 The image of a transport map
+## 4.7 The image of a transport map
 
 A complete target map downstairs need not reach every target upstairs. Suppose a linear transformation \(\rho\) fixes a rational map \(\Phi\). Differentiating \(\Phi\rho=\Phi\) gives
 
@@ -530,7 +530,7 @@ A complete target map downstairs need not reach every target upstairs. Suppose a
 \det(d\Phi)(\rho Z)=\det(\rho)^{-1}\det(d\Phi)(Z).
 \]
 
-Thus every target \(\det(d\Phi)B(\Phi)\) has this same character. For a reflection it is odd. This restriction follows from the differential-form density, even when the auxiliary equation has no restriction on its targets. The averaging criterion in [Chapter 3](03-geometric-support.md) describes how the images of several such maps combine.
+Thus every target \(\det(d\Phi)B(\Phi)\) has this same character. For a reflection it is odd. This restriction follows from the differential-form density, even when the auxiliary equation has no restriction on its targets. The averaging criterion in [Chapter 2](02-geometric-support.md) describes how the images of several such maps combine.
 
 First integrals provide another general operation. If \(q\cdot v(F)=A\), \(\operatorname{div}v=0\), and \(v(r_j)=0\), then for any rational function \(h(r)\),
 
@@ -541,11 +541,11 @@ q\cdot(hv)(F)=hA,\qquad
 
 When the \(r_j\) have degree zero, multiplication by \(h\) preserves the component degree. To obtain a polynomial target, \(hA\) must be polynomial of the required degree and character, and the additional poles must be coprime to \(F\).
 
-As an example of a weighted density map, take \(\Phi=(Q_1,Q_2,Q_3,Q_4,r,s)\), with four quadratic and two linear coordinates. A smooth sextic \(F=H(\Phi)\) has an auxiliary equation of weights \((2,2,2,2,1,1)\). The determinant has degree four, so a density of weight \(6q-4\) gives a target of degree \(6q\). This is an instance of the finite weighted-Fano theorem in [Chapter 3](03-geometric-support.md#34-nonlinear-polynomial-piola-maps-are-finite-fano-maps). The determinant records precisely which targets come from this presentation.
+As an example of a weighted density map, take \(\Phi=(Q_1,Q_2,Q_3,Q_4,r,s)\), with four quadratic and two linear coordinates. A smooth sextic \(F=H(\Phi)\) has an auxiliary equation of weights \((2,2,2,2,1,1)\). The determinant has degree four, so a density of weight \(6q-4\) gives a target of degree \(6q\). This is an instance of the finite weighted-Fano theorem in [Chapter 2](02-geometric-support.md#24-nonlinear-polynomial-piola-maps-are-finite-fano-maps). The determinant records precisely which targets come from this presentation.
 
 ### Example: two reflections and a cubic surface
 
-Suppose a smooth sextic \(F\) is globally \(Y\)-even and separately even in an \(X\) coordinate \(x\) and a \(Y\) coordinate \(y\). Write the remaining coordinates as \((a,b)\) in \(X\) and \((c,d)\) in \(Y\). The two-reflection theorem of Chapter 3B gives certificate existence for every invariant target. For targets odd in both \(x\) and \(y\), the cubic-surface theorem gives an additional explicit construction.
+Suppose a smooth sextic \(F\) is globally \(Y\)-even and separately even in an \(X\) coordinate \(x\) and a \(Y\) coordinate \(y\). Write the remaining coordinates as \((a,b)\) in \(X\) and \((c,d)\) in \(Y\). The two-reflection theorem of Chapter 11 gives certificate existence for every invariant target. For targets odd in both \(x\) and \(y\), the cubic-surface theorem gives an additional explicit construction.
 
 Use the source coordinate order \((x,a,b,y,c,d)\), and set
 \[
@@ -561,11 +561,11 @@ F_b=G_\alpha/a,\qquad F_a=2aG_{a^2}-\alpha G_\alpha/a;
 \]
 when \(a=0\), also \(b=0\), and joint evenness makes both derivatives vanish. The other pair is identical, while \(F_x=2xG_{x^2}\) and \(F_y=2yG_{y^2}\). This would give a singular point of \(F=0\), a contradiction.
 
-Apply §2.4 to \(G,B\), append zero components in the passive directions, and pull the field back by \(\operatorname{adj}(d\Psi)\). Then \(q\cdot v(F)=A\) and \(\operatorname{div}v=0\); homogeneity gives component degree \(6q-5\). On the ratio chart, the square map restricts to a dominant finite map from \(F=0\) to \(G=0\), so a denominator coprime to \(G\) remains legal. Passive coefficient poles and the two chart boundaries also cannot contain \(F=0\). Clearing these poles and averaging for parity therefore gives a strict certificate at every positive \(q\).
+Apply §4.4 to \(G,B\), append zero components in the passive directions, and pull the field back by \(\operatorname{adj}(d\Psi)\). Then \(q\cdot v(F)=A\) and \(\operatorname{div}v=0\); homogeneity gives component degree \(6q-5\). On the ratio chart, the square map restricts to a dominant finite map from \(F=0\) to \(G=0\), so a denominator coprime to \(G\) remains legal. Passive coefficient poles and the two chart boundaries also cannot contain \(F=0\). Clearing these poles and averaging for parity therefore gives a strict certificate at every positive \(q\).
 
-The torsion-contact construction of [Chapter 2A](02a-binary-blocks.md) uses this cubic-surface sector together with other contact densities to cover a whole binary-block family.
+The torsion-contact construction of [Chapter 9](09-binary-blocks.md) uses this cubic-surface sector together with other contact densities to cover a whole binary-block family.
 
-## 2.6 Coefficient differentiation
+## 4.8 Coefficient differentiation
 
 A family of certificates can be differentiated to raise the pole order. Write
 
@@ -606,7 +606,7 @@ v_{q+1}=W-\frac{v_q(T)}{6(q+1)}E_6
 
 retains both separate identities. Indeed, \(W(F)=(AT+Fv_q(T))/(q+1)\) and \(\operatorname{div}W=v_q(T)\). Since \(v_q(T)\) has degree \(6q\), the Euler correction has value \(Fv_q(T)/(q+1)\) on \(F\) and divergence \(v_q(T)\). Thus \((q+1)\cdot v_{q+1}(F)=AT\) and \(\operatorname{div}v_{q+1}=0\).
 
-## 2.7 Creating a reflection on a finite cover
+## 4.9 Creating a reflection on a finite cover
 
 A reflection useful for support can appear on a finite cover without acting on the original hypersurface. The quotient geometry and the trace back to the original variety are distinct parts of this method.
 
@@ -624,7 +624,7 @@ H=f(X)+P\bigl(\alpha L_0(X)+\beta L_2(X)\bigr)
   +S^3-3SP^2.
 \]
 
-Its coordinate weights are \((1,1,1,2,2)\). For smooth \(F\), invariant divisor support follows from the full cyclic-six family theorem in [Chapter 4, §4.2](04-known-locus-and-frontier.md). The calculation here gives an additional algebraic description of the cover and its source trace; the integration principle below specifies what a rational parameterization must supply to produce a literal primitive.
+Its coordinate weights are \((1,1,1,2,2)\). For smooth \(F\), invariant divisor support follows from the full cyclic-six family theorem in [Chapter 14, §14.2](14-coefficient-families.md). The calculation here gives an additional algebraic description of the cover and its source trace; the integration principle below specifies what a rational parameterization must supply to produce a literal primitive.
 
 ### Polynomial integration on a finite parameterization
 
@@ -643,7 +643,7 @@ Then
 \quad\text{satisfies}\quad d\beta=\omega_L.
 \]
 
-The terms differentiated in \(E\) vanish after wedging with its top form \(\eta\). By [§1A.1](01a-generic-fiber.md#integration-in-two-steps), \([L:K]^{-1}\operatorname{Tr}_{L/K}\beta\) is a primitive of \(\omega\). More generally one can integrate a rational coefficient in \(t\) in this way exactly when the associated rational differential on \(\mathbb P^1_E\) has zero residues, by (4) of Chapter 1A. A nonzero residue precludes this particular primitive. The full equation also allows derivatives in \(E\).
+The terms differentiated in \(E\) vanish after wedging with its top form \(\eta\). By [§3.1](03-fibrations.md#integration-in-two-steps), \([L:K]^{-1}\operatorname{Tr}_{L/K}\beta\) is a primitive of \(\omega\). More generally one can integrate a rational coefficient in \(t\) in this way exactly when the associated rational differential on \(\mathbb P^1_E\) has zero residues, by (4) of Chapter 3. A nonzero residue precludes this particular primitive. The full equation also allows derivatives in \(E\).
 
 A dominant family of polynomial curves can provide the presentation \(E(t)\). For a hypersurface \(H=0\), a polynomial normal \(\psi(t)\) satisfying \(\nabla H(\phi(t))\cdot\psi(t)=1\), together with the curve tangent and independent endpoint derivatives, supplies the residue-volume determinant. The Piola identity then tests whether the pulled-back source has the polynomial form above. Dominance, finiteness, a nonzero determinant, and polynomiality of the source must all be established. The existence of a rational curve alone does not give this integration theorem for arbitrary rational densities.
 
@@ -722,7 +722,7 @@ The terms of \(U\) start in degree at least \(p(e+1)\), and those of \(V\) in de
 \[
 M(F)=A\cdot H,\qquad F\mid B_H(M).
 \]
-Here we used homogeneity of the ideal \((F)\). This gives a homogeneous pole-one certificate. The averaging of Chapter 1B gives the involution character when required.
+Here we used homogeneity of the ideal \((F)\). This gives a homogeneous pole-one certificate. The averaging of Chapter 1 gives the involution character when required.
 
 **A smaller denominator for residue representatives.** In the residue calculation above one may truncate \(d\) before forming \(N\). This leaves the fractions \(n_i/d\) unchanged on \(F=0\). Let \(h\) be the first component of \(d\) nonzero modulo \(F\), of degree \(j\), and retain only terms of degree at least \(j\) in \(d\). Use the same geometric sum with \(d\) in place of \(D\) and \(p=j+2\). Now
 \[
@@ -730,7 +730,7 @@ D=g_0\cdot d,\qquad H=g_0\cdot h^p,\qquad U=g_0\cdot(h-d)^p.
 \]
 Again \(D\cdot S=H-U\). With \(m=\deg H=5+pj\), the components of \(S\cdot N\) start in degree at least \(m-j\) since each \(N_i\) starts in degree at least five. Thus \(B_U(S\cdot N)\) starts in degree at least \(2m+p-j-1=2m+1\). The same extraction gives denominator \(g_0\cdot h^{j+2}\). Applying the general construction directly to \(g_0\cdot d\) with the same normal coordinate would give \((g_0^2\cdot h)^{j+12}\). Both denominators have the same reduced support.
 
-## 2.8 A cyclic quotient and its density character
+## 4.10 A cyclic quotient and its density character
 
 The same family illustrates a complementary quotient. Let \(g\) fix \(X\) and act on \((Y_0,Y_1,Y_2)\) with weights \((5,1,5)\) modulo six. Its invariant coordinates on a rational open include
 
@@ -763,7 +763,7 @@ This determinant determines the source on the quotient. For a sextic monomial \(
 \end{cases}
 \]
 
-The second expression uses \(Y_1^6=\lambda(p^3+iv^3)\). Thus one character can contain both polynomial and rational fiber densities. The polynomial integration principle of §2.7 applies only after checking its source hypothesis. The deck/exchange criterion of Chapter 3, §3.1, can establish support without such a polynomial presentation. This example explains why the image of an integration formula and the invariant cohomology of its quotient are different objects.
+The second expression uses \(Y_1^6=\lambda(p^3+iv^3)\). Thus one character can contain both polynomial and rational fiber densities. The polynomial integration principle of §4.9 applies only after checking its source hypothesis. The deck/exchange criterion of Chapter 2, §2.1, can establish support without such a polynomial presentation. This example explains why the image of an integration formula and the invariant cohomology of its quotient are different objects.
 
 ### Suspending a weighted core primitive
 
@@ -773,7 +773,7 @@ There is a direct algebraic bridge from a cyclic-cover primitive to a certificat
 F=H(x_0,x_1,x_2,x_3)+B(s,t),
 \]
 
-where \(H,B\) are nonzero homogeneous sextics over a characteristic-zero field, and let \(A\) be a homogeneous core sextic. Suppose a rational core field \(U=M/G\), homogeneous of degree seven, solves the [twisted-divergence equation of Chapter 1B](01-certificates.md#twisted-divergence-and-singular-specialization) at twist \(\alpha=5/3\):
+where \(H,B\) are nonzero homogeneous sextics over a characteristic-zero field, and let \(A\) be a homogeneous core sextic. Suppose a rational core field \(U=M/G\), homogeneous of degree seven, solves the [twisted-divergence equation of Chapter 1](01-support-and-certificates.md#twisted-divergence-and-singular-specialization) at twist \(\alpha=5/3\):
 
 \[
 \mathcal D_{H,5/3}(U)=\operatorname{div}U-\frac{5}{3\cdot H}\cdot U(H)=A.
@@ -807,7 +807,7 @@ Indeed, binary Euler gives \(sB_s+tB_t=6B\), so \(N(F)=-12BK+6BC=AD\). Product-r
  +216B^2GK-72HBGC.
 \]
 
-Substituting (2.8.1) yields (2.8.2). The cleared pole-one equation is therefore \(F^2(-72BGC)\), as allowed in Chapter 1B. Its denominator has degree \(\deg G+12\), and the numerator components have degree one more. Every irreducible factor of a core polynomial remains prime after adjoining \(s,t\); it cannot divide \(H+B\), since a nonzero binary coefficient of \(B\) is a scalar. The corresponding argument for binary factors shows \(\gcd(D,F)=1\). Thus any supplied \(U\) gives a legal certificate. Involution averaging is available when \(F,A\) have the required characters.
+Substituting (2.8.1) yields (2.8.2). The cleared pole-one equation is therefore \(F^2(-72BGC)\), as allowed in Chapter 1. Its denominator has degree \(\deg G+12\), and the numerator components have degree one more. Every irreducible factor of a core polynomial remains prime after adjoining \(s,t\); it cannot divide \(H+B\), since a nonzero binary coefficient of \(B\) is a scalar. The corresponding argument for binary factors shows \(\gcd(D,F)=1\). Thus any supplied \(U\) gives a legal certificate. Involution averaging is available when \(F,A\) have the required characters.
 
 The coefficient \(5/3\) has a differential meaning. On an affine core chart let \(h=H(x,1,y,z)\), \(a=A(x,1,y,z)\), and \(w^3=-h\). For a rational three-component field \(W\),
 
@@ -847,7 +847,7 @@ Suppose for a moment that \(P\) is squarefree of degree six. On the complete cur
 \operatorname{res}_{(\alpha,\zeta\beta)}\Theta=\zeta,\qquad
 \operatorname{res}_{(-\alpha,\zeta\beta)}\Theta=-\zeta,\qquad \zeta^3=1.
 \]
-Indeed \(dt/w^2\) is regular at the branch points, and \(w\) has poles of order two at infinity. The six indicated points are therefore the only poles. Thus \(\eta\wedge\Theta\) lifts the trace-zero tuple with entries \(\pm\zeta\eta\) in the [moving-point criterion](01a-generic-fiber.md#1a3-moving-points-on-a-curve). Its derivative represents the boundary in \(H^2_\nabla(L,H^1_{\mathrm{dR}}(C/L))\), where \(C\) is the complete curve. This explains the closedness condition and the inclusion of differentials of the moving coordinates. The criterion allows arbitrary finite sets of points. Here the two symmetries \(t\mapsto-t\) and \(w\mapsto\zeta w\) select a particular tuple.
+Indeed \(dt/w^2\) is regular at the branch points, and \(w\) has poles of order two at infinity. The six indicated points are therefore the only poles. Thus \(\eta\wedge\Theta\) lifts the trace-zero tuple with entries \(\pm\zeta\eta\) in the [moving-point criterion](03-fibrations.md#33-moving-points-on-a-curve). Its derivative represents the boundary in \(H^2_\nabla(L,H^1_{\mathrm{dR}}(C/L))\), where \(C\) is the complete curve. This explains the closedness condition and the inclusion of differentials of the moving coordinates. The criterion allows arbitrary finite sets of points. Here the two symmetries \(t\mapsto-t\) and \(w\mapsto\zeta w\) select a particular tuple.
 
 The following field calculation does not require smoothness. Set
 
@@ -888,7 +888,7 @@ Closedness cancels the \(V_r-U_s\) term. Differentiating \(\beta^3=-P(\alpha)\) 
 
 The sum vanishes at \(t=\pm\alpha\) by the definition of \(T\). Division by \(t^2-\alpha^2\) gives the three coefficients in (2.8.3). Thus the derivative has no remaining moving-section denominator.
 
-Apply the normalized trace of §2.7 to the current, equivalently to its flux \(q\). If \(n=[L:K]\), its source triple is exactly
+Apply the normalized trace of §4.9 to the current, equivalently to its flux \(q\). If \(n=[L:K]\), its source triple is exactly
 
 \[
 \frac{4}{3n}\operatorname{Tr}_{L/K}
@@ -905,7 +905,7 @@ The same statement holds for a finite étale algebra, with \(n\) its rank. Algeb
 
 This supplies the exact input for the suspension bridge after the required coordinate and density transport. Finite sums with constant coefficients preserve closedness; a more general multiplier must satisfy \(d(f\eta)=0\). A pointwise span of the three source coefficients over \(K\) alone does not supply this compatibility.
 
-Closed forms pulled back from a positive-genus parameter curve give a useful source of \(\eta\); they need not be exact or logarithmic. The [norm-contact residue construction](03b-weighted-threefolds.md#3b3-normal-obstructions-and-residue-forms) supplies canonically normalized examples, and [§2A.1](02a-binary-blocks.md) gives an elementary elliptic specialization.
+Closed forms pulled back from a positive-genus parameter curve give a useful source of \(\eta\); they need not be exact or logarithmic. The [norm-contact residue construction](11-weighted-threefolds.md#113-normal-obstructions-and-residue-forms) supplies canonically normalized examples, and [§9.1](09-binary-blocks.md) gives an elementary elliptic specialization.
 
 The distinction from cohomological support remains essential. A cylinder correspondence may cover a Hodge subspace without its composition with pullback being the identity. Moreover the affine current must be compared across projective charts before identifying its source with that compact correspondence. For example, under \(t'=1/t\), \(\alpha'=1/\alpha\), \(w'=w/t^2\), \(\beta'=\beta/\alpha^2\),
 
@@ -917,7 +917,7 @@ The distinction from cohomological support remains essential. A cylinder corresp
 
 The moving-section poles cancel in this difference, but parameter poles and chart boundaries still require their overlap corrections. Formula (2.8.4), when verified as a rational-function identity, directly gives an exact source. A cohomological spanning assertion by itself gives no such formula.
 
-## 2.9 Moving cubic maps and Jacobian residue transport
+## 4.11 Moving cubic maps and Jacobian residue transport
 
 A genus-one curve can have a useful map to its Jacobian even when the curve has no chosen rational origin. For a family of cubics, this map varies with the coefficients. Transporting a differentiated residue requires both its invariant differential and the correction caused by that variation.
 
@@ -938,7 +938,7 @@ If \(M\) is the coordinate Jacobian, \(N=M^{-1}\), and the new normal derivative
  =\frac gh\det(M)\operatorname{ResDiv}_h(w).
 \]
 
-The identity with density \(h\) is the Piola identity of §2.1; multiplying the vector by \(g/h\) changes the density to \(g\). Both the normal ratio and the determinant are required, and derivatives of parameter ratios are part of the coordinate calculation.
+The identity with density \(h\) is the Piola identity of §4.1; multiplying the vector by \(g/h\) changes the density to \(g\). Both the normal ratio and the determinant are required, and derivatives of parameter ratios are part of the coordinate calculation.
 
 For a balanced numerator there is a direct normal-chart identity. Let \(p,q\) be two coordinates, put \(f=F_p\), \(g=F_q\), and take \(A=Bpq\) with \(B\) independent of \(p,q\). Define
 
@@ -1001,9 +1001,9 @@ Thus the source variation may be reduced modulo these Jacobian directions before
  =\delta\!\left(\frac h g\right)-\delta c.
 \]
 
-When \(\delta c=0\), replacing \(h\) by \(h-cg\) preserves the complete normal expression \((\delta h)/g-h\delta g/g^2\). Otherwise the correction \(-\delta c\) must be retained. Finite separable extensions used to choose coordinates carry the extended derivations, and normalized trace descends a primitive for an original-field source. These identities apply independently of any particular cubic family; the surface quotient in Chapter 4 supplies a geometric setting for their use.
+When \(\delta c=0\), replacing \(h\) by \(h-cg\) preserves the complete normal expression \((\delta h)/g-h\delta g/g^2\). Otherwise the correction \(-\delta c\) must be retained. Finite separable extensions used to choose coordinates carry the extended derivations, and normalized trace descends a primitive for an original-field source. These identities apply independently of any particular cubic family; the surface quotient in Chapter 14 supplies a geometric setting for their use.
 
-## 2.10 Integration on variable levels
+## 4.12 Integration on variable levels
 
 The [polynomial integration principle](#polynomial-integration-on-a-finite-parameterization) suggests looking for curves along which all denominators are constant. A degree count gives such curves through the generic point, with room to prescribe several levels at once.
 
@@ -1063,11 +1063,11 @@ Suppose a change of variables over a finite extension takes \(A\cdot\Omega/(U+hB
 \]
 The coordinate change may itself depend on \(h\). In this order the Laurent coefficient includes its variation automatically.
 
-## 2.11 Contact lines at the critical degree
+## 4.13 Contact lines at the critical degree
 
 ### Letting one level vary
 
-The strict bound in [§2.10](#210-integration-on-variable-levels) is sharp. For \(W=z_1\cdots z_n\) with unit weights, \(\Omega/W\) has iterated residue one at the coordinate flag, whereas every rational exact form has iterated residue zero.
+The strict bound in [§4.12](#412-integration-on-variable-levels) is sharp. For \(W=z_1\cdots z_n\) with unit weights, \(\Omega/W\) has iterated residue one at the coordinate flag, whereas every rational exact form has iterated residue zero.
 
 Suppose now that \(\sum_\nu d_\nu=\sum_i w_i\) and \(W_1\) is nonconstant. Omit just the linear coefficient equation for \(W_1\). Projective dimension still gives a nonconstant curve, with every other level constant and \(W_1(C(t))\) affine in \(t\). If this last level is constant the preceding proof works unchanged. Otherwise use \(s=W_1(C(t))\) as coordinate in place of \(t\), incorporating the constant factor \(dt/ds\) into the Jacobian. Write
 \[
@@ -1082,7 +1082,7 @@ Thus for every \(\alpha\in\mathbb Q\setminus\mathbb Z_{>0}\) we still get a rati
 \[
  \operatorname{div}V-\frac{\alpha}{W_1}\cdot V(W_1)=A .
 \]
-Indeed divide the resulting polynomial primitive by \(J\) as before, then trace and specialize the [twisted divergence](01-certificates.md#twisted-divergence-and-singular-specialization) identity. For \(\alpha=q+1\) a positive integer, the only term left by integration in \(s\) is \(a_q\,ds/s\), with the parameter volume understood.
+Indeed divide the resulting polynomial primitive by \(J\) as before, then trace and specialize the [twisted divergence](01-support-and-certificates.md#twisted-divergence-and-singular-specialization) identity. For \(\alpha=q+1\) a positive integer, the only term left by integration in \(s\) is \(a_q\,ds/s\), with the parameter volume understood.
 
 ### The directions and the residue
 
@@ -1121,12 +1121,12 @@ An infinitesimal change \(w\) of the normalized direction at fixed \(x\) satisfi
 
 Apply \(D_b\) to \(F(x+t b)=F(x)+t\). Since \(g(t)b=1\), it follows that \(g(t)D_b b=0\), whence \(D_b b=0\). Consequently \(D_b z=0\) and \(D_b s=1\). This proves the assertion about \(L(s)\).
 
-Choose separating coordinates \(a_1,\ldots,a_{n-1}\) for \(L/k\). The columns \(\partial_{a_i}(z+s b)\) lie in the kernel of \(dF_{z+s b}\). Their wedge is a nonzero constant multiple of this covector by the same degree argument, since adjoining \(b\) gives a basis and \(dF_{z+s b}(b)=1\). Thus the volume Jacobian in \((a,s)\) is independent of \(s\). At \(s=0\) the columns show that \(z\) is generic on the cone. Their leading terms show that \(b\) too is generic on the cone. Taking the normal differential last as in [Chapter 1B](01-certificates.md#restriction-to-the-generic-point), we obtain
+Choose separating coordinates \(a_1,\ldots,a_{n-1}\) for \(L/k\). The columns \(\partial_{a_i}(z+s b)\) lie in the kernel of \(dF_{z+s b}\). Their wedge is a nonzero constant multiple of this covector by the same degree argument, since adjoining \(b\) gives a basis and \(dF_{z+s b}(b)=1\). Thus the volume Jacobian in \((a,s)\) is independent of \(s\). At \(s=0\) the columns show that \(z\) is generic on the cone. Their leading terms show that \(b\) too is generic on the cone. Taking the normal differential last as in [Chapter 1](01-support-and-certificates.md#14-restriction-to-the-generic-point), we obtain
 \[
  \eta=(-1)^{n-1}\left.\iota_b(d^n x)\right|_{s=0},
  \qquad d^n x=\eta\wedge ds .
 \]
-Integrate all Laurent monomials in \(s\) except the term in \(ds/s\). That term is exact precisely when its residue is exact over \(L\), by taking residues in one direction and wedging a primitive with \(ds/s\) in the other. Normalized trace descends exactness to \(k(x)\). Finally [pole reduction](01-certificates.md#from-a-rational-divergence-to-a-certificate) gives a certificate, and conversely the [generic residue criterion](01-certificates.md#restriction-to-the-generic-point) gives a strict one, whose field \(v\) satisfies \(\operatorname{div}(-v/F^q)=A/F^{q+1}\). ∎
+Integrate all Laurent monomials in \(s\) except the term in \(ds/s\). That term is exact precisely when its residue is exact over \(L\), by taking residues in one direction and wedging a primitive with \(ds/s\) in the other. Normalized trace descends exactness to \(k(x)\). Finally [pole reduction](01-support-and-certificates.md#from-a-rational-divergence-to-a-certificate) gives a certificate, and conversely the [generic residue criterion](01-support-and-certificates.md#14-restriction-to-the-generic-point) gives a strict one, whose field \(v\) satisfies \(\operatorname{div}(-v/F^q)=A/F^{q+1}\). ∎
 
 ### Projection to the point of high contact
 
@@ -1153,7 +1153,7 @@ with \(A\) homogeneous and \(q\ge1\). Write \(\epsilon\) for the Euler field, \(
  \boxed{\quad r^*\omega=-m\cdot p^*\omega,\qquad
  [R\cdot p^*\omega]=p^*[\rho_A].\quad}
 \]
-The second equality holds modulo exact forms over the function field of the component, with \(\rho_A\) the [generic residue](01-certificates.md#restriction-to-the-generic-point) of \(\omega_A=A\Omega/F^{q+1}\). Thus a certificate exists precisely when \(R\cdot p^*\omega\) is exact on any one such component. Subtracting the pullback of its normalized trace always leaves an exact form.
+The second equality holds modulo exact forms over the function field of the component, with \(\rho_A\) the [generic residue](01-support-and-certificates.md#14-restriction-to-the-generic-point) of \(\omega_A=A\Omega/F^{q+1}\). Thus a certificate exists precisely when \(R\cdot p^*\omega\) is exact on any one such component. Subtracting the pullback of its normalized trace always leaves an exact form.
 
 *Proof.* Work over the generic point \(b\) of the cone. As in the contact theorem, extend a basis of tangent derivations \(D_i\) to the algebraic closure of its function field. For \(C=b+uv\) the covector \(g=dF_C\) has degree \(m\) and relatively prime entries by smoothness, since \(b,v\) are independent. If the line is contained in \(X\), wedge \(v\) with \(m-1\) columns \(D_i C\) completing it to a tangent basis at zero. This gives a nonzero multiple of \(g\) of degree less than \(m\), a contradiction.
 
@@ -1176,7 +1176,7 @@ Append \(w\) to the wedge. Since \(dF_C(w)=m u^{m-1}\), the volume pulls back to
  \omega_A\longmapsto
  \frac{m}{c^q}\cdot A(b+uz)\,p^*\omega\wedge\frac{du}{u^{mq+1}} .
 \]
-A base differential from the rescaling wedges to zero. Since \([u^{mq}]A(b+uz)=[t^q]A(z+tb)\), the residue at zero is \(mR\cdot p^*\omega\). On the other hand, reduce \(\omega_A\) to a simple pole modulo exact forms at the generic point of \(X\) as in Chapter 1B. A local equation of \(X\) pulls back to a unit times \(u^m\), so its logarithmic differential has residue \(m\). Exact forms have exact residues. Dividing by \(m\) gives the second equality. The assertions about exactness follow by normalized trace and the generic residue criterion. ∎
+A base differential from the rescaling wedges to zero. Since \([u^{mq}]A(b+uz)=[t^q]A(z+tb)\), the residue at zero is \(mR\cdot p^*\omega\). On the other hand, reduce \(\omega_A\) to a simple pole modulo exact forms at the generic point of \(X\) as in Chapter 1. A local equation of \(X\) pulls back to a unit times \(u^m\), so its logarithmic differential has residue \(m\). Exact forms have exact residues. Dividing by \(m\) gives the second equality. The assertions about exactness follow by normalized trace and the generic residue criterion. ∎
 
 **Regularity away from higher contact.** Over \(\mathbb C\) take a smooth projective resolution of the component of marked lines and let \(U\) be the inverse image of \(c\ne0\). On this whole open set, including ramification points of \(p\),
 \[
@@ -1184,11 +1184,11 @@ A base differential from the rescaling wedges to zero. Since \([u^{mq}]A(b+uz)=[
  \qquad \alpha=\operatorname{Res}_X(\omega_A)
  \quad\text{in }H^{n-2}_{\mathrm{dR}}(U).
 \]
-Indeed, on the universal line over \(U\) the inverse image of \(X\) consists of two disjoint sections, the marked section with multiplicity \(m\) and the simple section. By the same local equation calculation, pullback on [logarithmic residues](01-certificates.md#residues-of-forms-with-higher-poles) at the marked section gives \(m\) times pullback by \(p\).
+Indeed, on the universal line over \(U\) the inverse image of \(X\) consists of two disjoint sections, the marked section with multiplicity \(m\) and the simple section. By the same local equation calculation, pullback on [logarithmic residues](01-support-and-certificates.md#16-residues-of-forms-with-higher-poles) at the marked section gives \(m\) times pullback by \(p\).
 
 In the displayed pullback of \(\omega_A\) the two sections fix zero and infinity, so changes of \(u\) are scalings by base units. The primitives of all terms other than the one in \(du/u\) therefore glue. Explicitly, for a base top form \(\beta\) and \(j\ne0\), the primitive of \(\beta\wedge u^{j-1}du\) is \((-1)^{n-2}u^j\beta/j\), invariant under the compensating changes of coefficient and coordinate. The remaining logarithmic term has opposite residues at zero and infinity. At infinity the evaluation meets \(X\) simply, so the residue there is \(r^*\alpha\). This proves both equalities.
 
-The [support of the higher contact locus](03-geometric-support.md#lines-with-full-contact) constrains the poles of a primitive on this cover.
+The [support of the higher contact locus](#support-on-the-full-contact-locus) constrains the poles of a primitive on this cover.
 
 ### Nonvanishing for a general even equation
 
@@ -1248,3 +1248,26 @@ Finally the uniform assertion is open in the equation. Put \(c=F_1(x,b)\) and ta
  [t^q]A\bigl(c x-F(x)b+t b\bigr).
 \]
 These are homogeneous in \(b\). At generic \(x\) every direction has \(c\ne0\), so identical vanishing of this resultant in \(x\) detects exactly a direction with zero residue. This is a closed condition on \((F,[A])\) over the smooth locus. Projecting out the projective numerator space gives a closed set of equations. It misses the geometric generic point by the proof above. Take the intersection of the resulting open sets for the finitely many \(q\). ∎
+
+### Support on the full-contact locus
+
+Let \(X\subset\mathbb P^5\) be a smooth sextic fourfold. Write \(B\) for the union of lines contained in \(X\) and \(D\) for the locus of points admitting a line of contact at least six, including contained lines. Both loci are closed by properness of the flag variety, and \(D\ne X\) by the [endpoint theorem](#projection-to-the-point-of-high-contact).
+
+**Proposition.** A class in \(H^{3,1}(X)\) is supported on \(D\) if and only if it is supported on \(B\). In particular, if \(\dim B\le2\), no nonzero class of this type is supported on \(D\).
+
+*Proof.* Since \(B\subseteq D\), it suffices to treat a divisor component \(Z\) of \(D\) not contained in \(B\). Choose a smooth projective threefold \(T\) of marked lines mapping generically finitely onto \(Z\) by the marked point \(f:T\to X\). Take a resolution \(\widetilde Z\to Z\), pull back the flag incidence to \(\widetilde Z\), cut a dominating component down to dimension three by general hyperplanes and resolve. Pullback to \(T\) followed by pushforward to \(\widetilde Z\) multiplies by the degree. Thus \(f_*H^{2,0}(T)\) contains the image from \(\widetilde Z\).
+
+Let \(\pi:P\to T\) be the universal line with evaluation \(e:P\to\mathbb P^5\), and \(i:X\hookrightarrow\mathbb P^5\) the inclusion. For \(\gamma\in H^{2,0}(T)\) we have
+\[
+ e_*\pi^*\gamma\in H^{3,1}(\mathbb P^5)=0.
+\]
+The Cartier divisor \(e^*X\) is six times the marked section plus components over parameters of contained lines. Indeed the generic line meets \(X\) only at the marked point, and each vertical component contains the entire fiber over a general point of its image. Intersecting the graph of \(e\) with \(P\times X\) thus gives
+\[
+ 0=i^*e_*\pi^*\gamma=6\cdot f_*\gamma
+ \qquad\text{on }X\setminus B .
+\]
+Hence \(f_*\gamma\) is supported on \(B\). The [Gysin description](02-geometric-support.md#21-divisor-support-and-its-source) gives both assertions. ∎
+
+**Corollary (poles on the contact cover).** Suppose \(\dim B\le2\) and the residue of \(A\Omega/F^2\) has nonzero \((3,1)\) component. Use the contact-cover notation \(R,p,\omega\) of [the endpoint construction](#projection-to-the-point-of-high-contact) at \(q=1\). On its resolved incidence, every rational primitive of \(R\cdot p^*\omega\) has a pole where the contact order is exactly five.
+
+*Proof.* Let \(U\) be the open set of contact order exactly five. A primitive regular on \(U\) would make the pullback of the residue vanish there by §4.13. Over \(X\setminus D\) the proper generically finite map \(p\) has its entire inverse image in \(U\). Pushforward after pullback multiplies by its degree, so the residue would be supported on \(D\). Its \((3,1)\) component would be supported there as well, since the kernel of restriction is a Hodge substructure. ∎

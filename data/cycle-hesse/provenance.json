@@ -15,10 +15,10 @@
   "checkCommand": "python3 scripts/audit-atlas-boundaries.py",
   "references": [
     "data/cycle-three/why.md",
-    "docs/03b-weighted-threefolds.md",
-    "docs/03c-quadratic-nets.md",
-    "docs/03d-hodge-loci.md",
-    "docs/04-known-locus-and-frontier.md"
+    "docs/11-weighted-threefolds.md",
+    "docs/12-quadratic-nets.md",
+    "docs/13-hodge-families.md",
+    "docs/14-coefficient-families.md"
   ],
   "existenceStatus": "The surviving character meets the variation of a holomorphic surface form. The additional order-three projector of the undeformed case is unavailable.",
   "discussionUrl": "https://github.com/hodge-computer/sextics/discussions/340"

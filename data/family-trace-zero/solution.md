@@ -19,7 +19,7 @@ P(U)=0,\qquad P(V)=B\cdot Q^2/3,\qquad P(z)=-V\cdot B\cdot z/6.
 \]
 Since \(Q\) is quadratic in \(z\), we have \(P(Q)=-V\cdot B\cdot Q/3\). Hence \(P(V^2+Q^2)=0\) and \(P(F)=P(D)=-V\cdot B\cdot D\). The divergence is \(-(4+2)\cdot V\cdot B/6=-V\cdot B\), counting the four coordinates of \(z\) and the degree of \(B\).
 
-For \(\Phi=(U,V,z)\) the Jacobian determinant is \(-8X_0\cdot Y_0\). By [cofactor transport](../../docs/02-explicit-constructions.md#21-cofactor-transport),
+For \(\Phi=(U,V,z)\) the Jacobian determinant is \(-8X_0\cdot Y_0\). By [cofactor transport](../../docs/04-explicit-constructions.md#41-cofactor-transport),
 \[
 N=\operatorname{adj}(d\Phi)\cdot P(\Phi),\qquad
 N(F)=N(D)=A\cdot D,\qquad

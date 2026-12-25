@@ -17,8 +17,8 @@
   "checkCommand": "python3 scripts/audit-cubic-frontier.py",
   "references": [
     "data/one-reflection/solution.md",
-    "docs/02-explicit-constructions.md",
-    "docs/04-known-locus-and-frontier.md"
+    "docs/04-explicit-constructions.md",
+    "docs/14-coefficient-families.md"
   ],
   "existenceStatus": "Geometric existence follows from the Y2 reflection theorem; no accepted proof for this target.",
   "discussionUrl": "https://github.com/hodge-computer/sextics/discussions/126"

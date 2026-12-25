@@ -4,7 +4,7 @@ The holdout chain has mixed terms only of \(X/Y\)-bidegree \((4,2)\). This examp
 \]
 The global involution and all three paired sign changes survive. The target is still \(X_0^3\cdot Y_0^3\), making this a comparison of coupling geometry for the same prescribed monomial.
 
-The [holdout cover construction](../../docs/02-explicit-constructions.md) shows exactly where its reduction ceases to apply. On \(T^6=Y_0^6+Y_2^6\), set \(\alpha=Y_0/T\), \(\beta=Y_2/T\), and \(y=Y_1\). The new coupling is
+The [holdout cover construction](../../docs/04-explicit-constructions.md) shows exactly where its reduction ceases to apply. On \(T^6=Y_0^6+Y_2^6\), set \(\alpha=Y_0/T\), \(\beta=Y_2/T\), and \(y=Y_1\). The new coupling is
 \[
 \frac13\cdot\alpha^3\cdot\beta\cdot X_0\cdot X_2\cdot T^4.
 \]

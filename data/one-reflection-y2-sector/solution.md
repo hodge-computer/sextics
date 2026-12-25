@@ -29,7 +29,7 @@ F/U&=W^2-Q/4.
 \]
 Indeed \(k\cdot\xi^2\cdot U^2=a^6\) and \(\xi^4\cdot U/k=b^6\). The terms involving \(Z\) combine by squaring \(U\cdot Z+y^3=R-\ell\cdot m\cdot y\).
 
-Apply [the double-plane construction](../../docs/02-explicit-constructions.md#24a-double-planes-and-the-28-bitangents) with \(S=y\cdot\xi^2\). The plane field \(b_*=-4v_Q(S)\) has divergence zero and sends \(Q\) to \(-4S\). Give it a fourth component
+Apply [the double-plane construction](../../docs/04-explicit-constructions.md#45-double-planes-and-the-28-bitangents) with \(S=y\cdot\xi^2\). The plane field \(b_*=-4v_Q(S)\) has divergence zero and sends \(Q\) to \(-4S\). Give it a fourth component
 \[
 b_U=Z\cdot b_Z-k\cdot\xi\cdot b_\xi.
 \]
@@ -72,12 +72,12 @@ In the chart \(\xi=1\) write
 \[
 z=Z/\xi,\qquad r=y/\xi,\qquad p=r^3,\qquad u=-\ell^2/r.
 \]
-Let \(H\) be the normalized [bitangent product](../../docs/02-explicit-constructions.md#the-product-of-the-bitangents) at \((z,1,r)\), multiplied by \(k^9/2^{38}\) and with sign fixed by the resultant convention. Write
+Let \(H\) be the normalized [bitangent product](../../docs/04-explicit-constructions.md#the-product-of-the-bitangents) at \((z,1,r)\), multiplied by \(k^9/2^{38}\) and with sign fixed by the resultant convention. Write
 \[
 (b_Z,b_\xi,b_y)=-\frac{1}{12H}\cdot(r\cdot N_A,r\cdot N_B,r^2\cdot N_C),
 \qquad N_D=z\cdot N_A-k\cdot N_B.
 \]
-The [resultant calculation](PlaneData.lean) evaluates \(k\cdot Q\) on \((z+\alpha,1,r\cdot(1+\beta))\). The frame determinant contributes \(r^{12}=p^4\). The three [coefficient derivatives](../../docs/02-explicit-constructions.md#differentiating-the-product) are computed together with the \(4\times4\) Bézout determinant, and the contraction equation supplies the Euler correction. All five polynomials lie in \(\mathbb Z[z,p,u,k]\). The [integer checks](PlaneIdentities.lean) verify contraction, divergence and the formula for \(N_D\) directly. In particular the proof needs no smoothness assumption on a specialized quartic.
+The [resultant calculation](PlaneData.lean) evaluates \(k\cdot Q\) on \((z+\alpha,1,r\cdot(1+\beta))\). The frame determinant contributes \(r^{12}=p^4\). The three [coefficient derivatives](../../docs/04-explicit-constructions.md#differentiating-the-product) are computed together with the \(4\times4\) Bézout determinant, and the contraction equation supplies the Euler correction. All five polynomials lie in \(\mathbb Z[z,p,u,k]\). The [integer checks](PlaneIdentities.lean) verify contraction, divergence and the formula for \(N_D\) directly. In particular the proof needs no smoothness assumption on a specialized quartic.
 
 Put
 \[

@@ -59,11 +59,11 @@ Choose the slope \(k\) so that the second conic \(D_X+k\cdot D_Y=0\) passes thro
 \]
 Here \(D\) is a coefficient in the pencil. The denominator drawn in the viewer is \(P\). The pencil \(G+t\cdot(D_X+k\cdot D_Y)\) has determinant \(S\cdot T\cdot g\), so the three roots of \(g\) in \(t\) select the singular conics.
 
-On \(W=1\), put \(Z=(S,Q,T)\) and take the [directional field](../../docs/02-explicit-constructions.md#a-directional-resultant) \(z_m\) of the base cubic \(g\) at fixed \(U,V\), with source
+On \(W=1\), put \(Z=(S,Q,T)\) and take the [directional field](../../docs/04-explicit-constructions.md#a-directional-resultant) \(z_m\) of the base cubic \(g\) at fixed \(U,V\), with source
 \[
  m=(U\cdot X-t\cdot R)\cdot(V\cdot Y-k\cdot t\cdot N).
 \]
-To recall the [three-conic lift](../../docs/03b-weighted-threefolds.md#the-three-singular-conics-of-a-pencil), set
+To recall the [three-conic lift](../../docs/11-weighted-threefolds.md#the-three-singular-conics-of-a-pencil), set
 \[
 \begin{aligned}
  l&=x+t\cdot(x-R),\quad j=y+k\cdot t\cdot(y-N),\\
@@ -319,7 +319,7 @@ are \(W\cdot P\) times the derivatives of the first three power sums divided by 
 
 **Removing the Vandermondes.** Inverting the moment matrices introduces both Vandermondes. Each difference of two roots in a block is prime on the cone. Symmetry kills the normal derivative along the corresponding mirror, so smoothness of the sextic gives a smooth and hence irreducible projective mirror section. The six primes are pairwise nonassociate.
 
-Apply [ramification cancellation](../../docs/02-explicit-constructions.md#cancelling-a-ramification-factor) with denominator \(W\cdot P\cdot\Delta_X\cdot\Delta_Y\) and the polynomial numerators supplied by the adjugates. They represent the original field on the cone. Changing a lift by \(F\cdot u\) changes the pole-one defect by \(F^2\cdot\operatorname{div}u\), so the ordinary certificate identity still holds. For a colliding pair the possible leading pole has opposite entries in those two coordinates and zero elsewhere. The divergence identity forces tangency to the mirror, hence the entries are also equal. This removes one copy of each difference, even if \(P\) contains further copies.
+Apply [ramification cancellation](../../docs/04-explicit-constructions.md#cancelling-a-ramification-factor) with denominator \(W\cdot P\cdot\Delta_X\cdot\Delta_Y\) and the polynomial numerators supplied by the adjugates. They represent the original field on the cone. Changing a lift by \(F\cdot u\) changes the pole-one defect by \(F^2\cdot\operatorname{div}u\), so the ordinary certificate identity still holds. For a colliding pair the possible leading pole has opposite entries in those two coordinates and zero elsewhere. The divergence identity forces tangency to the mirror, hence the entries are also equal. This removes one copy of each difference, even if \(P\) contains further copies.
 
 **Removing the chart factor.** The tuple \(L_0=W\cdot P\cdot v\) is now polynomial on the cone. The common radial coefficient along \(W=0\) pulls back from the symmetric ring. The moment matrices send \(L_0\) and the corresponding Euler multiple to the same moments modulo \(W\). Their determinants are nonzerodivisors there since each difference is prime and does not divide \(W\). Taking homogeneous parts gives
 \[
@@ -338,7 +338,7 @@ The Euler correction leaves the defect unchanged because its coefficient has deg
 \]
 Together with nonvanishing modulo the irreducible sextic, this makes \(P\) a legal denominator.
 
-**Homogeneous extraction.** Finally, the [extraction in the proof](../../docs/02-explicit-constructions.md#clearing-a-residue-primitive) preserves \(v\) on the cone. Its preliminary correction changes the field by a multiple of \(F\). Let \(D'\) be the corrected denominator, \(h\) its initial component of degree \(e_0\), and \(p'=e_0+2\). The geometric sum in the extraction gives a tuple restricting to
+**Homogeneous extraction.** Finally, the [extraction in the proof](../../docs/04-explicit-constructions.md#clearing-a-residue-primitive) preserves \(v\) on the cone. Its preliminary correction changes the field by a multiple of \(F\). Let \(D'\) be the corrected denominator, \(h\) its initial component of degree \(e_0\), and \(p'=e_0+2\). The geometric sum in the extraction gives a tuple restricting to
 \[
  \big(h^{p'}-(h-D')^{p'}\big)\cdot v.
 \]

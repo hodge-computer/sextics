@@ -1,10 +1,10 @@
-# 5. Computing and checking certificates
+# 15. Computing and checking certificates
 
-[Previous: families, representations and deformation](04-known-locus-and-frontier.md) · [Contents](README.md)
+[Previous: coefficient families](14-coefficient-families.md) · [Contents](README.md)
 
-The certificate formulation turns a support problem into polynomial identities. Computation can verify an explicit construction, expose an unexpected solution, or test a proposed mechanism. This chapter develops complete coefficient systems, normal forms and strictification, exact incidence lifting, rational integration on algebraic curves, and a scalar reduction for cubic currents. It ends with the polynomial criterion for a rational certificate.
+The certificate formulation turns a support problem into polynomial identities. Computation can verify an explicit construction, expose an unexpected solution, or test a proposed mechanism. This chapter develops complete coefficient systems, normal forms and strictification, exact incidence lifting, rational integration on algebraic curves, and a scalar reduction for cubic currents. The final sections give a polynomial criterion for a rational certificate and methods for verifying factored expressions and algebraic residues.
 
-## 5.1 Fixing a denominator makes the problem linear
+## 15.1 Fixing a denominator makes the problem linear
 
 For fixed \(F, q, A\) and a homogeneous denominator \(D\), the numerator components have degree \(\deg(D)+6\cdot q-5\). We use an even denominator and the component parities available by averaging. The normalized equations are
 
@@ -17,15 +17,15 @@ D\cdot \operatorname{div}(N)-N(D)=F^q\cdot C.
 
 Here \(C\) has degree \(2\cdot\deg(D)-6\). Introducing its full coefficient space makes both equations linear in \(N\) and \(C\). A negative degree means \(C=0\); at \(\deg(D)=3\), \(C\) is a \(Y\)-odd constant and also vanishes. Thus a normalized certificate with these parities and \(\deg(D)\le 3\) is necessarily strict. Exact linear algebra therefore decides whether this particular \(D\) serves this particular \(A\), with the full numerator space. Allowing \(A\) to vary computes the target image at that pole bound. To obtain the complete target image supported on \(V(D)\), use denominator \(D^q\) for \(1\le q\le 4\); \(D\) alone can miss targets when \(q=2\). At invariant \(q=1\), passing to the Jacobian quotient separates nonzero primitive directions from polynomial corrections. At \(q=2\) it records only the leading Hodge-graded piece, and lower-pole contributions must be retained.
 
-For a candidate supporting divisor, this gives a deterministic target-map computation without a separate geometric resolution. A geometric calculation can explain its source and image; the coefficient system supplies an independent algebraic test. The prescribed-support theorem in Chapter 1B proves that this complete coefficient test and geometric support have the same image when the stated pole bound is used.
+For a candidate supporting divisor, this gives a deterministic target-map computation without a separate geometric resolution. A geometric calculation can explain its source and image; the coefficient system supplies an independent algebraic test. The prescribed-support theorem in Chapter 1 proves that this complete coefficient test and geometric support have the same image when the stated pole bound is used.
 
-Denominator multiplicity and presentation redundancy must be distinguished. Multiplying both \(N\) and \(D\) by the same polynomial changes no rational field. Searching all numerators over \(D^{m}\) instead changes the allowed pole order. At \(q=1\) the prescribed-support theorem proves that this cannot rescue a denominator rejected by the complete numerator system over \(D\). At \(q=2\) it can: \(D^{2}\) may be necessary. Chapter 1B gives the precise statement.
+Denominator multiplicity and presentation redundancy must be distinguished. Multiplying both \(N\) and \(D\) by the same polynomial changes no rational field. Searching all numerators over \(D^{m}\) instead changes the allowed pole order. At \(q=1\) the prescribed-support theorem proves that this cannot rescue a denominator rejected by the complete numerator system over \(D\). At \(q=2\) it can: \(D^{2}\) may be necessary. Chapter 1 gives the precise statement.
 
-## 5.2 Solving \(E_{1}\) does not solve \(E_{2}\)
+## 15.2 Solving \(E_{1}\) does not solve \(E_{2}\)
 
 Write \(R_F=S/J(F)\). Since \(q\) is invertible, \(E_{1}\) has a polynomial solution precisely when \(A\cdot D\in J(F)\), or equivalently \([A]\cdot[D]=0\) in \(R_F\). Taking homogeneous components of a Jacobian representation gives exactly the required numerator degree; averaging gives the required parity. Thus \(E_{1}\) is an exact linear preprocessing step, with no guessed shape for \(D\).
 
-The Hilbert and trace series proved in Chapter 4 give the following dimensions. For any odd sextic \(A\), multiplication by \([A]\) has even-denominator source and odd target:
+The Hilbert and trace series proved in [§1.5](01-support-and-certificates.md#the-invariant-hodge-numbers) give the following dimensions. For any odd sextic \(A\), multiplication by \([A]\) has even-denominator source and odd target:
 
 | Denominator degree \(\deg(D)\) | \(\operatorname{dim} (R_F)_{\deg(D)}^{+}\) | \(\operatorname{dim} (R_F)_{\deg(D)+6}^{-}\) | Forced kernel dimension |
 | --- | ---: | ---: | ---: |
@@ -81,7 +81,7 @@ A\cdot W^{\mathsf T}(\operatorname{Hess}F)\,W=0\qquad\text{in }R_{2d-6},
 
 since the terms differentiating \(W\) lie in \(J(F)\) and \((\operatorname{Hess}F)z=5\nabla F\) makes the expression invariant under radial shifts of \(W\). Whenever multiplication by \(A\) (or jointly by a basis of classes sharing the same support divisor) is also injective on \(R_{2d-6}\), this reduces to the purely quadratic system \(W^{\mathsf T}(\operatorname{Hess}F)\,W=0\) in \(R_{2d-6}\) on non-radial fields \(W\), giving an exact finite-algebraic criterion for ruling out low denominator degrees over \(\mathbb C\).
 
-## 5.3 Eliminating linear variables without discarding solutions
+## 15.3 Eliminating linear variables without discarding solutions
 
 When \(D\) varies, \(E_{1}\) can be solved jointly in its coefficients and those of \(N\). After exact gauge removal, a \(q=1\) presentation often takes the form
 
@@ -235,9 +235,9 @@ H=\frac{q\cdot dF(M)-A\cdot D}{F}\in B[x],
 
 The Euler normalization just proved therefore replaces the numerator by \(M-\frac{H}{d\cdot q}\cdot\varepsilon\) and retains \(D\). ∎
 
-This corollary preserves the exact denominator supplied: if existence is known over \(D^2\), it preserves \(D^2\) and does not imply existence over \(D\). For a general fixed denominator, strictness can still impose additional equations. The full quotient in the fixed-denominator systems of §§5.1–5.2 must therefore be retained unless such a strictification argument applies.
+This corollary preserves the exact denominator supplied: if existence is known over \(D^2\), it preserves \(D^2\) and does not imply existence over \(D\). For a general fixed denominator, strictness can still impose additional equations. The full quotient in the fixed-denominator systems of §§15.1–15.2 must therefore be retained unless such a strictification argument applies.
 
-The resultant support in the homogeneous strictification theorem depends only on the restriction of the denominator to \(X\). If \(D\) is replaced by \(D+F\cdot G\) of the same homogeneous degree, then \(\operatorname{Res}_x(F,D+F\cdot G)=\operatorname{Res}_x(F,D)\) up to a nonzero scalar; the equality is exact when \(F\) is monic in \(x\). Thus the denominator gauge in Chapter 1B leaves this cone unchanged, although it can change the ambient open set on which the original primitive is defined.
+The resultant support in the homogeneous strictification theorem depends only on the restriction of the denominator to \(X\). If \(D\) is replaced by \(D+F\cdot G\) of the same homogeneous degree, then \(\operatorname{Res}_x(F,D+F\cdot G)=\operatorname{Res}_x(F,D)\) up to a nonzero scalar; the equality is exact when \(F\) is monic in \(x\). Thus the denominator gauge in Chapter 1 leaves this cone unchanged, although it can change the ambient open set on which the original primitive is defined.
 
 ### The regular error and its cohomological obstruction
 
@@ -276,13 +276,13 @@ There is also a direct correction formula. In the proof, write \(u-r=F^q\cdot w\
 
 Here \(w\) has component degree \(-n\) and denominators dividing \(D\cdot\Delta^q\), so the correction is projective and regular across \(X\) on that common open. Euler normalization leaves \(\beta_r\) unchanged because \(\iota_\varepsilon(\Omega)=0\). This proves exactness of the certificate's particular regular error after the controlled change of support. It does not make arbitrary regular top forms rationally exact. If \(D\) is constant, the ordinary certificate is already strict by the homogeneous degree bound.
 
-## 5.4 From numerical candidates to exact coefficients
+## 15.4 From numerical candidates to exact coefficients
 
 Variable projection solves for the best \(z\) at each trial \(a\). It can reduce the optimization dimension, but near a rank drop its minimum-norm solution can change sharply. A singular-value cutoff can then change the effective problem. Restore the complete chosen numerator space and test any candidate in the original equations.
 
 A small coefficient residual is useful for discovery, but is not a certificate. It depends on scaling and on the chosen presentation of \(N/D\). Monitor whether \(D\) is approaching zero modulo \(F\), and use independent evaluations of the rational residual to help distinguish a promising candidate from a degenerate one. Failure of an optimizer to converge is not a proof that the coefficient system is inconsistent.
 
-Once a candidate is stable, reconstruct its coefficients over \(\mathbb Q\) or a specified number field. For a reconstructed denominator, solve the complete numerator system again in exact arithmetic. If it is inconsistent, the numerical candidate has not produced a certificate; the reconstruction or the proposed denominator must change. If it is consistent, retain the actual numerator tuple and the quotient from \(E_2\), then verify both normalized identities of §5.1 independently.
+Once a candidate is stable, reconstruct its coefficients over \(\mathbb Q\) or a specified number field. For a reconstructed denominator, solve the complete numerator system again in exact arithmetic. If it is inconsistent, the numerical candidate has not produced a certificate; the reconstruction or the proposed denominator must change. If it is consistent, retain the actual numerator tuple and the quotient from \(E_2\), then verify both normalized identities of §15.1 independently.
 
 ### Exact incidence lifting
 
@@ -322,7 +322,7 @@ Keeping the matrix sizes fixed makes this identity valid when \(P\)'s degree dro
 
 All evaluations take place on the specified ring \(R\), which can be a localization on which \(\psi\) is defined. The test may use a degenerate point where other coordinate formulas have poles: it evaluates polynomial covariants and their resultant, while those rational formulas are formed only after their own denominators have been proved nonzero. Neither irreducibility of \(q\) nor injectivity of the coefficient maps is required.
 
-## 5.5 Rational exactness on algebraic curves
+## 15.5 Rational exactness on algebraic curves
 
 First integrals can turn a rational differential equation in several variables into integration on a curve. Let \(E/k_0\) be a finitely generated field extension of characteristic zero and transcendence degree \(r+1\). Let \(C\) be a nonzero \(k_0\)-derivation, and suppose algebraically independent \(a_1,\ldots,a_r\in E\) satisfy \(C(a_i)=0\). Put
 
@@ -345,7 +345,7 @@ ds=\omega,\qquad
 
 Here all rational functions of the first integrals are coefficients in \(k\). Poles along equations in the \(a_i\) are therefore permitted without choosing their orders in advance. If the initial equation is \(C(\theta)+b\cdot\theta=R\) and a nonzero \(\mu\in E\) satisfies \(C(\mu)=b\cdot\mu\), the substitution \(s=\mu\cdot\theta\) gives the same additive problem with right side \(\mu\cdot R\).
 
-For a top form \(\omega\wedge da_1\wedge\cdots\wedge da_r\) this tests the first step of [§1A.1](01a-generic-fiber.md#integration-in-two-steps). Failure means that \([\omega]\ne0\) in \(H^1_{\mathrm{dR}}(E/k)\). To exclude a general primitive one would also need to rule out a sum of derivatives in the \(a_i\) with coefficients in this cohomology. The distinction persists when the relative form has no residues, as the constant elliptic curve of §1A.1 shows.
+For a top form \(\omega\wedge da_1\wedge\cdots\wedge da_r\) this tests the first step of [§3.1](03-fibrations.md#integration-in-two-steps). Failure means that \([\omega]\ne0\) in \(H^1_{\mathrm{dR}}(E/k)\). To exclude a general primitive one would also need to rule out a sum of derivatives in the \(a_i\) with coefficients in this cohomology. The distinction persists when the relative form has no residues, as the constant elliptic curve of §3.1 shows.
 
 ### A finite pole bound
 
@@ -381,7 +381,7 @@ The spaces of sections and their differentiation map commute with constant-field
 d\left(\frac{\operatorname{Tr}_{L/E}(s)}{[L:E]}\right)=\omega.
 \]
 
-This is the differential trace identity of Chapter 1B. The finite criterion concerns the supplied curve and differential; it gives no bound for an unknown supporting divisor in a higher-dimensional variety.
+This is the differential trace identity of Chapter 1. The finite criterion concerns the supplied curve and differential; it gives no bound for an unknown supporting divisor in a higher-dimensional variety.
 
 ### Periods in families
 
@@ -417,9 +417,9 @@ This is a system of rank \([E^+:k(t)]\); the twist retains the full odd problem.
 
 Complete algebraic integration can be implemented by Hermite reduction followed by a polynomial-remainder reduction; the latter is needed for a true zero test. See [Chen–Du–Kauers, Definition 11 and Theorem 16](https://arxiv.org/pdf/2102.06538). Rational-system methods instead derive universal denominator and numerator-degree bounds, including infinity; see [Barkatou–Cluzeau–El Bacha–Weil, §3.1 and Remark 2](https://www.unilim.fr/pages_perso/jacques-arthur.weil/Papers/BCEW.pdf). These give equivalent ways to decide the one-variable exactness problem. The matrix rank measures the number of components, not their coefficient degrees or the cost of normalization.
 
-## 5.6 Complete cubic currents
+## 15.6 Complete cubic currents
 
-The polynomial normal form of §5.3 admits a further reduction for a cubic whose coefficients are independent coordinates. Let \(k\) have characteristic zero, let \(E\) be a finite extension of \(k(t,a_0,a_1,a_2)\), and extend the four coordinate derivations to \(E\). They commute because the extension is separable. Put
+The polynomial normal form of §15.3 admits a further reduction for a cubic whose coefficients are independent coordinates. Let \(k\) have characteristic zero, let \(E\) be a finite extension of \(k(t,a_0,a_1,a_2)\), and extend the four coordinate derivations to \(E\). They commute because the extension is separable. Put
 
 \[
 g=x^3+a_2\cdot x^2+a_1\cdot x+a_0,\qquad
@@ -562,7 +562,7 @@ A coefficient of \(N+x^2\cdot\partial_x\) that is independent of \(x\) is absorb
 
 The monic hypothesis is a normalization. Writing a full current as \(u=(w,r)\), if \(f=\ell\cdot g\) with \(\ell\in E^\times\), the product rule gives \(L_f(\ell\cdot u)=\ell^2\cdot L_g(u)\), with the same density. Apply the theorem to source \(P/\ell^2\) and then multiply the current by \(\ell\). A nonzero coefficient Jacobian in another rational chart supplies the finite coefficient extension and its volume density. The theorem is an equivalence of rational differential equations; it does not assert that the remaining scalar equation always has a rational solution.
 
-## 5.7 The polynomial certificate criterion
+## 15.7 The polynomial certificate criterion
 
 For any proposed field \(v=N/D\), normalized or otherwise, form the polynomial
 
@@ -593,9 +593,9 @@ The identities may be checked in expanded, sparse or factored form. The represen
 
 The criterion is independent of how the field was obtained. A geometric support theorem, a finite-cover construction, and a direct coefficient calculation all lead to the same existence statement. Finite algebraic extensions need not be expanded coefficient by coefficient: trace, determinant and norm expressions can represent the resulting rational functions, provided their nonvanishing, homogeneity and coprimality are established.
 
-## 5.8 Factored Kronecker-grid verification and algebraic residue evaluation
+## 15.8 Factored Kronecker-grid verification and algebraic residue evaluation
 
-Large rational-certificate constructions—especially moving-line and elimination-cover proofs such as [§3B.11](03b-weighted-threefolds.md#3b11-moving-lines-on-a-cubic-threefold-and-global-residue-cancellation)—reduce geometric claims to high-degree multivariate polynomial identities and local residue evaluations whose naive expanded normal forms are far too large to manipulate symbolically. Three algebraic techniques keep both discovery and kernel-checked formal verification compact.
+Large rational-certificate constructions—especially moving-line and elimination-cover proofs such as [§11.11](11-weighted-threefolds.md#1111-moving-lines-on-a-cubic-threefold-and-global-residue-cancellation)—reduce geometric claims to high-degree multivariate polynomial identities and local residue evaluations whose naive expanded normal forms are far too large to manipulate symbolically. Three algebraic techniques keep both discovery and kernel-checked formal verification compact.
 
 ### Multi-variable Kronecker encoding and factored Kronecker-grid checks
 

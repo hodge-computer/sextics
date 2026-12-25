@@ -13,7 +13,7 @@ G(S,T,Z)={}&14S^3+7S\cdot T^2
  +112(c^6+d^6)\cdot Z^3.
 \end{aligned}
 \]
-Indeed \(G(S,T,1)=112(F-a^6-b^6)\). Homogenize \(G\) and [keep the homogenizing coordinate fixed](../../docs/02-explicit-constructions.md#keeping-one-coordinate-fixed). The [directional resultant](../../docs/02-explicit-constructions.md#a-directional-resultant) gives a divergence-free field sending \(G\) to \(42T\). Its denominator is the resultant of the three nonconstant Taylor terms of \(G\) in the moving directions.
+Indeed \(G(S,T,1)=112(F-a^6-b^6)\). Homogenize \(G\) and [keep the homogenizing coordinate fixed](../../docs/04-explicit-constructions.md#keeping-one-coordinate-fixed). The [directional resultant](../../docs/04-explicit-constructions.md#a-directional-resultant) gives a divergence-free field sending \(G\) to \(42T\). Its denominator is the resultant of the three nonconstant Taylor terms of \(G\) in the moving directions.
 
 At \(Z=1\) write the field as \((B,C,L)/H\), with \(H\) the resultant normalized by \(H(2,0,0,1,0)=2220967984329916416\) in the order \(S,T,r,c,d\). To differentiate the third component, note that replacing \(Z\) by \(\lambda\cdot Z\) in \(G\) replaces \(c,d\) by \(\sqrt{\lambda}\cdot c,\sqrt{\lambda}\cdot d\). The field in the original third coordinate acquires a factor \(\lambda\). Thus, writing \(E=c\cdot\partial_c+d\cdot\partial_d\), the two identities at \(Z=1\) are
 \[
@@ -43,7 +43,7 @@ Since \(U,V,E\) have divergences \(0,0,2\), the second identity gives \(\operato
 
 ## Computing the field
 
-[§2.4B](../../docs/02-explicit-constructions.md#a-directional-resultant) gives all four polynomials from one resultant. Write \(f_1,f_2,f_3\) for the terms of positive degree in the increment \(v\) at \((S,T,1)\). Define
+[§4.6](../../docs/04-explicit-constructions.md#a-directional-resultant) gives all four polynomials from one resultant. Write \(f_1,f_2,f_3\) for the terms of positive degree in the increment \(v\) at \((S,T,1)\). Define
 \[
 R_i(\epsilon)=\operatorname{Res}_v\big(
 f_1+\epsilon\cdot T\cdot v_i,\,

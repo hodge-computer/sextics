@@ -1,6 +1,6 @@
 # The subset Euler field at \(q=2\)
 
-For \(I=\{X_1,X_2\}\), we have \(\deg_I A+|I|=4+2=6\). Thus [Diamond, Lemma 3.6](https://arxiv.org/pdf/2603.29157#page=20) applies. With \(E=X_1\cdot\partial_{X_1}+X_2\cdot\partial_{X_2}\), the [subset Euler construction](../../docs/02-explicit-constructions.md#22-euler-and-nambu-fields) gives
+For \(I=\{X_1,X_2\}\), we have \(\deg_I A+|I|=4+2=6\). Thus [Diamond, Lemma 3.6](https://arxiv.org/pdf/2603.29157#page=20) applies. With \(E=X_1\cdot\partial_{X_1}+X_2\cdot\partial_{X_2}\), the [subset Euler construction](../../docs/04-explicit-constructions.md#42-euler-and-nambu-fields) gives
 \[
 D=E(F)=6(X_1^6+X_2^6),\qquad N=\tfrac12\cdot A\cdot E.
 \]

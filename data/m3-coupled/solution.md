@@ -18,7 +18,7 @@ Take \(w=(\rho\cdot x+p)\cdot\partial_x+(\rho\cdot y+q)\cdot\partial_y\) with \(
 \]
 The determinant is the degree-ten denominator in [`witness.json`](witness.json).
 
-By [cofactor transport](../../docs/02-explicit-constructions.md#21-cofactor-transport), \(V=\operatorname{adj}(d\Phi)\cdot(w\circ\Phi)\) satisfies
+By [cofactor transport](../../docs/04-explicit-constructions.md#41-cofactor-transport), \(V=\operatorname{adj}(d\Phi)\cdot(w\circ\Phi)\) satisfies
 \[
 V(F)=A+t\cdot F,\qquad \operatorname{div}V=t,\qquad t=2\Delta\cdot(\rho\circ\Phi).
 \]

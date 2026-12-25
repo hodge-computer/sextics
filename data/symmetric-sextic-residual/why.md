@@ -16,7 +16,7 @@ F=\sum_{i=0}^{2}(X_i^6+Y_i^6)
 
 It has independent \(S_3\) symmetries in the two coordinate blocks. Although \(A\) is symmetric, a transposition negates the residue volume. The residue therefore has the sign character in each factor. The elementary-symmetric quotient's Jacobian density \(\Delta_X\Delta_Y\) serves a different character.
 
-The [two-reflection theorem of Chapter 3B](../../docs/03b-weighted-threefolds.md) reaches this residual class. Make the rational coordinate change
+The [two-reflection theorem of Chapter 11](../../docs/11-weighted-threefolds.md) reaches this residual class. Make the rational coordinate change
 
 \[
 (X_0,X_1,X_2)=(a+s,a-s,b),

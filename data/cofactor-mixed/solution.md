@@ -12,7 +12,7 @@ F=C^3+C\cdot X_1^2\cdot Y_1^2+X_1^6+Y_1^6+Y_2^6+D,\qquad D=4r^2+X_2^6.
 
 In these coordinates \(w=(r/2)\cdot\partial_r+(X_2/6)\cdot\partial_{X_2}\) fixes \(F-D\) and satisfies \(w(D)=D\). Its divergence is \(2/3\), so the multiplier \(b=X_2^2\cdot Y_1\) supplies the missing third through \(w(b)=b/3\). Thus \(\operatorname{div}(b\cdot w)=b\).
 
-[Cofactor transport](../../docs/02-explicit-constructions.md#21-cofactor-transport) of \(b\cdot w\) gives
+[Cofactor transport](../../docs/04-explicit-constructions.md#41-cofactor-transport) of \(b\cdot w\) gives
 \[
 N(F)=N(D)=J\cdot b\cdot D=A\cdot D,\qquad \operatorname{div}N=J\cdot b=A.
 \]

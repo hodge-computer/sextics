@@ -11,7 +11,7 @@ Compare the identical target on [the holdout](../holdout/solution.md#the-two-res
 \]
 It lacks the exchanged term proportional to \(y\cdot T^3\). Consequently the equation does not descend to the same weighted quotient, even though the balanced target has exactly the trace character used successfully on the holdout. A favorable target projection cannot compensate for the loss of the quotient geometry on which its primitive is constructed.
 
-The complementary quotient of [Chapter 2, §2.8](../../docs/02-explicit-constructions.md) has a different failure here. Its diagonal action with weights \((5,1,5)\) on \(Y\) gives the extra coupling weight two. Consequently the polynomial-density integration theorem on that quotient cannot be imported without first constructing a replacement quotient.
+The complementary quotient of [Chapter 4, §4.10](../../docs/04-explicit-constructions.md) has a different failure here. Its diagonal action with weights \((5,1,5)\) on \(Y\) gives the extra coupling weight two. Consequently the polynomial-density integration theorem on that quotient cannot be imported without first constructing a replacement quotient.
 
 The common factor \(X_0\cdot X_1\cdot Y_0\cdot Y_1\) in the first coupling and the added term still leaves useful structure. It suggests investigating adapted quadratic coordinates or a replacement cover, with the asymmetric combination of \(X_0^2\) and \(Y_1^2\) kept explicit. A successful construction must control both the equation and the density; matching the target's pairwise balance alone is insufficient.
 

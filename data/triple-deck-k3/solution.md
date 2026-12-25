@@ -1,6 +1,6 @@
 # A degree-twelve pencil for three cubic decks
 
-This is the [three-deck pencil of §3B.15](../../docs/03b-weighted-threefolds.md#3b15-a-degree-twelve-pencil-for-three-cubic-decks) with a numerator fixed by the three rotations. On each fibre we need a rational divergence in **five** variables. We first produce one relation by moving a presentation of the equation as a sum of three products. Two classes of primes then propagate the relation to every required numerator. Specialization, pullback and pole reduction give `Submission.certificate` for [the prescribed sextic](instance.rec).
+This is the [three-deck pencil of §11.13](../../docs/11-weighted-threefolds.md#1113-a-degree-twelve-pencil-for-three-cubic-decks) with a numerator fixed by the three rotations. On each fibre we need a rational divergence in **five** variables. We first produce one relation by moving a presentation of the equation as a sum of three products. Two classes of primes then propagate the relation to every required numerator. Specialization, pullback and pole reduction give `Submission.certificate` for [the prescribed sextic](instance.rec).
 
 ## The pencil
 
@@ -22,7 +22,7 @@ Over \(\mathbb C(h)\) take
 
 These pull back to \(q^6F\) and \(q^6A\). The variables have weights \((2,2,2,3,3)\) and characters \((0,0,2,1,-1)\) modulo four. Thus \(H\) has bidegree \((12,0)\) and \(P\) has bidegree \((12,2)\).
 
-The weighted divergence theorem of §3B.15 treats every pole index. The case used in [`DeckTarget.lean`](DeckTarget.lean) and [`DeckSeed.lean`](DeckSeed.lean) works for **every** nonzero \(H\) and every \(P\) of these bidegrees over a characteristic-zero field. It gives rational functions \(w_i\) in the five variables with
+The weighted divergence theorem of §11.13 treats every pole index. The case used in [`DeckTarget.lean`](DeckTarget.lean) and [`DeckSeed.lean`](DeckSeed.lean) works for **every** nonzero \(H\) and every \(P\) of these bidegrees over a characteristic-zero field. It gives rational functions \(w_i\) in the five variables with
 
 \[
  \sum_i\partial_i w_i=P/H^2.
@@ -32,7 +32,7 @@ This includes singular members. For the required \(H\), nonvanishing follows by 
 
 ## One moving presentation
 
-Write \(z=(X,Y,Z,U,V)\) and let \(f\) be the universal linear combination of the 33 monomials of bidegree \((12,0)\), over the rational function field \(K\) of their coefficients. We use the curve case of the [moving presentation criterion](../../docs/03b-weighted-threefolds.md#the-moving-presentation-criterion), with five spatial columns and one vertical column. The presentations are
+Write \(z=(X,Y,Z,U,V)\) and let \(f\) be the universal linear combination of the 33 monomials of bidegree \((12,0)\), over the rational function field \(K\) of their coefficients. We use the curve case of the [moving presentation criterion](../../docs/06-rational-propagation.md#the-moving-presentation-criterion), with five spatial columns and one vertical column. The presentations are
 
 \[
  f=\mathcal Q(B)=B_0B_1+B_2B_3+B_4B_5
@@ -59,7 +59,7 @@ Its coefficient of \(X^3Z^3U^2V^2\) is \(-73728\). This monomial survives modulo
 
 ### Passing to a curve over the generic equation
 
-[`DeckDirections.lean`](DeckDirections.lean) supplies integer preimages of 24 times **each** of the 33 monomials under \(d\mathcal Q_B\). This is the computational counterpart of the factor-ideal calculation in §3B.15. Taking the indicated homogeneous components and dividing by 24 gives 33 independent transverse directions. Adjoin \(\dot B\) and vary the presentation linearly in these 34 directions. The differential of the equation map in the transverse coordinates is the identity at the origin. Its 33 coefficients are therefore algebraically independent. The function field \(L\) of this slice is essentially of finite type over \(K\), with transcendence degree one.
+[`DeckDirections.lean`](DeckDirections.lean) supplies integer preimages of 24 times **each** of the 33 monomials under \(d\mathcal Q_B\). This is the computational counterpart of the factor-ideal calculation in §11.13. Taking the indicated homogeneous components and dividing by 24 gives 33 independent transverse directions. Adjoin \(\dot B\) and vary the presentation linearly in these 34 directions. The differential of the equation map in the transverse coordinates is the identity at the origin. Its 33 coefficients are therefore algebraically independent. The function field \(L\) of this slice is essentially of finite type over \(K\), with transcendence degree one.
 
 For a varying presentation let \(T\) be the transverse derivative matrix and \(b\) the derivative column for \(\dot B\). The velocity \((\det T,-\operatorname{adj}(T)b)\), in the order tangent then transverse, kills the coefficients of \(f\) and specializes to the original tangent. This yields a \(K\)-derivation \(\delta\) on \(L\). See [`DeckSection.lean`](DeckSection.lean) and [`DeckFiber.lean`](DeckFiber.lean).
 
@@ -94,7 +94,7 @@ At \((\alpha,s)=(1,0)\) the symbol \([B]_j=j!\cdot B/f^j\) represents the ordina
 
 Use the normalized Fermat point \(f_0=\sum_i z_i^{d_i+1}/(d_i+1)\). The words of [`DeckNormal.lean`](DeckNormal.lean) now specialize to monomials. The reduced frame in [`DeckFrame.lean`](DeckFrame.lean) has 24 vertices each at indices one and two, of character two modulo four. [`DeckReduction.lean`](DeckReduction.lean) and [`DeckRelations.lean`](DeckRelations.lean) lower gradient multiples and take a least-order nonzero derivative of the relation vector at \(f_0\). This gives a nonzero space of specialized relations even if the original vector vanished there.
 
-Use the [connected translation criterion of §3B.12](../../docs/03b-weighted-threefolds.md#two-prime-p-curvature-simplicity) in base-five order. [`DeckPropagation.lean`](DeckPropagation.lean) applies the prime iterate in [`PrimeMoments.lean`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/PrimeMoments.lean) to the specialized coefficient recurrence. [`DeckShifts.lean`](DeckShifts.lean) combines the one-variable tests of periods six and four in [`FermatShifts.lean`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/FermatShifts.lean). For large primes congruent to \(1,-1\) modulo twelve, the surviving terms give forward and reverse translations respectively. The argument in [`PivotTranslation.lean`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/PivotTranslation.lean) gives the same pivot status at both ends of every edge.
+Use the [connected translation criterion of §6.1](../../docs/06-rational-propagation.md#two-prime-p-curvature-simplicity) in base-five order. [`DeckPropagation.lean`](DeckPropagation.lean) applies the prime iterate in [`PrimeMoments.lean`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/PrimeMoments.lean) to the specialized coefficient recurrence. [`DeckShifts.lean`](DeckShifts.lean) combines the one-variable tests of periods six and four in [`FermatShifts.lean`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/FermatShifts.lean). For large primes congruent to \(1,-1\) modulo twelve, the surviving terms give forward and reverse translations respectively. The argument in [`PivotTranslation.lean`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/PivotTranslation.lean) gives the same pivot status at both ends of every edge.
 
 Every lower vertex has a common upper neighbour with \((1,1,1,1,1)\), and every upper vertex has a lower neighbour, as checked in [`DeckGraph.lean`](DeckGraph.lean). Hence all 48 positions are pivots. Lifting a basis gives a matrix of relations invertible at Fermat and therefore generically invertible. Reduction gives exactness for every numerator of bidegree \((12j,2)\) at index \(j\).
 
@@ -121,7 +121,7 @@ Each has zero divergence and kills \(h\). After dividing by \(q^6\) they are dua
 
 ## From arbitrary poles to the certificate
 
-We use [pole reduction on the cone](../../docs/01-certificates.md#from-a-rational-divergence-to-a-certificate) at \(q=1\). [`DeckSextic.lean`](DeckSextic.lean) proves primality by viewing \(F\) as monic in \(x\) and specializing \(y=T+1,\ p=i,\ a=q=r=0\). The result \(x^6+(T+1)^6-1\) is Eisenstein at \(T\). The same file checks both degrees.
+We use [pole reduction on the cone](../../docs/01-support-and-certificates.md#from-a-rational-divergence-to-a-certificate) at \(q=1\). [`DeckSextic.lean`](DeckSextic.lean) proves primality by viewing \(F\) as monic in \(x\) and specializing \(y=T+1,\ p=i,\ a=q=r=0\). The result \(x^6+(T+1)^6-1\) is Eisenstein at \(T\). The same file checks both degrees.
 
 The shared [`PoleReduction.lean`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/PoleReduction.lean) removes higher poles by skew corrections without changing the divergence. Once \(F\cdot W\) is regular at \((F)\), choose a regular \(u\) with \(u(F)=1\) and set
 \[
@@ -141,4 +141,4 @@ Consequently \(AD^2-DN(F)+F(D\operatorname{div}N-N(D))=F^2Q\), exactly the requi
 
 The instance and deck-sector analysis are due to `benediamond` and the project contributors. See [the motivation](why.md) and [the discussion of the K3 fibration](https://github.com/hodge-computer/sextics/discussions/339#discussioncomment-20583046). The pencil here fixes \(qr/p^2\) and works with a different generic fibre.
 
-The method draws on [Chapter 3B](../../docs/03b-weighted-threefolds.md), the [`DoubleOctic`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/README.md) construction from `fqlx`'s [`klein-conjugate-invariant`](../klein-conjugate-invariant/solution.md), and the propagation arguments of `fqlx` in the original proof of `cycle-q2` and `benediamond` in [`four-plus-two-residual`](../four-plus-two-residual/solution.md). The shared [`KoszulTrace`](../../formal/lean/HodgeComputer/Constructions/KoszulTrace/README.md), [`TwistedDeRham`](../../formal/lean/HodgeComputer/Constructions/TwistedDeRham/README.md) and [`ResidueCalculus`](../../formal/lean/HodgeComputer/Constructions/ResidueCalculus/README.md) libraries supply the separation, specialization and normalization results. The prime test adapts `fqlx`'s [`off-paired` proof](../off-paired/solution.md). The local pole argument draws on `kejace`'s [`quadric-contact-residual` proof](../quadric-contact-residual/solution.md). OpenAI Codex assisted with the mathematics, Lean implementation, checking and exposition.
+The method draws on [Chapter 11](../../docs/11-weighted-threefolds.md), the [`DoubleOctic`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/README.md) construction from `fqlx`'s [`klein-conjugate-invariant`](../klein-conjugate-invariant/solution.md), and the propagation arguments of `fqlx` in the original proof of `cycle-q2` and `benediamond` in [`four-plus-two-residual`](../four-plus-two-residual/solution.md). The shared [`KoszulTrace`](../../formal/lean/HodgeComputer/Constructions/KoszulTrace/README.md), [`TwistedDeRham`](../../formal/lean/HodgeComputer/Constructions/TwistedDeRham/README.md) and [`ResidueCalculus`](../../formal/lean/HodgeComputer/Constructions/ResidueCalculus/README.md) libraries supply the separation, specialization and normalization results. The prime test adapts `fqlx`'s [`off-paired` proof](../off-paired/solution.md). The local pole argument draws on `kejace`'s [`quadric-contact-residual` proof](../quadric-contact-residual/solution.md). OpenAI Codex assisted with the mathematics, Lean implementation, checking and exposition.

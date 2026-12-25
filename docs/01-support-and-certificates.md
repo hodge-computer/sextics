@@ -1,16 +1,47 @@
-# 1B. From invariant cohomology to rational certificates
+# 1. Divisor support, residues and certificates
 
-[Previous: the generic fiber](01a-generic-fiber.md) · [Contents](README.md) · [Next: explicit constructions](02-explicit-constructions.md)
+[Previous: reading guide](README.md) · [Contents](README.md) · [Next: geometric support](02-geometric-support.md)
 
-Let \(k\) be a field of characteristic zero and \(X\subset\mathbb P^n_k\) a smooth hypersurface, \(n\ge2\). Over \(\mathbb C\), [Chapter 1A](01a-generic-fiber.md#restriction-to-the-generic-point) reduces the test for divisor support of a middle degree class to integrating a rational \((n-1)\)-form on \(X\). Write \(\rho_A\) for the generic representative of a hypersurface residue. The intrinsic equation is
+Divisor support can be tested by rational integration. We first explain the intrinsic criterion and then express it for hypersurface residues as an identity in ambient coordinates. The poles of a primitive record a supporting divisor.
+
+## 1.1 Divisor support and the generic image
+
+Let \(T\) be smooth, integral and projective over a field \(k\) of characteristic zero. Write \(L=k(T)\). We use algebraic de Rham cohomology, with \(H^i_{\mathrm{dR}}(L/k)\) computed by the complex of Kähler differentials of the field.
+
+**Definition (generic image).** The image of projective cohomology at the generic point is
+\[
+H^i_\eta(T/k)=\operatorname{im}\bigl(H^i_{\mathrm{dR}}(T/k)\longrightarrow H^i_{\mathrm{dR}}(L/k)\bigr).
+\]
+Over \(\mathbb C\) we use the two coniveau filtrations of Lewis, *A Survey of the Hodge Conjecture*, Lecture 7.
+
+- The **arithmetic** (or **geometric**) filtration \(N^p_{\text{a}}H^i(T,\mathbb Q)\) consists of classes vanishing off a closed subset of codimension at least \(p\).
+- The **Hodge coniveau** filtration \(N^p_{\text{h}}H^i(T,\mathbb Q)\) is the largest rational Hodge substructure whose complexification lies in \(F^pH^i(T,\mathbb C)\).
+
+In particular \(N^1_{\text{a}}H^i(T,\mathbb Q)\) consists of classes supported on a divisor. A finite collection of such classes is supported on the union of their divisors. Put
+\[
+ H^i_\eta(T,\mathbb Q)=H^i(T,\mathbb Q)/N^1_{\text{a}}H^i(T,\mathbb Q).
+\]
+Its complexification is \(H^i_\eta(T/\mathbb C)\). Indeed the complex of field differentials is the filtered direct limit of the complexes of regular forms on nonempty affine opens. Taking cohomology commutes with this limit. By [de Rham comparison](https://www.numdam.org/item/PMIHES_1966__29__95_0/), on each such open the kernel of restriction is the complexification of the rational kernel. A finite set of classes vanishing on possibly different opens vanishes on their intersection. We often omit the ground field.
+
+The distinction between the image and the whole field cohomology matters even for a line. One has \(H^1_\eta(\mathbb P^1)=0\), whereas \(dt/t\) has nonzero class in the function field, as its residue at zero is one.
+
+In dimension \(m\) a middle degree class restricts to a rational top form \(\rho\) modulo exact forms. Thus
+\[
+\text{the class is supported on a divisor}
+\quad\Longleftrightarrow\quad
+\rho=d\sigma,\qquad \sigma\in\Omega^{m-1}_{L/k}
+\]
+over \(k=\mathbb C\). For an even sextic fourfold \(X\) with sign involution \(\tau\), we ask whether \(H^4_\eta(X,\mathbb Q)^\tau=0\). For hypersurface residues we will express this condition by rational certificates.
+
+## 1.2 The key equation
+
+Let \(k\) be a field of characteristic zero and \(X\subset\mathbb P^n_k\) a smooth hypersurface, \(n\ge2\). Over \(\mathbb C\), [restriction to the generic point](#11-divisor-support-and-the-generic-image) reduces the test for divisor support of a middle degree class to integrating a rational \((n-1)\)-form on \(X\). Write \(\rho_A\) for the generic representative of a hypersurface residue. The intrinsic equation is
 \[
 \rho_A=d\sigma,\qquad \sigma\in\Omega^{n-2}_{k(X)/k}.
 \]
 One can express the existence of \(\sigma\) by one divisibility condition in ambient coordinates. This is [Diamond's certificate](https://arxiv.org/html/2603.29157v3#S2.SS3).
 
 Two questions arise. If the supporting divisor is free to vary, partial fractions in one variable suffice to pass between the two primitives. If the support is prescribed, we must keep track of regularity along the whole of its complement.
-
-## The key equation
 
 Put \(P=\mathbb P^n_k\), \(Z=(Z_0,\ldots,Z_n)\), \(\epsilon=\sum_i Z_i\partial_i\) and \(\Omega=\iota_\epsilon(dZ_0\wedge\cdots\wedge dZ_n)\). For a nonzero homogeneous \(F\) of degree \(d>0\), an integer \(q\ge0\) and a homogeneous \(A\) of degree \(d(q+1)-(n+1)\), put
 \[
@@ -37,7 +68,36 @@ Indeed \(\beta\) has weight zero and \(\iota_\epsilon\beta=0\). On the cone writ
 \]
 The last terms cancel in the quotient rule. Thus a certificate integrates the principal part of \(\omega_A\) along \(X=V(F)\). The modulus \(F^{q+1}\) discards exactly the forms regular there.
 
-## Restriction to the generic point
+## 1.3 Integration on the projective line
+
+Let \(E/k\) be a finitely generated field extension in characteristic zero, of transcendence degree \(b\ge1\), and let \(y\) be an indeterminate. On \(C=\mathbb P^1_E\), relative field cohomology is determined by residue data since \(H^1_{\mathrm{dR}}(C/E)=0\). Partial fractions also give an explicit way to lift primitives of absolute residues. Take a finite closed point \(p\) of the affine \(y\)-line and put \(E_p=E(\theta)\), where \(\theta=y(p)\). Write logarithmic differentials last. The map
+\[
+s_p(\lambda)=\operatorname{Tr}_{E_p(y)/E(y)}
+   \bigl(\lambda\wedge d\log(y-\theta)\bigr),
+\qquad \lambda\in\Omega^j_{E_p/k},
+\]
+commutes with \(d\), has residue \(\lambda\) at \(p\) and has no other finite poles. Indeed, over a splitting field only the summand for the chosen root has a pole there. The residue of \(s_p(\lambda)\) at infinity is \(-\operatorname{Tr}_{E_p/E}\lambda\). It is essential to differentiate the moving root in \(d\log(y-\theta)\).
+
+**Lemma (lifting a primitive).** Let \(\omega\in\Omega^{b+1}_{E(y)/k}\). At each finite pole \(p\) let \(\rho_p\in\Omega^b_{E_p/k}\) be its residue, computed with \(y-\theta\) as parameter. Then
+\[
+\omega=d\gamma+\sum_p s_p(\rho_p).
+\]
+At a finite pole of order \(m\), \(\gamma\) has order at most \(m-1\), and it has no other finite poles. Thus \(\omega\) is exact if and only if every \(\rho_p\) is exact. Given \(d\sigma_p=\rho_p\), a primitive is \(\gamma+\sum_p s_p(\sigma_p)\).
+
+*Proof.* Write \(\omega=R(y)\eta\wedge dy\) for a base volume form \(\eta\). Expand \(R\) in partial fractions over a splitting field. The simple fractions give the displayed sum since \(\eta\wedge d\theta=0\). Integrate the polynomial and higher fractions in \(y\), taking zero integration constants. The result \(H\) is invariant under permutation of the conjugate roots and \(\gamma=(-1)^b H\eta\) has the asserted bounds. Conversely, in a Laurent expansion with \(u=y-\theta\), the coefficient of \(du/u\) in an exterior derivative is the derivative of that coefficient in the primitive. The \(u\)-derivative of a Laurent series has zero residue. ∎
+
+For instance over \(E=k(u)\) consider \(du\wedge dy/(y^2-u)\). At the closed point \(y^2=u\) the residue is \(du/(2\theta)=d\theta\). The lift gives
+\[
+\operatorname{Tr}\bigl(\theta\,d\log(y-\theta)\bigr)
+   =\frac{2u\,dy-y\,du}{y^2-u},\qquad
+d\left(\frac{2u\,dy-y\,du}{y^2-u}\right)
+   =\frac{du\wedge dy}{y^2-u}.
+\]
+The term \(-y\,du\) comes from differentiating \(\theta\). The nonzero relative residue rules out integration in \(y\) alone.
+
+In general, if \(\omega\) has just one finite pole \(p\) and is regular at infinity, the residue theorem puts \(\rho_p\) in the kernel of trace. In testing its exactness one may restrict the primitive to that kernel by subtracting its normalized trace.
+
+## 1.4 Restriction to the generic point
 
 Suppose \(X\) is smooth, \(n\ge2\), \(d\ge2\) and \(q\ge1\). Then \(X\) is geometrically integral, since any two hypersurface components would meet. On \(Z_0=1\) write \(x_i=Z_i/Z_0\), \(y=x_n\) and
 \[
@@ -60,7 +120,7 @@ This is an ordinary one-variable residue. Only its class modulo exact forms is i
 
 Over \(\mathbb C\), for \(1\le q\le n-1\), they are equivalent to divisor support of \(\operatorname{Res}_X(\omega_A)\).
 
-*Proof.* Apply the [lifting lemma on the projective line](01a-generic-fiber.md#integration-on-the-projective-line) to the ambient space over \(E\). There is at most one finite pole as a closed point of that line. If \(d\sigma=\rho_A\), the lemma gives
+*Proof.* Apply the [lifting lemma on the projective line](#13-integration-on-the-projective-line) to the ambient space over \(E\). There is at most one finite pole as a closed point of that line. If \(d\sigma=\rho_A\), the lemma gives
 \[
 \beta=\gamma+
 \operatorname{Tr}_{L(y)/E(y)}
@@ -81,25 +141,41 @@ Indeed \(a_h/F^{h+1}=a_{h-1}/F^h-\partial_y(a_h/(hGF^h))\). The last term times 
 \rho_A=\left.\frac{a_0}{G}\right|_X\eta .
 \qquad\text{(2)}
 \]
-This is the Poincaré residue of the remaining simple pole, with the normal differential last. For \(1\le q\le n-1\) it represents the restriction of the [cohomological residue](01-certificates.md#residues-of-forms-with-higher-poles) to \(L\). The assertion over \(\mathbb C\) follows from the definition of the generic image. ∎
+This is the Poincaré residue of the remaining simple pole, with the normal differential last. For \(1\le q\le n-1\) it represents the restriction of the [cohomological residue](#16-residues-of-forms-with-higher-poles) to \(L\). The assertion over \(\mathbb C\) follows from the definition of the generic image. ∎
 
-In (2) differentiate **before** restricting to \(X\). For instance, at \(q=1\) the coefficient is \((\partial_y A)/G^2-A(\partial_yG)/G^3\) on \(X\). The proof allows new poles away from \(X\). [§5.3](05-computation.md#53-eliminating-linear-variables-without-discarding-solutions) gives a polynomial strictification that also works for singular equations.
+In (2) differentiate **before** restricting to \(X\). For instance, at \(q=1\) the coefficient is \((\partial_y A)/G^2-A(\partial_yG)/G^3\) on \(X\). The proof allows new poles away from \(X\). [§15.3](15-computation.md#153-eliminating-linear-variables-without-discarding-solutions) gives a polynomial strictification that also works for singular equations.
 
-**Corollary (certificates over a fibration).** Let \(1\le q\le n-1\). Choose any tower \(k\subset E'\subset L\) as in [§1A.1](01a-generic-fiber.md#1a1-the-image-from-the-projective-fiber), with base coordinates \(t_1,\ldots,t_b\) and smooth projective generic fiber \(T/E'\) of dimension \(r=n-1-b\). Write \(\rho_A=dt_1\wedge\cdots\wedge dt_b\wedge\omega\) with \(\omega\) a relative top form. Then \([\rho_A]\in I(T/E'/k)\), and a certificate exists exactly when
-\[
-[\omega]=\sum_{i=1}^b\nabla_{\partial_{t_i}}v_i,\qquad
-v_i\in M=H^r_{\mathrm{dR}}(L/E').
-\]
-
-*Proof.* Apply the [middle degree theorem](01a-generic-fiber.md#1a2-the-middle-degree-theorem) to the residue on \(X\) and the top-degree formula to its restriction to \(L\). Membership in \(I\) concerns the class modulo covariant derivatives on the base. A particular coefficient \([\omega]\) need not lie in \(H^r_\eta(T/E')\). ∎
-
-## The hypersurface and its targets
+## 1.5 The hypersurface and its targets
 
 For the sextic fourfold write \(Z=(X_0,X_1,X_2,Y_0,Y_1,Y_2)\) and \(\tau(X,Y)=(X,-Y)\). Assume \(F\) is even in the total \(Y\)-degree. Here \(\deg A=6q\) and \(\deg v_i=6q-5\). Since \(\tau^*\Omega=-\Omega\), odd numerators give invariant forms. For odd \(A\), averaging \(v\) with \(-\tau v(\tau Z)\) makes \(v_0,v_1,v_2\) odd and \(v_3,v_4,v_5\) even.
 
 **Corollary (reduction to pole order three).** One has \(H^4_\eta(X,\mathbb Q)^\tau=0\) if and only if every odd monomial of degree twelve has a certificate at \(q=2\) over \(\mathbb C\).
 
-*Proof.* The ambient class is the square of the hyperplane class, hence supported. By the [residue theorem](01-certificates.md#projective-residues-and-the-hodge-filtration) and projection onto invariants, the indicated residues span the invariant part of \(F^2H^4(X,\mathbb C)_{\mathrm{prim}}\). If they die at the generic point, so do their conjugates since the kernel is defined over \(\mathbb Q\). Together \(F^2\) and \(\overline{F^2}\) exhaust the invariant primitive part. The converse is the generic residue criterion. ∎
+*Proof.* The ambient class is the square of the hyperplane class, hence supported. By the [residue theorem](#projective-residues-and-the-hodge-filtration) and projection onto invariants, the indicated residues span the invariant part of \(F^2H^4(X,\mathbb C)_{\mathrm{prim}}\). If they die at the generic point, so do their conjugates since the kernel is defined over \(\mathbb Q\). Together \(F^2\) and \(\overline{F^2}\) exhaust the invariant primitive part. The converse is the generic residue criterion. ∎
+
+### The invariant Hodge numbers
+
+Write \(S=\mathbb C[X_{0},X_{1},X_{2},Y_{0},Y_{1},Y_{2}]\) and let \(\pm \) indicate total \(Y\)-parity. Counting by \(Y\)-degree gives
+
+\[
+\begin{gathered}
+\operatorname{dim} S_{6}^{+} = 28+90+90+28 = 236,\\
+\operatorname{dim} S_{6}^{-} = 63+100+63 = 226.
+\end{gathered}
+\]
+
+Indeed, the summand of \(Y\)-degree \(j\) has dimension \(\binom{8-j}{2}\binom{j+2}{2}\). Hence the parameter space of even sextics is \(\mathbb P^{235}\). For smooth \(F\) its six quintic partial derivatives form a regular sequence: their affine common zero is only the origin, and a homogeneous system of parameters in a polynomial ring is regular. The Koszul resolution, with three even and three odd generators, gives the Hilbert and trace series
+
+\[
+\begin{gathered}
+H(t) = (1+t+t^{2}+t^{3}+t^{4})^{6},\\
+\Theta (t) = (1+t^{2}+t^{4}+t^{6}+t^{8})^{3},\\
+\operatorname{dim} (R_F)_m^\pm  = ([t^{m}]H \pm  [t^{m}]\Theta )/2,\\
+R_F = S/J(F).
+\end{gathered}
+\]
+
+Here \(J(F)\) is the ideal generated by the six partial derivatives of \(F\), and \(h\) denotes the hyperplane class. For example, the trace follows by dividing \((1-t^{5})^{3}(1+t^{5})^{3}\) by \((1-t)^{3}(1+t)^{3}\). The [projective residue theorem](#projective-residues-and-the-hodge-filtration) therefore gives primitive invariant Hodge numbers \((208,866,208)\), in types \((3,1),(2,2),(1,3)\). In degree six, the same calculation is \(226-18=208\): the odd Jacobian directions are \(Y_{j}F_{X_{i}}\) and \(X_{i}F_{Y_{j}}\), and there are no linear syzygies among the quintic partials. The ambient \(h^{2}\) adds one algebraic middle direction.
 
 ### The cubic cover
 
@@ -108,7 +184,7 @@ There is a two-dimensional coefficient space for the integration problem on ever
 X=(1,x_1,x_2),\qquad Y=t(1,y_1,y_2),\qquad s=t^2,\qquad
 E=k(x_1,x_2,y_1,y_2).
 \]
-Then \(F=g(s)\) is cubic and \(A=t\,a(s)\) for odd \(A\). If the pure \(Y\) term vanished, \(F\) would vanish to order at least two on the \(Y\)-plane by parity. Thus \(g(t^2)\) has degree six in \(t\). It is irreducible over \(E\) since this chart of \(X\) is integral. The fixed field is the cubic field \(L_0=k(X)^\tau=E(\theta)\) with \(\theta=t^2|_X\). Put \(V=\ker(\operatorname{Tr}_{L_0/E})\). This is the rank-two summand of the [natural cubic cover](04-known-locus-and-frontier.md#the-natural-cubic-cover-and-its-standard-representation).
+Then \(F=g(s)\) is cubic and \(A=t\,a(s)\) for odd \(A\). If the pure \(Y\) term vanished, \(F\) would vanish to order at least two on the \(Y\)-plane by parity. Thus \(g(t^2)\) has degree six in \(t\). It is irreducible over \(E\) since this chart of \(X\) is integral. The fixed field is the cubic field \(L_0=k(X)^\tau=E(\theta)\) with \(\theta=t^2|_X\). Put \(V=\ker(\operatorname{Tr}_{L_0/E})\). This is the rank-two summand of the [natural cubic cover](14-coefficient-families.md#the-natural-cubic-cover-and-its-standard-representation).
 
 **Corollary.** For \(q\ge1\) put
 \[
@@ -183,7 +259,7 @@ Since \(dR/R=\tfrac13d\log H\), projection intertwines the stated connections. I
 
 If \(D\) is a nonzero square and \(P\ne0\), the same formulas split \(V\) over \(E\) and both scalar equations are required, with opposite signs on \(\tfrac13d\log H\). For \(P=0\) the lines \(ET\) and \(ET^2\) are already preserved by differentiation. Neither construction requires cube roots of unity in \(E\).
 
-## Residues of forms with higher poles
+## 1.6 Residues of forms with higher poles
 
 For a smooth sextic fourfold and a homogeneous \(D\) of positive degree coprime to \(F\), put \(U=\mathbb P^5\setminus V(D)\) and \(X^\circ=X\cap U\). At pole order three write \(c_A=\operatorname{Res}_X(A\Omega/F^3)\). Consider the maps
 \[
@@ -271,7 +347,7 @@ Thus every class in its fifth hypercohomology has a representative \(A\Omega/F^3
 \quad\Longleftrightarrow\quad
 \text{a certificate exists with poles confined to }V(D).
 \]
-This bounds the pole of the primitive along \(X\). The [bound on its poles along \(V(D)\)](01-certificates.md#prescribed-support-and-pole-multiplicity) is a separate assertion.
+This bounds the pole of the primitive along \(X\). The [bound on its poles along \(V(D)\)](#19-prescribed-support-and-pole-multiplicity) is a separate assertion.
 
 *Proof.* Work with algebraic forms. Both \(U\) and \(X^\circ\) are affine. Put
 \[
@@ -354,7 +430,7 @@ The two proofs use the same local calculation. The successive quotients in the p
 
 **Remark (essential singularities).** Even an unrestricted holomorphic primitive on \(U\setminus X\) modulo a holomorphic error on \(U\) suffices. Indeed if \(\omega_A=d\beta+h\) there, the integral over a small normal circle bundle above any \((n-1)\)-cycle in \(X^\circ\) vanishes by Stokes, since the tube bounds in \(U\) and \(dh=0\). By [Leray's residue formula](https://www.numdam.org/item/BSMF_1959__87__81_0/) applied after reduction to a simple pole, all periods of the residue vanish. Thus (4) supplies an algebraic primitive modulo regular forms even if the original \(\beta\) has essential singularities.
 
-## Jacobian reduction and exact verification
+## 1.7 Jacobian reduction and exact verification
 
 By Griffiths's graded isomorphism [Voisin, II, Theorem 6.10 and Corollary 6.12](https://doi.org/10.1017/CBO9780511615177), the primitive quotient \(F^{n-1-q}/F^{n-q}\) is the degree \(d(q+1)-(n+1)\) piece of \(\mathbb C[Z]/J(F)\), where \(J(F)=(\partial_i F)_i\). For \(q\ge1\) the reduction is explicit. If \(A=G(F)\) for a homogeneous polynomial field \(G\) of degree \(d\cdot q-n\), (1) with \(v=G/q\) leaves
 \[
@@ -371,7 +447,7 @@ The reduced numerator \(X_1^3X_2^2Y_0/2\) is nonzero modulo \((Z_0^5,\ldots,Z_5^
 
 At \(q=0\) the key equation forces \(F\mid A\), hence \(A=0\) by degree. Geometrically a nonzero holomorphic top form cannot be supported on a divisor, since it remains nonzero as a logarithmic top form on a resolution of the support and logarithmic Hodge theory injects these forms into the cohomology of the complement. For the sextic the only odd constant target is zero.
 
-## One denominator and the normalized equations
+## 1.8 One denominator and the normalized equations
 
 Return to \(P=\mathbb P^n\) and abbreviate the numerator in (1) by
 \[
@@ -389,7 +465,7 @@ Indeed
 D^2K_q(F,A;N/D)=D\bigl(AD-q\cdot N(F)\bigr)+FB_D(N).
 \qquad\text{(5)}
 \]
-Divisibility by \(F\) first gives \(AD-q\cdot N(F)=FH\). Replacing \(N\) by \(N+H\epsilon/(d\cdot q)\) enforces \(E_1\) and leaves \(K_q\) unchanged since \(\iota_\epsilon\Omega=0\). Equation (5) now gives \(E_2\). Conversely the two equations imply the key equation, with strictness exactly when \(B_D(N)=0\). For a fixed denominator the quotient \(B_D(N)/F^q\) must be allowed to vary. See [§5.1](05-computation.md#51-fixing-a-denominator-makes-the-problem-linear).
+Divisibility by \(F\) first gives \(AD-q\cdot N(F)=FH\). Replacing \(N\) by \(N+H\epsilon/(d\cdot q)\) enforces \(E_1\) and leaves \(K_q\) unchanged since \(\iota_\epsilon\Omega=0\). Equation (5) now gives \(E_2\). Conversely the two equations imply the key equation, with strictness exactly when \(B_D(N)=0\). For a fixed denominator the quotient \(B_D(N)/F^q\) must be allowed to vary. See [§15.1](15-computation.md#151-fixing-a-denominator-makes-the-problem-linear).
 
 ### From a rational divergence to a certificate
 
@@ -412,7 +488,7 @@ To recover homogeneity, write \(b=N/D\) and delete from \(D\) the homogeneous su
 \]
 This changes \(b\) by an element of \(F^{q+1}\mathcal O_{(F)}^{n+1}\) and hence preserves the key equation modulo \(F^{q+1}\). The lowest nonzero homogeneous part of \(D'\) is a unit at \((F)\). Thus Laurent expansion under \(Z\mapsto t\cdot Z\) has regular coefficients there, also for the error divided by \(F^{q+1}\) since its polynomial numerator is divisible by that power. Taking the component of \(b\) of degree \(d\cdot q-n\) gives the required certificate. The Euler correction above then gives the normalized equations. ∎
 
-For \(q=1\) one can normalize before homogenizing. Once \(F\cdot W\) is regular, set \(e=\operatorname{div}(F\cdot W)\) and \(b=F\cdot(e\cdot u-W)\). Then \(b(F)=A\) and \(\operatorname{div}b=F\cdot\operatorname{div}(e\cdot u)\). For a sextic fourfold [§2.7](02-explicit-constructions.md#clearing-a-residue-primitive) preserves both conditions under homogenization.
+For \(q=1\) one can normalize before homogenizing. Once \(F\cdot W\) is regular, set \(e=\operatorname{div}(F\cdot W)\) and \(b=F\cdot(e\cdot u-W)\). Then \(b(F)=A\) and \(\operatorname{div}b=F\cdot\operatorname{div}(e\cdot u)\). For a sextic fourfold [§4.9](04-explicit-constructions.md#clearing-a-residue-primitive) preserves both conditions under homogenization.
 
 ### Euler freedom and denominator gauges
 
@@ -428,7 +504,7 @@ B_{D+tF}(N+tA\epsilon/6)=B_D(N)+tF(\operatorname{div}N+tA).
 \]
 This preserves \(E_2\) modulo \(F\) but can change the rational form and its strictness.
 
-## Prescribed support and pole multiplicity
+## 1.9 Prescribed support and pole multiplicity
 
 Let \(X\subset P=\mathbb P^n\) be smooth, \(n\ge2\), \(1\le q\le n-1\), and let \(D\) be nonconstant, homogeneous and coprime to \(F\). Write \(D_{\mathrm{red}}\) for its squarefree part, \(R=V(D_{\mathrm{red}})\), \(U=P\setminus R\) and \(T=R|_X\). We allow singular \(R\) and nonreduced \(T\).
 
@@ -440,9 +516,9 @@ Let \(X\subset P=\mathbb P^n\) be smooth, \(n\ge2\), \(1\le q\le n-1\), and let 
 
 Thus \(D^q\) also suffices. The numerator can be taken over the field of definition of \(F,A,D\). On the even sextic, for odd \(A\) and even \(D\), one may impose the component parities on the field.
 
-The [fixed-open criterion](01-certificates.md#principal-parts-on-an-affine-open) proves \(1\Leftrightarrow2\). For \(1\Rightarrow3\) we must bound the pole order on \(R\) by \(q\).
+The [fixed-open criterion](#principal-parts-on-an-affine-open) proves \(1\Leftrightarrow2\). For \(1\Rightarrow3\) we must bound the pole order on \(R\) by \(q\).
 
-**Strictness.** On this fixed \(U\), the regular error \(h=\omega_A-d\beta\) has a class in \(H^n_{\mathrm{dR}}(U)\). Its vanishing is exactly what permits a correction of \(\beta\) by a regular form on \(U\) to obtain a strict primitive. The [generic construction](01-certificates.md#restriction-to-the-generic-point) can shrink \(U\). See [§5.3](05-computation.md#the-regular-error-and-its-cohomological-obstruction) for the effect on denominators.
+**Strictness.** On this fixed \(U\), the regular error \(h=\omega_A-d\beta\) has a class in \(H^n_{\mathrm{dR}}(U)\). Its vanishing is exactly what permits a correction of \(\beta\) by a regular form on \(U\) to obtain a strict primitive. The [generic construction](#14-restriction-to-the-generic-point) can shrink \(U\). See [§15.3](15-computation.md#the-regular-error-and-its-cohomological-obstruction) for the effect on denominators.
 
 ### Bounding the order along the support
 
@@ -505,7 +581,7 @@ Every effective divisor on the sextic fourfold is cut out by an ambient polynomi
 
 For \(1\le q<n-1\), the pairs \((A,q)\) and \((FA,q+1)\) define the same form and have the same possible supports. Explicitly \(K_{q+1}(F,FA;Fv)=F K_q(F,A;v)\). The reverse implication with support fixed follows from (4).
 
-On a smooth sextic fourfold, [§3.1](03-geometric-support.md#31-divisor-support-and-its-source) rules out every power of \(D\) for a nonzero primitive residue if each irreducible component of \(T_{\mathrm{red}}\) is smooth.
+On a smooth sextic fourfold, [§2.1](02-geometric-support.md#21-divisor-support-and-its-source) rules out every power of \(D\) for a nonzero primitive residue if each irreducible component of \(T_{\mathrm{red}}\) is smooth.
 
 ### Why the square can be necessary
 
@@ -520,7 +596,7 @@ The class has nonzero \((2,2)\) component since \(A\notin J(F)\). With \(\epsilo
 \]
 Over \(D\), normalize and project onto the character of \(A\) under the six independent sixth-root scalings. This preserves the equations since \(D,F\) are invariant. The exponents in \(N_i\) must be congruent modulo six to \((3,3,3,1,1,1)+e_i\). These least residues already sum to the required degree thirteen. Hence \(N_i=c_iAZ_i\), and \(E_1\) forces \(N=A\epsilon_X/12\). But \(B_D(N)=AD/2\) is not divisible even by \(F\).
 
-## Combining certificates and descending coefficients
+## 1.10 Combining certificates and descending coefficients
 
 For fixed \(F,q\) the equation is linear in \((A,v)\). If \(D^2K_q(F,A;N/D)=F^{q+1}Q\), write the cleared certificate as \((D,N,Q)\). For targets \(A,B\) addition takes the form
 \[
@@ -546,7 +622,7 @@ Averaging projects onto the desired character. The product of the conjugate deno
 
 For a sextic containing all six pure powers let \(L(F)\subset\mathbb Z^6\) be generated by differences of exponents of its monomials. Over \(\mathbb C\) the diagonal substitutions preserving \(F\) up to scalar are exactly the characters of \(\mathbb Z^6/L(F)\). Modulo scalars they form a finite group, since the six \(\gamma_i^6\) agree. Within one degree two monomials have the same character exactly when their exponents differ by \(L(F)\). For a full-support even sextic this lattice consists of all vectors of total sum zero and even \(Y\)-sum. Indeed one may transfer a unit within either block and two units between blocks, and these differences generate the stated lattice. All odd targets of a fixed degree then lie in a single coset.
 
-## Pencils and specialization
+## 1.11 Pencils and specialization
 
 Assume \(X=V(F)\subset\mathbb P^n_k\) is smooth with \(n\ge2\), \(d\ge2\). A certificate on a generic hyperplane section lifts to the original hypersurface. In a family of equations a generic certificate specializes to any smooth member.
 
@@ -608,7 +684,7 @@ On polynomials in characteristic \(p\), \(\mathcal C\) retains the terms with al
 \]
 Here extraction can be made in all homogeneous variables. Total degree forces the missing congruence on any affine chart, and the resulting degree is \(e\). The successive extracted coefficients on that chart have denominator \(f\) and numerators \(b,Mb,M^2b,\ldots\). If \(M^{\binom{e+r}{r}}b\ne0\), rational exactness in characteristic zero is impossible, by stabilization of the kernels of powers of \(M\). For \(e=0\) this requires just two nonzero coefficients at \(z_0^{p-1}\cdots z_r^{p-1}\).
 
-For a parameter \(s\), one may first specialize in characteristic zero wherever the displayed rational form is regular in \(s\) as a function-field element. Indeed, take the constant Laurent coefficient of a putative relative primitive in \(s-s_0\). The relative derivatives act coefficientwise. Apply the test when the specialized data admit a reduction as above. When the generic equation is integral, the [lifting lemma on the projective line](01a-generic-fiber.md#integration-on-the-projective-line) identifies this question with exactness of the generic residue. Nonvanishing in the fiber still permits the relative class to be a derivative along the base.
+For a parameter \(s\), one may first specialize in characteristic zero wherever the displayed rational form is regular in \(s\) as a function-field element. Indeed, take the constant Laurent coefficient of a putative relative primitive in \(s-s_0\). The relative derivatives act coefficientwise. Apply the test when the specialized data admit a reduction as above. When the generic equation is integral, the [lifting lemma on the projective line](#13-integration-on-the-projective-line) identifies this question with exactness of the generic residue. Nonvanishing in the fiber still permits the relative class to be a derivative along the base.
 
 **All pencils through a hyperplane.** Take \(e=1\), \(n=r+1\) and \(m=q+1\). Let \(F,A\) be defined over a number field. Fix a hyperplane \(H\) over the same field and write each pencil through it as \(z_{r+1}=h(z)+sL(z)\), with \(H\) the member at zero and \(L\ne0\). Here \(h,L\) are linear forms in \(z_0,\ldots,z_r\). Put \(f=F|_H\), \(A_0=A|_H\). The volume factor gives numerator \(L A_0\) at zero. In addition to \(M\), form the linear map
 \[
@@ -646,7 +722,7 @@ Along a nonzero path of \(n\) extractions let \(m_0=m\) and \(m_{i+1}=\lceil m_i
  \quad\text{in the Jacobian ring of } f_s .
 \]
 
-*Proof.* [Restriction to the generic point](01a-generic-fiber.md#integration-in-two-steps) is horizontal. The \((r-m)\)-th derivative must therefore vanish there too. Spread the rational primitive of the derivative over an open set of the parameter line. On a general complex member the resulting projective class is supported on a divisor and so has zero component of type \((0,r-1)\). By [Griffiths reduction](#projective-residues-and-the-hodge-filtration), the last graded piece of primitive cohomology is represented by the pole of order \(r\) modulo Jacobian numerators. Only the derivatives falling on the denominator at every step reach this order. Their numerator is the stated product times \((-1)^{r-m}m(m+1)\cdots(r-1)\). ∎
+*Proof.* [Restriction to the generic point](03-fibrations.md#integration-in-two-steps) is horizontal. The \((r-m)\)-th derivative must therefore vanish there too. Spread the rational primitive of the derivative over an open set of the parameter line. On a general complex member the resulting projective class is supported on a divisor and so has zero component of type \((0,r-1)\). By [Griffiths reduction](#projective-residues-and-the-hodge-filtration), the last graded piece of primitive cohomology is represented by the pole of order \(r\) modulo Jacobian numerators. Only the derivatives falling on the denominator at every step reach this order. Their numerator is the stated product times \((-1)^{r-m}m(m+1)\cdots(r-1)\). ∎
 
 ### Specialization
 
@@ -682,11 +758,11 @@ The last congruence follows by iterating the two-term rule. Reduce the expressio
 
 Let \(B\) be geometrically integral over \(k\subset\mathbb C\). Suppose a finite group \(G\subset\mathrm{GL}_6(k)\) fixes a family of sextic equations \(F_b\) with coefficients regular on \(B\), and each \(X_b=V(F_b)\) is smooth. If \(H^4(X_b,\mathbb Q)^G\) is divisor-supported at a complex point \(b\) generic over \(k\), it is divisor-supported at every complex member.
 
-*Proof.* In the [reduction to pole order three](#the-hypersurface-and-its-targets), replace the odd monomials by the averages
+*Proof.* In the [reduction to pole order three](#15-the-hypersurface-and-its-targets), replace the odd monomials by the averages
 \[
  A_G(Z)=\frac{1}{|G|}\sum_{g\in G}\det(g)\cdot A(gZ)
 \]
-of all degree-twelve monomials \(A\). Indeed \(g^*\Omega=\det(g)\cdot\Omega\), so these residues span the invariant primitive part of \(F^2\), and the same conjugation argument applies. Each \(A_G\) is defined over \(k\) independently of the member. The certificate at \(b\) for each target [descends](#combining-certificates-and-descending-coefficients) to \(k(B)\). Extend to \(\mathbb C(B)\) and apply the [specialization corollary](#specialization) to each target. ∎
+of all degree-twelve monomials \(A\). Indeed \(g^*\Omega=\det(g)\cdot\Omega\), so these residues span the invariant primitive part of \(F^2\), and the same conjugation argument applies. Each \(A_G\) is defined over \(k\) independently of the member. The certificate at \(b\) for each target [descends](#110-combining-certificates-and-descending-coefficients) to \(k(B)\). Extend to \(\mathbb C(B)\) and apply the [specialization corollary](#specialization) to each target. ∎
 
 ### Twisted divergence and singular specialization
 

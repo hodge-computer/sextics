@@ -2,7 +2,7 @@
 
 The theorem `Submission.certificate` in [`Solution.lean`](Solution.lean) proves `HodgeComputer.HasCertificate` for the fixed [`off-paired` input](instance.rec), at pole order one. It proves existence without enumerating denominators or producing a displayed witness.
 
-The starting point is the [Weierstrass pencil in Chapter 3D, section 9](../../docs/03d-hodge-loci.md#3d9-weierstrass-pencils-moving-curves-and-singular-pencil-specialization). We follow unordered pairs of roots to a plane cubic, then use a rational covariant to reach a Weierstrass equation. The main algebraic step proves a rational divergence identity for **every** nonzero even equation of the relevant bidegree. It uses a moving quadratic presentation to get one relation, then propagates that relation by differentiating in the coefficients. Specialization works even if the target pencil is everywhere singular.
+The starting point is the [Weierstrass pencil in Chapter 13, §13.5](../../docs/13-hodge-families.md#135-weierstrass-pencils-moving-curves-and-singular-pencil-specialization). We follow unordered pairs of roots to a plane cubic, then use a rational covariant to reach a Weierstrass equation. The main algebraic step proves a rational divergence identity for **every** nonzero even equation of the relevant bidegree. It uses a moving quadratic presentation to get one relation, then propagates that relation by differentiating in the coefficients. Specialization works even if the target pencil is everywhere singular.
 
 ## What has to vanish
 
@@ -71,7 +71,7 @@ Use primes for differentiation in \(k\) at fixed \(a,q,Q,p\), so \(j'=k/j\). Wri
  p^3\sum_{i=1}^2\frac1{B(R_i)}=-\frac{QT}{2n},\qquad
  p^3\sum_{i=1}^2 S(R_i)=\frac12\,\frac{QT'n-QTn'}{n^3}.
 \]
-Thus we need exactness of \(a^3/(yq)\) times the last fraction. By [pair transfer](../../docs/03c-quadratic-nets.md#3c2-transfer-through-unordered-pairs), for three distinct roots the pairs \(12\) and \(13\) minus the pair \(23\) give twice the first density. Normalized trace returns it to the original field. These steps are [`Sheets.lean`](Sheets.lean), [`Pairs.lean`](Pairs.lean) and [`Incidence.lean`](Incidence.lean).
+Thus we need exactness of \(a^3/(yq)\) times the last fraction. By [pair transfer](../../docs/12-quadratic-nets.md#122-transfer-through-unordered-pairs), for three distinct roots the pairs \(12\) and \(13\) minus the pair \(23\) give twice the first density. Normalized trace returns it to the original field. These steps are [`Sheets.lean`](Sheets.lean), [`Pairs.lean`](Pairs.lean) and [`Incidence.lean`](Incidence.lean).
 
 ## From the plane cubic to a quartic
 
@@ -218,7 +218,7 @@ Hence the 140 coefficients are algebraically independent in the rational functio
 
 We need a \(K\)-linear functional \(m:L\to K\) killing \(\delta L\) for which \(G=m(R_0)\), applied coefficientwise, still survives. In the ambient polynomial ring enlarge \(\mathfrak j\) by the 61st powers of all variables. This cuts out a quotient supported at the origin and preserves nonmembership, by projection to total bidegree sixty in [`Origin.lean`](Origin.lean).
 
-Applying the [non-exactness corollary for parameter curves](../../docs/03b-weighted-threefolds.md#moving-matrix-factorizations) (`DoubleOctic.Separation.separate_fields`) to the \(4\times 4\) Clifford matrix of \(\mathbf Y\) (squaring to \(-\mathcal H\cdot I_4\)) and the four logarithmic derivations `DoubleOctic.Euler.Fields` separates the nonzero ordinary trace \(R_0\) from \(\delta L\) and supplies the required functional \(m:L\to K\).
+Applying the [non-exactness corollary for parameter curves](../../docs/06-rational-propagation.md#moving-matrix-factorizations) (`DoubleOctic.Separation.separate_fields`) to the \(4\times 4\) Clifford matrix of \(\mathbf Y\) (squaring to \(-\mathcal H\cdot I_4\)) and the four logarithmic derivations `DoubleOctic.Euler.Fields` separates the nonzero ordinary trace \(R_0\) from \(\delta L\) and supplies the required functional \(m:L\to K\).
 
 On setting \(s_0=1\), the logarithmic determinant is \(v\) times the ordinary determinant for the four partials and \(\delta\). The forms \(X+h_0,e\) are coprime since the former is monic linear in \(X\) and the latter is nonzero and independent of \(X\). After inverting nonzero spatial polynomials over \(K\) we have \(U_0(X+h_0)+V_0 e=1\) by the relative transcendence degree bound. Indeed a common zero over the generic spatial point would have four algebraically independent coordinates over \(K\). The two coprime equations leave transcendence degree at most two over \(L\), hence at most three over \(K\). The path
 \[
@@ -228,7 +228,7 @@ preserves the quadratic form. The determinant is zero at \(\tau=0\). Its derivat
 
 ## From one relation to every odd numerator
 
-Pass to the \(K\)-vector space of rational functions in the four remaining variables modulo sums of the \(\nabla_i\), using [twisted divergence](../../docs/01-certificates.md#twisted-divergence-and-singular-specialization) at \(\alpha=1/2\). Here we use Laurent monomials and extend the pole index in both directions, with a sign chosen so that parameter differentiation acts by a positive shift. Denote the four variables collectively by \(\mathbf x\). For \(e\in\mathbb Z^4\) put
+Pass to the \(K\)-vector space of rational functions in the four remaining variables modulo sums of the \(\nabla_i\), using [twisted divergence](../../docs/01-support-and-certificates.md#twisted-divergence-and-singular-specialization) at \(\alpha=1/2\). Here we use Laurent monomials and extend the pole index in both directions, with a sign chosen so that parameter differentiation acts by a positive shift. Denote the four variables collectively by \(\mathbf x\). For \(e\in\mathbb Z^4\) put
 \[
  \chi(e)=(e_0,e_1,e_2,e_3,e_0+e_1-e_2),\qquad
  w(e)=e_0+e_1+4e_3 .
@@ -266,7 +266,7 @@ For any interior index \(\chi(e)>0\), induct on \(\sum_i\max(0,\chi_i(b)-\chi_i(
 
 ## Specialization through a possible pole
 
-Clear the generic primitive's denominators over the polynomial coefficient ring (`DoubleOctic.ClearDenom.clear`), and choose a line from the target coefficients to a point where the common denominator is nonzero as a spatial polynomial (`DoubleOctic.Pencil.avoid`). Applying the [singular specialization theorem of Chapter 1B](../../docs/01-certificates.md#twisted-divergence-and-singular-specialization) at twist \(\alpha=1/2\) (`DoubleOctic.Pencil.specialize_at`, invoking [`TwistedDeRham.Specialization.specialize`](../../formal/lean/HodgeComputer/Constructions/TwistedDeRham/README.md)) removes any pole at \(\tau=0\) whenever \(h(0)\ne 0\), with no smoothness or discriminant hypothesis on the target pencil. Linearity in the odd numerator proves the exactness theorem.
+Clear the generic primitive's denominators over the polynomial coefficient ring (`DoubleOctic.ClearDenom.clear`), and choose a line from the target coefficients to a point where the common denominator is nonzero as a spatial polynomial (`DoubleOctic.Pencil.avoid`). Applying the [singular specialization theorem of Chapter 1](../../docs/01-support-and-certificates.md#twisted-divergence-and-singular-specialization) at twist \(\alpha=1/2\) (`DoubleOctic.Pencil.specialize_at`, invoking [`TwistedDeRham.Specialization.specialize`](../../formal/lean/HodgeComputer/Constructions/TwistedDeRham/README.md)) removes any pole at \(\tau=0\) whenever \(h(0)\ne 0\), with no smoothness or discriminant hypothesis on the target pencil. Linearity in the odd numerator proves the exactness theorem.
 
 ## Clearing the residue and extracting a certificate
 
@@ -289,6 +289,6 @@ The quotient \(Q_*\) may be nonzero. Both \(F\) and \(A\) are homogeneous of deg
 
 ## Credits
 
-Prepared by `fqlx` with OpenAI Codex assistance in the mathematics, writing and Lean proofs, using Lean Beam for prototyping and checking. The quotient and pencil build on [`benediamond`'s symmetry analysis](https://github.com/hodge-computer/sextics/discussions/57#discussioncomment-19866074), [`kejace`'s pencil analysis](https://github.com/hodge-computer/sextics/discussions/57#discussioncomment-20425578) and `fqlx`'s Weierstrass argument in [Chapter 3D, section 9](../../docs/03d-hodge-loci.md#3d9-weierstrass-pencils-moving-curves-and-singular-pencil-specialization). The formal proof uses the algebraic determinant and Laurent argument above in place of the geometric monodromy and projector steps.
+Prepared by `fqlx` with OpenAI Codex assistance in the mathematics, writing and Lean proofs, using Lean Beam for prototyping and checking. The quotient and pencil build on [`benediamond`'s symmetry analysis](https://github.com/hodge-computer/sextics/discussions/57#discussioncomment-19866074), [`kejace`'s pencil analysis](https://github.com/hodge-computer/sextics/discussions/57#discussioncomment-20425578) and `fqlx`'s Weierstrass argument in [Chapter 13, §13.5](../../docs/13-hodge-families.md#135-weierstrass-pencils-moving-curves-and-singular-pencil-specialization). The formal proof uses the algebraic determinant and Laurent argument above in place of the geometric monodromy and projector steps.
 
 The shared [`DoubleOctic`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/README.md) construction comes from `fqlx`'s [`klein-conjugate-invariant`](../klein-conjugate-invariant/solution.md) proof, with its \(\alpha=1/2\) twisted connection and line specialization factored into [`TwistedDeRham`](../../formal/lean/HodgeComputer/Constructions/TwistedDeRham/README.md). Here the trace lemma is extended to polynomial vector fields and the specialization argument to general coefficient families. The moving-map calculation uses [`ResidueTransport`](../../formal/lean/HodgeComputer/Constructions/ResidueTransport/README.md) from `hodgepodgeconjecture`'s [`cycle-three`](../cycle-three/solution.md) proof. The trace, clearing and homogeneous extraction steps use [`ResidueCalculus`](../../formal/lean/HodgeComputer/Constructions/ResidueCalculus/README.md) by the Hodge Computer contributors.

@@ -19,7 +19,7 @@ w=\frac r2\cdot\partial_r+\frac{Y_1}6\cdot\partial_{Y_1}+\frac{Y_2}6\cdot\partia
 \]
 sends \(D\) to \(D\) and fixes \(F-4D\). Its divergence is \(5/6\). For \(b=C\cdot Y_1/4\), we have \(w(b)=b/6\), so \(\operatorname{div}(b\cdot w)=b\).
 
-[Cofactor transport](../../docs/02-explicit-constructions.md#21-cofactor-transport) of \(b\cdot w\) gives a numerator \(N\) with
+[Cofactor transport](../../docs/04-explicit-constructions.md#41-cofactor-transport) of \(b\cdot w\) gives a numerator \(N\) with
 \[
 N(F)=4J\cdot b\cdot D=A\cdot D,\qquad N(D)=J\cdot b\cdot D=D\cdot\operatorname{div}N.
 \]

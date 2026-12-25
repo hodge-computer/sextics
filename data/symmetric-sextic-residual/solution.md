@@ -29,7 +29,7 @@ Then
 
 ## The field
 
-Work on \(W=1\). The [permutation quotient](../../docs/03b-weighted-threefolds.md#two-permutation-blocks) gives weight \(ST\cdot D_XD_Y\) up to a constant. Thus the equation, weight and numerator have exactly the form of the [three-conic formula](../../docs/03b-weighted-threefolds.md#the-three-singular-conics-of-a-pencil). We spell out how to evaluate it here.
+Work on \(W=1\). The [permutation quotient](../../docs/11-weighted-threefolds.md#two-permutation-blocks) gives weight \(ST\cdot D_XD_Y\) up to a constant. Thus the equation, weight and numerator have exactly the form of the [three-conic formula](../../docs/11-weighted-threefolds.md#the-three-singular-conics-of-a-pencil). We spell out how to evaluate it here.
 
 Freeze \(k=-D_X/D_Y\) at the marked point. The second conic is \(D_X+kD_Y=0\). Adding \(t\) times its equation to \(Sx^2+Ty^2+H=0\) gives the pencil. Set \(U=1+t,\ V=1+kt\) and
 \[
@@ -39,7 +39,7 @@ Freeze \(k=-D_X/D_Y\) at the marked point. The second conic is \(D_X+kD_Y=0\). A
  D&=-25S\chi^2,\qquad E=-25T\psi^2,\qquad C=729H-A_c-B_c-D-E .
  \end{aligned}
 \]
-The three roots of \(g=e/729\) in \(t\) select the singular conics. At each root keep \(U,V\) fixed and view \(g\) as a cubic in \(S,Q,T\). Apply the [directional resultant](../../docs/02-explicit-constructions.md#a-directional-resultant) to this cubic with source
+The three roots of \(g=e/729\) in \(t\) select the singular conics. At each root keep \(U,V\) fixed and view \(g\) as a cubic in \(S,Q,T\). Apply the [directional resultant](../../docs/04-explicit-constructions.md#a-directional-resultant) to this cubic with source
 \[
  m=(UX-tR)\cdot(VY-ktN).
 \]
@@ -74,7 +74,7 @@ Restore \(W\) by homogeneity, with zero velocity in that coordinate. The Jacobia
 \]
 All divisions are legal at the generic point of the sextic. In particular the two Vandermondes and the normal derivative are nonzero there.
 
-Clear the six fractions over a common denominator. The [finite homogeneous extraction](../../docs/02-explicit-constructions.md#clearing-a-residue-primitive) gives a homogeneous denominator \(D_0\) nonzero modulo \(F\) and a tuple \(M\) of degree \(\deg D_0+1\) satisfying
+Clear the six fractions over a common denominator. The [finite homogeneous extraction](../../docs/04-explicit-constructions.md#clearing-a-residue-primitive) gives a homogeneous denominator \(D_0\) nonzero modulo \(F\) and a tuple \(M\) of degree \(\deg D_0+1\) satisfying
 \[
  dF(M)=A D_0,\qquad D_0\operatorname{div}M-dD_0(M)=F B
 \]

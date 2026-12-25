@@ -15,8 +15,8 @@
   "checkCommand": "python3 scripts/audit-cubic-frontier.py",
   "references": [
     "data/one-reflection/solution.md",
-    "docs/02-explicit-constructions.md",
-    "docs/04-known-locus-and-frontier.md"
+    "docs/04-explicit-constructions.md",
+    "docs/14-coefficient-families.md"
   ],
   "existenceStatus": "No existence conclusion for this target follows from the specified quotient-density constructions.",
   "discussionUrl": "https://github.com/hodge-computer/sextics/discussions/127"

@@ -1,12 +1,12 @@
-# 3C. Quadratic nets and pair correspondences
+# 12. Quadratic nets and pair correspondences
 
-[Previous: weighted threefolds and two-reflection sextics](03b-weighted-threefolds.md) · [Contents](README.md) · [Next: Hodge loci of surface sections](03d-hodge-loci.md)
+[Previous: weighted threefolds](11-weighted-threefolds.md) · [Contents](README.md) · [Next: Hodge-locus families](13-hodge-families.md)
 
 A basepoint-free net of ternary quadrics defines a four-to-one map of projective planes. The six unordered pairs in a general fiber are parametrized by the component lines of singular conics in the net. For sextics obtained by substitution through the net, this pair cover becomes a fourfold fibered in Fano threefolds. Its incidence with the original cover supplies the invariant fourth cohomology.
 
-We work over \(\mathbb C\) with rational cohomology. The support and boundary arguments are those of [Chapter 3, §§3.1–3.2](03-geometric-support.md).
+We work over \(\mathbb C\) with rational cohomology. The support and boundary arguments are those of [Chapter 2, §§2.1–2.2](02-geometric-support.md).
 
-## 3C.1 The quadratic-net theorem
+## 12.1 The quadratic-net theorem
 
 Let \(Q_0,Q_1,Q_2\) be quadratic forms in \(Y_0,Y_1,Y_2\), and give \(X_0,X_1,X_2,U_0,U_1,U_2\) weights \((1,1,1,2,2,2)\).
 
@@ -20,9 +20,9 @@ H^4(V,\mathbb Q)^\tau\subseteq N^1_{\text{a}}H^4(V,\mathbb Q).
 \]
 One divisor therefore supports the entire invariant fourth cohomology. The conclusion holds for every smooth factorization of this form, including nets with singular or reducible discriminant. No additional linear symmetry is assumed.
 
-The theorem also applies after interchanging the two coordinate blocks: their sign involutions agree projectively. By [Chapter 3, §3.5](03-geometric-support.md), the cohomological statement gives certificate existence for every allowed numerator at every positive pole order.
+The theorem also applies after interchanging the two coordinate blocks: their sign involutions agree projectively. By [Chapter 2, §2.5](02-geometric-support.md), the cohomological statement gives certificate existence for every allowed numerator at every positive pole order.
 
-## 3C.2 Transfer through unordered pairs
+## 12.2 Transfer through unordered pairs
 
 Let \(S\to B\) be a generically finite cover of degree \(n\). On the étale locus select any monodromy-stable set of unordered pairs of distinct sheets. Regard the sheets as vertices and the chosen pairs as edges of a graph. Let \(Z\) be the resulting edge cover. In statements about projective cohomology take smooth projective models of all components.
 
@@ -32,7 +32,7 @@ H^k_\eta(S)\longrightarrow H^k_\eta(Z).
 \]
 In particular, for all pairs and \(n>2\), support on \(Z\) suffices for support on \(S\).
 
-*Proof.* The sheet map sends \(x\) to \((x_i+x_j)_{\{i,j\}}\). In its kernel the values alternate along paths. An odd cycle forces the common value up to sign to vanish on its component. Conversely every bipartite component contributes one kernel direction. Apply the [incidence criterion of §3.1](03-geometric-support.md#correspondences-over-a-common-base). ∎
+*Proof.* The sheet map sends \(x\) to \((x_i+x_j)_{\{i,j\}}\). In its kernel the values alternate along paths. An odd cycle forces the common value up to sign to vanish on its component. Conversely every bipartite component contributes one kernel direction. Apply the [incidence criterion of §2.1](02-geometric-support.md#correspondences-over-a-common-base). ∎
 
 For the complete graph one reads off a left inverse directly. For three distinct indices,
 \[
@@ -42,7 +42,7 @@ Averaging this formula over \(j,k\) makes it equivariant. Thus the base itself r
 
 For four sheets there is a useful refinement. Pair complementation carries \(x_i+x_j\) to \(\sum x_l-(x_i+x_j)\). On the trace-free summand of the point space the incidence map is therefore an isomorphism onto the negative summand for complementation, both of dimension three. The composite of incidence followed by its transpose acts on the trace-free summand by \(2\), since the full matrix satisfies \(A^tA=2I+J\), with \(J\) the all-ones matrix. This separates the part from the base whenever only the negative summand on the pair cover is accessible.
 
-## 3C.3 The finite quadratic map
+## 12.3 The finite quadratic map
 
 We begin the proof of the quadratic-net theorem by constructing the base
 \[
@@ -72,7 +72,7 @@ The affine cone map \((X,Y)\mapsto(X,Q(Y))\) is finite and surjective, with only
 
 The projection \(W\dashrightarrow\mathbb P^2_U\) is dominant. To see this, \(G(X,0)=F(X,0)\) defines a smooth plane sextic: a singular point of that restriction would be singular for \(F\), whose derivatives in \(Y\) vanish along \(Y=0\). For fixed \(u\ne0\), the polynomial \(G(x,u)\) in three affine variables has this nonzero degree-six leading term, so its zero set is nonempty. Consequently the inverse image in \(W\) of the generic étale locus of \(q\) is nonempty.
 
-## 3C.4 The singular-conic curve and its threefold fibers
+## 12.4 The singular-conic curve and its threefold fibers
 
 Write
 \[
@@ -150,15 +150,15 @@ K_{W_\lambda}=\mathcal O_{W_\lambda}(6-3-4)
 \]
 Its only possible singularities are local quotients \(\mathbb A^3/\{\pm1\}\), obtained by eliminating the invariant coordinate in a chart along \(X=0\). They are klt. Indeed blowing up the vertex of this Veronese cone gives the total space of \(\mathcal O_{\mathbb P^2}(-2)\). The exceptional divisor has normal bundle \(\mathcal O(-2)\), so adjunction gives restriction \(\mathcal O(-1)\) for the canonical bundle and discrepancy \(1/2\).
 
-Thus over each component of \(\widehat E\) a smooth model of the general fiber has \(H^3_\eta=0\) by [Fano support](03-geometric-support.md#fano-varieties). Thus \(P=0\) on each generic fiber, so \(I=0\). By [relative support](01a-generic-fiber.md#fiberwise-support) we obtain \(H^4_\eta(\widetilde Z)=0\). Pair transfer for the four sheets of \(V/\tau\to W\) and quotient transfer now give
+Thus over each component of \(\widehat E\) a smooth model of the general fiber has \(H^3_\eta=0\) by [Fano support](02-geometric-support.md#fano-varieties). Thus \(P=0\) on each generic fiber, so \(I=0\). By [relative support](03-fibrations.md#fiberwise-support) we obtain \(H^4_\eta(\widetilde Z)=0\). Pair transfer for the four sheets of \(V/\tau\to W\) and quotient transfer now give
 \[
 H^4_\eta(V)^\tau\simeq H^4_\eta(V/\tau)\hookrightarrow H^4_\eta(\widetilde Z)=0.
 \]
 Here the middle term is computed on a smooth projective model. Taking a finite union of supports proves the quadratic-net theorem. ∎
 
-## 3C.5 Scope of the construction
+## 12.5 Scope of the construction
 
-The diagonal net \(\langle Y_0^2,Y_1^2,Y_2^2\rangle\) gives sextics even in each \(Y_i\); arbitrary nets allow the same conclusion without requiring three coordinate reflections. Every basepoint-free net has smooth members: a general pullback \(g_3(Q(Y))\) is a smooth plane sextic by Bertini, and its sum with a smooth plane sextic in \(X\) is smooth by the affine-cone gradient criterion. The parameter space and its dimension are described in [Chapter 4](04-known-locus-and-frontier.md).
+The diagonal net \(\langle Y_0^2,Y_1^2,Y_2^2\rangle\) gives sextics even in each \(Y_i\); arbitrary nets allow the same conclusion without requiring three coordinate reflections. Every basepoint-free net has smooth members: a general pullback \(g_3(Q(Y))\) is a smooth plane sextic by Bertini, and its sum with a smooth plane sextic in \(X\) is smooth by the affine-cone gradient criterion. The parameter space and its dimension are described in [Chapter 14](14-coefficient-families.md).
 
 The graph criterion explains the degree restriction. For \(n=2\) the graph consists of one edge. The sum of the two entries annihilates the trace-free part. This occurs for the quadratic space
 \[

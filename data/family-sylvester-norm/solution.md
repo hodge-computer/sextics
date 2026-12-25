@@ -19,7 +19,7 @@ Replace \(X_0,Y_0\) by \(R,S\), with Jacobian \(J=4(s-r)\cdot X_0\cdot Y_0\). Fo
 E=\frac R3\cdot\partial_R+\frac{X_1}6\cdot\partial_{X_1}+\frac{Y_1}6\cdot\partial_{Y_1},
 \qquad b=\frac{X_1^2\cdot X_2^2}{4(s-r)}.
 \]
-Then \(E(F)=E(d)=d\). Since \(\operatorname{div}E=2/3\) and \(E(b)=b/3\), the field \((b/d)\cdot E\) has zero divergence. Its [cofactor transport](../../docs/02-explicit-constructions.md#21-cofactor-transport) \(P/d\) sends \(F\) to \(J\cdot b=A\).
+Then \(E(F)=E(d)=d\). Since \(\operatorname{div}E=2/3\) and \(E(b)=b/3\), the field \((b/d)\cdot E\) has zero divergence. Its [cofactor transport](../../docs/04-explicit-constructions.md#41-cofactor-transport) \(P/d\) sends \(F\) to \(J\cdot b=A\).
 
 Conjugation exchanges \(r,s\) and fixes \(F,A\). Averaging the two fields preserves both identities and gives the rational certificate
 \[

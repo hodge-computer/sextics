@@ -1,6 +1,6 @@
 Press and hold where the long **pink** arcs meet. Inside that knot is a much smaller flower with four petals. The flower and the long arcs come from **two different straight lines**.
 
-A general plane quartic has [28 bitangents](../../docs/02-explicit-constructions.md#24a-double-planes-and-the-28-bitangents) over the complex numbers, each tangent to it at two points. The [transverse proof](../../data/one-reflection-y2-sector/solution.md) multiplies their equations to get a denominator and differentiates the product as the quartic moves to build a vector field. On this slice the quartic degenerates. Eighteen bitangents collapse onto two conjugate lines. Of the ten others, only two leave real arcs.
+A general plane quartic has [28 bitangents](../../docs/04-explicit-constructions.md#45-double-planes-and-the-28-bitangents) over the complex numbers, each tangent to it at two points. The [transverse proof](../../data/one-reflection-y2-sector/solution.md) multiplies their equations to get a denominator and differentiates the product as the quartic moves to build a vector field. On this slice the quartic degenerates. Eighteen bitangents collapse onto two conjugate lines. Of the ten others, only two leave real arcs.
 
 The **cyan** oval marks where two choices of a square root coincide. **Gold** and **green** come from another classical configuration, the 27 lines on a cubic surface. Each color picks out 18 lines on its own auxiliary cubic, of which two suffice over the reals. Both spheres show the same projective picture.
 

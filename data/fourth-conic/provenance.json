@@ -14,8 +14,8 @@
   "mathematicalChecks": "checks.json",
   "checkCommand": "python3 scripts/audit-atlas-boundaries.py",
   "references": [
-    "docs/01-certificates.md",
-    "docs/03c-quadratic-nets.md"
+    "docs/01-support-and-certificates.md",
+    "docs/12-quadratic-nets.md"
   ],
   "existenceStatus": "Neither net orientation applies. The relative pencil test excludes linear pencils in either single block and leaves absolute support open.",
   "discussionUrl": "https://github.com/hodge-computer/sextics/discussions/341"

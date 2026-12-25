@@ -25,7 +25,7 @@ P=\frac{y_1}{6}\cdot(s,-t,2b,y_0,y_1,y_2).
 \]
 The first two weights cancel on \(s\cdot t\), so \(P(G)=P(H)=y_1\cdot H\). The weights sum to \(5\), and differentiating the multiplier contributes one more unit. Thus \(\operatorname{div}P=y_1\).
 
-Now \(\det(d\Phi)=-10X_1\cdot X_2^4\). By [cofactor transport](../../docs/02-explicit-constructions.md#21-cofactor-transport), the polynomials
+Now \(\det(d\Phi)=-10X_1\cdot X_2^4\). By [cofactor transport](../../docs/04-explicit-constructions.md#41-cofactor-transport), the polynomials
 \[
 N=\operatorname{adj}(d\Phi)\cdot P(\Phi),\qquad D=H(\Phi)=X_1^6+Y_0^6+Y_1^6+Y_2^6
 \]

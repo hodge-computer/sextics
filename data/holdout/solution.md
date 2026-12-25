@@ -451,7 +451,7 @@ for a polynomial \(Q'\). Linearity in the denominator and the product rule give
 B_{H_p}(S_p\cdot N)=S_p^2\cdot B_D(N)+B_{U_p}(S_p\cdot N).
 \qquad\text{(27)}
 \]
-The first term is divisible by \(F\). Every summand of \(S_p\) has \(p-1\) factors of order at least \(e\), while \(U_p\) has order at least \(p(e+1)\). Thus the second term starts in degree at least \(p(e+1)+(p-1)e-1>2pe\). Taking degree \(2pe\) in (27) gives the second identity of (26), since the ideal \((F)\) is homogeneous. See [§2.7](../../docs/02-explicit-constructions.md#clearing-a-residue-primitive) for the general calculation and a smaller denominator available when starting directly from the residue representatives.
+The first term is divisible by \(F\). Every summand of \(S_p\) has \(p-1\) factors of order at least \(e\), while \(U_p\) has order at least \(p(e+1)\). Thus the second term starts in degree at least \(p(e+1)+(p-1)e-1>2pe\). Taking degree \(2pe\) in (27) gives the second identity of (26), since the ideal \((F)\) is homogeneous. See [§4.9](../../docs/04-explicit-constructions.md#clearing-a-residue-primitive) for the general calculation and a smaller denominator available when starting directly from the residue representatives.
 
 Finally, \(H_p=h^p\) is nonzero and homogeneous of degree \(pe\), each \(M_i\) is homogeneous of degree \(pe+1\), and \(F,H_p\) are relatively prime. Equation (26) implies (3). These are precisely the finite data required by the exact certificate statement. Their degree is existential; no minimal degree or optimized numerical bound is claimed.
 
@@ -526,7 +526,7 @@ X_2^3=24\varepsilon X_1^3.
 \]
 Squaring the last equality contradicts the preceding one.
 
-The possible ambient quotient singularities lie at \(X_0=X_1=X_2=0\), where the equation is \(S(S^2-3P^2)=0\). These are three distinct points of local type \(\frac12(1,1,1)\). Weighted adjunction gives \(-K=\mathcal O(1)\), so the generic fiber is a normal \(\mathbb Q\)-Fano threefold. The normal-Fano theorem in [Chapter 3, §3.2][support] supplies covering rational curves. Curves in the fibers make the total fourfold uniruled even though its base curve has positive genus. A smooth projective model therefore has divisor-supported fourth cohomology. Quotient transfer, including the boundaries of the rational presentation, supports the \(r,\sigma\)-invariant part on a smooth model of the cover.
+The possible ambient quotient singularities lie at \(X_0=X_1=X_2=0\), where the equation is \(S(S^2-3P^2)=0\). These are three distinct points of local type \(\frac12(1,1,1)\). Weighted adjunction gives \(-K=\mathcal O(1)\), so the generic fiber is a normal \(\mathbb Q\)-Fano threefold. The normal-Fano theorem in [Chapter 2, §2.2][support] supplies covering rational curves. Curves in the fibers make the total fourfold uniruled even though its base curve has positive genus. A smooth projective model therefore has divisor-supported fourth cohomology. Quotient transfer, including the boundaries of the rational presentation, supports the \(r,\sigma\)-invariant part on a smooth model of the cover.
 
 ### The physical diagonal quotient and descent
 
@@ -547,15 +547,15 @@ pd=p,\qquad pe=gp,\qquad pr=\tau p,
 \]
 where the physical diagonal automorphism \(g\) has weights \((0,0,0,5,1,5)\) modulo six. These identities hold in the displayed coordinates and hence on the projective models.
 
-The automorphism \(g\) fixes \(F\). At a fixed point with only \(Y_0,Y_2\) nonzero and \(Y_0^6+Y_2^6=0\), its tangent weights are \((1,1,1,2)/6\), of age \(5/6\). The finite-quotient theorem in [Chapter 3, §3.3][support] therefore supports the \(g\)-invariant fourth cohomology. The two supported quotients now satisfy [the deck/exchange descent criterion](../../docs/03-geometric-support.md#descent-through-a-deck-action-and-an-exchange). Consequently
+The automorphism \(g\) fixes \(F\). At a fixed point with only \(Y_0,Y_2\) nonzero and \(Y_0^6+Y_2^6=0\), its tangent weights are \((1,1,1,2)/6\), of age \(5/6\). The finite-quotient theorem in [Chapter 2, §2.3][support] therefore supports the \(g\)-invariant fourth cohomology. The two supported quotients now satisfy [the deck/exchange descent criterion](../../docs/02-geometric-support.md#descent-through-a-deck-action-and-an-exchange). Consequently
 \[
 H^4(X,\mathbb Q)^\tau\subseteq N^1H^4(X,\mathbb Q).
 \]
-The [certificate correspondence][certificates] and the all-pole reduction in [Chapter 3, §3.5][support] give the fixed-variety theorem. This argument reaches the entire invariant fourth cohomology, including its middle Hodge component.
+The [certificate correspondence][certificates] and the all-pole reduction in [Chapter 2, §2.5][support] give the fixed-variety theorem. This argument reaches the entire invariant fourth cohomology, including its middle Hodge component.
 
 ### Target characters and the polynomial-source boundary
 
-For an odd sextic monomial \(A=M(X)Y_0^aY_1^bY_2^c\), put \(m=a+c+1\), \(e=b-m\), and \(C=M(X)Y_0^aY_2^cY_1^m\). On the common coordinate open, the unnormalized invariant sum in [Chapter 2, §2.7][constructions] has density \(A-CT^e\). The deck trace removes the correction if \(e\not\equiv0\pmod6\). Otherwise the physical residue is \(g\)-invariant, since its character is
+For an odd sextic monomial \(A=M(X)Y_0^aY_1^bY_2^c\), put \(m=a+c+1\), \(e=b-m\), and \(C=M(X)Y_0^aY_2^cY_1^m\). On the common coordinate open, the unnormalized invariant sum in [Chapter 4, §4.9][constructions] has density \(A-CT^e\). The deck trace removes the correction if \(e\not\equiv0\pmod6\). Otherwise the physical residue is \(g\)-invariant, since its character is
 \[
 5(a+1)+(b+1)+5(c+1)\equiv b-a-c-1=e\pmod6.
 \]
@@ -583,7 +583,7 @@ assert sum(e[4]-e[3]-e[5]-1 == 0 for e in basis) == 47
 assert sum(e[4]-e[3]-e[5]-1 == -6 for e in basis) == 12
 ```
 
-The polynomial-source construction on the complementary quotient in [Chapter 2, §2.8][constructions] serves the \(e=0\) sources, giving a finite-algebraic route to 196 of the 208 primitive basis directions together with the cover. The twelve \(e=-6\) densities have a fiber denominator and lie outside that polynomial-integration theorem. Their geometric support follows from the theorem above.
+The polynomial-source construction on the complementary quotient in [Chapter 4, §4.10][constructions] serves the \(e=0\) sources, giving a finite-algebraic route to 196 of the 208 primitive basis directions together with the cover. The twelve \(e=-6\) densities have a fiber denominator and lie outside that polynomial-integration theorem. Their geometric support follows from the theorem above.
 
 These counts concern the displayed source maps. Coordinate transport supplies further polynomial presentations: \(F\) is unchanged by exchanging \(X_2,Y_2\), which carries \(X_2Y_0^2Y_2^3\) to the cover-served \(X_2^3Y_0^2Y_2\). The same exchange serves \(X_iY_0Y_2^4\) and \(X_iY_0^3Y_2^2\), for \(i=0,1\). The constructions and their exchanged copies therefore span at least 201 primitive basis directions. A fiber pole in one presentation is not an obstruction to all finite-algebraic constructions.
 
@@ -636,7 +636,7 @@ Earlier holdout work by `fringewidth`, `rbajaj5`, and `fqlx` in the [discussion]
 
 The following prior work and assistance are material to the argument.
 
-- **The repository authors, including Benjamin E. Diamond**, supplied the benchmark, the certificate formalism, the residue interpretation, and the methods in [Chapter 1B][certificates], [Chapter 2][constructions], [Chapter 3][support], and [Chapter 4][frontier]. The rational-vector-field normalization and coordinate transport build on this work.
+- **The repository authors, including Benjamin E. Diamond**, supplied the benchmark, the certificate formalism, the residue interpretation, and the methods in [Chapter 1][certificates], [Chapter 4][constructions], [Chapter 2][support], and [Chapter 14][frontier]. The rational-vector-field normalization and coordinate transport build on this work.
 - **Phillip Griffiths's residue theory** and **Benjamin E. Diamond's certificate correspondence** explain the geometric meaning of the identity; see the repository's development and [Diamond's paper][diamond]. The Lean proof establishes the finite certificate directly, without inserting those geometric theorems as new axioms.
 - `fringewidth` identified hidden reflections and useful quotient coordinates for the earlier `one-reflection` instance in [its discussion][hidden-reflections], with disclosed **Claude Opus 5.5** assistance. The accepted [`one-reflection` solution][one-reflection] developed reflection transport and certificate assembly with **OpenAI ChatGPT** assistance for contributor `fqlx`. Those ideas motivated seeking a reflection on a cover. The Fermat-curve cover and moving-conic construction here are the new steps for the fixed holdout.
 - `HeadOfNaps` contributed the accepted [`quadric-contact-broken` proposal][quadric-pr], including its fraction-derivation construction. The field-valued fraction extension in [`FiniteDifferentials.lean`][fraction-derivation] adapts that quotient-rule proof to a derivation taking values in a fraction field. Credit also belongs to the collaborators and AI assistance disclosed in that proposal; the source retains this dependency's attribution.
@@ -664,10 +664,10 @@ Clearing the nonzero denominators in (8) shows that \(f(r)=0\) implies the base 
 [formal-contract]: ../../formal/README.md
 [contributing]: ../../CONTRIBUTING.md
 [discussion]: https://github.com/hodge-computer/sextics/discussions/44
-[certificates]: ../../docs/01-certificates.md
-[constructions]: ../../docs/02-explicit-constructions.md
-[support]: ../../docs/03-geometric-support.md
-[frontier]: ../../docs/04-known-locus-and-frontier.md
+[certificates]: ../../docs/01-support-and-certificates.md
+[constructions]: ../../docs/04-explicit-constructions.md
+[support]: ../../docs/02-geometric-support.md
+[frontier]: ../../docs/14-coefficient-families.md
 [diamond]: https://arxiv.org/html/2603.29157#S2
 [hidden-reflections]: https://github.com/hodge-computer/sextics/discussions/54#discussioncomment-18986773
 [one-reflection]: ../one-reflection/solution.md

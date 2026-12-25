@@ -15,102 +15,138 @@
       "content": "docs/introduction.html"
     },
     {
-      "id": "generic-fiber",
-      "number": "1a",
-      "title": "1A. Divisor support and the generic fiber",
-      "shortTitle": "The generic fiber",
-      "description": "The image from the projective fiber, the middle degree theorem and its consequences for support and moving points.",
-      "source": "docs/01a-generic-fiber.md",
-      "content": "docs/generic-fiber.html"
-    },
-    {
       "id": "certificates",
-      "number": "1b",
-      "title": "1B. From invariant cohomology to rational certificates",
-      "shortTitle": "Rational certificates",
-      "description": "The generic residue criterion, Diamond certificates, prescribed support, pencils and specialization.",
-      "source": "docs/01-certificates.md",
+      "number": "1",
+      "title": "1. Divisor support, residues and certificates",
+      "shortTitle": "Support and certificates",
+      "description": "Divisor support, rational exactness, invariant Hodge numbers and the certificate criterion.",
+      "source": "docs/01-support-and-certificates.md",
       "content": "docs/certificates.html"
     },
     {
-      "id": "explicit-constructions",
-      "number": "2",
-      "title": "2. Algebraic constructions and residue transport",
-      "shortTitle": "Algebraic constructions",
-      "description": "Cofactor transport, cubic surfaces, bitangents, lines on complete intersections, cyclic suspension, variation, weighted integration and contact lines at the critical degree.",
-      "source": "docs/02-explicit-constructions.md",
-      "content": "docs/explicit-constructions.html"
-    },
-    {
-      "id": "binary-blocks",
-      "number": "2a",
-      "title": "2A. Binary sextics and torsion contacts",
-      "shortTitle": "Binary sextic contacts",
-      "description": "Genus-two three-torsion, Wronskian spanning, and an explicit construction on a binary-block family.",
-      "source": "docs/02a-binary-blocks.md",
-      "content": "docs/binary-blocks.html"
-    },
-    {
       "id": "geometric-support",
-      "number": "3",
-      "title": "3. Geometric support, finite groups and surface fibrations",
+      "number": "2",
+      "title": "2. Geometric support and correspondences",
       "shortTitle": "Geometric support",
-      "description": "Gysin maps, finite correspondences, fiberwise support, specialization of projectors and arithmetic tests for divisor support.",
-      "source": "docs/03-geometric-support.md",
+      "description": "Gysin maps, finite covers, quotients, correspondences and supported projectors.",
+      "source": "docs/02-geometric-support.md",
       "content": "docs/geometric-support.html"
     },
     {
+      "id": "fibrations",
+      "number": "3",
+      "title": "3. Fibrations and moving points",
+      "shortTitle": "Fibrations",
+      "description": "The generic fiber, the middle degree theorem and projection constructions on sextic fourfolds.",
+      "source": "docs/03-fibrations.md",
+      "content": "docs/fibrations.html"
+    },
+    {
+      "id": "explicit-constructions",
+      "number": "4",
+      "title": "4. Algebraic constructions and residue transport",
+      "shortTitle": "Rational constructions",
+      "description": "Transport, contact constructions, cyclic suspension and integration of rational forms.",
+      "source": "docs/04-explicit-constructions.md",
+      "content": "docs/explicit-constructions.html"
+    },
+    {
+      "id": "variation",
+      "number": "5",
+      "title": "5. Variation and propagation of support",
+      "shortTitle": "Variation of support",
+      "description": "Generic propagation, strict growth, Hodge structures and specialization across families.",
+      "source": "docs/05-variation.md",
+      "content": "docs/variation.html"
+    },
+    {
+      "id": "rational-propagation",
+      "number": "6",
+      "title": "6. Rational propagation and moving presentations",
+      "shortTitle": "Rational propagation",
+      "description": "Differential modules, regular trace forms, moving presentations and rational primitives.",
+      "source": "docs/06-rational-propagation.md",
+      "content": "docs/rational-propagation.html"
+    },
+    {
+      "id": "hodge-methods",
+      "number": "7",
+      "title": "7. Hodge loci and moving classes",
+      "shortTitle": "Hodge loci",
+      "description": "Surface sections, trace formulas and Higgs criteria for support from moving cycles.",
+      "source": "docs/07-hodge-loci.md",
+      "content": "docs/hodge-methods.html"
+    },
+    {
+      "id": "arithmetic-support",
+      "number": "8",
+      "title": "8. Arithmetic criteria for divisor support",
+      "shortTitle": "Arithmetic support",
+      "description": "Divided Frobenius, Galois spans and constraints on a divisor on a fixed variety.",
+      "source": "docs/08-arithmetic-support.md",
+      "content": "docs/arithmetic-support.html"
+    },
+    {
+      "id": "binary-blocks",
+      "number": "9",
+      "title": "9. Binary sextics and torsion contacts",
+      "shortTitle": "Binary sextics",
+      "description": "Genus-two torsion, Wronskians and certificates on a binary-block family.",
+      "source": "docs/09-binary-blocks.md",
+      "content": "docs/binary-blocks.html"
+    },
+    {
       "id": "split-and-k3",
-      "number": "3a",
-      "title": "3A. Split sextics, elliptic contraction and the K3 remainder",
-      "shortTitle": "Split sextics & K3 surfaces",
-      "description": "Elliptic companions, quotient resolutions, and Kuga–Satake support.",
-      "source": "docs/03a-split-and-k3.md",
+      "number": "10",
+      "title": "10. Split sextics, elliptic contraction and the K3 remainder",
+      "shortTitle": "Split sextics and K3 surfaces",
+      "description": "Elliptic companions, quotient resolutions and Kuga–Satake support.",
+      "source": "docs/10-split-and-k3.md",
       "content": "docs/split-and-k3.html"
     },
     {
       "id": "weighted-threefolds",
-      "number": "3b",
-      "title": "3B. Weighted threefolds and two-reflection sextics",
+      "number": "11",
+      "title": "11. Weighted threefolds and reflection families",
       "shortTitle": "Weighted threefolds",
-      "description": "Norm contacts, reflection quotients, binary summands, moving presentations, three cubic decks and a common quadratic form.",
-      "source": "docs/03b-weighted-threefolds.md",
+      "description": "Norm contacts, reflection quotients, double octics, cubic decks and quadratic-form families.",
+      "source": "docs/11-weighted-threefolds.md",
       "content": "docs/weighted-threefolds.html"
     },
     {
       "id": "quadratic-nets",
-      "number": "3c",
-      "title": "3C. Quadratic nets and pair correspondences",
+      "number": "12",
+      "title": "12. Quadratic nets and pair correspondences",
       "shortTitle": "Quadratic nets",
-      "description": "Incidence on sheets of a cover, singular conics and Fano threefolds for quadratic nets.",
-      "source": "docs/03c-quadratic-nets.md",
+      "description": "Finite-cover incidence, discriminant conics and Fano threefolds.",
+      "source": "docs/12-quadratic-nets.md",
       "content": "docs/quadratic-nets.html"
     },
     {
-      "id": "hodge-loci",
-      "number": "3d",
-      "title": "3D. Hodge loci of surface sections",
-      "shortTitle": "Hodge loci",
-      "description": "Invariant surface sections, trace formulas for moving curves, a Higgs-field criterion, order-three weighted sextics, a paired-exchange fourfold family, and Weierstrass pencils with singular-pencil specialization.",
-      "source": "docs/03d-hodge-loci.md",
-      "content": "docs/hodge-loci.html"
+      "id": "hodge-families",
+      "number": "13",
+      "title": "13. Families constructed from Hodge loci",
+      "shortTitle": "Hodge-locus families",
+      "description": "Order-three weighted sextics, paired-exchange fourfolds and Weierstrass pencils.",
+      "source": "docs/13-hodge-families.md",
+      "content": "docs/hodge-families.html"
     },
     {
-      "id": "known-locus",
-      "number": "4",
-      "title": "4. Families, representations and deformation",
-      "shortTitle": "Families and deformation",
-      "description": "Coefficient spaces, invariant sectors, the generalized Hodge conjecture at a very general member and a plane-section criterion for individual classes.",
-      "source": "docs/04-known-locus-and-frontier.md",
-      "content": "docs/known-locus.html"
+      "id": "coefficient-families",
+      "number": "14",
+      "title": "14. Coefficient families and symmetry sectors",
+      "shortTitle": "Coefficient families",
+      "description": "Coefficient spaces, character sectors and the scope of the support constructions.",
+      "source": "docs/14-coefficient-families.md",
+      "content": "docs/coefficient-families.html"
     },
     {
       "id": "computation",
-      "number": "5",
-      "title": "5. Computing and checking certificates",
+      "number": "15",
+      "title": "15. Computing and checking certificates",
       "shortTitle": "Computing certificates",
-      "description": "Complete coefficient systems, strictification, formal directional rational descent, Hessian lower-bound tests, exactification, factored Kronecker-grid checks, and algebraic residue evaluation.",
-      "source": "docs/05-computation.md",
+      "description": "Coefficient systems, strictification, rational integration and exact verification.",
+      "source": "docs/15-computation.md",
       "content": "docs/computation.html"
     }
   ]

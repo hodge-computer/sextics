@@ -14,7 +14,7 @@ E=\frac16\cdot(2R\cdot\partial_R-S\cdot\partial_S+X_2\cdot\partial_{X_2}+Y_2\cdo
 \]
 satisfies \(E(F)=E(D)=D\).
 
-Put \(b=X_1\cdot X_2^3/8\). Since \(E(b)=b/2\) and \(\operatorname{div}E=1/2\), we have \(\operatorname{div}(b\cdot E)=b\). The [cofactor transport](../../docs/02-explicit-constructions.md#21-cofactor-transport) of \(b\cdot E\) therefore satisfies
+Put \(b=X_1\cdot X_2^3/8\). Since \(E(b)=b/2\) and \(\operatorname{div}E=1/2\), we have \(\operatorname{div}(b\cdot E)=b\). The [cofactor transport](../../docs/04-explicit-constructions.md#41-cofactor-transport) of \(b\cdot E\) therefore satisfies
 \[
 N(F)=N(D)=J\cdot b\cdot D=A\cdot D,\qquad \operatorname{div}N=A.
 \]

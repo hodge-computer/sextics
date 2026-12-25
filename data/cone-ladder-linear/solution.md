@@ -1,12 +1,12 @@
 # A linear denominator from a contact presentation
 
-For \(I=\{X_1,X_2\}\), both target monomials have \(\deg_I A+|I|=4+2=6\). The [Euler formula](../../docs/02-explicit-constructions.md#22-euler-and-nambu-fields) uses the whole binary sextic in that pair. We can use just one linear factor.
+For \(I=\{X_1,X_2\}\), both target monomials have \(\deg_I A+|I|=4+2=6\). The [Euler formula](../../docs/04-explicit-constructions.md#42-euler-and-nambu-fields) uses the whole binary sextic in that pair. We can use just one linear factor.
 
 Write \(F=f(X)+f(Y)\), where
 \[
 f(X)=e^3+P\cdot k,\qquad e=X_0^2,\qquad P=X_1-X_2,\qquad k=X_1^5+X_2^5.
 \]
-The [contact construction](../../docs/02-explicit-constructions.md#23-perfect-power-contact-and-its-source-surface) uses the field
+The [contact construction](../../docs/04-explicit-constructions.md#43-perfect-power-contact-and-its-source-surface) uses the field
 \[
 W=\nabla P\times\nabla e=(0,-2X_0,-2X_0).
 \]

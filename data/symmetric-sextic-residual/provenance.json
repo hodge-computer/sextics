@@ -13,10 +13,10 @@
   "sameVarietyInstances": [],
   "mathematicalChecks": "checks.json",
   "checkCommand": "sage -python scripts/audit-frontier.py",
-  "existenceStatus": "Certificate existence follows from the two-reflection support theorem in docs/03b-weighted-threefolds.md.",
+  "existenceStatus": "Certificate existence follows from the two-reflection support theorem in docs/11-weighted-threefolds.md.",
   "references": [
-    "docs/03b-weighted-threefolds.md \u00a7\u00a73B.7\u20133B.8",
-    "docs/03-geometric-support.md \u00a7\u00a73.3\u20133.4"
+    "docs/11-weighted-threefolds.md \u00a7\u00a711.7\u201311.8",
+    "docs/02-geometric-support.md \u00a7\u00a72.3\u20132.4"
   ],
   "discussionUrl": "https://github.com/hodge-computer/sextics/discussions/117"
 }

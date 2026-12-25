@@ -17,8 +17,8 @@
   "checkCommand": "sage -python scripts/audit-frontier.py",
   "existenceStatus": "Known by the cited geometric theorem; no explicit witness supplied.",
   "references": [
-    "docs/03-geometric-support.md \u00a73.3",
-    "docs/01-certificates.md"
+    "docs/02-geometric-support.md \u00a72.3",
+    "docs/01-support-and-certificates.md"
   ],
   "discussionUrl": "https://github.com/hodge-computer/sextics/discussions/111"
 }

@@ -17,8 +17,8 @@
   "checkCommand": "sage -python scripts/audit-frontier.py",
   "references": [
     "data/cyclic-triple-fano/why.md",
-    "docs/03-geometric-support.md",
-    "docs/04-known-locus-and-frontier.md"
+    "docs/02-geometric-support.md",
+    "docs/14-coefficient-families.md"
   ],
   "existenceStatus": "No existence conclusion for this target follows from the screened quotient-density constructions."
 }

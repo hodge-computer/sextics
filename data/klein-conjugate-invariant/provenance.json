@@ -14,11 +14,11 @@
     "klein-exchange-fixed"
   ],
   "references": [
-    "docs/03-geometric-support.md",
-    "docs/03a-split-and-k3.md",
-    "docs/03b-weighted-threefolds.md",
-    "docs/03c-quadratic-nets.md",
-    "docs/04-known-locus-and-frontier.md"
+    "docs/02-geometric-support.md",
+    "docs/10-split-and-k3.md",
+    "docs/11-weighted-threefolds.md",
+    "docs/12-quadratic-nets.md",
+    "docs/14-coefficient-families.md"
   ],
   "existenceStatus": "No certificate or existence conclusion for this target is supplied by the screened constructions.",
   "discussionUrl": "https://github.com/hodge-computer/sextics/discussions/299"
