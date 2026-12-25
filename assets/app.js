@@ -424,8 +424,8 @@
     const phase = phased.length
       ? ' The coordinates ' + math(phased.join(', ')) + ' are purely imaginary. The others are real.'
       : ' All six coordinates are real.';
-    const divisor = record.D || record.render.divisorProgram
-      ? '<p>The bright trace marks the zeros of the denominator on the slice. Repeated factors have the same highlight as simple ones.</p>'
+    const divisor = record.render.divisorProgram
+      ? '<p>The bright curves mark the zeros of the displayed factors on the slice. Repeated factors have the same highlight as simple ones.</p>'
       : '';
     return '<details><summary>How the slice is drawn</summary>' +
       '<p>Take the unit sphere ' + math('S^3') + ' in a fixed real four-plane in ' +
@@ -439,11 +439,10 @@
 
   function traceGuide(record) {
     if (record.id === 'home')
-      return '<ul class="curve-key"><li>Bitangents</li><li>Branch locus</li><li>' +
-        math('X_2=0') + '</li><li>Other coordinate sections</li></ul>';
+      return '<ul class="curve-key"><li>Bitangent factors</li><li>' + math('X_0=0') +
+        '</li><li>' + math('D_+=0') + '</li><li>' + math('D_-=0') + '</li></ul>';
     const program = record.render.divisorProgram;
-    const degree = record.D?.degree ?? program?.denominatorDegree ?? program?.degree;
-    if (degree === undefined) {
+    if (!program) {
       const link = '#case/' + encodeURIComponent(record.id);
       if (isProved(record)) return '<p><a href="' + link + '/solution">Solved</a> · No divisor display yet.</p>';
       if (isExistenceKnown(record)) return '<p>Existence is known. The formal proof is still open. ' +
@@ -452,10 +451,11 @@
         ' here. The ' + math('D=0') + ' switch will become available when a solution has a divisor to draw.</p>' +
         '<p><a href="' + link + '/discussion">Follow the discussion</a></p>';
     }
+    const degree = record.D?.degree ?? program.denominatorDegree ?? program.degree;
     const stat = (label, value) =>
       '<span>' + label + '<span class="degree-separator">·</span>' + value + '</span>';
     let guide = '<div class="trace-degrees">' + stat(math('D = 0'), 'Degree ' + degree);
-    if (program && program.degree !== degree)
+    if (program.degree !== degree)
       guide += stat('Tracing polynomial', 'degree ' + program.degree);
     guide += '</div>';
     if (!record.content.visualization) {
@@ -476,6 +476,7 @@
       '<div class="mathematical-prose">' + traceGuide(record) +
       (path ? '<div id="viewNotes"><p role="status">Loading the explanation…</p></div>' : '') +
       sliceGuide(record) + '<details><summary>Camera controls</summary>' +
+      '<p>Press and hold a detail for a 12× close-up. The lens follows your pointer as you drag. Release to return to the same view.</p>' +
       '<p>Drag or use the arrow keys to rotate. Scroll or pinch to zoom. Shift-drag or drag with two fingers to pan. Double-click or press R to restore the saved camera.</p></details></div>';
     typeset($('dialogContent'));
     syncDialogBounds();
@@ -795,12 +796,22 @@
     });
   }
 
+  function syncSliceTitle() {
+    if (!state.scene || state.scene.id === 'home') return;
+    const toggle = $('divisorToggle');
+    const shown = toggle.getAttribute('aria-pressed') === 'true' ||
+      toggle.getAttribute('aria-busy') === 'true';
+    const label = shown ? 'Sextic with divisor' : 'Sextic only';
+    if ($('sliceTitle').textContent !== label) $('sliceTitle').textContent = label;
+  }
+
   function syncStageControls(controls) {
     if (!controls) return;
     syncMaterial(controls.shaderMode);
     $('autoRotateToggle').setAttribute('aria-pressed', String(!!controls.autoRotate));
     const toggle = $('divisorToggle');
     toggle.setAttribute('aria-pressed', String(!toggle.disabled && !!controls.divisorEnabled));
+    syncSliceTitle();
   }
 
   function setExploring(value, fromRenderer = false) {
@@ -852,6 +863,7 @@
     toggle.disabled = pending || !visible;
     toggle.setAttribute('aria-pressed', String(!toggle.disabled && !!state.renderer?.getControls().divisorEnabled));
     toggle.setAttribute('aria-busy', String(pending));
+    syncSliceTitle();
     if (pending) toggle.title = 'Tracing the divisor…';
     else if (home) toggle.title = 'Toggle highlighted curves';
     else if (visible) toggle.title = 'Toggle D = 0 certificate locus';
@@ -893,9 +905,8 @@
     const status = record.id === 'home' ? 'solved' : group(record),
       title = record.title;
     const home = record.id === 'home';
-    const hasDivisor = home || (record.formalStatus === 'proved' &&
-      !!(record.render?.divisorTerms?.length || record.render?.divisorProgram));
-    updateDivisorToggle(hasDivisor, hasDivisor && !home);
+    const hasDivisor = !!record.render.divisorProgram;
+    updateDivisorToggle(hasDivisor, hasDivisor);
     $('homeCurveLabel').hidden = !home;
     $('atlasCurveLabel').hidden = home;
     $('sceneSwatch').className = `scene-swatch ${status}`;
@@ -1033,6 +1044,17 @@
     return `<nav class="case-pagination" aria-label="Browse instances">${link(ordered[index - 1], 'prev', 'Previous', '←')}${link(ordered[index + 1], 'next', 'Next', '→')}</nav>`;
   }
 
+  // The two panes scroll independently. Mirror a wrapped proof badge on
+  // a second row, leaving the visualization fixed when the reader scrolls.
+  const headingObserver = typeof ResizeObserver === 'function' && new ResizeObserver(([entry]) => {
+    const heading = entry.target;
+    if (!heading.isConnected || !heading.offsetWidth) return;
+    const title = heading.querySelector('.case-title').getBoundingClientRect();
+    const badge = heading.querySelector('.status-certificate').getBoundingClientRect();
+    $('stagePane').classList.toggle('stack-heading', badge.top >= title.bottom);
+    $('stagePane').style.setProperty('--case-title-height', title.height + 'px');
+  });
+
   async function renderCase(record, loadId) {
     const why = await loadContent(record.content.why);
     if (loadId !== state.loadId) return;
@@ -1049,7 +1071,9 @@
         ? '<span class="badge badge-existence-known" title="Certificate existence is established by a general theorem; an explicit certificate or formal proof remains open.">Existence known</span>'
         : '<span class="badge badge-existence-unknown" title="Neither certificate existence nor an explicit construction is established yet.">Existence unknown</span>';
 
-    $('caseView').innerHTML = `<div class="case-breadcrumb">THE ATLAS <span>/</span> ${proved ? 'SOLVED' : 'OPEN TARGET'} <span>/</span> #${escape(number)}</div>
+    const trail = `<span>/</span> ${proved ? 'SOLVED' : 'OPEN TARGET'} <span>/</span> #${escape(number)}`;
+    $('sliceBreadcrumb').innerHTML = 'REAL SLICE ' + trail;
+    $('caseView').innerHTML = `<div class="case-breadcrumb">THE ATLAS ${trail}</div>
       <div class="case-heading"><h1 class="case-title">${escape(record.title)}</h1>${statusCard(record)}</div>
       <div class="case-meta">
         <span class="badge badge-q">${math(`q = ${record.q}`)}</span>
@@ -1075,6 +1099,10 @@
       ${HodgeDiscussion.markup(record)}
       ${caseNavigation(record)}`;
     typeset($('caseView'));
+    if (headingObserver) {
+      headingObserver.disconnect();
+      headingObserver.observe($('caseView').querySelector('.case-heading'));
+    }
 
     $('caseView')
       .querySelector('.case-pagination')

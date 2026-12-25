@@ -1,6 +1,8 @@
 {
-  "pairId": "one-reflection-y2-sector",
-  "title": "One reflection · double planes",
-  "distance": 2.36,
-  "curves": "meshes/home-curves.bin.gz"
+  "title": "One reflection · two divisors",
+  "distance": 2.64109,
+  "divisors": {
+    "one-reflection-y2-sector": {"color": "pink", "factors": {"31": "cyan"}},
+    "one-reflection": {"color": "gold", "factors": {"110": "green"}}
+  }
 }

@@ -59,10 +59,10 @@ void main() {
 
   const curveColors = `
 vec3 curveColor(int layer) {
-  if (layer == 1) return vec3(1., .03, .245); // Bitangents
-  if (layer == 2) return vec3(.005, .86, 1.); // Branch
-  if (layer == 4) return vec3(1., .295, .006); // X2
-  return vec3(.40, 1., .05); // Chart
+  if (layer == 1) return vec3(1., .03, .245); // Pink
+  if (layer == 2) return vec3(.005, .86, 1.); // Cyan
+  if (layer == 3) return vec3(1., .295, .006); // Gold
+  return vec3(.40, 1., .05); // Green
 }`;
 
   const FS = `#version 300 es
@@ -79,10 +79,10 @@ uniform vec3 uCamBack;
 uniform vec3 uOriginalCenter;
 uniform float uDisplayScale;
 uniform float uDivisorStrength;
+uniform float uFocalPixels;
 uniform float uThemeDark;
 uniform float uProjectionBox;
 uniform int uShaderMode; // 0: observable, 1: copperplate, 2: ceramic, 3: cage, 4: crystal
-uniform bool uHomeScene;
 uniform bool uDepthOnly;
 uniform int uRenderPass; // 0: opaque, 2: depth peel / glass interior, 3: glass front G-buffer
 uniform bool uHasPreviousDepth;
@@ -98,7 +98,8 @@ uniform highp sampler2D uSegments;
 ${curveColors}
 
 // The grid is in display space, so rotating or zooming does not rebuild it.
-// Project onto the local screen basis to measure the ribbon width in pixels.
+// Project the segments themselves. Using each triangle's tangent plane to
+// measure pixel distances makes the line jump at grazing angles.
 float curveDistance(vec3 v, vec3 dx, vec3 dy, out int layer) {
   layer = 0;
   ivec3 cell = clamp(ivec3((v + 1.) * 32.), ivec3(0), ivec3(63));
@@ -107,24 +108,36 @@ float curveDistance(vec3 v, vec3 dx, vec3 dy, out int layer) {
   if (info.y == 0u) return 100.;
   vec3 n = cross(dx, dy);
   float den = max(dot(n,n), 1e-25);
-  vec3 tx = cross(dy,n)/den, ty = cross(n,dx)/den;
-  float best = 100., colorBest = 100.;
+  vec3 eye = uCamera - v;
+  float depth = dot(eye, uCamBack);
+  vec3 tx = uCamRight - (dot(eye, uCamRight)/depth)*uCamBack;
+  vec3 ty = uCamUp - (dot(eye, uCamUp)/depth)*uCamBack;
+  float best = 100.;
   for (int k = int(info.x); k < int(info.x + 2u * info.y); k += 2) {
     vec4 start = texelFetch(uSegments, ivec2(k & 2047, k >> 11), 0);
     vec3 a = start.xyz - v, b = texelFetch(uSegments, ivec2((k+1) & 2047, (k+1) >> 11), 0).xyz;
     vec2 p = vec2(dot(a,tx), dot(a,ty)), q = vec2(dot(b,tx), dot(b,ty));
-    float t = clamp(-dot(p,q)/max(dot(q,q),1e-12), 0., 1.);
+    // Projected displacement is proportional to (p+t*q)/(z+t*dz).
+    // Its derivative has constant direction. At the closest point the
+    // displacement is perpendicular to that direction. If the derivative
+    // of squared distance cannot change from minus to plus, take the deeper end.
+    float z = depth - dot(a, uCamBack), dz = -dot(b, uCamBack);
+    vec2 dir = z*q - dz*p;
+    float slope = dot(q,dir);
+    float t = slope > 0. ? clamp(-dot(p,dir)/slope, 0., 1.) : step(0.,dz);
+    float segmentDepth = z + t*dz;
+    if (segmentDepth <= 0.) continue;
     vec3 offset = a + t*b;
     // Avoid painting a nearby fold of the same surface.
     if (abs(dot(n,offset)) > .004 * sqrt(den)) continue;
-    vec2 delta = p + t*q;
-    float d = max(dot(delta,delta), 25.*smoothstep(.014, .020, length(offset)));
-    best = min(best, d);
-    // Let the branch remain visible where a bitangent follows it within a pixel.
-    float score = d + (start.w == 1. ? .18 : 0.);
-    if (score < colorBest) {
+    vec2 delta = (p + t*q) * (uFocalPixels/segmentDepth);
+    // Isolated zeros are encoded as point segments. Keep their two-pixel
+    // diameter even with a finer stroke on the one-dimensional traces.
+    float scale = all(equal(b, vec3(0.))) ? .70 : 1.;
+    float d = max(dot(delta,delta)*scale*scale, 25.*smoothstep(.014, .020, length(offset)));
+    if (d < best) {
+      best = d;
       layer = int(start.w);
-      colorBest = score;
     }
   }
   return sqrt(best);
@@ -378,11 +391,11 @@ void main() {
   int layer = 0;
   float divisorDist = 100.;
   if (uDivisorStrength > 0.) divisorDist = curveDistance(vPosition, dPx, dPy, layer);
-  if (!uHomeScene) layer = 0;
   float rim = safePow(oneMinusNdotV, 2.4);
-  float divisorCore = (1.0 - smoothstep(0.55, 1.45, divisorDist)) * uDivisorStrength;
-  float divisorCasing = (1.0 - smoothstep(1.30, 2.45, divisorDist)) * (1.0 - divisorCore) * uDivisorStrength;
-  float divisorHalo = (1.0 - smoothstep(1.15, 4.6, divisorDist)) * (1.0 - divisorCore) * uDivisorStrength * mix(0.55, 1.0, uThemeDark);
+  // Keep a full pixel of antialiasing, but leave room between close branches.
+  float divisorCore = (1.0 - smoothstep(0.15, 1.25, divisorDist)) * uDivisorStrength;
+  float divisorCasing = (1.0 - smoothstep(0.85, 1.85, divisorDist)) * (1.0 - divisorCore) * uDivisorStrength;
+  float divisorHalo = (1.0 - smoothstep(0.95, 3.1, divisorDist)) * (1.0 - divisorCore) * uDivisorStrength * mix(0.45, 0.7, uThemeDark);
 
   outAux = vec4(0.0);
 
@@ -677,6 +690,7 @@ uniform vec3 uCamRight;
 uniform vec3 uCamUp;
 uniform vec3 uCamBack;
 uniform float uTanHalfFov;
+uniform vec2 uLensOffset;
 uniform float uAspect;
 uniform float uThemeDark;
 out vec4 outColor;
@@ -935,7 +949,7 @@ float computeGlassAO(ivec2 pixel, vec3 P0, vec3 Ngeom, float jitterAng) {
     vec4 ng = texelFetch(uFrontGeom, sp, 0);
     if (ng.w > 0.0) {
       vec2 suv = (vec2(sp) + 0.5) / uResolution;
-      vec2 sndc = suv * 2.0 - 1.0;
+      vec2 sndc = suv * 2.0 - 1.0 + uLensOffset;
       vec3 sRay = normalize(sndc.x * uAspect * uTanHalfFov * uCamRight + sndc.y * uTanHalfFov * uCamUp - uCamBack);
       vec3 Ps = uCamera + sRay * ng.w;
       vec3 diff = Ps - P0;
@@ -979,7 +993,7 @@ void main() {
   float divHalo0 = meta.z;
 
   vec2 uv = gl_FragCoord.xy / uResolution;
-  vec2 ndc = uv * 2.0 - 1.0;
+  vec2 ndc = uv * 2.0 - 1.0 + uLensOffset;
   vec3 rayDir = normalize(
     ndc.x * uAspect * uTanHalfFov * uCamRight +
     ndc.y * uTanHalfFov * uCamUp -
@@ -1161,6 +1175,7 @@ void main() {
       camUp: gl.getUniformLocation(glassResolveProgram, 'uCamUp'),
       camBack: gl.getUniformLocation(glassResolveProgram, 'uCamBack'),
       tanHalfFov: gl.getUniformLocation(glassResolveProgram, 'uTanHalfFov'),
+      lensOffset: gl.getUniformLocation(glassResolveProgram, 'uLensOffset'),
       aspect: gl.getUniformLocation(glassResolveProgram, 'uAspect'),
       themeDark: gl.getUniformLocation(glassResolveProgram, 'uThemeDark')
     };
@@ -1477,6 +1492,7 @@ void main() {
       gl.uniform3fv(glassLoc.camUp, cfg.up);
       gl.uniform3fv(glassLoc.camBack, cfg.back);
       gl.uniform1f(glassLoc.tanHalfFov, cfg.tanHalfFov);
+      gl.uniform2f(glassLoc.lensOffset, cfg.projection[8], cfg.projection[9]);
       gl.uniform1f(glassLoc.aspect, width / Math.max(1, height));
       gl.uniform1f(glassLoc.themeDark, cfg.themeDark);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -1719,7 +1735,6 @@ void main() {
     // worker-owned OffscreenCanvas. The host forwards sizes and input and
     // presents finished frames; no graphics API is called by the page's UI thread.
     const { view: window, page: document, reducedMotion: reduced } = options.host;
-    const assetBase = new URL('.', location.href);
     const onStatus = typeof options.onStatus === 'function' ? options.onStatus : () => {};
     const onModeChange =
       typeof options.onModeChange === 'function' ? options.onModeChange : () => {};
@@ -1753,8 +1768,8 @@ void main() {
     const U = {};
     for (const name of [
       'Model', 'View', 'Projection', 'Camera', 'CamRight', 'CamUp', 'CamBack',
-      'OriginalCenter', 'DisplayScale', 'DivisorStrength', 'ThemeDark', 'ProjectionBox',
-      'ShaderMode', 'HomeScene', 'RenderPass', 'DepthOnly', 'Grid', 'Segments'
+      'OriginalCenter', 'DisplayScale', 'DivisorStrength', 'FocalPixels', 'ThemeDark', 'ProjectionBox',
+      'ShaderMode', 'RenderPass', 'DepthOnly', 'Grid', 'Segments'
     ]) U[name] = gl.getUniformLocation(p, 'u' + name);
     gl.useProgram(p);
     gl.uniformMatrix4fv(U.Model, false, mat4Identity());
@@ -2038,7 +2053,7 @@ void main() {
         V[9 * i + 8] = curH[i];
       }
     }
-    function upload(mesh, selected, segments, divisorPending) {
+    function upload(mesh, selected, divisorPending) {
       if (!usable()) return;
       const { meta, buffer, indexBuffer } = mesh;
       const V = new Float32Array(buffer.slice(0));
@@ -2073,15 +2088,14 @@ void main() {
       activeVao = vao;
       activeBuffers = [vbo, ebo];
       activeCount = meta.triangleCount * 3;
-      const hasD = segments.length > 0;
       gl.useProgram(p);
-      curves.upload(segments);
+      curves.upload(new Float32Array());
       activeMeta = {
         ...meta,
         sceneId,
         divisorPending,
-        divisorVisible: hasD,
-        divisorSegments: segments.length / 7,
+        divisorVisible: false,
+        divisorSegments: 0,
         xray: { enabled: true, reach: 2.0, layers: 6 },
         cameraDefault: {
           orientation: homeOrientation.slice(),
@@ -2093,9 +2107,8 @@ void main() {
       gl.uniform3fv(U.OriginalCenter, new Float32Array(meta.centerOriginal));
       gl.uniform1f(U.DisplayScale, meta.displayScale);
       gl.uniform1f(U.ProjectionBox, meta.projectionBox);
-      gl.uniform1f(U.DivisorStrength, hasD && divisorEnabled ? 1 : 0);
+      gl.uniform1f(U.DivisorStrength, 0);
       gl.uniform1i(U.ShaderMode, shaderMode);
-      gl.uniform1i(U.HomeScene, selected.id === 'home' ? 1 : 0);
       label(selected);
       needsDraw = true;
       awaitingFirstFrame = true;
@@ -2110,7 +2123,6 @@ void main() {
     let generated = null, loading = null;
     async function generate(selected, id) {
       const r = selected.render;
-      const home = selected.id === 'home';
       const controller = loading = new AbortController();
       let deadline = performance.now() + 16;
       async function checkpoint() {
@@ -2123,23 +2135,19 @@ void main() {
       // Adjacent targets can share the entire surface. Always trace their own divisors.
       const key = JSON.stringify([selected.F, r.planeMatrix, r.phaseSigns, r.centerOriginal,
                                   r.displayScale, r.complexScale]);
-      const [mesh, packed] = await Promise.all([
-        generated?.key === key ? generated.mesh : HodgeSliceMesh.build({
-          terms: selected.F,
-          planeMatrix: r.planeMatrix,
-          phaseSigns: r.phaseSigns,
-          centerOriginal: r.centerOriginal,
-          displayScale: r.displayScale,
-          complexScale: r.complexScale
-        }, checkpoint),
-        home ? HodgePackedCurves.load(new URL(r.curves, assetBase), controller.signal) : null
-      ]);
+      const mesh = generated?.key === key ? generated.mesh : await HodgeSliceMesh.build({
+        terms: selected.F,
+        planeMatrix: r.planeMatrix,
+        phaseSigns: r.phaseSigns,
+        centerOriginal: r.centerOriginal,
+        displayScale: r.displayScale,
+        complexScale: r.complexScale
+      }, checkpoint);
       await checkpoint();
       if (id !== job || !usable()) return;
       generated = { key, mesh };
-      const trace = !home && selected.formalStatus === 'proved' &&
-        !!(r.divisorProgram || r.divisorTerms?.length);
-      upload(mesh, selected, packed || new Float32Array(), trace);
+      const trace = !!r.divisorProgram;
+      upload(mesh, selected, trace);
       if (!trace || id !== job || !usable()) return;
 
       // Let the first surface frame reach the page before any tracing. A scene
@@ -2148,9 +2156,7 @@ void main() {
       if (id !== job || !usable()) return;
       let divisorSegments = 0;
       try {
-        const segments = r.divisorProgram?.kind === 'symmetric-pencil'
-          ? await HodgePackedCurves.load(new URL(r.divisorProgram.curves, assetBase), controller.signal)
-          : await options.traceDivisor(selected, mesh, controller.signal);
+        const segments = await options.traceDivisor(selected, mesh, controller.signal);
         if (id !== job || !usable()) return;
         // Only the textures change. Keep the user's live camera and controls.
         curves.upload(segments);
@@ -2282,6 +2288,16 @@ void main() {
         distance: orbitDistance
       };
     }
+    // Hold still to inspect a detail without moving the eye through a sheet.
+    // The lens lives only for this press. A normal drag cancels it.
+    const magnification = 12;
+    function beginOrbit(e) {
+      const gesture = beginDrag(e.pointerId, 'orbit', e.clientX, e.clientY);
+      gesture.inspectAt = performance.now() + 500;
+      gesture.focusX = 2 * e.offsetX / canvas.clientWidth - 1;
+      gesture.focusY = 1 - 2 * e.offsetY / canvas.clientHeight;
+      return gesture;
+    }
     function effectiveFov() {
       return verticalFov(canvas.width / Math.max(1, canvas.height));
     }
@@ -2309,6 +2325,7 @@ void main() {
       window,
       'blur',
       () => {
+        if (drag?.action === 'inspect') needsDraw = true;
         heldKeys.clear();
         drag = null;
         touches.clear();
@@ -2334,7 +2351,7 @@ void main() {
       (e) => {
         e.preventDefault();
         pauseAutoRotate();
-        zoomCamera(e.deltaY * 0.00135);
+        if (drag?.action !== 'inspect') zoomCamera(e.deltaY * 0.00135);
       },
       { passive: false }
     );
@@ -2343,11 +2360,12 @@ void main() {
       'pointerdown',
       (e) => {
         e.preventDefault();
+        if (drag?.action === 'inspect') needsDraw = true;
         canvas.setPointerCapture?.(e.pointerId);
         if (e.pointerType === 'touch') {
           touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
           if (touches.size === 1) {
-            drag = beginDrag(e.pointerId, 'orbit', e.clientX, e.clientY);
+            drag = beginOrbit(e);
             touchGesture = null;
           } else if (touches.size === 2) {
             pauseAutoRotate();
@@ -2365,14 +2383,9 @@ void main() {
           }
           return;
         }
-        drag = beginDrag(
-          e.pointerId,
-          e.button === 2 || e.button === 1 || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey
-            ? 'pan'
-            : 'orbit',
-          e.clientX,
-          e.clientY
-        );
+        drag = e.button === 0 && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey
+          ? beginOrbit(e)
+          : beginDrag(e.pointerId, 'pan', e.clientX, e.clientY);
       },
       { passive: false }
     );
@@ -2409,9 +2422,18 @@ void main() {
         const dx = e.clientX - drag.x,
           dy = e.clientY - drag.y;
         if (drag.action === 'orbit') {
+          if (drag.inspectAt && Math.hypot(dx, dy) < 4) return;
+          drag.inspectAt = 0;
           rotateCamera(dx, dy);
           drag.x = e.clientX;
           drag.y = e.clientY;
+        } else if (drag.action === 'inspect') {
+          // Move the lens with the pointer. Screen y increases downwards.
+          drag.focusX += 2 * dx / (canvas.clientWidth * magnification);
+          drag.focusY -= 2 * dy / (canvas.clientHeight * magnification);
+          drag.x = e.clientX;
+          drag.y = e.clientY;
+          needsDraw = true;
         } else {
           orbitCenter = pannedCenter(drag.center, dx, dy, drag.orientation, drag.distance);
           needsDraw = true;
@@ -2420,6 +2442,7 @@ void main() {
       { passive: false }
     );
     function endPointer(e) {
+      if (drag?.action === 'inspect') needsDraw = true;
       if (e.pointerType === 'touch') {
         touches.delete(e.pointerId);
         if (touches.size === 1) {
@@ -2506,7 +2529,12 @@ void main() {
         }
         return;
       }
-      if (heldKeys.size) {
+      if (drag?.inspectAt && now >= drag.inspectAt) {
+        drag.action = 'inspect';
+        drag.inspectAt = 0;
+        needsDraw = true;
+      }
+      if (heldKeys.size && drag?.action !== 'inspect') {
         const has = (key, alias) => heldKeys.has(key) || heldKeys.has(alias);
         const dx = has('arrowright', 'd') - has('arrowleft', 'a'),
           dy = has('arrowdown', 's') - has('arrowup', 'w'),
@@ -2552,8 +2580,16 @@ void main() {
         Math.max(0.0005, Math.min(0.035, cameraDistance * 0.025)),
         40
       );
+      if (drag?.action === 'inspect') {
+        // Shift the projection so the held detail is at the center of the canvas.
+        projMat[0] *= magnification;
+        projMat[5] *= magnification;
+        projMat[8] = magnification * drag.focusX;
+        projMat[9] = magnification * drag.focusY;
+      }
       gl.uniformMatrix4fv(U.View, false, viewMat);
       gl.uniformMatrix4fv(U.Projection, false, projMat);
+      gl.uniform1f(U.FocalPixels, 0.5 * canvas.height * projMat[5]);
       gl.uniform3fv(U.Camera, new Float32Array(eye));
       gl.uniform3fv(U.CamRight, new Float32Array(basis.right));
       gl.uniform3fv(U.CamUp, new Float32Array(basis.up));
@@ -2593,7 +2629,8 @@ void main() {
               right: new Float32Array(basis.right),
               up: new Float32Array(basis.up),
               back: new Float32Array(basis.back),
-              tanHalfFov: Math.tan(effectiveFov() * 0.5),
+              projection: projMat,
+              tanHalfFov: 1 / projMat[5],
               themeDark
             });
           } else {

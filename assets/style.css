@@ -94,6 +94,9 @@ html[data-theme='light'] {
   --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, monospace;
 
   --sidebar-w: 296px;
+  --control-height: 38px;
+  --pane-inset-y: 32px;
+  --pane-inset-x: 36px;
   --topbar-h: 52px;
   --radius: 2px;
 }
@@ -1238,7 +1241,7 @@ body.reading-page .workbench-body {
 #main {
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 32px 36px 64px;
+  padding: var(--pane-inset-y) var(--pane-inset-x) 64px;
   min-width: 0;
   background: var(--bg);
 }
@@ -1714,6 +1717,27 @@ body.exploring .stage-pane {
   border: 0;
 }
 
+/* Empty space in the floating rows belongs to the canvas. Leave room
+   for page scrolling on touchscreens outside fullscreen Explore. */
+.stage-header, .stage-toolbar {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.stage-btn, #materialOptions { pointer-events: auto }
+
+@media (pointer: coarse) {
+  body:not(.exploring) :is(.stage-header, .stage-toolbar) {
+    pointer-events: auto;
+    touch-action: pan-y;
+  }
+}
+
+.stage-header, .stage-hint {
+  text-shadow: 0 1px 2px #000, 0 0 6px #000b;
+}
+
 .stage-header {
   min-height: 42px;
   display: flex;
@@ -1803,43 +1827,33 @@ body:not(.exploring) .caption-divider {
 .stage-header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
-.stage-header-actions button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  height: 36px;
-  padding: 0 12px;
-  color: var(--stage-ink);
-  background: var(--stage-surface);
-  border: 1px solid var(--stage-toggle-border);
-  border-radius: var(--radius);
-  transition: background-color .14s, color .14s, border-color .14s;
-}
-
 .stage-header-actions .view-info {
-  width: 36px;
-  padding: 0;
-}
-
-.explore-toggle svg {
-  width: 16px;
-  height: 16px;
+  width: var(--control-height);
+  padding-inline: 0;
 }
 
 /* Canvas Viewport Wrapper */
 .stage-canvas-wrap {
-  flex: 1;
-  min-height: 0;
-  position: relative;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
   background: radial-gradient(circle at 50% 48%, var(--stage-radial-inner) 0%, var(--stage-bg) 72%);
+}
+
+/* The canvas wrapper clips this soft falloff. The material menu can still
+   open below the stage when a phone is scrolled partway down the page. */
+.stage-canvas-wrap::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: -48px auto auto -148px;
+  width: min(calc(100% + 150px), 710px);
+  height: 156px;
+  background: radial-gradient(ellipse closest-side, #04060a9e 22%, transparent);
 }
 
 #surface {
@@ -1937,6 +1951,8 @@ body:not(.exploring) .caption-divider {
 
 /* The same controls stay in reach on the split stage and in Explore. */
 .stage-toolbar {
+  z-index: 2;
+  margin-top: auto;
   padding: 6px 8px max(16px, env(safe-area-inset-bottom));
   text-align: center;
   flex: none;
@@ -1954,30 +1970,32 @@ body:not(.exploring) .caption-divider {
   justify-content: center;
   align-items: center;
   gap: 7px;
-  height: 38px;
+  height: var(--control-height);
   padding-inline: 12px;
   border: 1px solid var(--stage-toggle-border);
   border-radius: var(--radius);
-  background: var(--stage-btn-bg);
+  background: color-mix(in srgb, var(--stage-btn-bg) 92%, transparent);
+  box-shadow: 0 2px 10px #0003;
+  text-shadow: none;
   color: var(--stage-ink);
   font-size: 13px;
   font-weight: 500;
   transition: background-color .14s, color .14s, border-color .14s;
 }
 
-.stage-btn > svg, .view-info svg {
+.stage-btn > svg {
   width: 20px;
   height: 20px;
   stroke-width: 1.6;
 }
 
-.stage-btn[aria-pressed='true'], .explore-toggle[aria-pressed='true'] {
-  background: var(--stage-active-bg);
+.stage-btn[aria-pressed='true'] {
+  background: linear-gradient(var(--stage-active-bg), var(--stage-active-bg)), var(--stage-hud-bg);
   border-color: var(--stage-accent);
   color: var(--stage-highlight);
 }
 
-.stage-btn:hover:enabled, .stage-header-actions button:hover:enabled,
+.stage-btn:hover:enabled,
 #shaderModes[aria-expanded='true'] {
   background: var(--stage-btn-hover);
   border-color: var(--stage-highlight);
@@ -2101,37 +2119,46 @@ body:not(.exploring) .caption-divider {
   margin: 0 10px;
 }
 
+body.exploring .stage-toolbar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: -22px 0 0;
+  background: radial-gradient(ellipse 310px 86px at 50% 94%, #04060ab3, transparent);
+}
+
 body.exploring .stage-hint { display: block }
 body.exploring .stage-title { font-size: clamp(20px, 2vw, 32px) }
 body.exploring .stage-header { padding: 16px 22px 8px }
 
+@container (max-width: 840px) {
+  body.exploring .stage-slice, body.exploring .caption-divider { display: none }
+  .stage-title, body.exploring .stage-title { white-space: normal }
+}
+
 @container (max-width: 510px) {
   .stage-btn { padding-inline: 10px }
+  #autoRotateToggle, #resetCameraBtn { width: var(--control-height); padding-inline: 0 }
   #autoRotateToggle span, #resetCameraBtn span,
   .stage-slice, .caption-divider, .stage-hint span:last-child { display: none }
-  .stage-actions { gap: 4px }
+  .stage-actions, .stage-header-actions { gap: 4px }
   .stage-toolbar { padding-bottom: max(10px, env(safe-area-inset-bottom)) }
   .stage-header, body.exploring .stage-header { padding: 9px 12px 4px }
-  .stage-title, body.exploring .stage-title {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    white-space: normal;
-    font-size: 17px;
-  }
+  .stage-title, body.exploring .stage-title { font-size: 17px }
   .stage-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px }
-  .stage-header-actions { gap: 5px }
 }
 
 @container (max-width: 392px) {
   .stage-btn { padding-inline: 8px; font-size: 12px; gap: 5px }
   #shaderModes { width: 142px }
   #materialOptions [role='option'] { font-size: 12px; padding-inline: 8px }
-  #divisorToggle > svg { width: 18px }
+  #divisorToggle > svg { width: 20px; height: 20px }
 }
 
 @container (max-width: 350px) {
   #divisorToggle > svg, #toggleLabel { display: none }
+  #exploreToggle { width: var(--control-height); padding-inline: 0 }
   .stage-btn { padding-inline: 6px }
 }
 
@@ -2172,7 +2199,7 @@ body.exploring .stage-header { padding: 16px 22px 8px }
   border-bottom: 2px solid var(--rule-strong);
 }
 
-.case-title {
+.case-title, .slice-title {
   margin: 0;
   font-family: var(--display);
   font-size: clamp(24px, 2.4vw, 32px);
@@ -2184,12 +2211,58 @@ body.exploring .stage-header { padding: 16px 22px 8px }
   color: var(--ink);
 }
 
+/* Show the instance name in Explore and on the homepage, where there
+   is no adjacent instance title. Keep the loading status accessible. */
+#sliceBreadcrumb, .slice-title { display: none }
+body.case-page:not(.exploring) .stage-caption { display: contents }
+body.case-page:not(.exploring) .stage-caption > :not(.stage-status) { display: none }
+body.case-page:not(.exploring) .stage-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+body.case-page:not(.exploring) .slice-title {
+  display: block;
+  color: var(--stage-ink);
+}
+
+@media (min-width: 1121px) {
+  body.case-page:not(.exploring) .stage-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 16px;
+    margin: var(--pane-inset-y) min(var(--pane-inset-x), 6cqi) 0;
+    padding: 0 0 14px;
+  }
+
+  body.case-page:not(.exploring) .stage-canvas-wrap::after {
+    top: -23px;
+    left: -120px;
+    height: 192px;
+  }
+
+  body.case-page:not(.exploring) #sliceBreadcrumb {
+    display: block;
+    grid-column: 1 / -1;
+    color: var(--stage-muted);
+  }
+
+  body.case-page:not(.exploring) .stack-heading .stage-header-actions,
+  body.case-page:not(.exploring) .stack-heading .slice-title { grid-column: 1 / -1 }
+
+  body.case-page:not(.exploring) .stack-heading .slice-title {
+    min-height: var(--case-title-height);
+    margin-bottom: 12px;
+  }
+}
+
 .status-certificate {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   padding: 7px 13px;
-  min-height: 38px;
+  min-height: var(--control-height);
   border: 1px solid var(--rule);
   border-radius: var(--radius);
   text-decoration: none;
@@ -2728,6 +2801,7 @@ body.exploring .stage-header { padding: 16px 22px 8px }
 }
 
 .mathematical-prose .table-scroll {
+  position: relative;
   margin: 16px 0;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;

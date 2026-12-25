@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """Compile local .rec and Markdown sources. No network access or proof acceptance."""
-from fractions import Fraction
 import json
 import re
 from pathlib import Path
 import sympy as sp
 
 from content import render
-from divisors import validate_program, validate_slice_identity
+from divisors import colored_product, validate_program, validate_slice_identity, witness_program
 import yaml
 from polynomials import exact_polynomial
 
@@ -46,9 +45,8 @@ def dump(path, value):
     emit(path, json.dumps(value, ensure_ascii=False, indent=2) + '\n')
 
 
-def visualization(rid, displayed=True):
-    directory = ROOT / 'slices/notes'
-    source = (directory if displayed else directory / 'undrawn') / f'{rid}.md'
+def visualization(rid):
+    source = ROOT / 'slices/notes' / f'{rid}.md'
     out = ATLAS / rid / 'visualization.html'
     emit(out, render(prose(source), root=ROOT, source_path=source))
     return str(out.relative_to(ROOT))
@@ -68,8 +66,7 @@ catalogue = json.loads((ROOT / 'data/catalogue.json').read_text())
 presentation = json.loads((ROOT / 'assets/atlas-presentation.json').read_text())
 summaries = []
 notes = {p.stem for p in (ROOT / 'slices/notes').glob('*.md')}
-undrawn = {p.stem for p in (ROOT / 'slices/notes/undrawn').glob('*.md')}
-unknown = (notes - {'home'} | undrawn).difference(catalogue['instanceIds'])
+unknown = (notes - {'home'}).difference(catalogue['instanceIds'])
 require(not unknown, f'Unknown visualization notes: {sorted(unknown)}')
 require(catalogue['schemaVersion'] == 2, 'Unsupported catalogue schema')
 require(len(catalogue['instanceIds']) == len(set(catalogue['instanceIds'])), 'Duplicate instance ID')
@@ -99,7 +96,6 @@ for rid in catalogue['instanceIds']:
         if (folder / 'witness.json').is_file():
             witness = json.loads((folder / 'witness.json').read_text())
             record['D'] = polynomial(witness['D'])
-            record['render']['divisorTerms'] = [[float(Fraction(c)), m] for c,m in record['D']['terms']]
             record['evidenceKind'] = 'explicit-certificate'
         record['leanVerification'] = {
             'formalStatus': 'proved', 'status': 'accepted',
@@ -107,7 +103,7 @@ for rid in catalogue['instanceIds']:
             'receipt': f'data/{rid}/acceptance.json'}
         display_divisor = ROOT / 'slices/divisors' / f'{rid}.json'
         if display_divisor.is_file():
-            display = validate_program(json.loads(display_divisor.read_text()), ROOT, rid)
+            display = validate_program(json.loads(display_divisor.read_text()), ROOT)
             if 'sliceRestriction' in display:
                 require(display['sliceRestriction'] == {key: record['render'][key] for key in ('planeMatrix', 'phaseSigns')},
                         f'{rid}: display divisor belongs to a different saved section')
@@ -116,16 +112,16 @@ for rid in catalogue['instanceIds']:
             else:
                 require('sliceIdentity' not in display, f'{rid}: slice identity needs an explicit denominator')
             record['render']['divisorProgram'] = display
+        elif 'D' in record:
+            record['render']['divisorProgram'] = witness_program(record['D'])
         record['credit'] = {'githubLogin': receipt['githubLogin'], 'acceptedAt': receipt['acceptedAt']}
         record['content']['solution'] = f'assets/atlas/{rid}/solution.html'
         emit(ATLAS / rid / 'solution.html', render(prose(folder / 'solution.md'), root=ROOT, source_path=folder / 'solution.md'))
     if record['formalStatus'] == 'unproved':
         require(not (ROOT / 'slices/divisors' / f'{rid}.json').exists(), f'{rid}: display divisor requires an accepted proof')
-    if rid in notes or rid in undrawn:
+    if rid in notes:
         require(record['formalStatus'] == 'proved', f'{rid}: divisor notes require an accepted proof')
-        displayed = 'D' in record or 'divisorProgram' in record['render']
-        if rid in (notes if displayed else undrawn):
-            record['content']['visualization'] = visualization(rid, displayed)
+        record['content']['visualization'] = visualization(rid)
     dump(ATLAS / rid / 'record.json', record)
     summary = {k: record[k] for k in ['id', 'title', 'formalStatus', 'evidenceKind', 'category', 'q']}
     summary['path'] = f'assets/atlas/{rid}/record.json'
@@ -134,16 +130,19 @@ for rid in catalogue['instanceIds']:
     if 'credit' in record:
         summary['credit'] = record['credit']
     summaries.append(summary)
+
+# The homepage combines complete atlas denominators. Only the crop and
+# the colours of their factors are specific to the illustration.
 home = json.loads((ROOT / 'slices/home.json').read_text())
-# Inherit the saved section and camera, but keep the homepage overlays separate
-# from the accepted certificate data on the two atlas pages.
-source = json.loads(outputs[ATLAS / home['pairId'] / 'record.json'])
-view = json.loads((ROOT / 'slices' / (home['pairId'] + '.json')).read_text())
+records = [json.loads(outputs[ATLAS / rid / 'record.json']) for rid in home['divisors']]
+view = records[0]['render'].copy()
+programs = [record['render']['divisorProgram'] for record in records]
+view['divisorProgram'] = colored_product(programs, home['divisors'].values())
 view['camera']['distance'] = home['distance']
 dump(ROOT / 'assets/home-scene.json', {
-    'id': 'home', 'title': home['title'], 'F': source['F'],
+    'id': 'home', 'title': home['title'], 'F': records[0]['F'],
     'content': {'visualization': visualization('home')},
-    'render': {**view, 'curves': home['curves']},
+    'render': view,
 })
 dump(ATLAS / 'index.json', {'schemaVersion': 2, 'records': summaries})
 

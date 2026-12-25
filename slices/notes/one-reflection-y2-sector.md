@@ -1,97 +1,58 @@
-The [solution](../../data/one-reflection-y2-sector/solution.md) associates a moving plane quartic to each of the two sheets of a square root. On each sheet it takes the product of the **28 bitangents** of the generic quartic and clears fractions. Multiplying the two degree-204 factors gives the denominator
+The two spheres are antipodal copies of one real projective section. On each sphere the curve \(X_0=0\) marks where the two square roots in the [solution](../../data/one-reflection-y2-sector/solution.md) coincide. Each root contributes a degree-\(204\) factor from the product of the 28 bitangents of a moving plane quartic.
+
+## Why two spheres appear
+
+The [saved section](../one-reflection-y2-sector.json) has
 \[
- D=L_R\cdot L_{-R}.
+ (X_0,X_1,X_2,Y_0,Y_1,Y_2)=(x,y,0,ia,ib,2ix).
 \]
+Put \(\rho=2^6-1=63\). Then
+\[
+ F=y^6-a^6-b^6-\rho\cdot x^6-x^3\cdot y\cdot a\cdot b,
+ \qquad R^2=\rho\cdot x^6.
+\]
+The coordinate \(y\) cannot vanish at a real projective point. Set \(y=1\). On the ray through a unit direction \((x,a,b)\), the equation becomes
+\[
+ 1-(x^3\cdot a\cdot b)\cdot s^5
+   -(\rho\cdot x^6+a^6+b^6)\cdot s^6=0.
+\]
+The last coefficient is strictly negative. Either sign of the middle coefficient gives exactly one sign change, so there is a unique simple positive root. This identifies the projective section with a smooth sphere, with one lift for each sign of \(y\).
 
-On this slice write the coordinates as \((x,y,w,ia,ib,it)\), with all six parameters real. Then \(R^2=h=t^6-x^6\). Where \(h>0\), the viewer traces the two real factors separately. Where \(h<0\), they are complex conjugates. The real and imaginary parts of one factor must vanish together, so isolated points can appear alongside curves.
+## Factoring the restriction
 
-Close to \(h=y=0\), even **one** sheet can give two crossings of a mesh edge with the same sign at its ends. Their limiting positions tell us where to sample between them.
+The chart in the solution divides by \(X_2\). We first form the cleared polynomial \(L_R\) and only then impose \(X_2=0\).
 
-## Separating the two crossings
-
-Put
+For \(\delta=\pm\sqrt\rho\), take \(R=\delta\cdot x^3\) and set
+\[
+ Z=\frac{2\rho\cdot x^3+y\cdot a\cdot b}{\delta}-2y^3,
+ \qquad (U,V,W)=(Z\cdot b^2,y\cdot a^4,a^3\cdot b^2).
+\]
+With these variables put
 \[
 \begin{aligned}
- A&=a^6,\quad B=b^6,\quad W=w^6,\\
- C&=x^3\cdot a\cdot b,\quad H=C\cdot y.
+ B&=U^2+4W^2,\\
+ G&=U\cdot(U^2+36W^2)-128V^3,\\
+ C&=\rho\cdot(U^3+16V^3)+U\cdot V^2,\\
+ J&=8\rho^2\cdot G-64\rho\cdot U\cdot V^2-V\cdot B,\\
+ M&=J^2-4\rho\cdot(1728\rho^3+1)\cdot W^2\cdot B^2.
 \end{aligned}
 \]
-Approach a generic point of \(y=h=0\) with \(C\ne0\), holding \(T=H^2/h>0\) fixed. On either sheet the first possible term of \(L_R\) has order 22 in \(y\). It cancels on the sextic. The coefficient of order 23 has two simple positive roots in \(T\), namely
+In particular \(M\) splits into two real cubics in \(U,V,W\). The [display polynomial](../divisors/one-reflection-y2-sector.json) is the product over the two signs of
 \[
- T=4B,\qquad T=4A+8B.
+ L_R=2^{10}\cdot\rho^{12}\cdot x^{102}\cdot Z
+ \cdot(Z^2+4a^6)^9\cdot C\cdot M.
 \]
-Thus the viewer looks for a point of the edge where
-\[
- H^2-(2A+6B)\cdot h=0.
-\]
-This samples the midpoint in \(T\). Only zeros of the original bitangent factors supply curves.
+The common factor \(x^{204}\) contributes its zero set once. At \((x,y,a,b)=(1,2,1,0)\) the sextic vanishes while both sheet factors are nonzero.
 
-## Deriving the limiting roots
+## Checking the coefficients
 
-Write \(\mathcal H\) for `Plane408.H`, the normalized bitangent product in [`PlaneData.lean`](../../data/one-reflection-y2-sector/PlaneData.lean). Substitution of the phases into `Reflection408.vH` in [`TableWeights.lean`](../../data/one-reflection-y2-sector/TableWeights.lean) gives
-\[
-\begin{aligned}
- L_R&=-2^{40}R^{34}\cdot a^4\cdot b^{58}\cdot w^{40}\\
-    &\qquad{}\cdot\mathcal H(z,p,u,k),\\
- z&=-\frac{H+2h-2R\cdot y^3}{2R\cdot a\cdot b\cdot w},\\
- p&=\left(-\frac{y\cdot w}{a\cdot b}\right)^3,\qquad
- k=-\frac{a^4}{b^2\cdot w^2},\\
- V&=p\cdot u=-\frac{T\cdot w^2}{4a^4\cdot b^4}.
-\end{aligned}
-\]
-The minus sign comes from \(i^{58}\). The viewer groups all 9,484 terms of the cleared table using the numerator of \(z\).
+Take a term \(c\cdot z^i\cdot p^j\cdot u^k\cdot K^l\) of the normalized bitangent product \(H\) in [`PlaneData.lean`](../../data/one-reflection-y2-sector/PlaneData.lean), writing \(K\) for its fourth variable. Put \(d=3j-k\). The [monomial shifts](../../data/one-reflection-y2-sector/Weights.lean) starting at [`eH`](../../data/one-reflection-y2-sector/TableWeights.lean) give exponent \(40-i+d-2l\) on \(X_2\). Retain only terms for which this exponent is zero.
 
-The frame in the [bitangent resultant](../../docs/02-explicit-constructions.md#the-product-of-the-bitangents) contributes \(p^{-4}\). Since \(R^{34}/p^4\) has order 22 and \(p\) has order three, we only need the constant term of \(p^4\cdot\mathcal H\) at fixed \(V\). Expand
+The shifted numerator \(2R^2-x^3\cdot Y_0\cdot Y_1\cdot y-2R\cdot y^3\) equals \(R\cdot Z\). The exponents of \(Y_0,Y_1\) are \(84-3i+d,18-2d\). Substituting \(ia,ib\) gives the contribution
 \[
 \begin{aligned}
- &k\cdot((z+s)^2-k)^2-4\\
- &\quad{}+4k\cdot V\cdot(1+d\cdot s)^2\\
- &=q+j\cdot s+m\cdot s^2+n\cdot s^3+e\cdot s^4 .
+ &c\cdot 2^{40-i-2k}\cdot(-1)^{k+51-(3i+d)/2}\cdot\rho^{17-k}\\
+ &\quad{}\cdot x^{102}\cdot Z^i\cdot y^d\cdot a^{84-3i+d}\cdot b^{18-2d}.
 \end{aligned}
 \]
-For the two forms
-\[
-\begin{aligned}
- J&=j^3-4q\cdot j\cdot m+8q^2\cdot n,\\
- M&=j^2\cdot m-4q\cdot m^2\\
-  &\quad{}+2q\cdot j\cdot n+16q^2\cdot e,
-\end{aligned}
-\]
-the constant term is
-\[
-\begin{aligned}
- &\frac{\operatorname{Res}_d(J,M)}{2^{38}\cdot k^7\cdot q^5}\\
- &=16k^3\cdot V^6\cdot(k\cdot V-1)\\
- &\quad{}\cdot(z^4-k^2\cdot V\cdot z^2+k\cdot V^2)\\
- &\quad{}\cdot(k\cdot(z^2-k)^2-4)^4 .
-\end{aligned}
-\]
-Cancel \(q^5\) before specializing, since \(q\) vanishes at the second limiting root.
-
-Put \(Z=(H+2h-2R\cdot y^3)/H\), so \(z^2=T\cdot Z^2/(4a^2\cdot b^2\cdot w^2)\). Substitution gives
-\[
-\begin{aligned}
- K&=(4A+T\cdot Z^2)^2+64B\cdot W,\\
- L_R&=-\frac{2^{10}\cdot C^{34}\cdot y^{22}}{T^9}\\
- &\quad{}\cdot W\cdot(4B-T)\cdot K^4\\
- &\quad{}\cdot(A\cdot Z^2+B\cdot Z^4-W)\\
- &\quad{}+O(y^{25}).
-\end{aligned}
-\]
-On the sextic \(W=A+B+H+O(y^2)\) and \(Z=1+2H/T+O(y^3)\). Hence
-\[
-\begin{aligned}
- &A\cdot Z^2+B\cdot Z^4-W\\
- &=\frac{H}{T}\cdot(4A+8B-T)+O(y^2).
-\end{aligned}
-\]
-The extra factor \(H=C\cdot y\) accounts for the cancellation at order 22. At order 23 the coefficient on either sheet is
-\[
-\begin{aligned}
- &-\frac{2^{10}\cdot C^{35}\cdot(A+B)}{T^{10}}\cdot K_0^4\\
- &\quad{}\cdot(4B-T)\cdot(4A+8B-T),
-\end{aligned}
-\]
-where \(K_0=(4A+T)^2+64B\cdot(A+B)\) and the coordinates take their limiting values. This gives the two roots used above.
-
-The branch calculation is due to `benediamond` with OpenAI ChatGPT assistance.
+Collecting by \((i,d)\) gives the expansion of \(L_R\) above, including at \(x=0\).

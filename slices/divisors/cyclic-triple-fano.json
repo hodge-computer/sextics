@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "kind": "polynomial-program",
+  "degree": 492,
+  "source": {
+    "path": "data/cyclic-triple-fano/DelPezzo.lean",
+    "definition": "CyclicTriple.Directions.path"
+  },
+  "description": "On X₀ = Y₁ = F = 0, the weighted resultant of the six leading jet forms factors in X₁ and X₂ alone. The slice guide derives the factorization up to a nonzero scalar.",
+  "output": 34,
+  "nodes": [
+    ["variable",1],
+    ["variable",2],
+    ["pow",0,6],
+    ["pow",1,6],
+    ["pow",0,72],
+    ["pow",1,24],
+    ["add",3,2],
+    ["pow",6,33],
+    ["rational","9"],
+    ["mul",8,2],
+    ["add",3,9],
+    ["pow",10,6],
+    ["rational","-3"],
+    ["mul",12,2],
+    ["add",3,13],
+    ["pow",14,9],
+    ["pow",3,3],
+    ["rational","-225"],
+    ["pow",3,2],
+    ["mul",17,18],
+    ["rational","-405"],
+    ["mul",20,3],
+    ["rational","-243"],
+    ["mul",22,2],
+    ["add",21,23],
+    ["mul",2,24],
+    ["add",19,25],
+    ["mul",2,26],
+    ["add",16,27],
+    ["pow",28,6],
+    ["mul",4,5],
+    ["mul",30,7],
+    ["mul",31,11],
+    ["mul",32,15],
+    ["mul",33,29]
+  ],
+  "sliceRestriction": {
+    "planeMatrix": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        -0.26507848366198106,
+        0.08084017502236367,
+        0.7313099862454062,
+        -0.6232045953132583
+      ],
+      [
+        -0.284930226224848,
+        -0.2772622295850685,
+        0.5519904710750254,
+        0.7329713105376943
+      ],
+      [
+        -0.8080055267729825,
+        -0.4039440154865324,
+        -0.39354421240369913,
+        -0.17052640247329182
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0.4423519327269147,
+        -0.8679975544323187,
+        0.0749344830079402,
+        -0.21281408874557528
+      ]
+    ],
+    "phaseSigns": [
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1
+    ]
+  }
+}

@@ -275,18 +275,20 @@
 
         <section id="stagePane" class="stage-pane" aria-label="Interactive 3D real-slice viewport">
           <header class="stage-header">
+            <div id="sliceBreadcrumb" class="case-breadcrumb"></div>
+            <div id="sliceTitle" class="slice-title"></div>
             <div class="stage-caption scene-caption">
               <span id="sceneSwatch" class="scene-swatch" aria-hidden="true"></span>
-              <span id="sceneLabel" class="stage-title">One reflection · double planes</span>
+              <span id="sceneLabel" class="stage-title">One reflection · two divisors</span>
               <span class="caption-divider" aria-hidden="true">·</span>
               <span id="sliceLabel" class="stage-slice">a real slice of X = {F = 0}</span>
               <span id="surfaceStatus" class="stage-status" role="status" aria-live="polite"></span>
             </div>
             <div class="stage-header-actions">
-              <button id="visualizationInfo" class="view-info" type="button" aria-label="About this visualization" aria-haspopup="dialog" title="About this visualization" disabled>
+              <button id="visualizationInfo" class="stage-btn view-info" type="button" aria-label="About this visualization" aria-haspopup="dialog" title="About this visualization" disabled>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5m-1 0h2M12 7.5v.2"/></svg>
               </button>
-              <button id="exploreToggle" class="explore-toggle" type="button" aria-pressed="false" aria-label="explore the surface with a free camera">
+              <button id="exploreToggle" class="stage-btn explore-toggle" type="button" aria-pressed="false" aria-label="explore the surface with a free camera">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
                 <span id="toggleLabel">Explore</span>
               </button>
@@ -306,7 +308,8 @@
             <div class="stage-actions" role="group" aria-label="3D viewport controls">
               <button id="divisorToggle" class="stage-btn" type="button" aria-pressed="true" hidden title="Toggle highlighted curves">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16C13 -7 24 10 12 16S0 14 8 12s9 5 14 -5"/></svg>
-                <span id="homeCurveLabel">Curves</span><span id="atlasCurveLabel" hidden><span data-math>D = 0</span></span>
+                <span id="homeCurveLabel">Curves</span>
+                <span id="atlasCurveLabel" hidden><span data-math>D = 0</span></span>
               </button>
               <div class="stage-material">
                 <button id="shaderModes" class="stage-btn" type="button" role="combobox" aria-label="Surface material" title="Surface material" aria-expanded="false" aria-controls="materialOptions" aria-haspopup="listbox" data-material="observable">
