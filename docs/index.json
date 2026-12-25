@@ -37,7 +37,7 @@
       "number": "2",
       "title": "2. Algebraic constructions and residue transport",
       "shortTitle": "Algebraic constructions",
-      "description": "Cofactor transport, cubic surfaces, double planes and bitangents, cyclic suspension, closed currents, and variation of rational primitives.",
+      "description": "Cofactor transport, cubic surfaces, bitangents, lines on complete intersections, cyclic suspension, variation and integration on variable levels.",
       "source": "docs/02-explicit-constructions.md",
       "content": "docs/explicit-constructions.html"
     },

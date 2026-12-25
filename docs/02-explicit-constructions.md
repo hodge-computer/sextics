@@ -1002,3 +1002,95 @@ Thus the source variation may be reduced modulo these Jacobian directions before
 \]
 
 When \(\delta c=0\), replacing \(h\) by \(h-cg\) preserves the complete normal expression \((\delta h)/g-h\delta g/g^2\). Otherwise the correction \(-\delta c\) must be retained. Finite separable extensions used to choose coordinates carry the extended derivations, and normalized trace descends a primitive for an original-field source. These identities apply independently of any particular cubic family; the surface quotient in Chapter 4 supplies a geometric setting for their use.
+
+## 2.10 Integration on variable levels
+
+A polynomial denominator suggests a choice of curves for [§2.7](#polynomial-integration-on-a-finite-parameterization). Keep the denominator constant along each curve and vary that constant as one of the parameters. This integrates all pole orders at once.
+
+**Weighted integration theorem.** Let \(k\) be a field of characteristic zero. Give the coordinates \(z_1,\ldots,z_n\) positive integral weights \(w_1,\ldots,w_n\), at least one of them equal to one. Suppose \(W\in k[z]\) has weighted degree strictly less than \(\sum_i w_i\). For every polynomial \(A\in k[z]\) there is a rational vector field \(V\) over \(k\) with
+\[
+V(W)=0,\qquad \operatorname{div}V=A.
+\]
+In particular, writing \(\Omega=dz_1\wedge\cdots\wedge dz_n\), we have
+\[
+d\bigl(R(W)\cdot\iota_V\Omega\bigr)=R(W)\cdot A\cdot\Omega
+\]
+for every rational function \(R\) defined at \(W\). For \(W\ne0\) this includes every \(A/W^j\). The same field works on a cyclic cover \(u^m=W\), since the extended derivation kills \(u\). Equivalently \(V\) has [twisted divergence](01-certificates.md#twisted-divergence-and-singular-specialization) \(A\) for every twist along \(W\).
+
+The numerator \(A\) can have arbitrary degree. The theorem allows inhomogeneous polynomials and singular levels. Exactness is in the rational function field. The primitive may have additional poles.
+
+The strict inequality is sharp. At equality take \(W=z_1\cdots z_n\). The form \(\Omega/W\) has iterated residue one at the coordinate flag, whereas every rational exact form has iterated residue zero.
+
+### A family of polynomial curves
+
+*Proof.* For constant \(W\), integrate \(A\) in one variable. In two variables of weights \(1,a\), we have \(W=f(z_1)+c z_2\) with \(c\in k\). If \(c=0\), integrate in \(z_2\). Otherwise use the coordinates \(z_1,W\) of constant Jacobian and integrate in \(z_1\) at fixed \(W\).
+
+For \(n\ge3\) order the variables and weights as
+\[
+(p,q,x_1,\ldots,x_r),\qquad (1,a,b_1,\ldots,b_r),\qquad a\le b_i.
+\]
+Put \(e_i=a+\sum_{h<i}b_h\) and \(D=a+\sum_i b_i\). The largest allowed degree is \(D\). Since \(2a\le D\), the polynomial
+\[
+W_* = p-q^2+\sum_{i=1}^r p^{e_i} x_i
+\]
+also satisfies the bound. It vanishes on \(C_*(s)=(s^2,s,0,\ldots,0)\). Consider \(W_t=(1-t)W+tW_*\). We seek a polynomial curve \(C(s)\) with each coordinate of degree at most **twice** its weight, satisfying
+\[
+W_t(C(s))=\lambda,\qquad x_i(0)=u_i,\qquad
+q_0=0,\quad q_1=1,\quad q_{2a}=0,
+\]
+where \(q_j=[s^j]q(s)\) and similarly for the other coordinates. The parameters \(t,\lambda,u_1,\ldots,u_r\) vary independently.
+
+The level equation gives \(2D+1\) coefficient equations. At \(t=1,\lambda=0,u=0\) the curve \(C_*\) solves them. The columns of the Jacobian in the remaining coefficients, read as polynomials in \(s\), are
+\[
+\begin{array}{c|c}
+\text{coefficient varied}&\text{column}\\ \hline
+p_j\quad(0\le j\le 2)&s^j\\
+q_j\quad(2\le j<2a)&-2s^{j+1}\\
+x_{i,j}\quad(1\le j\le 2b_i)&s^{2e_i+j}.
+\end{array}
+\]
+The first two rows cover degrees \(0\) through \(2a\), even when \(a=1\). The successive \(x_i\) blocks cover each remaining degree through \(2D\) exactly once. The Jacobian is therefore square and invertible.
+
+The solution scheme is étale over the parameter space near this point. Its image contains a nonempty open set, giving a solution over a finite separable extension \(L/k(t,\lambda,u_1,\ldots,u_r)\). Work over \(k(t)\) and put
+\[
+J(s)=\det\frac{\partial C}{\partial(\lambda,u_1,\ldots,u_r,s)}\in L[s].
+\]
+At zero, \(q'(0)=1\), and differentiation of the endpoint equation gives
+\[
+(\partial_p W_t)(C(0))\cdot \partial_\lambda p(0)=1.
+\]
+Thus \(J(0)=\pm\partial_\lambda p(0)\ne0\). The independent differentials show that the coordinates of \(C\) are algebraically independent over \(k(t)\). The extension \(L(s)/k(t)(C)\) is finite separable since both fields are finitely generated of transcendence degree \(n\) over \(k(t)\).
+
+### A primitive tangent to the levels
+
+Under \(z=C(s)\) the volume form becomes \(J(s)\,d\lambda\wedge du_1\wedge\cdots\wedge du_r\wedge ds\). Put
+\[
+I(s)=\int_0^s A(C(v))\cdot J(v)\,dv\in L[s].
+\]
+In these coordinates the field \(I(s)J(s)^{-1}\partial_s\) kills \(\lambda\) and has divergence \(I'(s)/J(s)=A(C(s))\) for this volume. Its components in the \(z\) coordinates are \(I(s)J(s)^{-1}C'(s)\). Normalized trace commutes with the spatial derivatives and descends these components to a field \(V_t\) over \(k(t)(z)\) with
+\[
+V_t(W_t)=0,\qquad \operatorname{div}V_t=A.
+\]
+
+The [specialization lemma](01-certificates.md#specialization) already gives a primitive at \(t=0\) for each \(R(W)\cdot A\cdot\Omega\) separately. To preserve tangency we first hold the level fixed during specialization. Choose \(i\) with \(\partial_iW\ne0\). There is a formal substitution \(\phi_t(z)=z+O(t)\) in \(k(z)[[t]]\), changing only \(z_i\), with \(W_t(\phi_t(z))=W(z)\). Indeed at each positive order the new coefficient is determined by a linear equation with multiplier \(\partial_iW\).
+
+Set \(\beta_t=\phi_t^*(\iota_{V_t}\Omega)\), taking differentials only in \(z\). This pullback is defined over \(k(z)((t))\) since the substitution reduces to the identity. We have
+\[
+dW\wedge\beta_t=0,\qquad d\beta_t=\phi_t^*(A\cdot\Omega).
+\]
+The right side is regular in \(t\) with constant term \(A\cdot\Omega\). Hence \(\iota_V\Omega=[t^0]\beta_t\) gives both identities, even if \(\beta_t\) has a pole. ∎
+
+### Moving Weierstrass equations
+
+For weights \((1,1,3,8,12)\) on \((p,q,m,X,Y)\) the degree bound is \(24\). It includes
+\[
+W=Y^2-X^3-PX-Q,\qquad
+\deg_w P\le16,\qquad \deg_w Q\le24
+\]
+with arbitrary \(P,Q\) in \(p,q,m\). Thus every polynomial numerator over any power of this Weierstrass equation gives a rationally exact five-form.
+
+Suppose a change of variables over a finite extension takes \(A\cdot\Omega/(U+hB)\) to such a form, working over \(k(h)\) with \(A,U,B\) independent of \(h\) and \(U\ne0\). Pull the primitive back to the common extension and descend it by normalized trace in the original coordinates. Its coefficient of \(h^j\) for \(j\ge0\) is a primitive of
+\[
+\frac{(-B)^j A}{U^{j+1}}\,\Omega.
+\]
+The coordinate change may itself depend on \(h\). In this order the Laurent coefficient includes its variation automatically.
