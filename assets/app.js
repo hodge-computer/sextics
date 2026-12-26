@@ -1529,6 +1529,11 @@
       }
     });
 
+    document.querySelector('.skip-link').addEventListener('click', (event) => {
+      event.preventDefault();
+      $('main').focus();
+    });
+
     document.addEventListener('click', async (event) => {
       const link = event.target.closest('a[href]');
       if (

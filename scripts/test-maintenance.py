@@ -561,6 +561,48 @@ class CombinedSolveProposalChecks(unittest.TestCase):
                 {"HodgeComputer.Constructions.Base": b"def baseMarker : Nat := 10\n"},
             )
 
+    def test_fragment_links_keep_their_book_or_solution_source(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        content_mod = load("content_mod", ROOT / "scripts/content.py")
+        source = "# Section one\n\nReturn to [this section](#section-one).\n"
+        for source_path, proposed in [
+            ("docs/01-certificates.md", False),
+            ("data/first/solution.md", False),
+            ("data/open/solution.md", True),
+        ]:
+            with self.subTest(source=source_path, proposed=proposed):
+                if not proposed:
+                    self.write(source_path, source)
+                rendered = content_mod.render(
+                    source, root=self.root, source_path=Path(source_path),
+                    extra_files=[Path(source_path)] if proposed else [],
+                )
+                self.assertIn('<h1 id="section-one">', rendered)
+                self.assertIn(
+                    'href="https://github.com/hodge-computer/sextics/blob/main/'
+                    + source_path + '#section-one"', rendered,
+                )
+                self.assertNotIn('href="#section-one"', rendered)
+
+    def test_fragment_resolution_preserves_other_link_forms(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        content_mod = load("content_mod", ROOT / "scripts/content.py")
+        resolve = content_mod.link_resolver(self.root, Path("docs/01-certificates.md"))
+        repository = "https://github.com/hodge-computer/sextics/blob/main/"
+        cases = {
+            "#section-one": repository + "docs/01-certificates.md#section-one",
+            "?plain=1#section-one": repository + "docs/01-certificates.md?plain=1#section-one",
+            "overview.md?plain=1#overview": repository + "docs/overview.md?plain=1#overview",
+            "/docs/overview.md#overview": repository + "docs/overview.md#overview",
+            "https://example.org/paper?version=2#theorem": "https://example.org/paper?version=2#theorem",
+            "": "",
+            "#": "#",
+            "?plain=1": "?plain=1",
+        }
+        for link, expected in cases.items():
+            with self.subTest(link=link):
+                self.assertEqual(resolve(link), expected)
+
     def test_validate_book_index_and_companion_links(self):
         # Valid updated docs/index.json adding a brand-new book chapter passes.
         good_index = json.dumps({
@@ -605,6 +647,67 @@ class CombinedSolveProposalChecks(unittest.TestCase):
         )
         self.assertIn("formal/lean/HodgeComputer/Constructions/NewPkg/Helper.lean", html_out)
         self.assertIn("docs/06-new.md#section-one", html_out)
+
+
+class RenderedLinkChecks(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        for name in (
+            "scripts/check-content.py", "scripts/public_files.py",
+            "infra/aws/public-files.json", "assets/routes.js", "assets/vendor/katex.min.js",
+        ):
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes((ROOT / name).read_bytes())
+        (self.root / "docs").mkdir()
+        (self.root / "assets/atlas").mkdir()
+        (self.root / "assets/atlas/index.json").write_text('{"records": []}')
+        (self.root / "index.html").write_text(
+            '<a href="#home">Home</a><a href="#main">Skip</a><main id="main"></main>'
+        )
+        (self.root / "docs/index.json").write_text(json.dumps({
+            "pages": [{"id": "test", "source": "docs/test.md", "content": "docs/test.html"}],
+        }))
+
+    def check_links(self, links):
+        (self.root / "docs/test.html").write_text(
+            '<h2 id="heading">Heading</h2><h2 id="main">Content section</h2>'
+            + ''.join('<a href="' + link + '">Reference</a>' for link in links)
+        )
+        return subprocess.run(
+            [sys.executable, str(self.root / "scripts/check-content.py")],
+            cwd=self.root, capture_output=True, text=True,
+        )
+
+    def test_canonical_links_and_app_routes_reach_the_heading(self):
+        result = self.check_links([
+            "https://github.com/hodge-computer/sextics/blob/main/docs/test.md?plain=1#heading",
+            "#chapter/test/heading", "#technical-information/test/heading", "#leaderboard",
+            "/docs/test.html#heading",
+        ])
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_bare_fragments_and_missing_route_targets_are_rejected(self):
+        cases = {
+            "#heading": "unresolved fragment",
+            "#main": "unresolved fragment",
+            "https://github.com/hodge-computer/sextics/blob/main/docs/test.md#missing": "missing heading",
+            "#technical-information/absent": "unknown chapter",
+            "/docs/test.html#missing": "missing heading",
+        }
+        for link, message in cases.items():
+            with self.subTest(link=link):
+                result = self.check_links([link])
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
+
+    def test_skip_link_requires_its_shell_target(self):
+        (self.root / "index.html").write_text('<a href="#main">Skip</a>')
+        result = self.check_links([])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('missing heading #main in index.html', result.stderr)
 
 
 if __name__ == "__main__":
