@@ -1,7 +1,7 @@
 # From a sextic denominator to a quartic
 
 Put \(x=X_0,\ y=X_1,\ B=X_2\cdot Y_0\), so \(A=x^3\cdot y\cdot B\).
-[Diamond, Lemma 3.6](https://arxiv.org/pdf/2603.29157#page=20) gives the [subset Euler field](../../docs/02-explicit-constructions.md#22-euler-and-nambu-fields)
+[Diamond, Lemma 3.6](https://arxiv.org/pdf/2603.29157#page=20) gives the [subset Euler field](../../docs/04-explicit-constructions.md#42-euler-and-nambu-fields)
 \[
 E=x\cdot\partial_x+y\cdot\partial_y,\qquad
 D_6=E(F)=6(x^6+y^6),\qquad v_6=\frac{A}{D_6}\cdot E.

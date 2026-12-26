@@ -16,9 +16,9 @@
   "references": [
     "data/holdout/solution.md",
     "formal/lean/HodgeComputer/Constructions/ResidueCalculus/README.md",
-    "docs/02-explicit-constructions.md",
-    "docs/03-geometric-support.md",
-    "docs/04-known-locus-and-frontier.md"
+    "docs/04-explicit-constructions.md",
+    "docs/02-geometric-support.md",
+    "docs/14-coefficient-families.md"
   ],
   "existenceStatus": "No existence conclusion follows from the specified fixed-base cover and quotient constructions."
 }

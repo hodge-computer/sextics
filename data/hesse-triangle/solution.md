@@ -15,7 +15,7 @@ w=\frac{X_0}{48}\cdot\left(V\cdot\sum_i X_i\cdot\partial_{X_i}+2W\cdot R\right).
 \]
 Then \(w(C)=0\) and \(w(D)=(X_0\cdot V/8)\cdot D\). The two summands contribute \(4X_0\cdot V/48\) and \(2X_0\cdot V/48\) to the divergence, giving \(\operatorname{div}w=X_0\cdot V/8\).
 
-The squaring map has Jacobian \(8Y_0\cdot Y_1\cdot Y_2\). [Cofactor transport](../../docs/02-explicit-constructions.md#21-cofactor-transport) multiplies both derivatives and divergence by this factor. The resulting numerator \(N\) satisfies
+The squaring map has Jacobian \(8Y_0\cdot Y_1\cdot Y_2\). [Cofactor transport](../../docs/04-explicit-constructions.md#41-cofactor-transport) multiplies both derivatives and divergence by this factor. The resulting numerator \(N\) satisfies
 \[
 N(F)=N(D)=A\cdot D,\qquad \operatorname{div}N=A.
 \]

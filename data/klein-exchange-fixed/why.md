@@ -13,7 +13,7 @@ The infinitesimal variation of this line can be checked directly. Write \(B=P_{4
 \]
 One can check the coefficient simply by dropping every product with an exponent above four. The graded pieces are free over \(\mathbb Z_{(5)}\) by the complete intersection description. Thus \(A,A\cdot B,A\cdot B^2\) are all nonzero in characteristic zero. In particular the second iterated infinitesimal variation along this one pencil is nonzero.
 
-The dihedral subgroup used for \(Q^3\) contains an order-eight element \(g\) outside the simple subgroup and an involution \(j\) inside it with \(jgj=g^{-1}\). In the [coordinates of §3B.13](../../docs/03b-weighted-threefolds.md#dihedral-quotients-deck-involution-descent-and-squared-jacobian-pullback), the residues of \(Q^3\) and \(A\) have signs \((-1,1,1)\) and \((1,1,1)\) on \((g,j,\tau)\), respectively. Thus the first projector and all its conjugates kill the line tested here. The projectors onto nontrivial paired-sign characters kill it as well.
+The dihedral subgroup used for \(Q^3\) contains an order-eight element \(g\) outside the simple subgroup and an involution \(j\) inside it with \(jgj=g^{-1}\). In the [coordinates of §11.12](../../docs/11-weighted-threefolds.md#dihedral-quotients-deck-involution-descent-and-squared-jacobian-pullback), the residues of \(Q^3\) and \(A\) have signs \((-1,1,1)\) and \((1,1,1)\) on \((g,j,\tau)\), respectively. Thus the first projector and all its conjugates kill the line tested here. The projectors onto nontrivial paired-sign characters kill it as well.
 
 To see what happens to the branch, write
 \[
@@ -32,7 +32,7 @@ The same change appears in the residue. Write \(A=A_0+A_4+A_{-4}\) by angular we
  \left.\partial_s\frac{A}{m\cdot(U-V)}\right|_{s=0}
  =\frac{m^2\cdot\bigl(F_0\cdot A_0-2(A_4\cdot V+A_{-4}\cdot U)\bigr)}{Z\cdot H_\lambda}.
 \]
-The numerator on the right has weight zero, is fixed by \(j\) and is negated by \(g\). It is \(d\cdot R_7(p)\) over \(\mathbb C(\lambda)\). Indeed, in the weight-zero calculation of §3B.13 the two exchange differences are \(d\) and \(\lambda\cdot d\), and their even products reduce using \(d^2=D\). Thus the same coefficient is
+The numerator on the right has weight zero, is fixed by \(j\) and is negated by \(g\). It is \(d\cdot R_7(p)\) over \(\mathbb C(\lambda)\). Indeed, in the weight-zero calculation of §11.12 the two exchange differences are \(d\) and \(\lambda\cdot d\), and their even products reduce using \(d^2=D\). Thus the same coefficient is
 \[
  \frac{D^2\cdot R_7(p)}{z\cdot D\cdot H_\lambda(p)} .
 \]

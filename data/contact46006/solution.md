@@ -8,7 +8,7 @@ C&=(z_1-4z_2)\cdot(z_1+2z_2)\cdot(z_1+7z_2),\\
 k&=z_1^3-10z_1^2\cdot z_2+z_1\cdot z_2^2+120z_2^3.
 \end{aligned}
 \]
-The [contact field](../../docs/02-explicit-constructions.md#23-perfect-power-contact-and-its-source-surface) \(W=\nabla C\times\nabla h\) has zero divergence and annihilates both \(C\) and \(h\). Hence \(W/C\) also has zero divergence and sends \(f\) to \(g=W(k)\).
+The [contact field](../../docs/04-explicit-constructions.md#43-perfect-power-contact-and-its-source-surface) \(W=\nabla C\times\nabla h\) has zero divergence and annihilates both \(C\) and \(h\). Hence \(W/C\) also has zero divergence and sends \(f\) to \(g=W(k)\).
 
 Put \(U=X+Y,\ V=X-Y\). The field
 \[

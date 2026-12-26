@@ -49,7 +49,7 @@ The linear field with components
 \[
 E=(2u-v-w,\ u+v-2w,\ 0)
 \]
-satisfies \(E(Q)=3Q\) and \(\operatorname{div}E=3\). Consequently \(W=E/Q\) has zero divergence and sends \(\widetilde F\) to \(3(2u+v)\). For \(J=d\Phi\), [cofactor transport](../../docs/02-explicit-constructions.md#21-cofactor-transport) gives a field with \(V_Y=0\) and
+satisfies \(E(Q)=3Q\) and \(\operatorname{div}E=3\). Consequently \(W=E/Q\) has zero divergence and sends \(\widetilde F\) to \(3(2u+v)\). For \(J=d\Phi\), [cofactor transport](../../docs/04-explicit-constructions.md#41-cofactor-transport) gives a field with \(V_Y=0\) and
 \[
 V_X=-\frac{Y_1}{24}\cdot\operatorname{adj}(J)\cdot(W\circ\Phi).
 \]

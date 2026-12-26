@@ -66,31 +66,90 @@ if args.explanation:
 
 REPOSITORY='https://github.com/hodge-computer/sextics/blob/main/'
 shown={p['source']:page_files[p['id']] for p in index['pages']}
+book_routes={p['source']:'#technical-information/'+p['id'] for p in index['pages']}
+if index.get('overview'):
+    overview=index['overview']
+    shown[overview['source']]=doc_overrides.get(overview['source'], (ROOT/overview['content']).resolve())
+    book_routes[overview['source']]='#technical-information'
 for source, html_path in doc_overrides.items():
     shown[source] = html_path
-shown.update({f'data/{s.parent.name}/solution.md':s.resolve() for s in (ROOT/'assets/atlas').glob('*/solution.html')})
+for kind in ('solution', 'why'):
+    shown.update({f'data/{s.parent.name}/{kind}.md':s.resolve() for s in (ROOT/'assets/atlas').glob(f'*/{kind}.html')})
 contents={}
 for p in files:
     c=Content(p);c.feed(p.read_text());contents[p]=c
-errors=[];math=[]
+errors=[];math=[];route_links=[]
+
+def check_anchor(origin, target, anchor, destination):
+    if anchor and target in contents and anchor not in contents[target].ids:
+        errors.append(f'{label(origin)}: missing heading #{anchor} in {destination}')
+
 for p,c in contents.items():
     math.extend(c.math)
     for link in c.links:
         if link.startswith(REPOSITORY):
             # The website shows these sources on its own pages; their anchors
             # must name headings there as well as on GitHub.
-            source,_,anchor=unquote(link[len(REPOSITORY):]).partition('#')
+            url=urlsplit(link)
+            source=unquote(url.path.split('/main/', 1)[1])
+            anchor=unquote(url.fragment)
             page=shown.get(source)
-            if anchor and page is not None and page in contents and anchor not in contents[page].ids:
-                errors.append(f'{label(p)}: missing heading #{anchor} in {source}')
+            check_anchor(p, page, anchor, source)
+            if source in book_routes:
+                route=book_routes[source]
+                if anchor and route=='#technical-information':
+                    errors.append(f'{label(p)}: overview heading cannot be routed: {link}')
+                else:
+                    route_links.append((p, route+('/'+url.fragment if anchor else ''), link))
             continue
         if link.startswith(('http://','https://','mailto:')):continue
-        if link.startswith('#technical-information/'):
-            parts=link[1:].split('/');page=pages.get(parts[1])
-            if not page: errors.append(f'{p.name}: unknown chapter {link}')
-            elif len(parts)>2 and '/'.join(parts[2:]) not in contents[page_files[parts[1]]].ids:errors.append(f'{p.name}: missing chapter heading {link}')
-        elif link.startswith('#') or not link:continue
-        elif not is_public(link.split('#')[0].lstrip('/')) or not (ROOT/link.split('#')[0].lstrip('/')).is_file():errors.append(f'{p.name}: missing local link {link}')
+        if link.startswith('#'):
+            if p==(ROOT/'index.html').resolve() and link=='#main':
+                # The shell's skip link is handled before hash navigation.
+                check_anchor(p, p, 'main', label(p))
+            else:
+                route_links.append((p, link, link))
+        elif link:
+            url=urlsplit(link)
+            path=unquote(url.path).lstrip('/')
+            target=(ROOT/path).resolve()
+            if not is_public(path) or not target.is_file():
+                errors.append(f'{label(p)}: missing local link {link}')
+            else:
+                check_anchor(p, target, unquote(url.fragment), path)
+
+# Use the browser's parser rather than a second list of permitted hash routes.
+# A valid HTML heading alone is insufficient: an unlocalized #heading reaches
+# the app router, which would otherwise send the reader to the home page.
+route_node=r'''
+const fs=require('fs'),routes=require('./assets/routes.js');
+const hashes=JSON.parse(fs.readFileSync(0,'utf8'));
+process.stdout.write(JSON.stringify(hashes.map(hash=>routes.parse(hash))));
+'''
+route_result=subprocess.run(['node','-e',route_node],input=json.dumps([route for _,route,_ in route_links]),text=True,cwd=ROOT,capture_output=True)
+if route_result.returncode:
+    errors.append(route_result.stderr)
+else:
+    records={record['id'] for record in json.loads((ROOT/'assets/atlas/index.json').read_text())['records']}
+    for (origin,route,link), destination in zip(route_links,json.loads(route_result.stdout)):
+        if destination is None:
+            errors.append(f'{label(origin)}: unresolved fragment or invalid app route {link}')
+        elif destination['page']=='technical-information' and destination.get('chapterId'):
+            chapter=destination['chapterId']
+            if chapter not in page_files:
+                errors.append(f'{label(origin)}: unknown chapter {link}')
+            else:
+                check_anchor(origin, page_files[chapter], destination.get('anchor'), link)
+        elif destination['page']=='case':
+            case=destination['caseId']
+            if case not in records:
+                errors.append(f'{label(origin)}: unknown instance {link}')
+            elif destination.get('solution'):
+                target=(ROOT/f'assets/atlas/{case}/solution.html').resolve()
+                if target not in contents:
+                    errors.append(f'{label(origin)}: missing solution {link}')
+                else:
+                    check_anchor(origin, target, destination.get('anchor'), link)
 for p in (ROOT/'assets/atlas').glob('*/record.json'):
     record=json.loads(p.read_text())
     for name in ('F','A','D'):

@@ -6,7 +6,7 @@ The key choices are to take the ratio of the two **sums** as the pencil paramete
 
 ## The chart and its density
 
-Choose a complex root \(h\) of \(h^3+h^2-2h-1=0\). For a symmetric matrix let \([a,b,c,d,e,f]\) list its upper triangle row by row. For the coordinates of [§3B.13](../../docs/03b-weighted-threefolds.md#3b13-double-octic-threefolds-matrix-factorizations-and-deck-involution-descent) used here, take
+Choose a complex root \(h\) of \(h^3+h^2-2h-1=0\). For a symmetric matrix let \([a,b,c,d,e,f]\) list its upper triangle row by row. For the coordinates of [§11.12](../../docs/11-weighted-threefolds.md#1112-double-octic-threefolds-matrix-factorizations-and-deck-involution-descent) used here, take
 
 \[
 \begin{aligned}
@@ -56,7 +56,7 @@ The common angular calculation in [`KleinAngular.lean`](KleinAngular.lean) gives
  D_2=14m^2,\qquad (CF-P_3)^2+E_6=c_0 f_1^2.
 \]
 
-The [mixed term of §3B.13](../../docs/03b-weighted-threefolds.md#proof-of-the-dihedral-sector-theorem) predicts the quintic. The characteristic polynomial of \(T\) is \(t\cdot(t^2-28)\). On the two nonzero angular pieces of \(F,K\) the eigenvalues of \(\omega\) thus have square \(4^2\cdot28=448\). Direct differentiation gives \(\omega^3 K=448\cdot\omega K\), and differentiating the squared identity above gives \(F_0=F-\omega^2 F/448=P_3/C\). Since \(Q\) is constant in this direction, the mixed term after removing \(Q\) is
+The [mixed term of §11.12](../../docs/11-weighted-threefolds.md#proof-of-the-dihedral-sector-theorem) predicts the quintic. The characteristic polynomial of \(T\) is \(t\cdot(t^2-28)\). On the two nonzero angular pieces of \(F,K\) the eigenvalues of \(\omega\) thus have square \(4^2\cdot28=448\). Direct differentiation gives \(\omega^3 K=448\cdot\omega K\), and differentiating the squared identity above gives \(F_0=F-\omega^2 F/448=P_3/C\). Since \(Q\) is constant in this direction, the mixed term after removing \(Q\) is
 \[
  F_0\cdot K+\frac{f_1\cdot k_1-F\cdot k_2}{448}.
 \]
@@ -145,7 +145,7 @@ In the new coordinates use \(V_*=(A,0,w)\). Since \(H\) is independent of \(s\),
  2H\operatorname{div}_Z V_*-V_*(H)=-2(G-Ha_s).
 \]
 
-The moving-numerator lift of [§3B.13](../../docs/03b-weighted-threefolds.md#dihedral-quotients-deck-involution-descent-and-squared-jacobian-pullback) is implemented by `DoubleOctic.MovingLift.of_chart` in [`MovingLift.lean`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/MovingLift.lean). [`KleinCriterion.lean`](KleinCriterion.lean) supplies the branch, the field embedding and the two regular remainders.
+The moving-numerator lift of [§11.12](../../docs/11-weighted-threefolds.md#dihedral-quotients-deck-involution-descent-and-squared-jacobian-pullback) is implemented by `DoubleOctic.MovingLift.of_chart` in [`MovingLift.lean`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/MovingLift.lean). [`KleinCriterion.lean`](KleinCriterion.lean) supplies the branch, the field embedding and the two regular remainders.
 
 The six entries of the field \(b=M^{-1}V_*\) are regular at \((F)\) and \(b(F)=A\). The change-of-variables formula for divergence yields
 
@@ -169,4 +169,4 @@ The homogenization theorem `ResidueCalculus.hasCertificate_of_normalized` suppli
 
 ## Credits
 
-The complementary pencil and normal derivative are described by `benediamond` in [the exchange-fixed discussion](https://github.com/hodge-computer/sextics/discussions/342#discussioncomment-20582678) and [§3B.13](../../docs/03b-weighted-threefolds.md#3b13-double-octic-threefolds-matrix-factorizations-and-deck-involution-descent). The dihedral coordinates, common angular checks, signed minors, and plane argument come from the [`klein-conjugate-invariant` solution](../klein-conjugate-invariant/solution.md) by `fqlx`. The shared octic argument builds on the original proof of `cycle-q2` by `fqlx` and [`four-plus-two-residual`](../four-plus-two-residual/solution.md) by `benediamond`. The present proof adapts those Lean calculations to the sum ratio and adds the mixed polynomial, normal derivative and moving-numerator lift. Prepared with OpenAI Codex assistance.
+The complementary pencil and normal derivative are described by `benediamond` in [the exchange-fixed discussion](https://github.com/hodge-computer/sextics/discussions/342#discussioncomment-20582678) and [§11.12](../../docs/11-weighted-threefolds.md#1112-double-octic-threefolds-matrix-factorizations-and-deck-involution-descent). The dihedral coordinates, common angular checks, signed minors, and plane argument come from the [`klein-conjugate-invariant` solution](../klein-conjugate-invariant/solution.md) by `fqlx`. The shared octic argument builds on the original proof of `cycle-q2` by `fqlx` and [`four-plus-two-residual`](../four-plus-two-residual/solution.md) by `benediamond`. The present proof adapts those Lean calculations to the sum ratio and adds the mixed polynomial, normal derivative and moving-numerator lift. Prepared with OpenAI Codex assistance.

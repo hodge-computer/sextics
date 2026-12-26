@@ -1,6 +1,6 @@
 # Higher residues on polynomial-curve families
 
-This library constructs a residue primitive for a third-order hypersurface pole from a supplied polynomial-curve family. It is the formal counterpart of the higher-pole residue calculus in [Chapter 3A](../../../../../docs/03a-split-and-k3.md). The proofs are extracted from `fqlx`'s [split-ternary construction](../../../../../data/split-ternary-q2/solution.md); its accepted files retain the original construction and attribution.
+This library constructs a residue primitive for a third-order hypersurface pole from a supplied polynomial-curve family. It is the formal counterpart of the higher-pole residue calculus in [Chapter 10](../../../../../docs/10-split-and-k3.md). The proofs are extracted from `fqlx`'s [split-ternary construction](../../../../../data/split-ternary-q2/solution.md); its accepted files retain the original construction and attribution.
 
 ## Entry point and scope
 

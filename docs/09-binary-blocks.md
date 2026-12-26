@@ -1,6 +1,6 @@
-# 2A. Binary sextics and torsion contacts
+# 9. Binary sextics and torsion contacts
 
-[Previous: explicit constructions](02-explicit-constructions.md) · [Contents](README.md) · [Next: geometric support](03-geometric-support.md)
+[Previous: arithmetic support](08-arithmetic-support.md) · [Contents](README.md) · [Next: split sextics and K3 surfaces](10-split-and-k3.md)
 
 Cubic-square presentations of a binary sextic give a concrete example of contact geometry. Their finite parameter space is the nonzero three-torsion of a genus-two Jacobian, modulo sign. Two spanning theorems for the associated Wronskians turn these contacts into rational fields. The resulting construction is useful independently of the two-reflection support theorem: it identifies the fields and explains why their targets span.
 
@@ -10,17 +10,17 @@ Cubic-square presentations of a binary sextic give a concrete example of contact
 F=P_0(X_0,X_1)+P_1(Y_0,Y_1)+P_2(X_2^2,Y_2^2),
 \]
 
-where \(P_0,P_1\) are binary sextics and \(P_2\) is a binary cubic over a characteristic-zero field. Suppose \(F=0\) is smooth. Separate reflection in \(X_2\) and \(Y_2\) places this family under the [two-reflection support theorem](03b-weighted-threefolds.md), giving certificate existence at every positive pole order. It also admits the following explicit construction.
+where \(P_0,P_1\) are binary sextics and \(P_2\) is a binary cubic over a characteristic-zero field. Suppose \(F=0\) is smooth. Separate reflection in \(X_2\) and \(Y_2\) places this family under the [two-reflection support theorem](11-weighted-threefolds.md), giving certificate existence at every positive pole order. It also admits the following explicit construction.
 
 **Binary-block construction theorem.** For \(q=1,2\) and every \(Y\)-odd \(A\) of degree \(6q\), there is a rational field satisfying
 \[
 q\cdot v(F)=A,\qquad \operatorname{div}v=0,
 \]
-with the homogeneity and legal poles of Chapter 1B. It is obtained from cubic-square contacts, cubic-surface lines, linear combinations and coefficient differentiation. Normalized finite trace gives a field over the original coefficient field.
+with the homogeneity and legal poles of Chapter 1. It is obtained from cubic-square contacts, cubic-surface lines, linear combinations and coefficient differentiation. Normalized finite trace gives a field over the original coefficient field.
 
 Write the three binary variable blocks as \(V_{0},V_{1},V_{2}\), and let \(P_{i}\) also denote the ordinary sextic in its block. Smoothness is equivalent to squarefreeness of all three sextics. Indeed, a multiple projective root of one block gives a nonzero zero of both its partials and hence a singular point of \(F\) with the other blocks zero. Conversely, the partials of a squarefree binary form vanish simultaneously only at the origin. For the third block, squarefreeness says that the endpoint coefficients and discriminant of \(P_{2}\) are nonzero.
 
-## 2A.1 The elementary fields behind the construction
+## 9.1 The elementary fields behind the construction
 
 Suppose a block admits \(P_{i}=C_{i}^{3}+r_{i}^{2}\), with \(\operatorname{deg} C_{i}=2\) and \(\operatorname{deg} r_{i}=3\). Put
 
@@ -49,7 +49,7 @@ All these numerators are polynomial after multiplication by their displayed Jaco
 
 ### An elliptic differential behind the two-contact field
 
-The product \(J_iJ_j\) also has a useful interpretation through the moving-point current of [Chapter 2, §2.8](02-explicit-constructions.md). Dehomogenize two binary contacts as
+The product \(J_iJ_j\) also has a useful interpretation through the moving-point current of [Chapter 4, §4.10](04-explicit-constructions.md). Dehomogenize two binary contacts as
 
 \[
 f(r)=C(r)^3+R(r)^2,\qquad
@@ -69,7 +69,7 @@ Since \(R^2+S^2\alpha^6=0\), the functions
 V=\alpha^2D/C,\qquad U=\beta/C
 \]
 
-satisfy \(U^3+V^3+1=0\). Thus \(\eta=dV/U^2\) is the pullback of a regular elliptic differential and is closed. In the [moving-point criterion](01a-generic-fiber.md#1a3-moving-points-on-a-curve) it supplies the coefficient of a residue tuple on a finite cover of the parameter plane. When the map to the elliptic curve is dominant this coefficient is nonexact, as one sees by restricting to a general curve mapping onto the elliptic curve and taking trace.
+satisfy \(U^3+V^3+1=0\). Thus \(\eta=dV/U^2\) is the pullback of a regular elliptic differential and is closed. In the [moving-point criterion](03-fibrations.md#33-moving-points-on-a-curve) it supplies the coefficient of a residue tuple on a finite cover of the parameter plane. When the map to the elliptic curve is dominant this coefficient is nonexact, as one sees by restricting to a general curve mapping onto the elliptic curve and taking trace.
 
 Write
 
@@ -103,7 +103,7 @@ d\,\overline{\eta\wedge\Theta}
 
 Rescaling the differential by \(-9/(4i)\) gives the product source \(J_XJ_Y\) exactly. The auxiliary constant \(i\) can then be removed by normalized trace. Contact coefficients can likewise be descended after taking linear combinations whose source lies in the original field; tracing an individual contact otherwise traces its source as well. In the traced flux the moving-point denominator becomes \(t^6-\alpha^6=t^6+R^2/S^2\); clearing \(S^2\) gives \(R^2+S^2t^6\), the same two-contact denominator as in the elementary field above. This calculation explains the elliptic differential encoded by that field without asserting that arbitrary coupled sources have the same trace formula.
 
-## 2A.2 The forty-sheet contact cover
+## 9.2 The forty-sheet contact cover
 
 For every squarefree binary sextic \(P\), the presentations
 
@@ -131,7 +131,7 @@ Multiplication by three on a characteristic-zero abelian surface is étale of de
 
 If it vanishes, coprimality forces \(r\) to divide \(\delta C\), which has degree two; thus \(\delta C=\delta r=0\). The seven-dimensional coefficient spaces therefore have invertible differential at every presentation. This also proves the coefficientwise lifting used later.
 
-## 2A.3 Raw Wronskians span every cubic
+## 9.3 Raw Wronskians span every cubic
 
 **Raw moment theorem.** For every squarefree \(P\), the cubics \(J=\{C,r\}\) from the contact cover span \(\operatorname{Sym}^{3}\) of the binary variables.
 
@@ -218,7 +218,7 @@ coefficient expansion gives, up to the sign determined by column order,
 
 The nine \(l_{i}\) are the nine flex-tangent evaluations at \(O\) up to nonzero constants. Thus every factor is nonzero. This proves rank four in the Hesse chart. Projective changes of the plane and linear changes of the projection pencil preserve the span rank, proving the theorem for every squarefree \(P\). The displayed matrix and factorization reduce the rank claim to an explicit polynomial identity.
 
-## 2A.4 The quintic moment theorem
+## 9.4 The quintic moment theorem
 
 **Theorem.** For every squarefree binary sextic \(P\) over an algebraically closed field of characteristic zero, the forty decompositions \(P=C^{3}+r^{2}\) give classes \(C\{C,r\}\) spanning the four-dimensional quotient \(S_{5}/\langle P_x,P_y\rangle \). Together with \(P_x,P_y\) they therefore span all binary quintics.
 
@@ -288,15 +288,15 @@ Summing over the reduced components of an effective divisor of \(\Theta\)-degree
 
 Thus \(Z_B\) cannot contain eighty nonzero points of \(G\). There is no missing \(B\), and residue duality proves that the \(C\cdot J\) packet spans \(R_{5}\). ∎
 
-## 2A.5 Completion at \(q=1\)
+## 9.5 Completion at \(q=1\)
 
-The two moment theorems say that raw \(J\) spans every active cubic, and that gradients together with \(C\cdot J\) span every active quintic. The fields in §2A.1 therefore supply the corresponding literal target packets. It remains a finite block-degree argument, which we give explicitly.
+The two moment theorems say that raw \(J\) spans every active cubic, and that gradients together with \(C\cdot J\) span every active quintic. The fields in §9.1 therefore supply the corresponding literal target packets. It remains a finite block-degree argument, which we give explicitly.
 
-For a target monomial let \((d_{0},d_{1},d_{2})\) be its total degrees in the three blocks, so their sum is six. A block Euler field applies whenever one \(d_{i}=4\). All remaining profiles, up to permutation, are (5,1,0), (3,3,0), (3,2,1), (2,2,2), and (6,0,0). The first three are exactly the quintic-linear, two-cubic, and cubic-linear-quadratic packets. For (2,2,2), global \(Y\)-oddness forces the mixed quadratic to be \(X_{2}\cdot Y_{2}\), so the cubic-surface construction in Chapter 2, §2.5 serves it. For (6,0,0), the only globally odd targets lie entirely in the mixed block; their \(X_{2}\) and \(Y_{2}\) exponents are both odd, so the same doubly odd construction applies. These alternatives exhaust every monomial.
+For a target monomial let \((d_{0},d_{1},d_{2})\) be its total degrees in the three blocks, so their sum is six. A block Euler field applies whenever one \(d_{i}=4\). All remaining profiles, up to permutation, are \((5, 1, 0)\), \((3, 3, 0)\), \((3, 2, 1)\), \((2, 2, 2)\), and \((6, 0, 0)\). The first three are exactly the quintic-linear, two-cubic, and cubic-linear-quadratic packets. For \((2, 2, 2)\), global \(Y\)-oddness forces the mixed quadratic to be \(X_{2}\cdot Y_{2}\), so the cubic-surface construction in Chapter 4, §4.7 serves it. For \((6, 0, 0)\), the only globally odd targets lie entirely in the mixed block; their \(X_{2}\) and \(Y_{2}\) exponents are both odd, so the same doubly odd construction applies. These alternatives exhaust every monomial.
 
 Linear target separation on the finite contact cover supplies the required combinations, and normalized trace descends the fields. Every \(q=1\) target thus has a strict certificate.
 
-## 2A.6 Completion at \(q=2\)
+## 9.6 Completion at \(q=2\)
 
 The binary Jacobian ring \(k[x,y]/(P_x,P_y)\) is the complete intersection of two quintics, with Hilbert function
 
@@ -306,7 +306,7 @@ h=(1,2,3,4,5,4,3,2,1).
 \end{gathered}
 \]
 
-This follows from the Hilbert series \((1-t^{5})^{2}/(1-t)^{2}\). The full Jacobian ring of \(F\) is the tensor product of the three block rings. First consider profiles with \(d_{0}\ge 6\) or \(d_{1}\ge 6\). Every monomial in that block factors into a binary sextic coefficient direction \(T\) and a remaining monomial. The \(q=1\) theorem, differentiated in the coefficient direction \(T\) by Chapter 2's raising identity, serves the product. If \(d_{2}\ge 7\), the same reasoning works with the mixed block's even sextic directions: multiplication of their four monomials by degrees one or two spans every binary degree-seven or degree-eight monomial. If \(d_{2}=6\) and \(d_{1}\) is odd, the required mixed character is even, so it too is a coefficient direction.
+This follows from the Hilbert series \((1-t^{5})^{2}/(1-t)^{2}\). The full Jacobian ring of \(F\) is the tensor product of the three block rings. First consider profiles with \(d_{0}\ge 6\) or \(d_{1}\ge 6\). Every monomial in that block factors into a binary sextic coefficient direction \(T\) and a remaining monomial. The \(q=1\) theorem, differentiated in the coefficient direction \(T\) by Chapter 4's raising identity, serves the product. If \(d_{2}\ge 7\), the same reasoning works with the mixed block's even sextic directions: multiplication of their four monomials by degrees one or two spans every binary degree-seven or degree-eight monomial. If \(d_{2}=6\) and \(d_{1}\) is odd, the required mixed character is even, so it too is a coefficient direction.
 
 These derivatives exist pointwise at every smooth member. The contact presentations form a finite étale cover. For each target choose spanning columns with a nonzero minor at the point; their inverse coefficient matrix and the polynomial flux formulas have regular formal coefficient lifts. The doubly odd cubic fields have such lifts as well: their cubic-surface lines form a finite étale cover over the passive field, since a line has normal bundle \(\mathcal O_L(-1)\) with vanishing \(H^0,H^1\), and the line-basis determinant is nonzero. Consequently every fixed target has a local strict family in every coefficient direction used above. The raising identity requires only its first derivative and preserves denominator legality.
 
@@ -318,7 +318,7 @@ Of the remaining profiles, any \(d_{i}=4\) is served by block Euler. Since each 
 \end{gathered}
 \]
 
-Indeed, the first two degrees are at most five and the third at most six; after excluding four, the only additional possibility with third degree six has odd second degree and was already covered. The \(C\cdot J\) moment theorem spans the degree-five quotient in each of the two active blocks. The first-integral product fields of §2A.1, multiplied by every quadratic in the remaining block, therefore span exactly these three profiles.
+Indeed, the first two degrees are at most five and the third at most six; after excluding four, the only additional possibility with third degree six has odd second degree and was already covered. The \(C\cdot J\) moment theorem spans the degree-five quotient in each of the two active blocks. The first-integral product fields of §9.1, multiplied by every quadratic in the remaining block, therefore span exactly these three profiles.
 
 This completes the Jacobian quotient. For completeness, a target \(A\) in the degree-12 Jacobian ideal admits a parity-correct polynomial field \(w\) with \(2\cdot w(F)=A\). Put \(B=\operatorname{div} w\) and choose a \(q=1\) field \(u\) serving \(B\). Direct expansion gives
 

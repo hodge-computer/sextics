@@ -1,10 +1,10 @@
-# 3A. Split sextics, elliptic contraction and the K3 remainder
+# 10. Split sextics, elliptic contraction and the K3 remainder
 
-[Previous: geometric support](03-geometric-support.md) · [Contents](README.md) · [Next: weighted threefolds and two-reflection sextics](03b-weighted-threefolds.md)
+[Previous: binary sextics](09-binary-blocks.md) · [Contents](README.md) · [Next: weighted threefolds](11-weighted-threefolds.md)
 
-The Fano machinery of Chapter 3 applies to arbitrary ternary sextics through an elliptic companion. This proves the complete block-sign case \(F=f(X)+g(Y)\), including \(f=g\). When the involution exchanges two equal blocks instead, the same construction supports most classes and isolates an exterior square of K3 cohomology. We prove the quotient maps, support transfer, character calculations and remaining Kuga–Satake criterion here.
+The Fano machinery of Chapter 2 applies to arbitrary ternary sextics through an elliptic companion. This proves the complete block-sign case \(F=f(X)+g(Y)\), including \(f=g\). When the involution exchanges two equal blocks instead, the same construction supports most classes and isolates an exterior square of K3 cohomology. We prove the quotient maps, support transfer, character calculations and remaining Kuga–Satake criterion here.
 
-## 3A.1 Triple planes and the required character
+## 10.1 Triple planes and the required character
 
 **Split theorem.** Let \(f\) and \(g\) be ternary homogeneous sextics, and suppose \(X=\{f(X)+g(Y)=0\}\subset \mathbb P^{5}\) is smooth. For \(\tau [X:Y]=[X:-Y]\), all \(H^{4}(X)^\tau \) is divisor-supported.
 
@@ -22,7 +22,7 @@ V_f=H^{2}(T_f)_{\mathrm{prim}}.
 
 It avoids the weighted singular vertex. Its cone gradient and smoothness of \(C_f\) show that \(T_f\) is smooth. The triple-cover algebra gives \(\pi _*\mathcal O_{T_f}=\mathcal O\oplus \mathcal O(-2)\oplus \mathcal O(-4)\) on \(\mathbb P^{2}\). Since these line bundles have vanishing \(H^{1}, H^{1}(T_f)=0\); duality gives \(H^{3}(T_f)=0\). The quotient \(T_f/\rho \) is \(\mathbb P^{2}\), so the invariant part of \(H^{2}(T_f)\) is exactly its hyperplane line.
 
-The branch curve has genus ten and Euler characteristic \(-18\). Hence \(e(T_f)=3\cdot e(\mathbb P^{2})-2\cdot e(C_f)=45\), so \(b_{2}(T_f)=43\) and \(\operatorname{dim} V_f=42\). Its conjugate nontrivial deck eigenspaces have dimension 21 each. Adjunction gives \(K_{T_f}=\mathcal O(1)\), so \(h^{2,0}=3\). In an affine residue expression the denominator \(u^{2}\) makes every holomorphic two-form transform by \(\zeta \). The eigenspace Hodge triples, in order (2,0),(1,1),(0,2), are therefore
+The branch curve has genus ten and Euler characteristic \(-18\). Hence \(e(T_f)=3\cdot e(\mathbb P^{2})-2\cdot e(C_f)=45\), so \(b_{2}(T_f)=43\) and \(\operatorname{dim} V_f=42\). Its conjugate nontrivial deck eigenspaces have dimension 21 each. Adjunction gives \(K_{T_f}=\mathcal O(1)\), so \(h^{2,0}=3\). In an affine residue expression the denominator \(u^{2}\) makes every holomorphic two-form transform by \(\zeta \). The eigenspace Hodge triples, in order \((2, 0)\), \((1, 1)\), \((0, 2)\), are therefore
 
 \[
 \begin{gathered}
@@ -38,9 +38,9 @@ U_f=[V_f\otimes H^{1}(E)]^{\operatorname{diag} \mu _{3}}
 \end{gathered}
 \]
 
-has only Hodge types (2,1),(1,2), both of dimension 21. The same character on the two holomorphic factors excludes an invariant (3,0) part. This character observation motivates the construction; the following geometry proves support.
+has only Hodge types \((2, 1)\), \((1, 2)\), both of dimension 21. The same character on the two holomorphic factors excludes an invariant \((3, 0)\) part. This character observation motivates the construction; the following geometry proves support.
 
-## 3A.2 The Fano elliptic companion
+## 10.2 The Fano elliptic companion
 
 Set
 
@@ -61,13 +61,13 @@ T_f\times E \dashrightarrow  W_f,\\
 
 Scaling either input scales the output according to its weights. Substitution gives \(c^{6}f(z)+u^{3}\cdot c^{3}(a^{3}+b^{3})=0\). On \(c=1\), the map is \(s=u\cdot a,t=u\cdot b\). Its deck transformation is \((u,a,b)\mapsto (\zeta\cdot u,\zeta ^{-1}a,\zeta ^{-1}b)\), exactly \((\rho ,\epsilon )\). Conversely, adjoining \(u\) with \(u^{3}=f\) recovers \(a=s/u\) and \(b=t/u\). Thus the map is generically degree three and identifies \(W_f\) birationally with \((T_f\times E)/\operatorname{diag} \mu _{3}\).
 
-The cone gradient is \((\nabla f,3\cdot s^{2},3\cdot t^{2})\), so the cone is smooth away from its vertex. The ambient singular locus is the weighted line \(z=0\). Its intersection with \(W_f\) consists of the three distinct points \(s^{3}+t^{3}=0\). Near each, the derivative along that weighted line is nonzero, leaving three transverse coordinates on which \(\mu _{2}\) acts by simultaneous negation. The local singularity is 1/2(1,1,1). These quotient points are the only singularities; their terminality also follows from the quotient age 3/2>1, though normality and the anticanonical class already suffice for the curve theorem used here.
+The cone gradient is \((\nabla f,3\cdot s^{2},3\cdot t^{2})\), so the cone is smooth away from its vertex. The ambient singular locus is the weighted line \(z=0\). Its intersection with \(W_f\) consists of the three distinct points \(s^{3}+t^{3}=0\). Near each, the derivative along that weighted line is nonzero, leaving three transverse coordinates on which \(\mu _{2}\) acts by simultaneous negation. The local singularity is \(\frac12(1, 1, 1)\). These quotient points are the only singularities; their terminality also follows from the quotient age 3/2>1, though normality and the anticanonical class already suffice for the curve theorem used here.
 
-Weighted adjunction gives \(-K_{W_f}=\mathcal O(1)\), an ample rational line bundle. Thus \(W_f\) is Fano. The covering-curve corollary of Chapter 3 gives a divisor supporting all \(H^{3}(\widetilde W_f)\) on a smooth resolution.
+Weighted adjunction gives \(-K_{W_f}=\mathcal O(1)\), an ample rational line bundle. Thus \(W_f\) is Fano. The covering-curve corollary of Chapter 2 gives a divisor supporting all \(H^{3}(\widetilde W_f)\) on a smooth resolution.
 
 The quotient-transfer lemma then supplies a divisor \(D_f\subset T_f\times E\) supporting \(U_f\). Indeed, \(H^{1}(T_f)=H^{3}(T_f)=0\), and the invariant hyperplane part of \(H^{2}(T_f)\) contributes nothing after tensoring with \(H^{1}(E)\), which has no \(\epsilon \)-invariants. Thus \(U_f\) is exactly \(H^{3}(T_f\times E)^{\operatorname{diag} \mu _{3}}\). All graph and exceptional boundaries are included by the transfer proof. This is an algebraic support construction, not an inference from a Hodge-theoretic half twist.
 
-## 3A.3 Contracting the elliptic factors
+## 10.3 Contracting the elliptic factors
 
 Construct \(D_f\) and \(D_g\) as above. Their product has dimension four in \((T_f\times E)\times (T_g\times E)\). Intersect with the pullback of a general translated diagonal \(\Delta _a\subset E\times E\) and project to \(T_f\times T_g\). This intersection has dimension at most three. To see properness directly, apply the difference map \(E\times E\to E\) to each of the finitely many components of \(D_f\times D_g\). A general value either avoids its image or has fibers of dimension one less. The required translation can therefore be selected by a finite dimension test over a finite extension.
 
@@ -99,19 +99,19 @@ Künneth, the vanishing of \(H^{1}\) and \(H^{3}\) of the triple planes, and the
 H^{4}(T_f\times T_g)^{\operatorname{diag} \mu _{3}} = \mathbb Q(-2)^{3} \oplus  [V_f\otimes V_g]^{\operatorname{diag} \mu _{3}}.
 \]
 
-The Tate terms are algebraic and the preceding contraction supports the tensor term. By [quotient transfer](03-geometric-support.md#finite-covers-and-quotients) and the equality of quotient fields,
+The Tate terms are algebraic and the preceding contraction supports the tensor term. By [quotient transfer](02-geometric-support.md#finite-covers-and-quotients) and the equality of quotient fields,
 \[
 H^4_\eta(X)^\tau\simeq H^4_\eta(T_f\times T_g)^{\operatorname{diag}\mu_3}=0 .
 \]
-This proves the split theorem. Chapter 1B and the higher-pole reduction of Chapter 3 give certificates at every positive pole order. ∎
+This proves the split theorem. Chapter 1 and the higher-pole reduction of Chapter 2 give certificates at every positive pole order. ∎
 
-The [quadratic-net theorem](03c-quadratic-nets.md) has different coefficient hypotheses. A ternary sextic expressible as a cubic in three quadratic forms belongs to a family of dimension at most \(9+10=19\): nine parameters for their span in \(\operatorname{Gr}(3,6)\), and ten for the cubic. All ternary sextics form a 28-dimensional space. The split theorem therefore covers general pairs \(f,g\) outside both orientations of the quadratic-net family.
+The [quadratic-net theorem](12-quadratic-nets.md) has different coefficient hypotheses. A ternary sextic expressible as a cubic in three quadratic forms belongs to a family of dimension at most \(9+10=19\): nine parameters for their span in \(\operatorname{Gr}(3,6)\), and ten for the cubic. All ternary sextics form a 28-dimensional space. The split theorem therefore covers general pairs \(f,g\) outside both orientations of the quadratic-net family.
 
 ### Involution-stable ternary decompositions
 
-The same theorem holds whenever \(F=p(U)+q(V)\) for complementary three-dimensional subspaces \(U,V\) preserved by \(\tau \). If all three negative eigendirections lie in one summand, this is the theorem just proved. Otherwise their multiplicities are one and two, after exchange of the summands. The normal form is \(p(X_{0},X_{1},Y_{0})+q(X_{2},Y_{1},Y_{2})\). Global invariance forces \(p\) to be even in \(Y_{0}\) and, by its even total degree, \(q\) to be even in \(X_{2}\). Divisor support is therefore a direct corollary of the [two-reflection theorem](03b-weighted-threefolds.md).
+The same theorem holds whenever \(F=p(U)+q(V)\) for complementary three-dimensional subspaces \(U,V\) preserved by \(\tau \). If all three negative eigendirections lie in one summand, this is the theorem just proved. Otherwise their multiplicities are one and two, after exchange of the summands. The normal form is \(p(X_{0},X_{1},Y_{0})+q(X_{2},Y_{1},Y_{2})\). Global invariance forces \(p\) to be even in \(Y_{0}\) and, by its even total degree, \(q\) to be even in \(X_{2}\). Divisor support is therefore a direct corollary of the [two-reflection theorem](11-weighted-threefolds.md).
 
-## 3A.4 When the involution swaps the blocks
+## 10.4 When the involution swaps the blocks
 
 Now let \(F_f(X,Y)=f(X+Y)+f(X-Y)\), with arbitrary smooth ternary \(f\). Under \(U=X+Y,V=X-Y\), the global involution becomes the block swap. It is not the block-sign involution of the split theorem.
 
@@ -127,13 +127,13 @@ The surface residue volume contributes \(\eta \), so \(u^{k-1}\) has character \
 
 | \(k\) | \((h^{2,0},h^{1,1},h^{0,2})\) | Rank |
 | --- | --- | ---: |
-| 1 | (6,15,0) | 21 |
-| 2 | (3,18,0) | 21 |
-| 3 | (1,19,1) | 21 |
-| 4 | (0,18,3) | 21 |
-| 5 | (0,15,6) | 21 |
+| 1 | \((6, 15, 0)\) | 21 |
+| 2 | \((3, 18, 0)\) | 21 |
+| 3 | \((1, 19, 1)\) | 21 |
+| 4 | \((0, 18, 3)\) | 21 |
+| 5 | \((0, 15, 6)\) | 21 |
 
-This uses the weighted Griffiths–Steenbrink residue grading stated in Chapter 3. The order-two summand \(H_{3}\) is rational and is the pullback of \(V_{2}=H^{2}(S_{2})_{\mathrm{prim}}\) from the K3 double plane \(S_{2}=\{w^{2}=f\}\subset \mathbb P(1,1,1,3)\), via \(w=u^{3}\).
+This uses the weighted Griffiths–Steenbrink residue grading stated in Chapter 2. The order-two summand \(H_{3}\) is rational and is the pullback of \(V_{2}=H^{2}(S_{2})_{\mathrm{prim}}\) from the K3 double plane \(S_{2}=\{w^{2}=f\}\subset \mathbb P(1,1,1,3)\), via \(w=u^{3}\).
 
 ### The algebraic split decomposition and its boundaries
 
@@ -161,7 +161,7 @@ The maps and projectors are algebraic: they are made from the blowup maps, finit
 
 The block swap lifts to \(j=(\delta^{-1},\operatorname{id})\circ\operatorname{flip}\), since \(\Phi \circ j\) is the swap of \(\Phi \) after multiplication by \(\alpha \). Its square is \((\delta ^{-1},\delta ^{-1})\), trivial on the diagonal quotient. On \(H_k\otimes H_{6-k}\), pullback by \(j\) is \(\eta ^{-k}\) times the tensor flip. At \(k=3\) it is minus the flip. Therefore the fixed K3 contribution is \(\Lambda ^{2}V_{2}\). On the joining term, the factor exchange on \(H^{1}(C)\otimes H^{1}(C)\) has the graded sign \(-1\), so its fixed part is \(\Lambda ^{2}H^{1}(C)(-1)\). The exterior square, rather than a symmetric square, is forced by these signs.
 
-## 3A.5 The second elliptic companion and the supported ranks
+## 10.5 The second elliptic companion and the supported ranks
 
 The triple-plane construction already supports the pair \(H_{2}\otimes H_{4}\) and \(H_{4}\otimes H_{2}\): pull back the support along \(S_{6}\to T_f, u\mapsto u^{2}\). For the primitive sixth-root pair, use
 
@@ -186,18 +186,18 @@ satisfies the equation because substitution gives \(u^{6}(c^{6}+a^{2}+b^{3})\). 
 
 The cone gradient \((\nabla f,2\cdot s,3\cdot t^{2})\) has no nonzero critical zero. The ambient singularities are the isolated weight-three and weight-two vertices, both excluded by the equation. Where \(s,t\) are both nonzero their weights are coprime, so the stabilizer is trivial. Thus \(W_{23,f}\) is smooth. Adjunction gives \(-K=\mathcal O(2)\), and \(\mathcal O(1)\) is an ample line bundle, so this is a smooth Fano threefold.
 
-Chapter 3 therefore constructs support for \(H^{3}(W_{23,f})\), and quotient transfer supports \([(H_{1}\oplus H_{5})\otimes H^{1}(E_{23})]^{\operatorname{diag} \mu _{6}}\). The other characters pair with no elliptic eigenspace. The same translated-diagonal intersection and nonzero opposite pairing as in §3A.3 then support both \(H_{1}\otimes H_{5}\) and \(H_{5}\otimes H_{1}\). This includes the whole required tensor, not merely its leading Hodge piece.
+Chapter 2 therefore constructs support for \(H^{3}(W_{23,f})\), and quotient transfer supports \([(H_{1}\oplus H_{5})\otimes H^{1}(E_{23})]^{\operatorname{diag} \mu _{6}}\). The other characters pair with no elliptic eigenspace. The same translated-diagonal intersection and nonzero opposite pairing as in §10.3 then support both \(H_{1}\otimes H_{5}\) and \(H_{5}\otimes H_{1}\). This includes the whole required tensor, not merely its leading Hodge piece.
 
 The swap fixes one copy of each paired tensor. Multiplying the Hodge triples above, and using \(\operatorname{genus}(C)=10\) for its exterior square, gives the complete invariant decomposition:
 
 | Invariant summand | Rank | \((h^{3,1},h^{2,2},h^{1,3})\) | Support |
 | --- | ---: | --- | --- |
-| Primitive sixth-root pair | 441 | (90,261,90) | Second elliptic companion |
-| Primitive third-root pair | 441 | (54,333,54) | Triple-plane companion |
-| Joining-curve exterior square | 190 | (45,100,45) | Joining divisor |
-| K3 exterior square \(\Lambda ^{2}V_{2}\) | 210 | (19,172,19) | Conditional on algebraicity of the Kuga–Satake correspondence |
+| Primitive sixth-root pair | 441 | \((90, 261, 90)\) | Second elliptic companion |
+| Primitive third-root pair | 441 | \((54, 333, 54)\) | Triple-plane companion |
+| Joining-curve exterior square | 190 | \((45, 100, 45)\) | Joining divisor |
+| K3 exterior square \(\Lambda ^{2}V_{2}\) | 210 | \((19, 172, 19)\) | Conditional on algebraicity of the Kuga–Satake correspondence |
 
-For example, \(\Lambda ^{2}V_{2}\) has middle dimension \(1\cdot1+\binom{19}{2}=172\), and \(\Lambda ^{2}H^{1}(C)\) has extreme dimensions \(\binom{10}{2}=45\). The supported primitive part has rank 1072 and Hodge numbers (189,694,189). Adding the ambient class gives rank 1073. The full primitive numbers are (208,866,208). No generic Picard-rank assumption is used; additional algebraic K3 classes simply make additional exterior-square terms already supported.
+For example, \(\Lambda ^{2}V_{2}\) has middle dimension \(1\cdot1+\binom{19}{2}=172\), and \(\Lambda ^{2}H^{1}(C)\) has extreme dimensions \(\binom{10}{2}=45\). The supported primitive part has rank 1072 and Hodge numbers \((189, 694, 189)\). Adding the ambient class gives rank 1073. The full primitive numbers are \((208, 866, 208)\). No generic Picard-rank assumption is used; additional algebraic K3 classes simply make additional exterior-square terms already supported.
 
 ### A polynomial test for the constructed part
 
@@ -211,9 +211,9 @@ P_{0}\widehat{A}=0  \Longrightarrow   \text{the residue target has the construct
 
 To prove the test, use \(h(U,V)=(U,\eta V)\). A monomial of \(V\)-degree \(b\) has residue character \(\eta ^{b+3}\), since the three-coordinate volume contributes \(\eta ^{3}\). Under \(\Phi , h\) lifts to \((\delta ,\operatorname{id})\). The K3 summand has character \(\eta ^{3}\), so it receives exactly the terms with \(b\equiv 0\) mod 6. The other characters lie in the supported summands above. All finite-group actions commute with residue and pole reduction, so this is a test on the full class at arbitrary \(q\), not merely on its leading associated-graded term.
 
-At \(q=1\) the excluded terms are just \(B(U)-B(V)\), where \(B(U)=\widehat{A}(U,0)=2^{-6}A(U,U)\). Thus \(P_{0}\widehat{A}=0\) is equivalent to \(A(X,X)=0\). There are 198 mixed antisymmetric sextic monomials; nine independent mixed Jacobian directions are \(f_i(U)V_j-f_i(V)U_j\). The partials form a regular sequence, so they have no degree-one syzygies. The image dimension is therefore \(198-9=189\), matching the supported (3,1) count. For \(q>1\), intermediate bidegrees such as (6,6) can occur, and \(A(X,X)=0\) alone is not the stated test.
+At \(q=1\) the excluded terms are just \(B(U)-B(V)\), where \(B(U)=\widehat{A}(U,0)=2^{-6}A(U,U)\). Thus \(P_{0}\widehat{A}=0\) is equivalent to \(A(X,X)=0\). There are 198 mixed antisymmetric sextic monomials; nine independent mixed Jacobian directions are \(f_i(U)V_j-f_i(V)U_j\). The partials form a regular sequence, so they have no degree-one syzygies. The image dimension is therefore \(198-9=189\), matching the supported \((3, 1)\) count. For \(q>1\), intermediate bidegrees such as \((6, 6)\) can occur, and \(A(X,X)=0\) alone is not the stated test.
 
-## 3A.6 An algebraic Kuga–Satake criterion
+## 10.6 An algebraic Kuga–Satake criterion
 
 **Exterior-power theorem.** If a projective K3 surface \(S\) has an algebraic Kuga–Satake correspondence, then \(\Lambda ^{r}H^{2}(S)\subset H^{2\cdot r}(S^{r})\) is supported in codimension at least \(r-1\) for every \(r\ge 1\). In particular, the criterion supports \(\Lambda ^{2}V_{2}\) and completes all targets on \(F_f\) whenever it applies to its double plane.
 

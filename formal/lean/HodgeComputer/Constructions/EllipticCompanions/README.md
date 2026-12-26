@@ -8,7 +8,7 @@ The entry point `Contraction` proves `CrossedElliptic.product_divergence` for ar
 
 `ScalarEmbedding` parameterizes the monic companion cubic and its injective elliptic substitution by an arbitrary two-variable polynomial. `AffineCompanion` supplies the required irreducibility when that polynomial has constant term one. These modules justify denominator preservation under the substitution; they do not construct a scalar primitive or extend a source's pole order.
 
-The library's elliptic curve is the Fermat cubic, equivalently the Weierstrass model `y² = x³ − 432`; the contraction is not stated for an arbitrary elliptic curve. Its mathematical account is [Chapter 3A](../../../../../docs/03a-split-and-k3.md).
+The library's elliptic curve is the Fermat cubic, equivalently the Weierstrass model `y² = x³ − 432`; the contraction is not stated for an arbitrary elliptic curve. Its mathematical account is [Chapter 10](../../../../../docs/10-split-and-k3.md).
 
 | Module | Mathematical role |
 | --- | --- |

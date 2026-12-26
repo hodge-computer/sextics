@@ -18,10 +18,10 @@
   "references": [
     "data/klein-conjugate-invariant/why.md",
     "data/klein-conjugate-invariant/solution.md",
-    "docs/03b-weighted-threefolds.md",
-    "docs/03d-hodge-loci.md",
-    "docs/04-known-locus-and-frontier.md"
+    "docs/11-weighted-threefolds.md",
+    "docs/13-hodge-families.md",
+    "docs/14-coefficient-families.md"
   ],
-  "existenceStatus": "The complementary double-octic pencil in §3B.13 gives divisor support and hence certificate existence for the fixed residue.",
+  "existenceStatus": "The complementary double-octic pencil in §11.12 gives divisor support and hence certificate existence for the fixed residue.",
   "discussionUrl": "https://github.com/hodge-computer/sextics/discussions/342"
 }

@@ -108,7 +108,7 @@ Write \(W=-W_h\) for the sign used in the arithmetic check. We will show that fo
 \]
 is rationally exact over \(K=\mathbb C(v,h)\). Only \(j=1\) and \(N=-p^2q^2m\) are needed in (3).
 
-The [integration theorem](../../docs/02-explicit-constructions.md#210-integration-on-variable-levels) gives (4) directly since \(24<1+1+3+8+12\). We give the argument with a seed on this particular family, as in the formal proof. This avoids introducing a second deformation parameter.
+The [integration theorem](../../docs/04-explicit-constructions.md#412-integration-on-variable-levels) gives (4) directly since \(24<1+1+3+8+12\). We give the argument with a seed on this particular family, as in the formal proof. This avoids introducing a second deformation parameter.
 
 Take coordinate polynomials \(C(s)=(p(s),q(s),m(s),X(s),Y(s))\) of respective degrees at most \((2,2,6,16,24)\). Write subscripts for coefficients of \(s\). Fix
 \[

@@ -16,12 +16,12 @@
   "mathematicalChecks": "checks.json",
   "checkCommand": "python3 scripts/audit-cubic-frontier.py",
   "references": [
-    "docs/03d-hodge-loci.md \u00a73D.8",
-    "docs/03b-weighted-threefolds.md \u00a73B.9",
-    "docs/03-geometric-support.md \u00a7\u00a73.2\u20133.3, 3.6",
+    "docs/13-hodge-families.md \u00a713.4",
+    "docs/11-weighted-threefolds.md \u00a711.9",
+    "docs/02-geometric-support.md \u00a7\u00a72.2\u20132.3, 2.6",
     "data/quadric-contact-broken/solution.md",
-    "docs/04-known-locus-and-frontier.md"
+    "docs/14-coefficient-families.md"
   ],
-  "existenceStatus": "Certificate existence follows from the paired-exchange support theorem in docs/03d-hodge-loci.md.",
+  "existenceStatus": "Certificate existence follows from the paired-exchange support theorem in docs/13-hodge-families.md.",
   "discussionUrl": "https://github.com/hodge-computer/sextics/discussions/125"
 }

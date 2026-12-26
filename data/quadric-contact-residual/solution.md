@@ -84,7 +84,7 @@ Specialization requires care because a rational denominator in the parameters ca
 
 ### Two directions with the sextic fixed
 
-We first work over \(\mathbb Q\). Put \(x=(X_0,X_1,X_2,Y_0,Y_1,Y_2)\), with indices starting at zero. Use the presentation of [§3D.8](../../docs/03d-hodge-loci.md#the-divisor-swept-out-by-pfaffian-curves). Set
+We first work over \(\mathbb Q\). Put \(x=(X_0,X_1,X_2,Y_0,Y_1,Y_2)\), with indices starting at zero. Use the presentation of [§13.4](../../docs/13-hodge-families.md#the-divisor-swept-out-by-pfaffian-curves). Set
 
 \[
 \begin{aligned}
@@ -121,7 +121,7 @@ by \(-1/c^2\). Then \(f=\operatorname{Pf}M=F_*-h\cdot k\). For the Pfaffian adju
        =U\cdot dx_0\wedge\cdots\wedge dx_5\wedge dv\wedge dw.
 \]
 
-Graded cyclicity makes this twice the form of [§3B.14](../../docs/03b-weighted-threefolds.md#a-pfaffian-family-of-curves). Its numerator \(U\) has spatial degree eighteen.
+Graded cyclicity makes this twice the form of [§6.3](../../docs/06-rational-propagation.md#a-pfaffian-family-of-curves). Its numerator \(U\) has spatial degree eighteen.
 
 ### An exact primitive before taking the sector
 
@@ -265,7 +265,7 @@ Since \(\partial(t\cdot a^6)=-\lambda_\partial\cdot t\cdot a^6\) in characterist
 
 ### The Cartier calculation
 
-Apply the [determinant calculation of §3B.14](../../docs/03b-weighted-threefolds.md#a-cartier-test-in-several-parameters) with the modified diagonal terms \(G_i=a^7\cdot\lambda_i\cdot x_i^6\). We spell out the truncations because the common factor has changed. Write \(T\) for the product of sixth derivatives in all eight directions and take
+Apply the [determinant calculation of §6.3](../../docs/06-rational-propagation.md#a-cartier-test-in-several-parameters) with the modified diagonal terms \(G_i=a^7\cdot\lambda_i\cdot x_i^6\). We spell out the truncations because the common factor has changed. Write \(T\) for the product of sixth derivatives in all eight directions and take
 
 \[
  I_0(P)=[x^{7m'}]T(P)=\partial_v^6\partial_w^6[x^{7m'+6\mathbf1}]P.
@@ -282,7 +282,7 @@ in two ways.
 * A product of 24 diagonal terms contains \(a^{168}\). By (3) the remaining capacity at a pivot coordinate is \(209-168-24=17\). At most two sextic factors fit there and at most five at any other coordinate. This forces the multiplicities \(A=m+\mathbf1\), leaving exactly \(m'\) for \(\mathcal J\).
 * Expand \(C_7(G)=C_7(E)+W_0\). For the first row of pair \(j\), multiply its cofactor field by the row entry to obtain \(\Delta_j\). Then \(\operatorname{div}\Delta_j=\mathcal J\), \(\Delta_j E_i=\delta_{ij}\cdot E_j\cdot\mathcal J\) and \(\Delta_j W_0=E_j^7\cdot\mathcal J-\sum_i G_i^6\cdot\Delta_j G_i\). In integration by parts a differentiated \(W_0\) leaves weight 17 in the pair and diagonal products. These contribute \(a^{102}\) since all are divisible by \(a^6\). The four second rows in the cofactor contribute at least \(a^{20}\). The unwanted term \(G_i^6\cdot\Delta_j G_i\) supplies an additional \(a^{49}\cdot x_i^{41}\) since \(d(a^7)=0\). This overshoots 34 at an ordinary coordinate and \(102+20+49+41=212>209\) at a pivot. Thus for a pair exponent \(r_j\) with \(r_j+1\ne0\bmod7\), integration by parts reduces the power of \(W_0\) by one, increasing \(r_j\) by seven, and gives zero at power zero. Only \(E_0^6\cdots E_3^6\) survives.
 
-The two surviving coefficients in these expansions are 5 and 6 modulo seven. Also \(\prod_i\lambda_i^{A_i}=2^{14}=4\bmod7\). Since \(5\cdot4=6\bmod7\) and \(T(\mathcal J\cdot\prod_j E_j^6)=\mathcal J^7\) by the determinant identity of §3B.14, the marked coefficient of \(\mathcal J\) satisfies the recurrence in (2). So does \(\alpha\), by (3).
+The two surviving coefficients in these expansions are 5 and 6 modulo seven. Also \(\prod_i\lambda_i^{A_i}=2^{14}=4\bmod7\). Since \(5\cdot4=6\bmod7\) and \(T(\mathcal J\cdot\prod_j E_j^6)=\mathcal J^7\) by the determinant identity of §6.3, the marked coefficient of \(\mathcal J\) satisfies the recurrence in (2). So does \(\alpha\), by (3).
 
 For its initial value, substitute \(x_i=B^{w_i}\) with
 
@@ -310,4 +310,4 @@ Arithmetic simplicity now places \(A\) in the relation space. Specialization and
 
 ## Credits
 
-`kejace` developed the Pfaffian family, the three-layer arithmetic simplicity argument and the specialization to this target with AI assistance. The arithmetic and specialization modules here are his. `benediamond` and the project contributors supplied the instance and the paired-exchange framework. The approach draws on `fqlx`’s low-degree exclusions, the [`DoubleOctic`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/README.md) construction, the propagation in [`four-plus-two-residual`](../four-plus-two-residual/solution.md), and the Cartier argument in [`short-power-five`](../short-power-five/solution.md). `king-p3nguin` contributed the Fermat-seed discussion. The trace calculation uses the Pfaffian adjugate and the matrix factorization method of [Chapter 3B](../../docs/03b-weighted-threefolds.md). OpenAI Codex assisted `benediamond` with the direct homotopy, the Schur and Cartier calculations, the Lean formalization, checking and exposition.
+`kejace` developed the Pfaffian family, the three-layer arithmetic simplicity argument and the specialization to this target with AI assistance. The arithmetic and specialization modules here are his. `benediamond` and the project contributors supplied the instance and the paired-exchange framework. The approach draws on `fqlx`’s low-degree exclusions, the [`DoubleOctic`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/README.md) construction, the propagation in [`four-plus-two-residual`](../four-plus-two-residual/solution.md), and the Cartier argument in [`short-power-five`](../short-power-five/solution.md). `king-p3nguin` contributed the Fermat-seed discussion. The trace calculation uses the Pfaffian adjugate and the matrix factorization method of [Chapter 11](../../docs/11-weighted-threefolds.md). OpenAI Codex assisted `benediamond` with the direct homotopy, the Schur and Cartier calculations, the Lean formalization, checking and exposition.

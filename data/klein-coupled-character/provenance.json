@@ -15,7 +15,7 @@
   "checkCommand": "sage -python scripts/audit-frontier.py",
   "existenceStatus": "Not established by the cited methods for this target; no claim of unrestricted nonexistence.",
   "references": [
-    "docs/04-known-locus-and-frontier.md \u00a74.3"
+    "docs/14-coefficient-families.md \u00a714.3"
   ],
   "discussionUrl": "https://github.com/hodge-computer/sextics/discussions/116"
 }

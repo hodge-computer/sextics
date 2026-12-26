@@ -13,8 +13,8 @@
   "mathematicalChecks": "checks.json",
   "checkCommand": "python3 scripts/audit-structural-frontier.py",
   "references": [
-    "docs/03-geometric-support.md",
-    "docs/04-known-locus-and-frontier.md"
+    "docs/02-geometric-support.md",
+    "docs/14-coefficient-families.md"
   ],
   "existenceStatus": "No certificate or existence conclusion for this target is supplied by the screened constructions."
 }

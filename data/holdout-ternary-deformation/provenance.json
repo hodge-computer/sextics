@@ -16,9 +16,9 @@
   "references": [
     "data/holdout/solution.md",
     "formal/lean/HodgeComputer/Constructions/FermatCover/README.md",
-    "docs/02-explicit-constructions.md",
-    "docs/03-geometric-support.md",
-    "docs/04-known-locus-and-frontier.md"
+    "docs/04-explicit-constructions.md",
+    "docs/02-geometric-support.md",
+    "docs/14-coefficient-families.md"
   ],
   "existenceStatus": "Geometric existence follows from the generic weighted-Fano quotient, divisor support for uniruled fourfolds, and the nontrivial deck-character trace. An explicit certificate or accepted Lean proof remains to be supplied."
 }

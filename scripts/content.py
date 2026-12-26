@@ -42,12 +42,15 @@ def link_resolver(root, source_path, extra_files=()):
     def resolve(link):
         url = urlsplit(link)
         check_reference(link, url)
-        if url.scheme or url.netloc or not url.path:
+        if url.scheme or url.netloc or not (url.path or url.fragment):
             return link
         path = unquote(url.path)
+        # A fragment alone refers to this source, not the website's app hash.
         # A leading slash selects the repository root; all other paths are
         # relative to the source document, independent of which files exist.
-        target = ((root if path.startswith('/') else source.parent) / path.lstrip('/')).resolve()
+        target = source if not path else (
+            (root if path.startswith('/') else source.parent) / path.lstrip('/')
+        ).resolve()
         if not exists(target):
             raise ValueError(f'{source_path}: missing local link {link}')
         relative = target.relative_to(root)

@@ -32,7 +32,7 @@ If we scale \((a,b)\) by \(t\), the last three quantities scale by \(t^2,t^6,t^4
 \[
 g(X,Y,Z)=L\cdot X^3+J\cdot X+K\cdot X^2\cdot Z+Y^3-3Y\cdot Z^2.
 \]
-Apply the [directional resultant](../../docs/02-explicit-constructions.md#a-directional-resultant) to this cubic with source \(X^2\), moving all three affine coordinates. Equivalently homogenize \(g\) and [keep the homogenizing coordinate fixed](../../docs/02-explicit-constructions.md#keeping-one-coordinate-fixed). At \((1,M,N)\) write \(H\) for the resultant of the linear, quadratic and cubic terms of the Taylor expansion, and \((B,C,T)\) for the three components of the field multiplied by \(H\).
+Apply the [directional resultant](../../docs/04-explicit-constructions.md#a-directional-resultant) to this cubic with source \(X^2\), moving all three affine coordinates. Equivalently homogenize \(g\) and [keep the homogenizing coordinate fixed](../../docs/04-explicit-constructions.md#keeping-one-coordinate-fixed). At \((1,M,N)\) write \(H\) for the resultant of the linear, quadratic and cubic terms of the Taylor expansion, and \((B,C,T)\) for the three components of the field multiplied by \(H\).
 
 Here are the two polynomial identities we need. Write \(e=J\cdot\partial_J+3L\cdot\partial_L+2K\cdot\partial_K\). Then
 \[

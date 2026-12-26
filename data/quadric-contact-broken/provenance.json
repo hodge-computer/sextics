@@ -18,9 +18,9 @@
   "existenceStatus": "An explicit strict certificate is supplied by the accepted cubic-surface construction in solution.md.",
   "references": [
     "data/two-reflection-cubic-surface-d2/solution.md",
-    "docs/05-computation.md",
+    "docs/15-computation.md",
     "data/quadric-contact-broken/solution.md",
-    "docs/02-explicit-constructions.md"
+    "docs/04-explicit-constructions.md"
   ],
   "discussionUrl": "https://github.com/hodge-computer/sextics/discussions/119"
 }

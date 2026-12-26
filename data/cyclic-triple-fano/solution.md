@@ -1,6 +1,6 @@
 # Weighted Taylor directions on a degree-one del Pezzo surface
 
-Fix the direction of \((Y_0,Y_1,Y_2)\) and use the two symmetries to replace the scale of this triple by its square and \(X_2\) by its cube. This leaves three moving coordinates of weights \(1,2,3\). Their weights add to six, so a weighted polynomial path has exactly enough coefficients to prescribe the six positive Taylor coefficients of a sextic. A shift of these coefficients gives the divergence identity in [§2.4B](../../docs/02-explicit-constructions.md#weighted-taylor-directions).
+Fix the direction of \((Y_0,Y_1,Y_2)\) and use the two symmetries to replace the scale of this triple by its square and \(X_2\) by its cube. This leaves three moving coordinates of weights \(1,2,3\). Their weights add to six, so a weighted polynomial path has exactly enough coefficients to prescribe the six positive Taylor coefficients of a sextic. A shift of these coefficients gives the divergence identity in [§4.6](../../docs/04-explicit-constructions.md#weighted-taylor-directions).
 
 ## The two substitutions
 

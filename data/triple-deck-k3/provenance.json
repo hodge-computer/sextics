@@ -15,9 +15,9 @@
   "checkCommand": "python3 scripts/audit-atlas-boundaries.py",
   "references": [
     "data/cyclic-triple-residual/why.md",
-    "docs/03-geometric-support.md",
-    "docs/03c-quadratic-nets.md",
-    "docs/04-known-locus-and-frontier.md"
+    "docs/02-geometric-support.md",
+    "docs/12-quadratic-nets.md",
+    "docs/14-coefficient-families.md"
   ],
   "existenceStatus": "The junior quotients cover every other rational deck sector. The equal nonzero characters meet the holomorphic part of a K3 fibration.",
   "discussionUrl": "https://github.com/hodge-computer/sextics/discussions/339"

@@ -15,7 +15,7 @@
   "checkCommand": "sage -python scripts/audit-frontier.py",
   "existenceStatus": "Not established by the cited methods for this target; no claim of unrestricted nonexistence.",
   "references": [
-    "docs/03a-split-and-k3.md \u00a7\u00a73A.4\u20133A.6"
+    "docs/10-split-and-k3.md \u00a7\u00a710.4\u201310.6"
   ],
   "discussionUrl": "https://github.com/hodge-computer/sextics/discussions/115"
 }

@@ -25,7 +25,7 @@ Each Euler field has divergence \(2\) and its multiplier has degree \(-2\) in th
 
 ## Pullback to the sextic
 
-The map \(\Phi=Z/r\) has Jacobian determinant \(14r\). By [cofactor transport](../../docs/02-explicit-constructions.md#21-cofactor-transport), the field
+The map \(\Phi=Z/r\) has Jacobian determinant \(14r\). By [cofactor transport](../../docs/04-explicit-constructions.md#41-cofactor-transport), the field
 \[
 T=\frac1{14}\cdot\operatorname{adj}(d\Phi)\cdot L(\Phi)
 \]
