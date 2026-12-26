@@ -2,7 +2,19 @@
 
 These modules extract target-independent steps from the constructions of `fqlx` in [`reflection-coupled-fano`](../../../../../data/reflection-coupled-fano/solution.md) and `hodgepodgeconjecture` in [`holdout-ternary-deformation`](../../../../../data/holdout-ternary-deformation/solution.md). They build on the maintained [ResidueCalculus library](../ResidueCalculus/README.md), with its attribution to `fqlx`, `HeadOfNaps`, and the Lean/mathlib contributors. The original submissions disclose AI assistance; this extraction was prepared with Codex assistance for `benediamond`.
 
-The original namespaces and attribution are retained. The reflection-coupled and deformed-conic applications import these helpers directly; their incidence data and target binding remain in the instance folders. `WeierstrassConic` and `WeierstrassJacobian` are extracted from `hodgepodgeconjecture`'s [cyclic cubic construction](../../../../../data/cycle-three/solution.md) and the transitive-cubic applications (`mixed-biweight`, `holdout-moving-branch`, `mixed-polar`), prepared with OpenAI Codex assistance; all four cubic applications import them.
+The original namespaces and attribution are retained. The incidence data and target bindings belong in the instance folders. `WeierstrassConic` and `WeierstrassJacobian` are extracted from `hodgepodgeconjecture`'s [cyclic cubic construction](../../../../../data/cycle-three/solution.md) and the transitive-cubic applications (`mixed-biweight`, `holdout-moving-branch`, `mixed-polar`), prepared with OpenAI Codex assistance; all four cubic applications import them.
+
+## Weighted integration
+
+[`WeightedIntegration.lean`](WeightedIntegration.lean) proves the [weighted integration theorem](../../../../../docs/04-explicit-constructions.md#412-integration-on-variable-levels). Over a characteristic-zero field, give the coordinates natural weights \(w_i\). If the sum of the weighted total degrees of finitely many polynomials is less than \(\sum_i w_i\), then every polynomial is the divergence of a rational field tangent to all their levels.
+
+- Use `VariableLevels.weighted_integration` for simultaneous levels or `VariableLevels.weighted_tangent` for one equation. The [degree rules](WeightedDegree.lean) bound the degree without expanding the expression. [`AmbientCurve.pole`](AmbientCurve.lean) divides the field by any power of the equation.
+- [`WeightedCurves`](WeightedCurves.lean) uses Krull's height theorem to produce a nonconstant curve. [`Dominance`](Dominance.lean) and [`CurveFamily`](CurveFamily.lean) adjoin an initial coordinate as one more level. [`Specialization`](Specialization.lean) removes it by extracting a constant Laurent coefficient.
+- Given an explicit dominant polynomial family, one can also apply `AmbientCurve.of_injective` directly. [`AmbientPullback`](AmbientPullback.lean) provides the constant field, substitution into a differential field and the change of coordinates for rational divergence.
+
+The integration and change of coordinates generalize the [cyclic triple-pole construction](../../../../../data/cycle-q2/solution.md) of `fqlx`, with OpenAI Codex assistance. The weighted theorem and the [Fermat-cover applications](../FermatCover/README.md) were developed with OpenAI Codex assistance for `benediamond`.
+
+## Incidence and residue calculations
 
 | Module | Interface | Application obligation |
 | --- | --- | --- |
@@ -16,4 +28,4 @@ The original namespaces and attribution are retained. The reflection-coupled and
 
 The last theorem supplies unrestricted normalized polynomial data with a legal denominator. An application must still prove its coordinate transport, exact target identity, and homogeneous certificate statement. It does not search for a curve, assert that a finite-field point alone lifts, or supply a numerical denominator bound.
 
-For worked applications, see the original [reflection quotient](../../../../../data/reflection-coupled-fano/solution.md) and [deformed conic](../../../../../data/holdout-ternary-deformation/solution.md).
+For worked applications, see the original [reflection quotient](../../../../../data/reflection-coupled-fano/solution.md) and [weighted ternary deformation](../../../../../data/holdout-ternary-deformation/solution.md).

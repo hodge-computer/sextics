@@ -1,6 +1,5 @@
 import Proposal.Triple
 import Proposal.PhysicalJac
-import Proposal.Reframe
 
 /-! Pull the paired-cubic primitive back to the original affine cone.
 We take the auxiliary variable z to be the homogeneous scale X₂. -/
@@ -74,8 +73,8 @@ theorem physical_primitive (D : Fin 6 → Derivation ℤ K K) (c : Fin 6 → K)
   have hj : J.det = -12/(c 2)^5 := physical_jac D c hc hn
   have hjn : J.det ≠ 0 := hj.symm ▸ div_ne_zero (by norm_num) (pow_ne_zero 5 (hn 2))
   rw [← pull_density c hn hu, ← hj]
-  apply reframe D (coords c) hD J (fun _ _ => rfl) hjn
-  intro E hE he
+  apply AmbientCurve.reframe D (coords c) hD J (fun _ _ => rfl) hjn
+  intro E hE he _
   let T := fun (j : Fin 5) => E j.castSucc
   let b := coords c
   have g : Frame T (b 0) (b 1) (c 2) (b 3) (b 4) := by
@@ -89,8 +88,8 @@ theorem physical_primitive (D : Fin 6 → Derivation ℤ K K) (c : Fin 6 → K)
     rw [show T i (b 5) = _ from he i.castSucc 5]
     fin_cases i <;> rfl
   obtain ⟨ha,hb,hd⟩ := base_good E b he (c 2) rfl
-  obtain ⟨V,hV⟩ := triple T (E 5) (b 0) (b 1) (c 2) (b 3) (b 4) (b 5)
-    g hv (he 5 5) ha hb hd hu
+  obtain ⟨V,hV⟩ := triple T (b 0) (b 1) (c 2) (b 3) (b 4) (b 5)
+    g hv ha hb hd hu
   let t := -(b 5)/12
   have ht (i : Fin 5) : T i t = 0 := by
     simp [t, div_eq_mul_inv, Derivation.leibniz, Derivation.leibniz_inv, Pencil.dnum, hv]

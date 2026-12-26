@@ -29,8 +29,7 @@ theorem cube_const (D : Derivation ℤ K K) (z : K) (hz : D (z^3) = 0) :
   exact (mul_eq_zero.mp hz).resolve_left (mul_ne_zero (by norm_num) (pow_ne_zero _ h))
 
 set_option maxHeartbeats 1400000 in
-theorem split_exact (φ : k →+* K) (e : CycleWeierstrass.Passive →+* k) (hi : Function.Injective e)
-    (v h : k) (hv : e (MvPolynomial.X 0) = v) (hh : e (MvPolynomial.X 1) = h)
+theorem split_exact (φ : k →+* K) (v h : k)
     (p q z x y : K) (D : Fin 5 → Derivation ℤ K K) (g : Frame D p q z x y)
     (hc : ∀ i c, D i (φ c) = 0)
     (ha : p^6+(z^3)^2 ≠ 0) (hb : q^6+(z^3)^2 ≠ 0)
@@ -69,7 +68,7 @@ theorem split_exact (φ : k →+* K) (e : CycleWeierstrass.Passive →+* k) (hi 
     rfl
   rw [← hu]
   exact w.simple_pole p q z v h φ ⟨wa,wb,wc,wd,we,wf,wh⟩ D g.comm hc g.dp g.dq g.dm h3 h4
-    hj na hn ne e hi hv hh
+    hj na hn ne
 
 variable {L : Type} [Field L] [Algebra K L] [FiniteDimensional K L]
 
@@ -85,8 +84,7 @@ theorem Frame.map {D : Fin 5 → Derivation ℤ K K} {p q z x y : K}
   · intro i; rw [extendFiniteDerivation_apply, g.dx, apply_ite (algebraMap K L), map_zero,map_one]
   · intro i; rw [extendFiniteDerivation_apply, g.dy, apply_ite (algebraMap K L), map_zero,map_one]
 
-theorem cubic_exact (φ : k →+* K) (e : CycleWeierstrass.Passive →+* k) (hi : Function.Injective e)
-    (v h : k) (hv : e (MvPolynomial.X 0) = v) (hh : e (MvPolynomial.X 1) = h)
+theorem cubic_exact (φ : k →+* K) (v h : k)
     (p q z x y : K) (D : Fin 5 → Derivation ℤ K K) (g : Frame D p q z x y)
     (hc : ∀ i c, D i (φ c) = 0)
     (ha : p^6+(z^3)^2 ≠ 0) (hb : q^6+(z^3)^2 ≠ 0)
@@ -101,7 +99,7 @@ theorem cubic_exact (φ : k →+* K) (e : CycleWeierstrass.Passive →+* k) (hi 
   have h₂ := (map_ne_zero_iff ρ ρ.injective).mpr hb
   have h₃ := (map_ne_zero_iff ρ ρ.injective).mpr hΔ
   simp only [ρ, delta, map_ofNat, map_mul, map_pow, map_add, map_one, map_div₀] at h₁ h₂ h₃ hr hβ
-  have hsol := split_exact (ρ.comp φ) e hi v h hv hh _ _ _ _ _ _ (g.map (L := M)) hφ h₁ h₂ h₃ r β hr hβ
+  have hsol := split_exact (ρ.comp φ) v h _ _ _ _ _ _ (g.map (L := M)) hφ h₁ h₂ h₃ r β hr hβ
   apply trace_pole (L := M)
   simpa only [ρ, form, cubic, RingHom.comp_apply, map_ofNat, map_pow, map_mul, map_div₀,
     map_add, map_one] using hsol

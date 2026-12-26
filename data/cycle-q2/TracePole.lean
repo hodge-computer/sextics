@@ -19,7 +19,7 @@ theorem trace_pole {K L : Type} [Field K] [CharZero K] [Field L]
   obtain ⟨w, hw⟩ := hs
   rw [← map_div₀] at hw
   obtain ⟨V, _, hV⟩ := AmbientCurve.descend D (fun i => extendFiniteDerivation (D i))
-    (fun i => extendFiniteDerivation_apply (D i)) 0 (a / b) w (by simp) hw
+    (fun i => extendFiniteDerivation_apply (D i)) Empty.elim (a / b) w (fun i => i.elim) hw
   exact ⟨V, hV⟩
 
 end CycleJet

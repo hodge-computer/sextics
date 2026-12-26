@@ -1,4 +1,5 @@
 import HodgeComputer.Constructions.FermatCover.CoverCoordinates
+import HodgeComputer.Constructions.FermatCover.DeckCharacter
 import HodgeComputer.Constructions.ResidueCalculus.FiniteTrace
 
 /-!
@@ -345,29 +346,6 @@ theorem physicalDeckAlgHom_T (c : Coupling) (z : ℂ) (hz : z ^ 6 = 1) (hz0 : z 
         (algebraMap ℂ (PhysicalFunctionField c) z) * coverT c := by
   change commonDeckFieldEquiv c z hz hz0 (coverT c) = _
   rw [commonDeckFieldEquiv_T, ← IsScalarTower.algebraMap_apply]
-
-theorem exists_nontrivial_sixth_root :
-    ∃ z : ℂ, z ^ 6 = 1 ∧ z ≠ 0 ∧ z ^ 4 ≠ 1 ∧ z ^ 2 ≠ 1 := by
-  obtain ⟨s, hs⟩ := IsAlgClosed.exists_pow_nat_eq (-3 : ℂ) (show 0 < 2 by decide)
-  let z := (s - 1) / 2
-  have hq : z ^ 2 + z + 1 = 0 := by
-    dsimp [z]
-    linear_combination hs / 4
-  have h3 : z ^ 3 = 1 := by linear_combination (z - 1) * hq
-  have h0 : z ≠ 0 := by intro hz; simp [hz] at h3
-  have h1 : z ≠ 1 := by intro hz; norm_num [hz] at hq
-  refine ⟨z, ?_, h0, ?_, ?_⟩
-  · rw [show 6 = 3 * 2 by decide, pow_mul, h3, one_pow]
-  · intro h4
-    apply h1
-    calc
-      z = z ^ 3 * z := by rw [h3, one_mul]
-      _ = z ^ 4 := by ring
-      _ = 1 := h4
-  · intro h2
-    have hz2 : z = -2 := by linear_combination hq - h2
-    rw [hz2] at h3
-    norm_num at h3
 
 theorem commonCover_trace_inverse_fourth (c : Coupling) :
     Algebra.normalizedTrace (PhysicalFunctionField c) (CommonCoverFunctionField c)
