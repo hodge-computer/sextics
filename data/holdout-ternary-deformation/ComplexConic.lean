@@ -42,39 +42,5 @@ theorem exists_complex_conic_coefficients :
         (MvPolynomial.pderiv i (integerEquations j)))) :=
   complex_point_of_etale_nontrivial integerEquations
 
-open Polynomial
-def complexCurve (v : Fin 13 → ℂ) : Fin 5 → Polynomial ℂ :=
-  curveEval integerParameters (Int.castRingHom ℂ) v
-
-def complexJacobian (v : Fin 13 → ℂ) : Matrix (Fin 13) (Fin 13) ℂ := fun i j =>
-  (gradient 1 0 (complexCurve v) (slotCoordinate j)*X^slotDegree j).coeff i.val
-
-theorem exists_complex_conic : ∃ v : Fin 13 → ℂ,
-    H 1 0 (complexCurve v)=0 ∧ IsUnit (complexJacobian v).det := by
-  obtain ⟨v,hv,hj⟩ := exists_complex_conic_coefficients
-  refine ⟨v,?_,?_⟩
-  · ext n
-    rw [Polynomial.coeff_zero]
-    by_cases hn : n<13
-    · have h := hv ⟨n,hn⟩
-      change MvPolynomial.eval₂Hom (Int.castRingHom ℂ) v
-        (equations 1 0 integerParameters ⟨n,hn⟩)=0 at h
-      rw [equations_eval] at h
-      simpa only [map_one,map_zero,complexCurve] using h
-    · have hb : (H (1 : Polynomial ℂ) 0 (complexCurve v)).natDegree ≤ 12 := by
-        simpa only [map_one,map_zero,complexCurve] using
-          H_eval_natDegree_le (Int.castRingHom ℂ) 1 0 integerParameters v
-      exact Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hb (by omega))
-  · have he : (fun i j : Fin 13 => MvPolynomial.aeval v
-        (MvPolynomial.pderiv i (integerEquations j)))=(complexJacobian v).transpose := by
-      funext i j
-      change MvPolynomial.eval₂Hom (Int.castRingHom ℂ) v
-        (MvPolynomial.pderiv i (equations 1 0 integerParameters j)) = _
-      rw [equations_pderiv_eval]
-      simp only [map_one,map_zero,complexJacobian,complexCurve,Matrix.transpose_apply]
-    rw [he,Matrix.det_transpose] at hj
-    exact hj
-
 #print axioms exists_complex_conic_coefficients
-#print axioms exists_complex_conic
 end DeformedConic

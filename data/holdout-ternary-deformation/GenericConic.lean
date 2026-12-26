@@ -49,29 +49,31 @@ local instance seedAlgebra : Algebra ParameterRing ℂ := seedMap.toAlgebra
 @[simp] lemma seedMap_parameter (i : Fin 3) : seedMap (parameter i)=4 := by
   fin_cases i <;> simp [seedMap,parameter]
 
-lemma seedCurve_binding (v : Fin 13 → ℂ) :
-    curveEval parameter seedMap v=complexCurve v := by
-  rw [curveEval_eq_valueCurve,complexCurve,curveEval_eq_valueCurve]
-  congr 1
-  funext i
-  fin_cases i <;> simp [integerParameters]
+/-- The two coefficient specializations agree before evaluation at the unknowns. -/
+lemma seedMap_equations (i : Fin 13) :
+    MvPolynomial.map seedMap (genericEquations i) =
+      MvPolynomial.map (Int.castRingHom ℂ) (integerEquations i) := by
+  rw [genericEquations,integerEquations,equations_map,equations_map,
+    seedMap_alpha,seedMap_beta,map_one,map_zero]
+  congr 2
+  funext j
+  fin_cases j <;> simp [integerParameters]
 
 instance generic_incidence_nontrivial : Nontrivial (SquareEtaleRing genericEquations) := by
-  obtain ⟨v,hc,hj⟩ := exists_complex_conic
-  have he (i : Fin 13) : MvPolynomial.aeval v (genericEquations i)=0 := by
-    change MvPolynomial.eval₂Hom seedMap v (equations alpha beta parameter i)=0
-    rw [equations_eval,seedMap_alpha,seedMap_beta,seedCurve_binding]
-    simpa only [map_one,map_zero,hc,Polynomial.coeff_zero]
-  have hm : (fun i j : Fin 13 => MvPolynomial.aeval v
-      (MvPolynomial.pderiv i (genericEquations j)))=(complexJacobian v).transpose := by
-    funext i j
-    change MvPolynomial.eval₂Hom seedMap v
-      (MvPolynomial.pderiv i (equations alpha beta parameter j)) = _
-    rw [equations_pderiv_eval,seedMap_alpha,seedMap_beta,seedCurve_binding]
-    simp only [map_one,map_zero,complexJacobian,Matrix.transpose_apply]
-  apply square_system_jacobian_nontrivial genericEquations v he
-  rw [hm,Matrix.det_transpose]
-  exact hj
+  obtain ⟨v,hv,hj⟩ := exists_complex_conic_coefficients
+  have transfer (P : MvPolynomial (Fin 13) ParameterRing) (Q : MvPolynomial (Fin 13) ℤ)
+      (h : MvPolynomial.map seedMap P = MvPolynomial.map (Int.castRingHom ℂ) Q) :
+      MvPolynomial.aeval v P = MvPolynomial.aeval v Q := by
+    apply_fun MvPolynomial.eval₂Hom (RingHom.id ℂ) v at h
+    rw [MvPolynomial.eval₂Hom_map_hom,MvPolynomial.eval₂Hom_map_hom] at h
+    exact h
+  apply square_system_jacobian_nontrivial genericEquations v
+  · exact fun i => (transfer _ _ (seedMap_equations i)).trans (hv i)
+  · have hm (i j : Fin 13) : MvPolynomial.aeval v (MvPolynomial.pderiv i (genericEquations j)) =
+        MvPolynomial.aeval v (MvPolynomial.pderiv i (integerEquations j)) :=
+      transfer _ _ (by rw [← MvPolynomial.pderiv_map,← MvPolynomial.pderiv_map,seedMap_equations])
+    simp_rw [hm]
+    exact hj
 
 end Specialization
 
