@@ -2164,6 +2164,10 @@ body.exploring .stage-header { padding: 16px 22px 8px }
 }
 
 /* ---- Case View (Left Workbench Column) ---- */
+/* The scroller changes at the stacking breakpoint. Keep the heading's
+   available width stable when the rest of the instance arrives. */
+body.case-page :is(#main, .workbench-body) { scrollbar-gutter: stable }
+
 .case-view {
   max-width: 720px;
   margin-inline: auto;
@@ -2196,14 +2200,24 @@ body.exploring .stage-header { padding: 16px 22px 8px }
 
 .case-title, .slice-title {
   margin: 0;
+  min-height: var(--control-height);
   font-family: var(--display);
   font-size: clamp(24px, 2.4vw, 32px);
   font-weight: 500;
   letter-spacing: -0.02em;
-  line-height: 1.12;
-  text-box: trim-both cap alphabetic;
+  line-height: var(--control-height);
   font-optical-sizing: auto;
   color: var(--ink);
+}
+
+/* Keep the first line centered in a badge-height row even when the
+   badge wraps. Subsequent lines retain the title's natural spacing. */
+@supports (text-box: trim-both cap alphabetic) {
+  .case-title, .slice-title {
+    line-height: 1.12;
+    text-box: trim-both cap alphabetic;
+    padding-block: max(0px, (var(--control-height) - 1cap) / 2);
+  }
 }
 
 /* Show the instance name in Explore and on the homepage, where there
@@ -3924,16 +3938,15 @@ body.case-page:not(.exploring) .slice-title {
 /* ---- Dialogs (About, Participate, Construction/Solution) ---- */
 dialog#infoDialog {
   position: fixed;
-  left: var(--dialog-pane-center-x, 50vw);
+  left: var(--dialog-pane-left, 0px);
   right: auto;
-  top: 0;
+  top: var(--topbar-h);
   bottom: 0;
-  transform: translateX(-50%);
-  width: min(calc(var(--dialog-pane-width, 92vw) - 48px), 600px);
+  width: calc(var(--dialog-pane-width, 100vw) - 2 * var(--pane-inset-x));
+  height: auto;
   max-width: none;
-  max-height: 88dvh;
-  margin-inline: 0;
-  margin-block: auto;
+  max-height: none;
+  margin: var(--pane-inset-y) var(--pane-inset-x);
   padding: 0;
   border: 1px solid var(--dialog-border);
   border-radius: var(--radius);
@@ -4023,12 +4036,7 @@ dialog#infoDialog {
 .curve-key li:nth-child(3)::before { background: #ffcb54 }
 .curve-key li:nth-child(4)::before { background: #6ae593 }
 
-dialog#infoDialog.visualization-dialog,
-dialog#infoDialog.solution-dialog,
-dialog#infoDialog.participate-dialog,
-dialog#infoDialog.instance-participation {
-  width: min(calc(var(--dialog-pane-width, 92vw) - 48px), 740px);
-}
+body.exploring dialog#infoDialog { top: 0 }
 
 dialog#infoDialog::backdrop {
   background: var(--backdrop);
@@ -4374,6 +4382,11 @@ dialog#infoDialog::backdrop {
 
 /* ---- Responsive Breakpoints ---- */
 @media (max-width: 1120px) {
+  body {
+    --pane-inset-y: 24px;
+    --pane-inset-x: 24px;
+  }
+
   .workbench-body {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
@@ -4396,7 +4409,7 @@ dialog#infoDialog::backdrop {
 
   #main {
     overflow-y: visible;
-    padding: 24px 24px 48px;
+    padding-bottom: 48px;
   }
 
   .home-view,
@@ -4450,6 +4463,11 @@ dialog#infoDialog::backdrop {
 }
 
 @media (max-width: 640px) {
+  body {
+    --pane-inset-y: 18px;
+    --pane-inset-x: 14px;
+  }
+
   .topbar {
     gap: 8px;
     padding: 0 10px;
@@ -4479,7 +4497,7 @@ dialog#infoDialog::backdrop {
   }
 
   #main {
-    padding: 18px 14px 44px;
+    padding-bottom: 44px;
   }
 
   .stage-pane {
@@ -4544,17 +4562,6 @@ dialog#infoDialog::backdrop {
   .reading-sheet,
   #dialogContent {
     padding: 18px 16px 24px;
-  }
-
-  dialog#infoDialog {
-    width: min(calc(var(--dialog-pane-width, 94vw) - 24px), 600px);
-  }
-
-  dialog#infoDialog.visualization-dialog,
-  dialog#infoDialog.solution-dialog,
-  dialog#infoDialog.participate-dialog,
-  dialog#infoDialog.instance-participation {
-    width: min(calc(var(--dialog-pane-width, 94vw) - 24px), 640px);
   }
 
   #chapterDirectory {
