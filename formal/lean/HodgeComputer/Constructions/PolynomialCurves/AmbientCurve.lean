@@ -9,10 +9,10 @@ import HodgeComputer.Constructions.ResidueCalculus.AmbientFields
 A single polynomial antiderivative followed by normalized trace gives a
 field with prescribed divergence, tangent to every level constant on the curve.
 
-Extracted and generalized to simultaneous levels from the `cycle-q2`
-proof of `fqlx`, as reworked by `benediamond` with OpenAI Codex assistance.
-The construction uses the shared Piola, polynomial-family and finite-trace
-lemmas developed for the Hodge Computer project. Prepared with OpenAI Codex.
+Extracted and generalized to simultaneous levels from the moving-cubic
+proof of `cycle-q2` by `benediamond` (#368), with OpenAI Codex assistance.
+The accepted proof by `fqlx` (#245) is credited separately. This argument
+uses the shared Piola, polynomial-family and finite-trace lemmas.
 -/
 
 noncomputable section

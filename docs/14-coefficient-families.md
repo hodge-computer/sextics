@@ -119,7 +119,7 @@ For arbitrary smooth ternary \(f\), the polarized split decomposition of [Chapte
 
 ### A cyclic-six family and complementary quotients
 
-The deck/exchange criterion of [Chapter 2, §2.1](02-geometric-support.md) can support an entire involution-invariant Hodge structure even when neither quotient alone supplies it. Let \(\zeta\) be a primitive sixth root and write the coordinates as \((X_0,X_1,X_2,y,z_0,z_1)\), with \(y,z_0,z_1\) the globally odd coordinates. Set
+The deck/exchange criterion of [Chapter 2, §2.1](02-geometric-support.md) can support an entire involution-invariant Hodge structure even when neither quotient alone supplies it. Let \(\zeta=e^{2\pi i/6}\) and write the coordinates as \((X_0,X_1,X_2,y,z_0,z_1)\), with \(y,z_0,z_1\) the globally odd coordinates. Set
 
 \[
 g(X,y,z_0,z_1)=(X,\zeta y,\zeta^{-1}z_0,\zeta^{-1}z_1),

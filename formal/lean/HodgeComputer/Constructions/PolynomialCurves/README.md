@@ -12,7 +12,7 @@ The original namespaces and attribution are retained. The incidence data and tar
 - [`WeightedCurves`](WeightedCurves.lean) uses Krull's height theorem to produce a nonconstant curve. [`Dominance`](Dominance.lean) and [`CurveFamily`](CurveFamily.lean) adjoin an initial coordinate as one more level. [`Specialization`](Specialization.lean) removes it by extracting a constant Laurent coefficient.
 - Given an explicit dominant polynomial family, one can also apply `AmbientCurve.of_injective` directly. [`AmbientPullback`](AmbientPullback.lean) provides substitution into a differential field and the change of coordinates for rational divergence. The field of constants and trace lemmas are in [`AmbientFields`](../ResidueCalculus/AmbientFields.lean).
 
-The integration and change of coordinates generalize the [cyclic triple-pole construction](../../../../../data/cycle-q2/solution.md) of `fqlx`, with OpenAI Codex assistance. The weighted theorem and the [Fermat-cover applications](../FermatCover/README.md) were developed with OpenAI Codex assistance for `benediamond`.
+The integration and change of coordinates generalize the [moving-cubic proof](https://github.com/hodge-computer/sextics/pull/368) for [`cycle-q2`](../../../../../data/cycle-q2/solution.md), whose original accepted proof is due to `fqlx`. The moving-cubic proof, the [weighted theorem](https://github.com/hodge-computer/sextics/pull/369) and the [Fermat-cover applications](../FermatCover/README.md) were developed with OpenAI Codex assistance for `benediamond`.
 
 ## Incidence and residue calculations
 

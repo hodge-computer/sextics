@@ -8,9 +8,9 @@ The coefficient field is the common kernel of the coordinate derivations.
 Normalized trace preserves the divergence equation and any simultaneous
 tangency conditions over the base.
 
-From the off-paired and cyclic triple-pole proofs of `fqlx` and collaborators
-with OpenAI and Lean Beam assistance. Generalized with OpenAI Codex
-assistance for `benediamond`.
+From `off-paired` by `fqlx` (OpenAI Codex and Lean Beam assistance)
+and the moving-cubic proof of `cycle-q2` by `benediamond` (#368).
+The latter proof and this generalization used OpenAI Codex assistance.
 -/
 
 noncomputable section

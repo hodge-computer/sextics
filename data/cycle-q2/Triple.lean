@@ -1,7 +1,7 @@
 import Proposal.Cubic
 
 /-! The actual triple pole on the paired cubic.
-The constants subfield follows the coordinate construction in off-paired/Charts. -/
+The constants subfield is shared with `off-paired` via `ResidueCalculus.AmbientFields`. -/
 noncomputable section
 namespace CycleJet
 open AmbientCurve ResidueCalculus Polynomial TwistedDeRham.Specialization

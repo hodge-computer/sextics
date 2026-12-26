@@ -110,7 +110,7 @@ By [weighted integration](../../docs/04-explicit-constructions.md#412-integratio
  \operatorname{div}\left(\frac{V}{W_h^j}\right)=\frac{N}{W_h^j}
  \qquad (4)
 \]
-for every \(j\ge 1\). Taking \(j=1\) and \(N=p^2q^2m\) gives (3).
+for every \(j\ge 1\). Taking \(j=1\) and \(N=p^2q^2m\) gives (3). For the substitution, [the formal proof](Triple.lean) takes the common field of constants of the five coordinate derivations, which contains \(v\) and \(h\).
 
 [`Weierstrass.lean`](Weierstrass.lean) · [`WeightedIntegration.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/WeightedIntegration.lean)
 
@@ -155,4 +155,6 @@ This is `Submission.certificate`.
 
 ## Attribution
 
-The construction is due to `fqlx` with OpenAI Codex assistance. The paired cubic and the normalization of its invariants build on the cyclic construction for [`cycle-three`](../cycle-three/solution.md). The central-coefficient deformation draws on the cubic-jet calculations by `DiamondJM` in [the instance discussion](https://github.com/hodge-computer/sextics/discussions/61). The proof uses the shared polynomial-curve, finite-trace, derivative and homogeneous-field constructions. It draws on contributions by `hodgepodgeconjecture`, `fqlx`, `HeadOfNaps`, `benediamond`, and other Hodge Computer contributors. The shared variable-level integration proof generalizes the ambient curve argument of `fqlx`. The weighted application was prepared with OpenAI Codex assistance for `benediamond`.
+The original accepted proof is due to `fqlx`. The moving cubic and its ambient integration argument are due to `benediamond` with OpenAI Codex assistance.
+
+The paired cubic and the normalization of its invariants build on the cyclic construction for [`cycle-three`](../cycle-three/solution.md). The central-coefficient deformation draws on the cubic-jet calculations by `DiamondJM` in [the instance discussion](https://github.com/hodge-computer/sextics/discussions/61). The proof uses the shared polynomial-curve, finite-trace, derivative and homogeneous-field constructions. It draws on contributions by `hodgepodgeconjecture`, `fqlx`, `HeadOfNaps`, `benediamond`, and other Hodge Computer contributors. The shared formalization of [weighted integration](../../docs/04-explicit-constructions.md#412-integration-on-variable-levels) and its application here were prepared with OpenAI Codex assistance for `benediamond`.
