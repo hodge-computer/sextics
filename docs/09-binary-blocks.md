@@ -12,7 +12,7 @@ F=P_0(X_0,X_1)+P_1(Y_0,Y_1)+P_2(X_2^2,Y_2^2),
 
 where \(P_0,P_1\) are binary sextics and \(P_2\) is a binary cubic over a characteristic-zero field. Suppose \(F=0\) is smooth. Separate reflection in \(X_2\) and \(Y_2\) places this family under the [two-reflection support theorem](11-weighted-threefolds.md), giving certificate existence at every positive pole order. It also admits the following explicit construction.
 
-**Binary-block construction theorem.** For \(q=1,2\) and every \(Y\)-odd \(A\) of degree \(6q\), there is a rational field satisfying
+**Binary-block construction theorem.** For \(q=2\) and every \(Y\)-odd \(A\) of degree \(12\), there is a rational field satisfying
 \[
 q\cdot v(F)=A,\qquad \operatorname{div}v=0,
 \]
