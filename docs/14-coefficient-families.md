@@ -18,7 +18,7 @@ Each family in the following table has \(H^4(X)^\tau\subset N^1_{\text{a}}H^4(X)
 | --- | --- | ---: | ---: |
 | \(G(X,Q_0(Y),Q_1(Y),Q_2(Y))\), or its \(X/Y\) mirror | Quadratic-net pair correspondence | 127 | 110 |
 | One extra \(X\) reflection and one extra \(Y\) reflection | Fano quotients and weighted threefolds | 111 | 94 |
-| Cyclic-six family of §14.2 | Deck/exchange descent | 91 | 74 |
+| Cyclic-six family of §14.2 | Weighted integration on complementary quotients | 91 | 74 |
 | [Two blocks coupled through one quadratic form](11-weighted-threefolds.md#1114-two-moving-parameters-and-a-common-quadratic-form) | Two-parameter determinant and reflection | 74 | 57 |
 | Additive \(4+2\) splitting | Binary summand theorem | 60 | 43 |
 | Block-sign split \(f(X)+g(Y)\) | Elliptic companions and contraction | 55 | 38 |
@@ -119,7 +119,7 @@ For arbitrary smooth ternary \(f\), the polarized split decomposition of [Chapte
 
 ### A cyclic-six family and complementary quotients
 
-The deck/exchange criterion of [Chapter 2, §2.1](02-geometric-support.md) can support an entire involution-invariant Hodge structure even when neither quotient alone supplies it. Let \(\zeta\) be a primitive sixth root and write the coordinates as \((X_0,X_1,X_2,y,z_0,z_1)\), with \(y,z_0,z_1\) the globally odd coordinates. Set
+The deck/exchange criterion of [Chapter 2, §2.1](02-geometric-support.md) can support an entire involution-invariant Hodge structure even when neither quotient alone supplies it. Let \(\zeta=e^{2\pi i/6}\) and write the coordinates as \((X_0,X_1,X_2,y,z_0,z_1)\), with \(y,z_0,z_1\) the globally odd coordinates. Set
 
 \[
 g(X,y,z_0,z_1)=(X,\zeta y,\zeta^{-1}z_0,\zeta^{-1}z_1),
@@ -145,84 +145,30 @@ where the subscripts record the degrees in the ternary and binary blocks. Indeed
 H^4(X_F,\mathbb Q)^\tau\subseteq N^1_{\text{a}}H^4(X_F,\mathbb Q).
 \]
 
-**Proof.** Smoothness forces \(a\ne0\), squarefreeness of \(P_6\), and smoothness of \(f_6=0\). If one condition failed, the corresponding coordinate point or plane would contain a singular point of \(F\): all omitted transverse first derivatives vanish there. Thus
+**Proof.** Smoothness forces \(a\ne0\) and \(P_6\) squarefree. Otherwise the coordinate point on the \(y\)-axis or a multiple root on the binary line is singular, since every transverse first derivative vanishes there.
 
+By the [two polynomial quotients](04-explicit-constructions.md#two-polynomial-quotients-in-even-degree), every polynomial \(A\) odd in \((y,z_0,z_1)\) admits a rational field \(V\) with
 \[
-C=\{P_6(\alpha,\beta)=aZ^6\}\subset\mathbb P^2
+ V(F)=0,\qquad \operatorname{div}V=A.
 \]
+For homogeneous \(A\) of degree \(6q\) this gives \(\operatorname{div}(V/F^{q+1})=A/F^{q+1}\). [Pole reduction](01-support-and-certificates.md#from-a-rational-divergence-to-a-certificate) and the [generic residue criterion](01-support-and-certificates.md#14-restriction-to-the-generic-point) give divisor support for the residue. By the [projective residue theorem](01-support-and-certificates.md#projective-residues-and-the-hodge-filtration), taking \(q=4\) and projecting to the invariant part exhausts the invariant primitive cohomology, since the volume form changes sign. The square of the hyperplane class is already supported on a hyperplane section. ∎
 
-is a smooth integral curve. Over its affine chart \(Z=1\), consider the family of sextic threefolds
-
+**Geometry of the two quotients.** The two parts of the calculation also admit a geometric interpretation by [deck and exchange descent](02-geometric-support.md#descent-through-a-deck-action-and-an-exchange). Adjoin \(T^6=P_6(z_0,z_1)/a\) on the cone and put \((\alpha,\beta)=(z_0,z_1)/T\). The cover fibers over \(P_6(\alpha,\beta)=a\) with equation
 \[
-V_{\alpha,\beta}:
-f_6(X)+a(y^6+T^6)
- +\sum_{m=1}^{3}(yT)^mH_{6-2m,m}(X;\alpha,\beta)=0
-\quad\text{in }\mathbb P^4_{X,y,T}.
+ f_6(X)+a(y^6+T^6)+\sum_{m=1}^3(yT)^mH_{6-2m,m}(X;\alpha,\beta)=0
+ \quad\text{in }\mathbb P^4.
 \]
+Write \(p\) for the projection to \(X_F\), \(d\) for the deck transformation multiplying \(T\) by \(\zeta\) and \((\alpha,\beta)\) by \(\zeta^{-1}\), \(\sigma\) for exchange of \(y,T\), and \(r\) for simultaneous negation of \(y,T\). Then \(pd=p\), \(p\sigma d\sigma=gp\), \(pr=\tau p\) and \(r\sigma=\sigma r\). These actions generate a finite group of permutations and diagonal scalings.
 
-It maps to \(X_F\) by
-
+The general fiber \(V\) is smooth by Bertini applied to the pencil \([z_0:z_1]\) on \(X_F\). Its base \(f_6(X)+ay^6=0\) is smooth because smoothness of \(X_F\) forces smoothness of \(f_6=0\). The quotient by \(r,\sigma\) uses \(S=y^2+T^2\) and \(P=yT\). For the quotient map \(\pi\), the only ramification divisors are \(y=\pm T\), both of index two. Hence \(K_V=\mathcal O_V(1)\) and Hurwitz gives
 \[
-p(X,y,T;\alpha,\beta)=(X,y,\alpha T,\beta T).
+ \pi^*(-K_{V/\langle r,\sigma\rangle})=\mathcal O_V(1).
 \]
+The quotient is Fano with quotient singularities. Its smooth models are uniruled, so the [relative support corollary](03-fibrations.md#fiberwise-support) applies to the first quotient.
 
-This map has degree six: over a general target point, \(T^6=P_6(z_0,z_1)/a\). Its generic fiber over \(C\) is a smooth, geometrically integral threefold. Indeed, it is a base change of a general hyperplane section in the pencil \([z_0:z_1]\). The pencil base \(f_6(X)+ay^6=0\) in \(\mathbb P^3\) is smooth, and its nonzero core gradient makes every pencil member smooth along the base. Bertini gives smoothness elsewhere; connectedness of ample hyperplane sections gives geometric integrality.
+For the second quotient, each simple root of \(P_6\) gives a fixed point on \(X_F\). In a binary coordinate chart the simple-root derivative eliminates the binary ratio, leaving eigenvalues \((\zeta,\zeta,\zeta,\zeta^2)\) on the tangent space. Thus the age is \(5/6\), and [Kollár–Larsen, Theorem 2](https://arxiv.org/pdf/math/0701466) gives uniruledness of \(X_F/\langle g\rangle\). This accounts for the second support hypothesis of deck and exchange descent.
 
-On this cover define
-
-\[
-\begin{aligned}
-d &: (X,y,T;\alpha,\beta)
- \longmapsto(X,y,\zeta T;\zeta^{-1}\alpha,\zeta^{-1}\beta),\\
-\sigma &: (X,y,T;\alpha,\beta)
- \longmapsto(X,T,y;\alpha,\beta),\\
-r &: (X,y,T;\alpha,\beta)
- \longmapsto(X,-y,-T;\alpha,\beta),\\
-e=\sigma d\sigma &: (X,y,T;\alpha,\beta)
- \longmapsto(X,\zeta y,T;\zeta^{-1}\alpha,\zeta^{-1}\beta).
-\end{aligned}
-\]
-
-Homogeneity verifies that they preserve the equation and that
-
-\[
-pd=p,\qquad pe=gp,\qquad pr=\tau p,
-\qquad r=d^3e^3,\qquad r\sigma=\sigma r.
-\]
-
-The independent multipliers of \(y,T\) make \(\langle d,e\rangle\cong(\mathbb Z/6)^2\), and \(\sigma\) exchanges these two factors. The group is therefore the finite semidirect product \((\mathbb Z/6)^2\rtimes\mathbb Z/2\), of order 72. Compactify and resolve the cover and its projection equivariantly under this finite group. The resulting smooth projective fourfold \(\mathcal V\), its degree-six morphism \(p\), and the displayed actions meet the algebraic hypotheses of the deck/exchange criterion.
-
-We check its two quotient hypotheses. First, \(r,\sigma\) fix the parameter curve. On a smooth general fiber their invariant ring in \(y,T\) is generated by
-
-\[
-S=y^2+T^2,\qquad P=yT,
-\]
-
-and the quotient equation is
-
-\[
-f_6(X)+a(S^3-3SP^2)
- +\sum_{m=1}^{3}P^mH_{6-2m,m}(X;\alpha,\beta)=0
-\quad\text{in }\mathbb P(1^3,2^2).
-\]
-
-Its Fano property follows directly from the finite quotient. The smooth sextic threefold \(V\subset\mathbb P^4\) has \(K_V=\mathcal O_V(1)\). The only divisorial ramification of \(\pi:V\to V/\langle r,\sigma\rangle\) is along \(y=T\) and \(y=-T\), each a hyperplane section of ramification index two; \(r\) has no divisorial fixed locus. Hurwitz gives
-
-\[
-\pi^*(-K_{V/\langle r,\sigma\rangle})=\mathcal O_V(1).
-\]
-
-The quotient is normal with quotient singularities and ample rational anticanonical divisor. Thus the smooth projective model of a general quotient fiber is uniruled, so its \(H^3_\eta\) vanishes by §2.2. The [relative support corollary](03-fibrations.md#fiberwise-support) gives \(H^4_\eta=0\) on a smooth projective model of \(\mathcal V/\langle r,\sigma\rangle\).
-
-For the second quotient, choose any of the six simple projective roots of \(P_6\). It gives a fixed point of \(g\) on \(X_F\) with \(X=y=0\). In a chart with a nonzero binary coordinate, the three \(X\)-directions have eigenvalue \(\zeta\), the \(y\)-direction has eigenvalue \(\zeta^2\), and the binary-ratio direction has eigenvalue one. The simple-root derivative eliminates this last direction from the tangent space to \(X_F\). Hence the tangent age is
-
-\[
-\operatorname{age}(g)=\frac{1+1+1+2}{6}=\frac56<1.
-\]
-
-Since \(X_F\) is smooth projective with trivial canonical bundle, [Kollár–Larsen, Theorem 2](https://arxiv.org/pdf/math/0701466) makes \(X_F/\langle g\rangle\) uniruled. Its smooth projective models also have divisor-supported fourth cohomology. Both quotient hypotheses now hold, and the deck/exchange criterion proves the theorem. ∎
-
-This family is not contained in the quadratic-net family in the \(Y\) orientation. For a general member, its bidegree-\((4,2)\) contraction has image \(\langle yz_0,yz_1\rangle\). No basepoint-free three-dimensional net can contain this pencil: on \(y=0\), both forms vanish and any third homogeneous quadric has a projective zero. The net theorem and the present deck/exchange theorem therefore have distinct hypotheses.
+This family is not contained in the quadratic-net family in the \(Y\) orientation. For a general member, its bidegree-\((4,2)\) contraction has image \(\langle yz_0,yz_1\rangle\). No basepoint-free three-dimensional net can contain this pencil: on \(y=0\), both forms vanish and any third homogeneous quadric has a projective zero. The net theorem and the cyclic-six theorem therefore have distinct hypotheses.
 
 ### Paired signs and a surface quotient
 

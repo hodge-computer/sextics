@@ -1,61 +1,43 @@
 import HodgeComputer.Constructions.ResidueCalculus.AlgebraicFields
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import HodgeComputer.Constructions.ResidueCalculus.PolynomialFamilyBridge
-import HodgeComputer.Constructions.ResidueCalculus.FiniteTrace
+import HodgeComputer.Constructions.ResidueCalculus.AmbientFields
 
 /-!
 # Tangent fields from polynomial curves on variable levels
 
-The ambient matrix includes the level parameter. A single polynomial
-antiderivative followed by normalized trace handles all powers of that level.
-The construction uses the shared Piola, polynomial-family and finite-trace
-lemmas developed for the Hodge Computer project. Prepared with OpenAI Codex.
+A single polynomial antiderivative followed by normalized trace gives a
+field with prescribed divergence, tangent to every level constant on the curve.
+
+Extracted and generalized to simultaneous levels from the moving-cubic
+proof of `cycle-q2` by `benediamond` (#368), with OpenAI Codex assistance.
+The accepted proof by `fqlx` (#245) is credited separately. This argument
+uses the shared Piola, polynomial-family and finite-trace lemmas.
 -/
 
 noncomputable section
 namespace AmbientCurve
 open ResidueCalculus
 
-variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+variable {σ ι : Type*} [Fintype ι] [DecidableEq ι]
 variable {K L : Type*} [Field K] [CharZero K] [Field L] [CharZero L]
   [Algebra K L] [FiniteDimensional K L]
 variable {B : Type*} [CommRing B]
 
-omit [DecidableEq ι] [CharZero L] in
-/-- A tangent field giving the requested divergence upstairs descends with both
-equations unchanged. The trace is normalized by the extension degree. -/
-theorem descend (d : ι → Derivation ℤ K K) (E : ι → Derivation ℤ L L)
-    (hE : ∀ i x, E i (algebraMap K L x) = algebraMap K L (d i x))
-    (f A : K) (Z : ι → L)
-    (htan : ∑ i, Z i * E i (algebraMap K L f) = 0)
-    (hdiv : fieldDivergence E Z = algebraMap K L A) :
-    ∃ T : ι → K, (∑ i, T i * d i f) = 0 ∧ fieldDivergence d T = A := by
-  let tr := Algebra.normalizedTrace K L
-  refine ⟨fun i => tr (Z i), ?_, ?_⟩
-  · have hmul (x : L) (b : K) : tr (x * algebraMap K L b) = tr x * b := by
-      rw [mul_comm, ← Algebra.smul_def, map_smul, smul_eq_mul, mul_comm]
-    have h := congrArg tr htan
-    rw [map_sum, map_zero] at h
-    simpa only [hE, hmul] using h
-  · have h := congrArg (Algebra.normalizedTrace K L) hdiv
-    rw [fieldDivergence, map_sum, Algebra.normalizedTrace_algebraMap_apply_eq_self] at h
-    simp_rw [fun i => finiteNormalizedTrace_derivation (d i) (E i) (hE i)] at h
-    exact h
-
 /-- Integrate a polynomial density in the distinguished direction and push
-forward through an invertible coordinate matrix. The level can depend on
+forward through an invertible coordinate matrix. Each level can depend on
 every parameter except the integration coordinate. -/
 theorem tangent (d : ι → Derivation ℤ K K) (D E : ι → Derivation ℤ L L)
-    (M : Matrix ι ι L) (φ : B →+* L) (r : L) (t : ι) (f A : K)
+    (M : Matrix ι ι L) (φ : B →+* L) (r : L) (t : ι) (f : σ → K) (A : K)
     (hE : ∀ i x, E i (algebraMap K L x) = algebraMap K L (d i x))
     (hdet : M.det ≠ 0)
     (hchain : ∀ j x, E j x = ∑ i, M⁻¹ i j * D i x)
     (hmixed : ∀ i j k, D k (M j i) = D i (M j k))
     (hconst : ∀ a, D t (φ a) = 0) (hr : D t r = 1)
-    (hlevel : D t (algebraMap K L f) = 0)
+    (hlevel : ∀ l, D t (algebraMap K L (f l)) = 0)
     (hpolyM : ∀ i j, M i j ∈ (Polynomial.eval₂RingHom φ r).range)
     (hpolyA : algebraMap K L A ∈ (Polynomial.eval₂RingHom φ r).range) :
-    ∃ T : ι → K, (∑ i, T i * d i f) = 0 ∧ fieldDivergence d T = A := by
+    ∃ T : ι → K, (∀ l, ∑ i, T i * d i (f l) = 0) ∧ fieldDivergence d T = A := by
   let S := (Polynomial.eval₂RingHom φ r).range
   have hp : algebraMap K L A * M.det ∈ S :=
     S.mul_mem hpolyA (determinant_mem_subring S M hpolyM)
@@ -66,12 +48,12 @@ theorem tangent (d : ι → Derivation ℤ K K) (D E : ι → Derivation ℤ L L
   let v : ι → L := fun i => if i = t then I else 0
   have hv : fieldDivergence D v = algebraMap K L A * M.det := by
     simp [fieldDivergence, v, apply_ite, hI]
-  have hz : ∑ i, v i * D i (algebraMap K L f) = 0 := by
+  have hz (l : σ) : ∑ i, v i * D i (algebraMap K L (f l)) = 0 := by
     simp [v, ite_mul, hlevel]
   have hu : IsUnit M.det := isUnit_iff_ne_zero.mpr hdet
   have hMN := Matrix.mul_nonsing_inv M hu
   have hNM := Matrix.nonsing_inv_mul M hu
-  refine descend d E hE f A (fun j => ∑ i, (v i / M.det) * M j i) ?_ ?_
+  refine descend d E hE f A (fun j => ∑ i, (v i / M.det) * M j i) (fun l => ?_) ?_
   · rw [piola_contraction D E M M⁻¹ hNM hchain v, hz, zero_div]
   · rw [piola_divergence D E M M⁻¹ hMN hNM hdet hchain hmixed v, hv,
       mul_div_cancel_right₀ _ hdet]
@@ -149,23 +131,23 @@ theorem chain
 field on the rational ambient space for every polynomial right side. -/
 theorem from_family
     (D : ι → Derivation ℤ L L) (M : Matrix ι ι L) (φ : B →+* L)
-    (r : L) (t : ι) (f : MvPolynomial ι R)
+    (r : L) (t : ι) (f : σ → MvPolynomial ι R)
     (hconst : ∀ a, D t (φ a) = 0) (hr : D t r = 1)
     (hdet : M.det ≠ 0)
     (hMX : ∀ j i, M j i = D i (ev K L (MvPolynomial.X j : MvPolynomial ι R)))
     (hDC : ∀ i a, D i (ev K L (MvPolynomial.C a : MvPolynomial ι R)) = 0)
     (hcommute : ∀ i j, Function.Commute (D i) (D j))
-    (hlevel : D t (ev K L f) = 0)
+    (hlevel : ∀ l, D t (ev K L (f l)) = 0)
     (hpolyC : ∀ a, ev K L (MvPolynomial.C a : MvPolynomial ι R) ∈
       (Polynomial.eval₂RingHom φ r).range)
     (hpolyX : ∀ i, ev K L (MvPolynomial.X i : MvPolynomial ι R) ∈
       (Polynomial.eval₂RingHom φ r).range)
     (hDpoly : ∀ i x, x ∈ (Polynomial.eval₂RingHom φ r).range →
       D i x ∈ (Polynomial.eval₂RingHom φ r).range) (A : MvPolynomial ι R) :
-    ∃ T : ι → K, (∑ i, T i * spatial R K i (algebraMap (MvPolynomial ι R) K f)) = 0 ∧
+    ∃ T : ι → K, (∀ l, ∑ i, T i * spatial R K i (algebraMap (MvPolynomial ι R) K (f l)) = 0) ∧
       fieldDivergence (spatial R K) T = algebraMap (MvPolynomial ι R) K A := by
   let E : ι → Derivation ℤ L L := fun i => extendFiniteDerivation (spatial R K i)
-  apply tangent (spatial R K) D E M φ r t _ _
+  apply tangent (spatial R K) D E M φ r t (fun l => algebraMap _ K (f l)) _
     (fun i => extendFiniteDerivation_apply (spatial R K i)) hdet
     (chain (R := R) (K := K) D M hdet hMX hDC) _ hconst hr hlevel
   · intro i j
@@ -254,14 +236,14 @@ theorem directions_preserve (d : Fin n → Derivation ℤ E E) (i : Fin (n+1))
   | succ j => exact extendRingDerivation_mem_range (coefficientPolynomialDerivation (d j)) x hx
 
 /-- If the spatial field embeds finitely into a rational curve field, the
-coordinates are polynomial there and the level is constant on the curve,
+coordinates are polynomial there and the levels are constant on the curve,
 then all polynomial numerators have a common tangent construction. -/
 theorem variable_level
     (d : Fin n → Derivation ℤ E E) (u : Fin n → E)
     (hd : ∀ i j, Function.Commute (d i) (d j))
     (hu : ∀ i j, d i (u j) = if i = j then 1 else 0)
-    (f : MvPolynomial (Fin (n+1)) R)
-    (hlevel : ∃ b : E, ev K (CurveFunctionField E) f =
+    (f : σ → MvPolynomial (Fin (n+1)) R)
+    (hlevel : ∀ l, ∃ b : E, ev K (CurveFunctionField E) (f l) =
       algebraMap E (CurveFunctionField E) b)
     (hc : ∀ a, ∃ b : E,
       ev K (CurveFunctionField E) (MvPolynomial.C a : MvPolynomial (Fin (n+1)) R) =
@@ -269,8 +251,8 @@ theorem variable_level
     (hx : ∀ i, ev K (CurveFunctionField E) (MvPolynomial.X i : MvPolynomial (Fin (n+1)) R) ∈
       (algebraMap (Polynomial E) (CurveFunctionField E)).range)
     (A : MvPolynomial (Fin (n+1)) R) :
-    ∃ T : Fin (n+1) → K, (∑ i, T i * spatial R K i
-        (algebraMap (MvPolynomial (Fin (n+1)) R) K f)) = 0 ∧
+    ∃ T : Fin (n+1) → K, (∀ l, ∑ i, T i * spatial R K i
+        (algebraMap (MvPolynomial (Fin (n+1)) R) K (f l)) = 0) ∧
       fieldDivergence (spatial R K) T = algebraMap (MvPolynomial (Fin (n+1)) R) K A := by
   let ρ : MvPolynomial (Fin (n+1)) R →+* CurveFunctionField E := ev K (CurveFunctionField E)
   let M : Matrix (Fin (n+1)) (Fin (n+1)) (CurveFunctionField E) :=
@@ -287,7 +269,8 @@ theorem variable_level
   apply from_family (directions d) M (algebraMap E (CurveFunctionField E)) curveTime 0 f
     curveTimeDerivation_coefficient curveTimeDerivation_time hdet (fun _ _ => rfl) hDC
     (directions_commute d hd) _ _ _ _ A
-  · obtain ⟨b,hb⟩ := hlevel
+  · intro l
+    obtain ⟨b,hb⟩ := hlevel l
     rw [hb]
     exact curveTimeDerivation_coefficient b
   · intro a
@@ -367,7 +350,7 @@ theorem find_partials :
   rw [hp, MvPolynomial.pderiv_C, map_zero]
 
 omit [CharZero k] in
-/-- Injectivity of polynomial substitution and a constant value of f along
+/-- Injectivity of polynomial substitution and constant values of the levels along
 the curve suffice. The extension degree, Jacobian, lifted partials and chain
 rules are derived from the finite coefficient field. -/
 theorem of_injective [Algebra.EssFiniteType k F]
@@ -379,20 +362,20 @@ theorem of_injective [Algebra.EssFiniteType k F]
     (C : Fin (n+1) → Polynomial E)
     (hinj : Function.Injective (MvPolynomial.aeval C :
       MvPolynomial (Fin (n+1)) k →ₐ[k] Polynomial E))
-    (f : MvPolynomial (Fin (n+1)) k) (b : E)
-    (hlevel : MvPolynomial.aeval C f = Polynomial.C b)
+    (f : σ → MvPolynomial (Fin (n+1)) k)
+    (hlevel : ∀ l, ∃ b : E, MvPolynomial.aeval C (f l) = Polynomial.C b)
     (A : MvPolynomial (Fin (n+1)) k) :
     ∃ T : Fin (n+1) → S,
-      (∑ i, T i * spatial k S i
-        (algebraMap (MvPolynomial (Fin (n+1)) k) S f)) = 0 ∧
+      (∀ l, ∑ i, T i * spatial k S i
+        (algebraMap (MvPolynomial (Fin (n+1)) k) S (f l)) = 0) ∧
       fieldDivergence (spatial k S) T =
         algebraMap (MvPolynomial (Fin (n+1)) k) S A := by
   let ι := (algebraMap (Polynomial E) (CurveFunctionField E)).comp
     (MvPolynomial.aeval C : MvPolynomial (Fin (n+1)) k →ₐ[k] Polynomial E).toRingHom
   have hi : Function.Injective ι :=
     (IsFractionRing.injective (Polynomial E) (CurveFunctionField E)).comp hinj
-  let σ : S →+* CurveFunctionField E := IsFractionRing.lift hi
-  let : Algebra S (CurveFunctionField E) := σ.toAlgebra
+  let ψ : S →+* CurveFunctionField E := IsFractionRing.lift hi
+  let : Algebra S (CurveFunctionField E) := ψ.toAlgebra
   have hev (p : MvPolynomial (Fin (n+1)) k) :
       ev S (CurveFunctionField E) p =
         algebraMap (Polynomial E) (CurveFunctionField E) (MvPolynomial.aeval C p) :=
@@ -411,8 +394,10 @@ theorem of_injective [Algebra.EssFiniteType k F]
     finite_curve (E := E) F S hdimF hdimS
   obtain ⟨d,v,hd,hv,hconst⟩ := find_partials (k := k) (n := n) (E := E) F
   refine variable_level (K := S) d v hd hv f ?_ ?_ ?_ A
-  · refine ⟨b, ?_⟩
-    rw [hev, hlevel]
+  · intro l
+    obtain ⟨b, hb⟩ := hlevel l
+    refine ⟨b, ?_⟩
+    rw [hev, hb]
     rfl
   · intro a
     refine ⟨algebraMap k E a, hco a, ?_⟩

@@ -1,13 +1,13 @@
 import Proposal.Pencil
-import Proposal.Pullback
-import Proposal.SeedExact
+import Proposal.Weierstrass
+import HodgeComputer.Constructions.PolynomialCurves.AmbientPullback
 
 /-! The normalized equation of the lifted family is the one obtained
 from the sparse cubic. The coordinate change transfers ambient primitives
 with no loss in the numerator. -/
 noncomputable section
 namespace CycleJet
-open ResidueCalculus
+open ResidueCalculus AmbientCurve
 variable {K : Type} [Field K] [CharZero K]
 
 omit [CharZero K] in
@@ -46,32 +46,19 @@ structure Data (p q z v h : K) : Prop where
   f : w.f = z*(p*v/2)
   t : w.h = h
 
-theorem compare_model (p q z v h : K) (g : w.Data p q z v h) :
-    CycleWeierstrass.physical v h p q (z^3) w.X w.Y = -w.W := by
+omit [CharZero k] in
+theorem compare_model (p q z : K) (v h : k) (φ : k →+* K)
+    (g : w.Data p q z (φ v) (φ h)) :
+    MvPolynomial.eval₂Hom φ ![p,q,z^3,w.X,w.Y] (Weierstrass.equation v h) = w.W := by
   unfold W
   rw [g.a,g.b,g.c,g.d,g.e,g.f,g.t, descend_four, descend_six]
-  unfold CycleWeierstrass.physical P Q S M
-  ring
+  simp only [Weierstrass.equation, map_pow, map_mul, map_neg, map_add, map_sub, map_one,
+    map_ofNat, MvPolynomial.eval₂Hom_X', MvPolynomial.eval₂Hom_C, map_inv₀, P, Q, S, M,
+    div_eq_mul_inv]
+  rfl
 
-open MvPolynomial CycleWeierstrass in
-omit [CharZero k] in
-theorem compare_integral (p q z : K) (v h : k) (φ : k →+* K)
-    (g : w.Data p q z (φ v) (φ h)) :
-    eval₂Hom φ ![p,q,z^3,w.X,w.Y] (ambientIntegral v h) = 20736 * (-w.W) := by
-  unfold ambientIntegral
-  rw [Term.value_map, model_formula]
-  simp only [eval₂Hom_C, eval₂Hom_X']
-  exact (integral_physical (φ v) (φ h) p q (z^3) w.X w.Y).trans
-    (congrArg (fun a => 20736*a) (w.compare_model p q z (φ v) (φ h) g))
 def source (k : Type) [Field k] : MvPolynomial (Fin 5) k :=
-  -20736 * MvPolynomial.X 0 ^ 2 * MvPolynomial.X 1 ^ 2 * MvPolynomial.X 2
-
-abbrev Spatial (k : Type) [Field k] := FractionRing (MvPolynomial (Fin 5) k)
-
-def ExactModel (v h : k) : Prop :=
-  ∃ V : Fin 5 → Spatial k, fieldDivergence (partials k (Spatial k)) V =
-    algebraMap _ (Spatial k) (source k) /
-      algebraMap _ (Spatial k) (CycleWeierstrass.ambientIntegral v h)
+  MvPolynomial.X 0 ^ 2 * MvPolynomial.X 1 ^ 2 * MvPolynomial.X 2
 
 theorem simple_pole (p q z : K) (v h : k) (φ : k →+* K)
     (g : w.Data p q z (φ v) (φ h))
@@ -82,13 +69,8 @@ theorem simple_pole (p q z : K) (v h : k) (φ : k →+* K)
     (h2 : ∀ i, D i (z^3) = if i = 2 then 1 else 0)
     (h3 : w.Vertical (D 3)) (h4 : w.Vertical (D 4))
     (hj : jac (D 3) (D 4) w.x w.y = 1)
-    (ha : w.A ≠ 0) (hb : w.beta ≠ 0) (he : w.E ≠ 0)
-    (e : CycleWeierstrass.Passive →+* k) (hi : Function.Injective e)
-    (hv : e (MvPolynomial.X 0) = v) (hh : e (MvPolynomial.X 1) = h) :
+    (ha : w.A ≠ 0) (hb : w.beta ≠ 0) (he : w.E ≠ 0) :
     ∃ V : Fin 5 → K, fieldDivergence D V = p^2*q^2*z^3 / w.U := by
-  have sol : ExactModel v h := by
-    rw [← hv, ← hh]
-    exact CycleWeierstrass.unshifted_exact e hi (source k)
   let f : Fin 5 → K := ![p,q,z^3,w.X,w.Y]
   let J : Matrix (Fin 5) (Fin 5) K := Matrix.of fun i j => D j (f i)
   have hdet : J.det = jac (D 3) (D 4) w.X w.Y :=
@@ -107,17 +89,22 @@ theorem simple_pole (p q z : K) (v h : k) (φ : k →+* K)
     exact mul_ne_zero (mul_ne_zero (mul_ne_zero
       (div_ne_zero (mul_ne_zero (by norm_num) hb) (by norm_num))
       (div_ne_zero (mul_ne_zero (by norm_num) hb) (by norm_num))) (mul_ne_zero two_ne_zero he)) h2'
-  obtain ⟨V, hv⟩ := pullback (K := Spatial k) φ f D hD hc J (fun _ _ => rfl)
-    hne (source k) (CycleWeierstrass.ambientIntegral v h) sol
-  refine ⟨V,hv.trans ?_⟩
   have hW := w.density h3 h4
   rw [hj, mul_one, ← hdet] at hW
-  have hnum : MvPolynomial.eval₂Hom φ f (source k) = -20736*p^2*q^2*z^3 := by
-    simp only [source, map_mul, map_neg, map_ofNat, map_pow, MvPolynomial.eval₂Hom_X']
+  have hnum : MvPolynomial.eval₂Hom φ f (source k) = p^2*q^2*z^3 := by
+    simp only [source, map_mul, map_pow, MvPolynomial.eval₂Hom_X']
     rfl
-  rw [hnum, show MvPolynomial.eval₂Hom φ f (CycleWeierstrass.ambientIntegral v h) = _
-    from w.compare_integral p q z v h φ g, hW]
-  rw [div_eq_mul_inv, mul_inv_rev, inv_neg, mul_inv_rev, div_eq_mul_inv]
-  field_simp
+  have hden : MvPolynomial.eval₂Hom φ f (Weierstrass.equation v h) = w.W :=
+    w.compare_model p q z v h φ g
+  have heq : p^2*q^2*z^3 / w.U = J.det * (MvPolynomial.eval₂Hom φ f (source k) /
+      MvPolynomial.eval₂Hom φ f (Weierstrass.equation v h) ^ 1) := by
+    rw [hnum, hden, pow_one, hW, div_eq_mul_inv, div_eq_mul_inv, mul_inv_rev]
+    field_simp
+  rw [heq]
+  apply reframe D f hD J (fun _ _ => rfl) hne
+  intro E _ hE hC
+  exact substitute φ f E (fun i c => hC i _ (fun j => hc j c)) hE
+    (source k) _ 1 (Weierstrass.integrate v h (source k) 1)
+
 end Pencil
 end CycleJet

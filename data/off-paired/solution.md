@@ -24,7 +24,7 @@ Call a density exact if it is a sum \(\sum_w D_w V_w\) in the indicated field. O
 \[
  -\frac{A F_{rr}}{f^3}.
 \]
-The last section explains how this gives polynomial data. Two rules from [`Charts.lean`](Charts.lean) will be used repeatedly.
+The last section explains how this gives polynomial data. Two rules from [`Charts.lean`](Charts.lean) and [`AmbientFields.lean`](../../formal/lean/HodgeComputer/Constructions/ResidueCalculus/AmbientFields.lean) will be used repeatedly.
 
 * When one coordinate \(x_j\) is replaced by \(z\), with \(J=D_jz\ne0\), the new derivatives are \(E_i=D_i+(\delta_{ij}-D_i z)D_j/J\). They commute. Indeed their commutator is a multiple of \(D_j\) and kills \(z\). The identity \(J E_i b=D_i(Jb)+D_j((\delta_{ij}-D_i z)b)\) pulls back an exact density with its Jacobian.
 * In a finite extension the derivatives extend uniquely and still commute. Normalized trace commutes with the extensions, so an exact density from the base descends by tracing the vector components. All fields here have characteristic zero.

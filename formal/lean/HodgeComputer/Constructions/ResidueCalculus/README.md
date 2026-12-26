@@ -4,9 +4,11 @@ General-purpose algebraic machinery for residue-chart differential calculus, mov
 
 The modules were extracted from `fqlx`'s accepted [holdout proof](../../../../../data/holdout/solution.md) (with OpenAI ChatGPT assistance, retaining the original attribution and acknowledgments), with subsequent additions by `benediamond` (full-coefficient polynomial normal lemma, prepared with OpenAI Codex assistance), `fqlx` (`piola_contraction`, folded into `Piola.lean`), and `DiamondJM` (general power/difference deck-trace lemmas, folded into `FiniteTrace.lean`).
 
-Import the individual modules under `HodgeComputer.Constructions.ResidueCalculus`. Declarations lie in the `ResidueCalculus` namespace.
+Import the individual modules under `HodgeComputer.Constructions.ResidueCalculus`. Most declarations lie in the `ResidueCalculus` namespace.
 
 ## Modules
+
+[`AmbientFields.lean`](AmbientFields.lean) collects the common constants and normalized trace of a field of derivations from [`off-paired`](../../../../../data/off-paired/solution.md) and [`cycle-q2`](../../../../../data/cycle-q2/solution.md). Use `AmbientCurve.descend` to preserve a family of tangencies and `AmbientCurve.descend_divergence` for an unrestricted rational primitive.
 
 - **Domains and fields:** `HypersurfaceDomain.lean` (Eisenstein irreducibility, `AdjoinRoot` domain lifting, sextic Eisenstein specialization), `AlgebraicFields.lean`, `PolynomialFieldMap.lean`.
 - **Differential and residue calculus:** `PolynomialCalculus.lean` (`integerPartial`), `FiniteDifferentials.lean` (fraction-field and finite-extension derivation lifts), `ResidueClearing.lean`, `ResidueDerivatives.lean`, `FiniteResidueClearing.lean`.

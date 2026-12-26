@@ -101,58 +101,22 @@ over \(\mathbb C(v,h)\). All the base extensions used in (2) are finite separabl
 
 ## Integration on a variable level
 
-Write \(W=-W_h\) for the sign used in the arithmetic check. We will show that for every polynomial \(N\) and \(j\ge1\),
+Over \(K=\mathbb C(v,h)\) we have
 \[
- \frac{N}{W^j}\,dp\wedge dq\wedge dm\wedge dX\wedge dY
+ \deg_w W_h\le24<1+1+3+8+12=25.
+\]
+By [weighted integration](../../docs/04-explicit-constructions.md#412-integration-on-variable-levels), for every polynomial \(N\) in the five coordinates there is a rational field \(V\) with \(V(W_h)=0\) and \(\operatorname{div}V=N\). Hence
+\[
+ \operatorname{div}\left(\frac{V}{W_h^j}\right)=\frac{N}{W_h^j}
  \qquad (4)
 \]
-is rationally exact over \(K=\mathbb C(v,h)\). Only \(j=1\) and \(N=-p^2q^2m\) are needed in (3).
+for every \(j\ge 1\). Taking \(j=1\) and \(N=p^2q^2m\) gives (3). For the substitution, [the formal proof](Triple.lean) takes the common field of constants of the five coordinate derivations, which contains \(v\) and \(h\).
 
-The [integration theorem](../../docs/04-explicit-constructions.md#412-integration-on-variable-levels) gives (4) directly since \(24<1+1+3+8+12\). We give the argument with a seed on this particular family, as in the formal proof. This avoids introducing a second deformation parameter.
-
-Take coordinate polynomials \(C(s)=(p(s),q(s),m(s),X(s),Y(s))\) of respective degrees at most \((2,2,6,16,24)\). Write subscripts for coefficients of \(s\). Fix
-\[
- (p_0,q_0,X_0)=(u_1,u_2,u_3),\qquad m_0=3,\quad Y_{23}=4,\quad Y_{24}=0.
-\]
-Require \(W(C(s))=\lambda\), where \(\lambda\) varies independently of the three \(u_i\). The weight bound gives exactly 49 coefficient equations in 49 unknowns. We clear denominators by \(20736\), a unit congruent to one modulo five.
-
-At \(v=1\), \(h=\lambda=0\), the following ascending coefficient lists give a solution over \(\mathbf F_5\).
-
-```text
-p   4 0 0
-q   2 4 3
-m   3 3 0 4 4 1 4
-X   3 4 4 3 1 2 1 3 2 4 4 0 4 3 3 3 2
-Y   3 4 0 3 4 2 4 3 4 3 3 1 4 0 2 4 3 2 0 1 0 3 3 4 0
-```
-
-The Jacobian rows are the coefficients in degrees 0 through 48. The columns are \(p_{1,2},q_{1,2},m_{1,\dots,6},X_{1,\dots,16},Y_{0,\dots,22}\), in that order. The determinant is one modulo five and \(m_1=3\).
-
-For the Jacobian, the column indexed by coefficient \(i\) in coordinate \(j\) is the list of coefficients of \(s^i(\partial_j W)(C(s))\). An inverse matrix verifies nonsingularity. The solution scheme is étale over the parameter space near this point. Restricting to the open on which \(m_1\ne0\) preserves the point. Its image contains a nonempty open in the integral base over \(\mathbb Z[1/6]\), hence contains the generic point. After extension of constants we obtain a solution over some finite separable extension
-\[
- L/K(\lambda,u_1,u_2,u_3).
-\]
-In the differential coordinates \((\lambda,u_1,u_2,u_3,s)\) the Jacobian determinant \(J(s)\) of \(C\) is polynomial in \(s\). Differentiating the endpoint equation in \(\lambda\) gives
-\[
- J(0)=-m_1/(\partial_Y W)(C(0))\ne0.
-\]
-Thus the map on the ambient five-dimensional spaces is dominant, and \(L(s)/K(C)\) is finite separable. The pullback of (4) is
-\[
- \lambda^{-j}N(C(s))J(s)\,d\lambda\wedge du_1\wedge du_2\wedge du_3\wedge ds.
-\]
-The entire coefficient is polynomial in \(s\) over \(L\). Integrate term by term from \(0\) to \(s\) and multiply by \(d\lambda\wedge du_1\wedge du_2\wedge du_3\). Normalized trace gives a primitive downstairs because trace commutes with derivations.
-
-Equivalently the vector along the family is
-\[
- \frac{\partial_s C}{J(s)}\int_0^s N(C(t))J(t)\,dt .
-\]
-It is tangent to the levels of \(W\) and has divergence \(N\) in the ambient coordinates. Both identities descend by trace, so division by any \(W^j\) gives the claimed primitive. This is the calculation formalized by the Piola identity.
-
-[`SeedMatrix.lean`](SeedMatrix.lean) · [`SeedIncidence.lean`](SeedIncidence.lean) · [`SeedLift.lean`](SeedLift.lean) · [`SeedApplication.lean`](SeedApplication.lean) · [`AmbientCurve.lean`](AmbientCurve.lean) · [`SeedExact.lean`](SeedExact.lean)
+[`Weierstrass.lean`](Weierstrass.lean) · [`WeightedIntegration.lean`](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/WeightedIntegration.lean)
 
 ## Returning to the sextic
 
-Apply (4) to (3) and use (2). Normalized trace down the extension adjoining \(\alpha,\beta\) gives the moving primitive over the field with \(z\) and \(h\). One can work with derivations dual to \(p,q,m,x,y\) throughout. They extend uniquely to finite separable extensions. In particular \(z^3=m\) is harmless.
+Apply (4) to (3) and use (2). [Normalized trace](../../formal/lean/HodgeComputer/Constructions/ResidueCalculus/AmbientFields.lean) down the extension adjoining \(\alpha,\beta\) gives the moving primitive over the field with \(z\) and \(h\). One can work with derivations dual to \(p,q,m,x,y\) throughout. They extend uniquely to finite separable extensions. In particular \(z^3=m\) is harmless.
 
 Even if the primitive has a pole in \(h\) at zero, taking a Laurent coefficient commutes with the spatial differential. The coefficient of \(h^2\) in \(1/U_h\) is \(x^2y^2/U_0^3\). Formally, one can apply two parameter derivatives and then specialize the resulting identity, removing any pole of the primitive by the singular specialization lemma. Equation (1) now gives a rational vector field \(w\) on the original affine cone with
 \[
@@ -191,4 +155,6 @@ This is `Submission.certificate`.
 
 ## Attribution
 
-The paired cubic and the normalization of its invariants build on the cyclic construction for [`cycle-three`](../cycle-three/solution.md). The central-coefficient deformation draws on the cubic-jet calculations by `DiamondJM` in [the instance discussion](https://github.com/hodge-computer/sextics/discussions/61). The proof uses the shared polynomial-curve, finite-trace, derivative and homogeneous-field constructions. It draws on contributions by `hodgepodgeconjecture`, `fqlx`, `HeadOfNaps`, `benediamond`, and other Hodge Computer contributors. Prepared with OpenAI Codex assistance.
+The original accepted proof is due to `fqlx`. The moving cubic and its ambient integration argument are due to `benediamond` with OpenAI Codex assistance.
+
+The paired cubic and the normalization of its invariants build on the cyclic construction for [`cycle-three`](../cycle-three/solution.md). The central-coefficient deformation draws on the cubic-jet calculations by `DiamondJM` in [the instance discussion](https://github.com/hodge-computer/sextics/discussions/61). The proof uses the shared polynomial-curve, finite-trace, derivative and homogeneous-field constructions. It draws on contributions by `hodgepodgeconjecture`, `fqlx`, `HeadOfNaps`, `benediamond`, and other Hodge Computer contributors. The shared formalization of [weighted integration](../../docs/04-explicit-constructions.md#412-integration-on-variable-levels) and its application here were prepared with OpenAI Codex assistance for `benediamond`.

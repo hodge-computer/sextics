@@ -1,5 +1,4 @@
-import HodgeComputer.Constructions.ResidueCalculus.FiniteTrace
-import HodgeComputer.Constructions.ResidueCalculus.FiniteDifferentials
+import HodgeComputer.Constructions.ResidueCalculus.AmbientFields
 import HodgeComputer.Constructions.ResidueTransport.CoordinateIndependence
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FieldSimp
@@ -74,13 +73,8 @@ theorem sum {I : Type*} (s : Finset I) {a : I → K} (ha : ∀ i ∈ s, Diverges
 
 theorem descend [CharZero K] [Algebra K L] [Module.Finite K L]
     (h : Diverges (fun i => extendFiniteDerivation (L := L) (D i)) (algebraMap K L a)) :
-    Diverges D a := by
-  obtain ⟨v,hv⟩ := h
-  refine ⟨fun i => Algebra.normalizedTrace K L (v i),?_⟩
-  have h' := congrArg (Algebra.normalizedTrace K L) hv
-  rw [fieldDivergence,map_sum,Algebra.normalizedTrace_algebraMap_apply_eq_self] at h'
-  refine (Finset.sum_congr rfl fun i _ => ?_).trans h'
-  exact (finiteNormalizedTrace_derivation (D i) _ (extendFiniteDerivation_apply _) _).symm
+    Diverges D a :=
+  AmbientCurve.descend_divergence D a h
 
 end Diverges
 
@@ -190,19 +184,9 @@ theorem move_of_zero {j : Fin 5} {z : K} {i : Fin 5} (hi : j ≠ i) (hz : c.D i 
 
 end Chart
 
-/-- The common constants of a family of derivations. -/
-def constants {I : Type*} (d : I → Diff K) : Subfield K where
-  carrier := {x | ∀ i, d i x = 0}
-  add_mem' := fun hx hy i => by rw [map_add,hx i,hy i,add_zero]
-  zero_mem' := fun i => map_zero _
-  neg_mem' := fun hx i => by rw [map_neg,hx i,neg_zero]
-  mul_mem' := fun hx hy i => by rw [Derivation.leibniz,hx i,hy i,smul_zero,smul_zero,add_zero]
-  one_mem' := fun i => Derivation.map_one_eq_zero _
-  inv_mem' := fun _ hx i => by rw [Derivation.leibniz_inv,hx i,smul_zero]
-
 theorem constant_eval_injective [CharZero K] {I : Type*} [Fintype I] [DecidableEq I]
     (d : I → Diff K) (x : I → K) (h : ∀ i j, d i (x j) = if j=i then 1 else 0) :
-    Function.Injective (MvPolynomial.eval₂Hom (constants d).subtype x) :=
+    Function.Injective (MvPolynomial.eval₂Hom (AmbientCurve.constants d).subtype x) :=
   ResidueCoordinateIndependence.injective_of_coordinate_derivations _ x d (fun i a => a.property i) h
 
 theorem dnum (d : Diff K) (n : ℕ) [n.AtLeastTwo] : d (OfNat.ofNat n) = 0 := by
