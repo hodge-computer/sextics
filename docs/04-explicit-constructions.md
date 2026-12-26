@@ -673,7 +673,7 @@ B=\frac{X_0^3S}{2\alpha^2}
 J_cB=X_0^3Y_0^3-X_0^3Y_0^3Y_1^4T^{-4}.
 \]
 
-The deck action sends \((T,\alpha,\beta)\) to \((\zeta T,\zeta^{-1}\alpha,\zeta^{-1}\beta)\), with \(\zeta^6=1\), while fixing all physical coordinates. The correction has a nontrivial deck character and hence trace zero. This computation identifies the image of a quotient primitive; the existence of that primitive is a separate hypothesis.
+The deck action sends \((T,\alpha,\beta)\) to \((\zeta T,\zeta^{-1}\alpha,\zeta^{-1}\beta)\), with \(\zeta^6=1\), while fixing all physical coordinates. The correction has a nontrivial deck character and hence trace zero. For the ambient form, [weighted integration](#412-integration-on-variable-levels) supplies the primitive directly since \(6<7\). The [two polynomial quotients](#two-polynomial-quotients-in-even-degree) treat every odd numerator.
 
 ### Clearing a residue primitive
 
@@ -763,7 +763,11 @@ This determinant determines the source on the quotient. For a sextic monomial \(
 \end{cases}
 \]
 
-The second expression uses \(Y_1^6=\lambda(p^3+iv^3)\). Thus one character can contain both polynomial and rational fiber densities. The polynomial integration principle of §4.9 applies only after checking its source hypothesis. The deck/exchange criterion of Chapter 2, §2.1, can establish support without such a polynomial presentation. This example explains why the image of an integration formula and the invariant cohomology of its quotient are different objects.
+The second expression uses \(Y_1^6=\lambda(p^3+iv^3)\). Its denominator disappears if we use both charts of [§4.12](#two-polynomial-quotients-in-even-degree). Indeed \(e=-6\) forces \(b=0\) and \(a+c=5\). Either \(p^3\) or \(v^3\) divides \(p^av^c\), so
+\[
+ p^av^c\in(p^3,v^3)=(p^3+iv^3,p^3-iv^3).
+\]
+Split the monomial accordingly. Use \(\lambda\) on the first summand and \(Y_1^3/(Y_0^3-iY_2^3)\) on the second. Both densities are now polynomial over their respective parameter fields.
 
 ### Suspending a weighted core primitive
 
@@ -1047,6 +1051,54 @@ For the pulled-back volume \(J(t)\,dx_1\wedge\cdots\wedge dx_{n-1}\wedge dt\) th
 has divergence \(A(C(t))\) and kills all levels. Its \(z\)-components are \(I(t)\cdot C'(t)/J(t)\). Normalized trace commutes with differentiation and descends the two identities to \(k(u)(z)\). Now \(u\) is an independent parameter. Specialize it to any element of the infinite field \(k\) avoiding the finitely many values that make a denominator identically zero in \(z\). ∎
 
 The dimension argument itself works at every geometric point. In particular, through a general point of each irreducible component of a joint level there passes a nonconstant polynomial curve in that component. Choose the point off the other components.
+
+### Two polynomial quotients in even degree
+
+The exchange in [§4.9](#49-creating-a-reflection-on-a-finite-cover) and the cyclic quotient in [§4.10](#410-a-cyclic-quotient-and-its-density-character) have the same weights. Together they integrate every odd numerator in a family of arbitrary even degree.
+
+**Theorem.** Let \(n=2m\ge4\), take \(n-3\) variables \(x\), one variable \(y\) and two variables \(z=(z_0,z_1)\). Over \(\mathbb C\) consider
+\[
+ F=f_n(x)+a y^n+B_n(z)+\sum_{i=1}^m H_{n-2i,i}(x,yz),
+\]
+where the subscripts denote degrees in the indicated blocks, \(a\ne0\) and \(B_n\) is squarefree. For every polynomial \(A\) odd under \((y,z)\mapsto(-y,-z)\), a rational field \(V\) satisfies
+\[
+ V(F)=0,\qquad \operatorname{div}V=A.
+\]
+Consequently the same field integrates \(A\) against any rational function of \(F\). No smoothness of \(F=0\) is required.
+
+*Proof.* Write a summand of \(A\) as \(M(x)y^jL_k(z)\), with \(L_k\) binary homogeneous of degree \(k\) and \(j+k\) odd. In both constructions the last coordinate is a parameter. Over its coefficient field the remaining coordinates have weights \((1^{n-3},2,2)\) of sum \(n+1\), and the equation has weighted degree \(n\). Weighted integration therefore applies to every polynomial density in these coordinates.
+
+For a change of coordinates with Jacobian \(J\), extend the relative field by zero in the parameter direction. Pull back its contraction with the coordinate volume, including the parameter differential. This gives a field tangent to \(F\) with divergence \(JU\) for relative density \(U\). Indeed exterior differentiation pulls back the divergence identity, and wedging with \(dF\) pulls back tangency. Normalized trace preserves both identities.
+
+**When \(n\nmid j-k-1\).** Adjoin \(T^n=B_n(z)/a\), put \(r=z_1/z_0\), \(\alpha=z_0/T\) and \(c=(\alpha,r\alpha)\). The extension has degree \(n\) by Eisenstein at a simple factor of \(B_n\). Over \(\mathbb C(r,\alpha)\) use \(S=y^2+T^2\), \(P=yT\). The mixed terms depend on \(yz=Pc\), and \(y^n+T^n\) is polynomial in \(S,P^2\). Since \(dz_0\wedge dz_1=\alpha^2 T\,dT\wedge dr\), take
+\[
+\begin{aligned}
+ J&=\det\frac{\partial(S,P,r)}{\partial(y,z_0,z_1)}
+   =\frac{2(y^2-T^2)}{\alpha^2 T},\\
+ U&=\frac{\alpha^2 M L_k(c)}2\cdot
+ \frac{y^jT^{k+1}-T^j y^{k+1}}{y^2-T^2}.
+\end{aligned}
+\]
+The exponents \(j,k+1\) have the same parity. Removing the common power of \(P\) leaves a divided difference in \(y^2,T^2\), symmetric and polynomial. Thus \(U\) is admissible. The product \(JU\) is the desired summand times \(1-(y/T)^{k+1-j}\). The second term has trace zero under \(T\mapsto\zeta_n T\).
+
+**When \(j-k-1=nh\).** Write \(B_n=DE\) with coprime binary forms of degree \(m\). Set
+\[
+\begin{gathered}
+ p=yz,\qquad \lambda=\frac{y^m}{D(z)},\\
+ \det\frac{\partial(p_0,p_1,\lambda)}{\partial(y,z_0,z_1)}=n\lambda y.
+\end{gathered}
+\]
+Indeed \(y^n=\lambda D(p)\), so at fixed \(p\) the logarithmic derivative of \(\lambda\) in \(y\) is \(n/y\). Now
+\[
+\begin{aligned}
+ F&=f_n(x)+a\lambda D(p)+\lambda^{-1}E(p)\\
+  &\quad+\sum_i H_{n-2i,i}(x,p),\\
+ U&=\frac{M L_k(p)}{n\lambda}\cdot(\lambda D(p))^h .
+\end{aligned}
+\]
+This density works directly for \(h\ge0\). If \(h=-s<0\), then \(k=j+ns-1\ge 2ms-1\). In these degrees the ideal \((D^s,E^s)\) contains every binary form. Indeed the quotient by this regular sequence has Hilbert series \((1+t+\cdots+t^{ms-1})^2\). Write \(L_k=D^s L'+E^s L''\). Use the displayed chart on the first summand and interchange \(D,E\) on the second. Each denominator cancels, completing the proof. ∎
+
+For \(n=6\), [§14.2](14-coefficient-families.md#a-cyclic-six-family-and-complementary-quotients) applies this construction to the entire cyclic-six family.
 
 ### Moving Weierstrass equations
 
