@@ -116,7 +116,7 @@ for every \(j\ge 1\). Taking \(j=1\) and \(N=p^2q^2m\) gives (3).
 
 ## Returning to the sextic
 
-Apply (4) to (3) and use (2). Normalized trace down the extension adjoining \(\alpha,\beta\) gives the moving primitive over the field with \(z\) and \(h\). One can work with derivations dual to \(p,q,m,x,y\) throughout. They extend uniquely to finite separable extensions. In particular \(z^3=m\) is harmless.
+Apply (4) to (3) and use (2). [Normalized trace](../../formal/lean/HodgeComputer/Constructions/ResidueCalculus/AmbientFields.lean) down the extension adjoining \(\alpha,\beta\) gives the moving primitive over the field with \(z\) and \(h\). One can work with derivations dual to \(p,q,m,x,y\) throughout. They extend uniquely to finite separable extensions. In particular \(z^3=m\) is harmless.
 
 Even if the primitive has a pole in \(h\) at zero, taking a Laurent coefficient commutes with the spatial differential. The coefficient of \(h^2\) in \(1/U_h\) is \(x^2y^2/U_0^3\). Formally, one can apply two parameter derivatives and then specialize the resulting identity, removing any pole of the primitive by the singular specialization lemma. Equation (1) now gives a rational vector field \(w\) on the original affine cone with
 \[

@@ -1,7 +1,7 @@
 import HodgeComputer.Constructions.ResidueCalculus.AlgebraicFields
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import HodgeComputer.Constructions.ResidueCalculus.PolynomialFamilyBridge
-import HodgeComputer.Constructions.ResidueCalculus.FiniteTrace
+import HodgeComputer.Constructions.ResidueCalculus.AmbientFields
 
 /-!
 # Tangent fields from polynomial curves on variable levels
@@ -23,27 +23,6 @@ variable {σ ι : Type*} [Fintype ι] [DecidableEq ι]
 variable {K L : Type*} [Field K] [CharZero K] [Field L] [CharZero L]
   [Algebra K L] [FiniteDimensional K L]
 variable {B : Type*} [CommRing B]
-
-omit [DecidableEq ι] [CharZero L] in
-/-- A tangent field giving the requested divergence upstairs descends preserving all
-tangencies. The trace is normalized by the extension degree. -/
-theorem descend (d : ι → Derivation ℤ K K) (E : ι → Derivation ℤ L L)
-    (hE : ∀ i x, E i (algebraMap K L x) = algebraMap K L (d i x))
-    (f : σ → K) (A : K) (Z : ι → L)
-    (htan : ∀ l, ∑ i, Z i * E i (algebraMap K L (f l)) = 0)
-    (hdiv : fieldDivergence E Z = algebraMap K L A) :
-    ∃ T : ι → K, (∀ l, ∑ i, T i * d i (f l) = 0) ∧ fieldDivergence d T = A := by
-  let tr := Algebra.normalizedTrace K L
-  refine ⟨fun i => tr (Z i), fun l => ?_, ?_⟩
-  · have hmul (x : L) (b : K) : tr (x * algebraMap K L b) = tr x * b := by
-      rw [mul_comm, ← Algebra.smul_def, map_smul, smul_eq_mul, mul_comm]
-    have h := congrArg tr (htan l)
-    rw [map_sum, map_zero] at h
-    simpa only [hE, hmul] using h
-  · have h := congrArg (Algebra.normalizedTrace K L) hdiv
-    rw [fieldDivergence, map_sum, Algebra.normalizedTrace_algebraMap_apply_eq_self] at h
-    simp_rw [fun i => finiteNormalizedTrace_derivation (d i) (E i) (hE i)] at h
-    exact h
 
 /-- Integrate a polynomial density in the distinguished direction and push
 forward through an invertible coordinate matrix. Each level can depend on

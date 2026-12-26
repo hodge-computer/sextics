@@ -19,16 +19,6 @@ open ResidueCalculus MvPolynomial
 
 variable {ι k K L : Type*} [Field K] [Field L]
 
-/-- The coefficient field fixed by all spatial derivatives. -/
-def constants (D : ι → Derivation ℤ K K) : Subfield K where
-  carrier := {x | ∀ i, D i x = 0}
-  add_mem' := fun ha hb i => by rw [map_add, ha i, hb i, add_zero]
-  zero_mem' := fun i => map_zero _
-  neg_mem' := fun ha i => by rw [map_neg, ha i, neg_zero]
-  mul_mem' := fun ha hb i => by rw [Derivation.leibniz, ha i, hb i, smul_zero, smul_zero, add_zero]
-  one_mem' := fun i => Derivation.map_one_eq_zero _
-  inv_mem' := fun _ ha i => by rw [Derivation.leibniz_inv, ha i, smul_zero]
-
 variable [Fintype ι] [DecidableEq ι]
 
 /-- Coordinate derivations guarantee an injective substitution and hence

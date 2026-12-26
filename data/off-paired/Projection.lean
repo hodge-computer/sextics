@@ -52,7 +52,7 @@ theorem numerator_ne (c : Chart K ![y,a,q,U,k])
     (hm' : m ≠ 0) (dm : c.D 2 m ≠ 0) :
     numerator (1+a^6) (a^3/2) (a^2/3) H k m U ≠ 0 := by
   let d : Fin 2 → Diff K := ![c.D 1,c.D 3]
-  let L := constants d
+  let L := AmbientCurve.constants d
   have h : ∀ l r : Fin 2, d l (![a,U] r) = if r=l then 1 else 0 := by
     intro l r
     fin_cases l <;> fin_cases r

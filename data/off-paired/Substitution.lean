@@ -54,7 +54,7 @@ theorem cover (c : Chart K ![y,y*a,s,y^4*(s^2*ξ),l])
       linear J (dotI (a^3/2) (a^2/3) H k b) (dotK (1+a^6) (a^3/2) (a^2/3) H k b) ξ) := by
   let x := ![y,y*a,s,y^4*(s^2*ξ),l]
   let d := fun r : Fin 4 => c.D r.castSucc
-  let L := constants d
+  let L := AmbientCurve.constants d
   have hl : l ∈ L := fun r => c.other (Fin.castSucc_ne_last r).symm
   have hi' : i ∈ L := fun _ => d_i _ hi
   have u := Blocks.build (φ := L.subtype) (x := x) (a := a) (s := s) rfl rfl

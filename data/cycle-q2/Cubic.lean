@@ -1,7 +1,8 @@
 import Proposal.Coordinates
 import Proposal.Nonzero
 import Proposal.Roots
-import Proposal.TracePole
+import Proposal.MovingPencil
+import Proposal.PoleCoefficient
 
 /-! A primitive on the actual moving cubic after descent from the two auxiliary roots. -/
 noncomputable section
@@ -100,7 +101,7 @@ theorem cubic_exact (φ : k →+* K) (v h : k)
   have h₃ := (map_ne_zero_iff ρ ρ.injective).mpr hΔ
   simp only [ρ, delta, map_ofNat, map_mul, map_pow, map_add, map_one, map_div₀] at h₁ h₂ h₃ hr hβ
   have hsol := split_exact (ρ.comp φ) v h _ _ _ _ _ _ (g.map (L := M)) hφ h₁ h₂ h₃ r β hr hβ
-  apply trace_pole (L := M)
+  apply AmbientCurve.descend_divergence (L := M)
   simpa only [ρ, form, cubic, RingHom.comp_apply, map_ofNat, map_pow, map_mul, map_div₀,
     map_add, map_one] using hsol
 end CycleJet

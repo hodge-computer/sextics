@@ -10,7 +10,7 @@ The original namespaces and attribution are retained. The incidence data and tar
 
 - Use `VariableLevels.weighted_integration` for simultaneous levels or `VariableLevels.weighted_tangent` for one equation. The [degree rules](WeightedDegree.lean) bound the degree without expanding the expression. [`AmbientCurve.pole`](AmbientCurve.lean) divides the field by any power of the equation.
 - [`WeightedCurves`](WeightedCurves.lean) uses Krull's height theorem to produce a nonconstant curve. [`Dominance`](Dominance.lean) and [`CurveFamily`](CurveFamily.lean) adjoin an initial coordinate as one more level. [`Specialization`](Specialization.lean) removes it by extracting a constant Laurent coefficient.
-- Given an explicit dominant polynomial family, one can also apply `AmbientCurve.of_injective` directly. [`AmbientPullback`](AmbientPullback.lean) provides the constant field, substitution into a differential field and the change of coordinates for rational divergence.
+- Given an explicit dominant polynomial family, one can also apply `AmbientCurve.of_injective` directly. [`AmbientPullback`](AmbientPullback.lean) provides substitution into a differential field and the change of coordinates for rational divergence. The field of constants and trace lemmas are in [`AmbientFields`](../ResidueCalculus/AmbientFields.lean).
 
 The integration and change of coordinates generalize the [cyclic triple-pole construction](../../../../../data/cycle-q2/solution.md) of `fqlx`, with OpenAI Codex assistance. The weighted theorem and the [Fermat-cover applications](../FermatCover/README.md) were developed with OpenAI Codex assistance for `benediamond`.
 

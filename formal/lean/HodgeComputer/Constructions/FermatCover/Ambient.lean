@@ -101,11 +101,8 @@ theorem descend {F : R} (hf : IntegratedQuotient F) (T : L)
   obtain ⟨w, hw⟩ := cancel (D K L) T (z K L 4) (image K L target / image K L F ^ 2)
     _ h6 h0 h4 (fun i => fixed K L i ζ)
     (fun s hs => upstairs K L hf s (hs.trans ht))
-  obtain ⟨v, _, hv⟩ := AmbientCurve.descend (dz K) (D K L)
-    (fun i => extendFiniteDerivation_apply (dz K i)) (fun _ : Empty => (0 : K))
-    (algebraMap R K target / algebraMap R K F ^ 2) w (fun i => i.elim)
-    (by rw [map_div₀, map_pow]; exact hw)
-  exact ⟨v, hv⟩
+  apply AmbientCurve.descend_divergence (L := L)
+  exact ⟨w, by rw [map_div₀, map_pow]; exact hw⟩
 
 theorem physical {F : R} (hf : IntegratedQuotient F) :
     ∃ w, fieldDivergence (dz K) w = algebraMap R K target / algebraMap R K F ^ 2 := by
