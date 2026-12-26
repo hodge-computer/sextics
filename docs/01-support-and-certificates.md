@@ -58,13 +58,13 @@ Here \(\mathrm dF(v)=v(F)=\sum_i v_i\partial_i F\) and \(\operatorname{div}(v)=\
 The corresponding projective \((n-1)\)-form is
 \[
 \beta=-\frac{\iota_v\Omega}{F^q},\qquad
-\omega_A-d\beta=\bigl(A-q\cdot v(F)+F\operatorname{div}(v)\bigr)\frac{\Omega}{F^{q+1}}.
+\omega_A-d\beta=\bigl(A-q\cdot v(F)+F\cdot\operatorname{div}(v)\bigr)\cdot\frac{\Omega}{F^{q+1}}.
 \qquad\text{(1)}
 \]
 Indeed \(\beta\) has weight zero and \(\iota_\epsilon\beta=0\). On the cone write \(\mathrm{vol}=dZ_0\wedge\cdots\wedge dZ_n\). Cartan's formula gives
 \[
-\mathrm d\iota_v\Omega=(\operatorname{div}v)\Omega-d\cdot q\cdot\iota_v\mathrm{vol},\qquad
-\mathrm dF\wedge\iota_v\Omega=v(F)\Omega-d\cdot F\iota_v\mathrm{vol}.
+\mathrm d\iota_v\Omega=(\operatorname{div}v)\cdot\Omega-d\cdot q\cdot\iota_v\mathrm{vol},\qquad
+\mathrm dF\wedge\iota_v\Omega=v(F)\cdot\Omega-d\cdot F\cdot\iota_v\mathrm{vol}.
 \]
 The last terms cancel in the quotient rule. Thus a certificate integrates the principal part of \(\omega_A\) along \(X=V(F)\). The modulus \(F^{q+1}\) discards exactly the forms regular there.
 
