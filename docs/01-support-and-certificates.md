@@ -115,8 +115,7 @@ This is an ordinary one-variable residue. Only its class modulo exact forms is i
 **Generic residue criterion.** The following are equivalent.
 
 1. The form \(\rho_A\) has a rational primitive on \(X\).
-2. There is a strict certificate for \((F,q,A)\).
-3. There is a certificate for \((F,q,A)\).
+2. There is a certificate for \((F,q,A)\).
 
 Over \(\mathbb C\), for \(1\le q\le n-1\), they are equivalent to divisor support of \(\operatorname{Res}_X(\omega_A)\).
 
@@ -143,7 +142,9 @@ Indeed \(a_h/F^{h+1}=a_{h-1}/F^h-\partial_y(a_h/(hGF^h))\). The last term times 
 \]
 This is the Poincaré residue of the remaining simple pole, with the normal differential last. For \(1\le q\le n-1\) it represents the restriction of the [cohomological residue](#16-residues-of-forms-with-higher-poles) to \(L\). The assertion over \(\mathbb C\) follows from the definition of the generic image. ∎
 
-In (2) differentiate **before** restricting to \(X\). For instance, at \(q=1\) the coefficient is \((\partial_y A)/G^2-A(\partial_yG)/G^3\) on \(X\). The proof allows new poles away from \(X\). [§15.3](15-computation.md#153-eliminating-linear-variables-without-discarding-solutions) gives a polynomial strictification that also works for singular equations.
+**Remark (strictness).** The proof constructs a strict certificate, so strictness can be assumed when the supporting divisor is free to vary. The construction may introduce new poles away from \(X\). The [homogeneous strictification theorem in §15.3](15-computation.md#strict-homogeneous-certificates) gives a polynomial construction that also applies to singular equations.
+
+In (2) differentiate **before** restricting to \(X\). For instance, at \(q=1\) the coefficient is \((\partial_y A)/G^2-A(\partial_yG)/G^3\) on \(X\).
 
 ## 1.5 The hypersurface and its targets
 
