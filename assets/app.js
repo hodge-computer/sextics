@@ -400,8 +400,10 @@
     const pane = dialog.classList.contains('visualization-dialog') ? $('stagePane') : $('main');
     const rect = pane.getBoundingClientRect();
     if (!rect.width) return;
-    dialog.style.setProperty('--dialog-pane-width', `${rect.width}px`);
-    dialog.style.setProperty('--dialog-pane-center-x', `${rect.left + rect.width / 2}px`);
+    // Keep fractional grid widths, excluding the divider and any scrollbar.
+    const gutter = pane.offsetWidth - pane.clientWidth;
+    dialog.style.setProperty('--dialog-pane-left', `${rect.left + pane.clientLeft}px`);
+    dialog.style.setProperty('--dialog-pane-width', `${rect.width - gutter}px`);
   }
 
   // Keep the introduction in view. Longer derivations are ordinary Markdown
@@ -1055,12 +1057,25 @@
     $('stagePane').style.setProperty('--case-title-height', title.height + 'px');
   });
 
+  // The catalogue has the complete heading. Keep it in place while the
+  // equation and motivation load, including when the badge wraps.
+  function renderCaseHeading(summary) {
+    const status = isProved(summary) ? 'SOLVED' : 'OPEN TARGET';
+    const trail = `<span>/</span> ${status} <span>/</span> #${escape(summary.number)}`;
+    $('sliceBreadcrumb').innerHTML = 'REAL SLICE ' + trail;
+    $('caseView').innerHTML = `<div class="case-breadcrumb">THE ATLAS ${trail}</div>
+      <div class="case-heading"><h1 class="case-title">${escape(summary.title)}</h1>${statusCard(summary)}</div>
+      <div id="caseBody"><p class="eyebrow" role="status">READING THE INSTANCE…</p></div>`;
+    if (headingObserver) {
+      headingObserver.disconnect();
+      headingObserver.observe($('caseView').querySelector('.case-heading'));
+    }
+  }
+
   async function renderCase(record, loadId) {
     const why = await loadContent(record.content.why);
     if (loadId !== state.loadId) return;
     const proved = isProved(record);
-    const summary = state.records.find((r) => r.id === record.id);
-    const number = summary?.number || '';
     const statusBadge = proved
       ? record.evidenceKind === 'explicit-certificate'
         ? '<span class="badge badge-evidence" title="Verified Lean proof with an explicit polynomial certificate D.">Explicit certificate</span>'
@@ -1071,11 +1086,7 @@
         ? '<span class="badge badge-existence-known" title="Certificate existence is established by a general theorem; an explicit certificate or formal proof remains open.">Existence known</span>'
         : '<span class="badge badge-existence-unknown" title="Neither certificate existence nor an explicit construction is established yet.">Existence unknown</span>';
 
-    const trail = `<span>/</span> ${proved ? 'SOLVED' : 'OPEN TARGET'} <span>/</span> #${escape(number)}`;
-    $('sliceBreadcrumb').innerHTML = 'REAL SLICE ' + trail;
-    $('caseView').innerHTML = `<div class="case-breadcrumb">THE ATLAS ${trail}</div>
-      <div class="case-heading"><h1 class="case-title">${escape(record.title)}</h1>${statusCard(record)}</div>
-      <div class="case-meta">
+    $('caseBody').innerHTML = `<div class="case-meta">
         <span class="badge badge-q">${math(`q = ${record.q}`)}</span>
         ${statusBadge}
         ${record.F?.termCount ? `<span class="badge">${escape(record.F.termCount)} terms in ${math('F')}</span>` : ''}
@@ -1098,11 +1109,7 @@
       </div>
       ${HodgeDiscussion.markup(record)}
       ${caseNavigation(record)}`;
-    typeset($('caseView'));
-    if (headingObserver) {
-      headingObserver.disconnect();
-      headingObserver.observe($('caseView').querySelector('.case-heading'));
-    }
+    typeset($('caseBody'));
 
     $('caseView')
       .querySelector('.case-pagination')
@@ -1311,7 +1318,7 @@
       $('notFound').hidden = false;
       return;
     }
-    $('caseView').innerHTML = '<p class="eyebrow">READING THE INSTANCE…</p>';
+    renderCaseHeading(summary);
     try {
       const record = await getRecord(caseId);
       if (id !== state.loadId) return;
@@ -1324,7 +1331,7 @@
     } catch (error) {
       if (id !== state.loadId) return;
       console.error(error);
-      $('caseView').innerHTML =
+      $('caseBody').innerHTML =
         '<p class="eyebrow">THE INSTANCE COULD NOT BE LOADED.</p><p>Please reload the page.</p>';
     }
   }
