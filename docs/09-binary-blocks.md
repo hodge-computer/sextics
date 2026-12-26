@@ -288,13 +288,13 @@ Summing over the reduced components of an effective divisor of \(\Theta\)-degree
 
 Thus \(Z_B\) cannot contain eighty nonzero points of \(G\). There is no missing \(B\), and residue duality proves that the \(C\cdot J\) packet spans \(R_{5}\). ∎
 
-## 9.5 Degree-six fields
+## 9.5 Completion at \(q=1\)
 
-For coefficient differentiation, we first construct fields for degree-six targets. The two moment theorems say that raw \(J\) spans every active cubic, and that gradients together with \(C\cdot J\) span every active quintic. The fields in §9.1 therefore supply the corresponding literal target packets. It remains a finite block-degree argument, which we give explicitly.
+The two moment theorems say that raw \(J\) spans every active cubic, and that gradients together with \(C\cdot J\) span every active quintic. The fields in §9.1 therefore supply the corresponding literal target packets. It remains a finite block-degree argument, which we give explicitly.
 
 For a target monomial let \((d_{0},d_{1},d_{2})\) be its total degrees in the three blocks, so their sum is six. A block Euler field applies whenever one \(d_{i}=4\). All remaining profiles, up to permutation, are \((5, 1, 0)\), \((3, 3, 0)\), \((3, 2, 1)\), \((2, 2, 2)\), and \((6, 0, 0)\). The first three are exactly the quintic-linear, two-cubic, and cubic-linear-quadratic packets. For \((2, 2, 2)\), global \(Y\)-oddness forces the mixed quadratic to be \(X_{2}\cdot Y_{2}\), so the cubic-surface construction in Chapter 4, §4.7 serves it. For \((6, 0, 0)\), the only globally odd targets lie entirely in the mixed block; their \(X_{2}\) and \(Y_{2}\) exponents are both odd, so the same doubly odd construction applies. These alternatives exhaust every monomial.
 
-Linear target separation on the finite contact cover supplies the required combinations, and normalized trace descends the fields. Thus each \(Y\)-odd degree-six target \(B\) has a field \(u\) with \(u(F)=B\) and \(\operatorname{div}u=0\).
+Linear target separation on the finite contact cover supplies the required combinations, and normalized trace descends the fields. Every \(q=1\) target thus has a strict certificate.
 
 ## 9.6 Completion at \(q=2\)
 
@@ -306,7 +306,7 @@ h=(1,2,3,4,5,4,3,2,1).
 \end{gathered}
 \]
 
-This follows from the Hilbert series \((1-t^{5})^{2}/(1-t)^{2}\). The full Jacobian ring of \(F\) is the tensor product of the three block rings. First consider profiles with \(d_{0}\ge 6\) or \(d_{1}\ge 6\). Every monomial in that block factors into a binary sextic coefficient direction \(T\) and a remaining monomial. Differentiating the degree-six fields in the coefficient direction \(T\) by Chapter 4's raising identity serves the product. If \(d_{2}\ge 7\), the same reasoning works with the mixed block's even sextic directions: multiplication of their four monomials by degrees one or two spans every binary degree-seven or degree-eight monomial. If \(d_{2}=6\) and \(d_{1}\) is odd, the required mixed character is even, so it too is a coefficient direction.
+This follows from the Hilbert series \((1-t^{5})^{2}/(1-t)^{2}\). The full Jacobian ring of \(F\) is the tensor product of the three block rings. First consider profiles with \(d_{0}\ge 6\) or \(d_{1}\ge 6\). Every monomial in that block factors into a binary sextic coefficient direction \(T\) and a remaining monomial. The \(q=1\) theorem, differentiated in the coefficient direction \(T\) by Chapter 4's raising identity, serves the product. If \(d_{2}\ge 7\), the same reasoning works with the mixed block's even sextic directions: multiplication of their four monomials by degrees one or two spans every binary degree-seven or degree-eight monomial. If \(d_{2}=6\) and \(d_{1}\) is odd, the required mixed character is even, so it too is a coefficient direction.
 
 These derivatives exist pointwise at every smooth member. The contact presentations form a finite étale cover. For each target choose spanning columns with a nonzero minor at the point; their inverse coefficient matrix and the polynomial flux formulas have regular formal coefficient lifts. The doubly odd cubic fields have such lifts as well: their cubic-surface lines form a finite étale cover over the passive field, since a line has normal bundle \(\mathcal O_L(-1)\) with vanishing \(H^0,H^1\), and the line-basis determinant is nonzero. Consequently every fixed target has a local strict family in every coefficient direction used above. The raising identity requires only its first derivative and preserves denominator legality.
 
@@ -320,11 +320,11 @@ Of the remaining profiles, any \(d_{i}=4\) is served by block Euler. Since each 
 
 Indeed, the first two degrees are at most five and the third at most six; after excluding four, the only additional possibility with third degree six has odd second degree and was already covered. The \(C\cdot J\) moment theorem spans the degree-five quotient in each of the two active blocks. The first-integral product fields of §9.1, multiplied by every quadratic in the remaining block, therefore span exactly these three profiles.
 
-This completes the Jacobian quotient. For completeness, a target \(A\) in the degree-12 Jacobian ideal admits a parity-correct polynomial field \(w\) with \(2\cdot w(F)=A\). Put \(B=\operatorname{div} w\) and choose a degree-six field \(u\) with \(u(F)=B\) and \(\operatorname{div}u=0\). Direct expansion gives
+This completes the Jacobian quotient. For completeness, a target \(A\) in the degree-12 Jacobian ideal admits a parity-correct polynomial field \(w\) with \(2\cdot w(F)=A\). Put \(B=\operatorname{div} w\) and choose a \(q=1\) field \(u\) serving \(B\). Direct expansion gives
 
 \[
 \begin{gathered}
-K_{2}(F,A;w+F\cdot u)=F\cdot(B-u(F))+F^2\cdot\operatorname{div}u=0.
+K_{2}(F,A;w+F\cdot u)=F K_{1}(F,B;u)=0.
 \end{gathered}
 \]
 
