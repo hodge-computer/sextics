@@ -32,13 +32,17 @@ theorem partial_equations (k : Fin 5 → R) (y : R) (v : Fin 3 → R) (i j : I) 
       J (fun l => MvPolynomial.C (k l)) (MvPolynomial.C y)
         (fun l => MvPolynomial.C (v l)) MvPolynomial.X i j := by
   have hc (a : R) : integerPartial j (MvPolynomial.C a) = 0 := integerPartial_C _ _
-  have hh (m : I) : integerPartial (R := R) j (MvPolynomial.X m) =
-      if m = j then 1 else 0 := by simp [Pi.single_apply]
   have h := motion_row (integerPartial j) (fun l => MvPolynomial.C (k l))
     (MvPolynomial.C y) (fun l => MvPolynomial.C (v l)) MvPolynomial.X
     (fun _ => hc _) (hc _) i
-  change MvPolynomial.pderiv j (equations k y v i) = _ at h
-  simpa [hh, hc] using h
+  change MvPolynomial.pderiv j (equations k y v i) =
+    (∑ l, J (fun m => MvPolynomial.C (k m)) (MvPolynomial.C y)
+        (fun m => MvPolynomial.C (v m)) MvPolynomial.X i l *
+        MvPolynomial.pderiv j (MvPolynomial.X l)) +
+      _ * MvPolynomial.pderiv j (MvPolynomial.C (v 0)) +
+      _ * MvPolynomial.pderiv j (MvPolynomial.C (v 1)) +
+      _ * MvPolynomial.pderiv j (MvPolynomial.C (v 2)) at h
+  simpa [Pi.single_apply] using h
 
 theorem eval_equations (k : Fin 5 → R) (y : R) (v : Fin 3 → R)
     (f : R →+* L) (u : I → L) (i : I) :
@@ -55,7 +59,7 @@ theorem eval_jacobian (k : Fin 5 → R) (y : R) (v : Fin 3 → R)
   rw [partial_equations, Matrix.transpose_apply]
   unfold J jac
   rw [← coeff_map]
-  fin_cases i <;> simp [columns, ga, gs, gz, da, ds, dz, ca, cs, cz, _root_.map_ofNat]
+  fin_cases i <;> simp [columns, ga, gs, gz, da, ds, dz, ca, cs, cz]
 
 end Equations
 
@@ -124,7 +128,7 @@ theorem lift_nonempty {R : Type} [CommRing R] (k : Fin 5 → R) (y : R) (v : Fin
   · intro i
     change MvPolynomial.eval₂Hom f seed (equations k y v i) = 0
     rw [eval_equations, hk, hy, hv, seed_path]
-    simp [coeff_ofNat_succ]
+    simp
   · change IsUnit (Matrix.det (fun i j : I =>
       MvPolynomial.eval₂Hom f seed (MvPolynomial.pderiv i (equations k y v j))))
     rw [eval_jacobian, hk, hy, hv, Matrix.det_transpose, seed_J]
@@ -150,7 +154,7 @@ private theorem coefficients_eq {K : Type} [Field K] (h d : K) (hd : den d ≠ 0
   have hd' := right_ne_zero_of_mul (left_ne_zero_of_mul hd)
   have ha := right_ne_zero_of_mul hd
   funext i
-  fin_cases i <;> simp [integralCoefficients, coefficients] <;> field_simp <;> ring
+  fin_cases i <;> simp [integralCoefficients, coefficients] <;> field_simp <;> ring_nf <;> simp
 
 abbrev Params := MvPolynomial I ℤ
 def denom : Params := den (MvPolynomial.X 5)
@@ -171,7 +175,7 @@ variable {K : Type} [Field K]
 def baseMap (x : I → K) : Params →+* K := MvPolynomial.eval₂Hom (Int.castRingHom K) x
 
 private theorem denom_eq (x : I → K) : baseMap x denom = den (x 5) := by
-  simp [baseMap, denom, den, _root_.map_ofNat]
+  simp [baseMap, denom, den]
 
 def lift (x : I → K) (hd : den (x 5) ≠ 0) : Base →+* K :=
   IsLocalization.Away.lift denom (g := baseMap x)
