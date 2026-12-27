@@ -82,3 +82,27 @@ for (let i = 0; i < tagged.length; i += 7) {
   }
 }
 assert.deepEqual(seen, new Set([1, 2]));
+
+// The extra monomial is purely imaginary but its fifth coordinate is
+// identically zero. Keep rejecting mixed phases on surviving terms.
+const restricted = HodgeSliceMesh.restrict(F, planeMatrix, phaseSigns);
+const mixed = [...F, [1, [0, 1, 0, 0, 5, 0]]];
+assert.deepEqual(HodgeSliceMesh.restrict(mixed, planeMatrix, phaseSigns), restricted);
+assert.throws(() => HodgeSliceMesh.restrict(
+  [...F, [1, [5, 1, 0, 0, 0, 0]]], planeMatrix, phaseSigns
+), /scalar-real/);
+
+// A homogeneous grid for x² + z² - 3w². Its normalization and first
+// moments must preserve both circles on each component at this scale.
+const grid = await trace([
+  ['variable', 0], ['variable', 2], ['variable', 3],
+  ['grid', [[0, 0, 2, 0], [1, 0, 0, 2], [2, 2, -2, -2]],
+    [[-3e185, 1e185], [1e185, 0]]]
+]);
+const hemispheres = new Set();
+for (let i = 0; i < grid.length; i += 7) {
+  const [x, y, z, w] = lift(grid, i);
+  assert(Math.abs(x*x + z*z - 3*w*w) < 1e-6);
+  hemispheres.add(Math.sign(y) + 2 * Math.sign(w));
+}
+assert.equal(hemispheres.size, 4);

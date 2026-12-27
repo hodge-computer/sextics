@@ -35,3 +35,5 @@ Both One reflection targets use `X2 = 0` and `Y2 = 2i X0`. The two [residual fac
 The two zero-sum conditions on `symmetric-sextic-residual` split the parameter cubic. The [degree-390 tracing polynomial](notes/symmetric-sextic-residual.md) is the degree-342 denominator times a factor that never vanishes on this real section.
 
 The section `X0 = Y1 = 0` on `cyclic-triple-fano` gives a [factorization of the degree-492 weighted resultant](notes/cyclic-triple-fano.md) in `X1` and `X2`. Its companion `cyclic-triple-residual` uses the same section and camera.
+
+Three cubic decks · the K3 sector uses \(X_0=Y_1=0\) and purely imaginary \(X_2\). The [two non-coordinate factors](notes/triple-deck-k3.md) are specific to this section. To recheck the exact coefficient tables, run `python3 scripts/verify-deck-grids.py --full`. The check uses only the Python standard library and can take several minutes.

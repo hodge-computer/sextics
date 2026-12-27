@@ -18,6 +18,7 @@
     const total = new Float64Array(7 ** 4);
     let parity = null;
     for (const [c, exps] of terms) {
+      if (exps.some((e, i) => e && plane[i].every(x => x === 0))) continue;
       const [p, q = 1] = String(c).split('/').map(Number);
       let turns = 0;
       exps.forEach((e, i) => signs[i] < 0 && (turns += e));

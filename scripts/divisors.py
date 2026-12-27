@@ -40,6 +40,8 @@ def colored_product(programs, palettes):
     for program, palette in zip(programs, palettes, strict=True):
         offset = len(nodes)
         for op, *args in program['nodes']:
+            if op == 'grid':
+                args[0] = [[i + offset, *e] for i, *e in args[0]]
             if op in ('add', 'mul', 'pow'):
                 args[0] += offset
             if op in ('add', 'mul'):
@@ -139,6 +141,83 @@ def validate_slice_identity(data, denominator, surface, render, folder):
     return {**data, "nodes": compiled}
 
 
+def square_grid(rows):
+    """Exact bivariate convolution by Kronecker substitution into a decimal integer."""
+    from decimal import Decimal, localcontext, Inexact
+
+    # A leading guard digit separates signed coefficients. The stride
+    # prevents either x exponents or decimal digits carrying between rows.
+    stride = 2 * max(map(len, rows)) - 1
+    values = [v for row in rows for v in row + [0] * (stride - len(row))]
+    digits = len(str(max(map(abs, values)))) + 1
+    width = 2 * digits + len(str(len(values))) + 2
+    with localcontext() as ctx:
+        ctx.prec = ctx.Emax = width * 2 * len(values)
+        ctx.traps[Inexact] = True
+        def pack(items):
+            return Decimal("".join(str(v).zfill(width) for v in reversed(items)))
+
+        number = pack([v + 10**digits for v in values]) - pack([10**digits] * len(values))
+        guard = 10**(width - 1)
+        packed = str(number**2 + pack([guard] * (2 * len(values))))
+    assert len(packed) == width * 2 * len(values)
+    coefficients = [int(packed[i:i+width]) - guard for i in range(0, len(packed), width)]
+    coefficients.reverse()
+    return [coefficients[i:i+stride] for i in range(0, len(coefficients), stride)]
+
+
+def compile_grid(axes, parts, degrees, require):
+    """A grid is a sum of bivariate polynomials or their squares,
+    each multiplied by a polynomial in the row variable. Expand before
+    rounding so cancellation between squares never costs precision."""
+    from base64 import b64decode
+    from collections import defaultdict
+
+    require(isinstance(axes, list) and 1 <= len(axes) <= 8, "invalid grid variables")
+    for item in axes:
+        require(isinstance(item, list) and len(item) == 4
+                and all(type(t) is int and abs(t) <= 4096 for t in item), "invalid grid powers")
+        index = item[0]
+        require(0 <= index < len(degrees) and degrees[index] is not None, "invalid grid reference")
+    require(isinstance(parts, list) and 1 <= len(parts) <= 8, "invalid grid")
+    terms = defaultdict(int)
+    for power, multiplier, encoded in parts:
+        require(type(power) is int and power in (1, 2) and isinstance(multiplier, list)
+                and 1 <= len(multiplier) <= 16 and all(type(c) is int for c in multiplier),
+                "invalid grid multiplier")
+        require(isinstance(encoded, list) and 1 <= len(encoded) <= 256
+                and all(isinstance(s, str) for s in encoded), "invalid grid rows")
+        # Space-separated signed big-endian integers encoded in Base64,
+        # with the single character 0 reserved for a zero coefficient.
+        rows = [[0 if t == "0" else int.from_bytes(b64decode(t, validate=True), "big", signed=True)
+                 for t in s.split()] for s in encoded]
+        require(all(1 <= len(row) <= 256 and all(abs(v) < 10**150 for v in row)
+                    for row in rows), "invalid grid input")
+        if power == 2:
+            rows = square_grid(rows)
+        for j, row in enumerate(rows):
+            for i, v in enumerate(row):
+                if v:
+                    for k, c in enumerate(multiplier):
+                        terms[i, j+k] += v*c
+    terms = {k: v for k, v in terms.items() if v}
+    require(terms and max(max(t) for t in terms) < 256, "invalid grid dimensions")
+    degree = None
+    width = 1 + max(i for i, j in terms)
+    rows = [[0] * width for _ in range(1 + max(j for i, j in terms))]
+    for (i, j), value in terms.items():
+        weight = 0
+        for index, base, step_i, step_j in axes:
+            exponent = base + i*step_i + j*step_j
+            require(exponent >= 0, "negative grid exponent")
+            weight += exponent * degrees[index]
+        require(degree in (None, weight), "inhomogeneous grid")
+        degree = weight
+        require(abs(value) < 10**240, "grid coefficient out of range")
+        rows[j][i] = float(value)
+    return degree, rows
+
+
 def validate_program(data, root):
     def require(ok, message):
         if not ok:
@@ -161,7 +240,8 @@ def validate_program(data, root):
     require(data.get("kind") == "polynomial-program" and "curves" not in data, "unknown format")
     nodes = data.get("nodes")
     require(isinstance(nodes, list) and 0 < len(nodes) <= 4096, "invalid program size")
-    degrees = []
+    degrees, grids = [], set()
+    compiled = nodes.copy()
     for node in nodes:
         require(isinstance(node, list) and len(node) in (2, 3), "invalid instruction")
         op, *args = node
@@ -184,6 +264,12 @@ def validate_program(data, root):
                 "invalid real root",
             )
             degree = 0
+        elif op == "grid":
+            require(len(args) == 2 and "sliceIdentity" not in data, "invalid grid instruction")
+            degree, rows = compile_grid(*args, degrees, require)
+            require(all(index not in grids for index, *_ in args[0]), "nested grid")
+            grids.add(len(degrees))
+            compiled[len(degrees)] = [op, args[0], rows]
         elif op == "variable":
             require(
                 len(args) == 1 and type(args[0]) is int and 0 <= args[0] < 6, "invalid variable"
@@ -196,6 +282,11 @@ def validate_program(data, root):
                 all(type(i) is int and 0 <= i < len(degrees) for i in references),
                 "invalid reference",
             )
+            # Grids are normalized as standalone factors. Sums must never
+            # combine them with factors at a different normalization.
+            if any(i in grids for i in references):
+                require(op != "add", "grid must be a factor")
+                grids.add(len(degrees))
             a = degrees[args[0]]
             if op == "pow":
                 require(type(args[1]) is int and 1 <= args[1] <= 100, "invalid exponent")
@@ -221,4 +312,4 @@ def validate_program(data, root):
     require(
         type(gradient) is bool and (not gradient or root == 1), "invalid gradient normalization"
     )
-    return data
+    return {**data, "nodes": compiled}
