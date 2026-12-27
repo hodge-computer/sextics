@@ -58,7 +58,7 @@ theorem split_cubic (K : Type) [Field K] [CharZero K] (u v b c : K)
   have hl : q.leadingCoeff = -ι v := by
     rw [leadingCoeff, hq, show q = p.map ι from rfl, coeff_map]
     simp only [p, coeff_add, coeff_C_mul]
-    simp [coeff_X_pow]
+    simp [coeff_X_pow, coeff_X]
   have hcard : q.roots.card = 3 := hs.natDegree_eq_card_roots.symm.trans hq
   obtain ⟨x, y, z, hr⟩ := Multiset.card_eq_three.mp hcard
   change q.roots = x ::ₘ y ::ₘ z ::ₘ 0 at hr
