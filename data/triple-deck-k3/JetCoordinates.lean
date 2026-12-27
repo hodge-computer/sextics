@@ -57,7 +57,8 @@ theorem split_cubic (K : Type) [Field K] [CharZero K] (u v b c : K)
     rw [natDegree_map_eq_of_injective ι.injective, hp]
   have hl : q.leadingCoeff = -ι v := by
     rw [leadingCoeff, hq, show q = p.map ι from rfl, coeff_map]
-    simp [p, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C]
+    simp only [p, coeff_add, coeff_C_mul]
+    simp [coeff_X_pow]
   have hcard : q.roots.card = 3 := hs.natDegree_eq_card_roots.symm.trans hq
   obtain ⟨x, y, z, hr⟩ := Multiset.card_eq_three.mp hcard
   change q.roots = x ::ₘ y ::ₘ z ::ₘ 0 at hr
@@ -68,7 +69,8 @@ theorem split_cubic (K : Type) [Field K] [CharZero K] (u v b c : K)
     simp only [q, p, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow,
       Polynomial.map_C, Polynomial.map_X, Multiset.map_cons, Multiset.map_zero,
       Multiset.prod_cons, Multiset.prod_zero, eval_add, eval_mul, eval_pow,
-      eval_C, eval_X, _root_.map_sub, _root_.map_add, _root_.map_neg] at h
+      eval_C, eval_X] at h
+    simp only [_root_.map_sub, _root_.map_add, _root_.map_neg] at h
     linear_combination h
   refine solve L ![x,y,z] ?_ ?_
   · intro i
