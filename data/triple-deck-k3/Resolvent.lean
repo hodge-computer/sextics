@@ -44,7 +44,7 @@ theorem restriction (x : I → K) (d : K) (hp : x 2 ≠ 0) (hd : d ≠ 0)
   unfold slope at he
   rw [he, zero_mul, zero_div] at h
   have ht : (1-(d+d⁻¹)*(x 4*x 5/x 2^2)^3)*(x 2^3)^2 =
-      x 2^6 - (d+d⁻¹)*x 4^3*x 5^3 := by field_simp; ring
+      x 2^6 - (d+d⁻¹)*x 4^3*x 5^3 := by field_simp
   simp [form, chart, Jets.coefficients, sextic, ht]
   linear_combination -h
 
@@ -62,7 +62,7 @@ private theorem dual (d : K) (hz : B D x 5 d ≠ 0) (i j : I) :
       simp [liftedFrame, chart, _root_.smul_apply, hz]
     · simp [liftedFrame, chart, _root_.smul_apply, _root_.sub_apply, hi, Ne.symm hi, hz]
   have h (l : I) : B D x l (chart x d j) = if j = l then 1 else 0 := by
-    fin_cases j <;> first | exact (hj rfl).elim | skip
+    fin_cases j <;> try exact (hj rfl).elim
     all_goals
       fin_cases l <;> simp [B, chart, _root_.smul_apply, _root_.add_apply, _root_.sub_apply,
         Derivation.leibniz_div, Derivation.leibniz, Derivation.leibniz_pow, hx] <;>
