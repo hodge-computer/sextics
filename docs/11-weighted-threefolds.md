@@ -320,13 +320,9 @@ g_2&=\frac{H(S_x,Q_x,T_0,Q_y)-H(S_x,Q_x,T_0,V_0)}{Q_y-V_0}.
 
 The two divided differences are polynomials, of weighted degree four. These forms satisfy \(G=f_1g_1+f_2g_2+A^2-B^2\) over the number field, with the required characters. The equation \(G\) itself remains the displayed rational polynomial.
 
-The exact verifier [`scripts/verify-norm-contact-span.py`](../scripts/verify-norm-contact-span.py) reconstructs this presentation, its coefficient matrices, tangent direction and formal coefficients from the defining equations. It reads no witness data. It uses lexicographically ordered weighted monomials and exact arithmetic in \(\mathbb F_{37}\). Run it with Python and NumPy:
+Work over \(\mathbb F_{37}\), ordering the coefficient blocks as \((f_1,f_2,g_1,g_2,A,B)\) and monomials by increasing lexicographic order of their exponent tuples in \((a,b,c,d,u)\). For each graded ideal matrix take as columns the generators in order, each multiplied by every monomial of complementary degree and required character. For the indicated minors take the first independent columns from left to right, then the first independent rows on those columns from top to bottom, keeping both in their original order.
 
-```sh
-python3 scripts/verify-norm-contact-span.py
-```
-
-The finite results needed in the proof are:
+For the 19 presentation directions of §11.2, first take \(\delta f_i=f_j,\ \delta g_j=-g_i\) in lexicographic order of \((i,j)\). Next, for each \(i\), take \(\delta h=f_i\cdot\ell\) for \(\ell=b,a,d,c\) in that order, with \(\delta g_i=-\ell\cdot\sigma h-h\cdot\sigma\ell\). Finish with the seven syzygies in monomial order. The [norm-contact script](../scripts/verify-norm-contact-span.py) reproduces the following results.
 
 | Calculation modulo 37 | Result |
 | --- | --- |
@@ -341,7 +337,7 @@ The \(u\)-coefficient of \(f_1\) is \(l\), a unit at the chosen place. Eliminati
 
 ### A smooth branch and its full span
 
-Let \(z_0\) be the 90 coefficients of the lifted presentation. Choose the 70 pivot coordinate directions of the displayed minor, collected in a matrix \(E\), and the first nullspace basis vector \(v\) outside the 19 presentation directions. Construct \(v\) in characteristic zero by fixing the same free coordinates and solving with the unit 70-minor. This gives a genuine tangent with the computed reduction; no modular vector is treated as a literal characteristic-zero tangent. The determinant 10 proves transversality to presentation changes, and reduction in the curve coordinate ring also verifies that the normal velocity is nonzero.
+Let \(z_0\) be the 90 coefficients of the lifted presentation. Choose the 70 pivot coordinate directions of the displayed minor, collected in a matrix \(E\), and the first nullspace basis vector \(v\) outside the span of the 19 presentation directions. Take the nullspace basis whose free coordinates are the standard basis vectors in column order. Construct \(v\) in characteristic zero by fixing the same free coordinates and solving with the unit 70-minor. This gives a characteristic-zero tangent with the computed reduction. The determinant 10 proves transversality to presentation changes, and reduction in the curve coordinate ring also verifies that the normal velocity is nonzero.
 
 The fixed-equation fiber in this 71-dimensional affine slice is an actual smooth algebraic parameter curve, with local parametrization
 
@@ -356,9 +352,15 @@ We also need a characteristic-zero upper bound on the negative ideal rank. Actua
 
 Normalize the left kernel of the \(60\)-by-\(72\) matrix \(I_6^-(t)\) by its unit 59-minor, fixing the remaining coordinate to one. The rank bound makes the resulting \(\ell(t)\) annihilate every ideal column to every order. It also annihilates the fixed Jacobian ideal: differentiating the identity \(G=f_1g_1+f_2g_2+(A+B)(A-B)\) puts every partial derivative of \(G\) in \(I(t)\). The negative degree-six Jacobian part has dimension 12: eight directions multiply the weight-five derivatives by opposite-character linear forms, and four multiply \(G_u\) by negative quadrics.
 
-The verifier checks the fixed equation and all 72 ideal columns through order 50, annihilation of all 12 fixed Jacobian directions, and the nonzero minor of \(\ell_0,\ldots,\ell_{47}\). Unit denominators lift the minor 17 to a nonzero characteristic-zero minor. These rows consequently span the entire dual of \(R_6(G)^-\), proving (11.4.1).
+Writing \(M(t)=I_6^-(t)=\sum_{i\ge0}M_i\cdot t^i\), solve
 
-Finally, use the residue normalization \(\tau_{\mathbf f}(\det\partial\mathbf f)=96\) from §11.3, where \(\mathbf f=(f_1,f_2,A+B,g_1,g_2)\). The degree-nine Artinian quotient is one-dimensional, and the verifier checks for every negative degree-six monomial \(R\) that
+\[
+\ell_n\cdot M_0=-\sum_{i=1}^n\ell_{n-i}\cdot M_i
+\]
+
+on the 59 pivot columns for \(n\ge1\), with the normalized coordinate of \(\ell_n\) zero. Through order 50 this gives \(\ell(t)\cdot M(t)=0\) on all 72 columns and annihilates all 12 fixed Jacobian directions. The first 48 rows \(\ell_0,\ldots,\ell_{47}\) give the last minor in the table. Unit denominators lift the minor 17 to a nonzero characteristic-zero minor. These rows consequently span the entire dual of \(R_6(G)^-\), proving (11.4.1).
+
+Finally, use the residue normalization \(\tau_{\mathbf f}(\det\partial\mathbf f)=96\) from §11.3, where \(\mathbf f=(f_1,f_2,A+B,g_1,g_2)\). Reduce \(R\cdot\dot h\) and \(\det\partial\mathbf f\) modulo the degree-nine multiples of these five forms. Comparing their coordinates in the one-dimensional quotient gives, for every negative degree-six monomial \(R\),
 
 \[
 \tau_{\mathbf f}\bigl(R\,\dot h\bigr)=14\ell_0(R)\pmod{37}.

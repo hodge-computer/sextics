@@ -236,7 +236,7 @@ Consequently \(-\omega\wedge\beta-\theta\wedge\gamma-\sum_i T_{P_i}\wedge\kappa_
 
 ### Elliptic curves with complex multiplication
 
-The second equation in (6) can be eliminated when an endomorphism separates the two cohomology classes. For \(y^2=x^3+1\) this gives the criterion and explicit primitive in [*A Moving-Point Criterion for Rational Exactness on a Skew Sextic*, Theorem 5](https://github.com/hodge-computer/sextics/discussions/127#discussioncomment-20635659), communicated by Alexander Burns.
+The second equation in (6) can be eliminated when an endomorphism separates the two cohomology classes.
 
 **Corollary (complex multiplication).** Suppose \(C_0\) has complex multiplication. Choose \(\theta\) so that its class spans the eigenline complementary to \([\omega]\). Then
 \[
@@ -254,7 +254,13 @@ with the same conventions on fields and forms as in (6).
 \]
 Wedge these primitives with the closed \(\kappa_i\), add \(-\omega\wedge\beta\) and descend by normalized trace. Necessity follows from (6). ∎
 
-For \(y^2=x^3+1\) take \(u(x,y)=(\rho x,y)\) with \(\rho\) a primitive cube root of unity. Here \(\lambda=\rho\), \(\mu=\rho^2\), \(s=h=0\), so the point differential in (7) is \(X\,dX/(2Y)\). Over the base \(E=\mathbb C(C_0)\) take \(P\) to be the generic point. Then \(P^*\theta\) remains nonexact after every finite extension by trace, yet \(\omega\wedge P^*\theta\) has a primitive with just one point term in (7).
+For example, on \(y^2=x^3+1\) take \(u(x,y)=(\rho\cdot x,y)\) with \(\rho\) a primitive cube root of unity. Then \(u^*\omega=\rho\cdot\omega\) and \(u^*(x\cdot\omega)=\rho^2\cdot x\cdot\omega\), so we can take \(s=h=0\). For \(P=(X,Y)\) this gives
+\[
+ d\left(\frac{T_{uP}-\rho\cdot T_P}{\rho-\rho^2}\right)
+ =\omega\wedge\frac{X\cdot dX}{2Y}.
+\]
+
+Over the base \(E=\mathbb C(C_0)\) take \(P\) to be the generic point. Then \(P^*\theta\) remains nonexact after every finite extension by trace, yet \(\omega\wedge P^*\theta\) has a primitive with just one point term in (7).
 
 For [curve fibrations of fourfolds](02-geometric-support.md#elliptic-quotients-of-the-generic-curve), the geometry of a supporting divisor can further constrain the coefficients \(\kappa_i\).
 

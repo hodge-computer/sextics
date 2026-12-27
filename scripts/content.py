@@ -13,6 +13,11 @@ SITE_ROUTE = re.compile(r'(?:case|technical-information|leaderboard)(?:[/?]|$)')
 PULL_REQUEST = re.compile(r'/hodge-computer/sextics/pulls?(?:/|$)', re.I)
 REPOSITORY_FILE = re.compile(r'/hodge-computer/sextics/(?:blob|tree)/', re.I)
 PULL_REQUEST_TEXT = re.compile(r'\b(?:PRs?|pull requests?) ?#\d+', re.I)
+BOOK_HISTORY = re.compile(
+    r'\bdiscussion\s*#\d+|github\.com/(?:user-attachments/|'
+    r'hodge-computer/sextics/(?:discussions|issues|commits?|pulls?)\b)|'
+    r'user-images\.githubusercontent\.com/', re.I,
+)
 
 
 def link_resolver(root, source_path, extra_files=()):
@@ -22,9 +27,7 @@ def link_resolver(root, source_path, extra_files=()):
     extra_files = {(root / path).resolve() for path in extra_files}
 
     def check_reference(link, url):
-        # Tracked prose cites papers, the book, instances, solves, discussion
-        # comments and repository files. It links within the repository; the
-        # website maps those links to its own pages.
+        # Prose links within the repository. The website maps those links to its own pages.
         if url.netloc.lower() in {'hodge.computer', 'www.hodge.computer'} or (
                 not url.scheme and not url.path and SITE_ROUTE.match(url.fragment)):
             raise ValueError(f'{source_path}: link {link} addresses the website; '
@@ -122,6 +125,13 @@ def render(source, *, root=None, source_path=None, extra_files=()):
         if cited:
             raise ValueError(f'{source_path}: "{cited[0]}" cites a pull request; '
                              'cite the solve, instance or book section instead')
+        # Catch bare references as well as Markdown links. Solutions may cite discussions.
+        root = Path(root).resolve()
+        if (root / source_path).resolve().is_relative_to(root / 'docs'):
+            cited = BOOK_HISTORY.search(source)
+            if cited:
+                raise ValueError(f'{source_path}: "{cited[0]}" cites project history; '
+                                 'include the argument in the book and credit the source in the PR description')
     renderer = Renderer(escape=True)
     renderer.source_path = source_path
     renderer.resolve_link = link_resolver(root, source_path, extra_files) if source_path else lambda link: link

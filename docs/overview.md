@@ -28,3 +28,5 @@ A [fibration](03-fibrations.md#31-the-image-from-the-projective-fiber) supplies 
 On the [geometric generic even sextic](05-variation.md#52-one-certificate-for-the-whole-family), supporting even one nonzero primitive invariant class would give support of the invariant part on **every smooth even sextic**. For a [very general member](05-variation.md#the-generalized-hodge-conjecture-at-a-very-general-member), \(H\) is the largest rational Hodge substructure of Hodge coniveau at least one in degree four. The same support question is then equivalent to the full rational generalized Hodge conjecture on that member.
 
 The [reading guide](README.md) gives a route through the foundations, methods and applications.
+
+**Acknowledgment.** This book grew out of the collaborative research at hodge.computer. Its contributors, often working with the assistance of large language models, have generalized and combined many of the original arguments. The repository’s development history records individual contributions.

@@ -561,6 +561,29 @@ class CombinedSolveProposalChecks(unittest.TestCase):
                 {"HodgeComputer.Constructions.Base": b"def baseMarker : Nat := 10\n"},
             )
 
+    def test_book_keeps_project_history_out_of_the_text(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        content_mod = load("content_mod", ROOT / "scripts/content.py")
+        chapter = Path("docs/01-certificates.md")
+        comment = "https://github.com/hodge-computer/sextics/discussions/12#discussioncomment-34"
+        for source in (
+            f"[theorem]({comment})", "See discussion #12.",
+            "https://github.com/user-attachments/files/56/note.pdf",
+            "[proof](https://github.com/hodge-computer/sextics/commit/0123456)",
+        ):
+            with self.subTest(source=source), self.assertRaisesRegex(ValueError, "project history"):
+                content_mod.render(source, root=self.root, source_path=chapter)
+        self.write("scripts/verify.py", "")
+        content_mod.render(
+            "[paper](https://example.org/paper) [chapter](overview.md) "
+            "[example](../data/first/instance.rec) [calculation](../scripts/verify.py)",
+            root=self.root, source_path=self.root / chapter,
+        )
+        solution = content_mod.render(
+            f"[source]({comment})", root=self.root, source_path=Path("data/first/solution.md"),
+        )
+        self.assertIn(comment, solution)
+
     def test_fragment_links_keep_their_book_or_solution_source(self):
         sys.path.insert(0, str(ROOT / "scripts"))
         content_mod = load("content_mod", ROOT / "scripts/content.py")
