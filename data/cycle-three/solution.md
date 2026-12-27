@@ -4,7 +4,7 @@
 
 This construction addresses the fixed `cycle-three` equation and the individual source \(A=X_0^3Y_0^3\), with \(q=1\). The three cyclic couplings all retain coefficient \(1/2\). The final theorem is the exact protected `HodgeComputer.HasCertificate` statement in [`Solution.lean`](Solution.lean).
 
-The argument proves existence of a legal homogeneous polynomial certificate. It does not export a displayed polynomial witness or assert a particular denominator degree. Its intermediate rational functions lie in the function field of the original sextic. An auxiliary Jacobian supplies a primitive, and explicit coordinate and first-variation identities transfer that primitive back to the original source.
+The argument proves existence of a legal homogeneous polynomial certificate without specifying the degree of its denominator. Its intermediate rational functions lie in the function field of the original sextic. An auxiliary Jacobian supplies a primitive, and explicit coordinate and first-variation identities transfer that primitive back to the original source.
 
 ## The paired-sign cubic
 

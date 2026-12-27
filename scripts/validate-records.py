@@ -136,6 +136,7 @@ def main():
         phases = {
             sum(e for e, sign in zip(powers, render["phaseSigns"]) if sign < 0) % 2
             for _, powers in record["F"]["terms"]
+            if all(not e or any(row) for e, row in zip(powers, render["planeMatrix"]))
         }
         require(
             len(phases) == 1, f"{rid}: phase choice does not yield a real polynomial up to scalar"

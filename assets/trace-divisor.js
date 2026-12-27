@@ -4,6 +4,141 @@
 ((root) => {
   'use strict';
 
+  // Coefficient (i,j) multiplies the monomial with exponents m+i*d+j*e
+  // on the input nodes. These are standalone real factors. Normalize by
+  // the sum of absolute terms so the common monomial cancels and even
+  // high powers close to a coordinate plane stay in floating-point range.
+  function compileGrid(axes, rows) {
+    const nx = rows[0].length, ny = rows.length, cache = new Map();
+    const powers = new Float64Array(nx), weights = new Float64Array(ny);
+    const partials = new Float64Array(axes.length);
+    let center = null;
+
+    // Handle exact zeros before taking logs. Only terms with exponent
+    // zero on all vanishing inputs can survive on the boundary.
+    function boundary(v) {
+      let best = -Infinity, value = 0, mass = 0;
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+        if (!rows[j][i]) continue;
+        let sign = Math.sign(rows[j][i]), log = Math.log(Math.abs(rows[j][i]));
+        for (let k = 0; k < axes.length; k++) {
+          const [, m, d, e] = axes[k], exponent = m + i*d + j*e;
+          if (!exponent) continue;
+          log += exponent * Math.log(Math.abs(v[k]));
+          if (v[k] < 0 && exponent % 2) sign = -sign;
+        }
+        if (log === -Infinity) continue;
+        if (log > best) {
+          const scale = Math.exp(best - log);
+          value *= scale;
+          mass *= scale;
+          best = log;
+        }
+        const term = Math.exp(log - best);
+        value += sign * term;
+        mass += term;
+      }
+      return mass ? value / mass : 0;
+    }
+
+    // In the bin |log2(X)-x0| <= 1/2 scale each row by a power of two.
+    // At distance n from the pivot a term can improve by at most 2^(n/2)
+    // relative to it. Skip terms below roundoff throughout this whole bin.
+    function prepare(x0) {
+      const coefficients = new Float64Array(nx * ny);
+      const info = new Int32Array(ny * 4);
+      for (let j = 0; j < ny; j++) {
+        const row = rows[j];
+        let largest = -Infinity, pivot = 0;
+        for (let i = 0; i < nx; i++) {
+          const weight = Math.log2(Math.abs(row[i])) + i*x0;
+          if (weight > largest) {
+            pivot = i;
+            largest = weight;
+          }
+        }
+        if (largest === -Infinity) continue;
+        const shift = Math.ceil(largest);
+        let lo = nx, hi = 0;
+        for (let i = 0; i < nx; i++) {
+          const c = row[i] * 2 ** (i*x0 - shift);
+          if (Math.abs(c) >= 2 ** (-65 - Math.abs(pivot - i) / 2)) {
+            lo = Math.min(lo, i);
+            hi = i + 1;
+            coefficients[j*nx + i] = c;
+          }
+        }
+        info.set([shift, pivot, lo, hi], 4*j);
+      }
+      return { coefficients, info };
+    }
+
+    return function (linearize, ...v) {
+      // The tracer estimates slopes by perturbing each input. Use the
+      // exact first derivative at the center for this expensive factor.
+      if (linearize && center) {
+        let slope = 0;
+        for (let k = 0; k < axes.length; k++) slope += partials[k] * (v[k] - center[k]);
+        return slope;
+      }
+      center = null;
+      let x = 0, y = 0, sign = 1, sx = 1, sy = 1;
+      for (let k = 0; k < axes.length; k++) {
+        if (v[k] === 0) return boundary(v);
+        const [, m, d, e] = axes[k], l = Math.log2(Math.abs(v[k]));
+        x += d*l;
+        y += e*l;
+        if (v[k] < 0) {
+          if (m % 2) sign = -sign;
+          if (d % 2) sx = -sx;
+          if (e % 2) sy = -sy;
+        }
+      }
+      const x0 = Math.round(x), dx = x - x0;
+      if (!cache.has(x0)) cache.set(x0, prepare(x0));
+      const { coefficients, info } = cache.get(x0);
+      const X = sx * 2**dx;
+      powers[0] = 1;
+      for (let i = 1; i < nx; i++) powers[i] = powers[i-1] * X;
+
+      let best = -Infinity;
+      for (let j = 0; j < ny; j++) {
+        if (!info[4*j+3]) continue;
+        weights[j] = info[4*j] + j*y + info[4*j+1]*dx;
+        best = Math.max(best, weights[j]);
+      }
+      let value = 0, mass = 0, vi = 0, mi = 0, vj = 0, mj = 0;
+      for (let j = 0; j < ny; j++) {
+        const lo = info[4*j+2], hi = info[4*j+3], pivot = info[4*j+1];
+        if (!hi || weights[j] + ((dx < 0 ? lo : hi) - pivot)*dx < best - 65) continue;
+        let f = 0, n = 0, fi = 0, ni = 0;
+        const offset = j*nx;
+        for (let i = lo; i < hi; i++) {
+          const term = coefficients[offset+i] * powers[i];
+          f += term;
+          n += Math.abs(term);
+          fi += i*term;
+          ni += i*Math.abs(term);
+        }
+        const a = Math.exp((info[4*j] + j*y - best) * Math.LN2);
+        const b = a * (j % 2 ? sy : 1);
+        value += f*b;
+        mass += n*a;
+        vi += fi*b;
+        mi += ni*a;
+        vj += j*f*b;
+        mj += j*n*a;
+      }
+      // The first moments give derivatives with respect to log|X|, log|Y|.
+      const f = value / mass;
+      const gx = sign * (vi - f*mi) / mass, gy = sign * (vj - f*mj) / mass;
+      for (let k = 0; k < axes.length; k++)
+        partials[k] = (gx*axes[k][2] + gy*axes[k][3]) / v[k];
+      if (!linearize) center = v;
+      return sign * f;
+    };
+  }
+
   // Compile once per slice. Separate real and imaginary parts algebraically so
   // the inner loop only needs scalar additions and multiplications.
   function compile(formula, signs) {
@@ -82,7 +217,7 @@
       }
       factors.push([i, zero]);
     }
-    const p = [];
+    const p = [], grids = [], inputs = [];
     for (const [op, a, b] of formula.nodes) {
       if (op === 'variable') p.push(z[a]);
       else if (op === 'rational') {
@@ -90,7 +225,13 @@
         p.push([constant(n / d), zero]);
       } else if (op === 'sqrt')
         p.push(a < 0 ? [zero, constant(Math.sqrt(-a))] : [constant(Math.sqrt(a)), zero]);
-      else if (op === 'add') p.push(plus(p[a], p[b]));
+      else if (op === 'grid') {
+        if (a.some(([index]) => p[index][1] !== zero))
+          throw new Error('Grid inputs must be real on this section.');
+        inputs.push(a.map(([index]) => p[index][0]));
+        p.push([node('grid', grids.length), zero]);
+        grids.push(compileGrid(a, b));
+      } else if (op === 'add') p.push(plus(p[a], p[b]));
       else if (op === 'mul') p.push(times(p[a], p[b]));
       else if (op === 'pow') p.push(power(p[a], b));
       else throw new Error('Unknown divisor instruction.');
@@ -124,7 +265,7 @@
       function vanishes(i, j) {
         const forced = [];
         for (const [op, a, b] of nodes)
-          forced.push(op === 'c' ? a === 0 : op === 'x' ? a === i || a === j :
+          forced.push(op === 'grid' ? false : op === 'c' ? a === 0 : op === 'x' ? a === i || a === j :
             op === '+' ? forced[a] && forced[b] : forced[a] || forced[b]);
         return forced[re] && forced[im];
       }
@@ -145,24 +286,28 @@
         if (!needed[i]) continue;
         const [op, a, b] = nodes[i];
         if (op === 'c') code.push(`const t${i}=${a};`);
-        else if (op === 'x') code.push(`const t${i}=v[${i}];`);
+        else if (op === 'grid') {
+          for (const index of inputs[a]) needed[index] = 1;
+          code.push(`const t${i}=grids[${a}](slope,${inputs[a].map(j => 't'+j).join(',')});`);
+        } else if (op === 'x') code.push(`const t${i}=v[${i}];`);
         else {
           needed[a] = needed[b] = 1;
           code.push(`const t${i}=t${a}${op}t${b};`);
         }
       }
-      return new Function('v', code.reverse().concat(outputs.map(i => `v[${i}]=t${i};`)).join('\n'));
+      const body = code.reverse().concat(outputs.map(i => `v[${i}]=t${i};`)).join('\n');
+      return new Function('grids', 'v', 'slope', body).bind(null, grids);
     }
     let run = kernel(factors.flat());
     function select(re, im) {
       if (factors.length > 1) run = kernel([re, im]);
     }
-    function evaluate(plane, s) {
+    function evaluate(plane, s, slope = false) {
       for (let j = 0; j < 6; j++) {
         const b = plane[j];
         values[axes[j]] = b[0] * s[0] + b[1] * s[1] + b[2] * s[2] + b[3] * s[3];
       }
-      run(values);
+      run(values, slope);
     }
     return { evaluate, select, values, factors, layers, originalCount };
   }
@@ -341,9 +486,9 @@
       return [u, tangent(u)];
     }
     function slope(axis, re, im, h) {
-      evaluate(planeMatrix, s.map((v, k) => v + h * axis[k]));
+      evaluate(planeMatrix, s.map((v, k) => v + h * axis[k]), true);
       const a = values[re], b = values[im];
-      evaluate(planeMatrix, s.map((v, k) => v - h * axis[k]));
+      evaluate(planeMatrix, s.map((v, k) => v - h * axis[k]), true);
       return [(a - values[re]) / (2 * h), (b - values[im]) / (2 * h)];
     }
     // A Newton step normal to the contour inside the tangent plane of

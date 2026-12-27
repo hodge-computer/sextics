@@ -1,6 +1,6 @@
 # A certificate from a Weierstrass pencil and a moving quadratic presentation
 
-The theorem `Submission.certificate` in [`Solution.lean`](Solution.lean) proves `HodgeComputer.HasCertificate` for the fixed [`off-paired` input](instance.rec), at pole order one. It proves existence without enumerating denominators or producing a displayed witness.
+The theorem `Submission.certificate` in [`Solution.lean`](Solution.lean) proves `HodgeComputer.HasCertificate` for the fixed [`off-paired` input](instance.rec), at pole order one. It proves existence without enumerating denominators.
 
 The starting point is the [Weierstrass pencil in Chapter 13, §13.5](../../docs/13-hodge-families.md#135-weierstrass-pencils-moving-curves-and-singular-pencil-specialization). We follow unordered pairs of roots to a plane cubic, then use a rational covariant to reach a Weierstrass equation. The main algebraic step proves a rational divergence identity for **every** nonzero even equation of the relevant bidegree. It uses a moving quadratic presentation to get one relation, then propagates that relation by differentiating in the coefficients. Specialization works even if the target pencil is everywhere singular.
 

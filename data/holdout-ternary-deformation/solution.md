@@ -61,7 +61,6 @@ The monic polynomial in \(x_0\) specializes at \((x_1,x_2,Y_0,y,Y_2)=(0,0,t+1,0,
  &+F\sum_i(D\partial_iN_i-N_i\partial_iD).
 \end{aligned}
 \]
-The [view guide](../../slices/notes/holdout-ternary-deformation.md) explains why the resulting divisor cannot yet be drawn.
 
 ## Attribution
 
