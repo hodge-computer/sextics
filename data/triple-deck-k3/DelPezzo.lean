@@ -119,12 +119,18 @@ theorem motion_poly (D : Derivation ℤ R R) (k : Fin 5 → R) (y : R)
   change coefficientPolynomialDerivation D (path k y v u) =
     ga k y v u * d (ca v u) + gs k y v u * d (cs v u) +
       gz k y v u * d (cz v u) + (ca v u)^3 * cs v u * d X at h
-  rw [h]
+  have hsum (A B Z : R[X]) :
+      (∑ j, columns A B Z j * C (D (u j))) =
+        ∑ j, columns A B Z j * C (![D (u 0), D (u 1), D (u 2), D (u 3), D (u 4), D (u 5)] j) := by
+    apply Finset.sum_congr rfl
+    intro j _
+    fin_cases j <;> rfl
+  rw [h, hsum]
   simp only [Fin.sum_univ_succ, columns, Matrix.cons_val_zero, Matrix.cons_val_succ, d,
     ca, cs, cz, Derivation.leibniz, Derivation.leibniz_pow, smul_eq_mul, nsmul_eq_mul,
     coefficientPolynomialDerivation_C, coefficientPolynomialDerivation_X,
     map_add]
-  ring!
+  ring
 
 theorem motion_row (D : Derivation ℤ R R) (k : Fin 5 → R) (y : R)
     (v : Fin 3 → R) (u : I → R) (hk : ∀ j, D (k j) = 0) (hy : D y = 0) (i : I) :
