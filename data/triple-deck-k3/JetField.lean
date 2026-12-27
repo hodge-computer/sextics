@@ -16,30 +16,30 @@ open Polynomial ResidueCalculus
 
 variable {L : Type*} [Field L]
 
-private def shift : Matrix I I L :=
+private def rowShift (K : Type*) [Field K] : Matrix I I K :=
   fun i j => if j.val = i.val + 1 then -1 else 0
 
 private def transport (a s z : I → L) : Matrix I I L :=
   fun i => ![a i, s i, if i = 1 then -1 else 0, z i,
     if i = 3 then -1 else 0, if i = 4 then -1 else 0]
 
-private theorem shift_apply (A B Z : L[X])
+private theorem rowShift_apply (A B Z : L[X])
     (ha : A.natDegree ≤ 5) (hb : B.natDegree ≤ 4) (hz : Z.natDegree ≤ 3) (i j : I) :
-    (shift * jac A B Z) i j = -(columns A B Z j).coeff (i.val + 2) := by
+    (rowShift L * jac A B Z) i j = -(columns A B Z j).coeff (i.val + 2) := by
   rw [Matrix.mul_apply]
   by_cases hi : i.val + 1 < 6
   · let r : I := ⟨i.val+1, hi⟩
     rw [Finset.sum_eq_single r]
-    · simp [shift, r, jac]
+    · simp [rowShift, r, jac]
     · intro l _ hl
       have h : l.val ≠ i.val + 1 := fun e => hl (Fin.ext e)
-      simp [shift, h]
+      simp [rowShift, h]
     · simp
   · have hh : i.val = 5 := by omega
     have h (r : I) : r.val ≠ i.val + 1 := by omega
     have hdeg : (columns A B Z j).natDegree ≤ 6 := by
       fin_cases j <;> simp [columns] <;> compute_degree <;> omega
-    simp [shift, h, coeff_eq_zero_of_natDegree_lt (show (columns A B Z j).natDegree < i.val+2 by omega)]
+    simp [rowShift, h, coeff_eq_zero_of_natDegree_lt (show (columns A B Z j).natDegree < i.val+2 by omega)]
 
 private theorem transport_eq (A B Z : L[X])
     (ha : A.natDegree ≤ 5) (hb : B.natDegree ≤ 4) (hz : Z.natDegree ≤ 3)
@@ -47,20 +47,20 @@ private theorem transport_eq (A B Z : L[X])
     (da : ∀ i : I, (∑ j, jac A B Z i j * a j) + A.coeff (i.val+1) = 0)
     (ds : ∀ i : I, (∑ j, jac A B Z i j * s j) + B.coeff (i.val+1) = 0)
     (dz : ∀ i : I, (∑ j, jac A B Z i j * z j) + Z.coeff (i.val+1) = 0) :
-    jac A B Z * transport a s z = shift * jac A B Z := by
+    jac A B Z * transport a s z = rowShift L * jac A B Z := by
   ext i j
-  rw [shift_apply A B Z ha hb hz, Matrix.mul_apply]
+  rw [rowShift_apply A B Z ha hb hz i j, Matrix.mul_apply]
   fin_cases j
   · simp [transport, columns, coeff_mul_X]
     linear_combination da i
   · simp [transport, columns, coeff_mul_X]
     linear_combination ds i
-  · simp [transport, jac, columns, mul_ite, pow_two, ← mul_assoc, coeff_mul_X]
+  · simp [transport, jac, columns, mul_ite, pow_two, ← mul_assoc, coeff_mul_X] <;> ring
   · simp [transport, columns, coeff_mul_X]
     linear_combination dz i
-  · simp [transport, jac, columns, mul_ite, pow_two, ← mul_assoc, coeff_mul_X]
+  · simp [transport, jac, columns, mul_ite, pow_two, ← mul_assoc, coeff_mul_X] <;> ring
   · simp [transport, jac, columns, mul_ite, show (X : L[X])^3 = X^2*X by ring,
-      ← mul_assoc, coeff_mul_X]
+      ← mul_assoc, coeff_mul_X] <;> ring
 
 theorem weighted_trace (A B Z : L[X])
     (ha : A.natDegree ≤ 5) (hb : B.natDegree ≤ 4) (hz : Z.natDegree ≤ 3)
@@ -73,7 +73,7 @@ theorem weighted_trace (A B Z : L[X])
     (transport_eq A B Z ha hb hz a s z da ds dz)
   rw [← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hj, Matrix.one_mul,
     Matrix.trace_mul_comm, Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hj, Matrix.mul_one] at h
-  norm_num [Matrix.trace, Matrix.diag, Fin.sum_univ_succ, shift, transport] at h
+  norm_num [Matrix.trace, Matrix.diag, Fin.sum_univ_succ, rowShift, transport] at h
   linear_combination h
 
 def velocity (u : I → L) : Fin 3 → L := ![u 0, u 1, u 3]
