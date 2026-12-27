@@ -55,7 +55,7 @@ theorem eval_jacobian (k : Fin 5 → R) (y : R) (v : Fin 3 → R)
   rw [partial_equations, Matrix.transpose_apply]
   unfold J jac
   rw [← coeff_map]
-  fin_cases i <;> simp [columns, ga, gs, gz, da, ds, dz, ca, cs, cz]
+  fin_cases i <;> simp [columns, ga, gs, gz, da, ds, dz, ca, cs, cz, _root_.map_ofNat]
 
 end Equations
 
@@ -171,7 +171,7 @@ variable {K : Type} [Field K]
 def baseMap (x : I → K) : Params →+* K := MvPolynomial.eval₂Hom (Int.castRingHom K) x
 
 private theorem denom_eq (x : I → K) : baseMap x denom = den (x 5) := by
-  simp [baseMap, denom, den]
+  simp [baseMap, denom, den, _root_.map_ofNat]
 
 def lift (x : I → K) (hd : den (x 5) ≠ 0) : Base →+* K :=
   IsLocalization.Away.lift denom (g := baseMap x)
@@ -209,7 +209,7 @@ theorem lift_coeffs (x : I → K) (hd : den (x 5) ≠ 0) :
     exact (mul_left_cancel₀ hd) (h.trans (mul_inv_cancel₀ hd).symm)
   rw [← coefficients_eq _ _ hd]
   funext j
-  fin_cases j <;> simp [coeffs, integralCoefficients, lift_coord, hh]
+  fin_cases j <;> simp [coeffs, integralCoefficients, lift_coord, hh, _root_.map_ofNat]
 
 end Maps
 
@@ -221,7 +221,8 @@ theorem nonempty_seed : Nontrivial (SquareEtaleRing system) := by
   apply lift_nonempty coeffs (coord 1) point (lift origin origin_good)
   · rw [lift_coeffs]
     funext i
-    fin_cases i <;> decide
+    have h5 : (5 : SeedField) = 0 := by decide
+    fin_cases i <;> simp [coefficients, origin, seedK, h5]
   · rw [lift_coord]
     rfl
   · rw [lift_point]

@@ -51,12 +51,12 @@ private theorem primitive_over_base :
     extendFiniteDerivation_commute _ _ (mixed K i j)
   have hf : sextic x = algebraMap K L (algebraMap R K F) := by
     rw [← polynomial K]
-    simp [sextic, x]
+    simp [sextic, x, map_ofNat]
   have hF : sextic x ≠ 0 := by
     rw [hf, map_ne_zero_iff _ (algebraMap K L).injective,
       map_ne_zero_iff _ (IsFractionRing.injective R K)]
     exact DeckInput.prime_F.ne_zero
-  have hs (i) : slope x (d i) = 0 := by simpa [slope, x] using he i
+  have hs (i) : slope x (d i) = 0 := by simpa [slope, x, map_ofNat] using he i
   have hp : d 0*d 1*d 2 = x 4^3/x 5^3 := by simpa [x] using hv
   obtain ⟨w, hw⟩ := three_sheets E x hx (hn 2) (hn 3) (hn 4) (hn 5) hc hF d hs hp
   have ha : x 0^3*x 3^3 = algebraMap K L (algebraMap R K A) := by simp [x, z, A]
