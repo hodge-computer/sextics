@@ -90,8 +90,9 @@ theorem first (k : Fin 5 → R) (y : R) (v : Fin 3 → R) (u : I → R) :
     (path k y v u).coeff 1 =
       da k y (v 0) (v 1) (v 2) 0 * u 0 + ds k y (v 0) (v 1) (v 2) 0 * u 1 +
       dz k y (v 0) (v 1) (v 2) 0 * u 3 + (v 0)^3*v 1 := by
+  have hc (r : R) : timePolynomialDerivation (C r) = 0 := by simp
   have h := differentiate timePolynomialDerivation (fun j => C (k j))
-    (C y) (ca v u) (cs v u) (cz v u) X (by intro j; simp) (by simp)
+    (C y) (ca v u) (cs v u) (cz v u) X (fun _ => hc _) (hc _)
   change timePolynomialDerivation (path k y v u) =
     ga k y v u * timePolynomialDerivation (ca v u) +
       gs k y v u * timePolynomialDerivation (cs v u) +
@@ -102,7 +103,7 @@ theorem first (k : Fin 5 → R) (y : R) (v : Fin 3 → R) (u : I → R) :
   rw [timePolynomialDerivation_apply, constantCoeff_apply, coeff_derivative] at h'
   simp only [ga, gs, gz, da, ds, dz, ca, cs, cz, timePolynomialDerivation_apply,
     derivative_mul, derivative_pow, derivative_C, derivative_X,
-    map_add, map_mul, map_pow, map_ofNat, zero_mul, mul_zero, zero_add, add_zero, mul_one] at h'
+    map_add, map_mul, map_pow, map_ofNat, zero_mul, zero_add, mul_one] at h'
   simpa [da, ds, dz] using h'
 
 theorem motion_poly (D : Derivation ℤ R R) (k : Fin 5 → R) (y : R)
