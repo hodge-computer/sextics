@@ -67,7 +67,7 @@ The family is incomparable with the quadratic-net and two-reflection families. T
 F_0+\sum_{i=0}^2\bigl(X_i^4Y_i^2+X_i^2Y_i^4\bigr)+X_0X_1Y_0Y_1(X_2^2+Y_2^2)+X_0X_2Y_0Y_2(X_1^2+Y_1^2)+X_1X_2Y_1Y_2(X_0^2+Y_0^2),
 \]
 
-with \(F_0\) the Fermat sextic. Its part of bidegree \((4,2)\) pairs the six quartics \(X_0^4\), \(X_1^4\), \(X_2^4\), \(X_0X_1X_2^2\), \(X_0X_1^2X_2\), \(X_0^2X_1X_2\) with the six quadrics \(Y_0^2\), \(Y_1^2\), \(Y_2^2\), \(Y_0Y_1\), \(Y_0Y_2\), \(Y_1Y_2\), one to one, so its contraction \(S^4X\to S^2Y^*\) has rank six. The same holds in bidegree \((2,4)\). The rank of a contraction is lower semicontinuous and invariant under \(G\), so both contractions of a general member have rank six. A quadratic-net presentation, in either orientation, bounds one of the two ranks by three. A reflection in the \(Y\) block that preserves the equation forces the image of the contraction of bidegree \((4,2)\) into the four-dimensional space of quadrics that it fixes, and a reflection in the \(X\) block does the same in bidegree \((2,4)\). A general member is therefore not in the orbit of a member of either family. The command `python3 scripts/verify-hodge-locus-span.py` recomputes the dimension \(54\) and the two ranks.
+with \(F_0\) the Fermat sextic. Its part of bidegree \((4,2)\) pairs the six quartics \(X_0^4\), \(X_1^4\), \(X_2^4\), \(X_0X_1X_2^2\), \(X_0X_1^2X_2\), \(X_0^2X_1X_2\) with the six quadrics \(Y_0^2\), \(Y_1^2\), \(Y_2^2\), \(Y_0Y_1\), \(Y_0Y_2\), \(Y_1Y_2\), one to one, so its contraction \(S^4X\to S^2Y^*\) has rank six. The same holds in bidegree \((2,4)\). The rank of a contraction is lower semicontinuous and invariant under \(G\), so both contractions of a general member have rank six. A quadratic-net presentation, in either orientation, bounds one of the two ranks by three. A reflection in the \(Y\) block that preserves the equation forces the image of the contraction of bidegree \((4,2)\) into the four-dimensional space of quadrics that it fixes, and a reflection in the \(X\) block does the same in bidegree \((2,4)\). A general member is therefore not in the orbit of a member of either family.
 
 For [three cubic decks](11-weighted-threefolds.md#1113-a-degree-twelve-pencil-for-three-cubic-decks) write the blocks as \((x,y,p)\) and \((a,b,c)\). The core sextic in \((x,y,a)\) has \(16\) coefficients. The cubics multiplying \(p^3,b^3,c^3\) have \(6,4,4\) coefficients respectively, and the deck quadratics are \(p^6,b^6,c^6,b^3\cdot c^3\). Thus there are \(34\) coefficients. The preserving subgroup \(GL_2(x,y)\) times four independent scales has dimension eight. The ten other Fermat orbit monomials lie outside the coefficient space. This gives projective dimension \(34+10-1=43\) and quotient dimension \(26\).
 
@@ -336,7 +336,7 @@ Let \(\mathcal B\) be the smooth locus of the fifty-dimensional coefficient fami
 F_K=X_0^5X_1+X_1^5X_2+X_2^5X_0+Y_0^6+Y_1^6+Y_2^6,
 \]
 
-the six partial derivatives reduce modulo five to a permutation of \(Z_0^5,\ldots,Z_5^5\). Thus \(F_K\) has smooth reduction and its Jacobian ring there is \(\mathbb F_5[Z]/(Z_0^5,\ldots,Z_5^5)\). Write \(R_d^{\pm,k}\) for numerator parity \(\pm\) and \(\sigma\)-weight \(k\), and put \(T=R_6^{+,0}\) and \(U=\bigoplus_{k=1}^6R_6^{-,k}\). The standard monomials have exponents between zero and four. The verifier [`verify-klein-characters.py`](../scripts/verify-klein-characters.py) computes the following exact results in this ring:
+the six partial derivatives reduce modulo five to a permutation of \(Z_0^5,\ldots,Z_5^5\). Thus \(F_K\) has smooth reduction and its Jacobian ring there is \(\mathbb F_5[Z]/(Z_0^5,\ldots,Z_5^5)\). Write \(R_d^{\pm,k}\) for numerator parity \(\pm\) and \(\sigma\)-weight \(k\), and put \(T=R_6^{+,0}\) and \(U=\bigoplus_{k=1}^6R_6^{-,k}\). The standard monomials have exponents between zero and four. To compute the products, add exponent tuples and discard sums with an entry above four. Each monomial of \(T\) sends the basis elements it does not kill to distinct monomials. Thus the common kernel has as basis the monomials killed by every monomial of \(T\). The [character script](../scripts/verify-klein-characters.py) reproduces the table.
 
 | Calculation | Result |
 | --- | --- |
@@ -469,16 +469,24 @@ For reproducibility, if \(a+b=8\) are the positive and negative coordinate count
 \binom{j+b-1}{b-1}\binom{6-j+a-1}{a-1}.
 \]
 
-The last column counts degree-ten monomials with each exponent at most four and polynomial character \((-1)^b\), rather than invariably taking polynomial character \(+1\). This is the determinant twist above; complex conjugation identifies the \((4,2)\) and \((2,4)\) dimensions. The equivariant Koszul formula makes these counts constant on the smooth invariant locus. The same calculation gives \(h^{5,1}(Y)^\sigma=155\) and 170, respectively. The command `python3 scripts/verify-extension-dimensions.py` reconstructs these counts by exact monomial enumeration.
+The last column counts degree-ten monomials with each exponent at most four and polynomial character \((-1)^b\), rather than invariably taking polynomial character \(+1\). This is the determinant twist above; complex conjugation identifies the \((4,2)\) and \((2,4)\) dimensions. The equivariant Koszul formula makes these counts constant on the smooth invariant locus. The same calculation in degree four gives \(h^{5,1}(Y)^\sigma=155\) and 170, respectively.
 
 Consequently this fixed-section sixfold construction cannot provide the full invariant Hodge-bundle submersion used to obtain dense rational middle Hodge classes in the Voisin argument. The dimension bound concerns that density map: it gives no obstruction to divisor support from independently supplied cycles, smaller subvariations or different ambient geometry.
 
 A similar deficit persists for moving weighted-Fano fourfold extensions of a general even sextic, where the Hodge conjecture for rational \((2,2)\)-classes holds directly by [Chapter 2, §2.2](02-geometric-support.md) and the section inside \(X\) is allowed to move:
 
-- The double cover \(W_6=\{H_1(Z)=0,\;F(Z)+tA_3(Z)+t^2=0\}\subset\mathbb P(1^5,3)\) of a moving hyperplane is a smooth Fano fourfold of index two with \((h^{3,1},h^{2,2})=(70,382)\). The moving pairs \((H_1,A_3)\) have dimension \(40\) against \(h^{3,1}=70\); restricting to \(\tau\)-equivariant families gives \(18\) parameters against \(h^{3,1}(W_6)^\tau=32\), or \(21\) against \(38\), according to the \(\tau\)-parities of \(H_1\) and \(t\).
+- The double cover \(W_6=\{H_1(Z)=0,\;F(Z)+tA_3(Z)+t^2=0\}\subset\mathbb P(1^6,3)\) of a moving hyperplane is a smooth Fano fourfold of index two with \((h^{3,1},h^{2,2})=(70,382)\). The moving pairs \((H_1,A_3)\) have dimension \(40\) against \(h^{3,1}=70\); restricting to \(\tau\)-equivariant families gives \(18\) parameters against \(h^{3,1}(W_6)^\tau=32\), or \(21\) against \(38\), according to the \(\tau\)-parities of \(H_1\) and \(t\).
 - The double cover \(W_{(2,6)}=\{Q_2(Z)=0,\;F(Z)+tA_3(Z)+t^2=0\}\subset\mathbb P(1^6,3)\) of a moving quadric fourfold is a smooth Fano fourfold of index one with \((h^{3,1},h^{2,2})=(196,912)\). The moving pairs \((Q_2,A_3)\) modulo \(Q_2S_1\) have dimension \(20+50=70\) against \(h^{3,1}=196\); restricting to \(\tau\)-equivariant families gives \(36\) parameters (for \(\tau\)-even \(Q_2\)) or \(33\) (for \(\tau\)-odd \(Q_2\)) against \(h^{3,1}(W_{(2,6)})^\tau=98\).
 
-Both counts are reconstructed by `python3 scripts/verify-extension-dimensions.py`.
+To obtain the Hodge numbers, let \(B\) be the base of the double cover, of degree \(d=1\) or \(2\) in \(\mathbb P^5\). Complete the square in \(t\). By adjunction \(K_W=\mathcal O_W(d-3)\) as a line bundle. Twist the normal sequence by \(K_W\). The weighted Euler sequence and vanishing of intermediate cohomology of the twists \(\mathcal O_W(k)\) by the Koszul resolution identify \(H^{3,1}(W)=H^1(T_W\otimes K_W)\) with the cokernel on sections of the map from the ambient tangent bundle to the normal bundle, both twisted by \(K_W\). The \(t\)-derivative removes all terms divisible by \(t\). For a hyperplane, eliminate \(H_1\) first, leaving quartics in five variables. For a quadric, the constant vector fields in the six ordinary coordinates map isomorphically to linear forms by differentiation of \(Q_2\), eliminating the first normal component. This leaves quintics modulo \(Q_2\cdot S_3\), of dimension \(252-56=196\).
+
+For the moving pairs, add the projective dimension of the equation of \(B\) to the number of cubics on \(B\). In the equivariant count the cubic has the sign of \(t\). A hyperplane of fixed sign has two parameters. On the five remaining coordinates let \(\epsilon\) be the product of their signs times the sign of \(t\). By adjunction the invariant quartic numerators have sign \(\epsilon\). Counting cubic and quartic monomials gives \((2+16,32)\) for \(\epsilon=-1\) and \((2+19,38)\) for \(\epsilon=1\). For the quadric, cubics and quintics modulo its equation split equally between signs. Indeed, exchanging the two blocks of three interchanges the signs in every odd degree. Multiplication by \(Q_2\) either preserves the signs or interchanges them, so its multiples in each odd degree also split equally. Thus the two parameter counts are \(11+25\) and \(8+25\), and either sign gives \(196/2=98\).
+
+Finally the branch threefold \(D\) has degrees \((d,6)\) in \(\mathbb P^5\). Its Euler characteristic from the tangent sequence is
+\[
+e(D)=6d\cdot[z^3]\frac{(1+z)^6}{(1+d\cdot z)\cdot(1+6z)}.
+\]
+This gives \(-516\) and \(-1296\), respectively. With \(e(B)=5,6\), the double cover formula and weak Lefschetz give \(h^{2,2}(W)=2e(B)-e(D)-4-2h^{3,1}(W)\).
 
 The same comparison of dimensions can be favorable for the threefold fibers of a pencil. For a weighted Calabi–Yau threefold with a symmetry moving its holomorphic form, [Chapter 7](07-hodge-loci.md) computes the count for a divisor class on an invariant surface section and proves support of the invariant sector when the count is positive, one such class moves with nonzero Abel–Jacobi derivative, and the Higgs field admits only scalar symmetries.
 
@@ -500,12 +508,12 @@ Curves of one class on \(D\) form a linear system, which carries no two-forms. A
 \frac{(1-t^6)(1-s^{a_1}t^{e_1})(1-s^{a_2}t^{e_2})}{(1-t)^3(1-st)^3},
 \]
 
-where \(s\) marks odd degree in \(Y\) and \(a_i\) is \(0\) or \(1\) as \(h_i\) is \(Y\)-even or \(Y\)-odd. The difference is negative for all \(e_1\le e_2\le4\). Its largest value over the parities is:
+where \(s^2=1\), \(s\) marks odd degree in \(Y\), and \(a_i\) is \(0\) or \(1\) as \(h_i\) is \(Y\)-even or \(Y\)-odd. The difference is negative for all \(e_1\le e_2\le4\). Its largest value over the parities is:
 
 | \((e_1,e_2)\) | \((1,1)\) | \((1,2)\) | \((1,3)\) | \((1,4)\) | \((2,2)\) | \((2,3)\) | \((2,4)\) | \((3,3)\) | \((3,4)\) | \((4,4)\) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Motions minus invariant two-forms | \(-1\) | \(-6\) | \(-12\) | \(-24\) | \(-22\) | \(-54\) | \(-93\) | \(-118\) | \(-216\) | \(-379\) |
 
-The best case is two linear forms of the same parity: two motions against three invariant two-forms. For linear sections that are not \(\tau\)-stable, \(h^0(N_{D/X})=8\) and \(p_g(D)=10\). The command `python3 scripts/verify-extension-dimensions.py` reconstructs the table.
+The best case is two linear forms of the same parity: two motions against three invariant two-forms. For linear sections that are not \(\tau\)-stable, \(h^0(N_{D/X})=8\) and \(p_g(D)=10\).
 
 This count concerns classes whose locus is cut out transversally, on complete-intersection surfaces of these degrees. It gives no obstruction to loci of excess dimension, to surfaces that are not complete intersections, to curve families constructed directly as in [Chapter 11](11-weighted-threefolds.md), or to Hodge loci on a second fourfold cut by singular quadric sections as in [Chapter 13, §13.4](13-hodge-families.md#134-split-quadric-sections-and-a-paired-exchange-fourfold-family).

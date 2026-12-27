@@ -62,17 +62,17 @@ The polynomials \(f_1\) and \(f_2\) are not eigenvectors of \(g\), while \(h\) i
 
 For general \(b\) the threefold \(T_b\), the surface \(D\) and the curve \(C\) are smooth, and the three translates of \(C\) are disjoint. Indeed \(T_0\) is the Fermat member. The surface \(D\) is the section \(h=0\) of \(\{x_0^6+x_2^6+w^3=2x_1^3x_3^3\}\), whose only singular points are the two points where \(x_1\) or \(x_3\) is the only nonzero coordinate. The invariant cubics have no common zero on that threefold, so a general \(h\) avoids the two points and cuts a smooth surface. After elimination of \(w\), the curve \(C\) is the intersection of a quadric cone and a cubic in \(\mathbb P^3\), and it is smooth for the same reason. Two translates can meet only at the same two points.
 
-**Finite results.** The verifier [`scripts/verify-hodge-locus-span.py`](../scripts/verify-hodge-locus-span.py) reconstructs the algebra \(\mathcal A\), its trace and the pairings of [§7.2](07-hodge-loci.md#72-two-trace-formulas) modulo \(109\), with \(r=57\), \(i=33\) and
+**Finite results.** For the pairings of [§7.2](07-hodge-loci.md#72-two-trace-formulas) work modulo \(109\) with \(r=57\), \(i=33\) and
 
 \[
-b=5x_0^3+10x_0^2x_1+25x_0x_1^2+20x_0x_2x_3+30x_1^3+25x_1x_2x_3-25x_2^3-20x_3^3+10x_3w ,
+b=5x_0^3+10x_0^2x_1+25x_0x_1^2+20x_0x_2x_3+30x_1^3+25x_1x_2x_3-25x_2^3-20x_3^3+10x_3w .
 \]
 
-and the Higgs forms at the Fermat member. It reads no witness data. Run it with Python and NumPy:
-
-```sh
-python3 scripts/verify-hodge-locus-span.py
-```
+For each weight from zero through ten, form the matrix whose rows are the monomial multiples of \(f_1,f_2,g_1,g_2,h\) in the monomial basis of that weight. Subtracting the ranks from the column counts gives the Hilbert function of \(\mathcal A\),
+\[
+ (1,4,9,15,19,19,15,9,4,1,0).
+\]
+Higher weights vanish since \(w=-x_2^2\). In weight nine the right kernel gives the trace \(\tau\), normalized by \(\tau(x_0^3x_1^6)=1\). Order the cubic monomials \(L,\sigma\) in the table lexicographically by their exponent tuples in \(x_0,x_1,x_2,x_3,w\). In the matrix with rows indexed by \(\sigma\) and the extra row last, the first eight columns have determinant \(76\) modulo \(109\).
 
 | Calculation | Result |
 | --- | --- |
@@ -130,7 +130,9 @@ This is the weighted form of [Voisin, §§2.12–2.15](https://www.numdam.org/it
 
 *Density.* For surjective \(\mu_Q\), Green's density criterion, as in [Voisin, §2.17](https://www.numdam.org/item/ASNSP_1992_4_19_4_473_0.pdf), makes the rational Hodge classes dense among the real classes of type \((2,2)\) on the nearby fourfolds through \(T\). The inclusion of \(\beta_Q(\ker\mu_Q)\) in the divisor-supported part of \(H^{1,2}(T)^g\) is a Zariski-closed condition on \(Q\) in the bundle of the spaces \(R_9^{[\omega]}\), over the pairs \((a,Q)\) with \(\mu_Q\) surjective. It therefore extends from rational Hodge classes to every such pair. Surjectivity of \(\mu_Q\) and \(\beta_Q\ne0\) are open conditions on \((F,a,Q)\). One such triple therefore gives a nonzero divisor-supported part of \(H^3(T)^g\) on a nonempty open set of threefolds, and the Higgs lemma applies to it as in the moving-class criterion.
 
-*Two witnesses.* The verifier of this section reconstructs \(\mu_Q\), its kernel and the classes \(\beta_Q(K)\) modulo \(109\) in two cases. At the Fermat member, take
+*Two witnesses.* In both examples work modulo \(109\) in the \(1247\) monomials of weight fifteen and character \(\omega\). Form the columns of all monomial multiples of the partial derivatives of \(\widetilde F\) in this space, then append the ten columns \(t\cdot K\cdot Q\) for the invariant cubic monomials \(K\). Row reduction on the first block gives \(1240\) pivots. The seven remaining rows of the second block represent \(\mu_Q\). For each kernel vector, back substitution gives the \(c_z\), hence \(\beta_Q(K)\) by restriction and reduction. For the socle pairing below, take a nonzero functional annihilating the Jacobian relations of \(F_b\) in weight eighteen and character \(\omega^2\).
+
+At the Fermat member, take
 
 \[
 a=5\bigl(x_0^3+x_1^3+x_2^3+x_3^3+x_0x_2x_3+x_1x_2x_3+x_3w\bigr),\qquad Q=x_2w^4 .
@@ -304,7 +306,7 @@ The only two-form of \(H^{2,0}(D)_\Psi\) has numerator \(x_0\) and character \(\
 
 so the pairing of the derivative lemma is nonzero.
 
-**Finite results.** The verifier of §13.1 also recomputes this seed from its generators modulo \(109\), with \(i=33\), and the Higgs forms at the Fermat member \(F_0\).
+**Finite results.** Combining the seed calculation with the Higgs forms at the Fermat member \(F_0\) gives the following table.
 
 | Calculation | Result |
 | --- | --- |
@@ -603,7 +605,7 @@ For the second, \(\delta_1q^-=\delta_0\delta_1-s\,\delta_1^2\). If \(\lambda\in 
 2. The same fourfolds and threefolds are described by \((\delta_1,\delta_0,-s^2R,s^{-1})\) in place of \((\delta_0,\delta_1,R,s)\). This leaves \(\kappa\) unchanged and replaces \(\delta_1q^-\) by \(-s^{-1}\delta_0q^-\). The right side is unchanged, because \(\kappa\,G\,q^-(\delta_0+s\,\delta_1)\) lies in \(J(F')\).
 3. The exchange \(\sigma_0\) carries \(Y_s\) to \(Y_{-s}\) and fixes an invariant class on \(X'\), and it multiplies \(\alpha\in H^{3,1}(X)[\chi]\) by \(-1\). Correspondingly, replacing \(s\) by \(-s\) changes the sign of \(\kappa\) and of the second formula.
 
-At the Fermat seed below, where \(R=0\) and \(F=F'=F_0\), this check holds automatically because \(\ell(F_0)\in J(F_0)\); the verifier also confirms it over \(\mathbb Z\) for the nontrivial pair \((F_0+5(X_0^2+Y_0^2)q_2q_{-2},\,5(X_0^2+Y_0^2),\,2)\), which has the same \(F'=F_0\) and kernel.
+At the Fermat seed below, where \(R=0\) and \(F=F'=F_0\), the first check holds automatically because \(\ell(F_0)\in J(F_0)\).
 
 **Remark: degree of the split section and Jacobian annihilators.** The same residue argument applies to a split-section family \(F'=F-R\,q_sq_{-s}\) with \(q_{\pm s}=\delta_0\pm s\,\delta_1\in S_d\) and \(R\in S_{6-2d}\) for \(d\in\{1,2,3\}\), whenever the base locus \(\{\delta_0=\delta_1=0\}\) is resolved: the pairing is proportional to \(\operatorname{soc}_{R(F')}(\lambda A\kappa\,\delta_0\delta_1)\) with \(\kappa=\dot R_1\dot s_2-\dot R_2\dot s_1\in S_{6-2d}\) (or, when \(d=3\) and \(R\) is constant while \(q_{\pm}=a\pm b\) vary, \(\operatorname{soc}_{R(F')}(\lambda A(\dot a_1\dot b_2-\dot a_2\dot b_1))\)). However, outside \(d=2\), symmetries of \(X'\) create automatic Jacobian annihilators that absorb kernel directions of \(\mu_\lambda\) without producing a nonzero two-form:
 
@@ -618,15 +620,21 @@ At \(d=2\) the partial derivatives of \(F'\) have degree five and create no such
 \mu_\lambda:(\dot R,\dot s)\longmapsto\bigl[(-\dot R\,q_sq_{-s}+2s\,\dot s\,R\,\delta_1^2)\,\lambda\bigr]\in R(F')_{18}^{[\det]} .
 \]
 
-At the Fermat member \(F_0\), the verifier [`scripts/verify-hodge-locus-span.py`](../scripts/verify-hodge-locus-span.py) checks the following finite statements modulo \(109\):
+At the Fermat member \(F_0\), work modulo \(109\) and order exponent tuples lexicographically in \(X_0,X_1,X_2,Y_0,Y_1,Y_2\). For \(P\)-invariance take even total degree in each pair. The \(Y\)-degree is even for \(H\)-invariant polynomials and odd for the numerators of the four sectors, since \(\det\tau=-1\). Take one signed sum per exchange orbit, discarding zero sums and counting each distinct monomial once. The two exchange signs on numerators are opposite to those on residues. In the Jacobian ring discard monomials with an exponent above four.
+
+The resulting bases of \(R(F_0)_6^H\), \(R(F_0)_6^{[\chi\det]}\) and \(R(F_0)_{12}^{[\chi\det]}\) consist of \(36,33,102\) unsigned orbit sums. Read the products of the first two bases at the least exponent tuple of each target orbit. For the last test order the first basis \(g_1,\ldots,g_{36}\) by least tuple. List the pairs \(1\le i\le j\le36\) lexicographically, omitting only those with \(g_i\cdot g_j=0\) in the Jacobian ring. Number the remaining pairs \((i_k,j_k)\) from \(1\) to \(411\), keeping repeated products. Use
+\[
+ \theta^{(r)}=\sum_{k=1}^{411} k^r\cdot\theta_{g_{i_k},g_{j_k}},\qquad r=0,1,2 .
+\]
+Up to a common nonzero factor, \(\theta_{g,h}(v,w)\) is the coefficient of \((X_0\cdot X_1\cdot X_2\cdot Y_0\cdot Y_1\cdot Y_2)^4\) in \(g\cdot h\cdot v\cdot w\). Taking the strict upper triangles of \(\Xi^{\mathsf T}\cdot\theta^{(r)}-\theta^{(r)}\cdot\Xi\) gives \(3\binom{33}{2}=1584\) linear equations.
 
 | Calculation | Result |
 | --- | --- |
 | \(\dim S_6^H\) and the four \(P\)-invariant sectors at \(F_0\) | \(40\), and the table above |
 | Rank of the multiplication \(R(F_0)_6^H\otimes R(F_0)_6^{[\chi\det]}\to R(F_0)_{12}^{[\chi\det]}\) | \(102\), the dimension of the target |
-| Matrices \(\Xi\) on \(R(F_0)_6^{[\chi\det]}\) with \(\Xi^{\mathsf T}\theta=\theta\,\Xi\) for three combinations \(\theta\) of the forms \(\theta_{g,h}\) | the scalars: rank \(1088\) of \(1089\) |
+| Matrices \(\Xi\) on \(R(F_0)_6^{[\chi\det]}\) with \(\Xi^{\mathsf T}\cdot\theta=\theta\cdot\Xi\) for \(\theta=\theta^{(0)},\theta^{(1)},\theta^{(2)}\) | only scalars (rank \(1088\) of \(1089\)) |
 
-These three lines verify the hypotheses of the [weight-four Higgs lemma](07-hodge-loci.md#76-weight-four-higgs-criteria) at \(F_0\). A rank modulo \(109\) is a lower bound for the rank in characteristic zero, and the scalars always commute with the forms.
+These three lines verify the hypotheses of the [weight-four Higgs lemma](07-hodge-loci.md#76-weight-four-higgs-criteria) at \(F_0\). A rank modulo \(109\) is a lower bound for the rank in characteristic zero, and scalar matrices always satisfy the equations. The [span calculation](../scripts/verify-hodge-locus-span.py) reproduces these ranks and the preceding seed calculations.
 
 For the seed point, take \(p_0=(F_0,0,2)\), where \(R=0\) and \(F=F'=F_0\). By Fermat nodality above, \(p_0\in\mathcal I^\circ\). In the Fermat Jacobian ring \(R(F_0)=\mathbb Q[Z_0,\ldots,Z_5]/(Z_0^5,\ldots,Z_5^5)\), the space \(R(F_0)_{18}^{[\det]}\) is three-dimensional with basis
 
@@ -661,7 +669,7 @@ in \(R(F_0)_{18}^{[\det]}\). Thus \(\mu_{\lambda_0}\) is surjective of rank thre
 \lambda_0\,A'\,\kappa\,\delta_0\delta_1=4\,X_0^4X_1^4X_2^4Y_0^4Y_1^4Y_2^4\ne0.
 \]
 
-The verifier checks these exact identities over \(\mathbb Z\), together with the first check of the remark above on \((F_0+5(X_0^2+Y_0^2)q_2q_{-2},\,5(X_0^2+Y_0^2),\,2)\) (where \(4R\,\delta_1^2\lambda_0\in J(F_0)\), so \(\mu_{\lambda_0}\) and \(\kappa\) are unchanged) and the explicit cycle calculation below.
+The vanishing for linear vector fields in the first of the three checks also applies to \((F_0+R\cdot q_2\cdot q_{-2},R,2)\) with \(R=5(X_0^2+Y_0^2)\). Here \(F'=F_0\) and \(R\cdot\delta_1^2\cdot\lambda_0=0\) in the Fermat Jacobian ring. Indeed \(\delta_1^2\) kills the first two summands of \(\lambda_0\), and \(R\) kills the third since \((X_0^2+Y_0^2)\cdot(X_0^3\cdot Y_0-X_0\cdot Y_0^3)=X_0^5\cdot Y_0-X_0\cdot Y_0^5\). Thus \(\mu_{\lambda_0}\) and \(\kappa\) are unchanged.
 
 **Proof of the paired-exchange support theorem.** By the table of sectors, it remains to prove the assertion for \(e_\chi\) and \(H^4(X,\mathbb Q)[\chi]\). Throughout, \(A'=(X_0^2+Y_0^2)X_1Y_1X_2^2\in S_6^{[\chi\det]}\), with class \(\alpha_{A'}\in H^{3,1}(X)[\chi]\) on each member \(X\), and "the pairing" at a point of \(\mathcal I^\circ\) and a class with numerator \(\lambda\) and surjective \(\mu_\lambda\) is the number \(\operatorname{soc}_{R(F')}(\lambda A'\kappa\,\delta_0\delta_1)\) for a basis of \(\ker\mu_\lambda\).
 
@@ -776,19 +784,24 @@ Take \(c=4,\ s=2,\ R=2z_0+2z_1+3z_2+4z_3\) and the following coefficient vectors
  (3,0,2,4)&(0,3,3,1)&(4,4,1,3)
  \end{pmatrix}.
 \]
-The [finite calculation](../scripts/verify_pfaffian.py) gives the diagonal coefficients \((1,1,1,1,1,2)\) in the order \(X_0,X_1,X_2,Y_0,Y_1,Y_2\). The forty columns of the differential complementary to \(R_1,s\), where \(R_1=[z_1]R\), are independent. On the three-space
+Expand \(F\) in the forty monomials above using \(p_2^2=z_2\cdot z_3\) and \(\delta_i^2=z_i^2-4p_i^2\) for \(i=0,1\). Since \(X_i^6+Y_i^6=z_i^3-3z_i\cdot p_i^2\) for the same two indices, the result is diagonal with coefficients \((1,1,1,1,1,2)\) in the order \(X_0,X_1,X_2,Y_0,Y_1,Y_2\). The differential has columns
+\[
+ \det N,\qquad z_k\cdot(c\cdot\operatorname{cof}_{ij}(N)+p_i\cdot p_j),\qquad
+ z_k\cdot q_s\cdot q_{-s},\qquad -2s\cdot R\cdot\delta_1^2
+\]
+for \(c\), the coefficients of \(N_{ij}\), those of \(R\) and \(s\), respectively. Deleting the columns for \(R_1=[z_1]R\) and \(s\) leaves a matrix of rank forty. On the three-space
 \[
  Y_1=X_0+3X_1+4X_2+3Y_0,\qquad Y_2=4X_0+4X_2
 \]
-the multiples of the quadric and the five quartic Pfaffians in degree nine have rank \(220=\binom{12}{3}\). Thus \(Z_b\) misses this three-space and has dimension at most one.
+multiply the quadric by the \(120\) monomials of degree seven and each of the five quartic Pfaffians by the \(56\) monomials of degree five. The resulting \(400\) rows have rank \(220=\binom{12}{3}\) in degree nine. Thus \(Z_b\) misses this three-space and has dimension at most one.
 
 **The two rows.** Use \(R_1,s\) in that order as local coordinates on the presentation surface. Form the coefficient of the divided trace and its derivative in \(s\) at fixed \(F,R_1\), projecting both numerators to \(\chi\cdot\det\). In the diagonal Jacobian ring retain exponents \(0\le e_i\le4\). Take one representative per exchange orbit, even in each pair and odd in the \(Y\)-block. Group the resulting \(33\) columns by
 \[
  (e_0+e_3,\ e_1+e_4,\ e_2,\ e_5\bmod 6),\qquad (e_3,e_4\bmod 2),
 \]
-with each modulus applying throughout its tuple. There are \(25\) singleton columns, all nonzero, and four pairs, all independent.
+with each modulus applying throughout its tuple. Use the lexicographically least exponent tuple in each orbit and sum the four exchanged coefficients, including repetitions. Order the columns lexicographically and the groups by their first column. There are \(25\) singleton columns, all nonzero, and four pairs with determinants \(4,4,3,2\) modulo five.
 
-For the computation one solves the two linear systems for the normalized tangent vectors. A step of five times the second vector keeps the output fixed modulo \(25\). Recompute both vectors there. Evaluate the ordinary trace modulo \(125\) at the two points, divide by five, then divide the difference by five to recover the derivative modulo five. This works for any lifts since the divided trace and normalized vectors are regular at the sample. To extract \(x^e\) from either degree-eighteen row, sum its values against \(x^{4\mathbf1-e}\) on \(\mathbb F_5^6\). The total degree is \(24\), so all six exponents must equal four for the sum to survive.
+Lift the sample point arbitrarily and solve the two linear systems for the normalized tangent vectors. Choose a second point congruent modulo \(25\) to the first plus five times its normalized \(s\)-tangent. This keeps \(F,R_1\) fixed modulo \(25\). Recompute both vectors at the second point. Evaluate the ordinary trace modulo \(125\) at the two points, divide by five, then divide the difference by five to recover the derivative modulo five. Regularity of the divided trace and the normalized vectors at the sample makes the result independent of these choices. To extract \(x^e\) from either degree-eighteen row, sum its values against \(x^{4\mathbf1-e}\) on \(\mathbb F_5^6\). The total degree is \(24\), so all six exponents must equal four for the sum to survive. The [Pfaffian calculation](../scripts/verify_pfaffian.py) reproduces these tests.
 
 These weights describe the action of independent sixth roots on the first two pairs and the last two individual coordinates, with independent signs on \(Y_0,Y_1\), up to the common volume character. The action preserves the diagonal equation and commutes with the numerator projection. Indeed conjugating either exchange by a sign only adds a paired sign. Character orthogonality now shows that the translates of the two rows span all \(33\) dimensions.
 
