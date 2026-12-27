@@ -18,10 +18,7 @@ To trade the two squares for a multiple of the product, factor a quadratic with 
 \]
 Then
 \[
-\begin{aligned}
- &\left(U+d\cdot V+\frac{C\cdot a\cdot d\cdot(x^2-d\cdot y^2)}{b}\right)\\
- &\quad{}\cdot\left(U+d^{-1}\cdot V+\frac{C\cdot a\cdot(y^2-d\cdot x^2)}{b}\right)=0.
-\end{aligned}
+ \left(U+d\cdot V+\frac{C\cdot a\cdot d\cdot(x^2-d\cdot y^2)}{b}\right)\cdot\left(U+d^{-1}\cdot V+\frac{C\cdot a\cdot(y^2-d\cdot x^2)}{b}\right)=0.
 \]
 Expanding gives \(F=H_d(x,y,z,t)\), where
 \[
