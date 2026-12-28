@@ -1,0 +1,9 @@
+{
+  "F": "H(X)+H(Y)+5\\cdot\\bigl(P(X,Y)+P(Y,X)\\bigr)",
+  "A": "Q\\cdot\\bigl(K(X)-K(Y)\\bigr)",
+  "definitions": [
+    "Q=\\sum_{i=0}^2 X_i\\cdot Y_i,\\qquad K(Z)=\\sum_{\\rm cyc} Z_0^3\\cdot Z_1",
+    "H(Z)=Z_0^5\\cdot Z_2+Z_1^5\\cdot Z_0+Z_2^5\\cdot Z_1-5Z_0^2\\cdot Z_1^2\\cdot Z_2^2",
+    "P(X,Y)=\\sum_{\\mathrm{cyc}}\\bigl(X_0^4\\cdot Y_2^2+4X_0^3\\cdot X_2\\cdot Y_0\\cdot Y_1-2X_0^2\\cdot X_1^2\\cdot Y_0\\cdot Y_2-4X_0^2\\cdot X_1\\cdot X_2\\cdot Y_1^2\\bigr)"
+  ]
+}

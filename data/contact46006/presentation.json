@@ -1,0 +1,10 @@
+{
+  "F": "f(X+Y)+f(X-Y)",
+  "A": "g(X+Y)-g(X-Y)",
+  "definitions": [
+    "f=h^2+Ck,\\quad g=\\det(\\nabla k,\\nabla C,\\nabla h)",
+    "h(z)=z_0^3+2z_2^3",
+    "C(z)=z_1^3+5z_1^2z_2-22z_1z_2^2-56z_2^3",
+    "k(z)=z_1^3-10z_1^2z_2+z_1z_2^2+120z_2^3"
+  ]
+}

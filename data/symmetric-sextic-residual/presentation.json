@@ -1,0 +1,10 @@
+{
+  "F": "F_0+t\\cdot(Q_X^2\\cdot Q_Y+2\\cdot Q_X\\cdot Q_Y^2)",
+  "A": "X_{0} \\cdot X_{1} \\cdot X_{2} \\cdot Y_{0} \\cdot Y_{1} \\cdot Y_{2}",
+  "definitions": [
+    "F_0=X_0^6+X_1^6+X_2^6+Y_0^6+Y_1^6+Y_2^6",
+    "t=\\frac{5}{7}",
+    "Q_X=X_0\\cdot X_1+X_1\\cdot X_2+X_2\\cdot X_0",
+    "Q_Y=Y_0\\cdot Y_1+Y_1\\cdot Y_2+Y_2\\cdot Y_0"
+  ]
+}

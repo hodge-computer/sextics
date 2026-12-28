@@ -1,0 +1,8 @@
+{
+  "F": "H+B",
+  "A": "X_{0}^{3} \\cdot Y_{0}^{3}",
+  "definitions": [
+    "H=X_{0}^{6} + \\frac{5}{7}\\cdot X_{0}^{5}\\cdot X_{1} + \\frac{5}{7}\\cdot X_{0}^{3}\\cdot X_{1}\\cdot Y_{0}\\cdot Y_{1} + \\frac{10}{7}\\cdot X_{0}\\cdot X_{1}^{5} + \\frac{10}{7}\\cdot X_{0}\\cdot X_{1}\\cdot Y_{0}^{3}\\cdot Y_{1} + X_{1}^{6} + Y_{0}^{6} + \\frac{5}{7}\\cdot Y_{0}^{5}\\cdot Y_{1} + \\frac{15}{7}\\cdot Y_{0}\\cdot Y_{1}^{5} + Y_{1}^{6}",
+    "B=X_{2}^{6} + \\frac{15}{7}\\cdot X_{2}^{4}\\cdot Y_{2}^{2} + \\frac{10}{7}\\cdot X_{2}^{2}\\cdot Y_{2}^{4} + Y_{2}^{6}"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "F": "F_0+X_0^3\\cdot X_1\\cdot Y_0\\cdot Y_1+X_1^3\\cdot X_2\\cdot Y_1\\cdot Y_2+\\frac1{14}(X_0^5\\cdot X_1+2\\cdot X_1^5\\cdot X_2+X_2^5\\cdot X_0)",
+  "A": "X_0^3\\cdot Y_0^3",
+  "definitions": [
+    "F_0=X_0^6+X_1^6+X_2^6+Y_0^6+Y_1^6+Y_2^6"
+  ]
+}
