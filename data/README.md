@@ -6,7 +6,7 @@ A solve PR adds `proof.json`, `Solution.lean`, `solution.md`, optional `witness.
 
 After a solve is merged, the publisher adds `acceptance.json` containing its contributor, original PR number/link, and acceptance date. `scripts/build-content.py` reads these records and any exported denominator in `witness.json` to generate status and credit. The website renders the current repository contents; proof verification belongs to CI before merging.
 
-`.rec` files use YAML. Exact polynomial expressions use the variable order `X0, X1, X2, Y0, Y1, Y2`, rational coefficients, and `**` for powers. These files contain no rendering settings, display LaTeX, or expanded coefficient lists. The build derives coefficients from the exact expressions. Saved planes, cameras, and display divisors belong in `slices/`; curated typesetting belongs in `assets/atlas-presentation.json`. An accepted target must not be silently repurposed for another `(F,q,A)`.
+`.rec` files use YAML. Exact polynomial expressions use the variable order `X0, X1, X2, Y0, Y1, Y2`, rational coefficients, and `**` for powers. These files contain no rendering settings, display LaTeX, or expanded coefficient lists. The build derives coefficients from the exact expressions. Saved planes, cameras, and display divisors belong in `slices/<id>/`; curated typesetting belongs in `assets/atlas-presentation.json`. An accepted target must not be silently repurposed for another `(F,q,A)`.
 
 ## Instance descriptions
 

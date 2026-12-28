@@ -104,7 +104,7 @@ def value(row, x):
 
 
 def check(full):
-    path = Path(__file__).resolve().parents[1] / 'slices/divisors/triple-deck-k3.json'
+    path = Path(__file__).resolve().parents[1] / 'slices/triple-deck-k3/divisor.json'
     nodes = json.loads(path.read_text())['nodes']
     parts = [part for op, *args in nodes if op == 'grid' for part in args[1]]
     assert [(p, m) for p, m, _ in parts] == [(1, [1]), (2, [1]), (2, [0, -56**2*25, -56**2*196])]
