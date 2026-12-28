@@ -51,8 +51,8 @@
     ]
   },
   "source": {
-    "path": "data/triple-deck-k3/Solution.lean",
-    "definition": "Submission.certificate"
+    "path": "slices/notes/triple-deck-k3.md",
+    "definition": "One denominator for every branch"
   },
   "output": 47,
   "nodes": [

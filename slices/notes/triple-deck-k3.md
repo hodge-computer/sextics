@@ -6,11 +6,11 @@ Taking \(s=1\) or \(s=-1\) and then projecting radially to the unit sphere gives
 
 Three bright curves on each component come from the coordinate planes \(a=0\), \(y=0\), \(r=0\). The others come from the leading Taylor equations on the three sheets of the cubic. Away from those planes, a bright point is where a nonconstant polynomial path of degrees at most \((1,2,3)\) through the corresponding point stays on the same level of a sheet. The path may be complex. The two polynomials that detect these paths have degrees \(420\) and \(1040\) on the section.
 
-The target numerator \(x^3\cdot a^3\) vanishes throughout this plane. We first choose a clearing on the fourfold and only then cut by the plane. The picture records the zeros of that clearing. It makes no claim of minimality. The construction uses the pencil of `kejace` and the [weighted Taylor argument](../../data/cyclic-triple-fano/solution.md) of `benediamond`. OpenAI Codex assisted with the computation and visualization.
+The target numerator \(x^3\cdot a^3\) vanishes throughout this plane. We first choose a clearing on the fourfold and only then cut by the plane. The picture records the zeros of that clearing. The construction uses the pencil of `kejace`, the [weighted Taylor argument](../../data/cyclic-triple-fano/solution.md) of `benediamond` and the lifting and trace methods of `fqlx` and Jason Long (`HeadOfNaps`). OpenAI Codex assisted with the computation and visualization.
 
 ## One denominator for every branch
 
-We realize the existential choices in the [solution](../../data/triple-deck-k3/solution.md) by the fields constructed in its proofs. On each sheet take a simple point of the Taylor equations in a finite extension, then apply normalized trace. The same homogeneous clearing works for **every** choice of these points. In particular, we need no assumption that the trace averages the entire zero scheme of the Taylor equations.
+The [solution](../../data/triple-deck-k3/solution.md) moves both weight-one coordinates on each sheet. For the display we construct a separate certificate on the same sheets by fixing \(y\). This gives a square system of Taylor equations with an explicit resultant. The same homogeneous clearing works for **every** choice of a simple branch on each sheet, followed by normalized trace.
 
 Write \(C=5/7\), \(U=q^3\), \(V=r^3\), \(z=a^2\), \(t=p^3\), and \(h=q\cdot r/p^2\). The three labels \(d\) are the roots of
 \[
@@ -26,7 +26,9 @@ On a labelled sheet use the form
  B&=\frac{C^2\cdot d^2}{b^2},\qquad E=-\frac{C^2\cdot d\cdot(1+d^2)}{b^2}.
 \end{aligned}
 \]
-Here \(y,h,d\) stay fixed when moving \(x,z,t\). At the initial point \(H_d=F\). Write \(\tau\) for time and set
+The factorization in the [solution](../../data/triple-deck-k3/solution.md#a-cubic-of-slopes) gives \(H_d=F\). Each sheet has independent coordinates \((x,y,z,t,h,d)\). Indeed, with \(Z=q\cdot\partial_q-r\cdot\partial_r\) their Jacobian determinant is \(6a\cdot Z(d)\). If \(Z(d)=0\), differentiating \(P(d)=0\) gives \(b\cdot(U-d\cdot V)=0\), while none of \(1,-1,U/V\) is a root at the generic point.
+
+Hold \(y,h,d\) fixed and move \(x,z,t\) along the path
 \[
 \begin{aligned}
  x(\tau)&=x+u\cdot\tau,\\
@@ -35,6 +37,17 @@ Here \(y,h,d\) stay fixed when moving \(x,z,t\). At the initial point \(H_d=F\).
 \end{aligned}
 \]
 Let \(f_i=[\tau^i]H_d\) and \(g_i=[\tau^i](x(\tau)^3\cdot z(\tau))\) along this path. The equations are \(f_i+g_{i-1}=0\) for \(1\le i\le6\). In the jets \((u,v,w,\rho,\sigma,\ell)\) of weights \((1,1,2,1,2,3)\), \(f_i\) and \(g_i\) each have weight \(i\).
+
+A simple branch exists. At
+\[
+ (x,y,z,t,h,d)=(0,0,2,3,0,2),\qquad
+ (u,v,w,\rho,\sigma,\ell)=(1,2,2,1,1,2)
+\]
+modulo five, all six equations vanish and their Jacobian determinant in the jets is \(4\). Over the integral polynomial ring in the independent coordinates with \(7d\cdot(1-d^2)\) inverted, the locus of solutions with invertible Jacobian is étale over the base. Its image is open and contains this point, hence contains the generic point. Take a solution there over a finite extension.
+
+On each simple branch the first equation gives \(\alpha(H_d)=-x^3\cdot z\) for \(\alpha=(u,v,\rho)\). The [simple branch criterion](../../docs/04-explicit-constructions.md#weighted-taylor-directions) gives \(\operatorname{div}_{x,z,t}\alpha=0\) since the moving weights sum to six and \(x^3\cdot z\) has weight five. Indeed if \(J_0\) is the jet Jacobian and \(N\) shifts rows up by one, appending zero, the derivatives of \(u,v,\rho\) in \(x,z,t\), respectively, are the first, second and fourth diagonal entries of \(-J_0^{-1}\cdot N\cdot J_0\). Shifting each higher jet column gives the preceding one, so the other diagonal entries vanish. The divergence is therefore the full trace, which is zero.
+
+### Constructing the denominator
 
 To evaluate coefficients even at \(q=0\), substitute
 \[
@@ -66,7 +79,7 @@ Here is how the pullback affects the clearing. Let \(\phi_d=(x,y,z,t,h,d)\) in t
 \[
  \frac1{36d}\cdot\operatorname{adj}(D\phi_d)\cdot\alpha_d
 \]
-over the three labels, with normalized trace on the jet values understood. In the frame of the solution, with \(Z=q\cdot\partial_q-r\cdot\partial_r\), the determinant is \(6a\cdot Z(d)\), and the moving columns of the inverse differential are \(B_i-(B_i(d)/Z(d))\cdot Z\). All three moving frames are available at the generic point. Otherwise \(Z(d)=0\) gives \(b\cdot(U-d\cdot V)=0\) by differentiating \(P(d)=0\), while none of \(1,-1,U/V\) is a root over the ambient function field. This gives exactly the two terms of the transport formula. Indeed \(dz\wedge dt=-6a\cdot p^2\cdot(dp\wedge da)\), and the product of the labels is \(U/V\), giving \(\sum_d \det(D\phi_d)/d=36a\). The cofactor identity and the equations \(\operatorname{div}\alpha_d=0\), \(\alpha_d(H_d)=-x^3\cdot z\) give
+over the three labels, with normalized trace on the jet values understood. As in the [solution](../../data/triple-deck-k3/solution.md#integration-at-fixed-slope), the factor \(1/36\) accounts for the six in \(\det(D\phi_d)=6a\cdot Z(d)\) and the six in the logarithmic sum. The product of the labels is \(U/V\), giving \(\sum_d \det(D\phi_d)/d=36a\). The cofactor identity and the equations \(\operatorname{div}\alpha_d=0\), \(\alpha_d(H_d)=-x^3\cdot z\) give
 \[
  \operatorname{div}M=0,\qquad M(F)=-x^3\cdot a^3=-A.
 \]
@@ -104,7 +117,7 @@ Scaling the six ambient variables leaves \(h,d\) fixed. Give \(\tau\) degree one
 \]
 The degrees of the jets also hold on **each** simple branch. Apply the ambient Euler derivation to the six equations and subtract the formal weighted Euler identities. The jet Jacobian annihilates the difference between the derivatives of the jets and the indicated degrees times the jets. It is invertible, so this difference vanishes. Normalized trace commutes with the Euler derivation as well. A cofactor omitting a coordinate of degree \(j\) has degree \(2-j\), and its velocity has degree \(j-1\). Hence \(D\cdot M\) has degree \(5815\).
 
-Below we check \(D\ne0\) at a point of \(F=0\). Since \(F\) is irreducible, \(D\) is coprime to \(F\). Thus \(F\cdot W=M\) is regular at the generic point of \(F=0\), and its divergence vanishes. In the pole reduction of the [solution](../../data/triple-deck-k3/solution.md) one can take pole bound zero and the normalization correction zero. This gives the field \(-M\). For \(N=-D\cdot M\), the identities for \(M\) give
+Below we check \(D\ne0\) at a point of \(F=0\). Since \(F\) is irreducible, \(D\) is coprime to \(F\). The field \(-M\) is regular at the generic point of \(F=0\), has zero divergence and sends \(F\) to \(A\). Thus \(N=-D\cdot M\) gives the certificate
 \[
  N(F)=A\cdot D,\qquad D\cdot\operatorname{div}N-N(D)=0.
 \]
