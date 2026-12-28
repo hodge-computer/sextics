@@ -46,12 +46,12 @@ jobs:
           gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate --slurp > /tmp/publish-files.json
           python3 - <<'PYCODE'
           import json, os, re
+          from scripts.proposals.publish import new_solves
           pr=json.load(open('/tmp/publish-pr.json'))
           head=pr['head']['sha']; merge=pr['merge_commit_sha']
           assert pr['merged'] and all(re.fullmatch(r'[0-9a-f]{40}', sha) for sha in (head,merge))
           pages=json.load(open('/tmp/publish-files.json'))
-          paths=[item['filename'] for page in pages for item in page if item['status']=='added']
-          solve=any(re.fullmatch(r'data/[^/]+/proof\.json',path) for path in paths)
+          solve=bool(new_solves(pages))
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               print('head='+head,file=f)
               print('solve='+str(solve).lower(),file=f)

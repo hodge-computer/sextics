@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "kind": "polynomial-program",
   "source": {
     "path": "data/tie-offblock-ytype-d4-strict-rational/witness.json",

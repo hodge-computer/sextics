@@ -59,7 +59,7 @@ def verification_plan(root, changed):
         prefix = f"data/{folder.name}/"
         direct = any(
             p.startswith(prefix) and
-            (p.endswith(".lean") or Path(p).name in ("instance.rec", "proof.json", "witness.json"))
+            (p.endswith(".lean") or Path(p).name in ("instance.rec", "witness.json"))
             for p in changed
         )
         if direct or verifier_changed or (set(used) | {"HodgeComputer.Verify"}) & affected:
@@ -145,7 +145,6 @@ def main():
                 ROOT,
                 files,
                 yaml.safe_load((folder / "instance.rec").read_text()),
-                json.loads((folder / "proof.json").read_text()),
                 order,
                 used,
                 policy,

@@ -23,7 +23,7 @@ class CreditRecording(unittest.TestCase):
         self.pr = {'merged': True, 'base': {'ref': 'main', 'repo': {'full_name': publish.REPOSITORY}},
                    'merge_commit_sha': 'a'*40, 'user': {'login': 'contributor'},
                    'merged_at': '2026-01-01T00:00:00Z', 'html_url': f'https://github.com/{publish.REPOSITORY}/pull/12'}
-        self.changes = [[{'status': 'added', 'filename': 'data/example/proof.json'}]]
+        self.changes = [[{'status': 'added', 'filename': 'data/example/Solution.lean'}]]
 
     def call(self):
         def output(args, **kwargs):
@@ -35,7 +35,7 @@ class CreditRecording(unittest.TestCase):
         self.call()
         path = self.folder/'acceptance.json'
         original = path.read_text()
-        self.assertEqual(json.loads(original), {'schemaVersion': 2, 'githubLogin': 'contributor',
+        self.assertEqual(json.loads(original), {'githubLogin': 'contributor',
                          'acceptedAt': self.pr['merged_at'], 'pullRequest': {'number': 12, 'url': self.pr['html_url']}})
         (self.folder/'Solution.lean').write_text('-- maintained proof source\n')
         self.call()
@@ -46,6 +46,12 @@ class CreditRecording(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.call()
         self.assertFalse((self.folder/'acceptance.json').exists())
+
+    def test_only_added_solution_entry_points_award_credit(self):
+        others = [{'status': 'added', 'filename': 'data/example/' + name}
+                  for name in ('Helper.lean', 'solution.md', 'witness.json')]
+        self.assertEqual(publish.new_solves([others]), [])
+        self.assertEqual(publish.new_solves([others, *self.changes]), ['example'])
 
     def test_modifying_an_existing_proof_does_not_award_new_credit(self):
         self.changes[0][0]['status'] = 'modified'
