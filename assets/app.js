@@ -51,7 +51,8 @@
     const sr = scroller.getBoundingClientRect();
     let nextTop = scroller.scrollTop;
     if (block === 'start') {
-      nextTop = scroller.scrollTop + (tr.top - sr.top) - 16;
+      const offset = target.closest('#chapterBody') ? $('chapterOutline').offsetHeight : 0;
+      nextTop = scroller.scrollTop + (tr.top - sr.top) - offset - 16;
     } else if (block === 'center') {
       nextTop = scroller.scrollTop + (tr.top - sr.top) - (sr.height - tr.height) / 2;
     } else if (block === 'nearest') {
@@ -641,6 +642,93 @@
       .join('');
   }
 
+  // The chapter is typeset once. Both the outline and ordinary book links
+  // use the same routes, including repeated clicks and browser history.
+  let chapter = null;
+
+  function buildOutline(page) {
+    const outline = $('chapterOutline');
+    const list = $('chapterSections');
+    const headings = [...$('chapterBody').querySelectorAll('h2[id], h3[id]')];
+    const base = '#technical-information/' + page.id;
+    const links = [null, ...headings].map((heading) => {
+      const link = document.createElement('a');
+      link.href = base + (heading ? '/' + encodeURIComponent(heading.id) : '');
+      if (heading) {
+        link.classList.toggle('subsection', heading.tagName === 'H3');
+        // Preserve typeset mathematics without copying the heading ID.
+        link.append(...heading.cloneNode(true).childNodes);
+      } else link.textContent = 'Chapter opening';
+      return link;
+    });
+    list.replaceChildren(...links);
+    outline.hidden = !headings.length;
+    chapter = { id: page.id, headings, links, active: -1 };
+  }
+
+  function updateLocation() {
+    if (!chapter) return;
+    const scroller = getMainScroller();
+    const boundary = $('chapterOutline').getBoundingClientRect().bottom + 24;
+    let index = 0;
+    if (scroller.scrollTop > 0 && scroller.scrollHeight - scroller.scrollTop <= scroller.clientHeight + 1) {
+      index = chapter.headings.length;
+    } else {
+      for (const heading of chapter.headings) {
+        if (heading.getBoundingClientRect().top > boundary) break;
+        index++;
+      }
+    }
+    if (chapter.active === index) return;
+    chapter.links[chapter.active]?.removeAttribute('aria-current');
+    chapter.active = index;
+    const link = chapter.links[index];
+    link.setAttribute('aria-current', 'location');
+    if (index) $('chapterLocation').replaceChildren(...link.cloneNode(true).childNodes);
+    else $('chapterLocation').textContent = 'In this chapter';
+  }
+
+  function bindOutline() {
+    const outline = $('chapterOutline');
+    const list = $('chapterSections');
+    outline.addEventListener('toggle', () => {
+      if (!outline.open || !chapter) return;
+      if (list.getBoundingClientRect().bottom > getMainScroller().getBoundingClientRect().bottom) {
+        scrollTargetInContainer(outline, { behavior: 'instant' });
+      }
+      updateLocation();
+      const active = chapter.links[chapter.active];
+      list.scrollTop = active.offsetTop - (list.clientHeight - active.offsetHeight) / 2;
+    });
+    for (const event of ['pointerdown', 'focusin']) {
+      document.addEventListener(event, (e) => {
+        if (outline.open && !outline.contains(e.target)) outline.open = false;
+      });
+    }
+    outline.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && outline.open) {
+        e.stopPropagation();
+        outline.open = false;
+        outline.querySelector('summary').focus({ preventScroll: true });
+      }
+    });
+    // The scroll container switches at the stacked-layout breakpoint.
+    for (const scroller of [$('main'), document.querySelector('.workbench-body')]) {
+      scroller.addEventListener('scroll', updateLocation, { passive: true });
+    }
+    if (typeof ResizeObserver === 'function') new ResizeObserver(updateLocation).observe($('chapterBody'));
+  }
+
+  function jumpToChapter(anchor) {
+    const target = anchor && $('chapterBody').querySelector('#' + CSS.escape(anchor));
+    if (target) {
+      scrollTargetInContainer(target, { behavior: 'instant' });
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    } else window.HodgeScroll.resetMain();
+    updateLocation();
+  }
+
   async function renderChapter(chapterId, anchor, loadId) {
     const page = state.chapters.find((p) => p.id === chapterId);
     if (!page) {
@@ -656,10 +744,13 @@
       if (loadId !== state.loadId) return;
       $('chapterBody').innerHTML = content;
       typeset($('chapterBody'));
-      if (anchor) {
-        const target = [...$('chapterBody').querySelectorAll('[id]')].find((n) => n.id === anchor);
-        if (target) scrollTargetInContainer(target, { block: 'start', behavior: 'instant' });
-      }
+      buildOutline(page);
+      jumpToChapter(anchor);
+      // A cold load can change line breaks above a deep link as fonts arrive.
+      const top = getMainScroller().scrollTop;
+      if (anchor) document.fonts.ready.then(() => {
+        if (loadId === state.loadId && getMainScroller().scrollTop === top) jumpToChapter(anchor);
+      });
     } catch (error) {
       if (loadId === state.loadId)
         $('chapterBody').innerHTML = '<p>This chapter could not be loaded. Please try again.</p>';
@@ -1226,6 +1317,14 @@
       $('infoDialog').close();
     }
 
+    $('chapterOutline').open = false;
+    if (chapter && chapter.id === chapterId) {
+      jumpToChapter(destination.anchor);
+      return;
+    }
+    chapter = null;
+    $('chapterOutline').hidden = true;
+
     // Navigation within an instance preserves its discussion draft and surface.
     if (
       page === 'case' &&
@@ -1484,6 +1583,7 @@
       $('caseSearch').focus();
     });
     bindAtlasKeyboardNav();
+    bindOutline();
 
     syncDialogBounds();
     if (typeof ResizeObserver === 'function') {

@@ -3471,6 +3471,133 @@ body.case-page:not(.exploring) .slice-title {
   margin-bottom: 28px;
 }
 
+/* The outline is pinned to the reading pane, below the global toolbar. */
+.chapter-outline {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-bottom: 0;
+  font: 600 13px/1.4 var(--sans);
+}
+
+.chapter-outline summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+  list-style: none;
+}
+
+.chapter-outline summary::-webkit-details-marker {
+  display: none;
+}
+
+.chapter-outline svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.chapter-outline[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+
+#chapterLocation {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chapter-outline nav {
+  position: absolute;
+  inset: 100% -1px auto;
+  max-height: min(52dvh, 28rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block: 5px;
+  border: 1px solid var(--rule);
+  background: var(--card);
+  box-shadow: var(--shadow-menu);
+}
+
+.chapter-outline a {
+  display: block;
+  padding: 9px 14px;
+  color: var(--ink);
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  outline-offset: -2px;
+}
+
+.chapter-outline a.subsection {
+  padding: 7px 14px 7px 32px;
+  font-weight: 400;
+  color: var(--ink-secondary);
+}
+
+.chapter-outline a:hover,
+.chapter-outline summary:hover {
+  background: var(--row-hover);
+}
+
+.chapter-outline a[aria-current] {
+  background: var(--accent-tint);
+  border-left-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.chapter-outline:not([hidden]) + .reading-sheet {
+  border-top: 0;
+}
+
+.statement {
+  margin: 22px 0 18px;
+  padding-left: 16px;
+  border-left: 2px solid var(--accent);
+  color: var(--ink);
+}
+
+.statement.remark,
+.statement.example {
+  border-left-color: var(--rule);
+  color: var(--ink-secondary);
+}
+
+.statement > header {
+  margin-bottom: 8px;
+  font: 600 18px/1.35 var(--display);
+}
+
+.statement > header > a {
+  font: 600 12px/1.5 var(--mono);
+  white-space: nowrap;
+  margin-right: 6px;
+  text-decoration: none;
+}
+
+.statement > header > a:hover {
+  text-decoration: underline;
+}
+
+.statement > header > strong {
+  font-weight: 600;
+}
+
+.statement.remark > header > a,
+.statement.example > header > a {
+  color: var(--ink-secondary);
+}
+
+.statement > :last-child {
+  margin-bottom: 0;
+}
+
 .chapter-directory {
   margin-bottom: 28px;
 }
