@@ -1,0 +1,7 @@
+{
+  "F": "F_0+\\tfrac12\\cdot\\sum_{\\rm cyc} X_0^3\\cdot X_1\\cdot Y_0\\cdot Y_1+(X_0\\cdot X_1\\cdot X_2)^2",
+  "A": "\\sum_{\\rm cyc} X_0\\cdot Y_0\\cdot X_1^2\\cdot X_2^2",
+  "definitions": [
+    "F_0=\\sum_{i=0}^2(X_i^6+Y_i^6)"
+  ]
+}

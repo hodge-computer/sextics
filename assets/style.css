@@ -35,10 +35,6 @@ html[data-theme='light'] {
   --open: #8F2420;
   --open-tint: #F7E8E7;
   --open-border: #DFB0AD;
-  --existence-known: #7A4B06;
-  --existence-known-tint: #FBF1D9;
-  --existence-known-border: #DEC07A;
-  --existence-unknown-border: #C8BEA9;
   --meter-track: #DFB0AD;
 
   /* On-fill foreground tokens */
@@ -135,10 +131,6 @@ html[data-theme='dark'] {
   --open: #FF5470;
   --open-tint: rgba(255, 84, 112, 0.12);
   --open-border: rgba(255, 84, 112, 0.40);
-  --existence-known: #F6C85F;
-  --existence-known-tint: rgba(246, 200, 95, 0.11);
-  --existence-known-border: rgba(246, 200, 95, 0.38);
-  --existence-unknown-border: rgba(143, 161, 189, 0.34);
   --meter-track: rgba(255, 84, 112, 0.24);
 
   /* High-contrast dark ink on luminous neon fills */
@@ -2395,22 +2387,6 @@ body.case-page:not(.exploring) .slice-title {
   color: var(--solved);
   background: var(--solved-tint);
   border-color: var(--solved-border);
-  cursor: help;
-}
-
-.badge-existence-known {
-  color: var(--existence-known);
-  background: var(--existence-known-tint);
-  border-color: var(--existence-known-border);
-  font-weight: 500;
-  cursor: help;
-}
-
-.badge-existence-unknown {
-  color: var(--muted);
-  background: transparent;
-  border-color: var(--existence-unknown-border);
-  border-style: dashed;
   cursor: help;
 }
 

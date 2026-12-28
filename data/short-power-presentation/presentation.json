@@ -1,0 +1,9 @@
+{
+  "F": "F_0+\\frac5{7^7}\\cdot\\bigl((L+M)^6+(L-M)^6\\bigr)",
+  "A": "X_{0}^{3} \\cdot Y_{0}^{3}",
+  "definitions": [
+    "F_0=\\sum_{i=0}^{2}(X_i^6+Y_i^6)",
+    "L=X_0+2\\cdot X_1+3\\cdot X_2",
+    "M=Y_0+3\\cdot Y_1+5\\cdot Y_2"
+  ]
+}

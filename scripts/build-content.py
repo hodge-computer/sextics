@@ -64,7 +64,6 @@ def polynomial(expression, degree=None):
 
 
 catalogue = json.loads((ROOT / 'data/catalogue.json').read_text())
-presentation = json.loads((ROOT / 'assets/atlas-presentation.json').read_text())
 summaries = []
 unknown = {p.name for p in SLICES.iterdir() if p.is_dir()} - {'home', *catalogue['instanceIds']}
 require(not unknown, f'Unknown slice folders: {sorted(unknown)}')
@@ -76,13 +75,11 @@ for rid in catalogue['instanceIds']:
     record = yaml.load((folder / 'instance.rec').read_text(), Loader=yaml.CSafeLoader)
     require(record['id'] == rid, f'{rid}: mismatched instance ID')
     require(record['q'] in (1, 2), f'{rid}: unsupported pole order')
-    display = presentation[rid]
+    display = json.loads((folder / 'presentation.json').read_text())
+    require(set(display) == {'F', 'A', 'definitions'}, f'{rid}: unexpected presentation fields')
     for name, degree in (('F', 6), ('A', 6 * record['q'])):
         record[name] = {**polynomial(record[name], degree), 'latex': display[name]}
-    record['category'] = display['category']
     record['displayDefinitions'] = display['definitions']
-    if display.get('existenceKnown') is True:
-        record['existenceKnown'] = True
     slice_dir = SLICES / rid
     display_divisor = slice_dir / 'divisor.json'
     record['render'] = json.loads((slice_dir / 'slice.json').read_text())
@@ -124,10 +121,8 @@ for rid in catalogue['instanceIds']:
         require(record['formalStatus'] == 'proved', f'{rid}: divisor notes require an accepted proof')
         record['content']['visualization'] = visualization(rid)
     dump(ATLAS / rid / 'record.json', record)
-    summary = {k: record[k] for k in ['id', 'title', 'formalStatus', 'evidenceKind', 'category', 'q']}
+    summary = {k: record[k] for k in ['id', 'title', 'formalStatus', 'evidenceKind', 'q']}
     summary['path'] = f'assets/atlas/{rid}/record.json'
-    if record.get('existenceKnown') is True:
-        summary['existenceKnown'] = True
     if 'credit' in record:
         summary['credit'] = record['credit']
     summaries.append(summary)

@@ -1,0 +1,10 @@
+{
+  "F": "\\tfrac12\\cdot\\bigl(f(U)+f(V)\\bigr)",
+  "A": "\\tfrac14\\cdot\\bigl(B(U)-B(V)\\bigr)",
+  "definitions": [
+    "U=X+Y,\\quad V=X-Y,\\quad B(x,y,z)=x^2\\cdot y^2\\cdot z^2",
+    "f(x,y,z)=g(x,y)+z^2\\cdot h(x,y)+z^4\\cdot(x\\cdot y-y^2)+z^6",
+    "g(x,y)=x^6-x^5\\cdot y+2x^3\\cdot y^3+y^6",
+    "h(x,y)=-x^3\\cdot y+x^2\\cdot y^2+2x\\cdot y^3+y^4"
+  ]
+}

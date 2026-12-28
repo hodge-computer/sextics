@@ -1,0 +1,9 @@
+{
+  "F": "\\frac12\\cdot\\bigl(f(X+Y)+f(X-Y)\\bigr)",
+  "A": "X_{0} \\cdot X_{1} \\cdot X_{2} \\cdot Y_{0} \\cdot Y_{1} \\cdot Y_{2}",
+  "definitions": [
+    "X=(X_0,X_1,X_2),\\quad Y=(Y_0,Y_1,Y_2)",
+    "t=\\frac57",
+    "f(a,b,c)=a^6+b^6+c^6+t\\cdot(a^5\\cdot b+2\\cdot b^5\\cdot c+3\\cdot c^5\\cdot a+a^2\\cdot b^3\\cdot c)"
+  ]
+}

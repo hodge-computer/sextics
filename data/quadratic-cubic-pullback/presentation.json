@@ -1,0 +1,12 @@
+{
+  "F": "\\sum_{i=0}^5 Q_i^3",
+  "A": "X_{0}^{3} \\cdot Y_{0}^{3}",
+  "definitions": [
+    "Q_0=X_{0}^{2} + \\frac{5 \\cdot X_{1} \\cdot X_{2}}{7} + \\frac{5 \\cdot Y_{0} \\cdot Y_{1}}{7}",
+    "Q_1=\\frac{5 \\cdot X_{0} \\cdot X_{2}}{11} + X_{1}^{2} + \\frac{5 \\cdot Y_{1} \\cdot Y_{2}}{11}",
+    "Q_2=\\frac{5 \\cdot X_{0} \\cdot X_{1}}{13} + X_{2}^{2} + \\frac{5 \\cdot Y_{0} \\cdot Y_{2}}{13}",
+    "Q_3=\\frac{5 \\cdot X_{0} \\cdot X_{1}}{17} + Y_{0}^{2} + \\frac{5 \\cdot Y_{1} \\cdot Y_{2}}{17}",
+    "Q_4=\\frac{5 \\cdot X_{1} \\cdot X_{2}}{19} + \\frac{5 \\cdot Y_{0} \\cdot Y_{2}}{19} + Y_{1}^{2}",
+    "Q_5=\\frac{5 \\cdot X_{0} \\cdot X_{2}}{23} + \\frac{5 \\cdot Y_{0} \\cdot Y_{1}}{23} + Y_{2}^{2}"
+  ]
+}

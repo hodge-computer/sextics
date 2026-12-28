@@ -1,0 +1,8 @@
+{
+  "F": "F_0+\\tfrac57\\cdot\\bigl(P+X_0\\cdot Y_0^2\\cdot X_2^3+X_1^2\\cdot Y_0\\cdot Y_1^3+X_0^2\\cdot Y_0\\cdot Y_2^3\\bigr)",
+  "A": "X_0^3\\cdot Y_0^3",
+  "definitions": [
+    "F_0=\\sum_{i=0}^2(X_i^6+Y_i^6)",
+    "P=X_0\\cdot X_1^3\\cdot Y_0^2+X_0\\cdot X_1\\cdot Y_0^4"
+  ]
+}

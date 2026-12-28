@@ -31,7 +31,6 @@
   };
 
   const isProved = (r) => r.formalStatus === 'proved';
-  const isExistenceKnown = (r) => r.existenceKnown === true;
   const group = (r) => (isProved(r) ? 'solved' : 'open');
   const groupNames = { open: 'Open targets', solved: 'Solved' };
   const groupOrder = ['open', 'solved'];
@@ -447,8 +446,6 @@
     if (!program) {
       const link = '#case/' + encodeURIComponent(record.id);
       if (isProved(record)) return '<p><a href="' + link + '/solution">Solved</a> · No divisor display yet.</p>';
-      if (isExistenceKnown(record)) return '<p>Existence is known. The formal proof is still open. ' +
-        'This view shows the sextic alone.</p>';
       return '<p>This target is still open. You can explore the sextic ' + math('F=0') +
         ' here. The ' + math('D=0') + ' switch will become available when a solution has a divisor to draw.</p>' +
         '<p><a href="' + link + '/discussion">Follow the discussion</a></p>';
@@ -873,8 +870,7 @@
       const record = state.scene;
       if (!record || state.surfaceState === 'error') toggle.title = 'Divisor display unavailable.';
       else if (isProved(record)) toggle.title = 'Solved. No divisor is displayed on this slice.';
-      else if (isExistenceKnown(record)) toggle.title = 'Existence is known. A formal solution is still open.';
-      else toggle.title = 'Open problem. No certificate divisor is known.';
+      else toggle.title = 'Open target. No divisor is displayed on this slice.';
     }
     toggle.setAttribute('aria-label', toggle.title);
   }
@@ -940,7 +936,7 @@
       if (!query) return true;
       const statusText = isProved(r)
         ? `solved ${r.evidenceKind === 'explicit-certificate' ? 'explicit certificate' : r.evidenceKind === 'existence-proof' ? 'existence proof' : ''}`
-        : `open ${isExistenceKnown(r) ? 'existence known' : 'existence unknown'}`;
+        : 'open';
       return `${r.number} ${r.id} ${r.title} ${statusText} ${r.evidenceKind} q=${r.q} q = ${r.q}`
         .toLowerCase()
         .includes(query);
@@ -1082,9 +1078,7 @@
         : record.evidenceKind === 'existence-proof'
           ? '<span class="badge badge-evidence" title="Verified Lean proof establishing certificate existence without an explicit denominator D.">Existence proof</span>'
           : ''
-      : isExistenceKnown(record)
-        ? '<span class="badge badge-existence-known" title="Certificate existence is established by a general theorem; an explicit certificate or formal proof remains open.">Existence known</span>'
-        : '<span class="badge badge-existence-unknown" title="Neither certificate existence nor an explicit construction is established yet.">Existence unknown</span>';
+      : '<span class="badge" title="No Lean proof has been accepted for this target.">Open</span>';
 
     $('caseBody').innerHTML = `<div class="case-meta">
         <span class="badge badge-q">${math(`q = ${record.q}`)}</span>

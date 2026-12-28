@@ -1,0 +1,10 @@
+{
+  "F": "F_0+\\frac{1}{9973}\\sum_{\\alpha\\in\\mathcal E}c_\\alpha Z^\\alpha",
+  "A": "X_{0}^{3} Y_{0}^{3}",
+  "definitions": [
+    "\\mathcal E=\\{\\alpha\\in\\mathbb N^6:|\\alpha|=6,\\ \\alpha_3+\\alpha_4+\\alpha_5\\equiv0\\pmod2,\\ \\max_i\\alpha_i<6\\}",
+    "c_\\alpha=1+\\Bigl(\\sum_{i=0}^{5}(i+3)(\\alpha_i+1)^2\\bmod17\\Bigr)",
+    "Z=(X_0,X_1,X_2,Y_0,Y_1,Y_2)",
+    "F_0=\\sum_{i=0}^{2}(X_i^6+Y_i^6)"
+  ]
+}
