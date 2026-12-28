@@ -1,1 +1,0 @@
-The [solution](../../data/holdout/solution.md) integrates a polynomial density on a quotient of a Fermat cover. The field comes from a polynomial curve through a generic point. Its coefficients and the resulting denominator after trace and pole reduction are unspecified, so the proof gives no equation for the divisor on this section.

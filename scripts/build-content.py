@@ -12,6 +12,7 @@ from polynomials import exact_polynomial
 
 ROOT = Path(__file__).resolve().parents[1]
 ATLAS = ROOT / 'assets/atlas'
+SLICES = ROOT / 'slices'
 outputs = {}
 
 def require(condition, message):
@@ -46,7 +47,7 @@ def dump(path, value):
 
 
 def visualization(rid):
-    source = ROOT / 'slices/notes' / f'{rid}.md'
+    source = SLICES / rid / 'note.md'
     out = ATLAS / rid / 'visualization.html'
     emit(out, render(prose(source), root=ROOT, source_path=source))
     return str(out.relative_to(ROOT))
@@ -65,9 +66,8 @@ def polynomial(expression, degree=None):
 catalogue = json.loads((ROOT / 'data/catalogue.json').read_text())
 presentation = json.loads((ROOT / 'assets/atlas-presentation.json').read_text())
 summaries = []
-notes = {p.stem for p in (ROOT / 'slices/notes').glob('*.md')}
-unknown = (notes - {'home'}).difference(catalogue['instanceIds'])
-require(not unknown, f'Unknown visualization notes: {sorted(unknown)}')
+unknown = {p.name for p in SLICES.iterdir() if p.is_dir()} - {'home', *catalogue['instanceIds']}
+require(not unknown, f'Unknown slice folders: {sorted(unknown)}')
 require(catalogue['schemaVersion'] == 2, 'Unsupported catalogue schema')
 require(len(catalogue['instanceIds']) == len(set(catalogue['instanceIds'])), 'Duplicate instance ID')
 for rid in catalogue['instanceIds']:
@@ -83,7 +83,9 @@ for rid in catalogue['instanceIds']:
     record['displayDefinitions'] = display['definitions']
     if display.get('existenceKnown') is True:
         record['existenceKnown'] = True
-    record['render'] = json.loads((ROOT / 'slices' / f'{rid}.json').read_text())
+    slice_dir = SLICES / rid
+    display_divisor = slice_dir / 'divisor.json'
+    record['render'] = json.loads((slice_dir / 'slice.json').read_text())
     record['evidenceKind'] = 'none'
     record['formalStatus'] = 'unproved'
     record['content'] = {'why': f'assets/atlas/{rid}/why.html'}
@@ -101,7 +103,6 @@ for rid in catalogue['instanceIds']:
             'formalStatus': 'proved', 'status': 'accepted',
             'proofFile': f'data/{rid}/Solution.lean',
             'receipt': f'data/{rid}/acceptance.json'}
-        display_divisor = ROOT / 'slices/divisors' / f'{rid}.json'
         if display_divisor.is_file():
             display = validate_program(json.loads(display_divisor.read_text()), ROOT)
             if 'sliceRestriction' in display:
@@ -118,8 +119,8 @@ for rid in catalogue['instanceIds']:
         record['content']['solution'] = f'assets/atlas/{rid}/solution.html'
         emit(ATLAS / rid / 'solution.html', render(prose(folder / 'solution.md'), root=ROOT, source_path=folder / 'solution.md'))
     if record['formalStatus'] == 'unproved':
-        require(not (ROOT / 'slices/divisors' / f'{rid}.json').exists(), f'{rid}: display divisor requires an accepted proof')
-    if rid in notes:
+        require(not display_divisor.exists(), f'{rid}: display divisor requires an accepted proof')
+    if (slice_dir / 'note.md').is_file():
         require(record['formalStatus'] == 'proved', f'{rid}: divisor notes require an accepted proof')
         record['content']['visualization'] = visualization(rid)
     dump(ATLAS / rid / 'record.json', record)
@@ -133,7 +134,7 @@ for rid in catalogue['instanceIds']:
 
 # The homepage combines complete atlas denominators. Only the crop and
 # the colours of their factors are specific to the illustration.
-home = json.loads((ROOT / 'slices/home.json').read_text())
+home = json.loads((SLICES / 'home/slice.json').read_text())
 records = [json.loads(outputs[ATLAS / rid / 'record.json']) for rid in home['divisors']]
 view = records[0]['render'].copy()
 programs = [record['render']['divisorProgram'] for record in records]
