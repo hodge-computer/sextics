@@ -79,11 +79,11 @@
   function startLinks(records, chapters, discussions) {
     const sources = new Map(),
       threads = new Map();
-    sources.set('slices/notes/home.md', '#home/visualization');
+    sources.set('slices/home/note.md', '#home/visualization');
     for (const record of records) {
       const route = '#case/' + record.id;
       sources.set('data/' + record.id, route);
-      sources.set('slices/notes/' + record.id + '.md', route + '/visualization');
+      sources.set('slices/' + record.id + '/note.md', route + '/visualization');
       sources.set('data/' + record.id + '/why.md', route);
       if (record.formalStatus === 'proved')
         sources.set('data/' + record.id + '/solution.md', route + '/solution');
