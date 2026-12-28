@@ -513,11 +513,13 @@ dialog#infoDialog,
   padding: 4px 0;
 }
 
-/* Chapter and section navigation share a type scale and row treatment. */
+/* Use the atlas type scale in both book menus. */
 .technical-chapters,
-.chapter-outline {
-  font: 500 13px/1.4 var(--sans);
-  font-variant-numeric: tabular-nums;
+.chapter-outline,
+.case-name {
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 500;
 }
 
 .technical-chapters a,
@@ -534,10 +536,6 @@ dialog#infoDialog,
   align-items: baseline;
   gap: 8px;
   padding-left: 28px;
-}
-
-.technical-chapters .chapter-num {
-  min-width: 18px;
 }
 
 .chapter-outline a {
@@ -813,15 +811,16 @@ dialog#infoDialog,
   color: var(--ink);
 }
 
+.technical-chapters .chapter-num,
 .case-number {
-  font-family: var(--mono);
-  font-size: 10px;
+  font: 400 10px/1.5 var(--mono);
   font-variant-numeric: tabular-nums;
   color: var(--muted);
   width: 18px;
   flex-shrink: 0;
 }
 
+.technical-chapters a[aria-current] .chapter-num,
 .case-link.active .case-number {
   color: var(--accent);
   font-weight: 600;
@@ -834,9 +833,6 @@ dialog#infoDialog,
 
 .case-name {
   display: block;
-  font-size: 12px;
-  line-height: 1.35;
-  font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
