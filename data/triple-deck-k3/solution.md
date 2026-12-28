@@ -1,6 +1,6 @@
 # Three slopes and a weighted Taylor path
 
-Keep the ratio \(q\cdot r/p^2\) from the [three-deck pencil](../../docs/11-weighted-threefolds.md#1113-a-degree-twelve-pencil-for-three-cubic-decks). One more parameter turns the problem into integration in three moving variables of weights \(1,2,3\). There are three choices for this parameter. The product of the three is \(q^3/r^3\), which makes their logarithmic Jacobians add to a constant.
+The [three-deck theorem](../../docs/11-weighted-threefolds.md#1113-a-degree-twelve-pencil-for-three-cubic-decks) gives a certificate for every odd numerator on this sextic. For the [prescribed numerator](instance.rec) we construct a primitive directly. Keeping \(q\cdot r/p^2\) and one of three slopes fixed leaves a sextic in weights \((1,1,2,3)\). We also fix the second weight-one coordinate and solve six Taylor equations in the remaining three variables.
 
 ## A cubic of slopes
 
@@ -33,6 +33,17 @@ Expanding gives \(F=H_d(x,y,z,t)\), where
 This identity holds **before** imposing \(F=0\). See [`Resolvent.lean`](Resolvent.lean).
 
 Work over a splitting field, extending the coordinate derivations uniquely. The first five coordinates \(x,y,z,t,h\) are independent. They are killed by \(Z=q\cdot\partial_q-r\cdot\partial_r\). A root with \(Z(d)=0\) contributes zero in the transport below and can be skipped. In fact differentiating \(P(d)=0\) in that case gives \(b\cdot(U-d\cdot V)=0\), and none of \(1,-1,U/V\) is a root at the generic point. Adjoining \(d\) to the five coordinates therefore gives six independent coordinates. [`JetCoordinates.lean`](JetCoordinates.lean) and [`Resolvent.lean`](Resolvent.lean) use the dual derivations to prove independence.
+
+## Relation to the family theorem
+
+In the [weighted pencil](../../docs/11-weighted-threefolds.md#integration-using-the-three-slopes), write the five coordinates with primes to distinguish them from our deck cubes. Here
+\[
+ (X',Y',Z',U',V')=(q\cdot x,q\cdot y,q\cdot a,q^3,p^3),
+ \qquad H=q^6\cdot F,\qquad (X')^3\cdot(Z')^3=q^6\cdot A.
+\]
+The weighted slope is \(h^3\cdot d\). Indeed, substituting \(\alpha=1,\ \gamma=h^6,\ L=C\cdot(Y')^2,\ M=C\cdot h^3\cdot(X')^2\) in the book's cubic gives \(p_{\mathrm{book}}(h^3\cdot d)=h^6\cdot q^3\cdot P(d)\). The logarithmic sum in those coordinates is four because it acts on the ratio of two squares. Below it is six because \(U,V\) are cubes.
+
+The family proof moves both weight-one coordinates. At fixed \(h,d\), [weighted integration](../../docs/04-explicit-constructions.md#412-integration-on-variable-levels) would give a field \(T\) with \(T(H_d)=0\) and \(\operatorname{div}T=x^3\cdot z\), since \(6<1+1+2+3\). This gives a primitive \(T/H_d^2\). The Taylor construction formalized here instead gives a primitive \(\alpha/H_d\) with \(\operatorname{div}\alpha=0\), using only \(x,z,t\).
 
 ## Six equations in six jets
 
@@ -96,7 +107,7 @@ Add the three fields, divide by six and take normalized trace to the original fi
 
 ## A legal clearing
 
-[`DeckSextic.lean`](DeckSextic.lean) proves that \(F\) is prime, using the specialization \(x^6+(T+1)^6-1\) and Eisenstein at \(T\). The formal conclusion uses [pole reduction](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/PoleReduction.lean). Starting with a bound \(m\ge0\) for which \(F^{m+1}\cdot W\) is regular at \((F)\), it reduces the bound to zero by divergence-free corrections. For the resulting field \(W'\), set \(e=\operatorname{div}(F\cdot W')\) and choose a regular \(U_0\) with \(U_0(F)=1\). Then \(L=F\cdot e\cdot U_0-F\cdot W'\) satisfies
+[`DeckSextic.lean`](DeckSextic.lean) proves that \(F\) is prime, using the specialization \(x^6+(T+1)^6-1\) and Eisenstein at \(T\). The formal conclusion uses [pole reduction](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/PoleReduction.lean). Starting with the least \(m\ge0\) for which \(F^{m+1}\cdot W\) is regular at \((F)\), it reduces the bound to zero by divergence-free corrections. For the resulting field \(W'\), set \(e=\operatorname{div}(F\cdot W')\) and choose a regular \(U_0\) with \(U_0(F)=1\). Then \(L=F\cdot e\cdot U_0-F\cdot W'\) satisfies
 \[
  L(F)=A,\qquad \operatorname{div}L=F\cdot\operatorname{div}(e\cdot U_0).
 \]

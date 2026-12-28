@@ -4,7 +4,7 @@
 
 A rational primitive for one nonzero combination of residue symbols can determine the whole space of rational relations when coefficient differentiation connects those symbols. This chapter develops two parts of that argument: propagation through a differential module, and construction of a nonzero relation from a moving presentation of the equation. Trace forms of matrix factorizations supply regular differentials on the parameter space; their nonvanishing separates the resulting numerator from parameter derivatives.
 
-The criteria apply to polynomial families over characteristic-zero fields. Their applications include the [double-octic pencils](11-weighted-threefolds.md#scalar-square-matrix-factorizations-and-mod-8-two-prime-propagation), [three cubic decks](11-weighted-threefolds.md#1113-a-degree-twelve-pencil-for-three-cubic-decks), and [common quadratic form](11-weighted-threefolds.md#1114-two-moving-parameters-and-a-common-quadratic-form). The final Pfaffian criterion identifies a geometric correspondence behind a moving trace form.
+The [double-octic pencils](11-weighted-threefolds.md#scalar-square-matrix-factorizations-and-mod-8-two-prime-propagation) and the [common quadratic form](11-weighted-threefolds.md#1114-two-moving-parameters-and-a-common-quadratic-form) use both criteria. For a [fixed monomial numerator](#propagation-from-a-fixed-monomial), ordinary coefficient derivatives can suffice, as the three cubic decks illustrate. The final Pfaffian criterion identifies a geometric correspondence behind a moving trace form.
 
 ## 6.1 Two-prime propagation of rational relations
 
@@ -69,6 +69,34 @@ In fact the factors are \(a_i+1+p\cdot e_i-d_i\cdot j\) for \(1\le j\le r_i\). A
 **Pivots.** Order the exponents lexicographically. If \(a\) is the first nonzero coordinate of \(v\) and \(b=a+e\) is missing as such a pivot, row reduction gives an annihilator \(l\) whose last nonzero coordinate is \(b\). At a sufficiently large prime of the first class exactly one term survives in the pairing, from \(a\) to \(b\), since every later input goes to a later output or to zero. This is impossible. The other prime class gives the converse. Thus all vertices are pivots. Lifting a basis gives a matrix of relations invertible at the origin and hence over the function field. Reduction supplies the other symbols. The argument applies verbatim to vectors in a differential submodule of a free frame whenever reduction computes the connection there. ∎
 
 **Mixed directions.** More generally, fix one lexicographic order. For each nonzero polynomial in the tangent image at the diagonal point use its least monomial \(z^e\) for forward arrows \(a\to a+e\) and its greatest monomial \(z^{e'}\) for reverse arrows \(a+e'\to a\). Strong connectivity suffices. Frobenius separates the terms in the \(p\)-th power. In either prime class every other translation has strictly greater displacement in the fixed order, so the same pivot pairing isolates one entry. For monomial directions both arrows are available. In the two-level case strict growth implies connectivity.
+
+### Propagation from a fixed monomial
+
+Suppose \(H=H_0+\sum_{e\in I}t_e\cdot z^e\) in the diagonal setting above. An exact fraction with a fixed monomial numerator gives a direct test in characteristic zero. Write \(a\) for its frame exponent at index \(j\), so \(z^a/H^{j+1}\) is a rational divergence over \(k(t)\).
+
+**Criterion.** Suppose every frame exponent \(b\) of the same character satisfies
+\[
+ b-a\in\langle e:e\in I\rangle\quad\text{in}\quad
+ \prod_i\mathbb Z/d_i\mathbb Z.
+\]
+Then every fraction in this frame is a rational divergence over \(k(t)\).
+
+*Proof.* The group is finite, so one can write \(a+e_1+\cdots+e_n=b+(d_i\cdot m_i)_i\) with \(e_l\in I\) and \(m_i\ge0\). Differentiate the primitive in these coefficient directions. Its divergence is
+\[
+ (-1)^n\frac{(j+n)!}{j!}\cdot\frac{z^{a+e_1+\cdots+e_n}}{H^{j+n+1}}.
+\]
+Use the reduction matrices above, regular at the diagonal. There each extra \(d_i\) in coordinate \(i\) is removed by integration by parts. At pole index \(r\), an exponent \(u\ge d_i\) contributes the factor \((u-d_i+1)/(r\cdot d_i\cdot c_i)\) and lowers the index by one. The surviving fraction is therefore a nonzero scalar times \(z^b/H_0^{j+n+1-\sum_i m_i}\). The intermediate derivatives need not themselves be reduced.
+
+Choosing one product for each \(b\) gives a matrix of reduced relations specializing to an invertible diagonal matrix. Only the reduction coefficients are evaluated at the diagonal. The primitives may have parameter poles there. Inverting over \(k(t)\) proves the assertion. ∎
+
+**Three cubic decks.** For the homogeneous [degree-twelve pencil](11-weighted-threefolds.md#integration-using-the-three-slopes), take all \(33\) coefficient monomials and \(H_0=X^6+Y^6+Z^6+U^4+V^4\). In the sum over slopes take \(f(d)=1/d\) and \(A=X^3\cdot z/4\) with \(z=Z^2\). The logarithmic sum alone supplies a rational primitive for \(X^3\cdot Z^3/H^2\). This one fraction generates the entire character-two frame in at most three derivatives.
+
+Indeed, take a reduced monomial \(N=X^i\cdot Y^j\cdot Z^k\cdot U^a\cdot V^b\) of weight \(12q\). Here \(i,j,k\le4,\ a,b\le2\), and the top corner has character zero, so \(q=1,2\). Set \(\epsilon_X=\mathbf1_{i<3}\), \(\epsilon_Z=\mathbf1_{k<3}\). The least nonnegative exponents of the required multiplier give
+\[
+ Q=X^{i-3+6\epsilon_X}\cdot Y^j\cdot Z^{k-3+6\epsilon_Z}\cdot U^a\cdot V^b,
+ \qquad n=q-1+\epsilon_X+\epsilon_Z\le3.
+\]
+This monomial has bidegree \((12n,0)\). For the pair \(UV\) take a dividing core cubic even in \(Z\), and for \(U^2,V^2\) one odd in \(Z\). If the exponent of \(Z\) in \(Q\) is \(c\), use \(\min(c,2)\) and \(\min(c,3)\) copies of \(Z\), respectively, filling the cubic with \(X,Y\). The only other deck factors are \(1\) and \(U^2V^2\), the latter already an equation monomial. The remaining core splits into sextics by keeping the \(Z\)'s in pairs. Thus \(Q\) is a product of \(n\) coefficient monomials. [Counting the exponents](../scripts/verify-three-deck.py) with \(2k+a-b\equiv2\bmod4\) gives \(24\) targets at each index, with \(1,15,30,2\) targets in orders \(0,1,2,3\) overall.
 
 ### Specialization and algebraic homogenization
 
