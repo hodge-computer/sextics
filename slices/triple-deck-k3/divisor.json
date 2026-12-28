@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "kind": "polynomial-program",
-  "degree": 5814,
+  "degree": 75592,
   "sliceRestriction": {
     "planeMatrix": [
       [
@@ -51,10 +51,10 @@
     ]
   },
   "source": {
-    "path": "data/triple-deck-k3/Solution.lean",
-    "definition": "Submission.certificate"
+    "path": "slices/triple-deck-k3/note.md",
+    "definition": "Degree and pole reduction"
   },
-  "output": 47,
+  "output": 50,
   "nodes": [
     [
       "variable",
@@ -545,7 +545,22 @@
       "mul",
       46,
       15
+    ],
+    [
+      "pow",
+      47,
+      13
+    ],
+    [
+      "pow",
+      16,
+      10
+    ],
+    [
+      "mul",
+      48,
+      49
     ]
   ],
-  "description": "The restriction of the degree-5814 clearing to the saved section, up to a nonzero scalar. The guide derives all the factors, including the two integer coefficient grids."
+  "description": "Restriction of the degree-75592 common denominator for the weighted homotopy with y(1) = 0. On this section it is proportional to p^10 times the thirteenth power of the degree-5814 path factor."
 }

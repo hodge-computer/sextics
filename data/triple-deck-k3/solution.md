@@ -1,6 +1,6 @@
-# Three slopes and a weighted Taylor path
+# Three slopes and weighted integration
 
-Keep the ratio \(q\cdot r/p^2\) from the [three-deck pencil](../../docs/11-weighted-threefolds.md#1113-a-degree-twelve-pencil-for-three-cubic-decks). One more parameter turns the problem into integration in three moving variables of weights \(1,2,3\). There are three choices for this parameter. The product of the three is \(q^3/r^3\), which makes their logarithmic Jacobians add to a constant.
+Fixing a ratio of deck coordinates and a root of a cubic leaves a sextic in four variables of weights \((1,1,2,3)\). Their weights sum to seven, so [weighted integration](../../docs/04-explicit-constructions.md#412-integration-on-variable-levels) applies on each sheet. Summing the contributions with the logarithmic derivatives of the three roots then recovers the prescribed numerator.
 
 ## A cubic of slopes
 
@@ -12,15 +12,15 @@ We want to integrate \(A/F^2=x^3\cdot a^3/F^2\) in the ambient function field. T
 \[
  U^2+V^2+C\cdot a\cdot(y^2\cdot U+x^2\cdot V),\qquad U\cdot V=h^3\cdot t^2.
 \]
-To trade the two squares for a multiple of the product, factor a quadratic with the same linear terms. Put \(b=1-d^2\) and take a root of
+Extend the coordinate derivations to a splitting field of the cubic
 \[
- P(d)=b\cdot(U+d\cdot V)+C\cdot a\cdot d\cdot(x^2-d\cdot y^2)=0.
+ P(d)=b\cdot(U+d\cdot V)+C\cdot a\cdot d\cdot(x^2-d\cdot y^2),\qquad b=1-d^2.
 \]
-Then
+Since \(P(0)=U\), all roots are nonzero. Put \(Z=q\cdot\partial_q-r\cdot\partial_r\). A root with \(Z(d)=0\) contributes zero in the sum below. For any remaining root \(d\), \(b\ne0\). The first factor below vanishes by \(P(d)=0\), so we can trade the two squares for a multiple of \(U\cdot V\) by expanding
 \[
  \left(U+d\cdot V+\frac{C\cdot a\cdot d\cdot(x^2-d\cdot y^2)}{b}\right)\cdot\left(U+d^{-1}\cdot V+\frac{C\cdot a\cdot(y^2-d\cdot x^2)}{b}\right)=0.
 \]
-Expanding gives \(F=H_d(x,y,z,t)\), where
+This gives \(F=H_d(x,y,z,t)\), where
 \[
 \begin{aligned}
  H_d&=x^6+y^6+z^3+\lambda\cdot t^2\\
@@ -32,71 +32,41 @@ Expanding gives \(F=H_d(x,y,z,t)\), where
 \]
 This identity holds **before** imposing \(F=0\). See [`Resolvent.lean`](Resolvent.lean).
 
-Work over a splitting field, extending the coordinate derivations uniquely. The first five coordinates \(x,y,z,t,h\) are independent. They are killed by \(Z=q\cdot\partial_q-r\cdot\partial_r\). A root with \(Z(d)=0\) contributes zero in the transport below and can be skipped. In fact differentiating \(P(d)=0\) in that case gives \(b\cdot(U-d\cdot V)=0\), and none of \(1,-1,U/V\) is a root at the generic point. Adjoining \(d\) to the five coordinates therefore gives six independent coordinates. [`JetCoordinates.lean`](JetCoordinates.lean) and [`Resolvent.lean`](Resolvent.lean) use the dual derivations to prove independence.
+## Integration at fixed slope
 
-## Six equations in six jets
+For a root with \(Z(d)\ne0\), set \(\phi_d=(x,y,z,t,h,d)\). In the original coordinate order \((x,y,p,a,q,r)\), expansion along the first four rows gives
+\[
+ \det(D\phi_d)=-2a\cdot 3p^2\cdot
+ \det\begin{pmatrix}
+ r/p^2 & q/p^2\\
+ \partial_q d & \partial_r d
+ \end{pmatrix}
+ =6a\cdot Z(d).
+\]
+Thus we have coordinate derivations in this chart. Take the common constant field of the first four, so \(h,d\) are coefficients. The variables \(x,y,z,t\) are algebraically independent over that field. Indeed, differentiating a polynomial relation of least degree in a variable on which it depends would give a nonzero relation of smaller degree.
 
-Fix \(y,h,d\). Apply the [weighted Taylor construction](../../docs/04-explicit-constructions.md#weighted-taylor-directions) to \(H_d\) with source \(x^3\cdot z\). Require
-\[
- H_d(x(\tau),y,z(\tau),t(\tau))+\tau\cdot x(\tau)^3\cdot z(\tau)=H_d(x,y,z,t)
-\]
-for the path
-\[
-\begin{aligned}
- x(\tau)&=x+u\cdot\tau,\\
- z(\tau)&=z+v\cdot\tau+w\cdot\tau^2,\\
- t(\tau)&=t+\rho\cdot\tau+\sigma\cdot\tau^2+\ell\cdot\tau^3.
-\end{aligned}
-\]
-Setting the coefficients of \(\tau,\ldots,\tau^6\) to zero gives a square system. At
-\[
-\begin{aligned}
- (x,y,z,t,h,d)&=(0,0,2,3,0,2),\\
- (u,v,w,\rho,\sigma,\ell)&=(1,2,2,1,1,2)
-\end{aligned}
-\]
-modulo five, the polynomial on the left is constant and the jet Jacobian has determinant \(4\). This test takes place in the independent coordinates. Over their integral polynomial ring with \(7d\cdot(1-d^2)\) inverted, the locus with invertible Jacobian is étale. Its image contains the indicated point and hence the generic point. [`JetLift.lean`](JetLift.lean) takes a finite separable field factor there using [`GenericIncidence.lean`](../../formal/lean/HodgeComputer/Constructions/ResidueCalculus/GenericIncidence.lean).
-
-On this branch put \(\alpha=(u,v,\rho)\). The first equation says \(\alpha(H_d)=-x^3\cdot z\). For the divergence, let \(J\) be the jet Jacobian and \(N\) the shift dropping the first row and appending a zero. In each block of columns of \(J\), shifting the first column gives the derivative of the equations in the corresponding initial coordinate, holding the jets fixed. Shifting a later column gives the preceding column. These are coefficient identities for the three partial derivatives of the path polynomial, of degrees at most \(5,4,3\) respectively.
-
-Implicit differentiation now identifies the first, second and fourth diagonal entries of \(-J^{-1}\cdot N\cdot J\) with \(\partial_x u,\partial_z v,\partial_t\rho\). The three remaining diagonal entries vanish by the later-column identity. The trace is zero. Thus
-\[
- \operatorname{div}\alpha=0,\qquad
- \operatorname{div}(\alpha/H_d)=x^3\cdot z/H_d^2.
-\]
-[`DelPezzo.lean`](DelPezzo.lean) proves the coefficient identities, [`JetField.lean`](JetField.lean) the trace calculation and [`JetDescent.lean`](JetDescent.lean) the divergence after division and normalized field trace. This gives a primitive \(w_d\) over the splitting field, since trace commutes with the derivations.
-
-## Adding the three contributions
-
-Use the three derivations
-\[
-\begin{aligned}
- B_x&=\partial_x,\qquad B_z=\frac{1}{2a}\cdot\partial_a,\\
- B_t&=\frac{p\cdot\partial_p+q\cdot\partial_q+r\cdot\partial_r}{3p^3}.
-\end{aligned}
-\]
-They differentiate \(x,z,t\) at fixed \(y,h\), commute with \(Z\), and the four fields \(a\cdot B_i,a\cdot Z\) have zero divergence. To keep \(d\) fixed as well, use \(L_i=B_i-(B_i(d)/Z(d))\cdot Z\). For each component \(f\) the product rule gives
-\[
-\begin{aligned}
- &\operatorname{div}\left(
- a\cdot\frac{Z(d)}d\cdot f\cdot B_i-a\cdot\frac{B_i(d)}d\cdot f\cdot Z
- \right)\\
- &\qquad=a\cdot\frac{Z(d)}d\cdot L_i(f).
-\end{aligned}
-\]
-The mixed derivatives of \(d\) cancel. Taking \(f=(w_d)_i\) and adding over \(i=x,z,t\) gives a field of divergence
-\[
- \frac{Z(d)}d\cdot\frac{x^3\cdot a^3}{F^2}.
-\]
-By Vieta's formula
+By Vieta's formula, counting roots with multiplicity,
 \[
  \prod_d d=U/V,\qquad \sum_d\frac{Z(d)}d=\frac{Z(U/V)}{U/V}=6.
 \]
-Add the three fields, divide by six and take normalized trace to the original field. This gives \(W\) with \(\operatorname{div}W=A/F^2\). See [`LogFrame.lean`](LogFrame.lean), [`Resolvent.lean`](Resolvent.lean) and [`Solution.lean`](Solution.lean).
+To cancel both factors of six we use the density \(x^3\cdot z/(36\cdot d)\). Since \(H_d\) has weighted degree at most \(6<1+1+2+3\), [weighted integration](../../docs/04-explicit-constructions.md#412-integration-on-variable-levels) supplies a rational field \(T\) in the four moving variables satisfying
+\[
+ T(H_d)=0,\qquad \operatorname{div}T=\frac{x^3\cdot z}{36\cdot d}.
+\]
+Consequently \(w_d=T/H_d^2\) has divergence \(x^3\cdot z/(36\cdot d\cdot H_d^2)\). Independence makes substitution into the splitting field injective. This is `integrate_sheet` in [`WeightedSheet.lean`](WeightedSheet.lean).
+
+## Adding the three contributions
+
+Extend \(w_d\) by zero in the \(h,d\) directions. By [cofactor transport](../../docs/04-explicit-constructions.md#41-cofactor-transport), pulling back multiplies its divergence by the Jacobian, giving
+\[
+ 6a\cdot Z(d)\cdot\frac{x^3\cdot z}{36\cdot d\cdot H_d^2}
+ =\frac{Z(d)}d\cdot\frac{A}{6\cdot F^2}.
+\]
+For \(Z(d)=0\) take the zero field. Summing over the three roots gives divergence \(A/F^2\). Normalized trace back to the original field commutes with the extended derivations, so the resulting field \(W\) still satisfies \(\operatorname{div}W=A/F^2\). See [`Resolvent.lean`](Resolvent.lean) and [`Solution.lean`](Solution.lean).
 
 ## A legal clearing
 
-[`DeckSextic.lean`](DeckSextic.lean) proves that \(F\) is prime, using the specialization \(x^6+(T+1)^6-1\) and Eisenstein at \(T\). The formal conclusion uses [pole reduction](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/PoleReduction.lean). Starting with a bound \(m\ge0\) for which \(F^{m+1}\cdot W\) is regular at \((F)\), it reduces the bound to zero by divergence-free corrections. For the resulting field \(W'\), set \(e=\operatorname{div}(F\cdot W')\) and choose a regular \(U_0\) with \(U_0(F)=1\). Then \(L=F\cdot e\cdot U_0-F\cdot W'\) satisfies
+[`DeckSextic.lean`](DeckSextic.lean) proves that \(F\) is prime, using the specialization \(x^6+(T+1)^6-1\) and Eisenstein at \(T\). The formal conclusion uses [pole reduction](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/PoleReduction.lean). Starting with the least \(m\ge0\) for which \(F^{m+1}\cdot W\) is regular at \((F)\), it reduces the bound to zero by divergence-free corrections. For the resulting field \(W'\), set \(e=\operatorname{div}(F\cdot W')\) and choose a regular \(U_0\) with \(U_0(F)=1\). Then \(L=F\cdot e\cdot U_0-F\cdot W'\) satisfies
 \[
  L(F)=A,\qquad \operatorname{div}L=F\cdot\operatorname{div}(e\cdot U_0).
 \]
@@ -104,4 +74,4 @@ Add the three fields, divide by six and take normalized trace to the original fi
 
 ## Credits
 
-The original three-deck solution, the pencil parameter and the primality proof are due to `kejace`. The [instance and sector analysis](why.md) are due to `benediamond` and the project contributors. The weighted Taylor calculation adapts the proof by `benediamond` for [`cyclic-triple-fano`](../cyclic-triple-fano/solution.md). The arithmetic lifting and descent use work of `fqlx` on [`reflection-coupled-fano`](../reflection-coupled-fano/solution.md), the [central holdout](../holdout/solution.md) and [`klein-conjugate-invariant`](../klein-conjugate-invariant/solution.md), including the shared [`ResidueCalculus`](../../formal/lean/HodgeComputer/Constructions/ResidueCalculus/README.md) and [`DoubleOctic`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/README.md) libraries. Jason Long (`HeadOfNaps`) contributed fraction derivations. OpenAI Codex assisted with the construction, Lean implementation and exposition.
+The original three-deck solution, pencil parameter and primality proof are due to `kejace`. The [instance and sector analysis](why.md) are due to `benediamond` and the project contributors. The [cubic of slopes](../../docs/11-weighted-threefolds.md#integration-using-the-three-slopes) and the [weighted integration argument](../../docs/04-explicit-constructions.md#412-integration-on-variable-levels) are due to `benediamond`. The [`PolynomialCurves`](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/README.md), [`ResidueCalculus`](../../formal/lean/HodgeComputer/Constructions/ResidueCalculus/README.md) and [`DoubleOctic`](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/README.md) libraries build on work of `fqlx`, Jason Long (`HeadOfNaps`) and `hodgepodgeconjecture`. OpenAI Codex assisted with the construction, Lean implementation and exposition.

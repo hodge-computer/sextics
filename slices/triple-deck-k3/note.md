@@ -4,13 +4,15 @@ The two rounded surfaces are exchanged by the antipodal map. On the [saved secti
 \]
 Taking \(s=1\) or \(s=-1\) and then projecting radially to the unit sphere gives the two components.
 
-Three bright curves on each component come from the coordinate planes \(a=0\), \(y=0\), \(r=0\). The others come from the leading Taylor equations on the three sheets of the cubic. Away from those planes, a bright point is where a nonconstant polynomial path of degrees at most \((1,2,3)\) through the corresponding point stays on the same level of a sheet. The path may be complex. The two polynomials that detect these paths have degrees \(420\) and \(1040\) on the section.
+Three bright curves on each component come from the coordinate planes \(a=0\), \(y=0\), \(r=0\). The others come from the highest-weight parts of the path equations on the three sheets of the cubic. Away from those planes, a bright point is where a nonconstant polynomial path of degrees at most \((1,2,3)\) through the corresponding point stays on the same level of a sheet with \(y\) fixed. The path may be complex. The two polynomials that detect these paths have degrees \(420\) and \(1040\) on the section.
 
-The target numerator \(x^3\cdot a^3\) vanishes throughout this plane. We first choose a clearing on the fourfold and only then cut by the plane. The picture records the zeros of that clearing. It makes no claim of minimality. The construction uses the pencil of `kejace` and the [weighted Taylor argument](../../data/cyclic-triple-fano/solution.md) of `benediamond`. OpenAI Codex assisted with the computation and visualization.
+The target numerator \(x^3\cdot a^3\) vanishes throughout this plane. We choose a denominator on the fourfold before restricting to the plane. A degree-\(75{,}592\) clearing for the [solution](../../data/triple-deck-k3/solution.md) is
+\[
+ D=D_*^{13}\cdot F_p^2,\qquad F_p=\partial_pF.
+\]
+Here \(D_*\) is a degree-\(5814\) polynomial controlling the paths. On the section \(F_p=6p^5\), so this extra factor contributes no new points. The calculation uses the pencil of `kejace`, the weighted integration argument of `benediamond` and the transport and trace methods of `fqlx` and Jason Long (`HeadOfNaps`). OpenAI Codex assisted with the computation and visualization.
 
-## One denominator for every branch
-
-We realize the existential choices in the [solution](../../data/triple-deck-k3/solution.md) by the fields constructed in its proofs. On each sheet take a simple point of the Taylor equations in a finite extension, then apply normalized trace. The same homogeneous clearing works for **every** choice of these points. In particular, we need no assumption that the trace averages the entire zero scheme of the Taylor equations.
+## Choosing the endpoint in the weighted integration proof
 
 Write \(C=5/7\), \(U=q^3\), \(V=r^3\), \(z=a^2\), \(t=p^3\), and \(h=q\cdot r/p^2\). The three labels \(d\) are the roots of
 \[
@@ -26,15 +28,28 @@ On a labelled sheet use the form
  B&=\frac{C^2\cdot d^2}{b^2},\qquad E=-\frac{C^2\cdot d\cdot(1+d^2)}{b^2}.
 \end{aligned}
 \]
-Here \(y,h,d\) stay fixed when moving \(x,z,t\). At the initial point \(H_d=F\). Write \(\tau\) for time and set
+The [cubic factorization](../../data/triple-deck-k3/solution.md#a-cubic-of-slopes) gives \(H_d=F\). As in the [solution](../../data/triple-deck-k3/solution.md#integration-at-fixed-slope), write \(Z=q\cdot\partial_q-r\cdot\partial_r\). At the generic point \(Z(d)\ne0\) on every sheet. Otherwise differentiating \(P(d)=0\) gives \(b\cdot(U-d\cdot V)=0\), yet none of \(1,-1,U/V\) is a root. Thus the chart has nonzero Jacobian \(6a\cdot Z(d)\).
+
+Keep \(h,d\) fixed and use the path
 \[
 \begin{aligned}
- x(\tau)&=x+u\cdot\tau,\\
- z(\tau)&=z+v\cdot\tau+w\cdot\tau^2,\\
- t(\tau)&=t+\rho\cdot\tau+\sigma\cdot\tau^2+\ell\cdot\tau^3.
+ X_\tau&=x+u\cdot\tau,& Y_\tau&=y\cdot(1-\tau),\\
+ Z_\tau&=z+v\cdot\tau+w\cdot\tau^2,&
+ T_\tau&=t+\rho\cdot\tau+\sigma\cdot\tau^2+\ell\cdot\tau^3 .
 \end{aligned}
 \]
-Let \(f_i=[\tau^i]H_d\) and \(g_i=[\tau^i](x(\tau)^3\cdot z(\tau))\) along this path. The equations are \(f_i+g_{i-1}=0\) for \(1\le i\le6\). In the jets \((u,v,w,\rho,\sigma,\ell)\) of weights \((1,1,2,1,2,3)\), \(f_i\) and \(g_i\) each have weight \(i\).
+The six unknowns \((u,v,w,\rho,\sigma,\ell)\) have weights \((1,1,2,1,2,3)\) given by their powers of \(\tau\). For \(1\le i\le6\) put
+\[
+\begin{aligned}
+ \widehat f_i&=[\tau^i]H_d(X_\tau,Y_\tau,Z_\tau,T_\tau),\\
+ f_i&=[\tau^i]H_d(X_\tau,y,Z_\tau,T_\tau).
+\end{aligned}
+\]
+We solve \(\widehat f_i=0\), so the level is constant along the path. The part of weight \(i\) in \(\widehat f_i\) is exactly \(f_i\). Every use of the moving term \(-y\cdot\tau\) consumes a power of \(\tau\) without contributing any weight in the unknowns. This is why the displayed resultant tests paths with **fixed** \(y\), although the proof moves \(y\).
+
+The resultant below is nonzero at the generic point on every sheet. Consequently every nonconstant path of the allowed degrees on this level has nonzero \(y\)-slope. Otherwise the other six coefficients would give a common nonzero zero of the \(f_i\). Thus in [the path construction](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/CurveFamily.lean) we can choose \(y\) as the coordinate to vanish at the endpoint. Rescaling time to put its root at one gives precisely the path above. There are only finitely many solutions for the six unknowns, since a positive-dimensional component would meet infinity in the weighted projective closure, where the equations are \(f_i=0\). The estimates work on each branch, so the normalized trace may use any one orbit.
+
+### The polynomial controlling the paths
 
 To evaluate coefficients even at \(q=0\), substitute
 \[
@@ -43,71 +58,90 @@ To evaluate coefficients even at \(q=0\), substitute
  \lambda&=1-\frac{V}{p^6}\cdot\left(U\cdot d-V-\frac{C\cdot a\cdot(x^2-d\cdot y^2)}b\right).
 \end{aligned}
 \]
-Make this substitution in the coefficients **after** taking the jets. Put \(J=p^6\cdot b^2\). Each \(J\cdot f_i\) and \(J\cdot g_i\) now has polynomial coefficients of degree at most five in \(d\).
+Make this substitution **after** forming the path equations. Put \(J=p^6\cdot b^2\). Both \(J\cdot \widehat f_i\) and \(J\cdot f_i\) now have polynomial coefficients of degree at most five in \(d\).
 
-Let \(\mathcal R\) denote the weighted resultant of six forms of weights \(1,\ldots,6\) in the jets. The degree in form \(i\) is \(60/i\). Define
+Let \(\mathcal R\) denote the weighted resultant of six forms of degrees \(1,\ldots,6\) in these unknowns. Its degree in form \(i\) is \(60/i\), as justified below. Set
 \[
 \begin{aligned}
  R(d)&=\mathcal R(J\cdot f_1,\ldots,J\cdot f_6),\\
- D&=p^3\cdot V^{740}\cdot\prod_{P(d)=0}\big(b\cdot P'(d)\cdot R(d)\big).
+ D_*&=p^3\cdot V^{740}\cdot\prod_{P(d)=0}\big(b\cdot P'(d)\cdot R(d)\big).
 \end{aligned}
 \]
-Here \(P'\) differentiates in \(d\). This choice keeps several chart factors. We make no minimality claim.
+Here \(P'\) differentiates in \(d\). We retain the factors for the chart and the collisions of the labels. No minimality is claimed.
 
-## Why this clears the traced field
+## Why the resultant bounds every moving path
 
-For any of \(\xi=u,v,\rho\), consider the polynomial
+Extend the order \(\nu\) along an irreducible ambient polynomial to a common field of definition of the labels and paths, keeping the normalization downstairs. Write \(\delta_d=\max(0,-\nu(d))\). The minimum valuation of the coefficients is additive under polynomial multiplication, by scaling and reducing modulo the maximal ideal. Applying this to \(P\) factored over the labels gives \(\sum_d\delta_d\le\nu(V)\).
+
+Multiply the six equations \(J\cdot \widehat f_i=0\) on a sheet by a scalar of valuation \(5\delta_d\). Their coefficients are now integral, and the resultant of their highest parts has valuation
 \[
- \mathcal R\big((J\cdot f_i+s\cdot\xi\cdot J\cdot g_{i-1})_{i=1}^6\big).
+ L_d=\nu(R(d))+735\delta_d\ge0,\qquad 735=5\sum_{i=1}^6\frac{60}{i}.
 \]
-Its constant coefficient is \(R(d)\). At any solution where \(\xi\ne0\), substituting the reciprocal of that jet value for \(s\) gives zero, since the six forms then have this nonzero jet tuple as a common zero. Consequently the reciprocal polynomial annihilates the jet value and has leading coefficient \(R(d)\). Multiplying that value by \(R(d)\) makes it integral over the ring of coefficients. Indeed, for a polynomial of degree \(n\) with leading coefficient \(c\), multiply the equation by \(c^{n-1}\) to get a monic equation in \(c\cdot\xi\). The case \(\xi=0\) is immediate. This argument only requires \(R(d)\ne0\) generically, verified below.
-
-Here is how the pullback affects the clearing. Let \(\phi_d=(x,y,z,t,h,d)\) in the given ambient coordinate order. Write \(\alpha_d=(u,0,v,\rho,0,0)^{\mathsf T}\). Before the final trace the numerator \(M=F\cdot W\) of the primitive \(W\) is the sum of the transported fields
+Since \(b\cdot P'(d)\) has degree at most four in \(d\),
 \[
- \frac1{36d}\cdot\operatorname{adj}(D\phi_d)\cdot\alpha_d
+ \nu(D_*)\ge 3\nu(p)+740\nu(V)-739\sum_d\delta_d+\sum_d L_d
+ \ge 3\nu(p)+\nu(V)+\sum_d L_d.
 \]
-over the three labels, with normalized trace on the jet values understood. In the frame of the solution, with \(Z=q\cdot\partial_q-r\cdot\partial_r\), the determinant is \(6a\cdot Z(d)\), and the moving columns of the inverse differential are \(B_i-(B_i(d)/Z(d))\cdot Z\). All three moving frames are available at the generic point. Otherwise \(Z(d)=0\) gives \(b\cdot(U-d\cdot V)=0\) by differentiating \(P(d)=0\), while none of \(1,-1,U/V\) is a root over the ambient function field. This gives exactly the two terms of the transport formula. Indeed \(dz\wedge dt=-6a\cdot p^2\cdot(dp\wedge da)\), and the product of the labels is \(U/V\), giving \(\sum_d \det(D\phi_d)/d=36a\). The cofactor identity and the equations \(\operatorname{div}\alpha_d=0\), \(\alpha_d(H_d)=-x^3\cdot z\) give
-\[
- \operatorname{div}M=0,\qquad M(F)=-x^3\cdot a^3=-A.
-\]
-Both identities commute with normalized trace.
+The symmetric expression \(D_*\) is therefore a polynomial. Its nonvanishing at a point of \(F=0\) is checked below.
 
-Each contributing minor contains \(dh\wedge \mathrm d\log d\). Implicit differentiation gives \(\partial_j\log d=-(\partial_j P)/(d\cdot P')\), where \(\partial_j P\) holds the label fixed. For \(j\ne q\), \((\partial_j P)/d=b\cdot\partial_j V+C\cdot\partial_j(a\cdot(x^2-d\cdot y^2))\). The only potentially troublesome derivative, in \(q\), always gets a factor \(q\) from the other differential, since
+**Path coefficient bound.** Each unknown \(\xi\) of weight \(j\) satisfies \(\nu(\xi)\ge-j\cdot L_d\). Indeed, let \(m\) be the largest of the numbers \(-\nu(\xi)/j\). If \(m>0\), rescale the unknowns by their weights using an element of valuation \(m\), extending the field if necessary. The tuple is now integral with a unit entry. On multiplying equation \(i\) by the \(i\)-th power of the scaling element, all terms of lower weight acquire valuation at least \(m\). Hence each highest form at the rescaled tuple has valuation at least \(m\).
+
+To infer \(L_d\ge m\), the reduced resultant must belong to the ideal of the six universal forms wherever one unknown is invertible. The incidence there is a reduced complete intersection. Indeed, where any weight-one variable is nonzero the six equations solve for six independent coefficients. The strata with only weight two, only weight three, or both but no weight one have codimensions \(4,5,3\) in the punctured cone and save only \(3,4,1\) equations respectively. Thus all components meet the weight-one charts, and the complete intersection is generically reduced with no embedded components. The resultant vanishes on this incidence, giving the required ideal membership. Evaluate on the chart of the unit entry.
+
+## The field from the proof
+
+Write \(\Omega=dx\wedge dy\wedge dp\wedge da\wedge dq\wedge dr\). On each branch form the six-form
+\[
+ \frac{X_\tau^3\cdot Z_\tau}{36}\cdot
+ \mathrm d X_\tau\wedge\mathrm d Y_\tau\wedge\mathrm d Z_\tau\wedge\mathrm d T_\tau
+ \wedge\mathrm dh\wedge\mathrm d\log d .
+\]
+Differentiate the path coefficients too. Take the coefficient of \(\mathrm d\tau\) placed first and integrate it from one back to zero. Sum over the three labels, with normalized traces on the path and splitting fields as in the [solution](../../data/triple-deck-k3/solution.md#adding-the-three-contributions). Call the result \(\iota_M\Omega\).
+
+Expansion along the time column gives exactly the [integrated cofactors](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/WeightedIntegration.lean). Wedging with \(\mathrm d h\wedge\mathrm d d\) removes derivatives in the two fixed directions and effects the [change of coordinates](../../formal/lean/HodgeComputer/Constructions/PolynomialCurves/AmbientPullback.lean). The factor \(1/d\) in the density supplies \(\mathrm d\log d\). Since the path stays on its level, and the endpoint at \(\tau=1\) has \(Y_\tau=0\), the proof gives
+\[
+ M(F)=0,\qquad \operatorname{div} M=A,\qquad W=M/F^2.
+\]
+Here \(W\) is the primitive used in [pole reduction](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/PoleReduction.lean).
+
+### Poles of the traced field
+
+Use logarithmic differentials at the chosen divisor. In a basis containing \(\mathrm d\pi/\pi\) for a local parameter \(\pi\) and differentials lifting a separating residue transcendence basis, differentiation preserves lower bounds on valuation. This remains true upstairs. Indeed \(\pi\) is a unit times the \(e\)-th power of a uniformizer, with \(e\) the ramification index, and the residue extension is separable. In passing back to ordinary differentials the whole wedge loses at most one order, since the logarithmic direction occurs at most once.
+
+In units of \(L_d\), the density costs \(3+2\) and the four path differentials cost \(1+0+2+3\). Also \(\mathrm d\log d\) has integral logarithmic coefficients, and \(\mathrm dh=h\cdot(\mathrm d\log q+\mathrm d\log r-2\mathrm d\log p)\). Hence the coefficients of a sheet contribution have orders at least
+\[
+ -11L_d+\nu(q)+\nu(r)-2\nu(p)-1.
+\]
+Integration in \(\tau\) preserves the bound. If \(\nu(D_*)>0\), the bound is at least \(-12\nu(D_*)\).
+
+If \(\nu(D_*)=0\), then \(p,r\) are units and all the path coefficients are integral. When \(q\) vanishes its order offsets the possible loss of one. Otherwise the labels are units as well, by their product \(U/V\). All differentials are then ordinary regular differentials upstairs, and the loss downstairs is at most \((e-1)/e<1\) from the single uniformizer differential. The bound holds for every conjugate and traced coefficients have integral orders. This proves that \(D_*^{12}\cdot M\) is polynomial, including at ramification.
+
+### Degree and pole reduction
+
+Under physical scaling the labels \(h,d\) have degree zero. Keep \(\tau\) fixed and give the six unknowns degrees \((1,2,2,3,3,3)\), the degrees of their coordinates. Then \(J\cdot f_i\) scales with degree twelve. Scaling an unknown of weight \(j\) acts on the resultant with exponent \(60/j\). Thus
 \[
 \begin{aligned}
- dh&=\frac{r}{p^2}\cdot dq+\frac{q}{p^2}\cdot dr-\frac{2q\cdot r}{p^3}\cdot dp,\\
- q\cdot\frac{\partial_q P}{d}&=3b\cdot\frac Ud\\
- &=-3\big(V\cdot b+C\cdot a\cdot(x^2-d\cdot y^2)\big).
+ \deg R&=12\cdot147-60\cdot(1+2+1+3+3/2+1)=1194,\\
+ \deg D_*&=3+3\cdot740+3\cdot(3+1194)=5814.
 \end{aligned}
 \]
-Hence each cofactor divided by \(d\) has denominator \(p^3\cdot P'(d)\) and numerator of degree at most two in \(d\). There is no \(q\) in the denominator.
+The scaling degrees hold on each branch. Indeed, divide each path coordinate and its coefficients by the corresponding power of \(y\) at the generic point. The resulting finite system is defined over degree-zero functions. Its solutions are algebraic over those functions, hence killed by the Euler derivation. The six-form above has degree twelve, so \(M\) has degree seven.
 
-To check the power of \(V\), extend the order of vanishing at any irreducible ambient polynomial to a common finite field of definition of all labels and jets. Call the valuation \(\nu\) and put \(\delta_d=\max(0,-\nu(d))\). The minimum valuation of the coefficients of a polynomial is additive under multiplication, by reduction modulo the maximal ideal after scaling. Factoring \(P\) therefore gives
+Choose the transverse coordinate \(p\) in [pole reduction](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/PoleReduction.lean). Put
 \[
- 0\le \nu(V)-\sum_d\delta_d.
+ F_p=6p^5+3C\cdot x\cdot a^2\cdot p^2,\qquad
+ U_0=\frac{\partial_p}{F_p},\qquad
+ L_i=\sum_j\partial_j\big((U_0)_i\cdot M_j-M_i\cdot(U_0)_j\big).
 \]
-All coefficients of the resultant polynomial in \(s\) have degree at most \(5\sum_i60/i=735\) in \(d\). Multiplying the polynomial by a scalar of valuation \(735\delta_d\) makes its coefficients integral, so the same reciprocal argument gives \(\nu(R(d)\cdot\xi)\ge-735\delta_d\). The bound also holds for \(R(d)\) itself. The remaining factor \(b\cdot P'\) has degree at most four in \(d\). In the active summand the \(P'\) cancels against the cofactor denominator and its replacement has degree at most two. Thus \(D\) and every component of \(D\cdot M\) have valuation at least
-\[
- 740\nu(V)-739\sum_d\delta_d\ \ge\ \nu(V).
-\]
-All conjugates satisfy the same bound, hence so do normalized traces. The symmetric expression \(D\) and the traced components are rational over the ambient field. Regularity at every polynomial prime makes them polynomials, each divisible by \(V\).
+The nonvanishing check below shows that \(D_*\) and \(F_p\) are prime to the irreducible \(F\). Thus \(M\) is regular at \((F)\) and \(W=M/F^2\) has pole order exactly two. Indeed if \(M=F\cdot M'\) with \(M'\) regular there, tangency would give \(A=F\cdot\operatorname{div}M'\), which is impossible.
 
-### Homogeneity and the certificate
+The least sufficient bound in the proof therefore gives a single reduction. Adding the curl of \((M\wedge U_0)/F\) to \(W\) gives \(-L/F\), since \(U_0(F)=1\) and \(M(F)=0\). The divergence of \(L\) is zero by antisymmetry, so normalization returns \(L\) with \(L(F)=A\).
 
-Scaling the six ambient variables leaves \(h,d\) fixed. Give \(\tau\) degree one and the six jets degrees \((0,1,0,2,1,0)\). Then \(J\cdot f_i\) has degree \(12-i\). Scaling a variable of weight \(j\) in the weighted resultant has exponent \(60/j\), so
+The field \(L\) has degree one. A derivative adds at most one order along each prime pole. Hence a [common denominator](../../formal/lean/HodgeComputer/Constructions/DoubleOctic/Legal.lean) for \(L\) and the zero divergence correction is
 \[
-\begin{aligned}
- \deg R&=\sum_{i=1}^6 (12-i)\cdot\frac{60}{i}
-             -60\left(1+2+\tfrac12\right)=1194,\\
- \deg D&=3+3\cdot740+3(3+1194)=5814.
-\end{aligned}
+ D=D_*^{13}\cdot F_p^2,\qquad \deg D=13\cdot5814+10=75{,}592.
 \]
-The degrees of the jets also hold on **each** simple branch. Apply the ambient Euler derivation to the six equations and subtract the formal weighted Euler identities. The jet Jacobian annihilates the difference between the derivatives of the jets and the indicated degrees times the jets. It is invertible, so this difference vanishes. Normalized trace commutes with the Euler derivation as well. A cofactor omitting a coordinate of degree \(j\) has degree \(2-j\), and its velocity has degree \(j-1\). Hence \(D\cdot M\) has degree \(5815\).
-
-Below we check \(D\ne0\) at a point of \(F=0\). Since \(F\) is irreducible, \(D\) is coprime to \(F\). Thus \(F\cdot W=M\) is regular at the generic point of \(F=0\), and its divergence vanishes. In the pole reduction of the [solution](../../data/triple-deck-k3/solution.md) one can take pole bound zero and the normalization correction zero. This gives the field \(-M\). For \(N=-D\cdot M\), the identities for \(M\) give
-\[
- N(F)=A\cdot D,\qquad D\cdot\operatorname{div}N-N(D)=0.
-\]
+In particular \(N=D\cdot L\) is polynomial and satisfies \(N(F)=A\cdot D\) and \(D\cdot\operatorname{div}N-N(D)=0\). Since \(D\) is homogeneous and prime to \(F\), [homogeneous extraction](../../formal/lean/HodgeComputer/Constructions/ResidueCalculus/HomogeneousCertificate.lean) can take \(D\) itself as initial representative. The resulting denominator \((F_p\cdot D)^{75{,}599}\) has precisely the same support as \(D\).
 
 ### The resultant conventions
 
@@ -168,12 +202,12 @@ For \(y=a=r=1\) take \(p^6=-3\). Reducing modulo \(11\) gives \(C=7\) and labels
 \[
  \det\mathcal B=3,\ 10,\ 9\pmod {11}.
 \]
-Every denominator here is invertible modulo \(11\), and \(p,V,b,P'\) are nonzero on all three sheets. This checks nonvanishing at this point in characteristic zero as well.
+Every denominator here is invertible modulo \(11\), and \(p,V,b,P'\) are nonzero on all three sheets. Here \(F_p=6p^5\ne0\) too. This proves \(D_*\cdot F_p\ne0\) at the indicated point of \(F=0\) in characteristic zero.
 
 Finally \(\prod_d b=-C^2\cdot a^2\cdot y^4/V^2\) and \(\prod_d P'=V\cdot\Delta_0\) on the section. Substitution gives
 \[
 \begin{aligned}
- D&\propto p^{2319}\cdot r^{453}\cdot a^{590}\cdot y^{1180}\\
+ D_*&\propto p^{2319}\cdot r^{453}\cdot a^{590}\cdot y^{1180}\\
   &\quad{}\cdot\Delta_0\cdot H^{55}\cdot\prod_d \big(G_0^{92}\cdot\det\mathcal B\big).
 \end{aligned}
 \]
@@ -222,11 +256,15 @@ All exponents at nonzero coefficients are nonnegative. There are \(3383\) and \(
 Consequently on the entire section
 \[
 \begin{aligned}
- D&\propto p^{2319}\cdot r^{453}\cdot a^{294}\cdot y^{1132}\\
+ D_*&\propto p^{2319}\cdot r^{453}\cdot a^{294}\cdot y^{1132}\\
   &\quad{}\cdot\Delta_0\cdot H^{25}\cdot P_0\cdot P_1.
 \end{aligned}
 \]
-On the real sphere \(p\) is nonzero. Vanishing of \(H\) forces \(a=y=0\), and vanishing of \(\Delta_0\) forces \(r=0\). Thus the full real support is
+Since \(x=0\), the [display program](divisor.json) evaluates the restriction
+\[
+ D=36p^{10}\cdot D_*^{13}
+\]
+up to a nonzero scalar. The factor \(p\) already divides \(D_*\), so the reduced zero sets agree. On the real sphere \(p\) is nonzero. Vanishing of \(H\) forces \(a=y=0\), and vanishing of \(\Delta_0\) forces \(r=0\). Thus the full real support is
 \[
  a\cdot y\cdot r\cdot P_0\cdot P_1=0.
 \]

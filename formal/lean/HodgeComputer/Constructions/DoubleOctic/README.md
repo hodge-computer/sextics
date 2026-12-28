@@ -21,7 +21,7 @@ Import individual modules under `HodgeComputer.Constructions.DoubleOctic`. Each 
 
 ## Modular propagation on a finite frame
 
-The following steps from `kejace`’s [`triple-deck-k3`](../../../../../data/triple-deck-k3/solution.md) and [`short-power-five`](../../../../../data/short-power-five/solution.md) use the strategy of `fqlx`. The applications supply their own gradings, normal forms, parameter recurrences, initial relations and connectivity proofs. The formal interfaces cover the monomial translations of [§6.1](../../../../../docs/06-rational-propagation.md#two-prime-p-curvature-simplicity).
+These steps implement the strategy of `fqlx` used in `kejace`’s [`short-power-five`](../../../../../data/short-power-five/solution.md). Applications supply their own gradings, normal forms, parameter recurrences, initial relations and connectivity proofs. The formal interfaces cover the monomial translations of [§6.1](../../../../../docs/06-rational-propagation.md#two-prime-p-curvature-simplicity).
 
 1. [`PrimeMoments.lean`](PrimeMoments.lean) takes the specialized recurrence for one parameter derivative, with polynomial coefficients over the rationals and additive exponents. `PrimeMoments.paired` converts the characteristic-zero annihilator identity into a modular pairing for primes larger than `PrimeMoments.threshold`. The bound depends on one polynomial lift and one rational annihilator.
 2. [`FermatShifts.lean`](FermatShifts.lean) gives `forward` and `backward` for each coordinate of period four or six. `one` and `eleven` supply arbitrarily large primes in the two required classes modulo twelve.
