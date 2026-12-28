@@ -1033,8 +1033,8 @@ dialog#infoDialog,
 
 .menu-button {
   display: none;
-  width: 34px;
-  height: 34px;
+  width: var(--control-height);
+  height: var(--control-height);
   align-items: center;
   justify-content: center;
   border: 1px solid var(--rule);
@@ -1069,7 +1069,7 @@ dialog#infoDialog,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 32px;
+  height: var(--control-height);
   padding: 0 12px;
   font-size: 12px;
   font-weight: 600;
@@ -1100,7 +1100,7 @@ dialog#infoDialog,
 .theme-switch {
   display: inline-flex;
   align-items: stretch;
-  height: 32px;
+  height: var(--control-height);
   padding: 2px;
   gap: 2px;
   background: var(--surface-muted);
@@ -4551,7 +4551,7 @@ dialog#infoDialog::backdrop {
   }
 
   .topbar-left {
-    min-width: 34px;
+    min-width: var(--control-height);
   }
 
   .menu-button {
@@ -4686,22 +4686,12 @@ dialog#infoDialog::backdrop {
     flex-shrink: 1;
   }
 
-  .topbar-left {
-    min-width: 32px;
-  }
-
-  .menu-button {
-    width: 32px;
-    height: 32px;
-  }
-
   .topbar-label-full {
     display: none;
   }
 
   .text-button,
   .sign-in-button {
-    height: 30px;
     padding: 0 8px;
     font-size: 11px;
     gap: 4px;
@@ -4711,16 +4701,19 @@ dialog#infoDialog::backdrop {
     padding: 0 7px;
   }
 
-  .theme-switch {
-    height: 30px;
-  }
-
   .theme-option {
     padding: 0 5px;
   }
 
   .sign-in-button {
     max-width: 112px;
+  }
+}
+
+@media (max-width: 350px) {
+  .global-participate-button > span[aria-hidden],
+  .sign-in-button > span[aria-hidden] {
+    display: none;
   }
 }
 
