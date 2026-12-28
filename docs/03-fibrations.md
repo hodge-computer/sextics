@@ -699,4 +699,37 @@ For an explicit lift use \(z=1\) with all three contacts finite. The differentia
 \]
 have residues \(-(a\cdot \rho+b)/L'(\rho)\) at the roots \(\rho\) of \(L\), since \((t-Q)\cdot H=-L^2\) on the curve. There are no other poles by adjunction. They realize the whole sum-zero plane.
 
-To use these degree-one boundaries for the fourfold one still has to express the given degree-three class by products with closed two-forms and trace to \(E\). The moving-point test also allows points outside the contact triples.
+### Products with closed two-forms
+
+::: corollary genus-four-products The degree-three image
+
+Write \(\xi_A\) for the class in [@genus-four-projection]. For a finite extension \(M/E\) and distinct \(P,Q\in C(M)\), let
+\[
+ \delta_M(P-Q)\in H^1_\nabla(M,V_M)
+\]
+be the boundary of the constant residues \(+1,-1\) at \(P,Q\). Write \(T_{M/E}\) for normalized trace. The residue on the fourfold is divisor-supported if and only if
+\[
+ \xi_A\in
+ \sum_{M,P,Q} T_{M/E}\!\left(
+     \delta_M(P-Q)\smile H^2_{\mathrm{dR}}(M/\mathbb C)
+ \right)
+ \subseteq H^3_\nabla(E,V).
+\]
+The sum allows arbitrary finite extensions and uses only finitely many terms for any one class. One may even require the closed two-forms to be holomorphic on smooth projective models of \(M\).
+
+:::
+
+*Proof.* Split the points of a residue tuple in [@moving-point-criterion] over one finite extension. Since the coefficients sum to zero, subtracting a common reference point from every point leaves the tuple unchanged. By the Leibniz rule the boundary of \((P-Q)\cdot\eta\) for \(d\eta=0\) is \(\delta_M(P-Q)\smile[\eta]\). Normalized trace recovers the original class. Conversely each product dies on restriction to the function field of the curve over \(M\), so its trace dies there over \(E\) by [@trace-on-forms].
+
+For the holomorphic assertion resolve the projection of the fourfold to \(\mathbb P^1\times\mathbb P^2\) before taking the quotient. The residue has type \((3,1)\) by parity, and the base has no holomorphic two-forms. Thus in the supported case [@vertical-support] supplies holomorphic coefficients on the point fields of the plane sextic. Push the point classes down to \(C\) after splitting them, using [@boundary-gysin]. As in the proof of [@genus-four-projection], the plane-section class is a nonzero scalar multiple of the pullback of \(\xi_A\). Pushing forward multiplies that scalar by two. Pullback to the splitting field preserves holomorphicity. ∎
+
+::: remark fixed-pair-trace Trace for fixed point differences
+
+For fixed point differences, it suffices to take the two-forms over any common field of definition. Indeed, for finite extensions \(E\subseteq K\subseteq M\), distinct \(P,Q\in C(K)\) and \(\eta\in H^2_{\mathrm{dR}}(M/\mathbb C)\), the projection formula gives
+\[
+ T_{M/E}\bigl(\delta_M(P-Q)\smile\eta\bigr)
+ =T_{K/E}\bigl(\delta_K(P-Q)\smile T_{M/K}(\eta)\bigr).
+\]
+This applies in particular to the 240 differences in [@genus-four-projection].
+
+:::
