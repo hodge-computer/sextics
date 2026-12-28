@@ -143,7 +143,7 @@ jobs:
           if [ "$CONTEXT" = failure ]; then
             message='The PR or main no longer matches the scheduled run. Read the commit-resolution error; if main advanced, start a fresh Solve proposal run on main.'
           elif [ "$STRUCTURE" = failure ]; then
-            message='Submission format validation failed before Lean ran. See the structure-check error and CONTRIBUTING.md for the permitted files and manifest.'
+            message='Submission format validation failed before Lean ran. See the structure-check error and CONTRIBUTING.md for the permitted files.'
           elif [ "$EXPLANATION" = failure ]; then
             message='The solution explanation contains a broken local link or invalid displayed mathematics. Read the explanation-check error for the file and link/formula to fix. Lean has not run.'
           fi

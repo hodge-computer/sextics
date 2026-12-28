@@ -21,22 +21,21 @@ USER_AGENT = 'hodge.computer solve announcements'
 
 def snapshot(index):
     records = index['records']
-    return {'schemaVersion': 1,
-            'instances': sorted(r['id'] for r in records),
+    return {'instances': sorted(r['id'] for r in records),
             'solves': sorted(r['id'] for r in records
                              if r['formalStatus'] == 'proved')}
 
 
 def validate_state(state):
-    if state.get('schemaVersion') != 1:
-        raise ValueError('Unsupported Discord notification state')
+    if not isinstance(state, dict):
+        raise ValueError('Invalid Discord notification state')
     for key in ('instances', 'solves'):
         if not isinstance(state.get(key), list) or not all(
                 isinstance(x, str) and re.fullmatch(r'[A-Za-z0-9-]+', x) for x in state[key]):
             raise ValueError('Invalid Discord notification state')
     if not set(state['solves']) <= set(state['instances']):
         raise ValueError('Notification state contains an unknown solve')
-    return state
+    return {key: state[key] for key in ('instances', 'solves')}
 
 
 def pending_events(index, state):
@@ -243,7 +242,7 @@ def discussion_payload(event, site):
 
 
 def validate_discussion_record(record, comment_id):
-    if (not isinstance(record, dict) or record.get('schemaVersion') != 1 or
+    if (not isinstance(record, dict) or
             record.get('commentId') != comment_id or
             not isinstance(record.get('discordMessageId'), str) or
             not re.fullmatch(r'[0-9]+', record['discordMessageId'])):
@@ -265,7 +264,7 @@ def announce_discussion(event, site, deliver, read, save):
         print(f'Discussion comment already announced: {comment_id}')
         return
     message_id = deliver(message)
-    save(key, {'schemaVersion': 1, 'commentId': comment_id, 'discordMessageId': message_id})
+    save(key, {'commentId': comment_id, 'discordMessageId': message_id})
     print(f'Announced discussion comment: {comment_id}', flush=True)
 
 
@@ -460,7 +459,7 @@ def main():
         return
     if state is None:
         raise RuntimeError('Notification baseline was not prepared before deployment')
-    validate_state(state)
+    state = validate_state(state)
     index = json.loads((args.site / 'assets/atlas/index.json').read_text())
     if pending_events(index, state):
         wait_for_site(args.site)

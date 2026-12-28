@@ -50,8 +50,8 @@ class MaintenanceChecks(unittest.TestCase):
         self.assertEqual(plan["instances"], ["first", "second"])
         self.assertEqual(plan["modules"], ["HodgeComputer.Helper", "HodgeComputer.Verify"])
 
-    def test_source_target_manifest_and_witness_edits_recheck_the_instance(self):
-        for name in ("Solution.lean", "Helper.lean", "instance.rec", "proof.json", "witness.json"):
+    def test_source_target_and_witness_edits_recheck_the_instance(self):
+        for name in ("Solution.lean", "Helper.lean", "instance.rec", "witness.json"):
             with self.subTest(name=name):
                 self.assertEqual(self.plan("data/first/" + name)["instances"], ["first"])
 
@@ -400,7 +400,7 @@ class CombinedSolveProposalChecks(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        self.policy = {"schemaVersion": 1, "mode": "live", "maxFiles": 996, "timeoutSeconds": 60, "memoryMb": 4096}
+        self.policy = {"mode": "live", "maxFiles": 996, "timeoutSeconds": 60, "memoryMb": 4096}
         self.write("formal/lean/HodgeComputer/Verify.lean", "def verifyMarker : Nat := 0\n")
         self.write("formal/lean/HodgeComputer/Constructions/Base.lean", "import HodgeComputer.Verify\ndef baseMarker : Nat := 1\n")
         self.write("formal/lean/HodgeComputer/Constructions/Dependent.lean", "import HodgeComputer.Constructions.Base\ndef depMarker : Nat := 2\n")
@@ -408,13 +408,12 @@ class CombinedSolveProposalChecks(unittest.TestCase):
         self.write("docs/01-certificates.md", "# Chapter 1\n")
         self.write("docs/overview.md", "# Overview\n")
         self.write("docs/index.json", json.dumps({
-            "schemaVersion": 1,
             "overview": {"source": "docs/overview.md", "content": "docs/overview.html"},
             "pages": [{"id": "certificates", "source": "docs/01-certificates.md", "content": "docs/certificates.html"}],
         }))
         self.write("data/open/instance.rec", "id: open\nq: 1\nF: X0**6\nA: Y0**6\n")
         self.write("data/first/instance.rec", "id: first\nq: 1\nF: X0**6\nA: Y0**6\n")
-        self.write("data/first/proof.json", json.dumps({"schemaVersion": 2, "instanceId": "first", "theorem": "Submission.certificate"}))
+        self.write("data/first/Solution.lean", "import HodgeTarget\n")
         self.write("data/first/acceptance.json", "{}")
         self.git("init", "-q")
         self.git("config", "user.name", "CI fixture")
@@ -439,14 +438,46 @@ class CombinedSolveProposalChecks(unittest.TestCase):
         return subprocess.check_output(["git", *args], cwd=self.root, stderr=subprocess.DEVNULL).decode().strip()
 
     def add_minimal_solve(self, solution_body="import HodgeTarget\n"):
-        self.write("data/open/proof.json", json.dumps({
-            "schemaVersion": 2, "instanceId": "open", "theorem": "Submission.certificate",
-        }))
         self.write("data/open/solution.md", "# Open proof\n\nDetails.\n")
         self.write("data/open/Solution.lean", solution_body)
 
     def commit_branch(self, name):
         self.git("checkout", "-q", "-B", name, self.base)
+
+    def test_solve_uses_directory_and_checks_any_exported_witness(self):
+        for export in (False, True):
+            with self.subTest(export=export):
+                self.commit_branch(f"solve-{export}")
+                self.add_minimal_solve()
+                if export:
+                    self.write("data/open/witness.json", json.dumps({"D": "1", "N": ["0"] * 6, "Q": "0"}))
+                self.git("add", ".")
+                self.git("commit", "-qm", "Propose solution")
+                head = self.git("rev-parse", "HEAD")
+                self.assertEqual(classifier.classify(self.base, head), "solve")
+                rid, files, target, _ = checker.read_proposal(self.base, head, "alice", self.policy)
+                self.assertEqual(rid, target["id"])
+                self.assertEqual("witness.json" in files, export)
+                wrapper = sandbox.checked_source("witness.json" in files)
+                self.assertIn(":= Submission.certificate", wrapper)
+                self.assertEqual(":= Submission.witness" in wrapper, export)
+                self.assertEqual("HodgeWitness.D HodgeWitness.N HodgeWitness.Q" in wrapper, export)
+
+    def test_incomplete_solve_or_malformed_witness_is_rejected(self):
+        for name in ("Solution.lean", "solution.md", "witness.json"):
+            with self.subTest(name=name):
+                self.commit_branch("invalid-" + name)
+                self.add_minimal_solve()
+                if name == "witness.json":
+                    self.write("data/open/witness.json", "{}")
+                else:
+                    (self.root / "data/open" / name).unlink()
+                self.git("add", ".")
+                self.git("commit", "-qm", "Incomplete solution")
+                head = self.git("rev-parse", "HEAD")
+                self.assertEqual(classifier.classify(self.base, head), "solve")
+                with self.assertRaises(ValueError):
+                    checker.read_proposal(self.base, head, "alice", self.policy)
 
     def test_combined_solve_with_library_and_book_companions_accepted(self):
         self.commit_branch("combined-ok")
@@ -462,10 +493,10 @@ class CombinedSolveProposalChecks(unittest.TestCase):
         self.git("commit", "-qm", "Combined solve PR")
         head = self.git("rev-parse", "HEAD")
         self.assertEqual(classifier.classify(self.base, head), "solve")
-        rid, metadata, files, instance, companions = checker.read_proposal(self.base, head, "alice", self.policy)
+        rid, files, instance, companions = checker.read_proposal(self.base, head, "alice", self.policy)
         self.assertEqual(rid, "open")
-        self.assertEqual(metadata["instanceId"], "open")
-        self.assertEqual(set(files), {"proof.json", "solution.md", "Solution.lean"})
+        self.assertEqual(instance["id"], rid)
+        self.assertEqual(set(files), {"solution.md", "Solution.lean"})
         self.assertEqual(set(companions), {
             "formal/lean/HodgeComputer/Constructions/NewPkg/Helper.lean",
             "formal/lean/HodgeComputer/Constructions/NewPkg/README.md",
@@ -492,7 +523,7 @@ class CombinedSolveProposalChecks(unittest.TestCase):
             ("scripts/proposals/check.py", "# tampered\n"),
             ("CONTRIBUTING.md", "# tampered\n"),
             ("data/open/instance.rec", "id: open\nq: 1\nF: X0**6\nA: Y1**6\n"),
-            ("data/first/Solution.lean", "import HodgeTarget\n"),
+            ("data/first/Solution.lean", "import HodgeTarget\n-- changed\n"),
         ]
         for idx, (rel, content) in enumerate(forbidden):
             with self.subTest(path=rel):
@@ -629,7 +660,6 @@ class CombinedSolveProposalChecks(unittest.TestCase):
     def test_validate_book_index_and_companion_links(self):
         # Valid updated docs/index.json adding a brand-new book chapter passes.
         good_index = json.dumps({
-            "schemaVersion": 1,
             "overview": {"source": "docs/overview.md", "content": "docs/overview.html"},
             "pages": [
                 {"id": "certificates", "source": "docs/01-certificates.md", "content": "docs/certificates.html"},
@@ -640,11 +670,11 @@ class CombinedSolveProposalChecks(unittest.TestCase):
 
         # Missing source, bad HTML path, or duplicate page ID is rejected.
         bad_indices = [
-            {"schemaVersion": 1, "overview": {"source": "docs/overview.md", "content": "docs/overview.html"},
+            {"overview": {"source": "docs/overview.md", "content": "docs/overview.html"},
              "pages": [{"id": "missing", "source": "docs/06-missing.md", "content": "docs/missing.html"}]},
-            {"schemaVersion": 1, "overview": {"source": "docs/overview.md", "content": "docs/overview.html"},
+            {"overview": {"source": "docs/overview.md", "content": "docs/overview.html"},
              "pages": [{"id": "badhtml", "source": "docs/01-certificates.md", "content": "evil.html"}]},
-            {"schemaVersion": 1, "overview": {"source": "docs/overview.md", "content": "docs/overview.html"},
+            {"overview": {"source": "docs/overview.md", "content": "docs/overview.html"},
              "pages": [
                  {"id": "dup", "source": "docs/01-certificates.md", "content": "docs/a.html"},
                  {"id": "dup", "source": "docs/01-certificates.md", "content": "docs/b.html"},

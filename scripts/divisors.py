@@ -223,7 +223,6 @@ def validate_program(data, root):
         if not ok:
             raise ValueError(f"Display divisor: {message}")
 
-    require(data.get("schemaVersion") == 1, "unknown version")
     # A positive weight on the slice can raise the degree of the evaluator.
     if "denominatorDegree" in data:
         d = data["denominatorDegree"]

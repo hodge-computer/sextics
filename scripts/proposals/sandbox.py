@@ -273,7 +273,24 @@ def _run_dag(order, deps_map, workers, fn, *, solo_fn=None, fallback_tiers=()):
         raise first_error
 
 
-def verify(root, files, instance, metadata, order, imports, policy, output, *,
+def checked_source(has_witness):
+    target = 'HodgeWitness' if has_witness else 'HodgeTarget'
+    source = (
+        f'import {target}\nimport Proposal.Solution\n'
+        'theorem HodgeSubmission.checked : HodgeComputer.HasCertificate '
+        '(n := HodgeSubmission.n) HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A '
+        ':= Submission.certificate\n'
+    )
+    if has_witness:
+        source += (
+            'theorem HodgeSubmission.checkedWitness : HodgeComputer.Verify '
+            '(n := HodgeSubmission.n) HodgeSubmission.F HodgeSubmission.A HodgeSubmission.d HodgeSubmission.q '
+            'HodgeWitness.D HodgeWitness.N HodgeWitness.Q := Submission.witness\n'
+        )
+    return source
+
+
+def verify(root, files, instance, order, imports, policy, output, *,
            prepared=False, library_order=(), library_files=None):
     lean_root = root/'formal/lean'
     options = lean_options(lean_root)
@@ -355,13 +372,7 @@ def verify(root, files, instance, metadata, order, imports, policy, output, *,
         has_witness = 'witness.json' in files
         if has_witness:
             (sources/'HodgeWitness.lean').write_text(witness_source(files['witness.json']))
-        (sources/'HodgeChecked.lean').write_text(
-            'import '+('HodgeWitness' if has_witness else 'HodgeTarget')+'\nimport Proposal.Solution\n'
-            'theorem HodgeSubmission.checked : HodgeComputer.HasCertificate '
-            '(n := HodgeSubmission.n) HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A := '+metadata['theorem']+'\n'+
-            ('theorem HodgeSubmission.checkedWitness : HodgeComputer.Verify '
-             '(n := HodgeSubmission.n) HodgeSubmission.F HodgeSubmission.A HodgeSubmission.d HodgeSubmission.q '
-             'HodgeWitness.D HodgeWitness.N HodgeWitness.Q := '+metadata['witnessTheorem']+'\n' if has_witness else ''))
+        (sources/'HodgeChecked.lean').write_text(checked_source(has_witness))
         # Protected and checked artifacts come first so candidate library or proposal outputs
         # can never shadow HodgeTarget, HodgeWitness, or HodgeChecked. The read-only
         # lib_overlay precedes lean_path so companion Constructions modules override base builds.
@@ -566,7 +577,7 @@ def verify(root, files, instance, metadata, order, imports, policy, output, *,
         require(audit['theorem']=='HodgeSubmission.checked', 'Missing trusted theorem audit')
         require(audit['witnessChecked'] == has_witness, 'Missing witness binding audit')
         result = {'leanVersion':version,'kernelReplay':True,'axioms':audit['axioms'],'witnessChecked':has_witness,
-                  'theorem':metadata['theorem'],'sandbox':'sandbox-exec' if system=='Darwin' else 'docker-no-network',
+                  'theorem':'Submission.certificate','sandbox':'sandbox-exec' if system=='Darwin' else 'docker-no-network',
                   'toolchain':(lean_root/'lean-toolchain').read_text().strip()}
         if library_order:
             result['libraryModules'] = library_order

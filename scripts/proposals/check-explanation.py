@@ -34,7 +34,7 @@ def main():
         require(git('rev-parse', 'HEAD').decode().strip() == args.base,
                 'Run the checker from the trusted base checkout')
         policy = json.loads((ROOT / '.github/solve-policy.json').read_text())
-        rid, _, files, _, companions = read_proposal(args.base, args.head, args.author, policy)
+        rid, files, _, companions = read_proposal(args.base, args.head, args.author, policy)
     subprocess.run([sys.executable, str(ROOT / 'scripts/build-content.py')], cwd=ROOT, check=True)
     folder = Path('data') / rid
     extra_files = [folder / name for name in files] + [Path(p) for p in companions]

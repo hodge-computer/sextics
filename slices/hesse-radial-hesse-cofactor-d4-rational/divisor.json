@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "kind": "polynomial-program",
   "source": {
     "path": "data/hesse-radial-hesse-cofactor-d4-rational/witness.json",

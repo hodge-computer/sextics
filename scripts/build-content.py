@@ -67,7 +67,6 @@ catalogue = json.loads((ROOT / 'data/catalogue.json').read_text())
 summaries = []
 unknown = {p.name for p in SLICES.iterdir() if p.is_dir()} - {'home', *catalogue['instanceIds']}
 require(not unknown, f'Unknown slice folders: {sorted(unknown)}')
-require(catalogue['schemaVersion'] == 2, 'Unsupported catalogue schema')
 require(len(catalogue['instanceIds']) == len(set(catalogue['instanceIds'])), 'Duplicate instance ID')
 for rid in catalogue['instanceIds']:
     require(re.fullmatch(r'[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*', rid), 'Invalid instance ID')
@@ -140,7 +139,7 @@ dump(ROOT / 'assets/home-scene.json', {
     'content': {'visualization': visualization('home')},
     'render': view,
 })
-dump(ATLAS / 'index.json', {'schemaVersion': 2, 'records': summaries})
+dump(ATLAS / 'index.json', {'records': summaries})
 
 doc_index = json.loads((ROOT / 'docs/index.json').read_text())
 for page in doc_index['pages']:

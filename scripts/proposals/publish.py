@@ -13,6 +13,11 @@ ROOT = Path(__file__).resolve().parents[2]
 REPOSITORY = 'hodge-computer/sextics'
 
 
+def new_solves(pages):
+    return [match[1] for page in pages for item in page if item['status'] == 'added'
+            if (match := re.fullmatch(r'data/([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)/Solution\.lean', item['filename']))]
+
+
 def publish(number):
     pr = json.loads(subprocess.check_output(
         ['gh', 'api', f'repos/{REPOSITORY}/pulls/{number}'], timeout=120))
@@ -24,12 +29,10 @@ def publish(number):
     pages = json.loads(subprocess.check_output(
         ['gh', 'api', f'repos/{REPOSITORY}/pulls/{number}/files?per_page=100',
          '--paginate', '--slurp'], timeout=120))
-    added = [item['filename'] for page in pages for item in page if item['status'] == 'added']
-    instances = [m[1] for name in added
-                 if (m := re.fullmatch(r'data/([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)/proof\.json', name))]
+    instances = new_solves(pages)
     for rid in instances:
         path = ROOT/'data'/rid/'acceptance.json'
-        record = {'schemaVersion': 2, 'githubLogin': pr['user']['login'],
+        record = {'githubLogin': pr['user']['login'],
                   'acceptedAt': pr['merged_at'],
                   'pullRequest': {'number': number, 'url': pr['html_url']}}
         if path.exists():

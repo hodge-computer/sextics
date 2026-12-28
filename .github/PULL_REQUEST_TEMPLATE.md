@@ -13,7 +13,7 @@ List the checks actually run and their results. If relying on CI for Lean, say s
 For a solve:
 
 - [ ] New solution files are added in one existing `data/<instance-id>/` folder; any companion edits are confined to `formal/lean/HodgeComputer/Constructions/`, `formal/{TECHNIQUES,README}.md`, `docs/*.md`, or `docs/index.json` with no deletions.
-- [ ] `proof.json`, `Solution.lean`, and `solution.md` are present; optional solve files are an exact witness and flat Lean helpers.
+- [ ] `Solution.lean` defines `Submission.certificate` and `solution.md` explains the proof.
 - [ ] The theorem proves the fixed protected statement without placeholders or unapproved axioms, and any new shared library modules build without warnings.
-- [ ] Any JSON witness is bound to the additional protected witness theorem.
+- [ ] If present, `witness.json` is verified by `Submission.witness`.
 - [ ] Protected core Lean files, existing target/context/solve records, verifier, website, and generated files are unchanged.

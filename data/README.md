@@ -2,7 +2,7 @@
 
 `catalogue.json` lists stable instance IDs in navigation order. Each existing `data/<id>/` folder contains the exact target `instance.rec`, its typesetting in `presentation.json`, prospective motivation `why.md`, and a context and related-instance index in `provenance.json`.
 
-A solve PR adds `proof.json`, `Solution.lean`, `solution.md`, optional `witness.json`, and optional flat Lean helpers to that same folder. It cannot edit existing files. See [the full proposal specification](../CONTRIBUTING.md).
+A solve PR adds `Solution.lean` (defining `Submission.certificate`), `solution.md`, optional `witness.json`, and optional flat Lean helpers to that same folder. It cannot edit existing files. See [the full proposal specification](../CONTRIBUTING.md).
 
 After a solve is merged, the publisher adds `acceptance.json` containing its contributor, original PR number/link, and acceptance date. `scripts/build-content.py` reads these records and any exported denominator in `witness.json` to generate status and credit. The website renders the current repository contents; proof verification belongs to CI before merging.
 
@@ -16,7 +16,7 @@ Keep `why.md` separate from the solution narrative and ongoing discussion. Open 
 
 ## Editing an accepted explanation
 
-Edit `solution.md` directly and rebuild the content. The site uses its current text. This does not change the accepted proof, contributor credit, or PR link, and does not require another Lean run. The original submission is retained in Git history. Changes to Lean sources, targets, proof manifests, or witnesses belong in maintenance PRs and trigger fresh CI verification. Preserve the original attribution in `acceptance.json`.
+Edit `solution.md` directly and rebuild the content. The site uses its current text. This does not change the accepted proof, contributor credit, or PR link, and does not require another Lean run. The original submission is retained in Git history. Changes to Lean sources, targets, or witnesses belong in maintenance PRs and trigger fresh CI verification. Preserve the original attribution in `acceptance.json`.
 
 ## Generated files
 

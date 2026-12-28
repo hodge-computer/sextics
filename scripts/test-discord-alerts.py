@@ -31,10 +31,10 @@ class DiscordAlertsTests(unittest.TestCase):
     def test_atlas_alerts_use_instance_ids_across_reorders(self):
         with TemporaryDirectory() as folder:
             site = Path(folder)
-            (site / 'proof.json').write_text(json.dumps({
+            (site / 'record.json').write_text(json.dumps({
                 'credit': {'githubLogin': 'solver'},
                 'pullRequest': {'number': 5, 'url': f'{alerts.REPO}/pull/5'}}))
-            records = [{'id': 'target-a', 'title': 'A', 'formalStatus': 'proved', 'path': 'proof.json'},
+            records = [{'id': 'target-a', 'title': 'A', 'formalStatus': 'proved', 'path': 'record.json'},
                        {'id': 'target-b', 'title': 'B', 'formalStatus': 'open'}]
             state = alerts.snapshot({'records': []})
             messages = []
@@ -42,6 +42,15 @@ class DiscordAlertsTests(unittest.TestCase):
             self.assertEqual([m['embeds'][0]['title'] for m in messages],
                              ['New solve · `target-a`', 'New atlas instance · `target-b`'])
             self.assertEqual(alerts.pending_events({'records': records[::-1]}, state), [])
+
+    def test_notification_state_preserves_announcements_and_validates_ids(self):
+        state = alerts.validate_state({'instances': ['example'], 'solves': ['example'], 'extra': 1})
+        self.assertEqual(state, {'instances': ['example'], 'solves': ['example']})
+        self.assertEqual(alerts.pending_events(
+            {'records': [{'id': 'example', 'formalStatus': 'proved'}]}, state), [])
+        for invalid in (None, {}, {'instances': [], 'solves': ['example']}):
+            with self.assertRaises(ValueError):
+                alerts.validate_state(invalid)
 
     def test_discussion_alert_labels_only_atlas_targets(self):
         with TemporaryDirectory() as folder:
@@ -73,7 +82,6 @@ class DiscordAlertsTests(unittest.TestCase):
     def test_delete_discussion_removes_message_and_s3_receipt(self):
         store = {
             'notifications/discussion-comments/20155876.json': {
-                'schemaVersion': 1,
                 'commentId': 20155876,
                 'discordMessageId': '1578000000000000001',
             }
@@ -109,13 +117,13 @@ class DiscordAlertsTests(unittest.TestCase):
     def test_reconcile_removes_only_orphaned_receipts_without_tombstones(self):
         store = {
             'notifications/discussion-comments/100.json': {
-                'schemaVersion': 1, 'commentId': 100, 'discordMessageId': '111',
+                'commentId': 100, 'discordMessageId': '111',
             },
             'notifications/discussion-comments/200.json': {
-                'schemaVersion': 1, 'commentId': 200, 'discordMessageId': '222',
+                'commentId': 200, 'discordMessageId': '222',
             },
             'notifications/discussion-comments/300.json': {
-                'schemaVersion': 1, 'commentId': 300, 'discordMessageId': '333',
+                'commentId': 300, 'discordMessageId': '333',
             },
         }
         deleted_msgs = []

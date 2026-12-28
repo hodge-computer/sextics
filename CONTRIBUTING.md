@@ -4,7 +4,7 @@ Contribute a Lean proof for a fixed instance, share mathematical progress in its
 
 - [Participation](#participation): returning results, publication permission, and attribution.
 - [Before you start](#before-you-start): target selection and prior work.
-- [Solve an instance](#solve-an-instance): exact PR format, theorem, witness schema, and verification commands.
+- [Solve an instance](#solve-an-instance): required files, Lean theorems, and verification commands.
 - [Discuss an instance](#discuss-an-instance): website and GitHub CLI participation.
 - [Improve the project](#improve-the-project): documentation and maintenance contributions.
 
@@ -38,10 +38,10 @@ Contribute through a direct GitHub pull request for one fixed instance. Add the 
 
 ```text
 data/<instance-id>/
-  instance.rec       # existing: protected exact statement and presentation
+  instance.rec       # existing: protected exact statement
+  presentation.json  # existing: typeset formulas
   why.md             # existing: protected motivation
   provenance.json    # existing: protected mathematical context
-  proof.json         # ADD: manifest below
   Solution.lean      # ADD: theorem matching the protected target
   solution.md        # ADD: mathematical explanation displayed on the website
   witness.json       # optional ADD: exact displayed polynomial witness
@@ -56,17 +56,7 @@ docs/<chapter>.md
 docs/index.json
 ```
 
-The manifest has exactly these fields when no JSON witness is submitted:
-
-```json
-{
-  "schemaVersion": 2,
-  "instanceId": "your-instance-id",
-  "theorem": "Submission.certificate"
-}
-```
-
-With `witness.json`, add exactly one further field: `"witnessTheorem": "Submission.witness"`.
+The verifier takes the instance ID from the folder name and checks it against the protected `instance.rec`. Every solution must define `Submission.certificate`. If you include `witness.json`, also define `Submission.witness` for those exact polynomials.
 
 The trusted publisher adds `acceptance.json` and derives the rendered content, the atlas status, and leaderboard credit **after** an eligible merge. Do not submit these files or manually edit generated JSON/HTML. Attribution, PR URLs, and acceptance dates are recorded from the merged GitHub PR, separately from mathematical instance definitions. After merging, the PR's separate `solve/publication` check reports whether acceptance and leaderboard updates were recorded, with a link to any failure. Website deployment follows successful publication.
 
@@ -85,7 +75,7 @@ theorem Submission.certificate :
   -- Supply a complete proof here.
 ```
 
-This is a statement skeleton, not a proof. The manifest names the actual fully qualified theorem. Do not add parameters, assumptions, placeholders, or replacement definitions of the protected target. Do not submit `HodgeTarget.lean`.
+Use this exact theorem name and statement. Do not add parameters, assumptions, placeholders, or replacement definitions of the protected target. Do not submit `HodgeTarget.lean`.
 
 `HodgeComputer.Verify` is the finite witness interface over complex coefficients. It checks that the hypersurface is nonzero and homogeneous, source homogeneity, a nonzero homogeneous denominator, numerator degrees, relative primality, and the full cleared divisibility identity. The protected catalogue target specializes the general contract to `HodgeSubmission.n = 5` and `HodgeSubmission.d = 6`; `HasCertificate` infers `n` from the polynomial type and uses `F.totalDegree` for the hypersurface degree. `Verify` retains an explicit degree for constructing and checking a witness; a proof `h : Verify F A d q D N Q` supplies the existence theorem via `h.hasCertificate`. All degree subtractions are in the integers. A nonzero quotient is allowed; the problem is not restricted to strict certificates or bounded denominator degrees. A nonconstructive argument may prove the same existential statement without exporting a witness.
 
@@ -103,7 +93,7 @@ This is a statement skeleton, not a proof. The manifest names the actual fully q
 
 The strings above are placeholders. Use actual polynomial expressions in `X0, X1, X2, Y0, Y1, Y2`, integer literals, `+`, `-`, `*`, nonnegative integer powers `**`, and rational coefficients formed by division by a nonzero integer. No floats, function calls, new variables, or polynomial denominators are accepted. `N` has exactly six entries; the denominator degree is determined by `D` itself. Zero components are written `"0"`.
 
-The verifier creates protected definitions in `HodgeWitness`. In addition to the existential theorem, prove:
+The verifier creates protected definitions in `HodgeWitness`. You can prove the existential statement directly from `Submission.witness`.
 
 ```lean
 import HodgeWitness
@@ -112,6 +102,10 @@ theorem Submission.witness :
     HodgeComputer.Verify HodgeSubmission.F HodgeSubmission.A
       HodgeSubmission.d HodgeSubmission.q HodgeWitness.D HodgeWitness.N HodgeWitness.Q := by
   -- Supply the proof for these exact exported polynomials.
+
+theorem Submission.certificate :
+    HodgeComputer.HasCertificate HodgeSubmission.F HodgeSubmission.q HodgeSubmission.A :=
+  Submission.witness.hasCertificate
 ```
 
 This additional binding prevents a correct existence proof from being paired with an incorrect displayed witness. The checker generates `HodgeWitness.lean`; do not submit it.
@@ -126,7 +120,7 @@ Ordinary declarations and tactic proofs are accepted. Custom executable extensio
 
 The complete committed diff must consist solely of newly added permitted solution files in **one existing instance folder**, plus optional additions or edits in the allowed companion paths (`formal/lean/HodgeComputer/Constructions/**`, `formal/TECHNIQUES.md`, `formal/README.md`, `docs/*.md`, `docs/index.json`). Deletions and any edits to `instance.rec`, `why.md`, other instances, protected core Lean files (`HodgeComputer/{Verify,Sextic,CertificateOperations,CoordinateChanges}.lean`, `HodgeComputer.lean`, `HodgeTestbed/`, `lakefile.toml`, `lake-manifest.json`, `lean-toolchain`), generated `docs/*.html`, the leaderboard, the website, the verifier, or workflows fail validation.
 
-Limits are in `.github/solve-policy.json`: 996 files, a five-and-a-half-hour proof budget, and up to 56 GiB memory (2 worker threads, maximizing RAM headroom per theorem). The file count includes the manifest and explanation as well as Lean modules and any optional witness. With the four record files of an instance, it keeps the folder within the 1,000 entries that GitHub lists for one directory and shows in one pull request. Every submitted Lean module is compiled and independently replayed, so splitting a proof into more files does not extend its time budget. That budget sits inside GitHub's six-hour limit on a hosted job, with room for preparation and reporting. Solve PRs run on the 64 GB hosted runner with memory clamped cleanly on smaller hosts (such as free 16 GB runners used for lightweight rechecks). The allowed axiom set is `propext`, `Classical.choice`, and `Quot.sound`.
+See [the solve policy](.github/solve-policy.json) for the file, time, memory and worker limits. The file count includes the explanation, Lean modules, any optional witness and any companion files. Every submitted Lean module is compiled and independently replayed, so splitting a proof into more files does not extend its time budget. The allowed axiom set is `propext`, `Classical.choice`, and `Quot.sound`.
 
 Solve modules are compiled with the Lean options of the shared package in `formal/lean/lakefile.toml`: no heartbeat limit and no recursion-depth limit. Do not set `maxHeartbeats`, `maxRecDepth`, or any `backward` option in a module; the proof budget bounds elaboration.
 
@@ -184,17 +178,16 @@ from sandbox import verify
 instance_id = "your-instance-id"
 folder = ROOT / "data" / instance_id
 files = {name: (folder / name).read_bytes() for name in proof_files(folder)}
-manifest = json.loads(files["proof.json"])
 instance = yaml.safe_load((folder / "instance.rec").read_text())
 policy = json.loads((ROOT / ".github/solve-policy.json").read_text())
 order, imports = module_order(files)
 logs = Path(tempfile.mkdtemp(prefix="hodge-proof-check-"))
 print(f"Verification logs: {logs}", flush=True)
-print(json.dumps(verify(ROOT, files, instance, manifest, order, imports, policy, logs), indent=2))
+print(json.dumps(verify(ROOT, files, instance, order, imports, policy, logs), indent=2))
 PY
 ```
 
-This checks the proof against the checkout's target and exports logs, without contacting GitHub. If your branch also adds or edits companion modules under `formal/lean/HodgeComputer/Constructions/` or book chapters under `docs/`, build and replay the changed library modules (`cd formal/lean && lake build <Module>` and `lake env leanchecker --verbose <Module>`) and run `python3 scripts/build-content.py && python3 scripts/validate-records.py && python3 scripts/check-content.py` (or pass `library_order`/`library_files` from `library_module_order` to `verify`). GitHub additionally validates the complete Git diff, file modes, manifest schema, source sizes, attribution, and the exact base/head commits used for that run. A local result is development feedback; acceptance follows the protected checks and owner merge. If you rely on CI rather than running Lean locally, say so in the PR.
+This checks the proof against the checkout's target and exports logs, without contacting GitHub. If your branch also adds or edits companion modules under `formal/lean/HodgeComputer/Constructions/` or book chapters under `docs/`, build and replay the changed library modules (`cd formal/lean && lake build <Module>` and `lake env leanchecker --verbose <Module>`) and run `python3 scripts/build-content.py && python3 scripts/validate-records.py && python3 scripts/check-content.py` (or pass `library_order`/`library_files` from `library_module_order` to `verify`). GitHub additionally validates the complete Git diff, file modes, attribution, and the exact base/head commits used for that run. A local result is development feedback; acceptance follows the protected checks and owner merge. If you rely on CI rather than running Lean locally, say so in the PR.
 
 ### Review and acceptance
 

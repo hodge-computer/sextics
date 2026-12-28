@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 1,
   "kind": "polynomial-program",
   "source": {
     "path": "data/ytype-companion-231-d4-strict-rational/witness.json",

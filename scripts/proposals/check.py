@@ -12,6 +12,8 @@ import subprocess
 
 import yaml
 
+from files import is_proof_file
+
 ROOT = Path(__file__).resolve().parents[2]
 NAME = r'[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)*'
 ID = r'[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*'
@@ -70,7 +72,7 @@ def library_module_name(repo_path):
 
 def validate_book_index(raw, root, companion_paths):
     index = json.loads(raw)
-    require(isinstance(index, dict) and index.get('schemaVersion') == 1, 'Invalid docs/index.json schemaVersion')
+    require(isinstance(index, dict), 'Expected an object in docs/index.json')
     overview = index.get('overview')
     require(isinstance(overview, dict), 'docs/index.json must define overview')
     for entry in [overview, *index.get('pages', [])]:
@@ -117,8 +119,7 @@ def read_proposal(base, head, author, policy):
         require(len(path.parts) == 3 and path.parts[0] == 'data' and
                 re.fullmatch(ID, path.parts[1]),
                 'Solve PRs may only edit one existing data/<instance>/ folder plus allowed library/book companions')
-        require(path.name in ('proof.json', 'solution.md', 'witness.json') or
-                re.fullmatch(r'[A-Z][A-Za-z0-9_]*\.lean', path.name), 'Unexpected proposal file')
+        require(is_proof_file(path.name), 'Unexpected proposal file')
         require(path.name not in ('Target.lean', 'Checked.lean', 'Audit.lean'), 'Protected module name')
         solve_paths.append(name)
     require(solve_paths, 'Missing solution files in data/<instance>/')
@@ -128,7 +129,7 @@ def read_proposal(base, head, author, policy):
     folder = f'data/{rid}'
     # New solves use this submission format; existing solves are maintained through repository CI.
     require(git('ls-tree', base, folder+'/instance.rec').strip(), 'Choose an existing protected instance')
-    require(not git('ls-tree', base, folder+'/proof.json').strip(), 'This instance already has a merged proof')
+    require(not git('ls-tree', base, folder+'/Solution.lean').strip(), 'This instance already has a merged proof')
     all_paths = solve_paths + companion_paths
     require(len(all_paths) <= policy['maxFiles'], 'Too many proposal files')
     tree_rows = git('ls-tree', head, '--', *all_paths).decode().splitlines()
@@ -142,15 +143,8 @@ def read_proposal(base, head, author, policy):
     files = {PurePosixPath(name).name: object_bytes(head, name) for name in solve_paths}
     companions = {name: object_bytes(head, name) for name in companion_paths}
     require(len(files) + len(companions) <= policy['maxFiles'], 'Too many proposal files')
-    require({'proof.json', 'solution.md', 'Solution.lean'} <= files.keys(), 'Missing proof.json, solution.md, or Solution.lean')
-    metadata = json.loads(files['proof.json'])
-    fields = {'schemaVersion', 'instanceId', 'theorem'}
-    if 'witness.json' in files: fields.add('witnessTheorem')
-    require(set(metadata) == fields, 'Unexpected proposal metadata; attribution comes from GitHub')
-    require(metadata['schemaVersion'] == 2 and metadata['instanceId'] == rid, 'Wrong proposal identity')
-    require(isinstance(metadata['theorem'], str) and re.fullmatch(NAME, metadata['theorem']), 'Invalid theorem name')
+    require({'solution.md', 'Solution.lean'} <= files.keys(), 'Missing solution.md or Solution.lean')
     if 'witness.json' in files:
-        require(isinstance(metadata['witnessTheorem'], str) and re.fullmatch(NAME, metadata['witnessTheorem']), 'Invalid witness theorem name')
         witness_source(files['witness.json'])
     require(files['solution.md'].decode().strip(), 'Explain the mathematical argument')
     for name, raw in companions.items():
@@ -160,7 +154,7 @@ def read_proposal(base, head, author, policy):
         validate_book_index(companions['docs/index.json'], ROOT, set(companions))
     instance = yaml.safe_load(object_bytes(base, f'data/{rid}/instance.rec'))
     require(instance['id'] == rid and instance['q'] in (1, 2), 'Unknown or invalid protected instance')
-    return rid, metadata, files, instance, companions
+    return rid, files, instance, companions
 
 
 def strip_comments(source):
@@ -339,7 +333,7 @@ def main():
     policy = json.loads((ROOT/'.github/solve-policy.json').read_text())
     require(policy['mode'] == 'live', 'Invalid submission mode')
     require(git('rev-parse','HEAD').decode().strip() == args.base, 'Run the checker from the trusted base checkout')
-    rid, metadata, files, instance, companions = read_proposal(args.base,args.head,args.author,policy)
+    rid, files, instance, companions = read_proposal(args.base,args.head,args.author,policy)
     order, proposal_imports = module_order(files)
     lib_files = {
         library_module_name(path): raw
@@ -348,7 +342,7 @@ def main():
     }
     lib_order, lib_imports, staged_library = library_module_order(ROOT, lib_files)
     base_imports = sorted((set(proposal_imports) | set(lib_imports)) - set(lib_order))
-    report = {'schemaVersion':2,'mode':policy['mode'],'instanceId':rid,'pullRequest':args.pr,
+    report = {'mode':policy['mode'],'instanceId':rid,'pullRequest':args.pr,
               'githubLogin':args.author,'baseCommit':args.base,'headCommit':args.head,
               'checkedAt':datetime.now(timezone.utc).isoformat()}
     if companions:
@@ -360,7 +354,7 @@ def main():
         report['result']='structure-only'
     else:
         from sandbox import verify
-        report.update(verify(ROOT,files,instance,metadata,order,base_imports,policy,args.output,
+        report.update(verify(ROOT,files,instance,order,base_imports,policy,args.output,
                              library_order=lib_order,library_files=staged_library))
         report['result']='lean-checked-awaiting-owner'
     (args.output/'report.json').write_text(json.dumps(report,indent=2)+'\n')

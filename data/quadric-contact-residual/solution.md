@@ -2,7 +2,7 @@
 
 ## The fixed target and the certificate
 
-The entry point is [`Solution.lean`](Solution.lean), with manifest [`proof.json`](proof.json) naming `Submission.certificate`. The statement is `HodgeComputer.HasCertificate` for the exact triple in [`instance.rec`](instance.rec). In the coordinate order \((X_0,X_1,X_2,Y_0,Y_1,Y_2)\), write
+The entry point is `Submission.certificate` in [`Solution.lean`](Solution.lean). The statement is `HodgeComputer.HasCertificate` for the exact triple in [`instance.rec`](instance.rec). In the coordinate order \((X_0,X_1,X_2,Y_0,Y_1,Y_2)\), write
 
 \[
 \begin{aligned}
