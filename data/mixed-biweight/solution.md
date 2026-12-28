@@ -25,7 +25,7 @@ The construction adapts `hodgepodgeconjecture`'s [`cycle-three` proof](../cycle-
 
 This sextic and target \(A = X_0^3 Y_0^3\) lie in the paired-sign and order-six diagonal family of [Chapter 14, §14.2](../../docs/14-coefficient-families.md#paired-signs-and-a-surface-quotient). The numerator has diagonal weight fifteen and even degree in each coordinate pair. With the volume form of weight nine this gives an invariant residue.
 
-The two canonical forms on the general surface fiber have nontrivial characters, so the [surface corollary](../../docs/02-geometric-support.md#surface-fibers-with-algebraic-second-cohomology) gives support in the invariant sector. By specialization and the [certificate criterion](../../docs/01-support-and-certificates.md#14-restriction-to-the-generic-point) this gives existence on the smooth locus. The explicit proof constructs a field using cubic covariants and variation.
+The two canonical forms on the general surface fiber have nontrivial characters, so the surface corollary ([@surface-fibrations]) gives support in the invariant sector. By specialization and the [certificate criterion](../../docs/01-support-and-certificates.md#14-restriction-to-the-generic-point) this gives existence on the smooth locus. The explicit proof constructs a field using cubic covariants and variation.
 
 | Stage | Geometric interpretation | Algebraic construction in Lean | Formalization location |
 | --- | --- | --- | --- |

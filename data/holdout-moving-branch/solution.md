@@ -61,7 +61,7 @@ AD^2-D\sum_iN_iF_i+
 
 Although \(\frac{1}{7} X_0^2 Y_0^2 Y_2^2\) breaks the Fermat-cover exchange symmetry of the central holdout, the sextic and target \(A = X_0^3 Y_0^3\) retain the paired-sign and order-six diagonal symmetry of [Chapter 14, §14.2](../../docs/14-coefficient-families.md#paired-signs-and-a-surface-quotient). The numerator has diagonal weight fifteen and even degree in each coordinate pair. With the volume form of weight nine this gives an invariant residue.
 
-In the family the general surface fiber has no invariant holomorphic two-form. The [surface corollary](../../docs/02-geometric-support.md#surface-fibers-with-algebraic-second-cohomology), specialization and the [certificate criterion](../../docs/01-support-and-certificates.md#14-restriction-to-the-generic-point) therefore give existence independently of the exchange symmetry. The construction here follows the moving branch explicitly.
+In the family the general surface fiber has no invariant holomorphic two-form. The surface corollary ([@surface-fibrations]), specialization and the [certificate criterion](../../docs/01-support-and-certificates.md#14-restriction-to-the-generic-point) therefore give existence independently of the exchange symmetry. The construction here follows the moving branch explicitly.
 
 | Stage | Geometric interpretation | Algebraic construction in Lean | Formalization location |
 | --- | --- | --- | --- |

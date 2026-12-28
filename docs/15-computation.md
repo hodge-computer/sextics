@@ -61,25 +61,35 @@ The coefficients \(c_{ij}\) can be restricted to the characters making the vecto
 T_D(c)=B_D(K) =\sum _{i<j}\Bigl(D\cdot[(\partial _{i}c_{ij})\cdot F_j-(\partial _{j}c_{ij})\cdot F_i]-c_{ij}\cdot(D_i\cdot F_j-D_j\cdot F_i)\Bigr).
 \]
 
-Every term belongs to \(J(F)\). \(E_{2}\) is therefore equivalent to the finite affine membership problem
+Every term belongs to \(J(F)\).
+
+::: proposition correction-map The obstruction for a fixed denominator
+
+With \(D,N_0\) as above, a lift satisfying \(E_2\) exists if and only if
 
 \[
 -B_D(N_{0}) \in  F^q\cdot S_{2\cdot\deg(D)-6} + \operatorname{im} T_D \;\text{inside}\; S_{2\cdot\deg(D)+6\cdot q-6},
 \]
 
-with the specified parity throughout. This proves the complete correction criterion, including its independence of the initially selected lift. The quotient by this image is the full obstruction; replacing it by the Jacobian quotient gives only a necessary condition.
+with the specified parity throughout.
+
+:::
+
+*Proof.* Any two lifts differ by a Koszul syzygy. Its image under \(B_D\) runs through \(\operatorname{im}T_D\), which proves the criterion and its independence of the initial lift. ∎
+
+The quotient by this image is the full obstruction; replacing it by the Jacobian quotient gives only a necessary condition.
 
 ### Hessian obstructions for low-degree denominators in the Jacobian ideal
 
-For \(q=1\), reducing the certificate identity modulo \(F\) and cancelling the legal denominator \(D\) gives \(N(F)\equiv A D\pmod F\), hence \(A D=0\) in the Jacobian ring \(R=\mathbb C[z]/J(F)\). After adjusting \(N\) by a radial multiple of the Euler field so that \(N(F)=A D\) identically, the cleared equation becomes \(D\operatorname{div}N-N(D)=FB\).
+For \(q=1\), reducing the certificate identity modulo \(F\) and cancelling the legal denominator \(D\) gives \(N(F)\equiv A\cdot D\pmod F\), hence \(A\cdot D=0\) in the Jacobian ring \(R=\mathbb C[z]/J(F)\). After adjusting \(N\) by a radial multiple of the Euler field so that \(N(F)=A\cdot D\) identically, the cleared equation becomes \(D\cdot\operatorname{div}N-N(D)=F\cdot B\).
 
-Whenever multiplication by \(A\) is injective on \(R_d\) in degree \(d=\deg D\), any legal denominator of degree \(d\) must lie in \(J(F)\), so \(D=W(F)\) for a homogeneous polynomial vector field \(W\) of degree \(d-5\), well defined modulo radial fields \(p\cdot\varepsilon\) (which alter \(D\) by \(6pF\) and cannot produce a legal denominator on their own). Then \((N-A W)(F)=0\), so by exactness of the Koszul syzygies of the regular sequence \(\partial_i F\) one has \(N\equiv A W\pmod{J(F)}\). Substituting into \(N(D)\equiv0\pmod{J(F)}\) and differentiating \(D=W(F)\) yields the quadratic obstruction
+Whenever multiplication by \(A\) is injective on \(R_d\) in degree \(d=\deg D\), any legal denominator of degree \(d\) must lie in \(J(F)\), so \(D=W(F)\) for a homogeneous polynomial vector field \(W\) of degree \(d-5\), well defined modulo radial fields \(p\cdot\varepsilon\) (which alter \(D\) by \(6\cdot p\cdot F\) and cannot produce a legal denominator on their own). Then \((N-A\cdot W)(F)=0\), so by exactness of the Koszul syzygies of the regular sequence \(\partial_i F\) one has \(N\equiv A\cdot W\pmod{J(F)}\). Substituting into \(N(D)\equiv0\pmod{J(F)}\) and differentiating \(D=W(F)\) yields the quadratic obstruction
 
 \[
-A\cdot W^{\mathsf T}(\operatorname{Hess}F)\,W=0\qquad\text{in }R_{2d-6},
+A\cdot W^{\mathsf T}\cdot(\operatorname{Hess}F)\cdot W=0\qquad\text{in }R_{2d},
 \]
 
-since the terms differentiating \(W\) lie in \(J(F)\) and \((\operatorname{Hess}F)z=5\nabla F\) makes the expression invariant under radial shifts of \(W\). Whenever multiplication by \(A\) (or jointly by a basis of classes sharing the same support divisor) is also injective on \(R_{2d-6}\), this reduces to the purely quadratic system \(W^{\mathsf T}(\operatorname{Hess}F)\,W=0\) in \(R_{2d-6}\) on non-radial fields \(W\), giving an exact finite-algebraic criterion for ruling out low denominator degrees over \(\mathbb C\).
+since the terms differentiating \(W\) lie in \(J(F)\) and \((\operatorname{Hess}F)\cdot z=5\cdot\nabla F\) makes the expression invariant under radial shifts of \(W\). The quadratic factor has degree \(2(d-5)+4=2d-6\). Whenever multiplication by \(A\) (or jointly by a basis of classes sharing the same support divisor) is also injective on \(R_{2d-6}\), this reduces to the purely quadratic system \(W^{\mathsf T}\cdot(\operatorname{Hess}F)\cdot W=0\) in \(R_{2d-6}\) on non-radial fields \(W\), giving an exact finite-algebraic criterion for ruling out low denominator degrees over \(\mathbb C\).
 
 ## 15.3 Eliminating linear variables without discarding solutions
 
@@ -115,7 +125,9 @@ a=b\cdot f^q+r,\qquad b,r\in E[x],\qquad \deg_x(r)<q\cdot m.
 
 No ordering of monomials in the coefficient variables is involved. The choice of \(x\) specifies the division convention.
 
-**Normal-form theorem.** Suppose \(P\in E[x]\) has degree less than \((q+1)\cdot m\). There exists a rational current \(u\in E(x)^{n+1}\), regular along \(f=0\), satisfying
+::: theorem current-normal-form Polynomial normal form
+
+Suppose \(P\in E[x]\) has degree less than \((q+1)\cdot m\). There exists a rational current \(u\in E(x)^{n+1}\), regular along \(f=0\), satisfying
 
 \[
 L_{f,q}(u)-P\in f^{q+1}\cdot\mathcal R_f
@@ -127,7 +139,9 @@ if and only if there is a polynomial current \(r\in E[x]^{n+1}\) with \(\deg_x(r
 \boxed{\quad L_{f,q}(r)=P.\quad}
 \]
 
-**Proof.** Every denominator regular along \(f\) is invertible modulo \(f^q\). Explicitly, write \(u_j=a_j/b_j\) and choose \(h_j,k_j\in E[x]\) with \(b_j\cdot h_j+f^q\cdot k_j=1\). Then
+:::
+
+*Proof.* Every denominator regular along \(f\) is invertible modulo \(f^q\). Explicitly, write \(u_j=a_j/b_j\) and choose \(h_j,k_j\in E[x]\) with \(b_j\cdot h_j+f^q\cdot k_j=1\). Then
 
 \[
 r_j=\operatorname{rem}_{f^q,x}(a_j\cdot h_j)
@@ -145,7 +159,9 @@ For \(q=1\), every component, including the normal component, has degree less th
 
 ### Strict homogeneous certificates
 
-**Homogeneous strictification theorem.** Let \(n\ge1\), let \(F\ne0\) be homogeneous of degree \(d>0\) in \(n+1\) variables over a characteristic-zero field \(k\), and let \(q\ge1\). Let \(A\) be homogeneous of degree \(d\cdot(q+1)-(n+1)\). Ordinary and strict homogeneous certificates have the same existence problem when the denominator is unrestricted. Equivalently, existence of a homogeneous rational field \(u\), with component degree \(d\cdot q-n\) and denominators coprime to \(F\), such that
+::: theorem homogeneous-strictification Homogeneous strictification
+
+Let \(n\ge1\), let \(F\ne0\) be homogeneous of degree \(d>0\) in \(n+1\) variables over a characteristic-zero field \(k\), and let \(q\ge1\). Let \(A\) be homogeneous of degree \(d\cdot(q+1)-(n+1)\). Ordinary and strict homogeneous certificates have the same existence problem when the denominator is unrestricted. Equivalently, existence of a homogeneous rational field \(u\), with component degree \(d\cdot q-n\) and denominators coprime to \(F\), such that
 
 \[
 A-q\cdot dF(u)+F\cdot\operatorname{div}(u)\in F^{q+1}\cdot\mathcal R_F
@@ -165,7 +181,9 @@ Here \(\mathcal R_F\) again inverts the polynomials coprime to \(F\); smoothness
 
 Then \(\Delta\ne0\) is homogeneous of degree \(d\cdot e\), and \(\Delta^q\) is a possible denominator for the normalized strict field. Thus the conversion has the explicit denominator-degree bound \(d\cdot q\cdot e\), without preserving the original support.
 
-**Proof.** Since \(k\) is infinite, choose \(a\in k^{n+1}\) with \(F(a)\ne0\) and extend it to a basis \(a,b_1,\ldots,b_n\). In the coordinates
+:::
+
+*Proof.* Since \(k\) is infinite, choose \(a\in k^{n+1}\) with \(F(a)\ne0\) and extend it to a basis \(a,b_1,\ldots,b_n\). In the coordinates
 
 \[
 Z=x\cdot a+\sum_{j=1}^n z_j\cdot b_j,
@@ -175,7 +193,7 @@ F(x\cdot a)=F(a)\cdot x^d,
 
 the coefficient of \(x^d\) is the nonzero scalar \(F(a)\). Thus the coordinate choice amounts to taking a projective point outside \(V(F)\); it does not require a pure power in the original coordinates. Constant linear coordinate changes preserve directional derivatives, divergence and homogeneity when the vector components are transported accordingly. Put \(B=k[z_1,\ldots,z_n]\) and \(E=\operatorname{Frac}(B)\). Gauss's lemma preserves coprimality of \(F,D\) in \(E[x]\).
 
-Apply the normal-form theorem to all \(n+1\) components, using \(\partial_x\) and the coefficientwise \(\partial_{z_j}\). Its source-degree hypothesis holds because \(\deg_x(A)\le d\cdot(q+1)-(n+1)<d\cdot(q+1)\). It gives \(r\in E[x]^{n+1}\), with \(\deg_x(r_i)<d\cdot q\), satisfying
+Apply [@current-normal-form] to all \(n+1\) components, using \(\partial_x\) and the coefficientwise \(\partial_{z_j}\). Its source-degree hypothesis holds because \(\deg_x(A)\le d\cdot(q+1)-(n+1)<d\cdot(q+1)\). It gives \(r\in E[x]^{n+1}\), with \(\deg_x(r_i)<d\cdot q\), satisfying
 
 \[
 q\cdot dF(r)-F\cdot\operatorname{div}(r)=A.
@@ -210,9 +228,13 @@ For sextics in \(\mathbb P^5\), this gives the source and component degrees \(6\
 
 ### Conical denominators
 
-**Strictification without increasing poles.** Over a characteristic-zero field \(k\), let \(F\in k[x,z_1,\ldots,z_n]\), with \(n\ge1\), be homogeneous of degree \(d>0\), with a nonzero constant coefficient of \(x^d\). Let the prescribed nonzero homogeneous denominator \(D\) be independent of \(x\). For \(q\ge1\), source degree \(d\cdot(q+1)-(n+1)\), and numerator degree \(\deg(D)+d\cdot q-n\), an ordinary certificate with denominator \(D\) can be made normalized and strict with that same denominator.
+::: corollary conical-strictification Strictification without increasing poles
 
-**Proof.** Put \(B=k[z_1,\ldots,z_n]\). Divide each numerator in \(B[x]\) by \(F^q\), so that
+Over a characteristic-zero field \(k\), let \(F\in k[x,z_1,\ldots,z_n]\), with \(n\ge1\), be homogeneous of degree \(d>0\), with a nonzero constant coefficient of \(x^d\). Let the prescribed nonzero homogeneous denominator \(D\) be independent of \(x\). For \(q\ge1\), source degree \(d\cdot(q+1)-(n+1)\), and numerator degree \(\deg(D)+d\cdot q-n\), an ordinary certificate with denominator \(D\) can be made normalized and strict with that same denominator.
+
+:::
+
+*Proof.* Put \(B=k[z_1,\ldots,z_n]\). Divide each numerator in \(B[x]\) by \(F^q\), so that
 
 \[
 N_i=Q_i\cdot F^q+M_i,
@@ -237,7 +259,7 @@ The Euler normalization just proved therefore replaces the numerator by \(M-\fra
 
 This corollary preserves the exact denominator supplied: if existence is known over \(D^2\), it preserves \(D^2\) and does not imply existence over \(D\). For a general fixed denominator, strictness can still impose additional equations. The full quotient in the fixed-denominator systems of §§15.1–15.2 must therefore be retained unless such a strictification argument applies.
 
-The resultant support in the homogeneous strictification theorem depends only on the restriction of the denominator to \(X\). If \(D\) is replaced by \(D+F\cdot G\) of the same homogeneous degree, then \(\operatorname{Res}_x(F,D+F\cdot G)=\operatorname{Res}_x(F,D)\) up to a nonzero scalar; the equality is exact when \(F\) is monic in \(x\). Thus the denominator gauge in Chapter 1 leaves this cone unchanged, although it can change the ambient open set on which the original primitive is defined.
+The resultant support in [@homogeneous-strictification] depends only on the restriction of the denominator to \(X\). If \(D\) is replaced by \(D+F\cdot G\) of the same homogeneous degree, then \(\operatorname{Res}_x(F,D+F\cdot G)=\operatorname{Res}_x(F,D)\) up to a nonzero scalar; the equality is exact when \(F\) is monic in \(x\). Thus the denominator gauge in Chapter 1 leaves this cone unchanged, although it can change the ambient open set on which the original primitive is defined.
 
 ### The regular error and its cohomological obstruction
 
@@ -286,13 +308,21 @@ Once a candidate is stable, reconstruct its coefficients over \(\mathbb Q\) or a
 
 ### Exact incidence lifting
 
-A useful alternative to reconstructing a whole rational field is to reconstruct a small piece of its supporting geometry. Let \(R\) be an integral coefficient ring, including the fixed coefficients of the hypersurface and any endpoint relations. Let \(E_1,\ldots,E_m\in R[x_1,\ldots,x_m]\) be a square incidence system, and let \(\Delta=\det(\partial E_i/\partial x_j)\). A point over a field with \(E_i=0\) and \(\Delta\ne0\) proves that
+A useful alternative to reconstructing a whole rational field is to reconstruct a small piece of its supporting geometry.
+
+::: lemma incidence-lifting Lifting a nonsingular point
+
+Let \(R\) be an integral coefficient ring, including the fixed coefficients of the hypersurface and any endpoint relations. Let \(E_1,\ldots,E_m\in R[x_1,\ldots,x_m]\) be a square incidence system, and let \(\Delta=\det(\partial E_i/\partial x_j)\). A point over a field with \(E_i=0\) and \(\Delta\ne0\) proves that
 
 \[
 S=\bigl(R[x_1,\ldots,x_m]/(E_1,\ldots,E_m)\bigr)[1/\Delta]
 \]
 
-is nonzero. Its invertible Jacobian makes it étale and hence flat over \(R\). Since \(R\) is a domain, passage to its fraction field keeps this nonzero algebra nonzero. A field factor of the generic étale algebra is a finite separable extension of that fraction field, carrying a solution and the required nonvanishing determinant. Additional open conditions may be inverted if they hold at the seed. An injective extension of the generic coefficient field, such as passage to complex coefficients, preserves the argument.
+is nonzero and has a point over a finite separable extension of the fraction field of \(R\).
+
+:::
+
+*Proof.* The given point shows that \(S\ne0\). Its invertible Jacobian makes it étale and hence flat over \(R\). Since \(R\) is a domain, passage to its fraction field keeps this nonzero algebra nonzero. A field factor of the generic étale algebra is a finite separable extension of that fraction field, carrying a solution and the required nonvanishing determinant. Additional open conditions may be inverted if they hold at the seed. An injective extension of the generic coefficient field, such as passage to complex coefficients, preserves the argument.
 
 This criterion requires a nonsingular point of the specified integral incidence scheme. An arbitrary point modulo a prime, or an arbitrary change in the equation, does not suffice. The exact equation must be defined over the integral base before reduction; square nonsingularity, flatness and the generic-field injection are the bridge. The characteristic-zero coupling stays fixed, even when its modular reduction is simpler.
 
@@ -301,6 +331,8 @@ A lifted curve is still not a certificate. The application must prove that its f
 An existence proof through finite field factors and trace can avoid expanding enormous coefficients. Extracting a practical denominator is a separate computational task. A curve degree or incidence dimension is not, by itself, the degree of the final cleared and homogenized denominator.
 
 ### Nonvanishing at algebraic roots
+
+::: lemma specialized-resultant Nonvanishing by specialization
 
 A specialization can certify nonvanishing at every root of an auxiliary polynomial without selecting or specializing a particular root. Let \(R\) be a commutative ring, let \(K,L\) be fields, and let \(\phi,\psi\) be ring homomorphisms with
 \[
@@ -313,7 +345,9 @@ For \(q,P\in R[t]\), suppose \(m>0\), \(\deg q\le m\), and
 \]
 Then \(\phi(P)(k)\ne0\) for every \(k\in K\) satisfying \(\phi(q)(k)=0\).
 
-**Proof.** Set \(n=\deg P\) and form the resultant with fixed degree bounds \(m,n\). Its Bézout identity shows that a common root of \(\phi(q),\phi(P)\) would force \(\phi(\operatorname{Res}_{m,n}(q,P))=0\), and kernel inclusion would then force its specialization to vanish. But the coefficient-polynomial formula for this same resultant gives
+:::
+
+*Proof.* Set \(n=\deg P\) and form the resultant with fixed degree bounds \(m,n\). Its Bézout identity shows that a common root of \(\phi(q),\phi(P)\) would force \(\phi(\operatorname{Res}_{m,n}(q,P))=0\), and kernel inclusion would then force its specialization to vanish. But the coefficient-polynomial formula for this same resultant gives
 \[
 \psi(\operatorname{Res}_{m,n}(q,P))
  =c^n\cdot\psi(P)(r)^m\ne0.
@@ -349,20 +383,24 @@ For a top form \(\omega\wedge da_1\wedge\cdots\wedge da_r\) this tests the first
 
 ### A finite pole bound
 
+::: proposition curve-exactness A finite test for exactness
+
 Let \(T/k\) be the smooth projective curve with function field \(E\). For a rational differential \(\omega\), write \(m_p=\max(0,-\operatorname{ord}_p(\omega))\), and define the effective divisor
 
 \[
 D_\omega=\sum_p\max(m_p-1,0)\cdot p.
 \]
 
-**Exactness criterion.** A rational primitive of \(\omega\) exists if and only if
+A rational primitive of \(\omega\) exists if and only if
 
 \[
 \boxed{\quad\omega\in d(L(D_\omega)),\qquad
 L(D_\omega)=H^0(T,\mathcal O_T(D_\omega)).\quad}
 \]
 
-**Proof.** At a pole of a rational function \(s\), choose a local parameter \(z\). After extending the residue field if necessary, its leading term is \(a\cdot z^{-n}\), with \(n>0\) and \(a\ne0\). The leading term of \(ds\) is \(-n\cdot a\cdot z^{-n-1}\cdot dz\), nonzero in characteristic zero. Thus a primitive can have no poles away from those of \(\omega\), and its pole order is at most one less at every pole of \(\omega\). Hence it belongs to \(L(D_\omega)\). The converse is the definition of the displayed image. ∎
+:::
+
+*Proof.* At a pole of a rational function \(s\), choose a local parameter \(z\). After extending the residue field if necessary, its leading term is \(a\cdot z^{-n}\), with \(n>0\) and \(a\ne0\). The leading term of \(ds\) is \(-n\cdot a\cdot z^{-n-1}\cdot dz\), nonzero in characteristic zero. Thus a primitive can have no poles away from those of \(\omega\), and its pole order is at most one less at every pole of \(\omega\). Hence it belongs to \(L(D_\omega)\). The converse is the definition of the displayed image. ∎
 
 Both sides can be compared in the finite-dimensional space
 
@@ -381,9 +419,11 @@ The spaces of sections and their differentiation map commute with constant-field
 d\left(\frac{\operatorname{Tr}_{L/E}(s)}{[L:E]}\right)=\omega.
 \]
 
-This is the differential trace identity of Chapter 1. The finite criterion concerns the supplied curve and differential; it gives no bound for an unknown supporting divisor in a higher-dimensional variety.
+This is the trace identity of [@trace-on-forms]. The finite criterion concerns the supplied curve and differential; it gives no bound for an unknown supporting divisor in a higher-dimensional variety.
 
 ### Periods in families
+
+::: proposition period-obstruction A nonzero period
 
 Let \(\pi:\mathcal T\to B\) be a dominant morphism of irreducible complex varieties with smooth integral generic fiber of dimension one, and suppose \(B\) is smooth. Let \(\omega\) be a rational relative differential. Suppose a connected analytic neighborhood \(U\subset B^{\mathrm{an}}\) of \(b_*\) carries a holomorphic family of closed contours \(\gamma_b\) in the smooth locus of \(\pi\), avoiding the poles of \(\omega\). Concretely, the family can be given by a holomorphic map \(U\times\mathcal A\to\mathcal T^{\mathrm{an}}\) over \(U\), where \(\mathcal A\) is a fixed annulus and each contour is the image of a fixed circle. If
 
@@ -393,7 +433,9 @@ Let \(\pi:\mathcal T\to B\) be a dominant morphism of irreducible complex variet
 
 then \(\omega\) has no rational primitive on the generic fiber.
 
-Indeed, these contour integrals define a holomorphic function on \(U\). A hypothetical identity \(\omega=d_{\mathcal T/B}s\), with \(s\in\mathbb C(\mathcal T)\), restricts to a meromorphic primitive on fibers over a nonempty algebraic open subset of \(B\). A pole of that primitive on a smooth fiber would give a pole of its derivative, so the primitive has no poles on the chosen contour. Its integral is therefore zero there. Since \(U\) is a full-dimensional analytic neighborhood in an irreducible base, it meets this algebraic open densely; the analytic identity theorem forces every period on \(U\), including the one at \(b_*\), to vanish.
+:::
+
+*Proof.* These contour integrals define a holomorphic function on \(U\). A hypothetical identity \(\omega=d_{\mathcal T/B}s\), with \(s\in\mathbb C(\mathcal T)\), restricts to a meromorphic primitive on fibers over a nonempty algebraic open subset of \(B\). A pole of that primitive on a smooth fiber would give a pole of its derivative, so the primitive has no poles on the chosen contour. Its integral is therefore zero there. Since \(U\) is a full-dimensional analytic neighborhood in an irreducible base, it meets this algebraic open densely; the analytic identity theorem forces every period on \(U\), including the one at \(b_*\), to vanish. ∎
 
 The fiber at \(b_*\) may be singular away from the contour. Parameter-dependent denominators of the unknown primitive may also vanish at \(b_*\): the argument never specializes that primitive there. What matters is a period extending over a full parameter neighborhood. A period computed only on a special fiber or a lower-dimensional parameter slice does not by itself supply this generic obstruction.
 
@@ -419,7 +461,7 @@ Complete algebraic integration can be implemented by Hermite reduction followed 
 
 ## 15.6 Complete cubic currents
 
-The polynomial normal form of §15.3 admits a further reduction for a cubic whose coefficients are independent coordinates. Let \(k\) have characteristic zero, let \(E\) be a finite extension of \(k(t,a_0,a_1,a_2)\), and extend the four coordinate derivations to \(E\). They commute because the extension is separable. Put
+The polynomial normal form of [@current-normal-form] admits a further reduction for a cubic whose coefficients are independent coordinates. Let \(k\) have characteristic zero, let \(E\) be a finite extension of \(k(t,a_0,a_1,a_2)\), and extend the four coordinate derivations to \(E\). They commute because the extension is separable. Put
 
 \[
 g=x^3+a_2\cdot x^2+a_1\cdot x+a_0,\qquad
@@ -459,7 +501,9 @@ They kill \(t\). Let \(\mathrm{id}\) denote the identity operator on \(E\), and 
 
 Here a coefficient times an operator denotes scalar multiplication, while \(\circ\) denotes operator composition. In particular, \(\mathscr C^2=\mathscr C\circ\mathscr C\).
 
-**Cubic-current theorem.** There exists a rational current, regular along \(g=0\), satisfying \(L_g(w,r)-P\in g^2\cdot\mathcal R_g\) if and only if there exist \(s,\alpha,\beta,\gamma\in E\) such that
+::: theorem cubic-currents Complete cubic currents
+
+There exists a rational current, regular along \(g=0\), satisfying \(L_g(w,r)-P\in g^2\cdot\mathcal R_g\) if and only if there exist \(s,\alpha,\beta,\gamma\in E\) such that
 
 \[
 \boxed{\qquad
@@ -482,7 +526,9 @@ r={}&\rho^{-1}\cdot\bigl((\beta-a_0\cdot\gamma)
 
 Thus the base current can be taken affine in \(x\), with a quadratic normal component. The four remaining rational functions have unrestricted poles and degrees in the base coordinates.
 
-**Proof.** The polynomial normal-form argument also applies to \(\operatorname{div}_{\rho}\), since \(\rho\) is independent of \(x\). It gives an exact current with every component of degree at most two. Write its base part as \(v_0+x\cdot v_1+x^2\cdot v_2\). The coefficient of \(x^5\) in the current equation is \(-\operatorname{div}_{\rho}(v_2)=0\). Set \(h=v_2/3\). The current
+:::
+
+*Proof.* The proof of [@current-normal-form] also applies to \(\operatorname{div}_{\rho}\), since \(\rho\) is independent of \(x\). It gives an exact current with every component of degree at most two. Write its base part as \(v_0+x\cdot v_1+x^2\cdot v_2\). The coefficient of \(x^5\) in the current equation is \(-\operatorname{div}_{\rho}(v_2)=0\). Set \(h=v_2/3\). The current
 
 \[
 \zeta=(g_x\cdot h,-h(g))
@@ -564,6 +610,8 @@ The monic hypothesis is a normalization. Writing a full current as \(u=(w,r)\), 
 
 ## 15.7 The polynomial certificate criterion
 
+::: proposition polynomial-check The cleared identity
+
 For any proposed field \(v=N/D\), normalized or otherwise, form the polynomial
 
 \[
@@ -580,14 +628,18 @@ The required divisibility is equivalent to an exact polynomial identity
 E=F^{q+1}\cdot Q
 \]
 
-for some polynomial \(Q\), together with the denominator and degree conditions. Indeed, \(E=D^2\cdot\bigl(A-q\cdot(N/D)(F)+F\cdot\operatorname{div}(N/D)\bigr)\), and \(D\) is invertible in the localization at \((F)\). When the normalized equations hold with \(B_D(N)=F^q\cdot C\), this gives \(Q=C\).
+for some polynomial \(Q\), together with the denominator and degree conditions.
 
-A complete explicit check establishes:
+The four checks for an explicit certificate are as follows.
 
 1. \(F\ne0\), homogeneity of \(F\) in degree six, and homogeneity of \(A\) in degree \(6\cdot q\).
 2. \(D\ne0\), homogeneity of \(D\), and \(\gcd(D,F)=1\).
 3. Homogeneity of every \(N_i\) in degree \(\deg(D)+6\cdot q-5\); zero components are allowed.
 4. The identity \(E=F^{q+1}\cdot Q\) with exact coefficients.
+
+:::
+
+*Proof.* \(E=D^2\cdot\bigl(A-q\cdot(N/D)(F)+F\cdot\operatorname{div}(N/D)\bigr)\), and \(D\) is invertible in the localization at \((F)\). When the normalized equations hold with \(B_D(N)=F^q\cdot C\), this gives \(Q=C\).
 
 The identities may be checked in expanded, sparse or factored form. The representation changes the cost of the calculation, not the statement being proved. A **strict** certificate has \(Q=0\). A nonzero \(Q\) is equally valid: the problem asks for divisibility, not a zero residual. If an even denominator and the standard component parities have been imposed during discovery, check those too; averaging can enforce them, so they must not narrow the underlying existence problem.
 
@@ -611,7 +663,7 @@ Along each branch, tracking only the leading valuation and first two Laurent coe
 
 ### Algebraic recurrence power sums at spurious poles
 
-Suppose a rational function \(\eta_{\mathrm{main}}=R(U)/(H(U)\,Q(U))\in\operatorname{RatFunc}(K)\) has simple poles at the roots \(R_Q\) of a squarefree polynomial \(Q(U)\in K[U]\) coprime to \(H(U)\). By linearity, the summed residue over \(R_Q\) is a linear combination of the Euler power sums
+Suppose a rational function \(\eta_{\mathrm{main}}=R(U)/(H(U)\cdot Q(U))\in\operatorname{RatFunc}(K)\) has simple poles at the roots \(R_Q\) of a squarefree polynomial \(Q(U)\in K[U]\) coprime to \(H(U)\). By linearity, the summed residue over \(R_Q\) is a linear combination of the Euler power sums
 
 \[
 W_k=\sum_{r\in R_Q}\frac{r^k}{H(r)\,Q'(r)}\in K

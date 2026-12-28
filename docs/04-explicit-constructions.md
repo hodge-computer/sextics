@@ -4,23 +4,28 @@
 
 A transport identity relates rational primitives on different equations. A change of variables converts \(F\) into an equation with accessible geometry; a rational field on that equation is pulled back by cofactors. Its Jacobian determines the target. Algebraic cycle classes can then prove that the resulting targets span the required space.
 
-We first work at \(q=1\). An Euler-normalized strict certificate satisfies \(v(F)=A\) and \(\operatorname{div} v=0\). After writing \(v=N/D\), these are \(N(F)=A\cdot D\) and \(D\cdot \operatorname{div} N-N(D)=0\). The residue constructions in §§4.9–4.11 also permit a nonzero quotient in the cleared certificate equation. Every construction requires the homogeneity, involution parity, and denominator legality of [Chapter 1](01-support-and-certificates.md). Finite sums and normalized field traces preserve the identities.
+The basic operation is cofactor transport ([@cofactor-transport]). We first work at \(q=1\). An Euler-normalized strict certificate satisfies \(v(F)=A\) and \(\operatorname{div} v=0\). After writing \(v=N/D\), these are \(N(F)=A\cdot D\) and \(D\cdot \operatorname{div} N-N(D)=0\). The residue constructions in §§4.9–4.11 also permit a nonzero quotient in the cleared certificate equation. Every construction requires the homogeneity, involution parity, and denominator legality of [Chapter 1](01-support-and-certificates.md). Finite sums and normalized field traces preserve the identities.
 
 ## 4.1 Cofactor transport
 
-Let \(\Phi \) be a polynomial or rational map between affine spaces of the same dimension. Put \(J=d\Phi \) and \(\Delta =\operatorname{det} J\). For a target-space rational field \(w\) and a target function \(G\), define
+::: lemma cofactor-transport Cofactor identities
+
+Let \(\Phi\) be a rational map between affine spaces of the same dimension. Put \(J=d\Phi \) and \(\Delta =\operatorname{det} J\). Given a rational field \(w\) on the target, put \(V=\operatorname{adj}(J)\cdot w(\Phi)\). For any rational function \(G\) on the target, wherever the compositions are defined,
 
 \[
 \begin{gathered}
-V = \operatorname{adj}(J)\cdot w(\Phi ).\\
 V(G(\Phi )) = \Delta\cdot w(G)(\Phi ),\\
 \operatorname{div} V = \Delta\cdot (\operatorname{div} w)(\Phi ).
 \end{gathered}
 \]
 
-To prove both identities, let \(\Theta \) and \(\Theta _t\) denote the source and target volume forms. Expansion by minors gives \(\Phi^{*}(\iota _w\Theta _t)=\iota _V\Theta \). Taking exterior derivatives gives \(\operatorname{div} V=\Delta\cdot (\operatorname{div} w)(\Phi )\). Independently, \(J\cdot\operatorname{adj}(J)=\Delta\cdot I\) and the chain rule give the identity on \(G\). This argument uses polynomial identities among derivatives and therefore remains valid for rational \(\Phi \) on its domain. Every coordinate is differentiated, including parameters written as ratios. Thus a divergence-free field serving \(B\) downstairs serves \(\Delta\cdot B(\Phi )\) upstairs. The determinant is the transformation law for the differential-form density.
+:::
 
-A useful polynomial constructor makes \(G\) spectrally simple. Give \(\Phi _{i}\) positive degrees \(m_{i}\), let \(G\) have weighted degree six, and let \(w\) be a polynomial derivation of weighted degree zero. Choose a polynomial density \(b\) of weight \(12-\sum m_{i}\). Suppose, for constants \(\mu ,\nu \),
+*Proof.* Let \(\Theta \) and \(\Theta _t\) denote the source and target volume forms. Expansion by minors gives \(\Phi^{*}(\iota _w\Theta _t)=\iota _V\Theta \). Taking exterior derivatives gives \(\operatorname{div} V=\Delta\cdot (\operatorname{div} w)(\Phi )\). Independently, \(J\cdot\operatorname{adj}(J)=\Delta\cdot I\) and the chain rule give the identity on \(G\). This argument uses polynomial identities among derivatives and therefore remains valid for rational \(\Phi \) on its domain. Every coordinate is differentiated, including parameters written as ratios. Thus a divergence-free field serving \(B\) downstairs serves \(\Delta\cdot B(\Phi )\) upstairs. The determinant is the transformation law for the differential-form density.
+
+::: proposition spectral-transport A spectral condition for polynomial transport
+
+Let \(\Phi\) be polynomial. Give \(\Phi _{i}\) positive degrees \(m_{i}\), let \(G\) have weighted degree six, and let \(w\) be a polynomial derivation of weighted degree zero. Choose a polynomial density \(b\) of weight \(12-\sum m_{i}\). Suppose, for constants \(\mu ,\nu \),
 
 \[
 \begin{gathered}
@@ -41,11 +46,17 @@ D\cdot \operatorname{div} N-N(D) = \mu\cdot\nu\cdot A\cdot F.
 \end{gathered}
 \]
 
-Indeed, cofactor transport gives \(N(F)=\Delta\cdot b(\Phi )\cdot w(G)(\Phi )=A\cdot D, \operatorname{div} N=(\mu +\nu )\cdot A\), and \(N(D)=A\cdot((\mu +\nu )\cdot D-\mu\cdot\nu\cdot F)\). Subtraction proves the displayed \(E_{2}\) identity, hence the \(q=1\) certificate assertion. The degrees are \(\operatorname{deg} A=6, \operatorname{deg} D=6\) and \(\operatorname{deg} N_{i}=7\): the \(i\)-th target coordinate contributes \(m_{i}\) to \(w\), while its adjugate column has source degree \(\sum m_{j}-m_{i}-5\). Legality still requires \(D\ne 0\) and \(\operatorname{gcd}(D,F)=1\).
+:::
+
+*Proof.* By [@cofactor-transport] we obtain \(N(F)=\Delta\cdot b(\Phi )\cdot w(G)(\Phi )=A\cdot D, \operatorname{div} N=(\mu +\nu )\cdot A\), and \(N(D)=A\cdot((\mu +\nu )\cdot D-\mu\cdot\nu\cdot F)\). Subtraction proves the displayed \(E_{2}\) identity, hence the \(q=1\) certificate assertion. The degrees are \(\operatorname{deg} A=6, \operatorname{deg} D=6\) and \(\operatorname{deg} N_{i}=7\): the \(i\)-th target coordinate contributes \(m_{i}\) to \(w\), while its adjugate column has source degree \(\sum m_{j}-m_{i}-5\). Legality still requires \(D\ne 0\) and \(\operatorname{gcd}(D,F)=1\).
 
 There is also a homogeneous nilpotent branch. If \(w\) has weighted degree \(e, w^{2}(G)=0\) and \(\operatorname{div}(b\cdot w)=0\), the same calculation gives \(N(F)=A\cdot D\) and \(\operatorname{div} N=N(D)=0\). Its denominator has degree \(6+e\) and numerator degree \(7+e\). When \(e\ne 0\), a constant-spectrum quadratic equation for \(w\) on \(G\) can have only the nilpotent form: its three terms have distinct weights unless their nonhomogeneous coefficients vanish.
 
-These spectral hypotheses are sufficient conditions for explicit fields. They are not a characterization of certificates. For nonlinear polynomial \(\Phi \), the determinant-density targets have a broader finite weighted-Fano interpretation without a spectral condition, proved in [Chapter 2](02-geometric-support.md#24-nonlinear-polynomial-piola-maps-are-finite-fano-maps). Rational maps can introduce additional boundary terms. The scope and necessity questions belong to [Chapter 14](14-coefficient-families.md).
+::: remark spectral-scope
+
+The spectral condition suffices to construct a field explicitly. For nonlinear polynomial \(\Phi\), [@finite-piola] gives a weighted Fano interpretation of the determinant densities without a spectral hypothesis. Rational maps can introduce additional boundary terms.
+
+:::
 
 ### Cancelling a ramification factor
 
@@ -79,7 +90,7 @@ v = A\cdot E_I / E_I(F)
 is strict, provided its denominator is legal. Its value on \(F\) is \(A\), while the product rule gives
 
 \[
-\operatorname{div}(A\cdot E_I/E_I(F)) = A[\operatorname{deg}_I A+|I|-E_I^{2}(F)/E_I(F)]/E_I(F)=0.
+\operatorname{div}(A\cdot E_I/E_I(F)) = A\cdot [\operatorname{deg}_I A+|I|-E_I^{2}(F)/E_I(F)]/E_I(F)=0.
 \]
 
 The same calculation proves that \(A\cdot E_I/[q\cdot E_I(F)]\) works at any \(q\) under the stated subset condition. Finite sums serve the linear span of these targets; a sum need not itself be a single spectral atom.
@@ -108,11 +119,13 @@ The four positive degrees \(\operatorname{deg} h_{i}\) sum to six, so \(\Gamma \
 
 ## 4.3 Perfect-power contact and its source surface
 
+::: proposition power-contact The contact field
+
 For a split ternary equation \(F=P(U)+Q(V)\), first suppose \(D,H,K\) are homogeneous polynomials with
 
 \[
 \begin{gathered}
-Q = cH^{m}+D\cdot K,      m\in \{2,3,6\},      c\ne 0,\\
+Q = c\cdot H^{m}+D\cdot K,      m\in \{2,3,6\},      c\ne 0,\\
 k = \operatorname{deg} H = 6/m,\\
 W = \nabla D\times \nabla H.
 \end{gathered}
@@ -122,23 +135,27 @@ Take \(B(U,T)\) of weighted degree \(3-k\), with weights \((1,1,1,k)\). Then
 
 \[
 \begin{gathered}
-v = B(U,H)W/D,      A = B(U,H)W(K)
+v = B(U,H)\cdot W/D,      A = B(U,H)\cdot W(K)
 \end{gathered}
 \]
 
-is strict: \(W(D)=W(H)=\operatorname{div} W=0\) and \(W(Q)=D\cdot W(K)\). The support \(V(F,D)\) maps to the cyclic surface
+gives \(v(F)=A\) and \(\operatorname{div}v=0\) wherever \(D\ne0\).
+
+:::
+
+*Proof.* We have \(W(D)=W(H)=\operatorname{div} W=0\) and \(W(Q)=D\cdot W(K)\). The support \(V(F,D)\) maps to the cyclic surface
 
 \[
 \begin{gathered}
-S = \{P(U)+cT^{m}=0\} \subset  \mathbb P(1,1,1,k),      T=H(V).
+S = \{P(U)+c\cdot T^{m}=0\} \subset  \mathbb P(1,1,1,k),      T=H(V).
 \end{gathered}
 \]
 
 Smoothness of the separated \(F\) implies smoothness of \(P=0\): a singular point of \(P\), with \(V=0\), would be singular on \(F\). The cyclic surface \(S\) is smooth by the chain rule and misses the singular vertex of its weighted ambient space. Weighted adjunction gives \(K_S=\mathcal O_S(6-3-k)=\mathcal O_S(3-k)\). In these degrees its sections are exactly the weighted polynomials \(B\), since the defining equation has larger degree. Thus its holomorphic two-forms are residues with numerator \(B\): one constant direction for \(m=2\), three passive linear directions for \(m=3\), and ten quadratic directions for \(m=6\). This explains the allowed multiplier in the field.
 
-The identification of the source form follows from the same computation, not merely adjunction. Namely \(\iota _W \mathrm{vol}_V=dD\wedge dH\), so the residue of \(\iota _W \mathrm{vol}_V/D\) along a reduced component of \(D\) is its multiplicity times \(dH\). In the six-dimensional volume form, multiply this identity by the passive volume form and \(B\), then take the residue along \(F\). On \(D\), substitute \(F=P+cH^{m}\) and \(T=H\); contracting by the homogeneous Euler field gives precisely \(\operatorname{Res}_S(B\cdot \Omega _{\mathrm{weighted}}/(P+cT^{m}))\), up to orientation and the stated multiplicities. Resolve the graph of this rational substitution. The pulled-back source two-form is holomorphic, and the residue boundary map for the supporting divisor is its Gysin map. The displayed exact field identity identifies its image with the class of \(A\); possible boundary components are retained on the graph. Nonvanishing still requires checking that target class.
+The identification of the source form follows from the same computation, not merely adjunction. Namely \(\iota _W \mathrm{vol}_V=dD\wedge dH\), so the residue of \(\iota _W \mathrm{vol}_V/D\) along a reduced component of \(D\) is its multiplicity times \(dH\). In the six-dimensional volume form, multiply this identity by the passive volume form and \(B\), then take the residue along \(F\). On \(D\), substitute \(F=P+c\cdot H^{m}\) and \(T=H\); contracting by the homogeneous Euler field gives precisely \(\operatorname{Res}_S(B\cdot \Omega _{\mathrm{weighted}}/(P+c\cdot T^{m}))\), up to orientation and the stated multiplicities. Resolve the graph of this rational substitution. The pulled-back source two-form is holomorphic, and the residue boundary map for the supporting divisor is its Gysin map. The displayed exact field identity identifies its image with the class of \(A\); possible boundary components are retained on the graph. Nonvanishing still requires checking that target class.
 
-The identity also has a rational version. If \(H\) and \(K\) are rational homogeneous functions with \(Q=cH^{m}+D\cdot K\), the same derivatives give \(v(F)=A\) and \(\operatorname{div} v=0\) in the function field. This is a certificate only when \(A\) is the required polynomial and all remaining poles are legal. A root \(H\) on the normalization of \(D\) need not descend to an ambient polynomial: distinct branches of a node can have distinct root values. Enforcing an ambient polynomial root would exclude such contacts. Conversely, permitting rational roots without checking their extra poles would admit many false candidates.
+The identity also has a rational version. If \(H\) and \(K\) are rational homogeneous functions with \(Q=c\cdot H^{m}+D\cdot K\), the same derivatives give \(v(F)=A\) and \(\operatorname{div} v=0\) in the function field. This is a certificate only when \(A\) is the required polynomial and all remaining poles are legal. A root \(H\) on the normalization of \(D\) need not descend to an ambient polynomial: distinct branches of a node can have distinct root values. Enforcing an ambient polynomial root would exclude such contacts. Conversely, permitting rational roots without checking their extra poles would admit many false candidates.
 
 The relevant geometric distinction is between a contact relation and the class of its lift to the cyclic surface. An ambient divisor has invariant class; a correspondence applied to this class can vanish in the nontrivial character required by the target. A useful model is a smooth cubic surface \(S\) with hyperplane class \(H_S\) and a twisted cubic \(\Gamma \subset S\). Adjunction gives \(\Gamma ^{2}=1\) because \(\Gamma \) is rational, \(K_S=-H_S\), and \(H_S\cdot \Gamma =3\). Consequently \(r=[\Gamma ]-H_S\) satisfies \(r^{2}=-2\) and \(r\cdot H_S=0\). These are root classes in the negative-definite \(E_{6}\) lattice \(H_S^\perp \). If \(S\to \mathbb P^{2}\) is a cyclic triple-plane quotient, its invariant rational Picard space is generated by \(H_S; \Gamma \) cannot have invariant class, since an invariant class of degree three would have square three. Movement within a linear system preserves its cycle class, although it changes the projected denominator.
 
@@ -146,16 +163,20 @@ This model explains why line constructions and normalized nodal contacts can enc
 
 ## 4.4 A complete target map on cubic surfaces
 
-**Cubic-surface theorem.** Let \(G\) be a homogeneous cubic in four variables over a characteristic-zero field \(K\), with smooth projective zero set. For every \(q\ge 1\) and homogeneous \(B\) of degree \(3\cdot q-1\), there is a rational field \(w_q\), with components of degree \(3\cdot q-3\), satisfying \(q\cdot w_q(G)=B\) and \(\operatorname{div} w_q=0\). Its denominator is coprime to \(G\).
+::: theorem cubic-surface Cubic surfaces
 
-We use the following classical geometric input. Over an algebraic closure, a smooth cubic surface is the blowup of \(\mathbb P^{2}\) at six points in general position; in particular it has six mutually skew lines, Picard rank seven, and 27 lines in total. These statements include special smooth cubics; see [Huybrechts, Chapter 4, §3](https://www.math.uni-bonn.de/people/huybrech/Notes.pdf). The residue realization needed below is the specialization of [Villaflor Loyola, Theorem 1.1](https://arxiv.org/pdf/1812.03964): if \(G=\ell _{1}Q_{1}+\ell _{2}Q_{2}\) and \(L=V(\ell _{1},\ell _{2})\), then \(\operatorname{Res}(\operatorname{det} d(\ell _{1},Q_{1},\ell _{2},Q_{2})\Omega /G^{2})\) is a fixed nonzero scalar times \(H_S-3[L]\), the scalar depending only on the residue normalization. Together with Griffiths' residue description \(R(G)_{2}\cong H^{2}(S)_{\mathrm{prim}}\), this identifies explicit determinant polynomials with primitive line classes. The remainder of the theorem follows from the calculations below.
+Let \(G\) be a homogeneous cubic in four variables over a characteristic-zero field \(K\), with smooth projective zero set. For every \(q\ge 1\) and homogeneous \(B\) of degree \(3\cdot q-1\), there is a rational field \(w_q\), with components of degree \(3\cdot q-3\), satisfying \(q\cdot w_q(G)=B\) and \(\operatorname{div} w_q=0\). Its denominator is coprime to \(G\).
+
+:::
+
+*Proof.* We use the following classical geometric input. Over an algebraic closure, a smooth cubic surface is the blowup of \(\mathbb P^{2}\) at six points in general position; in particular it has six mutually skew lines, Picard rank seven, and 27 lines in total. These statements include special smooth cubics; see [Huybrechts, Chapter 4, §3](https://www.math.uni-bonn.de/people/huybrech/Notes.pdf). The residue realization needed below is the specialization of [Villaflor Loyola, Theorem 1.1](https://arxiv.org/pdf/1812.03964): if \(G=\ell _{1}Q_{1}+\ell _{2}Q_{2}\) and \(L=V(\ell _{1},\ell _{2})\), then \(\operatorname{Res}(\operatorname{det} d(\ell _{1},Q_{1},\ell _{2},Q_{2})\Omega /G^{2})\) is a fixed nonzero scalar times \(H_S-3[L]\), the scalar depending only on the residue normalization. Together with Griffiths' residue description \(R(G)_{2}\cong H^{2}(S)_{\mathrm{prim}}\), this identifies explicit determinant polynomials with primitive line classes. The remainder of the theorem follows from the calculations below.
 
 Choose a line \(L\) given by \(\ell _{1}=\ell _{2}=0\) and write \(G=\ell _{1}Q_{1}+\ell _{2}Q_{2}\). Cofactor transport through \(\Phi _L=(\ell _{1},Q_{1},\ell _{2},Q_{2})\) gives
 
 \[
 \begin{gathered}
 J_L = \operatorname{det}(d\Phi _L),\\
-w_L = \operatorname{adj}(d\Phi _L)e_{2}/\ell _{1},\\
+w_L = \operatorname{adj}(d\Phi _L)\cdot e_{2}/\ell _{1},\\
 w_L(G)=J_L,      \operatorname{div} w_L=0,
 \end{gathered}
 \]
@@ -172,9 +193,9 @@ Find the lines over a finite extension \(E/K\) and descend by
 \end{gathered}
 \]
 
-All line coordinates and the coefficients \(a_i,b_j\) lie in some finite extension \(E/K\). Its elements are constants for the four active derivatives, so these commute with normalized trace. Hence \(\overline{w}(G)=B\) and \(\operatorname{div} \overline{w}=0\). Multiplication matrices compute the trace without root approximation: for a component \(N/D\), its normalized trace is \(\operatorname{tr}(\operatorname{adj}(M_D)M_N)/([E:K]\operatorname{det}M_D)\). Every conjugate denominator is a product of linear equations, so cannot contain the geometrically irreducible cubic \(G\). This proves both descent and legality at \(q=1\).
+All line coordinates and the coefficients \(a_i,b_j\) lie in some finite extension \(E/K\). Its elements are constants for the four active derivatives, so these commute with normalized trace. Hence \(\overline{w}(G)=B\) and \(\operatorname{div} \overline{w}=0\). Multiplication matrices compute the trace without root approximation: for a component \(N/D\), its normalized trace is \(\operatorname{tr}(\operatorname{adj}(M_D)\cdot M_N)/([E:K]\cdot \operatorname{det}M_D)\). Every conjugate denominator is a product of linear equations, so cannot contain the geometrically irreducible cubic \(G\). This proves both descent and legality at \(q=1\).
 
-Higher \(q\) requires no new surface cycles. The four quadratic partial derivatives have only the origin as common zero, so form a regular sequence in \(K[u_{0},\ldots ,u_{3}]\). Their quotient has Hilbert series \((1+t)^{4}\), obtained from its Koszul resolution; in particular it vanishes above degree four. For \(\operatorname{deg} B=3\cdot q-1\) and \(q\ge 2\), ordinary polynomial linear algebra therefore gives \(B=\sum b_{i}G_{i}\), with \(\operatorname{deg} b_{i}=3\cdot q-3\). Put \(c=\operatorname{div} b\). Inductively choose \(w\) with \((q-1)w(G)=c\) and \(\operatorname{div} w=0\), and define
+Higher \(q\) requires no new surface cycles. The four quadratic partial derivatives have only the origin as common zero, so form a regular sequence in \(K[u_{0},\ldots ,u_{3}]\). Their quotient has Hilbert series \((1+t)^{4}\), obtained from its Koszul resolution; in particular it vanishes above degree four. For \(\operatorname{deg} B=3\cdot q-1\) and \(q\ge 2\), ordinary polynomial linear algebra therefore gives \(B=\sum b_{i}\cdot G_{i}\), with \(\operatorname{deg} b_{i}=3\cdot q-3\). Put \(c=\operatorname{div} b\). Inductively choose \(w\) with \((q-1)\cdot w(G)=c\) and \(\operatorname{div} w=0\), and define
 
 \[
 \begin{gathered}
@@ -182,29 +203,29 @@ v_q = [b+G\cdot w-c\cdot E_{4}/(3(q-1))]/q
 \end{gathered}
 \]
 
-The two added terms cancel on \(G\) because \(E_{4}(G)=3\cdot G\). For divergence, \(\operatorname{div} b=c, \operatorname{div}(G\cdot w)=c/(q-1)\), and \(\operatorname{div}(c\cdot E_4)=(\operatorname{deg}c+4)c=3\cdot qc\). Their sum is zero. The component degree is \(3\cdot q-3\), and the recursion introduces no new active denominator.
+The two added terms cancel on \(G\) because \(E_{4}(G)=3\cdot G\). For divergence, \(\operatorname{div} b=c, \operatorname{div}(G\cdot w)=c/(q-1)\), and \(\operatorname{div}(c\cdot E_4)=(\operatorname{deg}c+4)\cdot c=3\cdot q\cdot c\). Their sum is zero. The component degree is \(3\cdot q-3\), and the recursion introduces no new active denominator.
 
-The induction preserves denominator legality, completing the proof.
+The induction preserves denominator legality. ∎
 
 ### Finite-algebra realization of line contact
 
 The line calculation has an algebraic form that does not require selecting algebraic roots. Let \(R\) be a characteristic-zero domain of passive coefficients and let \(E\) be a commutative finite free \(R\)-algebra of rank \(m\). Active differentiation fixes \(E\). Suppose a line-contact field \(n/\ell\) over \(E\) satisfies
 
 \[
-n(G)=\ell J,\qquad \operatorname{div}(n/\ell)=0,
+n(G)=\ell\cdot J,\qquad \operatorname{div}(n/\ell)=0,
 \]
 
 where \(\ell\) and the components of \(n\) are linear in the four active variables and \(J\) is quadratic. For multiplication matrices in an \(R\)-basis of \(E\), put
 
 \[
 D=\det M_\ell,\qquad
-N_i=\lambda\bigl(M_{n_i}\operatorname{adj}(M_\ell)e\bigr),
+N_i=\lambda\bigl(M_{n_i}\cdot \operatorname{adj}(M_\ell)\cdot e\bigr),
 \]
 
 where \(e\) represents the unit of \(E\) and \(\lambda:E\to R\) is any \(R\)-linear functional, extended over the active polynomial ring. Assume \(D\ne0\). The adjugate identity makes \(\ell\) invertible after inverting \(D\), and gives \(N_i/D=\lambda(n_i/\ell)\). Active derivatives commute with \(\lambda\), so
 
 \[
-N(G)=D\lambda(J),\qquad D\operatorname{div}N-N(D)=0.
+N(G)=D\cdot \lambda(J),\qquad D\cdot\operatorname{div}N-N(D)=0.
 \]
 
 Both \(D\) and \(N_i\) have active degree \(m\). This is a coefficient-functional construction; \(\lambda\) need not be the trace. It works in a finite free algebra even when its defining polynomial is reducible or has repeated roots. Coprimality of \(D\) with \(G\) remains a separate obligation. For a line algebra on a smooth cubic, the norm is a product of linear plane equations over an algebraic closure, which supplies that obligation; after a rational substitution, the physical denominator must also be checked.
@@ -245,7 +266,9 @@ The factor \(\ell(z)^9\) in the resultant is absorbed by homogeneity of the seco
 
 The anticanonical map of a degree-two del Pezzo surface is a double cover of the plane branched over a smooth quartic. Each bitangent lifts to two exceptional curves. The product of the bitangents plays two roles. It clears the poles of the field, and differentiating it with respect to the quartic gives the field itself.
 
-**Double-plane theorem.** Let \(Q\) be a smooth ternary quartic over a field of characteristic zero. Put \(P=(X,Y,Z)\) and
+::: theorem double-plane Double planes
+
+Let \(Q\) be a smooth ternary quartic over a field of characteristic zero. Put \(P=(X,Y,Z)\) and
 \[
 G=W^2-Q(P)/4,\qquad \operatorname{wt}(X,Y,Z,W)=(1,1,1,2).
 \]
@@ -255,11 +278,13 @@ q\cdot w_q(G)=B,\qquad \operatorname{div} w_q=0.
 \]
 The product \(H(Q,P)\) of the 28 bitangent lines suffices as a common denominator. It is coprime to \(G\) since \(G\) is monic in \(W\). We give it a polynomial normalization below. With this normalization, at \(q=1\) the numerator \(H\cdot w_1\) is polynomial in the coefficients of \(Q\) and linear in those of \(B\).
 
-At \(q=1\) write \(B=S(P)+W\cdot L(P)\). The field \((L/2)\cdot\partial_W\) serves the second summand. For the first we construct a plane field \(v_Q(S)\) of component degree zero with
+:::
+
+*Proof.* At \(q=1\) write \(B=S(P)+W\cdot L(P)\). The field \((L/2)\cdot\partial_W\) serves the second summand. For the first we construct a plane field \(v_Q(S)\) of component degree zero with
 \[
 v_Q(S)(Q)=S,\qquad \operatorname{div}v_Q(S)=0.
 \]
-Then \(-4v_Q(S)\) at fixed \(W\) serves \(S\) on the double plane.
+Then \(-4\cdot v_Q(S)\) at fixed \(W\) serves \(S\) on the double plane.
 
 ### The product of the bitangents
 
@@ -267,13 +292,13 @@ Over an algebraic closure a smooth plane quartic has [28 bitangents](https://mat
 
 There is a formula for the common denominator that requires no choices of lines. Complete \(P\) to a basis \(P,E_1,E_2\), put \(E=\alpha E_1+\beta E_2\) and expand
 \[
-Q(P+tE)=u+jt+mt^2+nt^3+pt^4.
+Q(P+t\cdot E)=u+j\cdot t+m\cdot t^2+n\cdot t^3+p\cdot t^4.
 \]
 For \(u\ne0\), comparison with the square of a quadratic gives two equations, cubic and quartic in \((\alpha,\beta)\). Put
 \[
 \begin{aligned}
-A&=j^3-4u\cdot j\cdot m+8u^2\cdot n,\\
-B&=j^2\cdot m-4u\cdot m^2+2u\cdot j\cdot n+16u^2\cdot p,\\
+A&=j^3-4\cdot u\cdot j\cdot m+8\cdot u^2\cdot n,\\
+B&=j^2\cdot m-4\cdot u\cdot m^2+2\cdot u\cdot j\cdot n+16\cdot u^2\cdot p,\\
 H(Q,P)&=\frac{\operatorname{Res}_{\alpha,\beta}(A,B)}
  {u^5\cdot\det(P,E_1,E_2)^{12}}.
 \end{aligned}
@@ -283,15 +308,15 @@ The numerator uses the binary resultant. Adding \(\lambda P\) to \(E\), with \(\
 For divisibility by \(u^5\), work at the generic point of \(u=0\) with binary coordinates \(j,\beta\). The seven columns in the Sylvester determinant are \(A\) times the four cubic monomials and \(B\) times \(\beta^2,j\cdot\beta,j^2\). Use
 \[
 \begin{aligned}
-j\cdot B-m\cdot A&=2u\cdot(j^2\cdot n-4u\cdot m\cdot n+8u\cdot j\cdot p),\\
-j^2\cdot B-(j\cdot m+2u\cdot n)\cdot A&=16u^2\cdot(j^2\cdot p-u\cdot n^2).
+j\cdot B-m\cdot A&=2\cdot u\cdot(j^2\cdot n-4\cdot u\cdot m\cdot n+8u\cdot j\cdot p),\\
+j^2\cdot B-(j\cdot m+2\cdot u\cdot n)\cdot A&=16\cdot u^2\cdot(j^2\cdot p-u\cdot n^2).
 \end{aligned}
 \]
 These column operations extract \(u\) and \(u^2\) from the last two columns. Modulo \(u\), all seven remaining sextics are divisible by \(j^2\). The rows for \(\beta^6\) and \(j\cdot\beta^5\) therefore supply two more factors of \(u\).
 
 Consequently \(H\) has degree \(21-5=16\) in the quartic coefficients and \(4\cdot9+3\cdot8-20-12=28\) in \(P\). It vanishes at a general point of each bitangent by taking the direction along the line, and is nonzero at a general point of the plane. Hence each line occurs exactly once. The formula also gives
 \[
-H(g\cdot Q\circ T,T^{-1}P)=g^{16}\cdot\det(T)^{12}\cdot H(Q,P).
+H(g\cdot Q\circ T,T^{-1}\cdot P)=g^{16}\cdot\det(T)^{12}\cdot H(Q,P).
 \]
 
 The coefficients of \(H\) as a form in \(P\) have no common nonconstant factor. Such a factor could vanish only on the discriminant, which is irreducible by the incidence of quartics with a marked singular point. But the singular quartic \(X^4+X^2\cdot Z^2+X\cdot Y\cdot Z^2+Y^4\) has \(H\ne0\) at \(P=(1,0,0)\). In the coordinate directions the two binary forms are \(8Y\cdot Z^2\) and \(16Y^4-4Z^4\).
@@ -302,11 +327,11 @@ For a quartic \(T\), denote by \(\delta_T\) differentiation in the coefficients 
 \[
 U_i=\delta_{S\cdot X_i}H,\qquad
 b=\sum_i\frac{U_i}{H}\cdot\partial_i,\qquad
-v_Q(S)=\frac1{12}\left(b-\frac{\operatorname{div}b}{2}\cdot\mathcal E\right).
+v_Q(S)=\frac1{12}\cdot \left(b-\frac{\operatorname{div}b}{2}\cdot\mathcal E\right).
 \]
 The divergence here is in the three point coordinates. Since the components of \(b\) have degree zero, \(\operatorname{div}b\) has degree \(-1\), so the Euler correction makes \(v_Q(S)\) divergence-free. We prove
 \[
-b(Q)-2Q\cdot\operatorname{div}b=12S.
+b(Q)-2\cdot Q\cdot\operatorname{div}b=12\cdot S.
 \]
 This gives \(v_Q(S)(Q)=S\) by Euler's identity.
 
@@ -320,9 +345,9 @@ Here \(m(p)\ne0\) by smoothness. Thus \(r\equiv(0,\lambda\cdot Y,\mu\cdot Z)\) m
 \[
 Y\cdot Q_Y=Z\cdot Q_Z=2Q\pmod X
 \]
-since the restriction is a multiple of \(Y^2\cdot Z^2\). The pole in \(b(Q)-2Q\cdot\operatorname{div}b\) cancels.
+since the restriction is a multiple of \(Y^2\cdot Z^2\). The pole in \(b(Q)-2\cdot Q\cdot\operatorname{div}b\) cancels.
 
-It follows that \(H\cdot\operatorname{div}b\) and \(b(Q)-2Q\cdot\operatorname{div}b\) are polynomials in \(P\) over the coefficient field. Their only possible denominators in the universal ring are powers of \(H\). Primitivity of \(H\) and Gauss's lemma thus give polynomiality also in the coefficients of \(Q\). The second expression has degree zero in these coefficients, so it is independent of \(Q\) for fixed \(S\).
+It follows that \(H\cdot\operatorname{div}b\) and \(b(Q)-2\cdot Q\cdot\operatorname{div}b\) are polynomials in \(P\) over the coefficient field. Their only possible denominators in the universal ring are powers of \(H\). Primitivity of \(H\) and Gauss's lemma thus give polynomiality also in the coefficients of \(Q\). The second expression has degree zero in these coefficients, so it is independent of \(Q\) for fixed \(S\).
 
 To evaluate it, take \(S=Q_j\). The covariance of \(H\) under the infinitesimal substitution \(X_j\mapsto X_j+\epsilon\cdot X_i\) gives
 \[
@@ -348,9 +373,11 @@ The weighted Jacobian quotient of \(G\) is the ternary quotient by the three par
 \[
 w_q=\frac1q\left(b+G\cdot w_{q-1}-\frac{c\cdot\mathcal E}{4(q-1)}\right).
 \]
-As in the cubic case, the two corrections cancel on \(G\), and \(\operatorname{div}(c\cdot\mathcal E)=4q\cdot c\) makes the divergence zero. This introduces no new pole in the active variables.
+As in the cubic case, the two corrections cancel on \(G\), and \(\operatorname{div}(c\cdot\mathcal E)=4q\cdot c\) makes the divergence zero. This introduces no new pole in the active variables. ∎
 
 ## 4.6 The lines on a complete intersection of index one
+
+::: theorem index-one-lines A common denominator from the lines
 
 Let forms \(G_1,\ldots,G_c\) of degrees \(d_\alpha\ge2\) cut out a smooth complete intersection \(X\subset\mathbb P^n\) in characteristic zero. Suppose
 \[
@@ -369,6 +396,8 @@ with \(B\) regular at the generic point of \(X\). In particular, for a hypersurf
 \[
 v(G)-G\cdot\operatorname{div}v\equiv S\pmod{G^2}.
 \]
+
+:::
 
 Here \(H\) is the [flex equation of Busé, D’Andrea, Sombra and Weimann, Theorem 1.1](https://arxiv.org/pdf/1804.08025#page=2), up to normalization and the choice of lift. Contact of order \(n+1\) with a degree-\(n\) hypersurface forces containment of the line. The logarithmic derivatives of the line equation with respect to the coefficients of \(G\) give the field.
 
@@ -458,9 +487,13 @@ For one equation \(G\) of degree \(n\), write \(H_G\) for the universal lift abo
 \[
 v_j=\frac{\delta_{S\cdot Z_j}H_G}{n!\cdot H_G}.
 \]
-By [coefficient differentiation](#48-coefficient-differentiation), at pole order \(q+1\) one can use denominator \(H_G^q\) for every target of degree \(nq-1\), \(q\ge1\). Products of \(S\) with \(q-1\) forms of degree \(n\) span this space, and each derivative increases the exponent by at most one. For \(n\ge3\), taking \(q=n-1\) gives the support assertion by the [fixed-open criterion](01-support-and-certificates.md#principal-parts-on-an-affine-open) and [Griffiths' theorem](01-support-and-certificates.md#projective-residues-and-the-hodge-filtration). A smooth conic has zero middle cohomology.
+By [@coefficient-differentiation], at pole order \(q+1\) one can use denominator \(H_G^q\) for every target of degree \(nq-1\), \(q\ge1\). Products of \(S\) with \(q-1\) forms of degree \(n\) span this space, and each derivative increases the exponent by at most one. For \(n\ge3\), taking \(q=n-1\) gives the support assertion by the [fixed-open criterion](01-support-and-certificates.md#principal-parts-on-an-affine-open) and [Griffiths' theorem](01-support-and-certificates.md#projective-residues-and-the-hodge-filtration). A smooth conic has zero middle cohomology.
 
-**Example (quintic fourfold).** Here \(r=650\), so \(H_G^2\) suffices for all degree-nine numerators at pole order three. These residues fill \(F^2H^4_{\rm prim}\). By the [degree-four criterion](02-geometric-support.md#degree-four-hodge-classes), every rational primitive Hodge class is therefore represented by a rational combination of surfaces in \(D\).
+::: example quintic-lines Quintic fourfolds
+
+Here \(r=650\), so \(H_G^2\) suffices for all degree-nine numerators at pole order three. These residues fill \(F^2H^4_{\rm prim}\). By the [degree-four criterion](02-geometric-support.md#degree-four-hodge-classes), every rational primitive Hodge class is therefore represented by a rational combination of surfaces in \(D\).
+
+:::
 
 **Several equations.** For \(c\ge2\), cover \(\mathbb P^n\setminus X\) by the affine opens \(G_\alpha\ne0\). By localization and purity the image of \(H^{n+c-1}(\mathbb P^n\setminus X)\) under residue is the kernel of Gysin on \(H^{n-c}(X)\), the primitive part. In this top Čech–de Rham degree the only terms are \(n\)-forms on the full intersection, of the form
 \[
@@ -502,11 +535,16 @@ G_\alpha(P(t))+t\cdot S_\alpha(P(t))+\sum_{i=2}^{d_\alpha} c_{\alpha i}\cdot t^i
 \]
 to be zero. The \(c_{\alpha i}\) are constants for differentiation in \(P\). There is one equation \(T_{\alpha i}=0\) for each positive order \(i\le d_\alpha\), so the Jacobian \(J\) in the jets \(q_{jm}\) is square.
 
-**Simple branch criterion.** If the equations have a simple solution at one choice of the point and parameters, then over the function field of the point and parameters there is a rational field \(z\) with
+::: lemma simple-branch Simple branch criterion
+
+If the equations have a simple solution at one choice of the point and parameters, then over the function field of the point and parameters there is a rational field \(z\) with
 \[
 z(G_\alpha)=S_\alpha,\qquad \operatorname{div}_P z=0.
 \]
-Indeed the locus with \(J\) invertible is étale over the base, hence its nonempty image contains an open set. Take a solution over a finite separable extension of the generic field. On that branch use \(z_j=-q_{j1}\). The first equations give the claimed action. Let \(N\) drop the first row of each equation block, appending a zero. Holding the jets fixed gives
+
+:::
+
+*Proof.* The locus with \(J\) invertible is étale over the base, hence its nonempty image contains an open set. Take a solution over a finite separable extension of the generic field. On that branch use \(z_j=-q_{j1}\). The first equations give the claimed action. Let \(N\) drop the first row of each equation block, appending a zero. Holding the jets fixed gives
 \[
 \partial_{P_j}T=N\cdot J_{\bullet,(j,1)},\qquad
 N\cdot J_{\bullet,(j,m)}=J_{\bullet,(j,m-1)}\quad(m>1).
@@ -527,111 +565,105 @@ Indeed the power substitution is finite free of rank \(B=\prod_j w_j!\). Homogen
 A complete target map downstairs need not reach every target upstairs. Suppose a linear transformation \(\rho\) fixes a rational map \(\Phi\). Differentiating \(\Phi\rho=\Phi\) gives
 
 \[
-\det(d\Phi)(\rho Z)=\det(\rho)^{-1}\det(d\Phi)(Z).
+\det(d\Phi)(\rho Z)=\det(\rho)^{-1}\cdot \det(d\Phi)(Z).
 \]
 
-Thus every target \(\det(d\Phi)B(\Phi)\) has this same character. For a reflection it is odd. This restriction follows from the differential-form density, even when the auxiliary equation has no restriction on its targets. The averaging criterion in [Chapter 2](02-geometric-support.md) describes how the images of several such maps combine.
+Thus every target \(\det(d\Phi)\cdot B(\Phi)\) has this same character. For a reflection it is odd. This restriction follows from the differential-form density, even when the auxiliary equation has no restriction on its targets. The averaging criterion of [@averaging-ideal] describes how the images of several such maps combine.
 
 First integrals provide another general operation. If \(q\cdot v(F)=A\), \(\operatorname{div}v=0\), and \(v(r_j)=0\), then for any rational function \(h(r)\),
 
 \[
-q\cdot(hv)(F)=hA,\qquad
-\operatorname{div}(hv)=h\operatorname{div}v+v(h)=0.
+q\cdot(h\cdot v)(F)=h\cdot A,\qquad
+\operatorname{div}(h\cdot v)=h\cdot\operatorname{div}v+v(h)=0.
 \]
 
-When the \(r_j\) have degree zero, multiplication by \(h\) preserves the component degree. To obtain a polynomial target, \(hA\) must be polynomial of the required degree and character, and the additional poles must be coprime to \(F\).
+When the \(r_j\) have degree zero, multiplication by \(h\) preserves the component degree. To obtain a polynomial target, \(h\cdot A\) must be polynomial of the required degree and character, and the additional poles must be coprime to \(F\).
 
-As an example of a weighted density map, take \(\Phi=(Q_1,Q_2,Q_3,Q_4,r,s)\), with four quadratic and two linear coordinates. A smooth sextic \(F=H(\Phi)\) has an auxiliary equation of weights \((2,2,2,2,1,1)\). The determinant has degree four, so a density of weight \(6q-4\) gives a target of degree \(6q\). This is an instance of the finite weighted-Fano theorem in [Chapter 2](02-geometric-support.md#24-nonlinear-polynomial-piola-maps-are-finite-fano-maps). The determinant records precisely which targets come from this presentation.
+As an example of a weighted density map, take \(\Phi=(Q_1,Q_2,Q_3,Q_4,r,s)\), with four quadratic and two linear coordinates. A smooth sextic \(F=H(\Phi)\) has an auxiliary equation of weights \((2,2,2,2,1,1)\). The determinant has degree four, so a density of weight \(6q-4\) gives a target of degree \(6q\). This is an instance of [@finite-piola]. The determinant records precisely which targets come from this presentation.
 
 ### Example: two reflections and a cubic surface
 
-Suppose a smooth sextic \(F\) is globally \(Y\)-even and separately even in an \(X\) coordinate \(x\) and a \(Y\) coordinate \(y\). Write the remaining coordinates as \((a,b)\) in \(X\) and \((c,d)\) in \(Y\). The two-reflection theorem of Chapter 11 gives certificate existence for every invariant target. For targets odd in both \(x\) and \(y\), the cubic-surface theorem gives an additional explicit construction.
+Suppose a smooth sextic \(F\) is globally \(Y\)-even and separately even in an \(X\) coordinate \(x\) and a \(Y\) coordinate \(y\). Write the remaining coordinates as \((a,b)\) in \(X\) and \((c,d)\) in \(Y\). We construct a strict certificate for each target odd in both \(x\) and \(y\).
 
 Use the source coordinate order \((x,a,b,y,c,d)\), and set
 \[
 \alpha=b/a,\qquad \beta=d/c,\qquad
 \Psi=(x^2,a^2,\alpha,y^2,c^2,\beta),\qquad
-\det(d\Psi)=16xy.
+\det(d\Psi)=16\cdot x\cdot y.
 \]
-Joint evenness in \((a,b)\) and \((c,d)\) makes \(F=G(x^2,a^2,y^2,c^2)\), with \(G\) a cubic over \(K=k(\alpha,\beta)\). Likewise, if \(A\) is odd in \(x,y\), then \(A/(16xy)\) becomes a polynomial \(B\) of active degree \(3q-1\).
+Joint evenness in \((a,b)\) and \((c,d)\) makes \(F=G(x^2,a^2,y^2,c^2)\), with \(G\) a cubic over \(K=k(\alpha,\beta)\). Likewise, if \(A\) is odd in \(x,y\), then \(A/(16\cdot x\cdot y)\) becomes a polynomial \(B\) of active degree \(3q-1\).
 
 The generic cubic is smooth. Otherwise choose a singular point over an algebraic closure of \(K\), in an affine projective chart, and extend the coefficient derivations \(\partial_\alpha,\partial_\beta\) to that field. Differentiating its equation, all active partials being zero, gives \(G_\alpha=G_\beta=0\). Lift the point through the squares. When \(a\ne0\),
 \[
-F_b=G_\alpha/a,\qquad F_a=2aG_{a^2}-\alpha G_\alpha/a;
+F_b=G_\alpha/a,\qquad F_a=2\cdot a\cdot G_{a^2}-\alpha\cdot G_\alpha/a;
 \]
-when \(a=0\), also \(b=0\), and joint evenness makes both derivatives vanish. The other pair is identical, while \(F_x=2xG_{x^2}\) and \(F_y=2yG_{y^2}\). This would give a singular point of \(F=0\), a contradiction.
+when \(a=0\), also \(b=0\), and joint evenness makes both derivatives vanish. The other pair is identical, while \(F_x=2\cdot x\cdot G_{x^2}\) and \(F_y=2\cdot y\cdot G_{y^2}\). This would give a singular point of \(F=0\), a contradiction.
 
-Apply §4.4 to \(G,B\), append zero components in the passive directions, and pull the field back by \(\operatorname{adj}(d\Psi)\). Then \(q\cdot v(F)=A\) and \(\operatorname{div}v=0\); homogeneity gives component degree \(6q-5\). On the ratio chart, the square map restricts to a dominant finite map from \(F=0\) to \(G=0\), so a denominator coprime to \(G\) remains legal. Passive coefficient poles and the two chart boundaries also cannot contain \(F=0\). Clearing these poles and averaging for parity therefore gives a strict certificate at every positive \(q\).
+Apply [@cubic-surface] to \(G,B\), append zero components in the passive directions, and pull the field back by \(\operatorname{adj}(d\Psi)\). Then \(q\cdot v(F)=A\) and \(\operatorname{div}v=0\); homogeneity gives component degree \(6q-5\). On the ratio chart, the square map restricts to a dominant finite map from \(F=0\) to \(G=0\), so a denominator coprime to \(G\) remains legal. Passive coefficient poles and the two chart boundaries also cannot contain \(F=0\). Clearing these poles and averaging for parity therefore gives a strict certificate at every positive \(q\).
 
-The torsion-contact construction of [Chapter 9](09-binary-blocks.md) uses this cubic-surface sector together with other contact densities to cover a whole binary-block family.
+::: remark reflection-targets Other invariant targets
+
+For this sextic, [@two-reflection-support] gives certificate existence for every invariant target. The proof of [@binary-blocks] combines the explicit construction above with other contact densities.
+
+:::
 
 ## 4.8 Coefficient differentiation
 
-A family of certificates can be differentiated to raise the pole order. Write
+::: proposition coefficient-differentiation Raising the pole order
+
+Write
 
 \[
-K_q(F,A;v)=A-q\cdot v(F)+F\operatorname{div}v,
-\qquad F_t=F+tT,
+K_q(F,A;v)=A-q\cdot v(F)+F\cdot\operatorname{div}v,
+\qquad F_t=F+t\cdot T,
 \]
 
 and suppose \(A\) is independent of \(t\). Assume that \(v_q(t)\) is defined in a coefficient family regular at \(t=0\); a dot denotes its coefficient derivative there. Put
 
 \[
-W=\frac{q\cdot T\cdot v_q-F\dot v_q}{q+1}.
+W=\frac{q\cdot T\cdot v_q-F\cdot \dot v_q}{q+1}.
 \]
 
-The product rules give the exact identity
+Then
 
 \[
-K_{q+1}(F,AT;W)
-=T K_q(F,A;v_q)-\frac{F}{q+1}
+K_{q+1}(F,A\cdot T;W)
+=T\cdot K_q(F,A;v_q)-\frac{F}{q+1}\cdot
 \left.\partial_tK_q(F_t,A;v_q(t))\right|_{t=0}.
 \]
 
 Consequently,
 
 \[
-K_q(F_t,A;v_q(t))=F_t^{q+1}R_t
+K_q(F_t,A;v_q(t))=F_t^{q+1}\cdot R_t
 \quad\Longrightarrow\quad
-K_{q+1}(F,AT;W)=-\frac{F^{q+2}\dot R}{q+1}.
+K_{q+1}(F,A\cdot T;W)=-\frac{F^{q+2}\cdot \dot R}{q+1}.
 \]
 
-The component degree increases from \(6q-5\) to \(6(q+1)-5\), and the required character is preserved when \(T\) is even. If \(v_q(t)=N(t)/D(t)\), with polynomial \(N,D\) coefficientwise regular at zero and \(D(0)\) coprime to \(F\), then \(W\) has a legal denominator dividing \(D(0)^2\). This uses a denominator for the whole family; cancellation in \(v_q(0)\) need not persist in its derivative. The operation requires a coefficient family or a derivation on its coefficient field; an isolated certificate does not supply its derivative.
+:::
+
+*Proof.* Expand the two terms on the right by the product rule. Substitution of the family identity cancels the terms in \(T\cdot F^{q+1}\cdot R_0\). The component degree increases from \(6q-5\) to \(6(q+1)-5\), and the required character is preserved when \(T\) is even. If \(v_q(t)=N(t)/D(t)\), with polynomial \(N,D\) coefficientwise regular at zero and \(D(0)\) coprime to \(F\), then \(W\) has a legal denominator dividing \(D(0)^2\). This uses a denominator for the whole family; cancellation in \(v_q(0)\) need not persist in its derivative. The operation requires a coefficient family or a derivation on its coefficient field; an isolated certificate does not supply its derivative.
 
 For the normalized input \(q\cdot v_q(t)(F_t)=A\), \(\operatorname{div}v_q(t)=0\), the Euler correction
 
 \[
-v_{q+1}=W-\frac{v_q(T)}{6(q+1)}E_6
+v_{q+1}=W-\frac{v_q(T)}{6(q+1)}\cdot E_6
 \]
 
-retains both separate identities. Indeed, \(W(F)=(AT+Fv_q(T))/(q+1)\) and \(\operatorname{div}W=v_q(T)\). Since \(v_q(T)\) has degree \(6q\), the Euler correction has value \(Fv_q(T)/(q+1)\) on \(F\) and divergence \(v_q(T)\). Thus \((q+1)\cdot v_{q+1}(F)=AT\) and \(\operatorname{div}v_{q+1}=0\).
+retains both separate identities. Indeed, \(W(F)=(A\cdot T+F\cdot v_q(T))/(q+1)\) and \(\operatorname{div}W=v_q(T)\). Since \(v_q(T)\) has degree \(6q\), the Euler correction has value \(F\cdot v_q(T)/(q+1)\) on \(F\) and divergence \(v_q(T)\). Thus \((q+1)\cdot v_{q+1}(F)=A\cdot T\) and \(\operatorname{div}v_{q+1}=0\).
 
 ## 4.9 Creating a reflection on a finite cover
 
-A reflection useful for support can appear on a finite cover without acting on the original hypersurface. The quotient geometry and the trace back to the original variety are distinct parts of this method.
-
-For a general illustration, let \(f(X)\) be a ternary sextic and \(L_0(X),L_2(X)\) quartics, and consider
-
-\[
-F=f(X)+Y_0^6+Y_1^6+Y_2^6
-  +Y_1\bigl(Y_0L_0(X)+Y_2L_2(X)\bigr).
-\]
-
-Adjoin \(T^6=Y_0^6+Y_2^6\), set \(\alpha=Y_0/T\), \(\beta=Y_2/T\), and write \(y=Y_1\). The base is the Fermat curve \(\alpha^6+\beta^6=1\). Over its function field, the equation is symmetric in \(y,T\). The exchange quotient, with \(S=y^2+T^2\), \(P=yT\), is
-
-\[
-H=f(X)+P\bigl(\alpha L_0(X)+\beta L_2(X)\bigr)
-  +S^3-3SP^2.
-\]
-
-Its coordinate weights are \((1,1,1,2,2)\). For smooth \(F\), invariant divisor support follows from the full cyclic-six family theorem in [Chapter 14, §14.2](14-coefficient-families.md). The calculation here gives an additional algebraic description of the cover and its source trace; the integration principle below specifies what a rational parameterization must supply to produce a literal primitive.
+An involution on a finite cover can simplify the integration of a rational form. There are two steps. First one needs a primitive on the quotient. Then one must check which source its pullback gives after trace. We prove the integration statement first, then compute the trace for an exchange of coordinates.
 
 ### Polynomial integration on a finite parameterization
 
-Here is the algebraic integration principle used with such quotients. Let \(K\) be a function field of transcendence degree \(n\) over a fixed characteristic-zero field \(k\). Suppose a finite separable extension \(L/K\) has a presentation \(L=E(t)\), where \(E/k\) has transcendence degree \(n-1\), and a rational top form \(\omega\) on \(K\) pulls back to
+::: proposition polynomial-integration Integration and descent
+
+Let \(K\) be a function field of transcendence degree \(n\) over a fixed characteristic-zero field \(k\). Suppose a finite separable extension \(L/K\) has a presentation \(L=E(t)\), where \(E/k\) has transcendence degree \(n-1\), and a rational top form \(\omega\) on \(K\) pulls back to
 
 \[
-\omega_L=\left(\sum_{j=0}^m c_jt^j\right)dt\wedge\eta,
+\omega_L=\left(\sum_{j=0}^m c_j\cdot t^j\right)\cdot dt\wedge\eta,
 \qquad c_j\in E,
 \qquad \eta\in\Omega_E^{n-1}.
 \]
@@ -639,27 +671,49 @@ Here is the algebraic integration principle used with such quotients. Let \(K\) 
 Then
 
 \[
-\beta=\left(\sum_{j=0}^m\frac{c_jt^{j+1}}{j+1}\right)\eta
+\beta=\left(\sum_{j=0}^m\frac{c_j\cdot t^{j+1}}{j+1}\right)\cdot \eta
 \quad\text{satisfies}\quad d\beta=\omega_L.
 \]
 
-The terms differentiated in \(E\) vanish after wedging with its top form \(\eta\). By [§3.1](03-fibrations.md#integration-in-two-steps), \([L:K]^{-1}\operatorname{Tr}_{L/K}\beta\) is a primitive of \(\omega\). More generally one can integrate a rational coefficient in \(t\) in this way exactly when the associated rational differential on \(\mathbb P^1_E\) has zero residues, by (4) of Chapter 3. A nonzero residue precludes this particular primitive. The full equation also allows derivatives in \(E\).
+Thus \([L:K]^{-1}\cdot \operatorname{Tr}_{L/K}\beta\) is a primitive of \(\omega\) on \(K\).
+
+:::
+
+*Proof.* Terms differentiated in \(E\) vanish after wedging with its top form \(\eta\). Differentiation in \(t\) gives the displayed identity, and [@trace-on-forms] gives the assertion over \(K\). ∎
+
+For a rational coefficient in \(t\), integration in that variable alone is possible exactly when the associated differential on \(\mathbb P^1_E\) has zero residues ([@curve-residue-sequence]). The full equation also allows derivatives in \(E\).
 
 A dominant family of polynomial curves can provide the presentation \(E(t)\). For a hypersurface \(H=0\), a polynomial normal \(\psi(t)\) satisfying \(\nabla H(\phi(t))\cdot\psi(t)=1\), together with the curve tangent and independent endpoint derivatives, supplies the residue-volume determinant. The Piola identity then tests whether the pulled-back source has the polynomial form above. Dominance, finiteness, a nonzero determinant, and polynomiality of the source must all be established. The existence of a rational curve alone does not give this integration theorem for arbitrary rational densities.
 
 ### Selecting a source by trace
 
+Let \(f(X)\) be a ternary sextic and \(L_0(X),L_2(X)\) quartics, and consider
+
+\[
+F=f(X)+Y_0^6+Y_1^6+Y_2^6
+  +Y_1\cdot \bigl(Y_0\cdot L_0(X)+Y_2\cdot L_2(X)\bigr).
+\]
+
+Adjoin \(T^6=Y_0^6+Y_2^6\), set \(\alpha=Y_0/T\), \(\beta=Y_2/T\), and write \(y=Y_1\). The base is the Fermat curve \(\alpha^6+\beta^6=1\). Over its function field, the equation is symmetric in \(y,T\). The quotient by exchange and simultaneous sign change, with \(S=y^2+T^2\), \(P=y\cdot T\), is
+
+\[
+H=f(X)+P\cdot \bigl(\alpha\cdot L_0(X)+\beta\cdot L_2(X)\bigr)
+  +S^3-3\cdot S\cdot P^2.
+\]
+
+Its coordinate weights are \((1,1,1,2,2)\). We now compute the trace of a source under this map.
+
 Choose \(\beta\) as a coordinate on the Fermat base. For the full physical-to-quotient map, including this base coordinate, the Jacobian is
 
 \[
-J_c=\frac{2\alpha^5(T^2-y^2)}{T}.
+J_c=\frac{2\cdot \alpha^5\cdot (T^2-y^2)}{T}.
 \]
 
 It includes the derivatives of the ratios \(\alpha,\beta\). Suppose the quotient has a residue primitive for a polynomial source \(B\). Choose a common normal coordinate, say \(X_0\). If
 
 \[
-J_cB=A-Ct,\qquad
-J_c\partial_{X_0}B=\partial_{X_0}A-(\partial_{X_0}C)t,
+J_c\cdot B=A-C\cdot t,\qquad
+J_c\cdot \partial_{X_0}B=\partial_{X_0}A-(\partial_{X_0}C)\cdot t,
 \qquad \operatorname{Tr}(t)=0,
 \]
 
@@ -668,42 +722,52 @@ where \(A,C\) are physical functions and the trace is normalized over the physic
 For example,
 
 \[
-B=\frac{X_0^3S}{2\alpha^2}
+B=\frac{X_0^3\cdot S}{2\cdot \alpha^2}
 \quad\Longrightarrow\quad
-J_cB=X_0^3Y_0^3-X_0^3Y_0^3Y_1^4T^{-4}.
+J_c\cdot B=X_0^3\cdot Y_0^3-X_0^3\cdot Y_0^3\cdot Y_1^4\cdot T^{-4}.
 \]
 
-The deck action sends \((T,\alpha,\beta)\) to \((\zeta T,\zeta^{-1}\alpha,\zeta^{-1}\beta)\), with \(\zeta^6=1\), while fixing all physical coordinates. The correction has a nontrivial deck character and hence trace zero. For the ambient form, [weighted integration](#412-integration-on-variable-levels) supplies the primitive directly since \(6<7\). The [two polynomial quotients](#two-polynomial-quotients-in-even-degree) treat every odd numerator.
+The deck action sends \((T,\alpha,\beta)\) to \((\zeta\cdot T,\zeta^{-1}\alpha,\zeta^{-1}\beta)\), with \(\zeta^6=1\), while fixing all physical coordinates. The correction has a nontrivial deck character and hence trace zero.
+
+::: remark exchange-support Divisor support for the family
+
+The trace calculation assumes a quotient primitive. For the ambient form, [@weighted-integration] supplies one directly since the degree \(6\) is less than the sum of the weights \(7\). Combining the exchange with a cyclic quotient gives primitives for every odd numerator ([@even-polynomial-quotients]). For smooth \(F\), [@cyclic-six] deduces invariant divisor support for the whole family.
+
+:::
 
 ### Clearing a residue primitive
 
-On a hypersurface \(F=0\), put \(g_i=\partial_iF\), with \(g_0\ne0\) in its function field, and let
+The remaining step is independent of the cover. On a hypersurface \(F=0\), put \(g_i=\partial_iF\), with \(g_0\ne0\) in its function field, and let
 
 \[
-\mathcal E_i=\partial_i-\frac{g_i}{g_0}\partial_0
+\mathcal E_i=\partial_i-\frac{g_i}{g_0}\cdot \partial_0
 \qquad(i>0).
 \]
 
 Suppose \(w_i=n_i/d\), with \(d\ne0\) in this field, satisfies
 
 \[
-\frac{\partial_0A}{g_0}-\frac{A\partial_0g_0}{g_0^2}
-+\sum_{i>0}\left(\mathcal E_iw_i-w_i\frac{\mathcal E_ig_0}{g_0}\right)=0.
+\frac{\partial_0A}{g_0}-\frac{A\cdot \partial_0g_0}{g_0^2}
++\sum_{i>0}\left(\mathcal E_i(w_i)-w_i\cdot \frac{\mathcal E_i(g_0)}{g_0}\right)=0.
 \]
 
 For polynomial representatives define
 
 \[
-D=g_0d,\qquad
-N_0=Ad-\sum_{i>0}g_in_i,\qquad
-N_i=g_0n_i\quad(i>0).
+D=g_0\cdot d,\qquad
+N_0=A\cdot d-\sum_{i>0}g_i\cdot n_i,\qquad
+N_i=g_0\cdot n_i\quad(i>0).
 \]
 
-Then \(N(F)=AD\) identically. The residue equation says that \(D\operatorname{div}N-N(D)\) vanishes modulo \(F\), so it is \(FQ\) for some polynomial \(Q\). The cleared pole-one defect is therefore \(F^2Q\). If \(F\) is irreducible, nonvanishing of \(g_0d\) in its function field gives denominator legality.
+Then \(N(F)=A\cdot D\) identically. The residue equation says that \(D\cdot\operatorname{div}N-N(D)\) vanishes modulo \(F\), so it is \(F\cdot Q\) for some polynomial \(Q\). The cleared pole-one defect is therefore \(F^2\cdot Q\). If \(F\) is irreducible, nonvanishing of \(g_0\cdot d\) in its function field gives denominator legality.
 
-**Finite homogeneous extraction.** Let \(F,A\) be sextics, with \(F\) irreducible. Write \(B_D(N)=D\cdot\operatorname{div}N-N(D)\). Suppose \(N(F)=A\cdot D\), \(F\mid B_D(N)\) and \(F\nmid D\).
+::: lemma homogeneous-extraction Finite homogeneous extraction
 
-First make the lowest nonzero homogeneous component of the denominator legal. Discard the components of \(D\) below the first one nonzero modulo \(F\), obtaining \(D'=D+F\cdot U\). Replace the field \(V=N/D\) by
+Let \(F,A\) be sextics, with \(F\) irreducible. Write \(B_D(N)=D\cdot\operatorname{div}N-N(D)\). Suppose \(N(F)=A\cdot D\), \(F\mid B_D(N)\) and \(F\nmid D\). Then there is a homogeneous pole-one certificate for \((F,A)\).
+
+:::
+
+*Proof.* First make the lowest nonzero homogeneous component of the denominator legal. Discard the components of \(D\) below the first one nonzero modulo \(F\), obtaining \(D'=D+F\cdot U\). Replace the field \(V=N/D\) by
 \[
 V'=\frac{D}{D'}\cdot V+\frac{F\cdot U\cdot A}{g_0\cdot D'}\cdot\partial_0.
 \]
@@ -722,7 +786,7 @@ The terms of \(U\) start in degree at least \(p(e+1)\), and those of \(V\) in de
 \[
 M(F)=A\cdot H,\qquad F\mid B_H(M).
 \]
-Here we used homogeneity of the ideal \((F)\). This gives a homogeneous pole-one certificate. The averaging of Chapter 1 gives the involution character when required.
+Here we used homogeneity of the ideal \((F)\). This gives a homogeneous pole-one certificate. The averaging in [@diagonal-symmetry] gives the involution character when required. ∎
 
 **A smaller denominator for residue representatives.** In the residue calculation above one may truncate \(d\) before forming \(N\). This leaves the fractions \(n_i/d\) unchanged on \(F=0\). Let \(h\) be the first component of \(d\) nonzero modulo \(F\), of degree \(j\), and retain only terms of degree at least \(j\) in \(d\). Use the same geometric sum with \(d\) in place of \(D\) and \(p=j+2\). Now
 \[
@@ -732,46 +796,48 @@ Again \(D\cdot S=H-U\). With \(m=\deg H=5+pj\), the components of \(S\cdot N\) s
 
 ## 4.10 A cyclic quotient and its density character
 
-The same family illustrates a complementary quotient. Let \(g\) fix \(X\) and act on \((Y_0,Y_1,Y_2)\) with weights \((5,1,5)\) modulo six. Its invariant coordinates on a rational open include
+The family in [§4.9](#selecting-a-source-by-trace) also admits a cyclic quotient. Let \(g\) fix \(X\) and act on \((Y_0,Y_1,Y_2)\) with weights \((5,1,5)\) modulo six. Its invariant coordinates on a rational open include
 
 \[
-p=Y_0Y_1,\qquad v=Y_1Y_2,\qquad
-\lambda=\frac{Y_1^3}{Y_0^3+iY_2^3},\qquad i^2=-1.
+p=Y_0\cdot Y_1,\qquad v=Y_1\cdot Y_2,\qquad
+\lambda=\frac{Y_1^3}{Y_0^3+i\cdot Y_2^3},\qquad i^2=-1.
 \]
 
 Over \(k=\mathbb C(\lambda)\), the equation becomes
 
 \[
-K=f(X)+L_0(X)p+L_2(X)v
-  +(\lambda+\lambda^{-1})p^3
-  +i(\lambda-\lambda^{-1})v^3.
+K=f(X)+L_0(X)\cdot p+L_2(X)\cdot v
+  +(\lambda+\lambda^{-1})\cdot p^3
+  +i\cdot (\lambda-\lambda^{-1})\cdot v^3.
 \]
 
 For \(\theta=(X_0,X_1,X_2,p,v,\lambda)\), direct differentiation gives
 
 \[
-K(\theta)=F,\qquad \det(d\theta)=-6\lambda Y_1.
+K(\theta)=F,\qquad \det(d\theta)=-6\cdot \lambda\cdot Y_1.
 \]
 
-This determinant determines the source on the quotient. For a sextic monomial \(A=M(X)Y_0^aY_1^bY_2^c\) whose residue is \(g\)-invariant, put \(e=b-a-c-1\). The invariant condition is \(e\equiv0\pmod6\), because the volume form contributes the character \(\zeta^5\). The two possible exponents are \(e=0,-6\), and
+This determinant determines the source on the quotient. For a sextic monomial \(A=M(X)\cdot Y_0^aY_1^bY_2^c\) whose residue is \(g\)-invariant, put \(e=b-a-c-1\). The invariant condition is \(e\equiv0\pmod6\), because the volume form contributes the character \(\zeta^5\). The two possible exponents are \(e=0,-6\), and
 
 \[
 \frac{A}{\det(d\theta)}=
 \begin{cases}
--\dfrac{M(X)p^av^c}{6\lambda},&e=0,\\[6pt]
--\dfrac{M(X)p^av^c}{6\lambda^2(p^3+iv^3)},&e=-6.
+-\dfrac{M(X)\cdot p^a\cdot v^c}{6\cdot \lambda},&e=0,\\[6pt]
+-\dfrac{M(X)\cdot p^a\cdot v^c}{6\cdot \lambda^2\cdot (p^3+i\cdot v^3)},&e=-6.
 \end{cases}
 \]
 
-The second expression uses \(Y_1^6=\lambda(p^3+iv^3)\). Its denominator disappears if we use both charts of [§4.12](#two-polynomial-quotients-in-even-degree). Indeed \(e=-6\) forces \(b=0\) and \(a+c=5\). Either \(p^3\) or \(v^3\) divides \(p^av^c\), so
+The second expression uses \(Y_1^6=\lambda\cdot (p^3+i\cdot v^3)\). Its denominator disappears on splitting the numerator between two charts. Indeed \(e=-6\) forces \(b=0\) and \(a+c=5\). Either \(p^3\) or \(v^3\) divides \(p^a\cdot v^c\), so
 \[
- p^av^c\in(p^3,v^3)=(p^3+iv^3,p^3-iv^3).
+ p^a\cdot v^c\in(p^3,v^3)=(p^3+i\cdot v^3,p^3-i\cdot v^3).
 \]
-Split the monomial accordingly. Use \(\lambda\) on the first summand and \(Y_1^3/(Y_0^3-iY_2^3)\) on the second. Both densities are now polynomial over their respective parameter fields.
+Split the monomial accordingly. Use \(\lambda\) on the first summand and \(Y_1^3/(Y_0^3-i\cdot Y_2^3)\) on the second. Both densities are now polynomial over their respective parameter fields.
 
 ### Suspending a weighted core primitive
 
-There is a direct algebraic bridge from a cyclic-cover primitive to a certificate on a separated sextic. Let
+::: proposition core-suspension Suspension of a core primitive
+
+Let
 
 \[
 F=H(x_0,x_1,x_2,x_3)+B(s,t),
@@ -781,54 +847,60 @@ where \(H,B\) are nonzero homogeneous sextics over a characteristic-zero field, 
 
 \[
 \mathcal D_{H,5/3}(U)=\operatorname{div}U-\frac{5}{3\cdot H}\cdot U(H)=A.
-\qquad\text{(2.8.1)}
+
 \]
 
 Here \(G\ne0\) is a homogeneous core polynomial and each component of \(M\) has degree \(\deg G+7\). Equivalently,
 
 \[
-3H\bigl(G\operatorname{div}M-M(G)\bigr)-5G M(H)=3HG^2A.
+3\cdot H\cdot \bigl(G\cdot\operatorname{div}M-M(G)\bigr)-5\cdot G\cdot M(H)=3\cdot H\cdot G^2\cdot A.
 \]
 
 Put
 
 \[
-K=M(H),\qquad C=3HGA+2K,\qquad D=18HBG,
-\qquad N=(-12BM,sC,tC).
+\begin{aligned}
+K&=M(H),& C&=3\cdot H\cdot G\cdot A+2\cdot K,\\
+D&=18\cdot H\cdot B\cdot G,& N&=(-12\cdot B\cdot M,s\cdot C,t\cdot C).
+\end{aligned}
 \]
 
 Then
 
 \[
-N(F)=AD,\qquad D\operatorname{div}N-N(D)=-72BGC\,F.
-\qquad\text{(2.8.2)}
+N(F)=A\cdot D,\qquad D\cdot\operatorname{div}N-N(D)=-72\cdot B\cdot G\cdot C\cdot F.
+
 \]
 
-Indeed, binary Euler gives \(sB_s+tB_t=6B\), so \(N(F)=-12BK+6BC=AD\). Product-rule expansion of the divergence numerator gives
+:::
+
+*Proof.* The binary Euler identity gives \(s\cdot B_s+t\cdot B_t=6\cdot B\), so \(N(F)=-12\cdot B\cdot K+6\cdot B\cdot C=A\cdot D\). Product-rule expansion of the divergence numerator gives
 
 \[
--216HB^2\bigl(G\operatorname{div}M-M(G)\bigr)
- +216B^2GK-72HBGC.
+\begin{aligned}
+&-216\cdot H\cdot B^2\cdot\bigl(G\cdot\operatorname{div}M-M(G)\bigr)\\
+&\quad +216\cdot B^2\cdot G\cdot K-72\cdot H\cdot B\cdot G\cdot C.
+\end{aligned}
 \]
 
-Substituting (2.8.1) yields (2.8.2). The cleared pole-one equation is therefore \(F^2(-72BGC)\), as allowed in Chapter 1. Its denominator has degree \(\deg G+12\), and the numerator components have degree one more. Every irreducible factor of a core polynomial remains prime after adjoining \(s,t\); it cannot divide \(H+B\), since a nonzero binary coefficient of \(B\) is a scalar. The corresponding argument for binary factors shows \(\gcd(D,F)=1\). Thus any supplied \(U\) gives a legal certificate. Involution averaging is available when \(F,A\) have the required characters.
+Substituting the cleared twisted-divergence equation gives the asserted multiple of \(F\). The cleared pole-one equation is therefore \(F^2\cdot (-72\cdot B\cdot G\cdot C)\), as allowed in Chapter 1. Its denominator has degree \(\deg G+12\), and the numerator components have degree one more. Every irreducible factor of a core polynomial remains prime after adjoining \(s,t\); it cannot divide \(H+B\), since a nonzero binary coefficient of \(B\) is a scalar. The corresponding argument for binary factors shows \(\gcd(D,F)=1\). Thus any supplied \(U\) gives a legal certificate. Involution averaging is available when \(F,A\) have the required characters. ∎
 
 The coefficient \(5/3\) has a differential meaning. On an affine core chart let \(h=H(x,1,y,z)\), \(a=A(x,1,y,z)\), and \(w^3=-h\). For a rational three-component field \(W\),
 
 \[
 d\left(\frac{\iota_W(dx\wedge dy\wedge dz)}{w^5}\right)
-=\frac{\operatorname{div}W-5W(h)/(3h)}{w^5}
+=\frac{\operatorname{div}W-5\cdot W(h)/(3\cdot h)}{w^5}
  \,dx\wedge dy\wedge dz.
 \]
 
-If this equals \(a\,dx\wedge dy\wedge dz/w^5\), then \(U=x_1^7(W_x,0,W_y,W_z)(x_0/x_1,x_2/x_1,x_3/x_1)\) satisfies (2.8.1). A common homogeneous denominator supplies \(M,G\). The suspension theorem is conditional on this exact primitive; it does not assert that an arbitrary core source is exact.
+If this equals \(a\,dx\wedge dy\wedge dz/w^5\), then \(U=x_1^7\cdot (W_x,0,W_y,W_z)(x_0/x_1,x_2/x_1,x_3/x_1)\) satisfies the hypothesis of [@core-suspension]. A common homogeneous denominator supplies \(M,G\). The suspension requires this primitive. Its existence for a given core source is a separate question.
 
 ### Moving-point currents on a cubic cover
 
 Let \(K=k(r,s)\) in characteristic zero, let
 
 \[
-P(t)=\sum_{i=0}^3p_it^{2i},\qquad p_i\in K,
+P(t)=\sum_{i=0}^3p_i\cdot t^{2i},\qquad p_i\in K,
 \qquad w^3=-P(t),
 \]
 
@@ -851,75 +923,86 @@ Suppose for a moment that \(P\) is squarefree of degree six. On the complete cur
 \operatorname{res}_{(\alpha,\zeta\beta)}\Theta=\zeta,\qquad
 \operatorname{res}_{(-\alpha,\zeta\beta)}\Theta=-\zeta,\qquad \zeta^3=1.
 \]
-Indeed \(dt/w^2\) is regular at the branch points, and \(w\) has poles of order two at infinity. The six indicated points are therefore the only poles. Thus \(\eta\wedge\Theta\) lifts the trace-zero tuple with entries \(\pm\zeta\eta\) in the [moving-point criterion](03-fibrations.md#33-moving-points-on-a-curve). Its derivative represents the boundary in \(H^2_\nabla(L,H^1_{\mathrm{dR}}(C/L))\), where \(C\) is the complete curve. This explains the closedness condition and the inclusion of differentials of the moving coordinates. The criterion allows arbitrary finite sets of points. Here the two symmetries \(t\mapsto-t\) and \(w\mapsto\zeta w\) select a particular tuple.
+Indeed \(dt/w^2\) is regular at the branch points, and \(w\) has poles of order two at infinity. The six indicated points are therefore the only poles. Thus \(\eta\wedge\Theta\) lifts the trace-zero tuple with entries \(\pm\zeta\eta\) in [@moving-point-criterion]. Its derivative represents the boundary in \(H^2_\nabla(L,H^1_{\mathrm{dR}}(C/L))\), where \(C\) is the complete curve. This explains the closedness condition and the inclusion of differentials of the moving coordinates. The criterion allows arbitrary finite sets of points. Here the two symmetries \(t\mapsto-t\) and \(w\mapsto\zeta w\) select a particular tuple.
 
-The following field calculation does not require smoothness. Set
+::: proposition moving-source The three source coefficients
+
+Without any smoothness assumption on the curve, set
 
 \[
 \begin{aligned}
-Z&=U\alpha_s-V\alpha_r,&
-R_i&=U\partial_sp_i-V\partial_rp_i,\\
-T&=\frac{P_t(\alpha)Z+\sum_iR_i\alpha^{2i}}{P(\alpha)},&
-m_i&=\alpha(p_iT-R_i)-2i\,p_iZ.
+Z&=U\cdot\alpha_s-V\cdot\alpha_r,\qquad
+R_i=U\cdot\partial_s p_i-V\cdot\partial_r p_i,\\
+T&=\frac{P_t(\alpha)\cdot Z+\sum_iR_i\cdot\alpha^{2i}}{P(\alpha)},\\
+m_i&=\alpha\cdot(p_i\cdot T-R_i)-2i\cdot p_i\cdot Z.
 \end{aligned}
 \]
 
-Then the literal source formula is
-
+With
 \[
-\boxed{
+b_0=m_1+\alpha^2\cdot m_2+\alpha^4\cdot m_3,\qquad
+b_1=m_2+\alpha^2\cdot m_3,\qquad b_2=m_3,
+\]
+the source is given by
+\[
 d(\eta\wedge\Theta)
-=\frac{4\beta^2}{3w^5}
-\left[(m_1+\alpha^2m_2+\alpha^4m_3)
- +(m_2+\alpha^2m_3)t^2+m_3t^4\right]
- dt\wedge dr\wedge ds.}
-\qquad\text{(2.8.3)}
+=\frac{4\cdot\beta^2}{3\cdot w^5}
+\cdot\left(b_0+b_1\cdot t^2+b_2\cdot t^4\right)
+\,dt\wedge dr\wedge ds.
 \]
 
-Here is a proof including the sign. In the order \((t,r,s)\), write \(\eta\wedge\Theta=\iota_q(dt\wedge dr\wedge ds)/w^2\), where
+:::
+
+*Proof.* In the order \((t,r,s)\), write \(\eta\wedge\Theta=\iota_q(dt\wedge dr\wedge ds)/w^2\), where
 
 \[
-q=\frac{2\beta^2}{t^2-\alpha^2}(-tZ,\alpha V,-\alpha U).
+q=\frac{2\cdot \beta^2}{t^2-\alpha^2}\cdot (-t\cdot Z,\alpha\cdot V,-\alpha\cdot U).
 \]
 
-Closedness cancels the \(V_r-U_s\) term. Differentiating \(\beta^3=-P(\alpha)\) then gives \(\operatorname{div}q=-4\beta^2\alpha T/[3(t^2-\alpha^2)]\). Since \(w^{-2}/P=-w^{-5}\), the derivative of this current is \(-[P\operatorname{div}q-2q(P)/3]/w^5\) times the volume form. Its numerator is
+Closedness cancels the \(V_r-U_s\) term. Differentiating \(\beta^3=-P(\alpha)\) then gives \(\operatorname{div}q=-4\cdot \beta^2\cdot \alpha\cdot T/[3(t^2-\alpha^2)]\). Since \(w^{-2}/P=-w^{-5}\), the derivative of this current is \(-[P\cdot\operatorname{div}q-2\cdot q(P)/3]/w^5\) times the volume form. Its numerator is
+\[
+\begin{aligned}
+&\frac{4\cdot\beta^2}{3\cdot(t^2-\alpha^2)}
+ \cdot\left[\alpha\cdot P(t)\cdot T-\alpha\cdot\sum_iR_i\cdot t^{2i}-t\cdot P_t(t)\cdot Z\right]\\
+&\qquad=\frac{4\cdot\beta^2}{3\cdot(t^2-\alpha^2)}\cdot\sum_i m_i\cdot t^{2i}.
+\end{aligned}
+\]
+
+The sum vanishes at \(t=\pm\alpha\) by the definition of \(T\). Division by \(t^2-\alpha^2\) gives the three coefficients in [@moving-source]. Thus the derivative has no remaining moving-section denominator. ∎
+
+::: corollary traced-source The traced source
+
+Apply the normalized trace of [@trace-on-forms] to the current, equivalently to its flux \(q\). If \(n=[L:K]\), the three source coefficients are
+\[
+c_j=\frac{4}{3\cdot n}\cdot\operatorname{Tr}_{L/K}
+\left(\beta^2\cdot b_j\right),\qquad j=0,1,2.
+\]
+
+The same statement holds for a finite étale algebra, with \(n\) its rank. Algebraic coordinates in \(L\) need not be constant under the base derivations; uniqueness of their extensions is precisely what makes trace commute with differentiation. Put \(\bar q=\operatorname{Tr}(q)/n\). The rational field \(W=-P\cdot\bar q\) satisfies
 
 \[
-\frac{4\beta^2}{3(t^2-\alpha^2)}
-\left[\alpha P(t)T-\alpha\sum_iR_it^{2i}-tP_t(t)Z\right]
-=\frac{4\beta^2}{3(t^2-\alpha^2)}\sum_i m_it^{2i}.
+\operatorname{div}W-\frac{5}{3\cdot P}\cdot W(P)=c_0+c_1\cdot t^2+c_2\cdot t^4.
 \]
 
-The sum vanishes at \(t=\pm\alpha\) by the definition of \(T\). Division by \(t^2-\alpha^2\) gives the three coefficients in (2.8.3). Thus the derivative has no remaining moving-section denominator.
+:::
 
-Apply the normalized trace of §4.9 to the current, equivalently to its flux \(q\). If \(n=[L:K]\), its source triple is exactly
+This supplies the exact input for [@core-suspension] after the required coordinate and density transport. Finite sums with constant coefficients preserve closedness; a more general multiplier must satisfy \(d(f\cdot \eta)=0\). A pointwise span of the three source coefficients over \(K\) alone does not supply this compatibility.
 
-\[
-\frac{4}{3n}\operatorname{Tr}_{L/K}
-\left(\beta^2(m_1+\alpha^2m_2+\alpha^4m_3),
-\ \beta^2(m_2+\alpha^2m_3),\ \beta^2m_3\right).
-\qquad\text{(2.8.4)}
-\]
+::: remark closed-source Sources of closed forms
 
-The same statement holds for a finite étale algebra, with \(n\) its rank. Algebraic coordinates in \(L\) need not be constant under the base derivations; uniqueness of their extensions is precisely what makes trace commute with differentiation. If the triple (2.8.4) equals \((c_0,c_1,c_2)\), put \(\bar q=\operatorname{Tr}(q)/n\). The rational field \(W=-P\bar q\) satisfies
+Closed forms pulled back from a positive-genus parameter curve give a useful source of \(\eta\); they need not be exact or logarithmic. The [norm-contact residue construction](11-weighted-threefolds.md#113-normal-obstructions-and-residue-forms) supplies canonically normalized examples, and [§9.1](09-binary-blocks.md#an-elliptic-differential-behind-the-two-contact-field) gives an elementary elliptic specialization.
 
-\[
-\operatorname{div}W-\frac{5}{3P}W(P)=c_0+c_1t^2+c_2t^4.
-\]
-
-This supplies the exact input for the suspension bridge after the required coordinate and density transport. Finite sums with constant coefficients preserve closedness; a more general multiplier must satisfy \(d(f\eta)=0\). A pointwise span of the three source coefficients over \(K\) alone does not supply this compatibility.
-
-Closed forms pulled back from a positive-genus parameter curve give a useful source of \(\eta\); they need not be exact or logarithmic. The [norm-contact residue construction](11-weighted-threefolds.md#113-normal-obstructions-and-residue-forms) supplies canonically normalized examples, and [§9.1](09-binary-blocks.md) gives an elementary elliptic specialization.
+:::
 
 The distinction from cohomological support remains essential. A cylinder correspondence may cover a Hodge subspace without its composition with pullback being the identity. Moreover the affine current must be compared across projective charts before identifying its source with that compact correspondence. For example, under \(t'=1/t\), \(\alpha'=1/\alpha\), \(w'=w/t^2\), \(\beta'=\beta/\alpha^2\),
 
 \[
 \Theta'-\Theta
-=\frac{2\beta^2(t^2+\alpha^2)}{\alpha^4w^2}
+=\frac{2\cdot \beta^2(t^2+\alpha^2)}{\alpha^4w^2}
  (\alpha\,dt-t\,d\alpha).
 \]
 
-The moving-section poles cancel in this difference, but parameter poles and chart boundaries still require their overlap corrections. Formula (2.8.4), when verified as a rational-function identity, directly gives an exact source. A cohomological spanning assertion by itself gives no such formula.
+The moving-section poles cancel in this difference, but parameter poles and chart boundaries still require their overlap corrections. The formula of [@traced-source], when verified as a rational-function identity, directly gives an exact source. A cohomological spanning assertion by itself gives no such formula.
 
 ## 4.11 Moving cubic maps and Jacobian residue transport
 
@@ -931,31 +1014,33 @@ For commuting tangent derivations \(\partial_i\) and a nonzero normal derivative
 
 \[
 \operatorname{ResDiv}_g(w)
- =\sum_i\partial_iw_i-\frac{\sum_iw_i\partial_i g}{g}
- =g\sum_i\partial_i(w_i/g).
+ =\sum_i\partial_iw_i-\frac{\sum_iw_i\cdot \partial_i g}{g}
+ =g\cdot \sum_i\partial_i(w_i/g).
 \]
 
 If \(M\) is the coordinate Jacobian, \(N=M^{-1}\), and the new normal derivative is \(h\), then
 
 \[
-\operatorname{ResDiv}_g\left(\frac gh\det(M)Nw\right)
- =\frac gh\det(M)\operatorname{ResDiv}_h(w).
+\operatorname{ResDiv}_g\left(\frac gh\cdot \det(M)\cdot N\cdot w\right)
+ =\frac gh\cdot \det(M)\cdot \operatorname{ResDiv}_h(w).
 \]
 
-The identity with density \(h\) is the Piola identity of §4.1; multiplying the vector by \(g/h\) changes the density to \(g\). Both the normal ratio and the determinant are required, and derivatives of parameter ratios are part of the coordinate calculation.
+The identity with density \(h\) is the Piola identity of [@cofactor-transport]; multiplying the vector by \(g/h\) changes the density to \(g\). Both the normal ratio and the determinant are required, and derivatives of parameter ratios are part of the coordinate calculation.
 
-For a balanced numerator there is a direct normal-chart identity. Let \(p,q\) be two coordinates, put \(f=F_p\), \(g=F_q\), and take \(A=Bpq\) with \(B\) independent of \(p,q\). Define
+For a balanced numerator there is a direct normal-chart identity. Let \(p,q\) be two coordinates, put \(f=F_p\), \(g=F_q\), and take \(A=B\cdot p\cdot q\) with \(B\) independent of \(p,q\). Define
 
 \[
-G=pf+q\cdot g,\qquad H=p^2F_{pp}+2p\cdot q\cdot F_{pq}+q^2\cdot F_{qq},\qquad
-D=\partial_q-\frac gf\partial_p.
+\begin{gathered}
+G=p\cdot f+q\cdot g,\qquad D=\partial_q-\frac gf\cdot\partial_p,\\
+H=p^2\cdot F_{pp}+2\cdot p\cdot q\cdot F_{pq}+q^2\cdot F_{qq}.
+\end{gathered}
 \]
 
-When \(f,G\ne0\), the correction \(C=-Bpq^2/G\) satisfies
+When \(f,G\ne0\), the correction \(C=-B\cdot p\cdot q^2/G\) satisfies
 
 \[
-\frac{A_p}{f}-\frac{AF_{pp}}{f^2}
- =\frac{A(3G-H)}{G^2}+DC-C\frac{Df}{f}.
+\frac{A_p}{f}-\frac{A\cdot F_{pp}}{f^2}
+ =\frac{A\cdot (3\cdot G-H)}{G^2}+D(C)-C\cdot \frac{D(f)}{f}.
 \]
 
 Expanding both sides by the product and quotient rules proves the identity. The last two terms are the residue divergence of a vector with \(q\)-component \(C\), giving the correction for the change of normal.
@@ -965,53 +1050,55 @@ Expanding both sides by the product and quotient rules proves the identity. The 
 Let \(D\) be a tangent derivation on a characteristic-zero field. Suppose
 
 \[
-\eta^2=\xi^3+a\xi+b,\qquad Da=Db=0,
+\eta^2=\xi^3+a\cdot \xi+b,\qquad Da=Db=0,
 \qquad \frac{D\xi}{2\eta}=\frac m g,
 \]
 
 with \(m,g,\eta\ne0\). A dot denotes a compatible first variation fixing the tangent coordinate and \(m\). Differentiating gives
 
 \[
-2\eta\dot\eta=(3\xi^2+a)\dot\xi+\dot a\xi+\dot b,
+2\cdot \eta\cdot \dot\eta=(3\cdot \xi^2+a)\cdot \dot\xi+\dot a\cdot \xi+\dot b,
 \qquad
-\frac{D\dot\xi}{2\eta}-\frac{D\xi\dot\eta}{2\eta^2}
- =-\frac{m\dot g}{g^2}.
+\frac{D\dot\xi}{2\eta}-\frac{D\xi\cdot \dot\eta}{2\eta^2}
+ =-\frac{m\cdot \dot g}{g^2}.
 \]
 
 Differentiate the curve equation with \(D\), substitute these relations, and collect terms:
 
 \[
 \boxed{\frac{\dot g}{g}
- =\frac{\dot a\xi+\dot b}{2\eta^2}
-  -\frac g m D\left(\frac{\dot\xi}{2\eta}\right).}
+ =\frac{\dot a\cdot \xi+\dot b}{2\eta^2}
+  -\frac g m\cdot D\left(\frac{\dot\xi}{2\eta}\right).}
 \]
 
 The last term is the exact differential correction produced by the moving map. These hypotheses can be established at a single coefficient value using dual numbers \(K[\epsilon]/(\epsilon^2)\): prove the curve and differential identities for the first-order deformation and compare their two coefficients. Differentiation in an auxiliary coefficient need not be a derivation on the already specialized function field.
 
 ### Reducing a source variation
 
-A volume-preserving coordinate change can simplify both a cubic and its required first variation. Let \(U\) be homogeneous, let \(Q\) have the same degree, and let \(v(x)=Mx\) with \(\operatorname{tr}M=0\). For \(\epsilon^2=0\),
+A volume-preserving coordinate change can simplify both a cubic and its required first variation. Let \(U\) be homogeneous, let \(Q\) have the same degree, and let \(v(x)=M\cdot x\) with \(\operatorname{tr}M=0\). For \(\epsilon^2=0\),
 
 \[
-(U+\epsilon Q)(x+\epsilon v(x))
- =U+\epsilon\left(Q+\sum_i v_iU_{x_i}\right),
-\qquad \det(1+\epsilon M)=1.
+(U+\epsilon\cdot Q)(x+\epsilon\cdot v(x))
+ =U+\epsilon\cdot\left(Q+\sum_i v_i\cdot U_{x_i}\right),
+\qquad \det(1+\epsilon\cdot M)=1.
 \]
 
 Thus the source variation may be reduced modulo these Jacobian directions before applying a covariant formula for the Jacobian curve. The coordinate change and its normal correction remain part of the residue calculation. For a derivation \(\delta\) and \(g\ne0\), the relevant scalar identity is
 
 \[
-\delta\!\left(\frac{h-cg}{g}\right)
+\delta\!\left(\frac{h-c\cdot g}{g}\right)
  =\delta\!\left(\frac h g\right)-\delta c.
 \]
 
-When \(\delta c=0\), replacing \(h\) by \(h-cg\) preserves the complete normal expression \((\delta h)/g-h\delta g/g^2\). Otherwise the correction \(-\delta c\) must be retained. Finite separable extensions used to choose coordinates carry the extended derivations, and normalized trace descends a primitive for an original-field source. These identities apply independently of any particular cubic family; the surface quotient in Chapter 14 supplies a geometric setting for their use.
+When \(\delta c=0\), replacing \(h\) by \(h-c\cdot g\) preserves the complete normal expression \((\delta h)/g-h\cdot \delta g/g^2\). Otherwise the correction \(-\delta c\) must be retained. Finite separable extensions used to choose coordinates carry the extended derivations, and normalized trace descends a primitive for an original-field source. The surface quotient in [Chapter 14](14-coefficient-families.md) gives one application.
 
 ## 4.12 Integration on variable levels
 
-The [polynomial integration principle](#polynomial-integration-on-a-finite-parameterization) suggests looking for curves along which all denominators are constant. A degree count gives such curves through the generic point, with room to prescribe several levels at once.
+The integration argument in [@polynomial-integration] suggests looking for curves along which all denominators are constant. A degree count gives such curves through the generic point, with room to prescribe several levels at once.
 
-**Weighted integration theorem.** Let \(k\) have characteristic zero. Give \(z_1,\ldots,z_n\) arbitrary positive integral weights \(w_i\). Let \(W_1,\ldots,W_r\in k[z]\) have weighted degrees bounded respectively by nonnegative integers \(d_1,\ldots,d_r\). Suppose
+::: theorem weighted-integration Weighted integration
+
+Let \(k\) have characteristic zero. Give \(z_1,\ldots,z_n\) arbitrary positive integral weights \(w_i\). Let \(W_1,\ldots,W_r\in k[z]\) have weighted degrees bounded respectively by nonnegative integers \(d_1,\ldots,d_r\). Suppose
 \[
  \sum_{\nu=1}^r d_\nu < \sum_{i=1}^n w_i .
 \]
@@ -1024,6 +1111,8 @@ With \(\Omega=dz_1\wedge\cdots\wedge dz_n\), the same field gives
  d\bigl(R\cdot\iota_V\Omega\bigr)=R\cdot A\cdot\Omega
 \]
 for every \(R\in k(W_1,\ldots,W_r)\), even for \(R\) algebraic over this field on a finite cover. Indeed the extended derivation kills \(R\) by separability. In particular this integrates arbitrary products of powers of the levels, including fractional powers of nonzero levels.
+
+:::
 
 The polynomials may be inhomogeneous and the levels singular. There is no bound on the degree of \(A\). Exactness is in the rational function field, so the primitive may have additional poles.
 
@@ -1067,9 +1156,11 @@ The dimension argument itself works at every geometric point. In particular, thr
 
 The exchange in [§4.9](#49-creating-a-reflection-on-a-finite-cover) and the cyclic quotient in [§4.10](#410-a-cyclic-quotient-and-its-density-character) have the same weights. Together they integrate every odd numerator in a family of arbitrary even degree.
 
-**Theorem.** Let \(n=2m\ge4\), take \(n-3\) variables \(x\), one variable \(y\) and two variables \(z=(z_0,z_1)\). Over \(\mathbb C\) consider
+::: theorem even-polynomial-quotients
+
+Let \(n=2m\ge4\), take \(n-3\) variables \(x\), one variable \(y\) and two variables \(z=(z_0,z_1)\). Over \(\mathbb C\) consider
 \[
- F=f_n(x)+a y^n+B_n(z)+\sum_{i=1}^m H_{n-2i,i}(x,yz),
+ F=f_n(x)+a\cdot y^n+B_n(z)+\sum_{i=1}^m H_{n-2i,i}(x,y\cdot z),
 \]
 where the subscripts denote degrees in the indicated blocks, \(a\ne0\) and \(B_n\) is squarefree. For every polynomial \(A\) odd under \((y,z)\mapsto(-y,-z)\), a rational field \(V\) satisfies
 \[
@@ -1077,52 +1168,58 @@ where the subscripts denote degrees in the indicated blocks, \(a\ne0\) and \(B_n
 \]
 Consequently the same field integrates \(A\) against any rational function of \(F\). No smoothness of \(F=0\) is required.
 
-*Proof.* Write a summand of \(A\) as \(M(x)y^jL_k(z)\), with \(L_k\) binary homogeneous of degree \(k\) and \(j+k\) odd. In both constructions the last coordinate is a parameter. Over its coefficient field the remaining coordinates have weights \((1^{n-3},2,2)\) of sum \(n+1\), and the equation has weighted degree \(n\). Weighted integration therefore applies to every polynomial density in these coordinates.
+:::
 
-For a change of coordinates with Jacobian \(J\), extend the relative field by zero in the parameter direction. Pull back its contraction with the coordinate volume, including the parameter differential. This gives a field tangent to \(F\) with divergence \(JU\) for relative density \(U\). Indeed exterior differentiation pulls back the divergence identity, and wedging with \(dF\) pulls back tangency. Normalized trace preserves both identities.
+*Proof.* Write a summand of \(A\) as \(M(x)\cdot y^j\cdot L_k(z)\), with \(L_k\) binary homogeneous of degree \(k\) and \(j+k\) odd. In both constructions the last coordinate is a parameter. Over its coefficient field the remaining coordinates have weights \((1^{n-3},2,2)\) of sum \(n+1\), and the equation has weighted degree \(n\). Thus [@weighted-integration] applies to every polynomial density in these coordinates.
 
-**When \(n\nmid j-k-1\).** Adjoin \(T^n=B_n(z)/a\), put \(r=z_1/z_0\), \(\alpha=z_0/T\) and \(c=(\alpha,r\alpha)\). The extension has degree \(n\) by Eisenstein at a simple factor of \(B_n\). Over \(\mathbb C(r,\alpha)\) use \(S=y^2+T^2\), \(P=yT\). The mixed terms depend on \(yz=Pc\), and \(y^n+T^n\) is polynomial in \(S,P^2\). Since \(dz_0\wedge dz_1=\alpha^2 T\,dT\wedge dr\), take
+For a change of coordinates with Jacobian \(J\), extend the relative field by zero in the parameter direction. Pull back its contraction with the coordinate volume, including the parameter differential. This gives a field tangent to \(F\) with divergence \(J\cdot U\) for relative density \(U\). Indeed exterior differentiation pulls back the divergence identity, and wedging with \(dF\) pulls back tangency. Normalized trace preserves both identities.
+
+**When \(n\nmid j-k-1\).** Adjoin \(T^n=B_n(z)/a\), put \(r=z_1/z_0\), \(\alpha=z_0/T\) and \(c=(\alpha,r\cdot \alpha)\). The extension has degree \(n\) by Eisenstein at a simple factor of \(B_n\). Over \(\mathbb C(r,\alpha)\) use \(S=y^2+T^2\), \(P=y\cdot T\). The mixed terms depend on \(y\cdot z=P\cdot c\), and \(y^n+T^n\) is polynomial in \(S,P^2\). Since \(dz_0\wedge dz_1=\alpha^2\cdot T\,dT\wedge dr\), take
 \[
 \begin{aligned}
  J&=\det\frac{\partial(S,P,r)}{\partial(y,z_0,z_1)}
-   =\frac{2(y^2-T^2)}{\alpha^2 T},\\
- U&=\frac{\alpha^2 M L_k(c)}2\cdot
- \frac{y^jT^{k+1}-T^j y^{k+1}}{y^2-T^2}.
+   =\frac{2(y^2-T^2)}{\alpha^2\cdot T},\\
+ U&=\frac{\alpha^2\cdot M\cdot L_k(c)}2\cdot
+ \frac{y^j\cdot T^{k+1}-T^j\cdot y^{k+1}}{y^2-T^2}.
 \end{aligned}
 \]
-The exponents \(j,k+1\) have the same parity. Removing the common power of \(P\) leaves a divided difference in \(y^2,T^2\), symmetric and polynomial. Thus \(U\) is admissible. The product \(JU\) is the desired summand times \(1-(y/T)^{k+1-j}\). The second term has trace zero under \(T\mapsto\zeta_n T\).
+The exponents \(j,k+1\) have the same parity. Removing the common power of \(P\) leaves a divided difference in \(y^2,T^2\), symmetric and polynomial. Thus \(U\) is admissible. The product \(J\cdot U\) is the desired summand times \(1-(y/T)^{k+1-j}\). The second term has trace zero under \(T\mapsto\zeta_n\cdot T\).
 
-**When \(j-k-1=nh\).** Write \(B_n=DE\) with coprime binary forms of degree \(m\). Set
+**When \(j-k-1=nh\).** Write \(B_n=D\cdot E\) with coprime binary forms of degree \(m\). Set
 \[
 \begin{gathered}
- p=yz,\qquad \lambda=\frac{y^m}{D(z)},\\
- \det\frac{\partial(p_0,p_1,\lambda)}{\partial(y,z_0,z_1)}=n\lambda y.
+ p=y\cdot z,\qquad \lambda=\frac{y^m}{D(z)},\\
+ \det\frac{\partial(p_0,p_1,\lambda)}{\partial(y,z_0,z_1)}=n\cdot \lambda\cdot y.
 \end{gathered}
 \]
-Indeed \(y^n=\lambda D(p)\), so at fixed \(p\) the logarithmic derivative of \(\lambda\) in \(y\) is \(n/y\). Now
+Indeed \(y^n=\lambda\cdot D(p)\), so at fixed \(p\) the logarithmic derivative of \(\lambda\) in \(y\) is \(n/y\). Now
 \[
 \begin{aligned}
- F&=f_n(x)+a\lambda D(p)+\lambda^{-1}E(p)\\
+ F&=f_n(x)+a\cdot \lambda\cdot D(p)+\lambda^{-1}\cdot E(p)\\
   &\quad+\sum_i H_{n-2i,i}(x,p),\\
- U&=\frac{M L_k(p)}{n\lambda}\cdot(\lambda D(p))^h .
+ U&=\frac{M\cdot L_k(p)}{n\cdot \lambda}\cdot(\lambda\cdot D(p))^h .
 \end{aligned}
 \]
-This density works directly for \(h\ge0\). If \(h=-s<0\), then \(k=j+ns-1\ge 2ms-1\). In these degrees the ideal \((D^s,E^s)\) contains every binary form. Indeed the quotient by this regular sequence has Hilbert series \((1+t+\cdots+t^{ms-1})^2\). Write \(L_k=D^s L'+E^s L''\). Use the displayed chart on the first summand and interchange \(D,E\) on the second. Each denominator cancels, completing the proof. ∎
+This density works directly for \(h\ge0\). If \(h=-s<0\), then \(k=j+ns-1\ge 2ms-1\). In these degrees the ideal \((D^s,E^s)\) contains every binary form. Indeed the quotient by this regular sequence has Hilbert series \((1+t+\cdots+t^{ms-1})^2\). Write \(L_k=D^s\cdot L'+E^s\cdot L''\). Use the displayed chart on the first summand and interchange \(D,E\) on the second. Each denominator cancels, completing the proof. ∎
 
-For \(n=6\), [§14.2](14-coefficient-families.md#a-cyclic-six-family-and-complementary-quotients) applies this construction to the entire cyclic-six family.
+::: remark cyclic-six-application
+
+For \(n=6\), [@cyclic-six] deduces invariant divisor support for the full cyclic-six family.
+
+:::
 
 ### Moving Weierstrass equations
 
 For weights \((1,1,3,8,12)\) on \((p,q,m,X,Y)\) the degree bound is \(24\). It includes
 \[
-W=Y^2-X^3-PX-Q,\qquad
+W=Y^2-X^3-P\cdot X-Q,\qquad
 \deg_w P\le16,\qquad \deg_w Q\le24
 \]
 with arbitrary \(P,Q\) in \(p,q,m\). Thus every polynomial numerator over any power of this Weierstrass equation gives a rationally exact five-form.
 
-Suppose a change of variables over a finite extension takes \(A\cdot\Omega/(U+hB)\) to such a form, working over \(k(h)\) with \(A,U,B\) independent of \(h\) and \(U\ne0\). Pull the primitive back to the common extension and descend it by normalized trace in the original coordinates. Its coefficient of \(h^j\) for \(j\ge0\) is a primitive of
+Suppose a change of variables over a finite extension takes \(A\cdot\Omega/(U+h\cdot B)\) to such a form, working over \(k(h)\) with \(A,U,B\) independent of \(h\) and \(U\ne0\). Pull the primitive back to the common extension and descend it by normalized trace in the original coordinates. Its coefficient of \(h^j\) for \(j\ge0\) is a primitive of
 \[
-\frac{(-B)^j A}{U^{j+1}}\,\Omega.
+\frac{(-B)^j\cdot A}{U^{j+1}}\,\Omega.
 \]
 The coordinate change may itself depend on \(h\). In this order the Laurent coefficient includes its variation automatically.
 
@@ -1130,7 +1227,7 @@ The coordinate change may itself depend on \(h\). In this order the Laurent coef
 
 ### Letting one level vary
 
-The strict bound in [§4.12](#412-integration-on-variable-levels) is sharp. For \(W=z_1\cdots z_n\) with unit weights, \(\Omega/W\) has iterated residue one at the coordinate flag, whereas every rational exact form has iterated residue zero.
+The strict bound in [@weighted-integration] is sharp. For \(W=z_1\cdots z_n\) with unit weights, \(\Omega/W\) has iterated residue one at the coordinate flag, whereas every rational exact form has iterated residue zero.
 
 Suppose now that \(\sum_\nu d_\nu=\sum_i w_i\) and \(W_1\) is nonconstant. Omit just the linear coefficient equation for \(W_1\). Projective dimension still gives a nonconstant curve, with every other level constant and \(W_1(C(t))\) affine in \(t\). If this last level is constant the preceding proof works unchanged. Otherwise use \(s=W_1(C(t))\) as coordinate in place of \(t\), incorporating the constant factor \(dt/ds\) into the Jacobian. Write
 \[
@@ -1151,10 +1248,12 @@ Indeed divide the resulting polynomial primitive by \(J\) as before, then trace 
 
 Let \(F\) be a homogeneous polynomial of degree \(n\) in \(n\ge3\) variables over a field \(k\) of characteristic zero, with smooth projective zero set \(X\). Put
 \[
- F_j(x,b)=[t^j]F(x+t b).
+ F_j(x,b)=[t^j]F(x+t\cdot b).
 \]
 
-**Contact theorem.** At the generic affine point \(x\), the equations
+::: theorem contact-directions The directions through a general point
+
+At the generic affine point \(x\), the equations
 \[
  F_2(x,b)=\cdots=F_n(x,b)=0,\qquad [b]\in\mathbb P^{n-1}
 \]
@@ -1170,9 +1269,11 @@ Let \(\eta\) be the pullback to \(L\) of the residue of \(d^n x/F\) on the affin
 \]
 One may use **any one** of the directions. For homogeneous \(A\) of degree \(nq\) and \(q\ge1\) this is also equivalent to the existence of a certificate. In particular at a double pole the coefficient is just \(dA_z(b)\).
 
+:::
+
 *Proof.* Projective dimension gives a direction. Take a representative algebraic over \(k(x)\) and extend the coordinate derivations. Write
 \[
- C=x+t b,\qquad g(t)=dF_C,\qquad R_v(t)=v+t\cdot D_v b ,
+ C=x+t\cdot b,\qquad g(t)=dF_C,\qquad R_v(t)=v+t\cdot D_v b ,
 \]
 where \(D_v\) differentiates in \(x\) along \(v\), keeping \(t\) fixed. The covector \(g(t)\) has degree \(n-1\) since its leading term is \(dF_b\ne0\).
 
@@ -1182,7 +1283,7 @@ Normalize \(F_1=1\). Now \(F(C)=F(x)+t\), so \(g(t)b=1\). For a basis \(v_1,\ldo
 
 An infinitesimal change \(w\) of the normalized direction at fixed \(x\) satisfies \(t\cdot g(t)w=0\). Thus every geometric point is isolated and reduced. Bézout gives \(2\cdot3\cdots n=n!\). The identity \(F(z+t b)=t\) gives the two intersection multiplicities by homogenization.
 
-Apply \(D_b\) to \(F(x+t b)=F(x)+t\). Since \(g(t)b=1\), it follows that \(g(t)D_b b=0\), whence \(D_b b=0\). Consequently \(D_b z=0\) and \(D_b s=1\). This proves the assertion about \(L(s)\).
+Apply \(D_b\) to \(F(x+t\cdot b)=F(x)+t\). Since \(g(t)b=1\), it follows that \(g(t)D_b b=0\), whence \(D_b b=0\). Consequently \(D_b z=0\) and \(D_b s=1\). This proves the assertion about \(L(s)\).
 
 Choose separating coordinates \(a_1,\ldots,a_{n-1}\) for \(L/k\). The columns \(\partial_{a_i}(z+s b)\) lie in the kernel of \(dF_{z+s b}\). Their wedge is a nonzero constant multiple of this covector by the same degree argument, since adjoining \(b\) gives a basis and \(dF_{z+s b}(b)=1\). Thus the volume Jacobian in \((a,s)\) is independent of \(s\). At \(s=0\) the columns show that \(z\) is generic on the cone. Their leading terms show that \(b\) too is generic on the cone. Taking the normal differential last as in [Chapter 1](01-support-and-certificates.md#14-restriction-to-the-generic-point), we obtain
 \[
@@ -1193,13 +1294,15 @@ Integrate all Laurent monomials in \(s\) except the term in \(ds/s\). That term 
 
 ### Projection to the point of high contact
 
-The contact theorem counts lines through a general point of the ambient space. The same family has a smaller degree over \(X\). Write \(m=n-1\) and mark the point \([b]\) of contact of order at least \(m\). For a direction represented by \(v\) put
+[@contact-directions] counts lines through a general point of the ambient space. The same family has a smaller degree over \(X\). Write \(m=n-1\) and mark the point \([b]\) of contact of order at least \(m\). For a direction represented by \(v\) put
 \[
- c_j=[u^j]F(b+uv).
+ c_j=[u^j]F(b+u\cdot v).
 \]
 Changing the lift of \(v\bmod b\) adds combinations of earlier coefficients to each \(c_j\). Thus the successive vanishing conditions make sense on directions.
 
-**Endpoint theorem.** Over a general \([b]\in X\) the equations
+::: theorem contact-endpoint The two endpoint maps
+
+Over a general \([b]\in X\) the equations
 \[
  c_j=0\quad(2\le j<m)
  \qquad\text{in }\mathbb P(\ker dF_b/\langle b\rangle)
@@ -1209,7 +1312,7 @@ give exactly \((n-2)!\) reduced geometric points, all with \(c=c_m\ne0\). In par
 On any component of this incidence dominating \(X\), let \(p,r\) denote the marked and simple endpoints respectively. Put
 \[
  z=v-\frac{c_n}{c}\cdot b,\qquad
- R=\frac{[t^q]A(z+tb)}{c^q},\qquad \deg A=nq
+ R=\frac{[t^q]A(z+t\cdot b)}{c^q},\qquad \deg A=nq
 \]
 with \(A\) homogeneous and \(q\ge1\). Write \(\epsilon\) for the Euler field, \(\Omega=\iota_\epsilon(d^nx)\) and \(\omega=\operatorname{Res}_X(\Omega/F)\). Then
 \[
@@ -1218,52 +1321,61 @@ with \(A\) homogeneous and \(q\ge1\). Write \(\epsilon\) for the Euler field, \(
 \]
 The second equality holds modulo exact forms over the function field of the component, with \(\rho_A\) the [generic residue](01-support-and-certificates.md#14-restriction-to-the-generic-point) of \(\omega_A=A\Omega/F^{q+1}\). Thus a certificate exists precisely when \(R\cdot p^*\omega\) is exact on any one such component. Subtracting the pullback of its normalized trace always leaves an exact form.
 
-*Proof.* Work over the generic point \(b\) of the cone. As in the contact theorem, extend a basis of tangent derivations \(D_i\) to the algebraic closure of its function field. For \(C=b+uv\) the covector \(g=dF_C\) has degree \(m\) and relatively prime entries by smoothness, since \(b,v\) are independent. If the line is contained in \(X\), wedge \(v\) with \(m-1\) columns \(D_i C\) completing it to a tangent basis at zero. This gives a nonzero multiple of \(g\) of degree less than \(m\), a contradiction.
+:::
 
-If \(c=0\) on a line not contained in \(X\), scale \(v\) so that \(F(C)=u^n\). The wedge of the \(m\) columns \(D_i C\) is now a nonzero constant multiple of \(g\). The column replacement argument above rules out any nonzero vector independent of \(u\) in its kernel. Yet \(g b=nF(C)-u\cdot\partial_u F(C)=0\).
+*Proof.* Work over the generic point \(b\) of the cone. As in [@contact-directions], extend a basis of tangent derivations \(D_i\) to the algebraic closure of its function field. For \(C=b+u\cdot v\) the covector \(g=dF_C\) has degree \(m\) and relatively prime entries by smoothness, since \(b,v\) are independent. If the line is contained in \(X\), wedge \(v\) with \(m-1\) columns \(D_i C\) completing it to a tangent basis at zero. This gives a nonzero multiple of \(g\) of degree less than \(m\), a contradiction.
+
+If \(c=0\) on a line not contained in \(X\), scale \(v\) so that \(F(C)=u^n\). The wedge of the \(m\) columns \(D_i C\) is now a nonzero constant multiple of \(g\). The column replacement argument above rules out any nonzero vector independent of \(u\) in its kernel. Yet \(g(b)=n\cdot F(C)-u\cdot\partial_u F(C)=0\).
 
 For \(c\ne0\) homogenization gives
 \[
- F(b+uz)=cu^m,\qquad F(z+tb)=ct.
+ F(b+u\cdot z)=c\cdot u^m,\qquad F(z+t\cdot b)=ct.
 \]
-Over the algebraic closure put \(w=c^{-1/m}z\). The same wedge and column replacement arguments apply to \(C=b+uw\), since \(F(C)=u^m\). An infinitesimal variation \(h\) of \(w\) at fixed \(b\) satisfies \(u\cdot dF_C(h)=0\), hence vanishes. The translation to the simple endpoint is unique and the scale is an étale choice, so the directions are reduced and isolated. Projective dimension and Bézout give the count.
+Over the algebraic closure put \(w=c^{-1/m}\cdot z\). The same wedge and column replacement arguments apply to \(C=b+u\cdot w\), since \(F(C)=u^m\). An infinitesimal variation \(h\) of \(w\) at fixed \(b\) satisfies \(u\cdot dF_C(h)=0\), hence vanishes. The translation to the simple endpoint is unique and the scale is an étale choice, so the directions are reduced and isolated. Projective dimension and Bézout give the count.
 
-The constant and leading coefficients of the wedge of the \(D_i(b+uw)\) give the same multiplier of \(dF_b\) and \(dF_w\), respectively. Thus the cone residues agree, \(\eta_b=\eta_w\), with the normal differential last. Under \(b\mapsto\lambda b\), \(v\mapsto\mu v+\nu b\) we have
+The constant and leading coefficients of the wedge of the \(D_i(b+u\cdot w)\) give the same multiplier of \(dF_b\) and \(dF_w\), respectively. Thus the cone residues agree, \(\eta_b=\eta_w\), with the normal differential last. Under \(b\mapsto\lambda\cdot b\), \(v\mapsto\mu\cdot v+\nu\cdot b\) we have
 \[
- z\mapsto\mu z,\qquad c\mapsto\lambda\mu^m c.
+ z\mapsto\mu\cdot z,\qquad c\mapsto\lambda\cdot\mu^m\cdot c.
 \]
-Consequently \(R=[t^q]A(w+tb)\) is independent of the choices. Its formula in \(z,b,c\) uses no roots. The weight of \(w\) in \(b\) is \(-1/m\), so contraction of the cone identity with the Euler field of \(b\) gives the first boxed equality.
+Consequently \(R=[t^q]A(w+t\cdot b)\) is independent of the choices. Its formula in \(z,b,c\) uses no roots. The weight of \(w\) in \(b\) is \(-1/m\), so contraction of the cone identity with the Euler field of \(b\) gives the first boxed equality.
 
-Append \(w\) to the wedge. Since \(dF_C(w)=m u^{m-1}\), the volume pulls back to \(m u^{m-1}\eta_b\wedge du\). The Euler field of \(C\) lifts to \(\epsilon_b+(n/m)u\partial_u\). Contracting and taking a projective chart for \(b\), then rescaling the line coordinate to use \(b+uz\), gives
+Append \(w\) to the wedge. Since \(dF_C(w)=m\cdot u^{m-1}\), the volume pulls back to \(m\cdot u^{m-1}\eta_b\wedge du\). The Euler field of \(C\) lifts to \(\epsilon_b+(n/m)\cdot u\cdot \partial_u\). Contracting and taking a projective chart for \(b\), then rescaling the line coordinate to use \(b+u\cdot z\), gives
 \[
  \omega_A\longmapsto
- \frac{m}{c^q}\cdot A(b+uz)\,p^*\omega\wedge\frac{du}{u^{mq+1}} .
+ \frac{m}{c^q}\cdot A(b+u\cdot z)\,p^*\omega\wedge\frac{du}{u^{mq+1}} .
 \]
-A base differential from the rescaling wedges to zero. Since \([u^{mq}]A(b+uz)=[t^q]A(z+tb)\), the residue at zero is \(mR\cdot p^*\omega\). On the other hand, reduce \(\omega_A\) to a simple pole modulo exact forms at the generic point of \(X\) as in Chapter 1. A local equation of \(X\) pulls back to a unit times \(u^m\), so its logarithmic differential has residue \(m\). Exact forms have exact residues. Dividing by \(m\) gives the second equality. The assertions about exactness follow by normalized trace and the generic residue criterion. ∎
+A base differential from the rescaling wedges to zero. Since \([u^{mq}]A(b+u\cdot z)=[t^q]A(z+t\cdot b)\), the residue at zero is \(m\cdot R\cdot p^*\omega\). On the other hand, reduce \(\omega_A\) to a simple pole modulo exact forms at the generic point of \(X\) as in Chapter 1. A local equation of \(X\) pulls back to a unit times \(u^m\), so its logarithmic differential has residue \(m\). Exact forms have exact residues. Dividing by \(m\) gives the second equality. The assertions about exactness follow by normalized trace and the generic residue criterion. ∎
 
-**Regularity away from higher contact.** Over \(\mathbb C\) take a smooth projective resolution of the component of marked lines and let \(U\) be the inverse image of \(c\ne0\). On this whole open set, including ramification points of \(p\),
+::: proposition contact-regularity Regularity away from higher contact
+
+Over \(\mathbb C\) take a smooth projective resolution of the component of marked lines and let \(U\) be the inverse image of \(c\ne0\). On this whole open set, including ramification points of \(p\),
 \[
  [R\cdot p^*\omega]=p^*\alpha=-\frac{1}{m}\cdot r^*\alpha,
  \qquad \alpha=\operatorname{Res}_X(\omega_A)
  \quad\text{in }H^{n-2}_{\mathrm{dR}}(U).
 \]
-Indeed, on the universal line over \(U\) the inverse image of \(X\) consists of two disjoint sections, the marked section with multiplicity \(m\) and the simple section. By the same local equation calculation, pullback on [logarithmic residues](01-support-and-certificates.md#16-residues-of-forms-with-higher-poles) at the marked section gives \(m\) times pullback by \(p\).
+
+:::
+
+*Proof.* On the universal line over \(U\) the inverse image of \(X\) consists of two disjoint sections, the marked section with multiplicity \(m\) and the simple section. By the same local equation calculation, pullback on [logarithmic residues](01-support-and-certificates.md#16-residues-of-forms-with-higher-poles) at the marked section gives \(m\) times pullback by \(p\).
 
 In the displayed pullback of \(\omega_A\) the two sections fix zero and infinity, so changes of \(u\) are scalings by base units. The primitives of all terms other than the one in \(du/u\) therefore glue. Explicitly, for a base top form \(\beta\) and \(j\ne0\), the primitive of \(\beta\wedge u^{j-1}du\) is \((-1)^{n-2}u^j\beta/j\), invariant under the compensating changes of coefficient and coordinate. The remaining logarithmic term has opposite residues at zero and infinity. At infinity the evaluation meets \(X\) simply, so the residue there is \(r^*\alpha\). This proves both equalities.
-
-The [support of the higher contact locus](#support-on-the-full-contact-locus) constrains the poles of a primitive on this cover.
 
 ### Nonvanishing for a general even equation
 
 For a smooth sextic fourfold, \(720\) contact lines pass through a general ambient point and \(24\) have contact of order five at a general point of the fourfold. In the general even family a further statement holds uniformly in the numerator.
 
-**Theorem.** Let \(n\ge6\) be even. Split the \(n\) coordinates into two blocks of size at least two and let \(\tau\) negate the second block. There is a nonempty Zariski open set of \(\tau\)-invariant forms \(F\) of degree \(n\) such that for each \(F\) in it, for every \(1\le q\le n-2\) and every nonzero homogeneous \(A\) of degree \(nq\),
+::: theorem contact-nonvanishing
+
+Let \(n\ge6\) be even. Split the \(n\) coordinates into two blocks of size at least two and let \(\tau\) negate the second block. There is a nonempty Zariski open set of \(\tau\)-invariant forms \(F\) of degree \(n\) such that for each \(F\) in it, for every \(1\le q\le n-2\) and every nonzero homogeneous \(A\) of degree \(nq\),
 \[
  [t^q]A(z+t b)\ne0
 \]
 on every contact direction through the generic point. The numerator may depend on \(F\) and need not have a prescribed parity. The open set of points \(x\) may depend on \(A\).
 
 Thus on a general even sextic the obstruction holds from pole order two through pole order five. It rules out integration in the line coordinate alone. The theorem concerns the **value** of the residue form. Its **class modulo exact forms** can vanish. For example, for \(i,j\) in opposite blocks the odd numerator \(A=x_i\cdot\partial_j F\) has the strict certificate \(x_i\partial_j\) at \(q=1\).
+
+:::
 
 *Proof.* Work first over the algebraic closure of the function field of the space of even equations. We need two properties of the pairs \((z,b)\) with \(F(z+t b)=t\). They lie in one irreducible family, and over a general \(z\) their directions impose sufficiently many conditions on polynomials of low degree.
 
@@ -1316,7 +1428,11 @@ These are homogeneous in \(b\). At generic \(x\) every direction has \(c\ne0\), 
 
 Let \(X\subset\mathbb P^5\) be a smooth sextic fourfold. Write \(B\) for the union of lines contained in \(X\) and \(D\) for the locus of points admitting a line of contact at least six, including contained lines. Both loci are closed by properness of the flag variety, and \(D\ne X\) by the [endpoint theorem](#projection-to-the-point-of-high-contact).
 
-**Proposition.** A class in \(H^{3,1}(X)\) is supported on \(D\) if and only if it is supported on \(B\). In particular, if \(\dim B\le2\), no nonzero class of this type is supported on \(D\).
+::: proposition full-contact-support
+
+A class in \(H^{3,1}(X)\) is supported on \(D\) if and only if it is supported on \(B\). In particular, if \(\dim B\le2\), no nonzero class of this type is supported on \(D\).
+
+:::
 
 *Proof.* Since \(B\subseteq D\), it suffices to treat a divisor component \(Z\) of \(D\) not contained in \(B\). Choose a smooth projective threefold \(T\) of marked lines mapping generically finitely onto \(Z\) by the marked point \(f:T\to X\). Take a resolution \(\widetilde Z\to Z\), pull back the flag incidence to \(\widetilde Z\), cut a dominating component down to dimension three by general hyperplanes and resolve. Pullback to \(T\) followed by pushforward to \(\widetilde Z\) multiplies by the degree. Thus \(f_*H^{2,0}(T)\) contains the image from \(\widetilde Z\).
 
@@ -1331,6 +1447,10 @@ The Cartier divisor \(e^*X\) is six times the marked section plus components ove
 \]
 Hence \(f_*\gamma\) is supported on \(B\). The [Gysin description](02-geometric-support.md#21-divisor-support-and-its-source) gives both assertions. ∎
 
-**Corollary (poles on the contact cover).** Suppose \(\dim B\le2\) and the residue of \(A\Omega/F^2\) has nonzero \((3,1)\) component. Use the contact-cover notation \(R,p,\omega\) of [the endpoint construction](#projection-to-the-point-of-high-contact) at \(q=1\). On its resolved incidence, every rational primitive of \(R\cdot p^*\omega\) has a pole where the contact order is exactly five.
+::: corollary contact-poles Poles on the contact cover
 
-*Proof.* Let \(U\) be the open set of contact order exactly five. A primitive regular on \(U\) would make the pullback of the residue vanish there by §4.13. Over \(X\setminus D\) the proper generically finite map \(p\) has its entire inverse image in \(U\). Pushforward after pullback multiplies by its degree, so the residue would be supported on \(D\). Its \((3,1)\) component would be supported there as well, since the kernel of restriction is a Hodge substructure. ∎
+Suppose \(\dim B\le2\) and the residue of \(A\Omega/F^2\) has nonzero \((3,1)\) component. Use the contact-cover notation \(R,p,\omega\) of [the endpoint construction](#projection-to-the-point-of-high-contact) at \(q=1\). On its resolved incidence, every rational primitive of \(R\cdot p^*\omega\) has a pole where the contact order is exactly five.
+
+:::
+
+*Proof.* Let \(U\) be the open set of contact order exactly five. A primitive regular on \(U\) would make the pullback of the residue vanish there by [@contact-regularity]. Over \(X\setminus D\) the proper generically finite map \(p\) has its entire inverse image in \(U\). Pushforward after pullback multiplies by its degree, so the residue would be supported on \(D\). Its \((3,1)\) component would be supported there as well, since the kernel of restriction is a Hodge substructure. ∎
