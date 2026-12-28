@@ -259,8 +259,11 @@ theorem certificate {A : R} (hF : F.IsHomogeneous 6) (hA : A.IsHomogeneous 6)
     split
     · exact hinv
     · exact S.zero_mem
-  obtain ⟨n, hn⟩ := bounded hf w
-  obtain ⟨v, hv, he⟩ := simple_pole hf u hu hreg _ (S.algebraMap_mem A) n w hn hw
+  -- An oversized clearing can overestimate the pole order. Stop at a simple pole.
+  classical
+  have bound := bounded hf w
+  obtain ⟨v, hv, he⟩ := simple_pole hf u hu hreg _ (S.algebraMap_mem A)
+    (Nat.find bound) w (Nat.find_spec bound) hw
   obtain ⟨b, t, hb, ht, h1, h2⟩ := normalize hf u hu hreg v hv _ he
   exact DoubleOctic.Legal.certificate hF hA hf i hi b t hb ht h1 h2
 
