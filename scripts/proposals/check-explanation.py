@@ -9,7 +9,7 @@ import sys
 from check import ROOT, companion_kind, git, read_proposal, require
 from files import proof_files
 sys.path.insert(0, str(ROOT / 'scripts'))
-from content import render
+from content import render, render_book
 
 
 def main():
@@ -38,7 +38,10 @@ def main():
     subprocess.run([sys.executable, str(ROOT / 'scripts/build-content.py')], cwd=ROOT, check=True)
     folder = Path('data') / rid
     extra_files = [folder / name for name in files] + [Path(p) for p in companions]
-    rendered = render(files['solution.md'].decode(), root=ROOT,
+    index = json.loads(companions.get('docs/index.json') or (ROOT / 'docs/index.json').read_bytes())
+    documents = {rel: raw.decode() for rel, raw in companions.items() if companion_kind(rel) == 'book_doc'}
+    chapters, references = render_book(ROOT, index, documents, extra_files)
+    rendered = render(files['solution.md'].decode(), root=ROOT, references=references,
                       source_path=folder / 'solution.md',
                       extra_files=extra_files)
     args.output.mkdir(parents=True, exist_ok=True)
@@ -50,14 +53,17 @@ def main():
         index_path = args.output / 'docs-index.json'
         index_path.write_bytes(companions['docs/index.json'])
         check_args += ['--index', str(index_path)]
-    docs_dir = args.output / 'docs'
-    for rel, raw in sorted(companions.items()):
-        if companion_kind(rel) == 'book_doc':
-            docs_dir.mkdir(parents=True, exist_ok=True)
+    if documents or 'docs/index.json' in companions:
+        # An edit in one chapter can affect citations in any of the others.
+        docs_dir = args.output / 'docs'
+        docs_dir.mkdir(parents=True, exist_ok=True)
+        for rel, source in documents.items():
+            if rel not in chapters:
+                chapters[rel] = render(source, root=ROOT, source_path=rel,
+                                       extra_files=extra_files, references=references)
+        for rel, content in chapters.items():
             doc_html = docs_dir / (Path(rel).stem + '.html')
-            doc_html.write_text(render(raw.decode(), root=ROOT,
-                                       source_path=Path(rel),
-                                       extra_files=extra_files))
+            doc_html.write_text(content)
             check_args += ['--doc', f'{rel}={doc_html}']
     subprocess.run(check_args, cwd=ROOT, check=True)
     print(f'{folder}/solution.md: explanation links and displayed mathematics passed.')

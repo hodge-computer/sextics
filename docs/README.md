@@ -8,6 +8,10 @@ There are two complementary approaches. Geometrically, one constructs supported 
 
 ## Reading order
 
+For the shortest route from the geometric question to a calculation, start with the certificate equation ([@diamond-certificate]) and the generic residue criterion ([@generic-residue]). The reduction to \(q=2\) is [@pole-three-reduction]. To check a proposed field, use [@polynomial-check].
+
+For an example of how a construction proves support for a whole family, follow the exchange of two coordinates in [§4.9](04-explicit-constructions.md#selecting-a-source-by-trace). Weighted integration ([@weighted-integration]) and two complementary quotients ([@even-polynomial-quotients]) give the primitives used in [@cyclic-six].
+
 [Chapter 1](01-support-and-certificates.md) develops the common foundations: divisor support, rational exactness, residues and certificates. [Chapter 2](02-geometric-support.md) explains the geometric sources of supported cohomology and the rules for covers, quotients and correspondences. These chapters supply the language used throughout the book.
 
 Chapters 3–8 develop methods with different hypotheses. A fibration separates integration on the fibers from differentiation along the base. Explicit transport constructs rational primitives. Variation and differential modules propagate relations, while Hodge loci construct moving algebraic cycles. Arithmetic tests constrain the cohomology supported on a specified divisor of a fixed variety. Each method is introduced through the problem it addresses.

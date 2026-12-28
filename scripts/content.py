@@ -119,7 +119,23 @@ class Renderer(mistune.HTMLRenderer):
     def display_math(self, text):
         return f'<div class="page-equation" data-math data-display>{html.escape(text)}</div>\n'
 
-def render(source, *, root=None, source_path=None, extra_files=()):
+    def statement(self, title, kind, label, number):
+        link = self.link('#' + label, f'{kind.title()} {number}')
+        name = f' <strong>{title}</strong>' if title else ''
+        return (f'<section class="statement {kind}" id="{label}">\n'
+                f'<header>{link}{name}</header>\n')
+
+    def statement_end(self):
+        return '</section>\n'
+
+    def reference(self, label):
+        if label not in self.references:
+            raise ValueError(f'{self.source_path}: unknown statement [@{label}]')
+        path, text = self.references[label]
+        return self.link(f'/{path}#{label}', text)
+
+
+def parser(source, *, root, source_path, extra_files, references):
     if source_path:
         cited = PULL_REQUEST_TEXT.search(source)
         if cited:
@@ -136,5 +152,99 @@ def render(source, *, root=None, source_path=None, extra_files=()):
     renderer.source_path = source_path
     renderer.resolve_link = link_resolver(root, source_path, extra_files) if source_path else lambda link: link
     markdown = mistune.create_markdown(renderer=renderer, plugins=['table', 'strikethrough', math_plugin])
-    return markdown(source)
+    if references is not None:
+        renderer.references = references
+        markdown.inline.register_rule(
+            'reference', r'\[@[^\]\n]*\]',
+            lambda parser, match, state: ('reference', match[0][2:-1]))
+        markdown.inline.rules.insert(0, 'reference')
+    return markdown
+
+
+def render(source, *, root=None, source_path=None, extra_files=(), references=None):
+    return parser(source, root=root, source_path=source_path, extra_files=extra_files,
+                  references=references)(source)
+
+
+STATEMENT = re.compile(
+    r'::: (theorem|lemma|proposition|corollary|definition|example|remark) '
+    r'([a-z][a-z0-9]*(?:-[a-z0-9]+)*)(?: (.+))?'
+)
+
+
+def number_statements(tokens, path, chapter, references):
+    # Only top-level paragraphs are delimiters. Code, lists and display math
+    # keep their normal meaning, including inside a statement.
+    section = None
+    sections = set()
+    counter = 0
+    opened = None
+    for i, token in enumerate(tokens):
+        if token['type'] == 'heading':
+            if opened is not None:
+                raise ValueError(f'{path}: close the statement before the next heading')
+            if token['params'] == (2,):
+                number = re.match(r'(\d+)\.(\d+)\s', token['text'])
+                if number and number[1] != str(chapter):
+                    raise ValueError(f'{path}: unexpected section {number[0]}')
+                section = number[0].strip() if number else None
+                if section in sections:
+                    raise ValueError(f'{path}: duplicate section {section}')
+                if section:
+                    sections.add(section)
+                counter = 0
+        if token['type'] != 'paragraph' or not re.search(r'(?m)^:::', token['text']):
+            continue
+        line = token['text']
+        if line == ':::':
+            if opened is None or opened + 1 == i:
+                raise ValueError(f'{path}: unmatched or empty statement')
+            tokens[i] = {'type': 'statement_end', 'blank': True}
+            opened = None
+            continue
+        match = STATEMENT.fullmatch(line)
+        if not match or opened is not None or not section:
+            raise ValueError(f'{path}: invalid statement in §{section}: {line[:100]}')
+        kind, label, title = match.groups()
+        if label in references:
+            raise ValueError(f'{path}: duplicate statement label {label} (see {references[label][0]})')
+        opened = i
+        counter += 1
+        number = f'{section}.{counter}'
+        references[label] = (path, f'{kind.title()} {number}')
+        tokens[i] = {'type': 'statement', 'text': title or '', 'params': (kind, label, number)}
+    if opened is not None:
+        raise ValueError(f'{path}: unclosed statement {tokens[opened]["params"][1]}')
+
+
+def render_book(root, index, overrides=None, extra_files=()):
+    """Index the book before rendering inline references, including forward citations."""
+    overrides = overrides or {}
+    references = {}
+    chapters = {}
+    for page in index['pages']:
+        path = page['source']
+        file = (root / path).resolve()
+        if not file.is_relative_to(root.resolve() / 'docs'):
+            raise ValueError(f'Chapter outside docs: {path}')
+        source = overrides[path] if path in overrides else file.read_text()
+        if not source.strip() or source.strip().startswith('<!--'):
+            raise ValueError(f'Missing prose: {path}')
+        # The page shell supplies the title.
+        source = re.sub(r'^# [^\n]+\n', '', source, count=1)
+        md = parser(source, root=root, source_path=path, extra_files=extra_files, references=references)
+        source, state = md.before_parse(source, {})
+        tokens = md.before_render(md.block.parse(source, state), state)
+        number_statements(tokens, path, page.get('number'), references)
+        chapters[path] = (md, tokens, state)
+
+    pages = {}
+    for path, (md, tokens, state) in chapters.items():
+        pages[path] = md.after_render(md.block.render(tokens, md.inline, state), state)
+        anchors = set()
+        for anchor in re.findall(r'<(?:h[1-6]|section) [^>]*?id="([^"]+)"', pages[path]):
+            if anchor in anchors:
+                raise ValueError(f'{path}: duplicate anchor #{anchor}')
+            anchors.add(anchor)
+    return pages, references
 

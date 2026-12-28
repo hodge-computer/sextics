@@ -702,6 +702,55 @@ class CombinedSolveProposalChecks(unittest.TestCase):
         self.assertIn("docs/06-new.md#section-one", html_out)
 
 
+class BookStatements(unittest.TestCase):
+    def setUp(self):
+        self.content = load("book_content", ROOT / "scripts/content.py")
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        (self.root / "docs").mkdir()
+        self.first, self.second = "docs/one.md", "docs/two.md"
+        self.index = {"pages": [{"source": self.first, "number": "1"},
+                                {"source": self.second, "number": "2"}]}
+        (self.root / self.first).write_text("## 1.1 Setup\n\nSee [@trace].\n\n`[@literal]`\n")
+        self.lemma = "::: lemma trace Trace of \\(v\\)\n\nSee [@scope].\n\n:::\n\n*Proof.* Done.\n"
+        self.scope = "## 2.2 Applications\n\n::: remark scope\n\nA comment.\n\n:::\n"
+        (self.root / self.second).write_text("## 2.1 Maps\n\n" + self.lemma + "\n" + self.scope)
+
+    def test_forward_references_and_renumbering(self):
+        pages, refs = self.content.render_book(self.root, self.index)
+        href = 'href="https://github.com/hodge-computer/sextics/blob/main/docs/two.md#trace"'
+        self.assertIn(href + '>Lemma 2.1.1</a>', pages[self.first])
+        self.assertIn('<code>[@literal]</code>', pages[self.first])
+        self.assertIn('id="trace"', pages[self.second])
+        self.assertIn('Trace of <span class="inline-math" data-math>v</span>', pages[self.second])
+        self.assertIn('</section>\n<p><em>Proof.</em>', pages[self.second])
+        self.assertEqual(refs['scope'], (self.second, 'Remark 2.2.1'))
+        # A proposed edit is visible to the rest of the book and to its solution.
+        new = "## 2.1 Maps\n\n::: definition map\n\nA map.\n\n:::\n\n" + self.lemma + "\n" + self.scope
+        pages, refs = self.content.render_book(self.root, self.index, {self.second: new})
+        solution = self.content.render("[@trace]", root=self.root,
+                                       source_path="data/example/solution.md", references=refs)
+        for html in [pages[self.first], pages[self.second], solution]:
+            self.assertIn(href + '>Lemma 2.1.2</a>', html)
+        self.assertEqual(refs['scope'], (self.second, 'Remark 2.2.1'))
+
+    def test_invalid_statements(self):
+        for body, error in [
+            ("[@missing]", "unknown statement"),
+            ("::: typo name\n\nText.\n\n:::", "invalid statement"),
+            ("::: lemma trace\n\nText.\n\n:::", "duplicate statement label"),
+            ("::: lemma a\n\nText.", "unclosed statement"),
+            ("::: lemma a\n\n## 1.2 Next", "close the statement"),
+            ("::: lemma a\n\n::: remark b\n\nText.\n\n:::\n\n:::", "invalid statement"),
+            ("::: lemma a\n\n:::", "empty statement"),
+            ("### Trace map\n\n::: lemma trace-map\n\nText.\n\n:::", "duplicate anchor"),
+            ("## 1.1 Again", "duplicate section"),
+        ]:
+            with self.subTest(body=body), self.assertRaisesRegex(ValueError, error):
+                self.content.render_book(self.root, self.index, {self.first: "## 1.1 Setup\n\n" + body})
+
+
 class RenderedLinkChecks(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()

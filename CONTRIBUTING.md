@@ -311,3 +311,23 @@ The introduction acknowledges the project’s contributors collectively. When ad
 For a substantial finite calculation, give the inputs, procedure and result in the book. Link to a repository script only when it materially helps readers reproduce the calculation.
 
 Documentation, website, catalogue, and verifier changes belong in separate maintenance PRs. After a solve is accepted, its `solution.md` can be corrected or expanded like any other documentation; editorial changes do not themselves require rerunning Lean or change contributor credit. After changing records or prose, run `python3 scripts/build-content.py`, `python3 scripts/validate-records.py`, and `python3 scripts/check-content.py`. Describe the change and report relevant checks. These contributions retain their authorship but do not earn solve points. See [`MAINTAINING.md`](MAINTAINING.md) for repository maintenance.
+
+### Numbered statements and references
+
+In a numbered book section, put a result in its own block. Keep the proof outside it. Use a remark for a later application or a second proof that the present argument does not need.
+
+```markdown
+::: lemma trace-descent Descent by trace
+
+If a form becomes exact over a finite separable extension of fields of characteristic zero, it was already exact over the base field.
+
+:::
+
+*Proof.* Apply normalized trace to a primitive. ∎
+```
+
+Start each delimiter on its own line and separate it from surrounding paragraphs with blank lines. The kind can be `theorem`, `lemma`, `proposition`, `corollary`, `definition`, `example` or `remark`. Choose one book-wide label using lowercase letters, digits and hyphens, beginning with a letter. The title after the label is optional.
+
+Cite the statement as `[@trace-descent]` in book prose, motivations, solutions or slice notes. The build fills in the kind, number and link, including for forward references. All kinds share a counter that restarts at each numbered section. The label is also the last part of the URL. Keep it when rewording a title or moving the statement. On the site, click the statement number to get its link.
+
+Write products explicitly where juxtaposition might suggest function application. For example, use `\(D\cdot\operatorname{div}N-N(D)\)`. Split long calculations at natural breaks with `aligned` or `gathered`.

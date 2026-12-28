@@ -513,34 +513,53 @@ dialog#infoDialog,
   padding: 4px 0;
 }
 
+/* Use the atlas type scale in both book menus. */
+.technical-chapters,
+.chapter-outline,
+.case-name {
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 500;
+}
+
+.technical-chapters a,
+.chapter-outline a {
+  padding: 8px 14px;
+  color: var(--ink);
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  outline-offset: -2px;
+}
+
 .technical-chapters a {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  padding: 5px 16px 5px 28px;
-  font-size: 12px;
-  text-decoration: none;
+  padding-left: 28px;
+}
+
+.chapter-outline a {
+  display: block;
+}
+
+.chapter-outline a.subsection {
+  padding-left: 32px;
+  font-weight: 400;
   color: var(--ink-secondary);
-  border-left: 2px solid transparent;
 }
 
-.technical-chapters a:hover {
-  background: var(--surface-muted);
-  color: var(--ink);
+.technical-chapters a:hover,
+.chapter-outline a:hover,
+.chapter-outline summary:hover {
+  background: var(--row-hover);
 }
 
-.technical-chapters a[aria-current='page'] {
+.technical-chapters a[aria-current],
+.chapter-outline a[aria-current] {
   background: var(--accent-tint);
-  color: var(--accent);
   border-left-color: var(--accent);
+  color: var(--accent);
   font-weight: 600;
-}
-
-.technical-chapters .chapter-num {
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--muted);
-  min-width: 18px;
 }
 
 /* Atlas controls: live count, search, filter pills */
@@ -792,15 +811,16 @@ dialog#infoDialog,
   color: var(--ink);
 }
 
+.technical-chapters .chapter-num,
 .case-number {
-  font-family: var(--mono);
-  font-size: 10px;
+  font: 400 10px/1.5 var(--mono);
   font-variant-numeric: tabular-nums;
   color: var(--muted);
   width: 18px;
   flex-shrink: 0;
 }
 
+.technical-chapters a[aria-current] .chapter-num,
 .case-link.active .case-number {
   color: var(--accent);
   font-weight: 600;
@@ -813,9 +833,6 @@ dialog#infoDialog,
 
 .case-name {
   display: block;
-  font-size: 12px;
-  line-height: 1.35;
-  font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1012,8 +1029,8 @@ dialog#infoDialog,
 
 .menu-button {
   display: none;
-  width: 34px;
-  height: 34px;
+  width: var(--control-height);
+  height: var(--control-height);
   align-items: center;
   justify-content: center;
   border: 1px solid var(--rule);
@@ -1048,7 +1065,7 @@ dialog#infoDialog,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 32px;
+  height: var(--control-height);
   padding: 0 12px;
   font-size: 12px;
   font-weight: 600;
@@ -1079,7 +1096,7 @@ dialog#infoDialog,
 .theme-switch {
   display: inline-flex;
   align-items: stretch;
-  height: 32px;
+  height: var(--control-height);
   padding: 2px;
   gap: 2px;
   background: var(--surface-muted);
@@ -3471,6 +3488,115 @@ body.case-page:not(.exploring) .slice-title {
   margin-bottom: 28px;
 }
 
+/* WebKit includes scroll-container padding in the sticky offset.
+   Keep the opening space with the chapter title as it scrolls away. */
+#main:has(> .chapter-view:not([hidden])) {
+  padding-top: 0;
+}
+
+.chapter-view {
+  padding-top: var(--pane-inset-y);
+}
+
+.chapter-outline {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-bottom: 0;
+}
+
+.chapter-outline summary {
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+  list-style: none;
+}
+
+.chapter-outline summary::-webkit-details-marker {
+  display: none;
+}
+
+.chapter-outline svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.chapter-outline[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+
+#chapterLocation {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chapter-outline nav {
+  position: absolute;
+  inset: 100% -1px auto;
+  max-height: min(52dvh, 28rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block: 4px;
+  border: 1px solid var(--rule);
+  background: var(--card);
+  box-shadow: var(--shadow-menu);
+}
+
+.chapter-outline:not([hidden]) + .reading-sheet {
+  border-top: 0;
+}
+
+.statement {
+  margin: 22px 0 18px;
+  padding-left: 16px;
+  border-left: 2px solid var(--accent);
+  color: var(--ink);
+}
+
+.statement.remark,
+.statement.example {
+  border-left-color: var(--rule);
+  color: var(--ink-secondary);
+}
+
+.statement > header {
+  margin-bottom: 8px;
+  font: 600 18px/1.35 var(--display);
+}
+
+.statement > header > a {
+  font: 600 12px/1.5 var(--mono);
+  white-space: nowrap;
+  margin-right: 6px;
+  text-decoration: none;
+}
+
+.statement > header > a:hover {
+  text-decoration: underline;
+}
+
+.statement > header > strong {
+  font-weight: 600;
+}
+
+.statement.remark > header > a,
+.statement.example > header > a {
+  color: var(--ink-secondary);
+}
+
+.statement > :last-child {
+  margin-bottom: 0;
+}
+
 .chapter-directory {
   margin-bottom: 28px;
 }
@@ -4421,7 +4547,7 @@ dialog#infoDialog::backdrop {
   }
 
   .topbar-left {
-    min-width: 34px;
+    min-width: var(--control-height);
   }
 
   .menu-button {
@@ -4556,22 +4682,12 @@ dialog#infoDialog::backdrop {
     flex-shrink: 1;
   }
 
-  .topbar-left {
-    min-width: 32px;
-  }
-
-  .menu-button {
-    width: 32px;
-    height: 32px;
-  }
-
   .topbar-label-full {
     display: none;
   }
 
   .text-button,
   .sign-in-button {
-    height: 30px;
     padding: 0 8px;
     font-size: 11px;
     gap: 4px;
@@ -4581,16 +4697,19 @@ dialog#infoDialog::backdrop {
     padding: 0 7px;
   }
 
-  .theme-switch {
-    height: 30px;
-  }
-
   .theme-option {
     padding: 0 5px;
   }
 
   .sign-in-button {
     max-width: 112px;
+  }
+}
+
+@media (max-width: 350px) {
+  .global-participate-button > span[aria-hidden],
+  .sign-in-button > span[aria-hidden] {
+    display: none;
   }
 }
 

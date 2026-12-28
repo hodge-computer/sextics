@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 import sympy as sp
 
-from content import render
+from content import render, render_book
 from divisors import colored_product, validate_program, validate_slice_identity, witness_program
 import yaml
 from polynomials import exact_polynomial
@@ -25,11 +25,10 @@ def local_path(relative, base=None):
     require(path.is_relative_to(base), f'Path leaves its content folder: {relative}')
     return path
 
-def prose(path):
+def render_prose(path):
     text = path.read_text()
     require(text.strip() and not text.strip().startswith('<!--'), f'Missing prose: {path}')
-    return text
-
+    return render(text, root=ROOT, source_path=path, references=references)
 
 def emit(path, text):
     outputs[path] = text
@@ -49,7 +48,7 @@ def dump(path, value):
 def visualization(rid):
     source = SLICES / rid / 'note.md'
     out = ATLAS / rid / 'visualization.html'
-    emit(out, render(prose(source), root=ROOT, source_path=source))
+    emit(out, render_prose(source))
     return str(out.relative_to(ROOT))
 
 
@@ -62,6 +61,16 @@ def polynomial(expression, degree=None):
     return {'expression': expression, 'latex': sp.latex(value.as_expr()),
             'degree': value.total_degree(), 'termCount': len(terms), 'terms': terms}
 
+
+doc_index = json.loads((ROOT / 'docs/index.json').read_text())
+chapters, references = render_book(ROOT, doc_index)
+for page in doc_index['pages']:
+    emit(local_path(page['content']), chapters[page['source']])
+
+if doc_index.get('overview'):
+    overview = doc_index['overview']['source']
+    emit(local_path(doc_index['overview']['content']),
+         render_prose(local_path(overview)))
 
 catalogue = json.loads((ROOT / 'data/catalogue.json').read_text())
 summaries = []
@@ -85,7 +94,7 @@ for rid in catalogue['instanceIds']:
     record['evidenceKind'] = 'none'
     record['formalStatus'] = 'unproved'
     record['content'] = {'why': f'assets/atlas/{rid}/why.html'}
-    emit(ATLAS / rid / 'why.html', render(prose(local_path(record['rationale'], folder)), root=ROOT, source_path=local_path(record['rationale'], folder)))
+    emit(ATLAS / rid / 'why.html', render_prose(local_path(record['rationale'], folder)))
     if (folder / 'acceptance.json').is_file():
         receipt = json.loads((folder / 'acceptance.json').read_text())
         record['pullRequest'] = receipt['pullRequest']
@@ -113,7 +122,7 @@ for rid in catalogue['instanceIds']:
             record['render']['divisorProgram'] = witness_program(record['D'])
         record['credit'] = {'githubLogin': receipt['githubLogin'], 'acceptedAt': receipt['acceptedAt']}
         record['content']['solution'] = f'assets/atlas/{rid}/solution.html'
-        emit(ATLAS / rid / 'solution.html', render(prose(folder / 'solution.md'), root=ROOT, source_path=folder / 'solution.md'))
+        emit(ATLAS / rid / 'solution.html', render_prose(folder / 'solution.md'))
     if record['formalStatus'] == 'unproved':
         require(not display_divisor.exists(), f'{rid}: display divisor requires an accepted proof')
     if (slice_dir / 'note.md').is_file():
@@ -140,17 +149,6 @@ dump(ROOT / 'assets/home-scene.json', {
     'render': view,
 })
 dump(ATLAS / 'index.json', {'records': summaries})
-
-doc_index = json.loads((ROOT / 'docs/index.json').read_text())
-for page in doc_index['pages']:
-    source = prose(local_path(page['source']))
-    # The page shell supplies the title; retain all other chapter content.
-    source = re.sub(r'^# [^\n]+\n', '', source, count=1)
-    emit(local_path(page['content']), render(source, root=ROOT, source_path=page['source']))
-
-if doc_index.get('overview'):
-    overview = doc_index['overview']['source']
-    emit(local_path(doc_index['overview']['content']), render(prose(local_path(overview)), root=ROOT, source_path=overview))
 
 # Delete only known generated exports, after every source has passed the build.
 # Removing a solution must also retire its old downloadable explanation.

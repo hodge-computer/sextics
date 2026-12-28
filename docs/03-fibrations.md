@@ -2,11 +2,11 @@
 
 [Previous: geometric support](02-geometric-support.md) · [Contents](README.md) · [Next: rational constructions](04-explicit-constructions.md)
 
-Divisor support is detected by the [generic image](01-support-and-certificates.md#11-divisor-support-and-the-generic-image). A fibration lets us study this image through relative cohomology on the fibers and differentiation along the base. Rational primitives may also have poles on the fibers; the middle degree theorem and the moving-point criterion describe these contributions.
+Divisor support is detected by the generic image ([@generic-image]). A fibration lets us study this image through relative cohomology on the fibers and differentiation along the base. Rational primitives may also have poles on the fibers; the middle degree theorem and the moving-point criterion describe these contributions.
 
 ## 3.1 The image from the projective fiber
 
-The intrinsic object is the generic image of the total space. Choosing a fibration gives an auxiliary space in which to study it. The [middle degree theorem](#32-the-middle-degree-theorem) will place the former inside the latter; the inclusion can be strict.
+The intrinsic object is the generic image of the total space. Choosing a fibration gives an auxiliary space in which to study it. We first construct the auxiliary space from forms on the base with coefficients in the cohomology of the fiber.
 
 Let \(k\subset E\subset L\) be finitely generated field extensions in characteristic zero, of successive transcendence degrees \(b,r\). Put \(n=b+r\) and
 \[
@@ -21,11 +21,15 @@ respects the Gauss–Manin connections over \(E/k\). The space \(P\) is finite-d
 H^i_\nabla(E,V)=H^i(\Omega^\bullet_{E/k}\otimes_E V,\nabla).
 \]
 
-**Definition (image from the projective fiber).** For the tower \(k\subset E\subset L\) put
+::: definition fiber-image Image from the projective fiber
+
+For the tower \(k\subset E\subset L\) put
 \[
 \boxed{\displaystyle
  I(T/E/k)=\operatorname{im}\bigl(H^b_\nabla(E,P)\longrightarrow H^b_\nabla(E,M)\bigr)}.
 \]
+
+:::
 
 Thus we take base \(b\)-forms with coefficients in \(P\) and identify two when their difference is the covariant derivative of a \((b-1)\)-form with coefficients in \(M\). The extra freedom is in the primitive. It can have poles on \(T\) even when the class to be integrated comes from projective cohomology.
 
@@ -33,15 +37,19 @@ The space \(I(T/E/k)\) depends only on the tower \(k\subset E\subset L\). Indeed
 
 ### Integration in two steps
 
-A derivation of \(E/k\) acts on \(M\) by Lie differentiation along any lift to \(L\). Two lifts differ by a vertical derivation \(v\), whose Lie derivative on a relative top form is \(d_{L/E}\iota_v\). Thus the action is independent of the lift. Brackets of lifts are lifts of brackets, giving flatness. The restriction map from projective cohomology is horizontal, as we shall see in (2). The differential on a form with coefficients is
+A derivation of \(E/k\) acts on \(M\) by Lie differentiation along any lift to \(L\). Two lifts differ by a vertical derivation \(v\), whose Lie derivative on a relative top form is \(d_{L/E}\iota_v\). Thus the action is independent of the lift. Brackets of lifts are lifts of brackets, giving flatness. The differential on a form with coefficients is
 \[
-\nabla(\theta\otimes v)=d\theta\otimes v+(-1)^{\deg\theta}\theta\wedge\nabla v.
+\nabla(\theta\otimes v)=d\theta\otimes v+(-1)^{\deg\theta}\cdot \theta\wedge\nabla v.
 \]
 
-**Top-degree formula.** Exterior product, with base differentials first, induces a canonical isomorphism
+::: proposition top-degree-formula Top-degree formula
+
+Exterior product, with base differentials first, induces a canonical isomorphism
 \[
 H^b_\nabla(E,M)\xrightarrow{\sim} H^n_{\mathrm{dR}}(L/k).
 \]
+
+:::
 
 *Proof.* Choose separating transcendence bases \(t_1,\ldots,t_b\) of \(E/k\) and \(x_1,\ldots,x_r\) of \(L/E\). Their coordinate derivations extend uniquely and commute on \(L\). A top form is a multiple of \(dt_1\wedge\cdots\wedge dt_b\wedge dx_1\wedge\cdots\wedge dx_r\). Differentiating forms missing one of the \(dx_j\) first divides out the vertical derivatives, leaving \(\Omega^b_{E/k}\otimes_E M\). Differentiating those missing one of the \(dt_i\) then divides out precisely \(\nabla(\Omega^{b-1}_{E/k}\otimes_E M)\). The product of a base top form with any lift of a relative top form is independent of the lift. This and the independence of the connection prove canonicity. ∎
 
@@ -49,20 +57,28 @@ In particular, over a one-dimensional base with separating coordinate \(t\), the
 \[
 [\omega]=\nabla_{\partial_t}v,\qquad v\in M.
 \]
-For example, take \(E=k(t)\) and \(T\) the base change of an elliptic curve with regular differential \(\alpha\ne0\). The relative class of \(\alpha\) is nonzero, yet \(dt\wedge\alpha=d(t\alpha)\).
+For example, take \(E=k(t)\) and \(T\) the base change of an elliptic curve with regular differential \(\alpha\ne0\). The relative class of \(\alpha\) is nonzero, yet \(dt\wedge\alpha=d(t\cdot \alpha)\).
 
-If \(L'/L\) is finite, trace on forms commutes with \(d\) and with the connection. Indeed one may extend the same coordinate derivations and differentiate the sum over embeddings. Trace after pullback is multiplication by the degree. These identities permit finite changes of coordinates and descent at either step.
+::: lemma trace-on-forms Trace and differentiation
+
+For a finite extension \(L'/L\), trace on forms commutes with \(d\) and with the connection. Trace after pullback is multiplication by \([L':L]\). In particular, if the pullback of a form has primitive \(\beta\), then \([L':L]^{-1}\cdot \operatorname{Tr}_{L'/L}\beta\) is a primitive of the original form.
+
+:::
+
+*Proof.* Extend the same coordinate derivations and differentiate the sum over embeddings. For a form pulled back from \(L\), the summands are all equal. ∎
 
 ## 3.2 The middle degree theorem
 
-The map defining \(I\) need not be injective. Put \(Q=M/P\). The long exact sequence of the three complexes gives
+The map defining \(I\) in [@fiber-image] need not be injective. Put \(Q=M/P\). The long exact sequence of the three complexes gives
 \[
 I(T/E/k)=H^b_\nabla(E,P)\big/\partial H^{b-1}_\nabla(E,Q).
 \qquad\text{(1)}
 \]
 To compute \(\partial\), lift a closed form with coefficients in \(Q\) to one with coefficients in \(M\), and differentiate. The result has coefficients in \(P\). Different lifts change it by a derivative in \(P\).
 
-**Theorem.** Write \(H^n_{\mathrm{dR}}(T/k)\) for the hypercohomology of the complex of forms on \(T\) relative to \(k\), allowing differentials of the elements of \(E\). Under the top-degree formula,
+::: theorem middle-degree Middle degree theorem
+
+Write \(H^n_{\mathrm{dR}}(T/k)\) for the hypercohomology of the complex of forms on \(T\) relative to \(k\), allowing differentials of the elements of \(E\). Under the isomorphism of [@top-degree-formula],
 \[
 \operatorname{im}\bigl(H^n_{\mathrm{dR}}(T/k)\longrightarrow H^n_{\mathrm{dR}}(L/k)\bigr)
 = I(T/E/k).
@@ -72,13 +88,15 @@ In particular, for any smooth projective model \(X/k\) of \(L/k\),
 H^n_\eta(X/k)\ \subseteq\ I(T/E/k).
 \]
 
+:::
+
 *Proof.* Filter the absolute complex on \(T\) by the number of base differentials. The graded complexes in column \(a\) are \(\Omega^a_{E/k}\otimes_E\Omega^\bullet_{T/E}[-a]\). The first differential is the Gauss–Manin connection, giving
 \[
 E_2^{a,j}=H^a_\nabla(E,H^j_{\mathrm{dR}}(T/E))
 \ \Longrightarrow\ H^{a+j}_{\mathrm{dR}}(T/k),\qquad 0\le a\le b .
 \qquad\text{(2)}
 \]
-This is the construction of [Katz–Oda](https://www.its.caltech.edu/~matilde/GaussManinKatzOda.pdf), applied at the generic point. One can form the filtration on a finite affine Čech cover. On restriction to the field, differentiation of a relative form in lifted coordinates gives exactly the action of §3.1.
+This is the construction of [Katz–Oda](https://www.its.caltech.edu/~matilde/GaussManinKatzOda.pdf), applied at the generic point. One can form the filtration on a finite affine Čech cover. On restriction to the field, differentiation of a relative form in lifted coordinates gives exactly the action of [§3.1](#integration-in-two-steps). In particular restriction from projective cohomology to the generic point is horizontal.
 
 Let \(h\) be the absolute first Chern class of an ample line bundle on \(T\). It acts on (2) by cup product, with action on the graded terms given by the relative ample class. Hard Lefschetz on \(T/E\) gives horizontal isomorphisms
 \[
@@ -94,29 +112,41 @@ Only column \(b\) remains. Its term is \(H^b_\nabla(E,H^r_{\mathrm{dR}}(T/E))\).
 
 For the inclusion, resolve the rational map from \(X\) to a model of \(E\). Pullback leaves the class at the generic point unchanged. Restrict first to the smooth projective generic fiber of the resolution and apply the equality just proved. Its right side is independent of the model. ∎
 
-**Example (strict inclusion).** Take \(X=\mathbb P^1\times C_0\) with \(C_0\) the elliptic curve of §3.1. The pullbacks of the point classes of the two factors span \(H^2_{\mathrm{dR}}(X/k)\), so \(H^2_\eta(X/k)=0\). On the other hand \(dt/t\wedge\alpha\) represents a class in \(I\). Its residue at \(t=0\) is \([\alpha]\ne0\) up to sign, whereas the residue of an exact form is exact. The generic fiber allows poles over the boundary of the base.
+::: example strict-inclusion Strict inclusion of the generic image
+
+Take \(X=\mathbb P^1\times C_0\) with \(C_0\) the elliptic curve of §3.1. The pullbacks of the point classes of the two factors span \(H^2_{\mathrm{dR}}(X/k)\), so \(H^2_\eta(X/k)=0\). On the other hand \(dt/t\wedge\alpha\) represents a class in \(I\). Its residue at \(t=0\) is \([\alpha]\ne0\) up to sign, whereas the residue of an exact form is exact. The generic fiber allows poles over the boundary of the base.
+
+:::
 
 ### Testing one class
 
-**Corollary 1 (boundary criterion).** Given \(u\in H^n_{\mathrm{dR}}(T/k)\), subtract the ample multiples in the proof of the theorem and project the remaining class in column \(b\) to
+::: corollary boundary-criterion Boundary criterion
+
+Given \(u\in H^n_{\mathrm{dR}}(T/k)\), subtract the ample multiples in the proof of [@middle-degree] and project the remaining class in column \(b\) to
 \[
 \xi\in H^b_\nabla(E,P).
 \]
 The restriction of \(u\) to \(L\) vanishes if and only if \(\xi\in\partial H^{b-1}_\nabla(E,Q)\). For a class on \(X\) take \(u\) to be its restriction to the generic fiber after resolving the map to the base. This tests divisor support.
 
+:::
+
 *Proof.* Each subtracted class contains a factor \(h\) and therefore restricts to zero. The image of \(\xi\) in (1) is the restriction of \(u\), independently of all choices. ∎
 
 ### Certificates over a fibration
 
-Let \(X=V(F)\subset\mathbb P^{n+1}_k\) be a smooth hypersurface of degree \(d\ge2\), with \(n\ge1\). For \(1\le q\le n\) and a homogeneous numerator \(A\) of degree \(d(q+1)-(n+2)\), let \(\rho_A\) be the [generic residue](01-support-and-certificates.md#14-restriction-to-the-generic-point). Choose a tower \(k\subset E\subset L=k(X)\) as in [§3.1](#31-the-image-from-the-projective-fiber), with base coordinates \(t_1,\ldots,t_b\) and smooth projective generic fiber \(T/E\) of dimension \(r=n-b\). Write \(\rho_A=dt_1\wedge\cdots\wedge dt_b\wedge\omega\) with \(\omega\) a relative top form.
+Let \(X=V(F)\subset\mathbb P^{n+1}_k\) be a smooth hypersurface of degree \(d\ge2\), with \(n\ge1\). For \(1\le q\le n\) and a homogeneous numerator \(A\) of degree \(d\cdot (q+1)-(n+2)\), let \(\rho_A\) be the [generic residue](01-support-and-certificates.md#14-restriction-to-the-generic-point). Choose a tower \(k\subset E\subset L=k(X)\) as in [§3.1](#31-the-image-from-the-projective-fiber), with base coordinates \(t_1,\ldots,t_b\) and smooth projective generic fiber \(T/E\) of dimension \(r=n-b\). Write \(\rho_A=dt_1\wedge\cdots\wedge dt_b\wedge\omega\) with \(\omega\) a relative top form.
 
-**Corollary (certificates over a fibration).** One has \([\rho_A]\in I(T/E/k)\), and a certificate exists exactly when
+::: corollary fibration-certificates The equation on the base
+
+One has \([\rho_A]\in I(T/E/k)\), and a certificate exists exactly when
 \[
 [\omega]=\sum_{i=1}^b\nabla_{\partial_{t_i}}v_i,\qquad
 v_i\in M=H^r_{\mathrm{dR}}(L/E).
 \]
 
-*Proof.* Apply the middle degree theorem to the residue on \(X\) and the top-degree formula to its restriction to \(L\). The [generic residue criterion](01-support-and-certificates.md#14-restriction-to-the-generic-point) identifies vanishing of this restriction with certificate existence. Membership in \(I\) concerns the class modulo covariant derivatives on the base. A particular coefficient \([\omega]\) need not lie in \(H^r_\eta(T/E)\). ∎
+:::
+
+*Proof.* Apply [@middle-degree] to the residue on \(X\) and [@top-degree-formula] to its restriction to \(L\). [@generic-residue] identifies vanishing of this restriction with certificate existence. Membership in \(I\) concerns the class modulo covariant derivatives on the base. A particular coefficient \([\omega]\) need not lie in \(H^r_\eta(T/E)\). ∎
 
 ### Fiberwise support
 
@@ -126,9 +156,16 @@ eH^n_\eta(X/k)\ \subseteq\ eI(T/E/k)
 =\operatorname{im}\bigl(H^b_\nabla(E,eP)\longrightarrow H^b_\nabla(E,eM)\bigr).
 \qquad\text{(3)}
 \]
-In particular \(eP=0\) implies \(eH^n_\eta(X/k)=0\).
+In particular,
+\[
+eP=0\quad\Longrightarrow\quad eI(T/E/k)=0\quad\Longrightarrow\quad eH^n_\eta(X/k)=0.
+\]
 
-**Corollary 2 (relative support).** Let \(X\) be smooth projective over \(\mathbb C\), of dimension \(n\), and let \(X\dashrightarrow B\) have smooth geometrically integral generic fiber of dimension \(r\) on a resolution. Suppose the group acts over \(B\). If \(eH^r(T_t,\mathbb Q)\) is supported on a divisor for very general smooth fibers \(T_t\) of the resolution, then \(eH^n(X,\mathbb Q)\) is supported on a divisor.
+::: corollary relative-support Relative support
+
+Let \(X\) be smooth projective over \(\mathbb C\), of dimension \(n\), and let \(X\dashrightarrow B\) have smooth geometrically integral generic fiber of dimension \(r\) on a resolution. Suppose the group acts over \(B\). If \(eH^r(T_t,\mathbb Q)\) is supported on a divisor for very general smooth fibers \(T_t\) of the resolution, then \(eH^n(X,\mathbb Q)\) is supported on a divisor.
+
+:::
 
 *Proof.* Resolve the map equivariantly. Pullback under the resolution is injective on the generic image, since it acts by the identity on the function field. To see that \(eP=0\), choose a countable algebraically closed field of definition for the family and action. Choose a complex point \(t\) satisfying the support hypothesis and generic over this field. The isomorphism of the fields of definition given by evaluation at \(t\) extends to an abstract isomorphism \(\overline{\mathbb C(B)}\simeq\mathbb C\), since both algebraically closed fields have the same transcendence degree over those countable subfields. It identifies the geometric generic fiber with \(T_t\) after transport of scalars.
 
@@ -136,9 +173,56 @@ The projected de Rham classes therefore vanish on an affine open of that fiber. 
 
 The proof uses only the vanishing of the generic image on the fiber. The supporting divisors on different fibers need not be chosen in a family.
 
+### Surface fibers with algebraic second cohomology
+
+::: corollary surface-fibrations Surface fibrations
+
+In the setting of [@relative-support], suppose the fibers have dimension two. If on a smooth projective model \(T_t\) of a very general fiber one has
+\[
+eH^{2,0}(T_t)=0,
+\qquad\text{then}\qquad eH^n_\eta(X)=0 .
+\]
+In particular, taking \(e=1\), the condition \(p_g(T_t)=0\) suffices for the whole middle cohomology, with no condition on \(q(T_t)\).
+
+:::
+
+*Proof.* Use an equivariant resolution. The projector is rational, so it kills \(H^{0,2}\) as well. Lefschetz's \((1,1)\) theorem makes \(eH^2(T_t,\mathbb Q)\) algebraic. Apply [@relative-support]. ∎
+
+::: remark surface-examples Ruled surfaces and invariant sectors
+
+For example the conclusion applies to a ruled surface over a curve of positive genus. The same proof applies to a sector of a surface with \(p_g>0\) as soon as the projector kills its holomorphic forms. In the proof of [@paired-sign-sector] the two holomorphic forms have opposite nontrivial characters, and the invariant sector suffices.
+
+:::
+
+### Threefold fibers
+
+::: corollary threefold-fibrations Threefold fibrations
+
+In the setting of [@relative-support], suppose the fibers have dimension three. If on a smooth projective model \(T_t\) of a very general fiber the images of correspondences from curves
+\[
+H^1(C_i)(-1)\longrightarrow H^3(T_t)
+\]
+together span a space containing \(eH^3(T_t)\), then \(eH^n_\eta(X)=0\).
+
+:::
+
+*Proof.* Each correspondence is a cycle of dimension two on \(C_i\times T_t\). Its image in the threefold is contained in a divisor. Thus \(eH^3_\eta(T_t)=0\) and [@relative-support] applies. ∎
+
+::: remark threefold-examples Threefolds with a supported sector
+
+In dimension three, \(eH^{3,0}(T_t)=0\) still leaves types \((2,1),(1,2)\) to support. A surviving holomorphic three-form rules out support of the entire fiber sector. A particular class on \(W\) can still die under differentiation along the base or by [@boundary-criterion].
+
+The negative sector in [@weighted-threefold] and the invariant sector in [@order-three-weighted] admit the required curve correspondences.
+
+:::
+
 ## 3.3 Moving points on a curve
 
-Suppose \(r=1\), \(b\ge1\), and write \(C=T\). For a closed point \(p\in C\) put \(E_p=\kappa(p)\). The residue sequence gives an exact sequence of spaces with connection
+Suppose \(r=1\), \(b\ge1\), and write \(C=T\). For a closed point \(p\in C\) put \(E_p=\kappa(p)\).
+
+::: proposition curve-residue-sequence Residues on a punctured curve
+
+There is an exact sequence of spaces with connection
 \[
 0\longrightarrow H^1_{\mathrm{dR}}(C/E)
 \longrightarrow H^1_{\mathrm{dR}}(L/E)
@@ -147,7 +231,10 @@ Suppose \(r=1\), \(b\ge1\), and write \(C=T\). For a closed point \(p\in C\) put
 \xrightarrow{\sum\operatorname{Tr}_{E_p/E}} E\longrightarrow0.
 \qquad\text{(4)}
 \]
-Indeed for finitely many punctures this is the logarithmic residue sequence. The last map is degree on point classes under the trace identification \(H^2_{\mathrm{dR}}(C/E)=E\). Taking the direct limit gives (4). To check compatibility with differentiation, split the punctures over a finite extension. At each point choose a local parameter \(u\) and lift a base derivation keeping \(u\) fixed. The coefficient of \(du/u\) differentiates as a scalar. Independence of the lift and finite trace give the assertion over \(E\).
+
+:::
+
+*Proof.* For finitely many punctures this is the logarithmic residue sequence. The last map is degree on point classes under the trace identification \(H^2_{\mathrm{dR}}(C/E)=E\). Taking the direct limit gives (4). To check compatibility with differentiation, split the punctures over a finite extension. At each point choose a local parameter \(u\) and lift a base derivation keeping \(u\) fixed. The coefficient of \(du/u\) differentiates as a scalar. Independence of the lift and finite trace give the assertion over \(E\). ∎
 
 Thus \(P=H^1_{\mathrm{dR}}(C/E)\) and \(Q\) is the kernel of the trace sum in (4). It consists of finite residue data of degree zero. In particular
 \[
@@ -157,57 +244,83 @@ H^{b-1}_\nabla(E,Q)=
 \]
 Here the trace sum is split by any fixed closed point, dividing by its degree. A tuple of closed forms representing a class in the kernel can therefore be chosen to have trace sum zero as forms.
 
-**Corollary 3 (moving-point criterion).** For \(u\in H^{b+1}_{\mathrm{dR}}(C/k)\) let \(\xi\in H^b_\nabla(E,H^1_{\mathrm{dR}}(C/E))\) be as in Corollary 1. The restriction of \(u\) to \(L\) vanishes if and only if
+::: corollary moving-point-criterion Moving-point criterion
+
+For \(u\in H^{b+1}_{\mathrm{dR}}(C/k)\) let \(\xi\in H^b_\nabla(E,H^1_{\mathrm{dR}}(C/E))\) be as in [@boundary-criterion]. The restriction of \(u\) to \(L\) vanishes if and only if
 \[
 \xi=\partial[(\eta_p)_p]
 \qquad\text{(5)}
 \]
 for finitely many closed \((b-1)\)-forms on the point fields with trace sum zero.
 
-*Proof.* Apply Corollary 1 with the description of \(Q\) in (4). Explicitly, after a finite splitting extension one can lift a residue vector of sum zero by a differential of the third kind, a relative one-form with at most simple poles and the indicated residues. Existence follows from the residue sequence for \(\Omega^1_{C/E}(\log S)\) on a proper curve, where \(S\) contains the punctures. In the presence of \((b-1)\)-form coefficients, lift each coefficient in a basis of \(\Omega^{b-1}_{E/k}\) in this way. Differentiate the lift with the connection and descend by normalized trace. Closedness of the \(\eta_p\) is exactly what makes the new residues zero. Varying the lift changes the result by a derivative with coefficients in \(H^1_{\mathrm{dR}}(C/E)\). ∎
+:::
+
+*Proof.* Apply [@boundary-criterion] with the description of \(Q\) in (4). Explicitly, after a finite splitting extension one can lift a residue vector of sum zero by a differential of the third kind, a relative one-form with at most simple poles and the indicated residues. Existence follows from the residue sequence for \(\Omega^1_{C/E}(\log S)\) on a proper curve, where \(S\) contains the punctures. In the presence of \((b-1)\)-form coefficients, lift each coefficient in a basis of \(\Omega^{b-1}_{E/k}\) in this way. Differentiate the lift with the connection and descend by normalized trace. Closedness of the \(\eta_p\) is exactly what makes the new residues zero. Varying the lift changes the result by a derivative with coefficients in \(H^1_{\mathrm{dR}}(C/E)\). ∎
 
 ### Identification with Gysin maps
 
+::: proposition boundary-gysin
+
 Under the inclusion of the last column of (2) into \(H^{b+1}_{\mathrm{dR}}(C/k)\), the right side of (5) is the sum of the Gysin images of \([\eta_p]\) from the points, with the sign fixed by the residue convention. Here points are taken on \(C/E\), so over a model of the base they are multisections.
 
-To see this directly, take the lift above in
+:::
+
+*Proof.* Take the lift used in [@moving-point-criterion] in
 \[
 \Omega^{b-1}_{E/k}\otimes_E H^0(C,\Omega^1_{C/E}(\log S)).
 \]
-Lift it locally on an affine cover to absolute logarithmic \(b\)-forms, writing the logarithmic factor last. Their differences have \(b\) base differentials. Their exterior derivatives have \(b\) base differentials as well, and are regular because the residues are closed. These differences and derivatives form the Čech–de Rham cocycle for the residue connecting map, that is, the sum of Gysin maps. In column \(b\) they compute the connection applied to the relative lift, which is the connecting map in (1). This proves the identification.
+Lift it locally on an affine cover to absolute logarithmic \(b\)-forms, writing the logarithmic factor last. Their differences have \(b\) base differentials. Their exterior derivatives have \(b\) base differentials as well, and are regular because the residues are closed. These differences and derivatives form the Čech–de Rham cocycle for the residue connecting map, that is, the sum of Gysin maps. In column \(b\) they compute the connection applied to the relative lift, which is the connecting map in (1). This proves the identification. ∎
 
 ### Which motions contribute?
 
-**Corollary 4 (torsion).** Suppose after a finite splitting extension the residue tuple is \((n_p\eta)_p\) for a common closed form \(\eta\) and integers \(n_p\) of sum zero. If \(\sum n_p[p]\) is torsion in the Jacobian, its boundary vanishes.
+::: corollary torsion-boundary Torsion divisors
 
-*Proof.* Choose \(f\) with \(\operatorname{div} f=m\sum n_p[p]\) for some \(m>0\). The lift
+Suppose after a finite splitting extension the residue tuple is \((n_p\cdot \eta)_p\) for a common closed form \(\eta\) and integers \(n_p\) of sum zero. If \(\sum n_p\cdot [p]\) is torsion in the Jacobian, its boundary vanishes.
+
+:::
+
+*Proof.* Choose \(f\) with \(\operatorname{div} f=m\cdot \sum n_p\cdot [p]\) for some \(m>0\). The lift
 \[
-\frac1m\,\eta\wedge d\log f
+\frac1m\cdot \eta\wedge d\log f
 \]
 is already closed as an absolute form. Normalized trace gives the assertion before base change. Thus one can discard such directions, and also tuples with exact coefficients by (4). ∎
 
-**Example (nonzero kernel in (1)).** Let \(C_0\) be a smooth projective curve of positive genus over \(k=\mathbb C\). Put \(E=k(C_0)\) and take the constant curve \(C=(C_0)_E\). The generic point of the base defines a moving \(E\)-point \(p\) on \(C\). Choose a constant point \(o\). The residues \(+1,-1\) at \(p,o\) have nonzero boundary in
+::: example diagonal-boundary The diagonal gives a nonzero boundary
+
+Let \(C_0\) be a smooth projective curve of positive genus over \(k=\mathbb C\). Put \(E=k(C_0)\) and take the constant curve \(C=(C_0)_E\). The generic point of the base defines a moving \(E\)-point \(p\) on \(C\). Choose a constant point \(o\). The residues \(+1,-1\) at \(p,o\) have nonzero boundary in
 \[
 H^1_{\mathrm{dR}}(E/k)\otimes_k H^1_{\mathrm{dR}}(C_0/k).
 \]
 Indeed the corresponding divisor on \(C_0\times C_0\) is the diagonal minus \(C_0\times\{o\}\). Its fiber degree is zero. Its middle Künneth component acts by the identity on \(H^1(C_0)\) and survives restriction in the first factor by (4). Yet its class dies on restriction to the function field of the product. Consequently testing exactness using only derivatives of classes on the complete fiber would miss even the diagonal.
 
+:::
+
+::: remark cubic-boundary Moving points on a cubic cover
+
+For an explicit calculation of (5) on a cyclic cover, see [§4.10](04-explicit-constructions.md#moving-point-currents-on-a-cubic-cover).
+
+:::
+
 ### Constant elliptic curves
 
 On a constant elliptic curve, pairing (5) with a basis of the first cohomology gives two equations on the base. Take \(k=\mathbb C\) and \(C=(C_0)_E\) for an elliptic curve \(C_0\) with origin \(O\). Write
 \[
- C_0:\ y^2=x^3+ax+c,\qquad
- \omega=\frac{dx}{2y},\qquad \theta=(x+s)\omega,\qquad s\in\mathbb C .
+ C_0:\ y^2=x^3+a\cdot x+c,\qquad
+ \omega=\frac{dx}{2\cdot y},\qquad \theta=(x+s)\cdot \omega,\qquad s\in\mathbb C .
 \]
 The classes of \(\omega,\theta\) form a basis of \(H^1_{\mathrm{dR}}(C_0)\). Indeed \(\theta\) has just a double pole at \(O\), hence zero residue, so it represents a class by (4). A primitive of a nonzero linear combination would have at most a simple pole there and no other poles, so would be constant.
 
-**Proposition (elliptic product).** Let \(\eta\in\Omega^b_{E/\mathbb C}\). The form \(\omega\wedge\eta\) is exact in \(E(C_0)\) if and only if over some finite extension \(E'/E\) one has
+::: proposition elliptic-product Exactness on an elliptic product
+
+Let \(\eta\in\Omega^b_{E/\mathbb C}\). The form \(\omega\wedge\eta\) is exact in \(E(C_0)\) if and only if over some finite extension \(E'/E\) one has
 \[
  \eta=d\beta+\sum_i P_i^*\theta\wedge\kappa_i,\qquad
  \sum_i P_i^*\omega\wedge\kappa_i=d\gamma .
  \qquad\text{(6)}
 \]
 Here the \(P_i\in C_0(E')\) are finitely many nonconstant points and \(\beta,\gamma,\kappa_i\) are rational \((b-1)\)-forms over \(E'\) with \(d\kappa_i=0\). The sums may be empty.
+
+:::
 
 *Proof.* On the complete curve over \(E'\), cup first with \([\lambda]\in H^1_{\mathrm{dR}}(C_0)\) and integrate along the fiber. For a section \(P\) the projection formula gives
 \[
@@ -216,20 +329,20 @@ Here the \(P_i\in C_0(E')\) are finitely many nonconstant points and \(\beta,\ga
 \]
 These operations can be computed over a smooth open of a model of \(E'\) and then restricted to its generic point. For nonconstant \(P\) the right side is \([P^*\lambda\wedge\kappa]\). Constant sections give zero since the pullback of the class factors through a point.
 
-If the form is exact at the generic point, (5) and the [Gysin description](#identification-with-gysin-maps) express \([\omega\wedge\eta]\) as a sum of such section classes after splitting the points. Indeed the product class is already in the last column of (2). Taking \(\lambda=\theta,\omega\) gives respectively \(\bigl(\int_{C_0}[\theta]\cup[\omega]\bigr)[\eta]\) and zero. Divide the coefficients by the nonzero pairing to obtain (6).
+If the form is exact at the generic point, (5) and [@boundary-gysin] express \([\omega\wedge\eta]\) as a sum of such section classes after splitting the points. Indeed the product class is already in the last column of (2). Taking \(\lambda=\theta,\omega\) gives respectively \(\bigl(\int_{C_0}[\theta]\cup[\omega]\bigr)\cdot [\eta]\) and zero. Divide the coefficients by the nonzero pairing to obtain (6).
 
 For the converse write \(P=(X,Y)\), \(\sigma_P=P^*\omega\), and set
 \[
- K_P=\frac{y+Y}{x-X},\qquad T_P=K_P(\sigma_P-\omega).
+ K_P=\frac{y+Y}{x-X},\qquad T_P=K_P\cdot (\sigma_P-\omega).
 \]
 On the two copies of \(C_0\) let \(D,D_P\) be the vector fields dual to \(\omega\) on the respective factors. Then
 \[
  (D+D_P)K_P
- =\frac{(3x^2+3X^2+2a)(x-X)+2(Y^2-y^2)}{(x-X)^2}=x-X .
+ =\frac{(3\cdot x^2+3\cdot X^2+2\cdot a)\cdot (x-X)+2\cdot (Y^2-y^2)}{(x-X)^2}=x-X .
 \]
 Pulling back in the second factor along \(P\) gives
 \[
- dT_P=(x-X)\omega\wedge\sigma_P
+ dT_P=(x-X)\cdot \omega\wedge\sigma_P
      =\theta\wedge P^*\omega-\omega\wedge P^*\theta .
 \]
 Consequently \(-\omega\wedge\beta-\theta\wedge\gamma-\sum_i T_{P_i}\wedge\kappa_i\) is a primitive. Normalized trace descends it to \(E(C_0)\). ∎
@@ -238,7 +351,9 @@ Consequently \(-\omega\wedge\beta-\theta\wedge\gamma-\sum_i T_{P_i}\wedge\kappa_
 
 The second equation in (6) can be eliminated when an endomorphism separates the two cohomology classes.
 
-**Corollary (complex multiplication).** Suppose \(C_0\) has complex multiplication. Choose \(\theta\) so that its class spans the eigenline complementary to \([\omega]\). Then
+::: corollary cm-product Eliminating the second equation
+
+Suppose \(C_0\) has complex multiplication. Choose \(\theta\) so that its class spans the eigenline complementary to \([\omega]\). Then
 \[
  \omega\wedge\eta\text{ is exact in }E(C_0)
  \quad\Longleftrightarrow\quad
@@ -247,24 +362,101 @@ The second equation in (6) can be eliminated when an endomorphism separates the 
 \]
 with the same conventions on fields and forms as in (6).
 
-*Proof.* Choose an endomorphism \(u\) acting on \(\omega\) by a nonreal scalar \(\lambda\). It acts on \(H^{0,1}\) by \(\mu=\overline\lambda\). For a unique \(s\), the class \([\theta]=[(x+s)\omega]\) lies in this eigenline, so \(u^*[\theta]=\mu[\theta]\). Restricting this equality of classes to the function field gives \(u^*\theta=\mu\theta+dh\) for some rational function \(h\) on \(C_0\). By the formula for \(dT_P\),
+:::
+
+*Proof.* Choose an endomorphism \(u\) acting on \(\omega\) by a nonreal scalar \(\lambda\). It acts on \(H^{0,1}\) by \(\mu=\overline\lambda\). For a unique \(s\), the class \([\theta]=[(x+s)\cdot \omega]\) lies in this eigenline, so \(u^*[\theta]=\mu\cdot [\theta]\). Restricting this equality of classes to the function field gives \(u^*\theta=\mu\cdot \theta+dh\) for some rational function \(h\) on \(C_0\). By the formula for \(dT_P\),
 \[
- d\left(\frac{T_{uP}-\lambda T_P-h(P)\omega}{\lambda-\mu}\right)
+ d\left(\frac{T_{uP}-\lambda\cdot T_P-h(P)\cdot \omega}{\lambda-\mu}\right)
  =\omega\wedge P^*\theta .
 \]
 Wedge these primitives with the closed \(\kappa_i\), add \(-\omega\wedge\beta\) and descend by normalized trace. Necessity follows from (6). ∎
 
-For example, on \(y^2=x^3+1\) take \(u(x,y)=(\rho\cdot x,y)\) with \(\rho\) a primitive cube root of unity. Then \(u^*\omega=\rho\cdot\omega\) and \(u^*(x\cdot\omega)=\rho^2\cdot x\cdot\omega\), so we can take \(s=h=0\). For \(P=(X,Y)\) this gives
+::: example equianharmonic-product An elliptic curve with an automorphism of order three
+
+On \(y^2=x^3+1\) take \(u(x,y)=(\rho\cdot x,y)\) with \(\rho\) a primitive cube root of unity. Then \(u^*\omega=\rho\cdot\omega\) and \(u^*(x\cdot\omega)=\rho^2\cdot x\cdot\omega\), so we can take \(s=h=0\). For \(P=(X,Y)\) this gives
 \[
  d\left(\frac{T_{uP}-\rho\cdot T_P}{\rho-\rho^2}\right)
- =\omega\wedge\frac{X\cdot dX}{2Y}.
+ =\omega\wedge\frac{X\cdot dX}{2\cdot Y}.
 \]
 
 Over the base \(E=\mathbb C(C_0)\) take \(P\) to be the generic point. Then \(P^*\theta\) remains nonexact after every finite extension by trace, yet \(\omega\wedge P^*\theta\) has a primitive with just one point term in (7).
 
-For [curve fibrations of fourfolds](02-geometric-support.md#elliptic-quotients-of-the-generic-curve), the geometry of a supporting divisor can further constrain the coefficients \(\kappa_i\).
+:::
 
-[Chapter 4](04-explicit-constructions.md#moving-point-currents-on-a-cubic-cover) computes (5) on a cyclic cover. For a fourfold, [§2.2](02-geometric-support.md#curve-fibrations-of-fourfolds) interprets the kernel of the map to \(I\) in terms of supports. [§3.4](#34-plane-sections-and-moving-points) applies this to plane sections of a sextic.
+### Curve fibrations of fourfolds
+
+Let \(f:W\to B\) be a surjective morphism from a smooth projective fourfold to a smooth projective threefold, with geometrically integral generic fiber \(C\). Write \(E=\mathbb C(B)\) and \(V=H^1_{\mathrm{dR}}(C/E)\). Call a class **vertically supported** for \(f\) if it vanishes on \(f^{-1}(U)\) for some nonempty open \(U\subset B\).
+
+::: corollary vertical-support Vertical and arbitrary support
+
+Let \(\alpha\in H^4(W,\mathbb C)\) and suppose \(f_*\alpha\) vanishes at the generic point of \(B\). Restriction to \(C\) then gives a canonical class
+\[
+\xi_f(\alpha)\in H^3_\nabla(E,V).
+\]
+It satisfies
+\[
+\begin{aligned}
+\alpha\text{ is vertically supported}
+ &\quad\Longleftrightarrow\quad \xi_f(\alpha)=0,\\
+\alpha\text{ is divisor-supported}
+ &\quad\Longleftrightarrow\quad \xi_f(\alpha)=0\ \text{in }I(C/E/\mathbb C).
+\end{aligned}
+\]
+For \(\alpha\) of type \((3,1)\), the second test is equivalent to expressing \(\xi_f(\alpha)\) as a boundary of moving points with holomorphic two-form coefficients on smooth projective models of their point fields. For a rational Hodge class the two tests coincide and are equivalent to algebraicity.
+
+:::
+
+*Proof.* In the filtration (2) for \(H^4_{\mathrm{dR}}(C/\mathbb C)\) the only terms are the last column \(H^3_\nabla(E,V)\) and the quotient \(H^2_{\mathrm{dR}}(E/\mathbb C)\) in column two. The quotient map is fiber trace. Over the smooth locus it agrees with \(f_*\) by base change. Hence the restriction of \(\alpha\) lies in the last column, with no choice of a lift.
+
+The absolute cohomology of \(C\) is the filtered direct limit of the cohomologies of \(f^{-1}(U)\). Indeed on a finite affine Čech cover over an affine base open, passage to the generic fiber localizes the complexes of absolute forms along the base. Taking cohomology commutes with this limit. This proves the first equivalence. Restriction further to the function field of \(C\) gives the second by [@middle-degree].
+
+Suppose \(\alpha\) is supported and of type \((3,1)\). By [@gysin-description] and strictness, it is a sum of Gysin images of holomorphic two-forms on resolutions of divisors. Components with image in a proper closed subset of \(B\) disappear on restriction. Each remaining divisor cuts out a closed point of \(C\). Shrinking the base makes that multisection finite étale and identifies its resolution with it. Its Gysin map restricts to the point Gysin map. The sum of the traces of the resulting two-forms is zero since it represents the restriction of \(f_*\alpha\). Indeed it is the restriction of a holomorphic two-form on \(B\), and such forms inject into field cohomology by the Gysin description. Now apply [@boundary-gysin]. Conversely every such boundary vanishes in \(I\).
+
+Finally \(f_*\) of a rational Hodge class is a rational \((1,1)\) class, so the trace hypothesis holds automatically. Divisor support gives algebraicity by [@degree-four]. Every codimension-two cycle on \(W\) has dimension two, so its image misses the generic point of \(B\). This gives vertical support. ∎
+
+For a class with arbitrary trace, choose an ample class \(h\) of fiber degree \(d\). Replacing \(\alpha\) by \(\alpha-h\cup f^*f_*\alpha/d\) kills the trace by the projection formula and preserves the test for divisor support. The subtracted class is supported on a divisor and can itself have nonzero trace.
+
+::: example diagonal-support A supported class requiring horizontal divisors
+
+Let \(C_0\) be a curve of positive genus, \(o\in C_0\), and \(S\) a smooth projective surface with a nonzero holomorphic two-form \(\omega\). Project \(W=C_0\times C_0\times S\) onto \(B=C_0\times S\) by forgetting the second factor. The class
+\[
+\alpha=\bigl([\Delta_{C_0}]-[C_0\times\{o\}]\bigr)\boxtimes\omega
+\]
+has type \((3,1)\), has zero fiber trace and is supported on the union of two sections. It is not vertically supported. As in [@diagonal-boundary], the connection is constant and the middle Künneth component of the diagonal acts as the identity on \(H^1(C_0)\). Pairing the fiber factor of \(\xi_f(\alpha)\) by cup product with a nonzero holomorphic one-form \(\nu\) on \(C_0\) gives, up to sign, the restriction of \(\nu\boxtimes\omega\) to the generic point of \(B\). This holomorphic three-form survives by [@gysin-description]. Thus the diagonal gives a nonzero boundary in exactly the Hodge type occurring at pole order two on a sextic.
+
+:::
+
+### Elliptic quotients of the generic curve
+
+Suppose a finite extension \(E'/E\) admits a nonconstant map \(g:C_{E'}\to (C_0)_{E'}\) to a constant elliptic curve. Use \(\omega,\theta\) as in [@elliptic-product]. Let \(\alpha\in H^4(W,\mathbb C)\) have type \((3,1)\) and suppose
+\[
+ g_*(\alpha|_{C_{E'}})=[\omega\wedge\eta]
+ \quad\text{in } H^4_{\mathrm{dR}}((C_0)_{E'}/\mathbb C),
+ \qquad \eta\in\Omega^3_{E'/\mathbb C}.
+\]
+The comparison is on the complete generic curve, where point classes are still visible.
+
+::: proposition holomorphic-coefficients Holomorphic coefficients on an elliptic quotient
+
+If \(\alpha\) is supported on a divisor \(Z\), the two equations of [@elliptic-product] hold after a further finite extension, with the \(\kappa_i\) holomorphic on smooth projective models. The points can be chosen among the images under \(g\) of the points cut out by the horizontal components of \(Z\) whose resolutions carry nonzero holomorphic two-forms.
+
+:::
+
+*Proof.* Apply [@gysin-description] to \(Z\) before extending the base. As in the proof of [@vertical-support], only horizontal components contribute on \(C\). Split their points and push their Gysin classes along \(g\). The resulting section classes have the same coefficients pulled back to the splitting field. These remain holomorphic by resolution of indeterminacies. The two pairings in the proof of [@elliptic-product] now give the assertion. ∎
+
+In the first equation one may equivalently work over \(E'\) with traces from the individual point fields \(E_i=E'(P_i)\),
+\[
+ \eta=d\beta_0+\sum_i\operatorname{Tr}_{E_i/E'}(P_i^*\theta\wedge\kappa_i^0).
+\]
+Indeed take normalized trace from the splitting field and use transitivity. Each \(\kappa_i^0\) is the normalized trace to \(E_i\) divided by \([E_i:E']\). Trace preserves holomorphic forms, as one sees by resolving the corresponding generically finite map and pushing forward in type \((2,0)\).
+
+If \(\eta\) is nonexact, some smooth projective model \(Y_i\) of \(E_i\) therefore admits a morphism \(P_i:Y_i\to C_0\) with
+\[
+ 0\ne P_i^*\omega\wedge\kappa_i^0\in H^0(Y_i,\Omega^3_{Y_i}).
+\]
+Indeed \(\theta\) is a rational multiple of \(\omega\), so vanishing of all these wedges would make every trace term zero. Thus some \(\kappa_i^0\) restricts nontrivially to a general fiber of \(P_i\).
+
+Given the trace identity with holomorphic coefficients, suppose \(C_0\) has complex multiplication and \([\theta]\) spans the eigenline complementary to \([\omega]\). Splitting the traces and applying [@cm-product] proves exactness on the elliptic product. This implies support on \(W\) whenever pulling back along \(g\) and tracing to \(C\) recovers a nonzero multiple of the original class at the generic point.
 
 ## 3.4 Plane sections and moving points
 
@@ -276,11 +468,15 @@ The scheme of lines on every sextic fourfold in \(\mathbb P^5\) is nonempty and 
 
 For an even equation there is a direct construction. The line joining \([a:0]\) to \([0:b]\) lies on \(X\) precisely when the four bihomogeneous parts of \(F\) vanish at \((a,b)\). On \(\mathbb P^2\times\mathbb P^2\) with hyperplane classes \(h,k\) their intersection product is
 \[
-6h\cdot(4h+2k)\cdot(2h+4k)\cdot6k=720h^2\cdot k^2.
+6\cdot h\cdot(4\cdot h+2\cdot k)\cdot(2\cdot h+4\cdot k)\cdot6\cdot k=720\cdot h^2\cdot k^2.
 \]
 This forces a common zero for every even equation. For a general even equation the four sections vary independently in base point free systems, so Bertini gives 720 reduced points. These are all the \(\tau\)-fixed lines on a general member, since a stable two-dimensional subspace either splits between the blocks or lies in one block, and the two fixed plane sextics contain no lines.
 
-**Proposition.** On a general even sextic the lines form a smooth connected curve and sweep out a surface.
+::: proposition even-sextic-lines Lines on a general even sextic
+
+On a general even sextic the lines form a smooth connected curve and sweep out a surface.
+
+:::
 
 *Proof.* Away from the joins, one of the projections of the two-dimensional subspace to a coordinate block is injective. Pure sextics in that block then restrict onto all seven binary coefficients. Thus the incidence there is a projective bundle over an open of the Grassmannian, and generic smoothness gives smooth fibers of dimension \(8-7=1\) wherever nonempty.
 
@@ -290,7 +486,11 @@ x^5,\quad x^3\cdot y^2,\quad x^2\cdot y^3,\quad y^5.
 \]
 The four conditions at a join are independent, so the incidence of joins is a projective bundle over \(\mathbb P^2\times\mathbb P^2\) of the same dimension as the coefficient space. Its rank-deficient locus therefore misses a general equation. This proves smoothness of the curve also at the fixed lines. A curve of distinct lines sweeps a surface. ∎
 
-In particular, the union of the lines has codimension two and cannot support a nonzero \((3,1)\) class. The [index-one construction](04-explicit-constructions.md#46-the-lines-on-a-complete-intersection-of-index-one) uses the union as a divisor. Here we use a single line as a center of projection.
+::: remark union-of-lines The dimension of the union of the lines
+
+On such a sextic the union of the lines has codimension two and cannot support a nonzero \((3,1)\) class. We use a single line as a center of projection. On complete intersections of index one, [@index-one-lines] uses the union itself as a divisor.
+
+:::
 
 ### The residual quintic
 
@@ -304,7 +504,9 @@ G(x,y,t)=F(x,y,t\cdot L)/t=0 .
 \]
 The map is dominant since every residual plane quintic is nonempty. Generic smoothness and Bézout give a smooth geometrically integral plane quintic \(C\) over \(E=\mathbb C(u,v,w)\). Its genus is six, so \(V=H^1_{\mathrm{dR}}(C/E)\) has rank twelve.
 
-**Corollary (plane-section criterion).** For \(\alpha\in H^4(X,\mathbb C)\) let \(\xi_\ell(\alpha)\) denote restriction of its pullback to the generic curve, in \(H^3_\nabla(E,V)\). Then
+::: corollary plane-section Plane-section criterion
+
+For \(\alpha\in H^4(X,\mathbb C)\) let \(\xi_\ell(\alpha)\) denote restriction of its pullback to the generic curve, in \(H^3_\nabla(E,V)\). Then
 
 - \(\xi_\ell(\alpha)=0\) exactly when the pullback is supported over a proper closed subset of \(\mathbb P^3\).
 - \(\alpha\) is divisor-supported exactly when
@@ -314,7 +516,9 @@ The map is dominant since every residual plane quintic is nonempty. Generic smoo
   for a finite tuple of closed two-forms on the point fields with trace sum zero. For type \((3,1)\) one may require holomorphic two-forms on smooth projective models.
 - For a rational class of type \((2,2)\), algebraicity is equivalent to \(\xi_\ell(\alpha)=0\).
 
-*Proof.* Apply the [corollary on curve fibrations](02-geometric-support.md#curve-fibrations-of-fourfolds). Its trace hypothesis holds for every class since \(H^2(\mathbb P^3)\) is generated by the hyperplane class. Divisor support is unchanged by pullback to the blowup by §2.1. The displayed formula is the [moving-point criterion](#33-moving-points-on-a-curve). ∎
+:::
+
+*Proof.* Apply [@vertical-support]. Its trace hypothesis holds for every class since \(H^2(\mathbb P^3)\) is generated by the hyperplane class. Divisor support is unchanged by pullback to the blowup by [@finite-transfer]. The displayed formula is [@moving-point-criterion]. ∎
 
 One can also project from a line transverse to \(X\). Blowing up the six points of intersection gives six sections and the generic fiber is a smooth plane sextic by Bertini and transversality. Its genus is ten and the same criterion applies with rank twenty.
 
@@ -322,7 +526,11 @@ One can also project from a line transverse to \(X\). Blowing up the six points 
 
 For the contained line, the exceptional divisor \(B\) is a \(\mathbb P^2\)-bundle over \(\ell\). On \(C\) it cuts out the single closed point \(p_\infty\) of degree five given by \(t=0\). Indeed the binary quintic \(G(x,y,0)\) is nonzero over \(E\), and the generic fiber of the integral divisor \(B\) is integral.
 
-**Proposition.** The Picard group of \(C\) over \(E\) is generated by \(\mathcal O_C(1)\). Every closed point is cut out on \(C\) by a plane curve of degree \(m\) and has degree \(5m\). In the moving-point criterion each coefficient can be taken to have trace zero separately.
+::: proposition residual-quintic-points Closed points on the residual quintic
+
+The Picard group of \(C\) over \(E\) is generated by \(\mathcal O_C(1)\). Every closed point is cut out on \(C\) by a plane curve of degree \(m\) and has degree \(5m\). In the moving-point criterion each coefficient can be taken to have trace zero separately.
+
+:::
 
 *Proof.* A divisor on \(C\) extends by closure to a Cartier divisor on the smooth \(\widehat X\). By Lefschetz and the blowup formula, \(\operatorname{Pic}(\widehat X)\) is generated by the pullback \(H\) of the hyperplane class and by \(B\). Their difference is \(f^*\mathcal O(1)\), so both restrict to the plane class. A point \(p\) is therefore linearly equivalent to \(m\cdot p_\infty\), and the restriction sequence of the plane quintic lifts its defining section to a form of degree \(m\).
 
@@ -330,18 +538,23 @@ For a tuple \((\eta_p)_p\) with trace sum zero, put \(\beta_p=\operatorname{Tr}_
 \[
 \sum_p\beta_p\cdot(p-m_p\cdot p_\infty),\qquad m_p=[E_p:E]/5,
 \]
-since \(\sum_p m_p\cdot\beta_p=0\). Writing \(p-m_p\cdot p_\infty=\operatorname{div}(g_p)\), the closed absolute forms \(\beta_p\wedge d\log g_p\) lift these residues. Their [boundary](#which-motions-contribute) is zero. ∎
+since \(\sum_p m_p\cdot\beta_p=0\). Writing \(p-m_p\cdot p_\infty=\operatorname{div}(g_p)\), the closed absolute forms \(\beta_p\wedge d\log g_p\) lift these residues. Their boundary is zero by [@torsion-boundary]. ∎
 
-For a class coming from \(X\), it suffices to use point fields whose smooth projective models carry nonzero holomorphic two-forms. Indeed, if the class is supported, the [Gysin description](02-geometric-support.md#21-divisor-support-and-its-source) supplies coefficients from the \(H^2\) of resolutions of horizontal divisors. Images of dimension at most two miss the generic fiber. If \(h^{2,0}=0\), the whole \(H^2\) is algebraic by Lefschetz and vanishes on the function field. Thus one may omit \(p_\infty\), since \(B\) is rational. The trace sum of the retained representatives is exact by the fiber trace. If the tuple is nonempty, subtract this sum divided by the degree at one retained point, pulling back from \(E\). This makes the trace sum zero as forms without changing the boundary. In type \((3,1)\) the coefficients themselves can be holomorphic, and each trace already vanishes because \(\mathbb P^3\) has no holomorphic two-forms.
+For a class coming from \(X\), it suffices to use point fields whose smooth projective models carry nonzero holomorphic two-forms. Indeed, if the class is supported, [@gysin-description] supplies coefficients from the \(H^2\) of resolutions of horizontal divisors. Images of dimension at most two miss the generic fiber. If \(h^{2,0}=0\), the whole \(H^2\) is algebraic by Lefschetz and vanishes on the function field. Thus one may omit \(p_\infty\), since \(B\) is rational. The trace sum of the retained representatives is exact by the fiber trace. If the tuple is nonempty, subtract this sum divided by the degree at one retained point, pulling back from \(E\). This makes the trace sum zero as forms without changing the boundary. In type \((3,1)\) the coefficients themselves can be holomorphic, and each trace already vanishes because \(\mathbb P^3\) has no holomorphic two-forms.
 
 ### The residue in the connection
+
+::: proposition quintic-connection The residue on the plane quintic
 
 Use the volume form in the indicated coordinate order, and write \(\Omega_2\) for the projective volume form in \(x,y,t\). For \(\alpha=\operatorname{Res}_X(A\cdot\Omega/F^{q+1})\), \(q=1,2\), the class \(\xi_\ell(\alpha)\) is represented by
 \[
 du\wedge dv\wedge dw\ \otimes\
 \operatorname{Res}_C\frac{t^{2-q}\cdot A(x,y,t\cdot L)\cdot\Omega_2}{G^{q+1}}.
 \]
-Indeed the volume pulls back to \(t^3\cdot du\wedge dv\wedge dw\wedge\Omega_2\), while the denominator contributes \(t^{q+1}\). Hence the transformed form has no exceptional pole. Its residue agrees with the pullback off \(B\). Their difference comes from \(H^2(B)\) by Gysin and is algebraic, so vanishes over the generic point of the base. Taking the relative residue with the three base differentials first gives the formula in the last column of [§3.2](#32-the-middle-degree-theorem).
+
+:::
+
+*Proof.* The volume pulls back to \(t^3\cdot du\wedge dv\wedge dw\wedge\Omega_2\), while the denominator contributes \(t^{q+1}\). Hence the transformed form has no exceptional pole. Its residue agrees with the pullback off \(B\). Their difference comes from \(H^2(B)\) by Gysin and is algebraic, so vanishes over the generic point of the base. Taking the relative residue with the three base differentials first gives the formula in the last column of (2). ∎
 
 For a rational class of type \((2,2)\) the algebraicity test is to express the relative residue as
 \[
@@ -362,21 +575,29 @@ G_0=F(Z')/t,\qquad A_0=v\cdot A(Z')
 \]
 have coefficients in \(K\). The quintic descends to \(C_0=\{G_0=0\}\) over \(K\), and the invariant class is represented by
 \[
-\frac12\,du\wedge ds\wedge dr\ \otimes\
+\frac12\cdot du\wedge ds\wedge dr\ \otimes\
 \operatorname{Res}_{C_0}
 \frac{t^{2-q}\cdot A_0\cdot\Omega_{x,Y,t}}{G_0^{q+1}}.
 \]
 Indeed \(dv\wedge dw=ds\wedge dr/2\) and the relative volume acquires the factor \(v\).
 
-The connection still has rank twelve. Extension from \(K\) to \(E\) identifies its de Rham complex and the residue sequence of [§3.3](#33-moving-points-on-a-curve) over \(K\) with the invariant parts over \(E\). This follows by finite étale base change and grouping points over the same closed point of \(C_0\). Averaging is exact, so both the derivative test and the boundary test may be made over \(K\). The point-degree and trace conclusions persist, since \(\operatorname{Pic}(C_0)\) injects into \(\operatorname{Pic}(C)\) by Hilbert 90 and the plane class descends.
+The connection still has rank twelve. Extension from \(K\) to \(E\) identifies its de Rham complex and the residue sequence in [@curve-residue-sequence] over \(K\) with the invariant parts over \(E\). This follows by finite étale base change and grouping points over the same closed point of \(C_0\). Averaging is exact, so both the derivative test and the boundary test may be made over \(K\). The point-degree and trace conclusions persist, since \(\operatorname{Pic}(C_0)\) injects into \(\operatorname{Pic}(C)\) by Hilbert 90 and the plane class descends.
 
 ### A single point in a dominating family
 
-Suppose a family of divisor supports as in [§5.1](05-variation.md#51-a-generic-support-criterion) carries a nonzero invariant primitive class at the geometric generic point. After a generically finite extension to choose a join and separate components, either all invariant primitive classes have \(\xi_\ell=0\), or **one closed point of \(C_0\)** suffices for their boundaries, with varying two-form coefficients.
+::: corollary one-moving-point Boundaries from one horizontal component
 
-By [§5.1](05-variation.md#from-variation-to-support) we can choose one resolved component whose Gysin image projects onto the invariant primitive part.
+Suppose the Gysin image of a resolution of one irreducible divisor projects onto the invariant primitive cohomology. Then either all invariant primitive classes have \(\xi_\ell=0\), or **one closed point of \(C_0\)** suffices for their boundaries, with varying two-form coefficients.
 
-To restrict to the generic curve, take a common resolution of this component and its strict transform. The two Gysin classes on \(\widehat X\), obtained by pullback and by pushforward from the strict transform, agree off \(B\). The difference comes from \(H^2(B)\) and vanishes on the generic curve. The ambient correction vanishes there since a hyperplane square is vertically supported. If the strict transform is vertical, the restriction is zero. Otherwise the strict transform cuts out one closed point on \(C\), and averaging its Gysin image uses only the orbit of this point. This orbit descends to one point on \(C_0\). The trace of the coefficient vanishes in field cohomology by the fiber trace, so one can subtract its exact mean to obtain a trace-zero representative.
+:::
+
+*Proof.* To restrict to the generic curve, take a common resolution of the divisor and its strict transform. The two Gysin classes on \(\widehat X\), obtained by pullback and by pushforward from the strict transform, agree off \(B\). The difference comes from \(H^2(B)\) and vanishes on the generic curve. The ambient correction vanishes there since a hyperplane square is vertically supported. If the strict transform is vertical, the restriction is zero. Otherwise the strict transform cuts out one closed point on \(C\), and averaging its Gysin image uses only the orbit of this point. This orbit descends to one point on \(C_0\). The trace of the coefficient vanishes in field cohomology by the fiber trace, so one can subtract its exact mean to obtain a trace-zero representative. ∎
+
+::: remark dominating-supports A family dominating the even-sextic space
+
+Suppose a family of divisors dominates the space of smooth even sextics and supports a nonzero invariant primitive class at the geometric generic point. By [@component-projection], one resolved component then has the required surjective projection. After a generically finite extension to choose a join and separate components, [@one-moving-point] applies.
+
+:::
 
 ## 3.5 A genus-four projection
 
@@ -390,12 +611,14 @@ For an odd sextic \(A\) write
 \]
 The weights of \(G,N\) in \(x,z,t\) are six and eight.
 
-**Theorem.** For every smooth even sextic the curve \(C\) is smooth of genus four. Put \(V=H^1_{\mathrm{dR}}(C/E)\). The residue of \(A\cdot\Omega/F^2\) is supported on a divisor if and only if
+::: theorem genus-four-projection The genus-four quotient and its tritangents
+
+For every smooth even sextic the curve \(C\) is smooth of genus four. Put \(V=H^1_{\mathrm{dR}}(C/E)\). The residue of \(A\cdot\Omega/F^2\) is supported on a divisor if and only if
 \[
  dr\wedge du\wedge dv\ \otimes\ \operatorname{Res}_C\frac{N\cdot\Omega_w}{G^2}
  \quad\text{in } H^3_\nabla(E,V)
 \]
-is a [moving-point boundary](#33-moving-points-on-a-curve), where \(\Omega_w\) is the weighted projective volume form.
+is a moving-point boundary as in [@moving-point-criterion], where \(\Omega_w\) is the weighted projective volume form.
 
 For a Zariski-general even equation, with the center fixed, the following also hold.
 
@@ -403,11 +626,13 @@ For a Zariski-general even equation, with the center fixed, the following also h
 2. The complex local system of rank eight remains irreducible after every generically finite base change.
 3. Each of the 120 isolated tritangent planes of the canonical curve has three distinct contacts. Subtract one contact from the other two in each triple. The 240 differences are jointly independent modulo torsion in the geometric generic Jacobian. Over a finite extension \(K/E\) ordering the contacts their boundaries are linearly independent over \(\mathbb C\) in \(H^1_\nabla(K,V_K)\).
 
+:::
+
 ### The plane section and its quotient
 
 Fix a general direction \(W=(1,u,v)\). The surface \(F(X,s\cdot W)=0\) in ordinary projective three-space is smooth away from \(s=0\) by generic smoothness of projection to \([Y]\). Along \(s=0\), parity and smoothness of the fourfold imply smoothness of the plane curve \(F(X,0)=0\). The same argument with blocks exchanged gives \(F(0,W)\ne0\) for general \(W\). Hence the axis \(X_0=X_1=0\) of the pencil meets the surface in only finitely many points. At each of them at most one member is the tangent plane. Bertini gives smoothness elsewhere.
 
-The resulting plane sextic has genus ten. Its involution fixes the six transverse intersections with \(s=0\) and the other fixed point of the plane lies off the curve. Riemann–Hurwitz gives genus four for the smooth quotient \(C\). The substitution before quotienting is birational on projective charts and contributes a factor \(x\cdot s^2\) to the volume up to sign. The pullback of \(\Omega_w\) is \(2s\) times the ordinary plane volume, giving the displayed numerator up to a common nonzero constant. Residue commutes with the pullback along the smooth generic section. Finite trace detects exactness on the quotient, so the assertion follows from [§3.2](#32-the-middle-degree-theorem) and [§3.3](#33-moving-points-on-a-curve).
+The resulting plane sextic has genus ten. Its involution fixes the six transverse intersections with \(s=0\) and the other fixed point of the plane lies off the curve. Riemann–Hurwitz gives genus four for the smooth quotient \(C\). The substitution before quotienting is birational on projective charts and contributes a factor \(x\cdot s^2\) to the volume up to sign. The pullback of \(\Omega_w\) is \(2\cdot s\) times the ordinary plane volume, giving the displayed numerator up to a common nonzero constant. Residue commutes with the pullback along the smooth generic section. Finite trace detects exactness on the quotient, so the assertion follows from [@middle-degree] and [@moving-point-criterion].
 
 ### Reduction by one derivative
 
@@ -418,7 +643,7 @@ Let \(S=E[x,z,t]\) with the indicated weights, and \(R=S/(G_x,G_z,G_t)\). We cla
 \]
 is an isomorphism. Both dimensions are 25. The three partials form a regular sequence with no syzygy in weight eight. Thus the claim amounts to invertibility of multiplication by \(G_r\) from \(R_2\) to \(R_8\).
 
-At \(r=u=v=0\) one can prescribe \(G\) and \(G_r\in x\cdot S_5\) independently over \(\mathbb C\), using the terms independent of and linear in \(X_1\). For general \(G\) monic in \(t\), the space \(x\cdot S_5\) surjects onto \(R_6\). Indeed, modulo \(x\) set \(z=1\), identifying weight six with polynomials of degree at most three in \(t\). Write \(\gamma=G(0,1,t)\). Modulo \(\gamma'\) we have two dimensions left. The image of \(z\cdot G_z\) is \(6\gamma\) by Euler's formula and is nonzero for general \(\gamma\). The image of \(z\cdot G_x\) comes from an independently arbitrary quadratic, proving surjectivity.
+At \(r=u=v=0\) one can prescribe \(G\) and \(G_r\in x\cdot S_5\) independently over \(\mathbb C\), using the terms independent of and linear in \(X_1\). For general \(G\) monic in \(t\), the space \(x\cdot S_5\) surjects onto \(R_6\). Indeed, modulo \(x\) set \(z=1\), identifying weight six with polynomials of degree at most three in \(t\). Write \(\gamma=G(0,1,t)\). Modulo \(\gamma'\) we have two dimensions left. The image of \(z\cdot G_z\) is \(6\cdot \gamma\) by Euler's formula and is nonzero for general \(\gamma\). The image of \(z\cdot G_x\) comes from an independently arbitrary quadratic, proving surjectivity.
 
 The socle degree is ten, so \(G_r\) can induce any functional on \(R_4=S_4/\langle G_t\rangle\) by the perfect pairing. Choose four points of \(G_t=0\) with affine lifts whose evaluations form a basis of \(S_2^*\). Such points exist since the general quartic \(G_t\) is reduced and no nonzero form of weight two vanishes on it. The sum of the four evaluations in weight four descends to \(R_4\). On products of elements of \(R_2=S_2\) it gives the ordinary dot product in these evaluation coordinates. This proves the claim by openness, since the open rank condition meets the dense open of smooth fourfolds.
 
@@ -450,7 +675,7 @@ The canonical coordinates \(x^2,x\cdot z,z^2,t\) embed the curve on a quadric co
 \[
  G=(t-Q)\cdot H+L^2,
 \]
-where \(Q,L\) are binary forms of degrees two and three and \(H\) is monic of weight four. They form a finite étale cover of the smooth locus by the theta characteristics. In these coordinates the only ambiguity for a marked graph is the sign of \(L\). Indeed \(G_t(Q)\) and \(L\) are coprime by smoothness, so the linearization \(G_t(Q)\cdot\delta Q=2L\cdot\delta L\) at fixed \(G\) has trivial kernel.
+where \(Q,L\) are binary forms of degrees two and three and \(H\) is monic of weight four. They form a finite étale cover of the smooth locus by the theta characteristics. In these coordinates the only ambiguity for a marked graph is the sign of \(L\). Indeed \(G_t(Q)\) and \(L\) are coprime by smoothness, so the linearization \(G_t(Q)\cdot\delta Q=2\cdot L\cdot\delta L\) at fixed \(G\) has trivial kernel.
 
 Restrict to the open where every \(L\) has distinct roots. Marking a graph and ordering its three contacts gives an irreducible space, by the parametrization above with the three linear factors of \(L\) ordered. Thus monodromy is transitive on graphs and the stabilizer of a graph induces \(S_3\) on its contacts.
 
@@ -462,14 +687,16 @@ The difference of the colliding points specializes to zero on the local ordered 
 
 ### From point differences to boundaries
 
-If a constant residue vector in these planes has zero boundary over \(K\), it lifts horizontally to the first cohomology of the punctured curve by [§3.3](#33-moving-points-on-a-curve). Spread the lift over a smooth open of the ordering cover. By comparison it gives a monodromy-invariant Betti lift up to the common Tate factor. The image of invariant Betti cohomology under residues is rational. Its intersection with the sum of the planes, if nonzero, therefore contains a nonzero integral vector.
+If a constant residue vector in these planes has zero boundary over \(K\), it lifts horizontally to the first cohomology of the punctured curve by (4) and the connecting map in (1). Spread the lift over a smooth open of the ordering cover. By comparison it gives a monodromy-invariant Betti lift up to the common Tate factor. The image of invariant Betti cohomology under residues is rational. Its intersection with the sum of the planes, if nonzero, therefore contains a nonzero integral vector.
 
 After a further finite extension and shrinking, choose an auxiliary section missing the punctures. It makes pullback of base cohomology injective in degree two, so the Leray differential from invariant fiber cohomology in degree one vanishes. The invariant lift comes from the punctured total space. By Gysin the corresponding sum of sections has zero rational Chern class on the unpunctured family.
 
-On a smooth projective compactification, localization expresses the class of its closure as a rational combination of boundary divisors. Subtract these and clear denominators and torsion to obtain a line bundle in \(\operatorname{Pic}^0\). This group restricts trivially to the fibers, since first cohomology of the compactification restricts into the invariant part, zero even after the extension. Boundary divisors miss the generic fiber. This would give a torsion relation among the differences, proving the asserted independence.
+On a smooth projective compactification, localization expresses the class of its closure as a rational combination of boundary divisors. Subtract these and clear denominators and torsion to obtain a line bundle in \(\operatorname{Pic}^0\). This group restricts trivially to the fibers, since first cohomology of the compactification restricts into the invariant part, zero even after the extension. Boundary divisors miss the generic fiber. This would give a torsion relation among the differences, proving the asserted independence. ∎
 
 For an explicit lift use \(z=1\) with all three contacts finite. The differentials
 \[
  \frac{L(x)\cdot(a\cdot x+b)}{t-Q(x)}\cdot\frac{dx}{G_t}
 \]
-have residues \(-(a\cdot \rho+b)/L'(\rho)\) at the roots \(\rho\) of \(L\), since \((t-Q)\cdot H=-L^2\) on the curve. There are no other poles by adjunction. They realize the whole sum-zero plane. To use these degree-one boundaries for the fourfold one still has to express the given degree-three class by products with closed two-forms and trace to \(E\). The moving-point test also allows points outside the contact triples.
+have residues \(-(a\cdot \rho+b)/L'(\rho)\) at the roots \(\rho\) of \(L\), since \((t-Q)\cdot H=-L^2\) on the curve. There are no other poles by adjunction. They realize the whole sum-zero plane.
+
+To use these degree-one boundaries for the fourfold one still has to express the given degree-three class by products with closed two-forms and trace to \(E\). The moving-point test also allows points outside the contact triples.

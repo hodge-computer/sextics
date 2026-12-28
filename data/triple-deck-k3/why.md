@@ -22,7 +22,7 @@ There is extra structure on this K3 surface. Over the geometric generic point, e
 \]
 This projective invariant vanishes at \([1:0:0]\) and is generically nonzero.
 
-The remaining rotation \(z\mapsto\omega\cdot z\) acts on its holomorphic two-form by \(\omega\), by the complete-intersection residue formula. This is precisely the requested character. The global sign moves the base by \(a\mapsto-a\), so it supplies no further projector on a general fiber. The [surface-fiber argument](../../docs/02-geometric-support.md#surface-fibers-with-algebraic-second-cohomology) stops at this one holomorphic line. The coincidence of characters limits the fiberwise projector. It does not determine what survives after taking cohomology over the base.
+The remaining rotation \(z\mapsto\omega\cdot z\) acts on its holomorphic two-form by \(\omega\), by the complete-intersection residue formula. This is precisely the requested character. The global sign moves the base by \(a\mapsto-a\), so it supplies no further projector on a general fiber. The surface-fiber argument ([@surface-fibrations]) stops at this one holomorphic line. The coincidence of characters limits the fiberwise projector. It does not determine what survives after taking cohomology over the base.
 
 Counting exponents from zero to four in degrees \(6,12,18\), with odd total \(Y\)-degree and all three deck exponents divisible by three, gives Hodge dimensions \((26,50,6)\) for the selected character in the sign-invariant part. Modulo five the partials are the six fifth powers, so the numerator survives and the counts lift by complete intersection base change.
 

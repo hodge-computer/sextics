@@ -111,7 +111,7 @@ Finally, the exact sextic is irreducible: the maintained specialization reduces 
 
 This sextic and balanced target \(A = X_0 X_1 X_2 Y_0 Y_1 Y_2\) preserve the paired-sign and order-six diagonal symmetry group \(\Gamma\) of [Chapter 14, §14.2](../../docs/14-coefficient-families.md#paired-signs-and-a-surface-quotient). The numerator has diagonal weight nine and even degree in each coordinate pair. With the volume form of weight nine this gives an invariant residue.
 
-The [surface corollary](../../docs/02-geometric-support.md#surface-fibers-with-algebraic-second-cohomology) applies to the two nontrivial characters on holomorphic two-forms in the family, giving support in the invariant sector. Specialization and the [certificate criterion](../../docs/01-support-and-certificates.md#14-restriction-to-the-generic-point) give existence for every smooth member. For the balanced numerator the explicit construction proceeds by a shear to a transitive cubic.
+The surface corollary ([@surface-fibrations]) applies to the two nontrivial characters on holomorphic two-forms in the family, giving support in the invariant sector. Specialization and the [certificate criterion](../../docs/01-support-and-certificates.md#14-restriction-to-the-generic-point) give existence for every smooth member. For the balanced numerator the explicit construction proceeds by a shear to a transitive cubic.
 
 | Stage | Geometric interpretation | Algebraic construction in Lean | Formalization location |
 | --- | --- | --- | --- |
