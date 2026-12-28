@@ -3471,7 +3471,16 @@ body.case-page:not(.exploring) .slice-title {
   margin-bottom: 28px;
 }
 
-/* The outline is pinned to the reading pane, below the global toolbar. */
+/* WebKit includes scroll-container padding in the sticky offset.
+   Keep the opening space with the chapter title as it scrolls away. */
+#main:has(> .chapter-view:not([hidden])) {
+  padding-top: 0;
+}
+
+.chapter-view {
+  padding-top: var(--pane-inset-y);
+}
+
 .chapter-outline {
   position: sticky;
   top: 0;
