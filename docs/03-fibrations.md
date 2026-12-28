@@ -723,4 +723,13 @@ The sum allows arbitrary finite extensions and uses only finitely many terms for
 
 For the holomorphic assertion resolve the projection of the fourfold to \(\mathbb P^1\times\mathbb P^2\) before taking the quotient. The residue has type \((3,1)\) by parity, and the base has no holomorphic two-forms. Thus in the supported case [@vertical-support] supplies holomorphic coefficients on the point fields of the plane sextic. Push the point classes down to \(C\) after splitting them, using [@boundary-gysin]. As in the proof of [@genus-four-projection], the plane-section class is a nonzero scalar multiple of the pullback of \(\xi_A\). Pushing forward multiplies that scalar by two. Pullback to the splitting field preserves holomorphicity. ∎
 
-For a general equation this gives a concrete question. Do the 240 differences from the tritangent triples over \(K\) suffice for \(\xi_A\)? Their independence in degree one does not decide membership in the degree-three image. For these same differences, passing to larger fields cannot enlarge the image, since by the projection formula one can first trace the two-forms back to \(K\).
+::: remark fixed-pair-trace Trace for fixed point differences
+
+For fixed point differences, it suffices to take the two-forms over any common field of definition. Indeed, for finite extensions \(E\subseteq K\subseteq M\), distinct \(P,Q\in C(K)\) and \(\eta\in H^2_{\mathrm{dR}}(M/\mathbb C)\), the projection formula gives
+\[
+ T_{M/E}\bigl(\delta_M(P-Q)\smile\eta\bigr)
+ =T_{K/E}\bigl(\delta_K(P-Q)\smile T_{M/K}(\eta)\bigr).
+\]
+This applies in particular to the 240 differences in [@genus-four-projection].
+
+:::

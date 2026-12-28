@@ -1238,7 +1238,7 @@ Otherwise use \(s=W_1(C(t))\) as parameter over the finite extension \(L/k(x)\) 
 \]
 The sum is polynomial because the change of parameter is affine. Closedness gives \(d_L\beta_j=0\) coefficientwise. Likewise \(dW_\nu(x)\wedge\beta_j=0\) for \(\nu>1\), since those levels are constant along the path.
 
-Substitute \(s=f\) and take normalized trace, writing \(\bar\beta_j\) for the trace of \(\beta_j\). Thus
+Put \(\bar\beta_j=[L:k(x)]^{-1}\cdot\operatorname{Tr}_{L/k(x)}(\beta_j)\). Substituting \(s=f\) and taking normalized trace gives
 \[
  A(x)\cdot\Omega=df\wedge\sum_j f^j\cdot\bar\beta_j .
 \]
