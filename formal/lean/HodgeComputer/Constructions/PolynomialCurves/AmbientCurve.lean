@@ -322,15 +322,15 @@ variable [Algebra (MvPolynomial (Fin n) k) F] [IsFractionRing (MvPolynomial (Fin
   [IsScalarTower k (MvPolynomial (Fin n) k) F]
 
 omit [CharZero k] [CharZero E] in
-include F in
-theorem find_partials :
-    ∃ (d : Fin n → Derivation ℤ E E) (v : Fin n → E),
-      (∀ i j, Function.Commute (d i) (d j)) ∧
-      (∀ i j, d i (v j) = if i = j then 1 else 0) ∧
-      ∀ i a, d i (algebraMap k E a) = 0 := by
-  let d : Fin n → Derivation ℤ E E := fun i =>
-    extendFiniteDerivation (spatial k F i)
-  let v : Fin n → E := fun j => ev F E (MvPolynomial.X j : MvPolynomial (Fin n) k)
+/-- The lifted coordinate derivations commute, act on the generic point
+by the identity matrix, and kill the coefficient field. -/
+theorem lifted_partials :
+    let d : Fin n → Derivation ℤ E E := fun i => extendFiniteDerivation (spatial k F i)
+    let v : Fin n → E := fun j => ev F E (MvPolynomial.X j : MvPolynomial (Fin n) k)
+    (∀ i j, Function.Commute (d i) (d j)) ∧
+    (∀ i j, d i (v j) = if i = j then 1 else 0) ∧
+    ∀ i a, d i (algebraMap k E a) = 0 := by
+  intro d v
   have hd (i j : Fin n) : Function.Commute (d i) (d j) :=
     extendFiniteDerivation_commute _ _ (extendRingDerivation_commute _ _
       (integerPartials_commute i j))
@@ -342,12 +342,24 @@ theorem find_partials :
   have hv (i j : Fin n) : d i (v j) = if i = j then 1 else 0 := by
     simp only [v, hp, MvPolynomial.pderiv_X, Pi.single_apply, apply_ite, map_one, map_zero]
     split_ifs <;> simp_all
-  refine ⟨d,v,hd,hv,?_⟩
+  refine ⟨hd,hv,?_⟩
   intro i a
   rw [IsScalarTower.algebraMap_apply k F E,
     IsScalarTower.algebraMap_apply k (MvPolynomial (Fin n) k) F]
   change d i (ev F E (MvPolynomial.C a : MvPolynomial (Fin n) k)) = 0
   rw [hp, MvPolynomial.pderiv_C, map_zero]
+
+omit [CharZero k] [CharZero E] in
+include F in
+theorem find_partials :
+    ∃ (d : Fin n → Derivation ℤ E E) (v : Fin n → E),
+      (∀ i j, Function.Commute (d i) (d j)) ∧
+      (∀ i j, d i (v j) = if i = j then 1 else 0) ∧
+      ∀ i a, d i (algebraMap k E a) = 0 := by
+  let d : Fin n → Derivation ℤ E E := fun i =>
+    extendFiniteDerivation (spatial k F i)
+  let v : Fin n → E := fun j => ev F E (MvPolynomial.X j : MvPolynomial (Fin n) k)
+  exact ⟨d, v, lifted_partials (k := k) (n := n) (E := E) F⟩
 
 omit [CharZero k] in
 /-- Injectivity of polynomial substitution and constant values of the levels along

@@ -1,108 +1,116 @@
 import HodgeComputer.Constructions.PolynomialCurves.CurveFamily
-import HodgeComputer.Constructions.PolynomialCurves.Specialization
-import Mathlib.RingTheory.Localization.AsSubring
-import Mathlib.RingTheory.Localization.Algebra
+import HodgeComputer.Constructions.DoubleOctic.Homotopy
+import HodgeComputer.Constructions.ResidueTransport.FirstJets
 
 /-!
 # Weighted integration on variable levels
 
-Keep one initial coordinate as an extra level. Tangency forces the
-corresponding component of the integrated field to vanish. Extracting the
-constant Laurent coefficient in this parameter gives the required field.
-Prepared with OpenAI Codex assistance for `benediamond`.
+A polynomial path from the generic point to a coordinate hyperplane
+contracts the ambient volume. Integrate the Cramer current along this
+path and descend by normalized trace. The determinant variation comes
+from the double-octic construction of `fqlx`. Prepared with OpenAI Codex
+assistance for `benediamond`.
 -/
 
 noncomputable section
 namespace VariableLevels
-open Polynomial AmbientCurve ResidueCalculus TwistedDeRham.Specialization
-open scoped nonZeroDivisors
+open Polynomial AmbientCurve ResidueCalculus DoubleOctic.Homotopy
+
+section Current
+variable {k E : Type*} [Field k] [Field E] [Algebra k E] {n : ℕ} {ι : Type*}
+
+/-- The current differentiates every polynomial along the path, with
+the common Jacobian factor. This also works at a singular endpoint. -/
+private theorem pairing (D : Fin n → Derivation ℤ E E)
+    (hc : ∀ i a, D i (algebraMap k E a) = 0)
+    (c : Fin n → E[X]) (p : MvPolynomial (Fin n) k) :
+    ∑ i, extend (D i) (MvPolynomial.aeval c p) *
+      current (fun j => extend (D j)) timePolynomialDerivation c i =
+    (jac (fun j => extend (D j)) c).det * derivative (MvPolynomial.aeval c p) := by
+  let d := fun i => extend (D i)
+  let g := fun i => MvPolynomial.aeval c (MvPolynomial.pderiv i p)
+  have hg : (fun i => d i (MvPolynomial.aeval c p)) = Matrix.vecMul g (jac d c) := by
+    funext i
+    exact ResidueFirstJets.ring_chain (d i) (algebraMap k E[X]) c
+      (fun a => by
+        rw [Polynomial.algebraMap_apply]
+        exact (extend_C (D i) (algebraMap k E a)).trans (by rw [hc, map_zero])) p
+  change (fun i => d i (MvPolynomial.aeval c p)) ⬝ᵥ current d timePolynomialDerivation c = _
+  rw [hg]
+  refine (current_pairing d timePolynomialDerivation c g).trans ?_
+  exact congrArg ((jac d c).det * ·)
+    (ResidueFirstJets.ring_chain timePolynomialDerivation (algebraMap k E[X]) c
+      (fun a => by
+        change derivative (algebraMap k E[X] a) = 0
+        rw [Polynomial.algebraMap_apply, derivative_C]) p).symm
+
+/-- Integrate from the collapsed endpoint at one back to the generic point at zero. -/
+theorem integrate_path [CharZero E] (D : Fin n → Derivation ℤ E E)
+    (hd : ∀ i j, Function.Commute (D i) (D j))
+    (hc : ∀ i a, D i (algebraMap k E a) = 0)
+    (c : Fin n → E[X]) (h0 : ∀ i j, D j ((c i).eval 0) = if i = j then 1 else 0)
+    (h1 : ∃ i, (c i).eval 1 = 0)
+    (W : ι → MvPolynomial (Fin n) k) (w : ι → E)
+    (hw : ∀ l, MvPolynomial.aeval c (W l) = C (w l))
+    (A : MvPolynomial (Fin n) k) :
+    ∃ V : Fin n → E, (∀ l, ∑ i, V i * D i (w l) = 0) ∧
+      fieldDivergence D V = evalRingHom 0 (MvPolynomial.aeval c A) := by
+  let d := fun i => extend (D i)
+  let J := jac d c
+  let U := current d timePolynomialDerivation c
+  let a := MvPolynomial.aeval c A
+  let V := fun i => a * U i
+  refine ⟨fun i => -integrate (V i), fun l => ?_, ?_⟩
+  · have t : ∑ i, extend (D i) (C (w l)) * U i = 0 := by
+      have e := pairing D hc c (W l)
+      rw [hw, derivative_C, mul_zero] at e
+      exact e
+    have e : ∑ i, C (D i (w l)) * V i = 0 := by
+      rw [← mul_zero a, ← t, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun i _ => by rw [extend_C, mul_left_comm a]
+    have z := congrArg integrate e
+    simp only [map_zero, map_sum, integrate_C_mul] at z
+    simp only [neg_mul, Finset.sum_neg_distrib]
+    apply neg_eq_zero.mpr
+    rw [← z]
+    exact Finset.sum_congr rfl fun i _ => mul_comm _ _
+  · have v : derivative J.det = ∑ i, d i (U i) :=
+      det_variation d timePolynomialDerivation c
+        (fun i j k => extend_commute _ _ (hd i j) (c k))
+        (fun i j => extend_derivative (D i) (c j))
+    have eq : derivative (a * J.det) = ∑ i, d i (V i) := by
+      simp only [V, derivative_mul, v, Derivation.leibniz, smul_eq_mul,
+        Finset.sum_add_distrib, ← Finset.mul_sum]
+      have h : ∑ i, U i * d i a = J.det * derivative a :=
+        (Finset.sum_congr rfl fun i _ => mul_comm (U i) (d i a)).trans (pairing D hc c A)
+      rw [h]
+      ring
+    have start : evalRingHom 0 J.det = 1 := by
+      rw [RingHom.map_det, RingHom.mapMatrix_apply]
+      refine Eq.trans (congrArg Matrix.det (show J.map (evalRingHom 0) = 1 from ?_)) Matrix.det_one
+      ext i j
+      simp only [J, d, jac, Matrix.map_apply, Matrix.of_apply, Matrix.one_apply]
+      exact (eval_extend (D j) (c i) 0 (map_zero _)).trans (h0 i j)
+    obtain ⟨i,hi⟩ := h1
+    have stop : evalRingHom 1 J.det = 0 := by
+      rw [RingHom.map_det, RingHom.mapMatrix_apply]
+      apply Matrix.det_eq_zero_of_row_eq_zero i
+      intro j
+      simp only [J, d, jac, Matrix.map_apply, Matrix.of_apply]
+      refine (eval_extend (D j) (c i) 1 (by simp)).trans ?_
+      change D j ((c i).eval 1) = 0
+      rw [hi, map_zero]
+    have e := congrArg integrate eq
+    rw [integrate_derivative, map_mul, map_mul, start, stop, mul_zero, mul_one, zero_sub,
+      map_sum] at e
+    simp only [d, integrate_extend] at e
+    rw [fieldDivergence]
+    simp only [map_neg, Finset.sum_neg_distrib]
+    exact (congrArg Neg.neg e.symm).trans (neg_neg _)
+
+end Current
 
 variable {k : Type*} [Field k] {n : ℕ} {ι : Type*}
-
-private abbrev Poly (k : Type*) [Field k] (n : ℕ) := MvPolynomial (Fin n) k
-
-attribute [local instance] Polynomial.algebra in
-/-- Regard the first coordinate of the enlarged rational field as a
-rational parameter over the field of the remaining coordinates. -/
-private theorem with_parameter (k : Type*) [Field k] (n : ℕ) {P : Prop}
-    (useParam : ∀ [Algebra (Polynomial (FieldOf k n)) (FieldOf k (n+1))]
-      [IsFractionRing (Polynomial (FieldOf k n)) (FieldOf k (n+1))],
-      (∀ p : Poly k n, algebraMap _ (FieldOf k (n+1)) (MvPolynomial.rename Fin.succ p) =
-        algebraMap (Polynomial (FieldOf k n)) (FieldOf k (n+1))
-          (C (algebraMap _ (FieldOf k n) p))) →
-      algebraMap (Poly k (n+1)) (FieldOf k (n+1)) (MvPolynomial.X 0) =
-        s (FieldOf k n) (FieldOf k (n+1)) → P) : P := by
-  let R := Poly k n
-  let B := FieldOf k n
-  let L := FieldOf k (n+1)
-  let e := MvPolynomial.finSuccEquiv k n
-  let φ := (algebraMap (Poly k (n+1)) L).comp e.symm.toRingEquiv.toRingHom
-  let : Algebra R[X] L := φ.toAlgebra
-  let : IsFractionRing R[X] L := IsFractionRing.of_ringEquiv_left e.symm.toRingEquiv
-    (fun _ => rfl)
-  let M := (R⁰).map (C : R →+* R[X])
-  let : IsLocalization M B[X] := Polynomial.isLocalization R⁰ B
-  have hM : M ≤ (R[X])⁰ := by
-    rintro _ ⟨r,hr,rfl⟩
-    exact mem_nonZeroDivisors_iff_ne_zero.mpr (map_ne_zero_iff C C_injective |>.mpr
-      (mem_nonZeroDivisors_iff_ne_zero.mp hr))
-  let ψ := Localization.mapToFractionRing L M B[X] hM
-  let : Algebra B[X] L := ψ.toRingHom.toAlgebra
-  let : IsScalarTower R[X] B[X] L := IsScalarTower.of_algebraMap_eq fun p => (ψ.commutes p).symm
-  let : IsFractionRing B[X] L :=
-    IsFractionRing.isFractionRing_of_isDomain_of_isLocalization M B[X] L
-  have h (p : Poly k (n+1)) : algebraMap _ L p =
-      algebraMap B[X] L (algebraMap R[X] B[X] (e p)) := by
-    rw [← IsScalarTower.algebraMap_apply]
-    change _ = algebraMap _ L (e.symm (e p))
-    rw [e.symm_apply_apply]
-  apply useParam
-  · intro p
-    have he : e.toAlgHom.comp (MvPolynomial.rename Fin.succ) = CAlgHom (R := k) (A := R) := by
-      ext i
-      simp [e, MvPolynomial.finSuccEquiv_X_succ]
-    rw [h, show e (MvPolynomial.rename Fin.succ p) = C p from DFunLike.congr_fun he p,
-      Polynomial.algebraMap_def, coe_mapRingHom, map_C]
-  · rw [h, show e (MvPolynomial.X 0) = X from MvPolynomial.finSuccEquiv_X_zero,
-      Polynomial.algebraMap_def, coe_mapRingHom, map_X]
-    rfl
-
-private theorem spatial_eval (i : Fin n) (p : Poly k n) :
-    spatial k (FieldOf k n) i (algebraMap _ (FieldOf k n) p) =
-      algebraMap _ (FieldOf k n) (MvPolynomial.pderiv i p) :=
-  extendRingDerivation_apply (integerPartial i) p
-
-private theorem spatial_parameter [Algebra (Polynomial (FieldOf k n)) (FieldOf k (n+1))]
-    [IsFractionRing (Polynomial (FieldOf k n)) (FieldOf k (n+1))]
-    (hc : ∀ p : Poly k n, algebraMap _ (FieldOf k (n+1)) (MvPolynomial.rename Fin.succ p) =
-      algebraMap (Polynomial (FieldOf k n)) (FieldOf k (n+1))
-        (C (algebraMap _ (FieldOf k n) p)))
-    (hx : algebraMap (Poly k (n+1)) (FieldOf k (n+1)) (MvPolynomial.X 0) =
-      s (FieldOf k n) (FieldOf k (n+1))) (i : Fin n) (z : FieldOf k (n+1)) :
-    spatial k (FieldOf k (n+1)) i.succ z =
-      space _ (FieldOf k (n+1)) (spatial k (FieldOf k n) i) z := by
-  let D := spatial k (FieldOf k n) i
-  let E := space _ (FieldOf k (n+1)) D
-  have h (p : Poly k n) : spatial k (FieldOf k (n+1)) i.succ
-      (algebraMap _ (FieldOf k (n+1)) (MvPolynomial.rename Fin.succ p)) =
-      E (algebraMap _ (FieldOf k (n+1)) (MvPolynomial.rename Fin.succ p)) := by
-    rw [spatial_eval, MvPolynomial.pderiv_rename (Fin.succ_injective _), hc, hc]
-    symm
-    refine (extendRingDerivation_apply (L := FieldOf k (n+1)) (P := Polynomial (FieldOf k n))
-      (coefficientPolynomialDerivation D) (C (algebraMap _ (FieldOf k n) p))).trans ?_
-    exact congrArg (algebraMap (Polynomial (FieldOf k n)) (FieldOf k (n+1)))
-      ((coefficientPolynomialDerivation_C D _).trans (congrArg C (spatial_eval i p)))
-  refine derivations_agree_quotient_fraction (RingHom.id (Poly k (n+1))) (fun a => ⟨a,rfl⟩)
-    (RingHom.id (FieldOf k (n+1))) (spatial k (FieldOf k (n+1)) i.succ) E ?_ ?_ z
-  · intro a
-    simpa only [RingHom.id_apply, MvPolynomial.rename_C] using h (MvPolynomial.C a)
-  · intro j
-    induction j using Fin.cases with
-    | zero =>
-      simp only [RingHom.id_apply]
-      rw [spatial_eval, hx, show E _ = 0 from space_s _ _ D]
-      simp [MvPolynomial.pderiv_X]
-    | succ j => simpa only [RingHom.id_apply, MvPolynomial.rename_X] using h (MvPolynomial.X j)
 
 /-- Weighted integration on variable levels. Every polynomial is the
 divergence of a rational vector field tangent to all the given levels. -/
@@ -113,29 +121,18 @@ theorem weighted_integration [CharZero k] [Fintype ι] (w : Fin n → ℕ)
       (algebraMap _ (FieldOf k n) (W l)) = 0) ∧
       fieldDivergence (spatial k (FieldOf k n)) V = algebraMap _ (FieldOf k n) A := by
   apply curveFamily w W h
-  intro E _ _ _ _ _ _ c hi hl
-  let : Algebra.EssFiniteType k (FieldOf k n) := fractionRing_essFiniteType k (Poly k n)
-  let f (l : Option ι) : Poly k (n+1) :=
-    l.elim (MvPolynomial.X 0) (fun j => MvPolynomial.rename Fin.succ (W j))
-  obtain ⟨T, ht, hd⟩ := of_injective (E := E) (FieldOf k n) (trdeg_spatial k n) (FieldOf k (n+1))
-    (trdeg_spatial k _) c hi f hl (MvPolynomial.rename Fin.succ A)
-  have hz : T 0 = 0 := by
-    have ht0 := ht none
-    simpa [f, spatial_eval, MvPolynomial.pderiv_X, Pi.single_apply, apply_ite] using ht0
-  apply with_parameter k n
-  intro _ _ hc hx
-  refine AmbientCurve.specialize (spatial k (FieldOf k n))
-    (fun j i => spatial k (FieldOf k n) i (algebraMap _ (FieldOf k n) (W j)))
-    (algebraMap _ (FieldOf k n) A)
-    (fun i => T i.succ) (fun j => ?_) ?_
-  · have hj := ht (some j)
-    rw [Fin.sum_univ_succ, hz, zero_mul, zero_add] at hj
-    simp only [f, Option.elim_some, spatial_eval, MvPolynomial.pderiv_rename
-      (Fin.succ_injective n)] at hj
-    simpa only [spatial_eval, hc] using hj
-  · rw [fieldDivergence, Fin.sum_univ_succ, hz, map_zero, zero_add, hc] at hd
-    simp_rw [spatial_parameter hc hx] at hd
-    exact hd
+  intro E _ _ _ _ _ _ c h0 h1 hw
+  let F := FieldOf k n
+  let D : Fin n → Derivation ℤ E E := fun i => extendFiniteDerivation (spatial k F i)
+  obtain ⟨hd,hv,hc⟩ := lifted_partials (k := k) (n := n) (E := E) F
+  have hx (i j : Fin n) : D j ((c i).eval 0) = if i = j then 1 else 0 := by
+    have hz := h0 (MvPolynomial.X i)
+    rw [MvPolynomial.aeval_X, coe_evalRingHom] at hz
+    rw [hz]
+    simpa only [eq_comm] using hv j i
+  obtain ⟨V, ht, hv⟩ := integrate_path D hd hc c hx h1 W (fun l => ev F E (W l)) hw A
+  exact descend (spatial k F) D (fun i => extendFiniteDerivation_apply (spatial k F i))
+    (fun l => algebraMap _ F (W l)) (algebraMap _ F A) V ht (hv.trans (h0 A))
 
 /-- Single-level form, suitable for `AmbientCurve.pole`. -/
 theorem weighted_tangent [CharZero k] (w : Fin n → ℕ) (f : MvPolynomial (Fin n) k)
