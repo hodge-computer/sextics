@@ -32,12 +32,12 @@ private theorem pairing (D : Fin n → Derivation ℤ E E)
   have hg : (fun i => d i (MvPolynomial.aeval c p)) = Matrix.vecMul g (jac d c) := by
     funext i
     exact ResidueFirstJets.ring_chain (d i) (algebraMap k E[X]) c
-      (fun a => by simp [d, algebraMap_apply, hc]) p
+      (fun a => by simp [d, Polynomial.algebraMap_apply, hc]) p
   change (fun i => d i (MvPolynomial.aeval c p)) ⬝ᵥ current d timePolynomialDerivation c = _
   rw [hg, current_pairing]
   exact congrArg ((jac d c).det * ·)
     (ResidueFirstJets.ring_chain timePolynomialDerivation (algebraMap k E[X]) c
-      (fun a => by simp [algebraMap_apply]) p).symm
+      (fun a => by simp [Polynomial.algebraMap_apply]) p).symm
 
 /-- Integrate from the collapsed endpoint at one back to the generic point at zero. -/
 theorem integrate_path [CharZero E] (D : Fin n → Derivation ℤ E E)
@@ -119,23 +119,12 @@ theorem weighted_integration [CharZero k] [Fintype ι] (w : Fin n → ℕ)
   intro E _ _ _ _ _ _ c h0 h1 hw
   let F := FieldOf k n
   let D : Fin n → Derivation ℤ E E := fun i => extendFiniteDerivation (spatial k F i)
-  have hd (i j : Fin n) : Function.Commute (D i) (D j) :=
-    extendFiniteDerivation_commute _ _ (extendRingDerivation_commute _ _
-      (integerPartials_commute i j))
-  have hp (i : Fin n) (p : MvPolynomial (Fin n) k) :
-      D i (ev F E p) = ev F E (MvPolynomial.pderiv i p) := by
-    simp only [D, ev, RingHom.comp_apply, extendFiniteDerivation_apply]
-    exact congrArg (algebraMap F E)
-      (extendRingDerivation_apply (L := F) (integerPartial (R := k) i) p)
-  have hc (i : Fin n) (a : k) : D i (algebraMap k E a) = 0 := by
-    rw [IsScalarTower.algebraMap_apply k F E,
-      IsScalarTower.algebraMap_apply k (MvPolynomial (Fin n) k) F]
-    change D i (ev F E (MvPolynomial.C a : MvPolynomial (Fin n) k)) = 0
-    rw [hp, MvPolynomial.pderiv_C, map_zero]
+  obtain ⟨hd,hv,hc⟩ := lifted_partials (k := k) (n := n) (E := E) F
   have hx (i j : Fin n) : D j ((c i).eval 0) = if i = j then 1 else 0 := by
     have hz := h0 (MvPolynomial.X i)
     rw [MvPolynomial.aeval_X, coe_evalRingHom] at hz
-    rw [hz, hp, MvPolynomial.pderiv_X, Pi.single_apply, apply_ite, map_one, map_zero]
+    rw [hz]
+    simpa only [eq_comm] using hv j i
   obtain ⟨V, ht, hv⟩ := integrate_path D hd hc c hx h1 W (fun l => ev F E (W l)) hw A
   exact descend (spatial k F) D (fun i => extendFiniteDerivation_apply (spatial k F i))
     (fun l => algebraMap _ F (W l)) (algebraMap _ F A) V ht (hv.trans (h0 A))

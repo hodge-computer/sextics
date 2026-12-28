@@ -55,7 +55,7 @@ private theorem endpoint [Fintype ι] {K : Type*} [Field K] [Algebra k K] [IsAlg
     have hf : f = (MvPolynomial.aeval (R := k) (curve w x a)).toRingHom := by
       apply MvPolynomial.ringHom_ext
       · intro u
-        simp [f, algebraMap_apply]
+        simp [f, Polynomial.algebraMap_apply]
       · intro u
         simp [f, curve, a, mul_pow, mul_assoc]
     have hl := (RingHom.congr_fun hf (W l)).symm
@@ -108,7 +108,7 @@ theorem curveFamily [Fintype ι] [CharZero k]
         (MvPolynomial.aeval (R := k) (ψ ∘ x)).toRingHom := by
       apply MvPolynomial.ringHom_ext
       · intro u
-        simp [algebraMap_apply]
+        simp [Polynomial.algebraMap_apply]
       · intro j
         simp [c, curve, eval_finsetSum]
     exact fun p => RingHom.congr_fun (hz.trans hx) p
