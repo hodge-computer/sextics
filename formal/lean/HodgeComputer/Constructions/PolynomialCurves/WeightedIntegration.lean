@@ -32,12 +32,17 @@ private theorem pairing (D : Fin n → Derivation ℤ E E)
   have hg : (fun i => d i (MvPolynomial.aeval c p)) = Matrix.vecMul g (jac d c) := by
     funext i
     exact ResidueFirstJets.ring_chain (d i) (algebraMap k E[X]) c
-      (fun a => by simp [d, Polynomial.algebraMap_apply, hc]) p
+      (fun a => by
+        rw [Polynomial.algebraMap_apply]
+        exact (extend_C (D i) (algebraMap k E a)).trans (by rw [hc, map_zero])) p
   change (fun i => d i (MvPolynomial.aeval c p)) ⬝ᵥ current d timePolynomialDerivation c = _
-  rw [hg, current_pairing]
+  rw [hg]
+  refine (current_pairing d timePolynomialDerivation c g).trans ?_
   exact congrArg ((jac d c).det * ·)
     (ResidueFirstJets.ring_chain timePolynomialDerivation (algebraMap k E[X]) c
-      (fun a => by simp [Polynomial.algebraMap_apply]) p).symm
+      (fun a => by
+        change derivative (algebraMap k E[X] a) = 0
+        rw [Polynomial.algebraMap_apply, derivative_C]) p).symm
 
 /-- Integrate from the collapsed endpoint at one back to the generic point at zero. -/
 theorem integrate_path [CharZero E] (D : Fin n → Derivation ℤ E E)
@@ -92,7 +97,7 @@ theorem integrate_path [CharZero E] (D : Fin n → Derivation ℤ E E)
       apply Matrix.det_eq_zero_of_row_eq_zero i
       intro j
       simp only [J, d, jac, Matrix.map_apply, Matrix.of_apply]
-      rw [eval_extend (D j) (c i) 1 (by simp)]
+      refine (eval_extend (D j) (c i) 1 (by simp)).trans ?_
       change D j ((c i).eval 1) = 0
       rw [hi, map_zero]
     have e := congrArg integrate eq
