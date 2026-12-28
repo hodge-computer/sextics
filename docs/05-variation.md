@@ -95,18 +95,20 @@ in the full even case. Components contracted into codimension at least two have 
 
 ## 5.2 One certificate for the whole family
 
-::: corollary one-certificate The monomial \(X_0^3\cdot Y_0^3\)
+::: corollary one-certificate A fixed odd numerator
 
-Let \(X\) be the geometric generic even sextic. The following are equivalent.
+Let \(X\) be the geometric generic even sextic. Fix any nonzero odd sextic \(A\) over \(\overline{\mathbb Q}\), for example \(X_0^3\cdot Y_0^3\). The following are equivalent.
 
-1. The target \(q=1,\ A=X_0^3\cdot Y_0^3\) has a certificate on \(X\).
+1. There is a certificate for \(A\) at \(q=1\) on \(X\).
 2. Some divisor on \(X\) supports a nonzero class of \(V_{\mathbb C}\).
 3. The invariant fourth cohomology of \(X\) is supported on a divisor.
 4. On **every smooth even sextic** the invariant fourth cohomology is supported on a divisor, which may depend on the member.
 
 :::
 
-*Proof.* Any odd sextic monomial with exponents at most four survives in the Fermat Jacobian ring, hence generically by constancy of the graded dimensions. In particular the residue in 1 has nonzero \((3,1)\) component. [@generic-residue] gives 2 from 1.
+*Proof.* The fixed odd sextics vanishing in the generic Jacobian ring form a subspace stable under changes of coordinates in the two blocks. The three bidegrees \((5,1),(3,3),(1,5)\) are pairwise nonisomorphic irreducible representations of \(\mathrm{GL}_3\times\mathrm{GL}_3\), so this subspace is a sum of whole bidegrees. Each contains a monomial with all exponents at most four. Such a monomial gives a section of the locally free degree-six Jacobian quotient over the smooth locus, nonzero at Fermat and hence generically. The subspace is therefore zero.
+
+Thus the residue in 1 has nonzero \((3,1)\) component. By [@generic-residue] this gives 2 from 1.
 
 By [@generic-support], the divisor in 2 supports all of \(V\). It also supports \(h^2\), since its class is a nonzero multiple of the hyperplane class \(h\) by weak Lefschetz. This proves 3 on the same divisor. Apply [@invariant-specialization] to \(\langle\tau\rangle\) over \(B\) to obtain 4. Finally 4 implies 3, which gives 1 by [@generic-residue]. ∎
 
