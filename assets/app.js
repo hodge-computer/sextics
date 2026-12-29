@@ -84,11 +84,7 @@
     return `F = ${record.F.expression}\nq = ${record.q}\nA = ${record.A.expression}\nvariables = X0, X1, X2, Y0, Y1, Y2`;
   }
 
-  function firstOpenInstance() {
-    return state.records
-      .filter((r) => group(r) === 'open')
-      .sort((a, b) => Number(a.number) - Number(b.number))[0];
-  }
+  const firstOpenInstance = () => state.records.find((r) => group(r) === 'open');
 
   function updateOpenInstanceLinks() {
     const record = firstOpenInstance();
@@ -1015,9 +1011,7 @@
 
   /* ---- Atlas Filter & Keyboard-Navigable Index ---- */
   function instancesInGroup(key, records = state.records) {
-    return records
-      .filter((r) => group(r) === key)
-      .sort((a, b) => Number(b.number) - Number(a.number));
+    return records.filter((r) => group(r) === key).reverse();
   }
 
   function filteredRecords() {

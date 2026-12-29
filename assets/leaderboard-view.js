@@ -1,4 +1,4 @@
-/* Owns leaderboard fetching, refresh and rendering for the current route. */
+/* Owns leaderboard ranking, fetching, refresh and rendering for the current route. */
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -7,83 +7,59 @@
       /[&<>"']/g,
       (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
     );
-  function create({ records, accountFor, avatar, math, loadProfiles, rememberAccounts, clearAccounts }) {
-    const renderQ = (qVal) => (typeof math === 'function' ? math(`q = ${qVal}`) : `q = ${escape(qVal)}`);
-    function renderContributor(login, rows) {
-      const row = rows.find((r) => r.githubLogin.toLowerCase() === login?.toLowerCase()),
-        panel = $('contributorDetails');
-      panel.hidden = !row;
-      if (!row) {
-        panel.innerHTML = '';
-        return;
-      }
-      const account = accountFor(row.githubLogin);
-      panel.innerHTML = `<header class="contributor-heading"><p class="dialog-eyebrow">THE CONTRIBUTIONS</p><div class="contributor-title-line"><h2>Constructions by ${escape(account.name)}</h2><a href="https://github.com/${encodeURIComponent(account.githubLogin)}" target="_blank" rel="noopener noreferrer">@${escape(account.githubLogin)} ↗</a></div></header><div class="contribution-list">${row.instanceIds
-        .map((id) => {
-          const r = records().find((item) => item.id === id);
-          if (!r) return '';
-          return `<div class="contribution-row"><a class="contribution-solution" href="#case/${encodeURIComponent(id)}/solution" aria-haspopup="dialog"><span class="contribution-check" aria-hidden="true">✓</span><span><strong>${escape(r.title)}</strong><small>Contributed construction · ${renderQ(r.q)}</small></span><span class="contribution-read">Read the construction ↗</span></a></div>`;
-        })
-        .join('')}</div>`;
+
+  /* Credits are derived from instance records; they do not confer formal acceptance. */
+  function rankSolves(records) {
+    const accounts = new Map();
+    for (const record of records) {
+      if (record.formalStatus !== 'proved') continue;
+      const { githubLogin, acceptedAt } = record.credit;
+      const accepted = Date.parse(acceptedAt);
+      if (!Number.isFinite(accepted)) throw new Error('Missing acceptance date.');
+      const key = githubLogin.toLowerCase();
+      let account = accounts.get(key);
+      if (!account) accounts.set(key, (account = { githubLogin, solves: [], scoreReachedAt: 0 }));
+      account.scoreReachedAt = Math.max(account.scoreReachedAt, accepted);
+      account.solves.push(record);
     }
-    function paintCommentContributor(login, rows) {
-      const row = rows.find((r) => r.githubLogin.toLowerCase() === login?.toLowerCase()),
-        panel = $('contributorDetails');
-      panel.hidden = !row;
-      if (!row) {
-        panel.innerHTML = '';
-        return;
-      }
-      const account = accountFor(row.githubLogin);
-      panel.innerHTML = `<header class="contributor-heading"><div class="contributor-title-line"><h2>Comments by <code>${escape(account.githubLogin)}</code></h2><a href="https://github.com/${encodeURIComponent(account.githubLogin)}" target="_blank" rel="noopener noreferrer">@${escape(account.githubLogin)} ↗</a></div></header><div class="comment-contribution-list">${(
-        row.comments || []
+    return [...accounts.values()]
+      .sort(
+        (a, b) =>
+          b.solves.length - a.solves.length ||
+          a.scoreReachedAt - b.scoreReachedAt ||
+          a.githubLogin.toLowerCase().localeCompare(b.githubLogin.toLowerCase(), 'en')
       )
-        .map((c) => {
-          const record = records().find((r) => r.id === c.instanceId);
-          return `<article class="comment-contribution"><a href="#case/${encodeURIComponent(c.instanceId)}/discussion/${encodeURIComponent(c.number)}"><strong>${escape(record?.title || c.instanceId)}</strong><small>${escape(new Date(c.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }))} · ${c.isReply ? 'Reply' : 'Comment'} · Read comment →</small></a><div class="comment-preview discussion-markdown"></div></article>`;
-        })
-        .join('')}</div>`;
-      panel.querySelectorAll('.comment-preview').forEach((node, i) => {
-        HodgeDiscussionMarkdown.render(node, row.comments[i].body, row.comments[i].url, 240);
-      });
-    }
-    function highlightContributor(login, { scroll = true } = {}) {
+      .map((a, i) => ({
+        githubLogin: a.githubLogin,
+        score: a.solves.length,
+        solves: a.solves.reverse(),
+        rank: i + 1
+      }));
+  }
+
+  function create({ records, accountFor, avatar, math, loadProfiles, rememberAccounts, clearAccounts }) {
+    const rankings = new Map(),
+      contributorComments = new Map();
+    let current = null,
+      request = null,
+      rankingSignature = '',
+      detailsSignature = '',
+      refreshing = false,
+      scrollPending = false,
+      refreshedAt = 0;
+
+    function highlightContributor(login, scroll) {
       document
         .querySelectorAll('#leaderboardRows .contributor-highlight')
         .forEach((row) => row.classList.remove('contributor-highlight'));
-      if (!login) return;
-      const row = document.getElementById(`contributor-${login.toLowerCase()}`);
+      const row = login && $(`contributor-${login.toLowerCase()}`);
       if (!row) return;
       row.classList.add('contributor-highlight');
       if (!scroll) return;
       row.focus({ preventScroll: true });
       const panel = $('contributorDetails');
-      if (!panel.hidden) {
-        if (window.HodgeScroll) window.HodgeScroll.intoContainer(panel, { block: 'start' });
-        else
-          panel.scrollIntoView({
-            block: 'start',
-            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-          });
-      }
+      if (!panel.hidden) window.HodgeScroll.intoContainer(panel, { block: 'start' });
     }
-    function paintRanking(rows, comments) {
-      $('leaderboardRows').innerHTML = rows
-        .map((row) => {
-          const account = accountFor(row.githubLogin);
-          return `<tr id="contributor-${escape(row.githubLogin.toLowerCase())}" tabindex="-1"><td class="leaderboard-rank">${escape(row.rank)}</td><td><a class="github-account" href="${'#leaderboard/' + encodeURIComponent(row.githubLogin) + (comments ? '/comments' : '')}" aria-label="View ${comments ? 'comments by' : 'constructions by'} ${escape(account.name)}">${avatar(account)}<span><strong>${escape(account.name)}</strong><span class="account-handle">@${escape(account.githubLogin)}</span></span><span class="account-arrow" aria-hidden="true">↗</span></a></td><td class="leaderboard-score">${escape(row.score)}<span>${comments ? (row.score === 1 ? 'comment' : 'comments') : row.score === 1 ? 'solve' : 'solves'}</span></td></tr>`;
-        })
-        .join('');
-    }
-    const rankings = new Map(),
-      contributorComments = new Map();
-    let current = null,
-      request = null;
-    let rankingSignature = '',
-      detailsSignature = '',
-      refreshing = false,
-      scrollPending = false,
-      refreshedAt = 0;
 
     function paint(rows) {
       const comments = current.mode === 'comments';
@@ -93,7 +69,13 @@
         rows.map((row) => accountFor(row.githubLogin))
       ]);
       if (signature !== rankingSignature) {
-        paintRanking(rows, comments);
+        const unit = comments ? 'comment' : 'solve';
+        $('leaderboardRows').innerHTML = rows
+          .map((row) => {
+            const account = accountFor(row.githubLogin);
+            return `<tr id="contributor-${escape(row.githubLogin.toLowerCase())}" tabindex="-1"><td class="leaderboard-rank">${escape(row.rank)}</td><td><a class="github-account" href="${HodgeRoutes.leaderboard(current.mode, row.githubLogin)}" aria-label="View ${comments ? 'comments by' : 'constructions by'} ${escape(account.name)}">${avatar(account)}<span><strong>${escape(account.name)}</strong><span class="account-handle">@${escape(account.githubLogin)}</span></span><span class="account-arrow" aria-hidden="true">↗</span></a></td><td class="leaderboard-score">${escape(row.score)}<span>${unit}${row.score === 1 ? '' : 's'}</span></td></tr>`;
+          })
+          .join('');
         rankingSignature = signature;
       }
       $('leaderboardMessage').hidden = rows.length > 0;
@@ -101,6 +83,7 @@
         ? 'No discussion comments yet.'
         : 'The first solve starts the board.';
     }
+
     function details(row, comments = []) {
       const signature = JSON.stringify([
         current.mode,
@@ -110,10 +93,34 @@
       ]);
       if (signature === detailsSignature) return;
       detailsSignature = signature;
-      if (current.mode === 'comments')
-        paintCommentContributor(current.login, row ? [{ ...row, comments }] : []);
-      else renderContributor(current.login, row ? [row] : []);
+      const panel = $('contributorDetails');
+      panel.hidden = !row;
+      if (!row) {
+        panel.innerHTML = '';
+        return;
+      }
+      const account = accountFor(row.githubLogin);
+      const profileLink = `<a href="https://github.com/${encodeURIComponent(account.githubLogin)}" target="_blank" rel="noopener noreferrer">@${escape(account.githubLogin)} ↗</a>`;
+      if (current.mode === 'comments') {
+        panel.innerHTML = `<header class="contributor-heading"><div class="contributor-title-line"><h2>Comments by <code>${escape(account.githubLogin)}</code></h2>${profileLink}</div></header><div class="comment-contribution-list">${comments
+          .map((c) => {
+            const title = records().find((r) => r.id === c.instanceId)?.title || c.instanceId;
+            return `<article class="comment-contribution"><a href="#case/${encodeURIComponent(c.instanceId)}/discussion/${encodeURIComponent(c.number)}"><strong>${escape(title)}</strong><small>${escape(new Date(c.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }))} · ${c.isReply ? 'Reply' : 'Comment'} · Read comment →</small></a><div class="comment-preview discussion-markdown"></div></article>`;
+          })
+          .join('')}</div>`;
+        panel.querySelectorAll('.comment-preview').forEach((node, i) => {
+          HodgeDiscussionMarkdown.render(node, comments[i].body, comments[i].url, 240);
+        });
+      } else {
+        panel.innerHTML = `<header class="contributor-heading"><p class="dialog-eyebrow">THE CONTRIBUTIONS</p><div class="contributor-title-line"><h2>Constructions by ${escape(account.name)}</h2>${profileLink}</div></header><div class="contribution-list">${row.solves
+          .map(
+            (r) =>
+              `<div class="contribution-row"><a class="contribution-solution" href="#case/${encodeURIComponent(r.id)}/solution" aria-haspopup="dialog"><span class="contribution-check" aria-hidden="true">✓</span><span><strong>${escape(r.title)}</strong><small>Contributed construction · ${math(`q = ${r.q}`)}</small></span><span class="contribution-read">Read the construction ↗</span></a></div>`
+          )
+          .join('')}</div>`;
+      }
     }
+
     async function show(destination, { refresh = false, quiet = false } = {}) {
       if (!quiet) scrollPending = !!destination.login;
       request?.abort();
@@ -122,19 +129,14 @@
       const valid = () => request === pending && !pending.signal.aborted;
       const { mode, login } = destination,
         comments = mode === 'comments';
-      for (const [id, active] of [
-        ['rankSolves', !comments],
-        ['rankComments', comments]
-      ])
-        $(id).setAttribute('aria-pressed', String(active));
+      $('rankSolves').setAttribute('aria-pressed', String(!comments));
+      $('rankComments').setAttribute('aria-pressed', String(comments));
       $('rankingColumn').textContent = comments ? 'Comments' : 'Solves';
       document
         .querySelector('.leaderboard-table')
         .setAttribute(
           'aria-label',
-          comments
-            ? 'GitHub accounts ranked by comments'
-            : 'GitHub accounts ranked by known constructions'
+          `GitHub accounts ranked by ${comments ? 'comments' : 'known constructions'}`
         );
       document.querySelector('#leaderboardView .information-deck').textContent = comments
         ? 'Contributors ranked by comments and replies across the atlas.'
@@ -164,7 +166,7 @@
             refreshedAt = Date.now();
             rememberAccounts(rows);
           } else {
-            rows = HodgeLeaderboard.rank(records());
+            rows = rankSolves(records());
             try {
               await loadProfiles(
                 rows.map((row) => row.githubLogin),
@@ -179,8 +181,8 @@
           paint(rows);
         }
         const row = selected(),
-          key = row?.githubLogin.toLowerCase();
-        const cached = contributorComments.get(key);
+          key = row?.githubLogin.toLowerCase(),
+          cached = contributorComments.get(key);
         details(row, cached?.comments);
         if (!comments || !row || (!refresh && cached && Date.now() - cached.time < 120000)) return;
         if (!cached)
@@ -200,19 +202,13 @@
         } catch (error) {
           if (!valid()) return;
           const panel = $('contributorDetails');
-          panel.querySelector('.comment-load-status')?.remove();
-          panel.querySelector('.comment-load-error')?.remove();
-          const message = document.createElement('p');
-          message.className = 'comment-load-error';
-          message.setAttribute('role', 'status');
-          message.textContent = 'Comments could not be refreshed. ';
-          const retry = document.createElement('button');
-          retry.type = 'button';
-          retry.className = 'discussion-button';
-          retry.textContent = 'Try again';
-          retry.onclick = () => current && show(current, { refresh: true, quiet: true });
-          message.append(retry);
-          panel.append(message);
+          panel.querySelectorAll('.comment-load-status,.comment-load-error').forEach((n) => n.remove());
+          panel.insertAdjacentHTML(
+            'beforeend',
+            '<p class="comment-load-error" role="status">Comments could not be refreshed. <button type="button" class="discussion-button">Try again</button></p>'
+          );
+          panel.querySelector('.comment-load-error button').onclick = () =>
+            current && show(current, { refresh: true, quiet: true });
         }
       } catch (error) {
         if (!valid()) return;
@@ -223,11 +219,12 @@
         $('leaderboardRetry').hidden = false;
       } finally {
         if (valid()) {
-          highlightContributor(login, { scroll: scrollPending });
+          highlightContributor(login, scrollPending);
           scrollPending = false;
         }
       }
     }
+
     async function refresh() {
       if (document.hidden || current?.mode !== 'comments' || refreshing || Date.now() - refreshedAt < 60000) return;
       refreshing = true;
@@ -237,23 +234,19 @@
         refreshing = false;
       }
     }
+
     function leave() {
       request?.abort();
       current = null;
       scrollPending = false;
     }
-    for (const [id, mode] of [
-      ['rankSolves', 'solves'],
-      ['rankComments', 'comments']
-    ])
-      $(id).addEventListener('click', () => {
-        location.hash = HodgeRoutes.leaderboard(mode);
-      });
+
+    $('rankSolves').addEventListener('click', () => (location.hash = HodgeRoutes.leaderboard('solves')));
+    $('rankComments').addEventListener('click', () => (location.hash = HodgeRoutes.leaderboard('comments')));
     $('leaderboardRetry').addEventListener('click', () => current && show(current, { refresh: true }));
     $('leaderboardRows').addEventListener('click', (event) => {
       if (event.target.closest('a')) return;
-      const link = event.target.closest('tr')?.querySelector('a.github-account');
-      if (link) link.click();
+      event.target.closest('tr')?.querySelector('a.github-account')?.click();
     });
     setInterval(refresh, 60000);
     window.addEventListener('focus', refresh);
