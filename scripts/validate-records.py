@@ -37,7 +37,7 @@ def polynomial(poly, degree, parity=None):
 
 def check_visualization(record):
     rid = record["id"]
-    source = ROOT / "slices" / rid / "note.md"
+    source = ROOT / "data" / rid / "note.md"
     note = record["content"].get("visualization")
     expected = f"assets/atlas/{rid}/visualization.html"
     if source.is_file():

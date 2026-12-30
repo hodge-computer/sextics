@@ -55,8 +55,9 @@ class MaintenanceChecks(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(self.plan("data/first/" + name)["instances"], ["first"])
 
-    def test_editorial_and_attribution_edits_do_not_require_lean(self):
-        self.assertEqual(self.plan("data/first/solution.md", "data/first/acceptance.json"),
+    def test_prose_presentation_and_attribution_edits_do_not_require_lean(self):
+        names = ("solution.md", "acceptance.json", "presentation.json", "slice.json", "note.md", "divisor.json")
+        self.assertEqual(self.plan(*(f"data/first/{name}" for name in names)),
                          {"modules": [], "instances": []})
 
     def test_documentation_inside_the_library_requires_no_lean(self):

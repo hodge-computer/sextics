@@ -1,4 +1,4 @@
-# Mathematical records
+# Instance records
 
 `catalogue.json` lists stable instance IDs in navigation order. Each existing `data/<id>/` folder contains the exact target `instance.rec`, its typesetting in `presentation.json`, prospective motivation `why.md`, and a context and related-instance index in `provenance.json`.
 
@@ -8,7 +8,9 @@ After a solve is merged, the publisher adds `acceptance.json` containing its con
 
 `.rec` files use YAML. Exact polynomial expressions use the variable order `X0, X1, X2, Y0, Y1, Y2`, rational coefficients, and `**` for powers. These files contain no rendering settings, display LaTeX, or expanded coefficient lists. The build derives coefficients from the exact expressions. An accepted target must not be silently repurposed for another `(F,q,A)`.
 
-Use `presentation.json` for the LaTeX strings `F` and `A` and the ordered list of LaTeX strings `definitions`. Use an empty list when the formulas need no definitions. Saved planes, cameras, and display divisors belong in `slices/<id>/`.
+Use `presentation.json` for the LaTeX strings `F` and `A` and the ordered list of LaTeX strings `definitions`. Use an empty list when the formulas need no definitions.
+
+Each instance’s `slice.json` stores its real section and camera. After acceptance, a maintenance PR can add a visualization guide in `note.md` and a separate tracing program in `divisor.json`. The [homepage](home/) combines divisors on a shared section and has its own crop and note. See [slice curation](curation.md).
 
 ## Instance descriptions
 

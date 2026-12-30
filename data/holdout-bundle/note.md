@@ -1,0 +1,1 @@
+The [solution](solution.md) integrates the two summands on different quotients. A divisor display would use the product of the two certificate denominators. Both depend on choices of polynomial curves and subsequent clearing, so the proof gives no explicit equation to draw.

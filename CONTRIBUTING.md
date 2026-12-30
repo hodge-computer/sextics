@@ -40,6 +40,7 @@ Contribute through a direct GitHub pull request for one fixed instance. Add the 
 data/<instance-id>/
   instance.rec       # existing: protected exact statement
   presentation.json  # existing: typeset formulas
+  slice.json         # existing: saved section and camera
   why.md             # existing: protected motivation
   provenance.json    # existing: protected mathematical context
   Solution.lean      # ADD: theorem matching the protected target
