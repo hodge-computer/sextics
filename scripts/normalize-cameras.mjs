@@ -94,7 +94,7 @@ if ((write && args.includes('--check')) || requested.some(id => !catalogue.inclu
 
 const cache = new Map(), changes = [];
 for (const id of new Set(requested.length ? requested : catalogue)) {
-  const path = new URL('slices/' + id + '/slice.json', root);
+  const path = new URL('data/' + id + '/slice.json', root);
   const source = readFileSync(path, 'utf8');
   const view = JSON.parse(source);
   const { camera, phaseSigns, planeMatrix, centerOriginal, displayScale, complexScale } = view;

@@ -35,10 +35,10 @@ Open a PR from that branch against `hodge-computer/sextics:main` and complete th
 | Location | Contents |
 | --- | --- |
 | [docs/](docs/README.md) | The mathematical book, including its [technical overview](docs/overview.md) |
-| [data/](data/README.md) | Exact targets, context, solution sources, and acceptance records |
+| [data/](data/README.md) | Exact targets, context, [saved slices and cameras](data/curation.md), solution sources, and acceptance records |
 | [formal/](formal/README.md) | The Lean contract and pinned proof environment |
 | `discussions/` | Mapping from instances to native GitHub discussion threads |
 | `assets/atlas/` | Generated browser records, explanations, and solve credits; untracked build output |
-| `assets/`, `slices/` | Website code, local assets, saved real slices, and cameras |
+| `assets/` | Website code and local assets |
 
 For architecture, catalogue and leaderboard maintenance, verification, and visualization details, read [MAINTAINING.md](MAINTAINING.md). Backend setup is in [server/README.md](server/README.md); hosting is in [infra/aws/README.md](infra/aws/README.md).
